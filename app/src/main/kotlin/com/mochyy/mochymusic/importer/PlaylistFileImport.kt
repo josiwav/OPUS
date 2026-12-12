@@ -172,8 +172,11 @@ internal class PlaylistFileImport(private val context: Context, private val data
             insert(ImportedPlaylist(playlist.id, source, session, now))
             existing.forEachIndexed { position, (song, current) ->
                 when {
-                    current != null -> if (current.inLibrary == null || current.addedByLike) {
-                        update(current.copy(inLibrary = current.inLibrary ?: now, addedByLike = false))
+                    current != null -> {
+                        if (current.inLibrary == null || current.addedByLike) {
+                            update(current.copy(inLibrary = current.inLibrary ?: now, addedByLike = false))
+                        }
+                        if (song is FilePlaylistSong.Online) insert(song.item.toMediaMetadata())
                     }
                     song is FilePlaylistSong.Online -> insert(song.item.toMediaMetadata()) { it.copy(inLibrary = now) }
                     song is FilePlaylistSong.Local -> {
@@ -182,10 +185,13 @@ internal class PlaylistFileImport(private val context: Context, private val data
                             id = song.id, title = tags.title, duration = tags.durationSeconds, albumName = tags.album,
                             isLocal = true, inLibrary = now, localUri = song.uri.toString(), genre = tags.genre.orEmpty(),
                         ))
-                        val artistId = artistByName(tags.artist)?.id ?: ArtistEntity.generateArtistId().also {
-                            insert(ArtistEntity(id = it, name = tags.artist, isLocal = true))
-                        }
-                        insert(SongArtistMap(songId = song.id, artistId = artistId, position = 0))
+                        LocalArtistNames.split(tags.artist, tags.albumArtist) { artistByName(it) != null }
+                            .forEachIndexed { index, name ->
+                                val artistId = artistByName(name)?.id ?: ArtistEntity.generateArtistId().also {
+                                    insert(ArtistEntity(id = it, name = name, isLocal = true))
+                                }
+                                insert(SongArtistMap(songId = song.id, artistId = artistId, position = index))
+                            }
                     }
                 }
                 insert(ImportedSong(songId = song.id, source = source, importedAt = now))

@@ -1,5 +1,6 @@
 package app.podium.opus
 
+import app.podium.localFavoritesId
 import androidx.media3.common.Player
 import app.podium.core.common.PodiumError
 import app.podium.core.model.AlbumId
@@ -117,7 +118,10 @@ internal class OpusVintagePlayback(
 
     private val cast = connection.service.castConnectionHandler
     private val casting = cast?.isCasting ?: MutableStateFlow(false)
-    override val snapshot = combine(connection.mediaMetadata, connection.uiState.transportState, queue, collection, casting) { metadata, transport, queue, context, remote ->
+    private val collectionContext = combine(collection, connection.service.playingLikedCollection) { context, liked ->
+        context to liked
+    }
+    override val snapshot = combine(connection.mediaMetadata, connection.uiState.transportState, queue, collectionContext, casting) { metadata, transport, queue, (context, liked), remote ->
         val track = metadata?.let(index::remember)
         val current = queue.entries.getOrNull(queue.currentIndex)
         val player = connection.player
@@ -159,7 +163,7 @@ internal class OpusVintagePlayback(
             },
             shuffleEnabled = transport.shuffleModeEnabled,
             controls = ControlSet(next = transport.canSkipNext, previous = transport.canSkipPrevious),
-            collectionId = context?.second?.takeIf { context.first == queue.contextLabel },
+            collectionId = if (liked) localFavoritesId else context?.second?.takeIf { context.first == queue.contextLabel },
         )
     }.stateIn(scope, SharingStarted.Eagerly, PlaybackSnapshot())
 
@@ -190,16 +194,16 @@ internal class OpusVintagePlayback(
 
     override fun playIdentifiedCollection(
         tracks: List<TrackId>, startIndex: Int, contextLabel: String, collectionId: CollectionPlaybackId,
-        shuffle: Boolean, origin: RemoteContext?,
+        shuffle: Boolean, origin: RemoteContext?, likedCollection: Boolean,
     ) {
         collection.value = contextLabel to collectionId
-        playList(tracks, startIndex, contextLabel, shuffle)
+        playList(tracks, startIndex, contextLabel, shuffle, likedCollection)
     }
 
-    private fun playList(tracks: List<TrackId>, startIndex: Int, label: String?, shuffle: Boolean) {
+    private fun playList(tracks: List<TrackId>, startIndex: Int, label: String?, shuffle: Boolean, likedCollection: Boolean = false) {
         if (startIndex !in tracks.indices) return
         val items = tracks.map { id -> index.metadata(id)?.toMediaItem() ?: return }
-        connection.playQueue(ListQueue(label, items, startIndex, initialShuffle = shuffle))
+        connection.playQueue(ListQueue(label, items, startIndex, initialShuffle = shuffle, likedCollection = likedCollection))
     }
 
     override fun playSearchTrack(track: TrackId, contextLabel: String) =

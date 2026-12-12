@@ -137,6 +137,7 @@ fun AutoPlaylistScreen(
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
     val queueTitle by playerConnection.queueTitle.collectAsState()
+    val playingLikedCollection by playerConnection.service.playingLikedCollection.collectAsState()
     val playlist = when (viewModel.playlist) {
         "liked" -> stringResource(R.string.pc_liked_collection_title)
         "uploaded" -> stringResource(R.string.uploaded_playlist)
@@ -296,7 +297,8 @@ fun AutoPlaylistScreen(
     fun playAll(items: List<Song>, startIndex: Int = 0, shuffled: Boolean? = null) {
         rememberLikedPlay()
         playerConnection.playQueue(
-            ListQueue(title = playlist, items = items.map { it.toMediaItem() }, startIndex = if (shuffled == true) items.indices.randomOrNull() ?: 0 else startIndex, initialShuffle = shuffled)
+            ListQueue(title = playlist, items = items.map { it.toMediaItem() }, startIndex = if (shuffled == true) items.indices.randomOrNull() ?: 0 else startIndex, initialShuffle = shuffled,
+                likedCollection = viewModel.playlist == "liked")
         )
     }
 
@@ -436,7 +438,7 @@ fun AutoPlaylistScreen(
 
         if (!isSearching) {
             item(key = "playlist_header") {
-                val isThisQueue = queueTitle == playlist
+                val isThisQueue = if (isLiked) playingLikedCollection else queueTitle == playlist
                 PlaylistHeader(
                     onSearchClick = { isSearching = true },
                     title = playlist,
@@ -526,10 +528,14 @@ fun AutoPlaylistScreen(
                     onClick = {
                         if (inSelectMode) {
                             marks = marks.toggle(song.id)
-                        } else if (song.song.id == mediaMetadata?.id) {
+                        } else if (song.song.id == mediaMetadata?.id &&
+                            (!isLiked || (playingLikedCollection && query.text.isEmpty()))
+                        ) {
                             playerConnection.togglePlayPause()
                         } else {
-                            playAll(current, startIndex = current.indexOfFirst { it.id == song.id })
+                            // A matching current recording may belong to a different queue.
+                            val contextSongs = if (isLiked && query.text.isNotEmpty()) filteredSongs else current
+                            playAll(contextSongs, startIndex = contextSongs.indexOfFirst { it.id == song.id })
                         }
                     },
                     onLongClick = {

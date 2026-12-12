@@ -209,9 +209,15 @@ fun ArtistScreen(
     val signedIn = rememberYouTubeSignedIn()
 
     val name = header?.name ?: page?.artist?.title ?: libraryArtist?.artist?.name.orEmpty()
-    val photo = header?.avatarUrl?.takeIf { it.isNotBlank() } ?: page?.artist?.thumbnail?.takeIf { it.isNotBlank() } ?: libraryArtist?.artist?.thumbnailUrl
+    val photo = header?.takeIf { it.id == viewModel.artistId }?.avatarUrl
     val shelves = remember(page) { page?.let { ArtistShelves(it.sections) } }
-    val bio = page?.description?.takeIf { it.isNotBlank() } ?: apple?.bio?.takeIf { it.isNotBlank() }
+    val youtubeBio = page?.description?.takeIf { it.isNotBlank() }
+    val bio = com.mochyy.mochymusic.i18n.localizedMusicDescription(
+        entity = "artist:${viewModel.artistId}",
+        source = if (youtubeBio != null) "youtube" else "apple",
+        original = youtubeBio ?: apple?.bio?.takeIf { it.isNotBlank() },
+        publicText = showArtistDescription && (youtubeBio != null || libraryArtist?.artist?.isLocal != true),
+    )
     val isLocalArtist = libraryArtist?.artist?.isLocal == true
 
     val darkTheme = LocalOpusDarkTheme.current
@@ -620,14 +626,13 @@ fun ArtistScreen(
         }
         ArtistTopBar(
             morph = { morph.value },
-            artworkFade = if (hasArtwork) ({ fade.value }) else null,
-            pageSurface = surfaceColor,
             title = name,
             background = background,
             profileImage = profilePic.ifBlank { null },
             onBackClick = { navController.navigateUp() },
             onBackLongClick = { navController.backToMain() },
             onProfileClick = { navController.navigateToTab("settings") },
+            onSettingsClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
         )
     }
     }

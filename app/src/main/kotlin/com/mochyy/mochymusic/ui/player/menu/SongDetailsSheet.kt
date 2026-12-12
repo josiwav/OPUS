@@ -83,7 +83,8 @@ fun SongDetailsSheet(
     val database = LocalDatabase.current
     val context = LocalContext.current
     // loaded here, so the card under the song and the about sheet share one lookup and the sheet opens already filled
-    val about by remember(song.id) { SongAboutLoader.load(song, database, context.applicationContext) }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val about by remember(song.id, locale) { SongAboutLoader.load(song, database, context.applicationContext, locale) }
         .collectAsState(initial = SongAbout(artist = song.artists.joinToString(", ") { it.name }))
 
     var showAbout by remember { mutableStateOf(false) }

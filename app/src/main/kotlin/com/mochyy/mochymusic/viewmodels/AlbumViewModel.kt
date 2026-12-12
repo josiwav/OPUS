@@ -37,7 +37,9 @@ constructor(
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     var otherVersions = MutableStateFlow<List<AlbumItem>>(emptyList())
     var releasesForYou = MutableStateFlow<List<AlbumItem>>(emptyList())
-    var description = MutableStateFlow<String?>(null)
+    internal data class Description(val text: String, val source: String)
+
+    internal val description = MutableStateFlow<Description?>(null)
     var descriptionRuns = MutableStateFlow<List<com.music.innertube.models.Run>?>(null)
 
     /** the main artist's other albums and singles, newest first, without this one */
@@ -60,9 +62,7 @@ constructor(
             val album = database.album(albumId).first()
             // a local album only lives on this phone, youtube would answer not found and the album would get deleted below
             if (album?.album?.isLocal == true) return@launch
-            if (album?.description != null) {
-                description.value = album.description
-            }
+            album?.description?.let { description.value = Description(it, "cached") }
             // a saved album can start its automix before YouTube has answered
             album?.album?.playlistId?.let { if (playlistId.value.isEmpty()) playlistId.value = it }
             album?.artists?.firstOrNull()?.id?.let(::loadMoreByArtist)
@@ -76,9 +76,7 @@ constructor(
                     }
                     otherVersions.value = it.otherVersions
                     releasesForYou.value = it.releasesForYou
-                    if (it.description != null) {
-                        description.value = it.description
-                    }
+                    it.description?.let { text -> description.value = Description(text, "youtube") }
                     descriptionRuns.value = it.descriptionRuns
                     database.transaction {
                         if (album == null) {
@@ -121,7 +119,7 @@ constructor(
                                 ?: database.albumWithSongs(albumId).first()?.artists?.firstOrNull()?.name
                             val wikiDescription = Wikipedia.fetchAlbumInfo(it.album.title, artistName)
                             if (wikiDescription != null) {
-                                description.value = wikiDescription
+                                description.value = Description(wikiDescription, "wikipedia")
                                 val currentAlbum = database.album(albumId).first()
                                 if (currentAlbum != null) {
                                     database.query {
@@ -131,7 +129,7 @@ constructor(
                             } else {
                                 val appleDescription = AppleMusicAboutAlbum.fetchAlbumDescription(it.album.title, artistName)
                                 if (appleDescription != null) {
-                                    description.value = appleDescription
+                                    description.value = Description(appleDescription, "apple")
                                     val currentAlbum = database.album(albumId).first()
                                     if (currentAlbum != null) {
                                         database.query {

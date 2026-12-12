@@ -833,6 +833,7 @@ internal fun PlaylistTopBar(
                     .using(SizeTransform(clip = false))
             },
             label = "playlistTopBarMode",
+            modifier = if (mode != null) Modifier.background(background.value) else Modifier,
         ) { shownMode ->
             if (shownMode != null) {
                 PlaylistModeBarRow(
@@ -1038,9 +1039,7 @@ private fun BackPill(
                 painter = painterResource(R.drawable.podium_chevron_left),
                 contentDescription = stringResource(R.string.back_button_desc),
                 tint = actionTint,
-                modifier = Modifier
-                    .size(16.dp)
-                    .offset(x = if (albumActions) 0.dp else 2.dp),
+                modifier = Modifier.size(16.dp),
             )
         }
 

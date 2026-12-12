@@ -167,7 +167,7 @@ fun LibraryHomeScreen(
             listState = listState,
             collapseProvider = { collapse.value },
             pureBlack = pureBlack,
-            trailingWidth = 88.dp,
+            trailingWidth = 132.dp,
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = openImportSheet) {
@@ -183,6 +183,9 @@ fun LibraryHomeScreen(
                     SearchAvatar(
                         imageUrl = profilePicStr.ifBlank { null },
                         onClick = { navController.navigateToTab("settings") },
+                    )
+                    com.mochyy.mochymusic.ui.screens.HomeSettingsButton(
+                        { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
                     )
                 }
             },

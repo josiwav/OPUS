@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.styles
 
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -24,14 +25,15 @@ import com.mochyy.mochymusic.ui.player.info.textFor
 internal class SkinSongInfo {
     var about: SongAbout? by mutableStateOf(null)
 
-    val hasAbout: Boolean get() = aboutText(about) != null
+    var localizedAbout: String? by mutableStateOf(null)
+    val hasAbout: Boolean get() = localizedAbout != null
 
     fun fill(text: String): String {
         if (!SkinSongInfoField.containsMatchIn(text)) return text
         val facts = about
         return SkinSongInfoField.replace(text) { match ->
             when (match.groupValues[1].lowercase()) {
-                "about" -> aboutText(facts)
+                "about" -> localizedAbout
                 "genre", "genres" -> facts?.genre
                 "released" -> facts?.released
                 "year" -> facts?.released?.let { Year.find(it)?.value }
@@ -43,11 +45,8 @@ internal class SkinSongInfo {
         }
     }
 
-    // the first source with a few words about the song, in the order the about sheet trusts them
-    private fun aboutText(facts: SongAbout?): String? {
-        facts ?: return null
-        return AboutOrder.firstNotNullOfOrNull { source -> textFor(facts, source)?.trim()?.takeIf { it.isNotEmpty() } }
-    }
+    fun descriptionSource(facts: SongAbout): AboutSource? =
+        AboutOrder.firstOrNull { !textFor(facts, it).isNullOrBlank() }
 
     private companion object {
         val AboutOrder = listOf(AboutSource.Modules, AboutSource.Genius, AboutSource.Wikipedia, AboutSource.Musixmatch, AboutSource.YouTube)
@@ -64,10 +63,24 @@ internal fun rememberSkinSongInfo(needed: Boolean, preview: Boolean): SkinSongIn
     val app = LocalContext.current.applicationContext
     val info = remember { SkinSongInfo() }
     val song by connection.mediaMetadata.collectAsState()
-    LaunchedEffect(song?.id) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val currentId = song?.id
+    LaunchedEffect(currentId, locale) {
         info.about = null
         val now = song ?: return@LaunchedEffect
-        SongAboutLoader.load(now, database, app).collect { info.about = it }
+        SongAboutLoader.load(now, database, app, locale).collect { info.about = it }
     }
+    val facts = info.about
+    val source = facts?.let(info::descriptionSource)
+    val description = if (source != null && facts != null && currentId != null) {
+        com.mochyy.mochymusic.i18n.localizedMusicDescription(
+            entity = "song:$currentId",
+            source = source.id,
+            original = textFor(facts, source),
+            publicText = source != AboutSource.Modules,
+            sourceLanguage = facts.wiki?.language.takeIf { source == AboutSource.Wikipedia },
+        )
+    } else null
+    SideEffect { info.localizedAbout = description }
     return info
 }

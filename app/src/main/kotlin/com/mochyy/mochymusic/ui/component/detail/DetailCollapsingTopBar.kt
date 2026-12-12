@@ -153,7 +153,9 @@ fun DetailCollapsingTopBar(
                     .fillMaxWidth()
                     .height(140.dp)
                     .graphicsLayer { alpha = morphProgress }
-                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(backdropTint, Color.Transparent)))
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0f to backdropTint, .62f to backdropTint, 1f to Color.Transparent,
+                    ))
             )
         }
 

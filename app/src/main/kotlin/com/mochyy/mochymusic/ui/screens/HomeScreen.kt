@@ -1819,15 +1819,7 @@ fun HomeScreen(
                                 HomeHeaderIcon(R.drawable.podium_person, R.string.profile_label)
                             }
                         }
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .clickable { navController.navigate(SettingsListRoute) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            HomeHeaderIcon(R.drawable.podium_more, R.string.settings)
-                        }
+                        HomeSettingsButton({ navController.navigate(SettingsListRoute) })
                     }
                 }
             }
@@ -1839,6 +1831,16 @@ fun HomeScreen(
     }
 }
 
+
+@Composable
+internal fun HomeSettingsButton(onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 44.dp) {
+    Box(
+        modifier = Modifier.size(size).clip(CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        HomeHeaderIcon(R.drawable.podium_more, R.string.settings)
+    }
+}
 
 @Composable
 private fun HomeHeaderIcon(icon: Int, label: Int) {

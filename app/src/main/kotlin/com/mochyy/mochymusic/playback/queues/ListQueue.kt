@@ -15,6 +15,7 @@ class ListQueue(
     /** When true (sequential play of a Mix It playlist), turns off persistent shuffle so authored track pairs play in order. */
     val disableShuffle: Boolean = false,
     override val initialShuffle: Boolean? = null,
+    val likedCollection: Boolean = false,
 ) : Queue {
     override val preloadItem: MediaMetadata? = null
 

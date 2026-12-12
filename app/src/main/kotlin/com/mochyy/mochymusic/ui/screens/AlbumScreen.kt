@@ -113,6 +113,12 @@ fun AlbumScreen(
     val releasesForYou by viewModel.releasesForYou.collectAsState()
     val moreByArtist by viewModel.moreByArtist.collectAsState()
     val description by viewModel.description.collectAsState()
+    val localizedDescription = com.mochyy.mochymusic.i18n.localizedMusicDescription(
+        entity = "album:${viewModel.albumId}",
+        source = description?.source.orEmpty(),
+        original = description?.text,
+        publicText = albumWithSongs?.album?.isLocal == false,
+    )
     val loadFailed by viewModel.loadFailed.collectAsState()
     val hideExplicit by rememberPreference(key = HideExplicitKey, defaultValue = false)
     val hideVideoSongs by rememberPreference(key = HideVideoSongsKey, defaultValue = false)
@@ -230,7 +236,7 @@ fun AlbumScreen(
                 onSearchClick = { isSearching = true },
                 title = album.album.title,
                 creators = album.artists.map { CreatorUi(name = it.name, avatarUrl = it.thumbnailUrl, artistId = it.id) },
-                description = description?.takeIf { it.isNotBlank() },
+                description = localizedDescription?.takeIf { it.isNotBlank() },
                 stats = albumStats(
                     year = album.album.year,
                     songCountText = pluralStringResource(R.plurals.n_song, filteredSongs.size, filteredSongs.size),

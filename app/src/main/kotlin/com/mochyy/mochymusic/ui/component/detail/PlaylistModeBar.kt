@@ -2,16 +2,20 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
+import com.mochyy.mochymusic.ui.theme.artworkForeground
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -86,7 +90,6 @@ sealed interface PlaylistModeBar {
     ) : PlaylistModeBar
 }
 
-private val ModeButtonFill = Color.White.copy(alpha = 0.24f)
 private val ModePillShape = RoundedCornerShape(17.dp)
 
 /** the row inside the top bar while a mode is on. sits on the same frost as the normal bar */
@@ -102,25 +105,33 @@ internal fun PlaylistModeBarRow(
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         when (mode) {
             is PlaylistModeBar.Select -> {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SelectTitle(count = mode.count, modifier = Modifier.weight(1f))
-                    SelectAllPill(restoring = mode.restoring, onClick = mode.onToggleAll, modifier = Modifier.weight(1.3f))
-                    ModeCircleButton(
-                        icon = R.drawable.podium_more,
-                        contentDescription = stringResource(R.string.pc_mode_actions),
-                        enabled = mode.count > 0,
-                        onClick = mode.onMore,
-                        touchSize = 48.dp,
-                    )
-                    ModeCircleButton(
-                        icon = R.drawable.podium_close,
-                        contentDescription = stringResource(R.string.pc_mode_stop),
-                        onClick = mode.onClose,
-                        touchSize = 48.dp,
-                    )
+                BoxWithConstraints {
+                    val ink = artworkForeground(tint.value)
+                    val compact = maxWidth < 345.dp * LocalDensity.current.fontScale
+                    val maxPillWidth = (maxWidth * 0.42f).coerceAtLeast(48.dp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        SelectTitle(count = mode.count, ink = ink, modifier = Modifier.weight(1f))
+                        SelectAllPill(mode.restoring, mode.onToggleAll, ink, compact,
+                            Modifier.widthIn(max = maxPillWidth))
+                        ModeCircleButton(
+                            icon = R.drawable.podium_more,
+                            contentDescription = stringResource(R.string.pc_mode_actions),
+                            enabled = mode.count > 0,
+                            onClick = mode.onMore,
+                            touchSize = 48.dp,
+                            ink = ink,
+                        )
+                        ModeCircleButton(
+                            icon = R.drawable.podium_close,
+                            contentDescription = stringResource(R.string.pc_mode_stop),
+                            onClick = mode.onClose,
+                            touchSize = 48.dp,
+                            ink = ink,
+                        )
+                    }
                 }
             }
 
@@ -180,56 +191,57 @@ internal fun PlaylistModeBarRow(
     }
 }
 
-/** "Select" until something is picked, then the count, which rolls up or down as it changes */
 @Composable
-private fun SelectTitle(count: Int, modifier: Modifier = Modifier) {
-    AnimatedContent(
-        targetState = count,
-        transitionSpec = {
-            val up = targetState > initialState
-            (slideInVertically(spring(dampingRatio = 0.75f, stiffness = 600f)) { if (up) it / 2 else -it / 2 } + fadeIn(tween(140)))
-                .togetherWith(slideOutVertically(tween(120)) { if (up) -it / 2 else it / 2 } + fadeOut(tween(100)))
-                .using(SizeTransform(clip = false))
-        },
-        label = "selectTitle",
-        modifier = modifier,
-    ) { shown ->
-        Text(
-            text = if (shown == 0) stringResource(R.string.pc_mode_select) else stringResource(R.string.pc_mode_n_selected, shown),
-            style = PlaylistTitleStyle,
-            color = Color.White,
-        )
+private fun SelectTitle(count: Int, ink: Color, modifier: Modifier = Modifier) {
+    val description = if (count == 0) stringResource(R.string.pc_mode_select)
+        else stringResource(R.string.pc_mode_n_selected, count)
+    val style = PlaylistTitleStyle.copy(fontSize = 16.sp)
+    val measurer = rememberTextMeasurer()
+    val locale = LocalConfiguration.current.locales[0]
+    BoxWithConstraints(modifier.clearAndSetSemantics { contentDescription = description }) {
+        val maxPixels = with(LocalDensity.current) { maxWidth.roundToPx() }
+        val fits = measurer.measure(description, style, maxLines = 1, softWrap = false).size.width <= maxPixels
+        val compact = remember(count, locale) { java.text.NumberFormat.getIntegerInstance(locale).format(count) }
+        Text(if (fits) description else compact, style = style, color = ink, maxLines = 1, softWrap = false,
+            overflow = TextOverflow.Clip)
     }
 }
 
 @Composable
-private fun SelectAllPill(restoring: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun SelectAllPill(restoring: Boolean, onClick: () -> Unit, ink: Color, compact: Boolean, modifier: Modifier) {
     val interaction = remember { MutableInteractionSource() }
-    Box(
+    val label = stringResource(if (restoring) R.string.pc_mode_restore_selection else R.string.pc_mode_select_all)
+    val style = PillLabelStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .pressBounce(interaction)
+            .widthIn(min = 48.dp)
             .heightIn(min = 48.dp)
             .clip(ModePillShape)
-            .background(ModeButtonFill)
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 5.dp),
-    ) {
-        AnimatedContent(
-            targetState = restoring,
-            transitionSpec = {
-                (slideInVertically(spring(dampingRatio = 0.75f, stiffness = 600f)) { it / 2 } + fadeIn(tween(140)))
-                    .togetherWith(slideOutVertically(tween(120)) { -it / 2 } + fadeOut(tween(100)))
-                    .using(SizeTransform(clip = false))
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Button
+                this.onClick { onClick(); true }
             },
-            label = "selectAllLabel",
-        ) { all ->
-            Text(
-                text = stringResource(if (all) R.string.pc_mode_restore_selection else R.string.pc_mode_select_all),
-                style = PillLabelStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
-                color = Color.White,
-                textAlign = TextAlign.Center,
-                )
+    ) {
+        val labelWidth = with(LocalDensity.current) {
+            (measurer.measure(label, style, maxLines = 1, softWrap = false).size.width + 16.dp.roundToPx()).toDp()
+        }
+        val iconOnly = compact || labelWidth > maxWidth
+        Box(
+            Modifier.height(30.dp).widthIn(min = 38.dp)
+                .clip(ModePillShape).background(ink.copy(alpha = 0.18f)).padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (iconOnly) {
+                Icon(painterResource(if (restoring) R.drawable.undo else R.drawable.select_all),
+                    contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
+            } else {
+                Text(label, style = style, color = ink, textAlign = TextAlign.Center, maxLines = 1)
+            }
         }
     }
 }
@@ -246,6 +258,7 @@ private fun ModeCircleButton(
     enabled: Boolean = true,
     filled: Boolean = false,
     touchSize: androidx.compose.ui.unit.Dp = 30.dp,
+    ink: Color = Color.White,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val alpha by animateFloatAsState(if (enabled) 1f else 0.4f, label = "modeButtonAlpha")
@@ -263,13 +276,13 @@ private fun ModeCircleButton(
                 onClick = onClick,
             ),
     ) {
-        Box(Modifier.size(30.dp).background(if (filled) PillFill else ModeButtonFill, CircleShape),
+        Box(Modifier.size(30.dp).background(if (filled) PillFill else ink.copy(alpha = 0.24f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = contentDescription,
-                tint = if (filled) PillContent else Color.White,
+                tint = if (filled) PillContent else ink,
                 modifier = Modifier.size(if (filled) 17.dp else 18.dp),
             )
         }

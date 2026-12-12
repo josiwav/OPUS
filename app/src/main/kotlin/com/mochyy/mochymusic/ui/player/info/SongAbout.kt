@@ -82,16 +82,22 @@ data class StoreLink(val service: AccountService, val url: String)
 /** gathers [SongAbout] off the main thread: the library first, then every source side by side */
 object SongAboutLoader {
     // kept for the run, so closing and opening the sheet again is instant
-    private val cache = ConcurrentHashMap<String, SongAbout>()
+    private val cache = ConcurrentHashMap<Pair<String, String>, SongAbout>()
 
     fun trimMemory() {
         cache.clear()
     }
 
-    fun load(song: MediaMetadata, database: MusicDatabase, context: Context): Flow<SongAbout> = channelFlow {
+    fun load(
+        song: MediaMetadata,
+        database: MusicDatabase,
+        context: Context,
+        locale: java.util.Locale = context.resources.configuration.locales[0],
+    ): Flow<SongAbout> = channelFlow {
+        val key = song.id to locale.toLanguageTag()
         // here rather than at app start: it reads its saved key from disk, which belongs off the main thread
         Musixmatch.init(context)
-        val cached = cache[song.id]
+        val cached = cache[key]
         if (cached != null && cached.factsDone && cached.youtubeDone && cached.musixmatchPageDone) {
             send(cached)
             return@channelFlow
@@ -101,7 +107,7 @@ object SongAboutLoader {
         fun publish(change: (SongAbout) -> SongAbout) {
             state.update(change)
             // a source that said nothing is kept as "still to ask": each remembers a real miss itself, a failed try gets another go
-            cache[song.id] = state.value.let {
+            cache[key] = state.value.let {
                 it.copy(
                     musixmatchDone = it.musixmatch != null,
                     musixmatchPageDone = it.musixmatch?.pageRead == true,
@@ -134,7 +140,7 @@ object SongAboutLoader {
             publish { about -> about.withGenius(found).withLinks(song) }
         }
         launch {
-            val found = if (artistName.isBlank()) null else Wikipedia.song(song.title, artistName)
+            val found = if (artistName.isBlank()) null else Wikipedia.song(song.title, artistName, locale.language)
             publish { it.copy(wikiDone = true, wiki = found) }
         }
         launch {

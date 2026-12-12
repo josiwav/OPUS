@@ -437,6 +437,8 @@ class MusicService :
 
     private var currentQueue: Queue = EmptyQueue
     var queueTitle: String? = null
+    private val _playingLikedCollection = MutableStateFlow(false)
+    val playingLikedCollection = _playingLikedCollection.asStateFlow()
 
     // Bumped whenever the queue is replaced, so in-flight loads for an old queue don't append to the new one.
     private var queueGeneration = 0
@@ -1551,9 +1553,10 @@ class MusicService :
 
                         val restoredQueue = queue.toQueue().withRestoredManualSongs()
 
+                        val generation = queueGeneration
                         scope.launch {
                             playerInitialized.first { it }
-                            if (isActive) {
+                            if (isActive && generation == queueGeneration) {
                                 playQueue(
                                     queue = restoredQueue,
                                     playWhenReady = false,
@@ -2011,6 +2014,7 @@ class MusicService :
             startIndex = startIndex,
             position = position,
             playlistId = savedPlaylistId,
+            likedCollection = likedCollection,
         )
     }
 
@@ -2361,6 +2365,7 @@ class MusicService :
         currentQueue = queue
         radioByChoice = false
         val listQueue = queue as? ListQueue
+        _playingLikedCollection.value = listQueue?.likedCollection == true
         if (listQueue?.playlistId != null) {
             // Keep offload off while loading a playlist that may have Mix It enabled so PCM reaches the transition renderer
             runCatching { player.setOffloadEnabled(false) }
@@ -2485,7 +2490,8 @@ class MusicService :
 
     // autoplay after a playlist or an album ends is the switch's to say; a song's radio, tapped or started by hand, always carries on, and switching autoplay off for a playlist used to stop those too
     private fun keepsFindingMore(): Boolean =
-        isInfiniteQueueEnabled() || (!com.mochyy.mochymusic.utils.OfflineMode.isOn && (radioByChoice || currentQueue.isSongRadio))
+        !playingLikedCollection.value &&
+            (isInfiniteQueueEnabled() || (!com.mochyy.mochymusic.utils.OfflineMode.isOn && (radioByChoice || currentQueue.isSongRadio)))
 
     private fun isInfiniteQueueEnabled(): Boolean {
         // its songs come from YouTube radios
@@ -2645,7 +2651,7 @@ class MusicService :
      */
     private fun ensureQueueRunway() {
         if (!playerInitialized.value) return
-        if (initialQueueLoading || runwayJob?.isActive == true) return
+        if (initialQueueLoading || playingLikedCollection.value || runwayJob?.isActive == true) return
         if (player.mediaItemCount == 0) return
         if (dataStore.get(DisableLoadMoreWhenRepeatAllKey, false) && player.repeatMode == REPEAT_MODE_ALL) return
         val lowOnSongs = upcomingItemCount(QUEUE_RUNWAY_SIZE + 1) <= QUEUE_RUNWAY_SIZE
@@ -2905,6 +2911,7 @@ class MusicService :
             applyShuffleOrder(player.currentMediaItemIndex, player.mediaItemCount, shufflePlaylistFirst)
         }
         currentQueue = moreFrom
+        _playingLikedCollection.value = false
         radioByChoice = true
         queueTitle = getString(R.string.radio_queue_title, title)
         showBanner(getString(R.string.radio_started, title))
@@ -4819,7 +4826,7 @@ class MusicService :
 
     // a cheap fingerprint of everything in the queue and automix files: the songs, where in them we are, and how they play
     private fun queueKey(): Int {
-        var key = java.util.Objects.hash(queueTitle, activePlaylistId, player.currentMediaItemIndex, player.shuffleModeEnabled, player.repeatMode, player.playWhenReady, playerVolume.value)
+        var key = java.util.Objects.hash(queueTitle, activePlaylistId, playingLikedCollection.value, player.currentMediaItemIndex, player.shuffleModeEnabled, player.repeatMode, player.playWhenReady, playerVolume.value)
         for (i in 0 until player.mediaItemCount) {
             val item = player.getMediaItemAt(i)
             key = 31 * key + item.mediaId.hashCode()

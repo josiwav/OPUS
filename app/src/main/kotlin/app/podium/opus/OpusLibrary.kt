@@ -1,5 +1,7 @@
 package app.podium.opus
 
+import com.mochyy.mochymusic.extensions.filterVideoSongs
+import com.mochyy.mochymusic.extensions.filterExplicit
 import app.podium.core.model.AlbumId
 import app.podium.core.model.ArtistId
 import app.podium.core.model.LibraryGrouping
@@ -87,6 +89,7 @@ internal class OpusLocalLibrary(
                 val albums = LibraryIndex.albums(tracks)
                 val summary = it.toVintageArtist().copy(
                     id = id,
+                    artworkUri = null,
                     albumCount = albums.size,
                     covers = albums.mapNotNull(LibraryAlbum::artworkUri).distinct().take(6),
                 )
@@ -125,6 +128,12 @@ internal class OpusFavorites(
     private val sync: SyncUtils,
 ) : FavoritesRepository {
     val tracks = database.likedSongsByCreateDateAsc().map { it.map { song -> index.remember(song.toMediaMetadata()) } }
+    fun visibleTracks(contentFilters: kotlinx.coroutines.flow.Flow<Pair<Boolean, Boolean>>) =
+        combine(database.likedSongsByCreateDateAsc(), contentFilters) { songs, (hideExplicit, hideVideoSongs) ->
+            songs.filterExplicit(hideExplicit).filterVideoSongs(hideVideoSongs)
+                .map { index.remember(it.toMediaMetadata()) }
+        }.flowOn(Dispatchers.Default)
+
     override val favorites = tracks.map { tracks -> tracks.mapTo(mutableSetOf()) { it.id } }
         .flowOn(Dispatchers.Default)
         .stateIn<Set<TrackId>>(scope, SharingStarted.WhileSubscribed(5_000), emptySet())

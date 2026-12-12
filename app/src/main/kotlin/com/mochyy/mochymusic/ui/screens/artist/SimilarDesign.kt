@@ -386,6 +386,7 @@ internal fun SimilarPage(
             onBackClick = { navController.navigateUp() },
             onBackLongClick = { navController.backToMain() },
             onProfileClick = { navController.navigateToTab("settings") },
+            onSettingsClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
         )
     }
     }

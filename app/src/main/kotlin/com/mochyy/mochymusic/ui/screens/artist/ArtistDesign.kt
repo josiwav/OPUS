@@ -757,8 +757,7 @@ internal fun ArtistTopBar(
     onBackClick: () -> Unit,
     onBackLongClick: () -> Unit,
     onProfileClick: () -> Unit,
-    artworkFade: (() -> Float)? = null,
-    pageSurface: Color = Color.Unspecified,
+    onSettingsClick: () -> Unit,
 ) {
     val density = LocalDensity.current
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
@@ -771,11 +770,9 @@ internal fun ArtistTopBar(
                     .fillMaxWidth()
                     .height(statusBarTop + 96.dp)
                     .drawWithCache {
-                        val base = if (artworkFade == null) background.value else pageSurface
-                        val backdrop = Brush.verticalGradient(listOf(base, Color.Transparent))
-                        onDrawBehind {
-                            drawRect(backdrop, alpha = morph().coerceIn(0f, 1f) * (artworkFade?.invoke() ?: 1f))
-                        }
+                        val base = background.value
+                        val backdrop = Brush.verticalGradient(0f to base, 0.62f to base, 1f to Color.Transparent)
+                        onDrawBehind { drawRect(backdrop, alpha = morph().coerceIn(0f, 1f)) }
                     }
             )
         }
@@ -803,9 +800,7 @@ internal fun ArtistTopBar(
                     painter = painterResource(R.drawable.podium_chevron_left),
                     contentDescription = stringResource(R.string.back_button_desc),
                     tint = Color.White,
-                    modifier = Modifier
-                        .size(16.dp)
-                        .offset(x = 2.dp),
+                    modifier = Modifier.size(16.dp),
                 )
             }
             Text(
@@ -824,6 +819,7 @@ internal fun ArtistTopBar(
                     },
             )
             SearchAvatar(imageUrl = profileImage, onClick = onProfileClick, size = 32.dp)
+            com.mochyy.mochymusic.ui.screens.HomeSettingsButton(onSettingsClick, size = 40.dp)
         }
     }
 }

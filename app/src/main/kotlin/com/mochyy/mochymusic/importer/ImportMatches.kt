@@ -31,6 +31,7 @@ data class TrackMatch(
     val songArtists: List<String> = emptyList(),
     val songDuration: Int? = null,
     val songThumbnail: String? = null,
+    val songArtistIds: List<String?> = emptyList(),
 ) {
     val track: ImportedTrack
         get() = ImportedTrack(title = title, artist = artist, album = album, durationMs = durationMs)
@@ -38,7 +39,7 @@ data class TrackMatch(
     fun pinnedSong(): SongItem = SongItem(
         id = songId,
         title = songTitle ?: title,
-        artists = songArtists.ifEmpty { listOf(artist) }.map { Artist(name = it, id = null) },
+        artists = songArtists.ifEmpty { listOf(artist) }.mapIndexed { index, name -> Artist(name, songArtistIds.getOrNull(index)) },
         duration = songDuration,
         thumbnail = songThumbnail ?: "https://i.ytimg.com/vi/$songId/hqdefault.jpg",
     )
@@ -90,6 +91,7 @@ class ImportMatches private constructor(private val file: File) {
             pinned = true,
             songTitle = song.title,
             songArtists = song.artists.map { it.name },
+            songArtistIds = song.artists.map { it.id },
             songDuration = song.duration,
             songThumbnail = song.thumbnail,
         )

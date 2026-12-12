@@ -48,7 +48,7 @@ class Opus121CollectionsTest {
     }
 
     @Test
-    fun favoriteDateOrderInterleavesSourcesAndKeepsDeviceFolderFiltering() = runBlocking {
+    fun favoriteDateOrderInterleavesSourcesAndRetainsUnavailableLocalLikes() = runBlocking {
         val localSource = SourceId("local")
         val onlineSource = SourceId("online")
         fun track(source: SourceId, key: String) =
@@ -61,9 +61,10 @@ class Opus121CollectionsTest {
         val collection = favoriteCollections(
             flowOf("account"), flowOf(LibraryState.Ready(listOf(a, c))),
             flowOf(listOf(undated, a, hidden, b, c)),
-            isLocal = { it.sourceId == localSource }, isOnline = { it.sourceId == onlineSource },
+            isLocal = { it.sourceId == localSource },
         ).first()
-        assertEquals(listOf(c, b, a, undated), collection.tracks)
+        assertEquals(listOf(c.id, b.id, hidden.id, a.id, undated.id), collection.tracks.map { it.id })
+        assertTrue(collection.tracks[2].availability is app.podium.core.model.Availability.Unavailable)
         assertEquals("account", collection.account)
         assertFalse(collection.loading)
     }

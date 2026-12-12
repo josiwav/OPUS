@@ -1437,7 +1437,12 @@ internal fun ScreenContent(
             val collection = favoriteCollection(graph)
             val online = rememberValidatedInternet()
             refreshFavoriteCollection(graph, collection.account, online)
-            val playable = remember(collection.tracks, online) { collection.playable(graph, online) }
+            val downloads by com.mochyy.mochymusic.LocalDownloadUtil.current.downloads.collectAsStateWithLifecycle()
+            val playable = remember(collection.tracks, online, downloads) {
+                collection.playable(graph, online, downloads.filterValues {
+                    it.state == androidx.media3.exoplayer.offline.Download.STATE_COMPLETED
+                }.keys)
+            }
             val overlay = app.podium.core.designsystem.component.LocalOverlayHost.current
             val actions = rememberOnlineActions(graph, navigator)
             FavoritesScreen(collection.tracks, playable, collection.loading, favoriteControls(graph, navigator, collection.account),

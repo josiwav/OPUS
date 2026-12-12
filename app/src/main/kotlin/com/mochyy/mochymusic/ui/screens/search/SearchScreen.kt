@@ -296,8 +296,14 @@ fun SearchScreen(
             progressProvider = progressProvider,
             pureBlack = pureBlack,
             title = stringResource(R.string.search),
+            trailingWidth = 88.dp,
             trailing = {
-                SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { navController.navigateToTab("settings") })
+                androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { navController.navigateToTab("settings") })
+                    com.mochyy.mochymusic.ui.screens.HomeSettingsButton(
+                        { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
+                    )
+                }
             },
         ) {
             SearchField(

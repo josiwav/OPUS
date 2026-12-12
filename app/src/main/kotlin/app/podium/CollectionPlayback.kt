@@ -63,6 +63,7 @@ internal fun collectionControls(
     historyKey: String? = null,
     controller: PlaybackController = graph.playbackController,
     previousIds: Set<CollectionPlaybackId> = emptySet(),
+    likedCollection: Boolean = false,
 ): CollectionControls {
     val store = graph.collectionShuffle
     val snapshot by controller.snapshot.collectAsStateWithLifecycle()
@@ -79,7 +80,7 @@ internal fun collectionControls(
                 "requested_slot" to requested, "mode" to "vintage")
         }
         graph.catalog.remember(tracks)
-        controller.playIdentifiedCollection(tracks.map { it.id }, index, label, id, shuffle, origin)
+        controller.playIdentifiedCollection(tracks.map { it.id }, index, label, id, shuffle, origin, likedCollection)
         navigator.showNowPlaying()
     }
 

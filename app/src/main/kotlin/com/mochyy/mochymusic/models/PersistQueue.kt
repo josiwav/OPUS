@@ -21,6 +21,8 @@ sealed class QueueType : Serializable {
 }
 
 sealed class QueueData : Serializable {
+    object LikedCollection : QueueData()
+
     data class YouTubeData(
         val endpoint: String,
         val continuation: String? = null

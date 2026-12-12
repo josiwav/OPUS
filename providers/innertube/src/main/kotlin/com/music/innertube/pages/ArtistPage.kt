@@ -33,6 +33,7 @@ data class ArtistPage(
     val descriptionRuns: List<Run>? = null,
     /** whether the signed-in account follows this channel; null when signed out or not said */
     val subscribed: Boolean? = null,
+    val profilePhotoUrl: String? = null,
 ) {
     companion object {
         fun fromSectionListRendererContent(content: SectionListRenderer.Content): ArtistSection? {

@@ -39,7 +39,7 @@
     <string name="pc_mode_actions">Acciones para las canciones elegidas</string>
     <string name="pc_mode_stop">Detener selección</string>
     <string name="pc_mode_select">Seleccionar</string>
-    <string name="pc_mode_n_selected">%1$d seleccionadas</string>
+    <string name="pc_mode_n_selected">%1$d en selección</string>
     <string name="pc_mode_deselect_all">Deseleccionar todo</string>
     <string name="pc_mode_select_all">Seleccionar todo</string>
     <string name="pc_mode_restore_selection">Restaurar selección anterior</string>

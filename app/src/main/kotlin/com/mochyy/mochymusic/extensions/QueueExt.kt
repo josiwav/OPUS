@@ -24,7 +24,8 @@ fun Queue.toPersistQueue(
             items = items,
             mediaItemIndex = mediaItemIndex,
             position = position,
-            queueType = QueueType.LIST
+            queueType = QueueType.LIST,
+            queueData = QueueData.LikedCollection.takeIf { likedCollection },
         )
         is YouTubeQueue -> {
 
@@ -81,7 +82,8 @@ fun PersistQueue.toQueue(): Queue {
             title = title,
             items = items.map { it.toMediaItem() },
             startIndex = mediaItemIndex,
-            position = position
+            position = position,
+            likedCollection = queueData is QueueData.LikedCollection,
         )
         is QueueType.YOUTUBE -> {
 

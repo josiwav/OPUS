@@ -1644,26 +1644,42 @@ interface DatabaseDao {
         mediaMetadata: MediaMetadata,
         block: (SongEntity) -> SongEntity = { it },
     ) {
-        if (insert(mediaMetadata.toSongEntity().let(block)) == -1L) return
+        val inserted = insert(mediaMetadata.toSongEntity().let(block)) != -1L
+        if (inserted || (mediaMetadata.artists.isNotEmpty() && songEditBlocking(mediaMetadata.id)?.artistList == null)) {
+            storeSongCredits(mediaMetadata.id, mediaMetadata.artists, preserveExisting = !inserted)
+        }
+    }
 
-        mediaMetadata.artists.filterNot { it.name.looksLikeTimestampName() }.forEachIndexed { index, artist ->
-            val artistId = artist.id ?: artistByName(artist.name)?.id ?: ArtistEntity.generateArtistId()
-
-            insert(
-                ArtistEntity(
-                    id = artistId,
-                    name = artist.name,
-                    channelId = artist.id,
-                )
-            )
-
-            insert(
-                SongArtistMap(
-                    songId = mediaMetadata.id,
-                    artistId = artistId,
-                    position = index,
-                )
-            )
+    // Import and refresh write credits for the exact same song id. A partial provider response
+    // can add credits, but has no authority to erase the other performers of that recording.
+    private fun storeSongCredits(songId: String, credits: List<MediaMetadata.Artist>, preserveExisting: Boolean) {
+        if (credits.isEmpty() && preserveExisting) return
+        val current = songArtistMap(songId).sortedBy { it.position }
+        val existing = if (preserveExisting) getSongByIdBlocking(songId)?.artists.orEmpty() else emptyList()
+        val currentById = existing.associateBy { it.id }
+        val distinctCredits = credits.distinctBy { it.id?.let { id -> "id:$id" } ?: "name:${it.name.trim().lowercase()}" }
+        val knownIds = distinctCredits.mapNotNullTo(HashSet()) { it.id }
+        val incomingNames = distinctCredits.groupBy { it.name.trim().lowercase() }
+        val existingNames = existing.groupBy { it.name.trim().lowercase() }
+        val upgradedIds = mutableMapOf<String, String>()
+        val incoming = distinctCredits.filter { it.name.isNotBlank() && !it.name.looksLikeTimestampName() }.map { credit ->
+            val name = credit.name.trim().lowercase()
+            val sameName = existingNames[name]?.singleOrNull()?.takeIf { incomingNames[name]?.size == 1 }
+            val id = credit.id ?: sameName?.id ?: ArtistEntity.generateArtistId()
+            if (credit.id != null && id !in currentById && sameName != null && sameName.channelId == null &&
+                !sameName.isYouTubeArtist && sameName.id !in knownIds
+            ) {
+                upgradedIds[sameName.id] = id
+            }
+            insert(ArtistEntity(id = id, name = credit.name, channelId = credit.id))
+            id
+        }.distinct()
+        val previous = if (preserveExisting) current.map { upgradedIds[it.artistId] ?: it.artistId } else emptyList()
+        val merged = (if (incoming.containsAll(previous)) incoming else previous + incoming).distinct()
+        if (merged == current.map { it.artistId }) return
+        current.forEach(::delete)
+        merged.forEachIndexed { position, id ->
+            insert(SongArtistMap(songId = songId, artistId = id, position = position))
         }
     }
 
@@ -1736,25 +1752,7 @@ interface DatabaseDao {
                 libraryRemoveToken = mediaMetadata.libraryRemoveToken
             ),
         )
-        songArtistMap(song.id).forEach(::delete)
-        mediaMetadata.artists.forEachIndexed { index, artist ->
-            val artistId = artist.id ?: artistByName(artist.name)?.id ?: ArtistEntity.generateArtistId()
-
-            insert(
-                ArtistEntity(
-                    id = artistId,
-                    name = artist.name,
-                    channelId = artist.id,
-                ),
-            )
-            insert(
-                SongArtistMap(
-                    songId = song.id,
-                    artistId = artistId,
-                    position = index,
-                ),
-            )
-        }
+        storeSongCredits(song.id, mediaMetadata.artists, preserveExisting = edit?.artistList == null)
     }
 
     @Update

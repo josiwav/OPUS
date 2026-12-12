@@ -113,7 +113,7 @@ fun AboutSongSheet(
                         SourceChip(source) { showSources = true }
                     }
                     Spacer(Modifier.height(12.dp))
-                    AboutCard(about, source, onSwitch = { setSourceId(it.id) })
+                    AboutCard(song.id, about, source, onSwitch = { setSourceId(it.id) })
                     if (about.artists.isNotEmpty()) {
                         InfoDivider()
                         InfoSectionTitle(stringResource(R.string.pc_about_by))
@@ -196,9 +196,15 @@ private fun SourceChip(source: AboutSource, onClick: () -> Unit) {
 
 /** the text of the picked source, or a placeholder while it loads, or a nudge to the other one */
 @Composable
-private fun AboutCard(about: SongAbout, source: AboutSource, onSwitch: (AboutSource) -> Unit) {
+private fun AboutCard(songId: String, about: SongAbout, source: AboutSource, onSwitch: (AboutSource) -> Unit) {
     val uriHandler = LocalUriHandler.current
-    val text = textFor(about, source)
+    val text = com.mochyy.mochymusic.i18n.localizedMusicDescription(
+        entity = "song:$songId",
+        source = pageFor(about, source) ?: source.id,
+        original = textFor(about, source),
+        publicText = source != AboutSource.Modules,
+        sourceLanguage = about.wiki?.language.takeIf { source == AboutSource.Wikipedia },
+    )
     val done = doneFor(about, source)
     InfoCard {
         // no weight here: inside the scrolling sheet a weighted text got only the card's minimum height and long ones were cut off

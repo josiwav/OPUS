@@ -119,7 +119,7 @@ class ArtistViewModel @Inject constructor(
     /** the round photo from YouTube Music, the banner, motion and name logo from Apple Music */
     val header: StateFlow<ArtistHeader?> = combine(_page, libraryArtist, _apple, _canvasMotion) { page, library, apple, canvas ->
         val name = page?.artist?.title ?: library?.artist?.name ?: return@combine null
-        val photo = page?.artist?.thumbnail ?: library?.artist?.thumbnailUrl
+        val photo = page?.takeIf { it.artist.id == artistId }?.profilePhotoUrl
         ArtistHeader(
             id = artistId,
             name = name,

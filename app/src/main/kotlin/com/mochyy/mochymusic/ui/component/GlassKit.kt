@@ -448,6 +448,7 @@ fun GlassPillBackground(
     fallbackMaskParam: Float = 0.72f,
     coarseSampling: Boolean = false,
     neutralBackdrop: Boolean = false,
+    missingBackdropColor: Color? = null,
     modifier: Modifier = Modifier
 ) {
     var position by remember { mutableStateOf(Offset.Zero) }
@@ -468,7 +469,7 @@ fun GlassPillBackground(
             state = state,
             radius = radius,
             tint = tint,
-            foundationColor = foundationColor,
+            foundationColor = foundationColor ?: missingBackdropColor,
             accentWash = accentWash,
             neutralBackdrop = neutralBackdrop,
             progressive = progressive,
@@ -504,15 +505,18 @@ fun GlassPillBackground(
         if (foundationColor != null) {
             drawRect(color = foundationColor, size = fullSize)
         }
-        if (!disableBlur && (!neutralBackdrop || radius() > 0.5f)) {
-            val node = state.renderNode
-            if (node != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && glassNodeHasContent(node)) {
-                val relX = position.x - state.rootPosition.x
-                val relY = position.y - state.rootPosition.y
-                translate(left = -relX, top = -relY) {
-                    drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
-                }
+        val node = state.renderNode
+        val wantsBackdrop = !disableBlur && (!(neutralBackdrop || missingBackdropColor != null) || radius() > 0.5f)
+        if (wantsBackdrop && node != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            drawContext.canvas.nativeCanvas.isHardwareAccelerated && glassNodeHasContent(node)
+        ) {
+            val relX = position.x - state.rootPosition.x
+            val relY = position.y - state.rootPosition.y
+            translate(left = -relX, top = -relY) {
+                drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
             }
+        } else if (missingBackdropColor != null) {
+            drawRect(color = missingBackdropColor, size = fullSize)
         }
         if (tint != Color.Transparent) {
             drawRect(color = tint, size = fullSize)

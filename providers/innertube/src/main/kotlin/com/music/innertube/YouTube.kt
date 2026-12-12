@@ -432,6 +432,8 @@ object YouTube {
             ?: response.header?.musicImmersiveHeaderRenderer?.description?.runs?.let(::mapRuns)
 
         ArtistPage(
+            profilePhotoUrl = response.header?.musicVisualHeaderRenderer?.foregroundThumbnail
+                ?.musicThumbnailRenderer?.getThumbnailUrl()?.takeIf { it.isNotBlank() },
             artist = ArtistItem(
                 id = browseId,
                 title = response.header?.musicImmersiveHeaderRenderer?.title?.runs?.firstOrNull()?.text

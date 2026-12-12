@@ -45,7 +45,7 @@ interface PlaybackController {
 
     fun playIdentifiedCollection(
         tracks: List<TrackId>, startIndex: Int, contextLabel: String, collectionId: CollectionPlaybackId,
-        shuffle: Boolean, origin: RemoteContext? = null,
+        shuffle: Boolean, origin: RemoteContext? = null, likedCollection: Boolean = false,
     ) {
         if (origin == null) playContext(tracks, startIndex, contextLabel, shuffle)
         else playCollection(tracks, startIndex, contextLabel, origin, shuffle)
