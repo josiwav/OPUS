@@ -490,7 +490,8 @@ constructor(
             val path = mediaItems.firstOrNull()?.mediaId?.split("/")
                 ?: return@future defaultResult
 
-            when (path.firstOrNull()) {
+            var collectionId: app.podium.player.api.CollectionPlaybackId? = null
+            val resolved = when (path.firstOrNull()) {
                 MusicService.SONG -> {
                     val songId = path.getOrNull(1) ?: return@future defaultResult
                     val allSongs = database.songsByCreateDateAsc().first()
@@ -516,6 +517,7 @@ constructor(
                     val songId = path.getOrNull(2) ?: return@future defaultResult
                     val albumId = path.getOrNull(1) ?: return@future defaultResult
                     val albumWithSongs = database.albumWithSongs(albumId).first() ?: return@future defaultResult
+                    collectionId = app.podium.opusAlbumPlaybackId(albumWithSongs.album.id, albumWithSongs.album.isLocal)
                     MediaItemsWithStartPosition(
                         albumWithSongs.songs.map { it.toMediaItem() },
                         albumWithSongs.songs.indexOfFirst { it.id == songId }.takeIf { it != -1 } ?: 0,
@@ -672,6 +674,11 @@ constructor(
 
                 else -> defaultResult
             }
+            MediaItemsWithStartPosition(
+                service.markSessionQueue(resolved.mediaItems, collectionId),
+                resolved.startIndex,
+                resolved.startPositionMs,
+            )
         }
     }
 

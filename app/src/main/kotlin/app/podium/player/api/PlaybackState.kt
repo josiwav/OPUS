@@ -97,6 +97,7 @@ data class NowPlayingItem(
     val servedBy: SourceId? = null,
     /** A song, or the audio of a video (Now Playing says which, D-74). */
     val kind: MediaKind = MediaKind.SONG,
+    val displayedQueuePosition: QueuePosition? = null,
 )
 
 data class PlaybackSnapshot(
@@ -177,6 +178,8 @@ data class QueueView(
      */
     val readOnly: Boolean = false,
     val hidden: Boolean = false,
+    val collectionId: CollectionPlaybackId? = null,
+    val displayedPosition: QueuePosition? = null,
 ) {
     /** The label belongs to the current context or radio, never to a manually queued or autoplay item. */
     fun playbackContext(uid: QueueUid?): String? {

@@ -209,7 +209,14 @@ fun ArtistScreen(
     val signedIn = rememberYouTubeSignedIn()
 
     val name = header?.name ?: page?.artist?.title ?: libraryArtist?.artist?.name.orEmpty()
-    val photo = header?.takeIf { it.id == viewModel.artistId }?.avatarUrl
+    val photos = remember(viewModel.artistId, page, libraryArtist, header) {
+        com.mochyy.mochymusic.viewmodels.artistProfilePhotos(viewModel.artistId, page, libraryArtist?.artist)
+            .ifEmpty { listOfNotNull(header?.takeIf { it.id == viewModel.artistId }?.avatarUrl?.takeIf(String::isNotBlank)) }
+            .map { it.resize(1200, 1200) }
+            .distinct()
+    }
+    var unavailablePhotos by remember(viewModel.artistId, photos) { mutableStateOf(emptySet<String>()) }
+    val photo = photos.firstOrNull { it !in unavailablePhotos }
     val shelves = remember(page) { page?.let { ArtistShelves(it.sections) } }
     val youtubeBio = page?.description?.takeIf { it.isNotBlank() }
     val bio = com.mochyy.mochymusic.i18n.localizedMusicDescription(
@@ -395,7 +402,8 @@ fun ArtistScreen(
                 .fillMaxSize()
         ) {
             ArtistBanner(
-                photoUrl = photo?.resize(1200, 1200),
+                photoUrl = photo,
+                onPhotoError = { url -> unavailablePhotos = unavailablePhotos + url },
                 stillUrl = null,
                 motionUrl = null,
                 playMotion = { false },
@@ -488,7 +496,7 @@ fun ArtistScreen(
                             onReleasePlay = {
                                 when {
                                     releasePlaying -> playerConnection.togglePlayPause()
-                                    releaseAlbum != null -> playerConnection.playQueue(YouTubeAlbumRadio(releaseAlbum.playlistId))
+                                    releaseAlbum != null -> playerConnection.playQueue(YouTubeAlbumRadio(releaseAlbum.playlistId, collectionId = app.podium.opusAlbumPlaybackId(releaseAlbum.browseId)))
                                     releaseSong != null -> playSong(releaseSong)
                                 }
                             },

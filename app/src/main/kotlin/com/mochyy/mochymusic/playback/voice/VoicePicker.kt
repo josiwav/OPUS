@@ -115,7 +115,10 @@ class VoicePicker(
             ?.let { listQueue(it.artist.name, database.artistSongsByCreateDateAsc(it.id).first(), request.shuffle) }
         is VoiceRequest.Album -> database.searchAlbums(request.title).first()
             .maxByOrNull { VoiceSearch.nameMatch(it.album.title, request.title) }
-            ?.let { listQueue(it.album.title, database.albumSongs(it.id).first(), request.shuffle) }
+            ?.let { result ->
+                listQueue(result.album.title, database.albumSongs(result.id).first(), request.shuffle,
+                    app.podium.opusAlbumPlaybackId(result.id, result.album.isLocal))
+            }
         is VoiceRequest.Song -> librarySongs(request.text)
         is VoiceRequest.Top -> librarySongs(request.text)
         else -> null
@@ -162,7 +165,7 @@ class VoicePicker(
 
     private suspend fun albumQueue(album: AlbumItem, shuffle: Boolean): Queue? {
         val page = YouTube.album(album.browseId).getOrThrow()
-        return songsQueue(page.album.title, page.songs, shuffle)
+        return songsQueue(page.album.title, page.songs, shuffle, app.podium.opusAlbumPlaybackId(album.browseId))
     }
 
     private suspend fun foundPlaylist(name: String, shuffle: Boolean): Queue? {
@@ -217,15 +220,24 @@ class VoicePicker(
     private fun radio(song: SongItem): Queue =
         YouTubeQueue(song.endpoint ?: WatchEndpoint(videoId = song.id), song.toMediaMetadata())
 
-    private fun songsQueue(title: String, songs: List<SongItem>, shuffle: Boolean): Queue? =
-        itemsQueue(title, songs.filterExplicit(hideExplicit).filterVideoSongs(hideVideos).map { it.toMediaItem() }, shuffle)
+    private fun songsQueue(
+        title: String, songs: List<SongItem>, shuffle: Boolean,
+        collectionId: app.podium.player.api.CollectionPlaybackId? = null,
+    ): Queue? =
+        itemsQueue(title, songs.filterExplicit(hideExplicit).filterVideoSongs(hideVideos).map { it.toMediaItem() }, shuffle, collectionId)
 
-    private fun listQueue(title: String, songs: List<Song>, shuffle: Boolean): Queue? =
-        itemsQueue(title, songs.map { it.toMediaItem() }, shuffle)
+    private fun listQueue(
+        title: String, songs: List<Song>, shuffle: Boolean,
+        collectionId: app.podium.player.api.CollectionPlaybackId? = null,
+    ): Queue? =
+        itemsQueue(title, songs.map { it.toMediaItem() }, shuffle, collectionId)
 
-    private fun itemsQueue(title: String, items: List<MediaItem>, shuffle: Boolean): Queue? {
+    private fun itemsQueue(
+        title: String, items: List<MediaItem>, shuffle: Boolean,
+        collectionId: app.podium.player.api.CollectionPlaybackId? = null,
+    ): Queue? {
         if (items.isEmpty()) return null
-        return ListQueue(title = title, items = if (shuffle) items.shuffled() else items)
+        return ListQueue(title = title, items = if (shuffle) items.shuffled() else items, collectionId = collectionId)
     }
 
     private companion object {

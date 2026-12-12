@@ -635,7 +635,11 @@ internal class NowPlayingParts(
     val actionsVisible: Boolean = true,
     val optionsInUse: Boolean = false,
     val onTrayHeld: (Boolean) -> Unit = {},
-)
+) {
+    val queuePosition get() = if (queueHidden) null else (
+        item.displayedQueuePosition ?: app.podium.player.api.QueuePosition.full(item.indexInQueue, item.queueSize)
+    )
+}
 
 /** Tall screens: the same stacked composition in every theme (D-103). */
 @Composable
@@ -861,7 +865,9 @@ internal fun StatusColumn(
     if (!showFacts && (!showEnvironment || p.environment == null) && p.sleepNote == null && note == null) return
     val quiet = colors.labelSecondary
     Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        if (showFacts && !p.queueHidden) PodiumText(app.podium.core.designsystem.i18n.uiText("${p.item.indexInQueue + 1} of ${p.item.queueSize}"), type.caption, colors.labelSecondary)
+        if (showFacts) p.queuePosition?.let {
+            PodiumText(androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_queue_position, it.position, it.total), type.caption, colors.labelSecondary)
+        }
         if (showFacts) QualityLabel.forNowPlaying(p.snapshot.quality)?.let { QualityChip(it) }
         if (showEnvironment) p.environment?.let { PodiumText(app.podium.core.designsystem.i18n.uiText(it), type.caption, quiet) }
         p.sleepNote?.let { PodiumText(app.podium.core.designsystem.i18n.uiText(it), type.caption, colors.labelSecondary) }
@@ -948,7 +954,10 @@ private fun StatusSlot(p: NowPlayingParts) {
     val quiet = if (colors.isTonal) colors.labelSecondary else colors.labelTertiary
     Column(Modifier.fillMaxWidth().height(maxOf(34.dp, lineHeight * 2 + 4.dp)), verticalArrangement = Arrangement.Center) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            PodiumText(app.podium.core.designsystem.i18n.uiText(if (p.queueHidden) "" else "${p.item.indexInQueue + 1} of ${p.item.queueSize}"), type.caption, quiet)
+            val position = p.queuePosition?.let {
+                androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_queue_position, it.position, it.total)
+            }
+            PodiumText(position.orEmpty(), type.caption, quiet)
             quality?.let { PodiumText(it, type.caption, quiet) }
         }
         PodiumText(

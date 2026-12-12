@@ -3,6 +3,9 @@
 package com.mochyy.mochymusic.ui.screens
 
 import com.mochyy.mochymusic.ui.theme.OpusForeground
+import app.podium.player.api.collectionTransport
+import app.podium.player.api.CollectionTransport
+import app.podium.opusAlbumPlaybackId
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -230,7 +233,16 @@ fun AlbumScreen(
 
         if (!isSearching) item(key = "album_header", contentType = "header") {
             // read here, not at the top of the screen: a track change then only redraws the header
-            val isThisAlbum = mediaMetadata?.album?.id == album.album.id
+            val albumId = opusAlbumPlaybackId(album.album.id, album.album.isLocal)
+            val queue by playerConnection.queueSnapshot.collectAsState()
+            val playbackState by playerConnection.playbackState.collectAsState()
+            val playbackIntent by playerConnection.playbackIntent.collectAsState()
+            val albumTransport = collectionTransport(
+                requested = albumId,
+                active = queue.collectionId,
+                resumable = queue.currentIndex in queue.items.indices && playbackState != androidx.media3.common.Player.STATE_ENDED,
+                playing = playbackIntent,
+            )
             PlaylistHeader(
                 actionOpacity = 0.88f,
                 onSearchClick = { isSearching = true },
@@ -244,12 +256,19 @@ fun AlbumScreen(
                     explicit = album.album.explicit,
                     explicitTag = stringResource(R.string.album_explicit_tag),
                 ),
-                isPlaying = isThisAlbum && isPlaying,
+                isPlaying = albumTransport == CollectionTransport.PAUSE,
                 onPlayClick = {
-                    when {
-                        isThisAlbum && isPlaying -> playerConnection.player.pause()
-                        isThisAlbum -> playerConnection.player.play()
-                        else -> play(shuffled = playerConnection.shuffleModeEnabled.value)
+                    val current = playerConnection.queueSnapshot.value
+                    when (collectionTransport(
+                        requested = albumId,
+                        active = current.collectionId,
+                        resumable = current.currentIndex in current.items.indices &&
+                            playerConnection.playbackState.value != androidx.media3.common.Player.STATE_ENDED,
+                        playing = playerConnection.playbackIntent.value,
+                    )) {
+                        CollectionTransport.PAUSE -> playerConnection.pause()
+                        CollectionTransport.RESUME -> playerConnection.play()
+                        CollectionTransport.START -> play(shuffled = playerConnection.shuffleModeEnabled.value)
                     }
                 },
                 onShuffleClick = { playerConnection.player.shuffleModeEnabled = !playerConnection.player.shuffleModeEnabled },

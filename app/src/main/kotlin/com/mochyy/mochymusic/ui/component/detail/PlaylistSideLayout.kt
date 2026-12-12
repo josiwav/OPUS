@@ -99,6 +99,7 @@ internal fun PlaylistSideBySide(
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
     // the song search bar sits over the songs; they start under its measured height while it's up
     val overrideBarHeightPx = remember { mutableIntStateOf(0) }
+    val selectionHeight = remember { mutableIntStateOf(0) }
     val overrideBarHeight = with(density) { overrideBarHeightPx.intValue.toDp() }
 
     CompositionLocalProvider(
@@ -144,7 +145,8 @@ internal fun PlaylistSideBySide(
                         end = contentPadding.calculateEndPadding(direction) + sides.calculateEndPadding(direction),
                         bottom = contentPadding.calculateBottomPadding().coerceAtLeast(bottomInset),
                     ),
-                    modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds(),
+                    modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds()
+                        .clipBehindSelection(modeBar is PlaylistModeBar.Select) { selectionHeight.intValue },
                     content = content,
                 )
             }
@@ -170,6 +172,7 @@ internal fun PlaylistSideBySide(
                     onMoreClick = onMoreClick,
                     onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },
                     mode = modeBar,
+                    onSelectionHeightChanged = { selectionHeight.intValue = it },
                     title = title,
                     shareText = shareText,
                     albumActions = title != null,

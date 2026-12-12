@@ -70,6 +70,17 @@ data class ArtistRelease(
     val song: SongItem? = null,
 )
 
+internal fun artistProfilePhotos(
+    artistId: String,
+    page: com.music.innertube.pages.ArtistPage?,
+    stored: ArtistEntity?,
+): List<String> {
+    val artistPage = page?.takeIf { it.artist.id == artistId }
+    return listOfNotNull(artistPage?.profilePhotoUrl, artistPage?.artist?.thumbnail, stored?.takeIf { it.id == artistId }?.thumbnailUrl)
+        .filter { it.isNotBlank() }
+        .distinct()
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ArtistViewModel @Inject constructor(
@@ -119,7 +130,7 @@ class ArtistViewModel @Inject constructor(
     /** the round photo from YouTube Music, the banner, motion and name logo from Apple Music */
     val header: StateFlow<ArtistHeader?> = combine(_page, libraryArtist, _apple, _canvasMotion) { page, library, apple, canvas ->
         val name = page?.artist?.title ?: library?.artist?.name ?: return@combine null
-        val photo = page?.takeIf { it.artist.id == artistId }?.profilePhotoUrl
+        val photo = artistProfilePhotos(artistId, page, library?.artist).firstOrNull()
         ArtistHeader(
             id = artistId,
             name = name,

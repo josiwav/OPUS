@@ -47,6 +47,9 @@ class GlassState {
      */
     var renderNode by mutableStateOf<Any?>(null)
     var rootPosition by mutableStateOf(Offset.Zero)
+    internal var captureEnabled by mutableStateOf(true)
+        private set
+    internal var backdropReady by mutableStateOf(false)
     // bumped whenever glassRoot records a fresh display list so fallback gl surfaces skip idle captures
     internal var drawGeneration: Long = 0L
     // count of active api 29-30 fallback glass readers; api 29-30 skips recording when zero
@@ -61,7 +64,11 @@ class GlassState {
     }
 
     // drops the recorded screen display list when the window hides so gpu textures can be reclaimed
+    fun resumeCapture() { captureEnabled = true }
+
     fun discard() {
+        captureEnabled = false
+        backdropReady = false
         val node = renderNode ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) glassNodeDiscard(node)
     }
@@ -177,13 +184,14 @@ fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): M
         } else null
 
         state.renderNode = node
+        state.backdropReady = false
 
         onDrawWithContent {
             val drawContextCanvas = drawContext.canvas
             val recordForApi = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ||
                 (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && state.fallbackReaders.intValue > 0)
 
-            if (node != null && recordForApi && isActive() && drawContextCanvas.nativeCanvas.isHardwareAccelerated) {
+            if (node != null && recordForApi && state.captureEnabled && isActive() && drawContextCanvas.nativeCanvas.isHardwareAccelerated) {
                 val nativeCanvas = glassNodeBeginRecording(node)
                 val composeCanvas = Canvas(nativeCanvas)
 
@@ -196,10 +204,13 @@ fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): M
                 }
                 state.drawGeneration++
 
-                if (glassNodeHasContent(node)) {
+                val ready = glassNodeHasContent(node)
+                state.backdropReady = ready
+                if (ready) {
                     drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
                 }
             } else {
+                state.backdropReady = false
                 drawContent()
             }
         }
@@ -508,14 +519,15 @@ fun GlassPillBackground(
         val node = state.renderNode
         val wantsBackdrop = !disableBlur && (!(neutralBackdrop || missingBackdropColor != null) || radius() > 0.5f)
         if (wantsBackdrop && node != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            drawContext.canvas.nativeCanvas.isHardwareAccelerated && glassNodeHasContent(node)
+            drawContext.canvas.nativeCanvas.isHardwareAccelerated &&
+            (missingBackdropColor == null || state.backdropReady) && glassNodeHasContent(node)
         ) {
             val relX = position.x - state.rootPosition.x
             val relY = position.y - state.rootPosition.y
             translate(left = -relX, top = -relY) {
                 drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
             }
-        } else if (missingBackdropColor != null) {
+        } else if (missingBackdropColor != null && missingBackdropColor != foundationColor) {
             drawRect(color = missingBackdropColor, size = fullSize)
         }
         if (tint != Color.Transparent) {

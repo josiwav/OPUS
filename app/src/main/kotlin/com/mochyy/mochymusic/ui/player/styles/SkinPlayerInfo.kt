@@ -134,10 +134,11 @@ private fun fillPlayer(text: String, context: SkinContext): String {
         val at = state.currentIndex + 1
         val size = state.items.size
         val left = (size - at).coerceAtLeast(0)
+        val label = state.displayedPosition ?: app.podium.player.api.QueuePosition.full(state.currentIndex, size)
         filled = SkinQueueField.replace(filled) { match ->
             val key = match.groupValues[1].lowercase()
             when (key) {
-                "queue" -> if (size > 0 && at > 0) "$at / $size" else ""
+                "queue" -> label?.let { "${it.position} / ${it.total}" }.orEmpty()
                 "queueposition" -> at.coerceAtLeast(0).toString()
                 "queuesize" -> size.toString()
                 "queueleft" -> left.toString()

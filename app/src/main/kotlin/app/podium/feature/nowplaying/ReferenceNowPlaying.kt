@@ -73,7 +73,7 @@ internal fun ReferenceNowPlaying(
     } else null
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = Spacing.edge)) {
         val footerInset = ((maxHeight - 220.dp) * .1f).coerceIn(0.dp, 16.dp)
-        val showCount = !p.queueHidden && p.item.indexInQueue >= 0 && p.item.queueSize > 0
+        val showCount = p.queuePosition != null
         val countHeight = with(LocalDensity.current) { type.caption.lineHeight.toDp() } + 3.dp
         Column(Modifier.fillMaxSize().padding(bottom = 3.dp)) {
             Spacer(Modifier.height(if (layout == ShellPlaybackLayout.SIDE_BY_SIDE) 34.dp else 12.dp))
@@ -143,8 +143,9 @@ internal fun ReferenceNowPlaying(
 
 @Composable
 private fun QueuePosition(p: NowPlayingParts, modifier: Modifier = Modifier) {
+    val position = p.queuePosition ?: return
     PodiumText(
-        uiText("${p.item.indexInQueue + 1} of ${p.item.queueSize}"),
+        androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_queue_position, position.position, position.total),
         PodiumTheme.type.caption, PodiumTheme.colors.labelSecondary, modifier, maxLines = 1,
     )
 }

@@ -2,6 +2,8 @@ package com.mochyy.mochymusic.ui.player.models
 
 import android.net.Uri
 import androidx.compose.runtime.Immutable
+import app.podium.player.api.CollectionPlaybackId
+import app.podium.player.api.QueuePosition
 import androidx.media3.common.Player
 
 @Immutable
@@ -44,6 +46,8 @@ data class QueueState(
     val items: List<QueueItemData> = emptyList(),
     val currentIndex: Int = -1,
     val title: String = "",
+    val collectionId: CollectionPlaybackId? = null,
+    val displayedPosition: QueuePosition? = null,
 )
 
 @Immutable

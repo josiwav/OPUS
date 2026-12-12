@@ -436,6 +436,28 @@ class MusicService :
     private lateinit var ipVersion: IpVersion
 
     private var currentQueue: Queue = EmptyQueue
+    private var presentationGeneration = 0L
+    internal val queuePositionProgress = QueuePositionProgress()
+    internal var queuePresentation: QueuePresentationContext? = null
+        private set
+
+    private fun newQueuePresentation(queue: Queue): QueuePresentationContext {
+        val id = if ((queue as? ListQueue)?.likedCollection == true) app.podium.localFavoritesId else queue.collectionId
+        return QueuePresentationContext(++presentationGeneration, id, queue.progressivePosition)
+    }
+
+    private fun currentQueuePresentation(): QueuePresentationContext? =
+        queuePresentation?.takeIf { presentation ->
+            player.currentMediaItem?.let(presentation::contains) == true || player.mediaItems.any(presentation::contains)
+        }
+
+    /** A Media3 request supplies a complete, explicitly sourced list outside playQueue(). */
+    internal fun markSessionQueue(items: List<MediaItem>, collectionId: app.podium.player.api.CollectionPlaybackId?): List<MediaItem> {
+        if (items.isEmpty()) return items
+        val presentation = QueuePresentationContext(++presentationGeneration, collectionId, progressive = true)
+        queuePresentation = presentation
+        return presentation.mark(items)
+    }
     var queueTitle: String? = null
     private val _playingLikedCollection = MutableStateFlow(false)
     val playingLikedCollection = _playingLikedCollection.asStateFlow()
@@ -1997,24 +2019,27 @@ class MusicService :
         if (this !is ListQueue) return this
         val manual = runCatching {
             val file = filesDir.resolve(PERSISTENT_MANUAL_QUEUE_FILE)
-            if (!file.exists()) return@runCatching emptySet<Int>()
+            if (!file.exists()) return@runCatching null
             file.inputStream().use { fis ->
                 ObjectInputStream(fis).use { ois -> (ois.readObject() as IntArray).toSet() }
             }
-        }.getOrDefault(emptySet())
+        }.getOrNull()
         val savedPlaylistId = playlistId ?: runCatching {
             val file = filesDir.resolve(PERSISTENT_PLAYLIST_ID_FILE)
             if (!file.exists()) return@runCatching null
             file.readText().trim().ifBlank { null }
         }.getOrNull()
-        if (manual.isEmpty() && savedPlaylistId == playlistId) return this
+        val knownSources = (progressivePosition || savedPlaylistId != null) && manual != null
+        if (manual.isNullOrEmpty() && savedPlaylistId == playlistId && knownSources == progressivePosition) return this
         return ListQueue(
             title = title,
-            items = if (manual.isEmpty()) items else items.mapIndexed { i, item -> if (i in manual) item.withManualQueued(true) else item },
+            items = if (manual.isNullOrEmpty()) items else items.mapIndexed { i, item -> if (i in manual) item.withManualQueued(true) else item },
             startIndex = startIndex,
             position = position,
             playlistId = savedPlaylistId,
             likedCollection = likedCollection,
+            collectionId = collectionId,
+            progressivePosition = knownSources,
         )
     }
 
@@ -2361,6 +2386,7 @@ class MusicService :
         blend: Boolean = false,
         read: Queue.Status? = null,
         manual: List<MediaItem> = upcomingManualItems(),
+        presentation: QueuePresentationContext = newQueuePresentation(queue),
     ) {
         currentQueue = queue
         radioByChoice = false
@@ -2388,13 +2414,14 @@ class MusicService :
         originalQueueSize = 0
         if (queue.preloadItem != null && !blend) {
             // the songs the user queued stay: they follow the song picked, and the rest of its queue lands behind them
-            player.setMediaItems(listOf(queue.preloadItem!!.toMediaItem()) + manual)
+            queuePresentation = presentation
+            player.setMediaItems(presentation.mark(listOf(queue.preloadItem!!.toMediaItem()) + manual))
             player.prepare()
             player.playWhenReady = playWhenReady
         }
         scope.launch(SilentHandler) {
             try {
-                loadInitialQueue(queue, generation, playWhenReady, blend, read, manual)
+                loadInitialQueue(queue, generation, playWhenReady, presentation, blend, read, manual)
             } finally {
                 if (generation == queueGeneration) {
                     initialQueueLoading = false
@@ -2409,6 +2436,7 @@ class MusicService :
         queue: Queue,
         generation: Int,
         playWhenReady: Boolean,
+        presentation: QueuePresentationContext,
         blend: Boolean = false,
         read: Queue.Status? = null,
         manual: List<MediaItem> = emptyList(),
@@ -2429,8 +2457,10 @@ class MusicService :
         if (initialStatus.items.isEmpty()) return
 
         originalQueueSize = initialStatus.items.size + manual.size
+        queuePresentation = presentation
+        val initialItems = presentation.mark(initialStatus.items)
         if (preloadId != null) {
-            val items = initialStatus.items
+            val items = initialItems
             val preloadIndex = items.indexOfFirst { it.mediaId == preloadId }
             if (preloadIndex >= 0) {
                 player.addMediaItems(0, items.subList(0, preloadIndex))
@@ -2444,10 +2474,10 @@ class MusicService :
             val startIndex = initialStatus.mediaItemIndex.coerceAtLeast(0)
             // the songs the user queued play right after the one the queue starts on, ahead of the rest of it
             val items = if (manual.isEmpty()) {
-                initialStatus.items
+                initialItems
             } else {
-                initialStatus.items.toMutableList().apply {
-                    addAll((startIndex + 1).coerceAtMost(size), manual)
+                initialItems.toMutableList().apply {
+                    addAll((startIndex + 1).coerceAtMost(size), presentation.mark(manual))
                 }
             }
             // the old song played on while the queue was read; if nothing has stopped it since, the two cross over now
@@ -2685,7 +2715,8 @@ class MusicService :
                 // Autoplay goes on the end; the queue's own pages go in front of it, so the songs
                 // the user picked still play before the similar ones.
                 val insertAt = if (fromInfinite) player.mediaItemCount else upcomingAutoplayStart()
-                player.addMediaItems(insertAt, newItems)
+                val presentation = currentQueuePresentation()
+                player.addMediaItems(insertAt, presentation?.mark(newItems) ?: newItems)
                 runwayRetries = 0
                 if (player.shuffleModeEnabled) {
                     // A new page of the queue is shuffled in itself; Autoplay keeps the radio's order.
@@ -2905,7 +2936,9 @@ class MusicService :
         // what came with the queue after the song makes way for the station; what already played stays as
         // history, and the songs the user queued by hand stay where they are, ahead of the station
         removeUpcomingExceptManual()
-        player.addMediaItems(player.mediaItemCount, radioItems)
+        val presentation = newQueuePresentation(moreFrom)
+        queuePresentation = presentation
+        player.addMediaItems(player.mediaItemCount, presentation.mark(radioItems))
         if (player.shuffleModeEnabled) {
             val shufflePlaylistFirst = dataStore.get(ShufflePlaylistFirstKey, false)
             applyShuffleOrder(player.currentMediaItemIndex, player.mediaItemCount, shufflePlaylistFirst)
@@ -3035,6 +3068,7 @@ class MusicService :
         val queued = items.asManualQueue()
         // a stopped player starts fresh with these, like before
         if (player.mediaItemCount == 0 || player.playbackState == STATE_IDLE) {
+            queuePresentation = null
             player.setMediaItems(queued)
             player.prepare()
 
@@ -3056,6 +3090,7 @@ class MusicService :
         if (items.isEmpty()) return
         val queued = items.asManualQueue()
         if (player.mediaItemCount == 0) {
+            queuePresentation = null
             player.addMediaItems(queued)
             player.prepare()
             return
@@ -3067,7 +3102,8 @@ class MusicService :
 
     private fun insertManualQueued(queued: List<MediaItem>, afterIndex: Int) {
         val insertAt = (afterIndex + 1).coerceIn(0, player.mediaItemCount)
-        player.addMediaItems(insertAt, queued)
+        val presentation = currentQueuePresentation()
+        player.addMediaItems(insertAt, presentation?.mark(queued) ?: queued)
         if (player.shuffleModeEnabled) {
             placeManualInShuffleOrder(insertAt until insertAt + queued.size, afterIndex)
         }
@@ -4826,7 +4862,7 @@ class MusicService :
 
     // a cheap fingerprint of everything in the queue and automix files: the songs, where in them we are, and how they play
     private fun queueKey(): Int {
-        var key = java.util.Objects.hash(queueTitle, activePlaylistId, playingLikedCollection.value, player.currentMediaItemIndex, player.shuffleModeEnabled, player.repeatMode, player.playWhenReady, playerVolume.value)
+        var key = java.util.Objects.hash(queueTitle, activePlaylistId, queuePresentation?.collectionId, playingLikedCollection.value, player.currentMediaItemIndex, player.shuffleModeEnabled, player.repeatMode, player.playWhenReady, playerVolume.value)
         for (i in 0 until player.mediaItemCount) {
             val item = player.getMediaItemAt(i)
             key = 31 * key + item.mediaId.hashCode()
@@ -4857,7 +4893,8 @@ class MusicService :
                 title = queueTitle,
                 items = player.mediaItems.mapNotNull { it.metadata },
                 mediaItemIndex = player.currentMediaItemIndex,
-                position = player.currentPosition
+                position = player.currentPosition,
+                activeCollectionId = currentQueuePresentation()?.collectionId,
             ) else null
 
             // which of those songs the user queued by hand: they keep their place ahead of the rest after a restart
@@ -5347,11 +5384,13 @@ class MusicService :
         crossfadeTriggerJob?.cancel()
         // read before the players swap, so the user's queue comes across in the order it was in
         val manual = upcomingManualItems()
+        val presentation = newQueuePresentation(queue)
         val first = queue.preloadItem
         if (first != null) {
-            crossfadeInto(blendLengthMs(), skipCurve = true) { it.setMediaItems(listOf(first.toMediaItem()) + manual) }
+            queuePresentation = presentation
+            crossfadeInto(blendLengthMs(), skipCurve = true) { it.setMediaItems(presentation.mark(listOf(first.toMediaItem()) + manual)) }
         }
-        startQueue(queue, playWhenReady = true, blend = true, manual = manual)
+        startQueue(queue, playWhenReady = true, blend = true, manual = manual, presentation = presentation)
         return true
     }
 

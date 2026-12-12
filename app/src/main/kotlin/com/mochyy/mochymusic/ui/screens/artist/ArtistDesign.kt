@@ -158,6 +158,7 @@ private val ArtistCardShape = RoundedCornerShape(22.dp)
 @Composable
 internal fun ArtistBanner(
     photoUrl: String?,
+    onPhotoError: (String) -> Unit = {},
     stillUrl: String?,
     motionUrl: String?,
     playMotion: () -> Boolean,
@@ -209,6 +210,7 @@ internal fun ArtistBanner(
                     AsyncImage(
                         model = photoRequest,
                         contentDescription = null,
+                        onError = { onPhotoError(photoUrl) },
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )

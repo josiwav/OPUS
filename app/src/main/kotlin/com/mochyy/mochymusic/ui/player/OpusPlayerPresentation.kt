@@ -216,9 +216,9 @@ internal fun OpusPlaybackInfo(modifier: Modifier = Modifier) {
     val connection = LocalPlayerConnection.current ?: return
     val queue by connection.queueSnapshot.collectAsState()
     val metadata by connection.mediaMetadata.collectAsState()
-    val position = if (queue.currentIndex in queue.items.indices) {
-        stringResource(R.string.opus_queue_position, queue.currentIndex + 1, queue.items.size)
-    } else null
+    val position = queue.displayedPosition?.let {
+        stringResource(R.string.opus_queue_position, it.position, it.total)
+    }
     val origin = metadata?.let {
         val local = it.localUri != null
         (if (local) R.drawable.podium_note else R.drawable.podium_radio) to

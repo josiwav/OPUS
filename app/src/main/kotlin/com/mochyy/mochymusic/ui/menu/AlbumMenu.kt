@@ -313,7 +313,8 @@ fun AlbumMenu(
                                     playerConnection.playQueue(
                                         ListQueue(
                                             title = album.album.title,
-                                            items = songs.map(Song::toMediaItem)
+                                            items = songs.map(Song::toMediaItem),
+                                            collectionId = app.podium.opusAlbumPlaybackId(album.album.id, album.album.isLocal),
                                         )
                                     )
                                 }
@@ -338,7 +339,8 @@ fun AlbumMenu(
                                     playerConnection.playQueue(
                                         ListQueue(
                                             title = album.album.title,
-                                            items = songs.shuffled().map(Song::toMediaItem)
+                                            items = songs.shuffled().map(Song::toMediaItem),
+                                            collectionId = app.podium.opusAlbumPlaybackId(album.album.id, album.album.isLocal),
                                         )
                                     )
                                 }

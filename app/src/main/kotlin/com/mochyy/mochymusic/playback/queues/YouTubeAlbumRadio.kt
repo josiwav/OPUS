@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.playback.queues
 
 import androidx.media3.common.MediaItem
+import app.podium.player.api.CollectionPlaybackId
 import com.music.innertube.YouTube
 import com.music.innertube.models.WatchEndpoint
 import com.mochyy.mochymusic.extensions.toMediaItem
@@ -12,6 +13,7 @@ import kotlinx.coroutines.withContext
 
 class YouTubeAlbumRadio(
     private var playlistId: String,
+    override val collectionId: CollectionPlaybackId? = null,
 ) : Queue {
     override val preloadItem: MediaMetadata? = null
     override val continuesAsRadio = true

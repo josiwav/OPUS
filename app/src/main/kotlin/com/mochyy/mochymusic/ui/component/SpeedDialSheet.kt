@@ -312,7 +312,7 @@ private fun YTItem.canPlayRightAway(): Boolean = when (this) {
 private fun playSpeedDialItem(item: YTItem, playerConnection: PlayerConnection) {
     when (item) {
         is SongItem -> playerConnection.playQueue(YouTubeQueue.radio(item.toMediaMetadata()))
-        is AlbumItem -> playerConnection.playQueue(YouTubeAlbumRadio(item.playlistId))
+        is AlbumItem -> playerConnection.playQueue(YouTubeAlbumRadio(item.playlistId, collectionId = app.podium.opusAlbumPlaybackId(item.browseId)))
         is PlaylistItem -> playerConnection.playQueue(YouTubeQueue(item.playEndpoint ?: WatchEndpoint(playlistId = item.id)))
         is ArtistItem -> (item.radioEndpoint ?: item.shuffleEndpoint)?.let { playerConnection.playQueue(YouTubeQueue(it)) }
     }

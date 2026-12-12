@@ -7,6 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.podium.core.model.AlbumIdentityTrace
 import app.podium.core.model.AlbumId
+import app.podium.opus.OpusCatalogueSource
+import app.podium.opus.OpusLocal
 import app.podium.core.model.PlaylistId
 import app.podium.core.model.Track
 import app.podium.player.api.CollectionControls
@@ -64,11 +66,13 @@ internal fun collectionControls(
     controller: PlaybackController = graph.playbackController,
     previousIds: Set<CollectionPlaybackId> = emptySet(),
     likedCollection: Boolean = false,
+    playbackId: CollectionPlaybackId = id,
 ): CollectionControls {
     val store = graph.collectionShuffle
     val snapshot by controller.snapshot.collectAsStateWithLifecycle()
     val selected by store.selected.collectAsStateWithLifecycle()
-    val visibleId = snapshot.collectionId?.takeIf { it in previousIds } ?: id
+    val inheritedId = snapshot.collectionId?.takeIf { it in previousIds }
+    val visibleId = inheritedId ?: playbackId
 
     fun start(tracks: List<Track>, requested: Int?, label: String) {
         if (tracks.isEmpty()) return
@@ -80,16 +84,16 @@ internal fun collectionControls(
                 "requested_slot" to requested, "mode" to "vintage")
         }
         graph.catalog.remember(tracks)
-        controller.playIdentifiedCollection(tracks.map { it.id }, index, label, id, shuffle, origin, likedCollection)
+        controller.playIdentifiedCollection(tracks.map { it.id }, index, label, playbackId, shuffle, origin, likedCollection)
         navigator.showNowPlaying()
     }
 
     return CollectionControls(
         playing = snapshot.transportFor(visibleId) == CollectionTransport.PAUSE,
-        shuffled = visibleId.value in selected,
+        shuffled = (inheritedId ?: id).value in selected,
         playOrPause = { tracks, label ->
             val current = controller.snapshot.value
-            val activeId = current.collectionId?.takeIf { it in previousIds } ?: id
+            val activeId = current.collectionId?.takeIf { it in previousIds } ?: playbackId
             if (tracks.isNotEmpty()) when (current.transportFor(activeId)) {
                 CollectionTransport.START -> start(tracks, null, label)
                 CollectionTransport.RESUME -> controller.setCollectionPlaying(activeId, true)
@@ -103,13 +107,17 @@ internal fun collectionControls(
             val value = !store.enabled(selectedId)
             store.set(id, value)
             if (selectedId != id) store.set(selectedId, value)
-            if (active == selectedId) controller.syncCollectionShuffle(selectedId)
+            if (active != null && (active == selectedId || active == playbackId)) controller.syncCollectionShuffle(active)
         },
     )
 }
 
 internal fun localPlaylistId(id: String) = collectionPlaybackId("local-playlist", id)
 internal fun localAlbumId(id: AlbumId) = collectionPlaybackId("local-album", id.value)
+// Keep the existing hashed preference key above. Queue identity is typed and can be restored.
+internal fun albumQueuePlaybackId(id: AlbumId) = CollectionPlaybackId.of("local-album", id.value)
+internal fun opusAlbumPlaybackId(id: String, local: Boolean = false) =
+    albumQueuePlaybackId(AlbumId.of(if (local) OpusLocal else OpusCatalogueSource, id))
 internal val localFavoritesId = collectionPlaybackId("local-favorites")
 internal fun onlineFavoritesId(source: String, account: String) = collectionPlaybackId("online-favorites", source, account)
 internal fun unifiedFavoritesId(source: String, account: String) = collectionPlaybackId("favorites", source, account)

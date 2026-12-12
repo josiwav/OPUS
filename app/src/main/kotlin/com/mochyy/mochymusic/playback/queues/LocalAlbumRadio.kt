@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.playback.queues
 
 import androidx.media3.common.MediaItem
+import app.podium.opusAlbumPlaybackId
 import com.music.innertube.YouTube
 import com.music.innertube.models.WatchEndpoint
 import com.mochyy.mochymusic.db.entities.AlbumWithSongs
@@ -16,6 +17,7 @@ class LocalAlbumRadio(
     private val startIndex: Int = 0,
     override val initialShuffle: Boolean? = null,
 ) : Queue {
+    override val collectionId = opusAlbumPlaybackId(albumWithSongs.album.id, albumWithSongs.album.isLocal)
     override val preloadItem: MediaMetadata? = null
     override val continuesAsRadio = true
 

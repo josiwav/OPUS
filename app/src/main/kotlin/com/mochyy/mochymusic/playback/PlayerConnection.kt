@@ -97,6 +97,7 @@ class PlayerConnection(
 
     val playbackState: MutableStateFlow<Int>
     private val playWhenReady: MutableStateFlow<Boolean>
+    internal val playbackIntent: kotlinx.coroutines.flow.StateFlow<Boolean> get() = playWhenReady
     val isPlaying: kotlinx.coroutines.flow.StateFlow<Boolean>
 
     init {
@@ -301,6 +302,8 @@ class PlayerConnection(
         .stateIn(scope, SharingStarted.WhileSubscribed(5_000L), emptyList())
     private var snapshotWindows: List<Timeline.Window>? = null
     private var snapshotItems: List<com.mochyy.mochymusic.ui.player.models.QueueItemData> = emptyList()
+    private var manualPrefix = IntArray(1)
+    private var snapshotContext: QueuePresentationContext? = null
 
     private fun toQueueItem(window: Timeline.Window): com.mochyy.mochymusic.ui.player.models.QueueItemData {
         val mediaItem = window.mediaItem
@@ -321,12 +324,26 @@ class PlayerConnection(
         // A song change moves the index but not the list: only remap when the windows changed.
         if (windows !== snapshotWindows) {
             snapshotItems = windows.map(::toQueueItem)
+            manualPrefix = IntArray(snapshotItems.size + 1)
+            snapshotItems.forEachIndexed { i, item ->
+                manualPrefix[i + 1] = manualPrefix[i] + if (item.isManual) 1 else 0
+            }
+            snapshotContext = service.queuePresentation?.takeIf { context -> windows.any { context.contains(it.mediaItem) } }
             snapshotWindows = windows
         }
+        val current = currentWindowIndex.value
         queueSnapshot.value = com.mochyy.mochymusic.ui.player.models.QueueState(
             items = snapshotItems,
-            currentIndex = currentWindowIndex.value,
+            currentIndex = current,
             title = queueTitle.value.orEmpty(),
+            collectionId = snapshotContext?.collectionId,
+            displayedPosition = service.queuePositionProgress.update(
+                progressiveGeneration = snapshotContext?.takeIf { it.progressive }?.generation,
+                index = current,
+                size = snapshotItems.size,
+                manualCount = manualPrefix.last(),
+                manualThroughCurrent = manualPrefix.getOrElse(current + 1) { 0 },
+            ),
         )
     }
 

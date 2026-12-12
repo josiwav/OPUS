@@ -1430,7 +1430,8 @@ internal fun ScreenContent(
         Dest.Albums -> AlbumsScreen(graph.library, onOpen = { navigator.push(Dest.Album(it)) })
         Dest.Artists -> ArtistsScreen(graph.library, onOpen = { navigator.push(Dest.Artist(it)) })
         is Dest.Album -> AlbumScreen(graph.library, screen.id,
-            onPlay = collectionControls(graph, navigator, localAlbumId(screen.id)).selectTrack,
+            onPlay = collectionControls(graph, navigator, localAlbumId(screen.id),
+                playbackId = albumQueuePlaybackId(screen.id)).selectTrack,
             onPlayNext = playNext, onAddToQueue = addToQueue)
         is Dest.Artist -> ArtistScreen(graph.library, screen.id, onOpenAlbum = { navigator.push(Dest.Album(it)) }, onPlay = play)
         Dest.Favorites, Dest.Online(OnlinePlace.Liked) -> {
@@ -1589,8 +1590,14 @@ internal fun ScreenContent(
             val account by graph.online.accountKey.collectAsStateWithLifecycle()
             val controls = when (val place = screen.place) {
                 is OnlinePlace.MyPlaylist -> collectionControls(graph, navigator, onlineSavedPlaylistId(graph.collectionProvider, account, place.id))
-                is OnlinePlace.Collection -> collectionControls(graph, navigator, onlineCollectionId(place.id, place.isAlbum, account),
-                    origin = RemoteContext.Collection(place.id))
+                is OnlinePlace.Collection -> {
+                    val preferenceId = onlineCollectionId(place.id, place.isAlbum, account)
+                    collectionControls(
+                        graph, navigator, preferenceId,
+                        origin = RemoteContext.Collection(place.id),
+                        playbackId = if (place.isAlbum) opusAlbumPlaybackId(place.id.providerKey) else preferenceId,
+                    )
+                }
                 else -> null
             }
             OnlineScreen(

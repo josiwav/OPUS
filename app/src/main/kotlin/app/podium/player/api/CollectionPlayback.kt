@@ -19,11 +19,22 @@ interface CollectionShuffleStore {
 
 enum class CollectionTransport { START, RESUME, PAUSE }
 
-fun PlaybackSnapshot.transportFor(id: CollectionPlaybackId): CollectionTransport = when {
-    owner != PlaybackOwner.Podium || item == null || collectionId != id -> CollectionTransport.START
-    status == PlaybackStatus.Ended -> CollectionTransport.START
-    status is PlaybackStatus.Error && recovery != Recovery.SKIPPING -> CollectionTransport.START
-    intent == PlayIntent.PLAY -> CollectionTransport.PAUSE
+fun PlaybackSnapshot.transportFor(id: CollectionPlaybackId): CollectionTransport = collectionTransport(
+    requested = id,
+    active = collectionId,
+    resumable = owner == PlaybackOwner.Podium && item != null && status != PlaybackStatus.Ended &&
+        (status !is PlaybackStatus.Error || recovery == Recovery.SKIPPING),
+    playing = intent == PlayIntent.PLAY,
+)
+
+internal fun collectionTransport(
+    requested: CollectionPlaybackId,
+    active: CollectionPlaybackId?,
+    resumable: Boolean,
+    playing: Boolean,
+): CollectionTransport = when {
+    !resumable || active != requested -> CollectionTransport.START
+    playing -> CollectionTransport.PAUSE
     else -> CollectionTransport.RESUME
 }
 

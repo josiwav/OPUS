@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.playback.queues
 
 import androidx.media3.common.MediaItem
+import app.podium.player.api.CollectionPlaybackId
 import com.mochyy.mochymusic.models.MediaMetadata
 
 class ListQueue(
@@ -16,6 +17,8 @@ class ListQueue(
     val disableShuffle: Boolean = false,
     override val initialShuffle: Boolean? = null,
     val likedCollection: Boolean = false,
+    override val collectionId: CollectionPlaybackId? = null,
+    override val progressivePosition: Boolean = true,
 ) : Queue {
     override val preloadItem: MediaMetadata? = null
 

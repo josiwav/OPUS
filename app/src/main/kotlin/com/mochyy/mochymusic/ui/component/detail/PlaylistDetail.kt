@@ -92,6 +92,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -104,6 +105,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -476,6 +478,7 @@ fun PlaylistDetailScaffold(
     // the Edit order pill is frosted even with the cover still showing, so the glass has to run
     // before the bar collapses
     val pillNeedsGlass = rememberUpdatedState(modeBar is PlaylistModeBar.EditOrder)
+    val selectionHeight = remember { mutableIntStateOf(0) }
 
     // on its side the cover stays at the left, and the title and the songs take the right
     if (com.mochyy.mochymusic.ui.utils.isLandscapeLayout()) {
@@ -570,7 +573,8 @@ fun PlaylistDetailScaffold(
             LazyColumn(
                 state = lazyListState,
                 contentPadding = listPadding,
-                modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds(),
+                modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds()
+                    .clipBehindSelection(modeBar is PlaylistModeBar.Select) { selectionHeight.intValue },
                 content = content,
             )
         }
@@ -598,6 +602,7 @@ fun PlaylistDetailScaffold(
                 onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },
                 roundCapsule = effectiveRoundCapsule,
                 mode = modeBar,
+                onSelectionHeightChanged = { selectionHeight.intValue = it },
                 title = collectionTitle.takeIf { !isAlbum || showAlbumBarTitle },
                 shareText = shareText,
                 albumActions = isAlbum,
@@ -608,6 +613,12 @@ fun PlaylistDetailScaffold(
     }
     }
 }
+
+/** Keep scrolling rows below the selector without covering the page's own artwork field. */
+internal fun Modifier.clipBehindSelection(active: Boolean, height: () -> Int): Modifier =
+    if (!active) this else drawWithContent {
+        clipRect(top = height().toFloat().coerceAtMost(size.height)) { this@drawWithContent.drawContent() }
+    }
 
 internal val LocalAlbumArtwork = staticCompositionLocalOf { false }
 private val LocalPlaylistHeaderInset = staticCompositionLocalOf { 0.dp }
@@ -789,6 +800,7 @@ internal fun PlaylistTopBar(
     artworkBehindBar: Boolean = false,
     artworkFade: () -> Float = { 0f },
     pageSurface: Color = Color.Unspecified,
+    onSelectionHeightChanged: (Int) -> Unit = {},
 ) {
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
     val safeInsets = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
@@ -804,7 +816,7 @@ internal fun PlaylistTopBar(
         .padding(horizontal = 12.dp + safeSide)
 
     Box(modifier = Modifier.fillMaxWidth()) {
-        if (showChrome) {
+        if (showChrome && mode !is PlaylistModeBar.Select) {
             // the theme colour underneath keeps the sharp rows from showing through the frost
             ProgressiveGlassBackground(
                 state = glassState,
@@ -833,7 +845,11 @@ internal fun PlaylistTopBar(
                     .using(SizeTransform(clip = false))
             },
             label = "playlistTopBarMode",
-            modifier = if (mode != null) Modifier.background(background.value) else Modifier,
+            modifier = when (mode) {
+                is PlaylistModeBar.Select -> Modifier.onSizeChanged { onSelectionHeightChanged(it.height) }
+                null -> Modifier
+                else -> Modifier.background(background.value)
+            },
         ) { shownMode ->
             if (shownMode != null) {
                 PlaylistModeBarRow(
