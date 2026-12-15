@@ -365,9 +365,6 @@ fun PlaylistDetailScaffold(
     } else {
         contentPadding
     }
-    LaunchedEffect(searchBarUp) {
-        if (searchBarUp) lazyListState.scrollToItem(0)
-    }
     // the cover stays up behind the search, gone soft as if scrolled part way, so the results read over it
     val searchSoftness by animateFloatAsState(
         targetValue = if (searchBarUp) SearchCoverSoftness else 0f,
@@ -429,7 +426,7 @@ fun PlaylistDetailScaffold(
     val showAlbumBarTitle = isAlbum && (lazyListState.firstVisibleItemIndex > 0 ||
         titleBottomPx?.let { it <= barBottomPx } == true)
     val collapseHeightPx = with(LocalDensity.current) { (effectiveHeaderHeight - albumHeaderInset).toPx().coerceAtLeast(1f) }
-    val searchOffset = remember(lazyListState, searchBarUp, collapseHeightPx) { mutableFloatStateOf(0f) }
+    val searchOffset = remember(lazyListState) { mutableFloatStateOf(0f) }
     val searchScroll = remember(searchOffset, searchBarUp, collapseHeightPx) {
         object : NestedScrollConnection {
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
@@ -449,14 +446,25 @@ fun PlaylistDetailScaffold(
             }
         }
     }
+    val progressBeforeSearch = remember(lazyListState, searchBarUp) {
+        if (searchBarUp) normalProgress.value else 0f
+    }
+    LaunchedEffect(searchBarUp) {
+        if (searchBarUp) {
+            searchOffset.floatValue = 0f
+            lazyListState.scrollToItem(0)
+        }
+    }
 
     val searchTransition = animateFloatAsState(
         if (searchBarUp) 1f else 0f, animationSpec = tween(240), label = "collectionSearchTransition",
     )
-    val scrollProgress = remember(normalProgress, searchOffset, searchTransition, collapseHeightPx) {
+    val scrollProgress = remember(normalProgress, searchBarUp, progressBeforeSearch, searchOffset, searchTransition, collapseHeightPx) {
         derivedStateOf {
             val blend = searchTransition.value
-            normalProgress.value * (1f - blend) + (searchOffset.floatValue / collapseHeightPx) * blend
+            val normal = if (searchBarUp) progressBeforeSearch else normalProgress.value
+            val search = (searchOffset.floatValue / collapseHeightPx).coerceIn(0f, 1f)
+            normal * (1f - blend) + search * blend
         }
     }
     val fade = remember(scrollProgress) {
@@ -608,10 +616,9 @@ fun PlaylistDetailScaffold(
         }
 
         if (topBarOverride != null) {
-            // measured, so the list starts under it (see listPadding)
+            // The list is clipped below this bar, leaving the same artwork field visible behind it.
             Box(
                 modifier = Modifier.fillMaxWidth()
-                    .drawBehind { drawRect(background.value) }
                     .onSizeChanged { overrideBarHeightPx.intValue = it.height },
             ) {
                 topBarOverride()

@@ -32,7 +32,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -161,7 +160,6 @@ internal fun PlaylistSideBySide(
             if (topBarOverride != null) {
                 Box(
                     modifier = Modifier.fillMaxWidth()
-                        .drawBehind { drawRect(background.value) }
                         .padding(start = coverWidth)
                         .onSizeChanged { overrideBarHeightPx.intValue = it.height },
                 ) {
