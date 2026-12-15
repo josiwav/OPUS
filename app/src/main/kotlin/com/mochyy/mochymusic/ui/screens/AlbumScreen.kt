@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.db.matchesCollectionQuery
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import app.podium.player.api.collectionTransport
 import app.podium.player.api.CollectionTransport
@@ -137,14 +138,14 @@ fun AlbumScreen(
     var isSearching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     val focusRequester = remember { FocusRequester() }
-    val shownSongs = remember(filteredSongs, isSearching, query.text) {
+    val albumTitle = albumWithSongs?.album?.title
+    val shownSongs = remember(filteredSongs, albumTitle, isSearching, query.text) {
         val typed = query.text.trim()
         if (!isSearching || typed.isEmpty()) {
             filteredSongs
         } else {
             filteredSongs.filter { song ->
-                song.song.title.contains(typed, ignoreCase = true) ||
-                    song.artists.any { it.name.contains(typed, ignoreCase = true) }
+                matchesCollectionQuery(typed, song.title, song.artists.asSequence().map { it.name }, song.song.albumName ?: albumTitle)
             }
         }
     }

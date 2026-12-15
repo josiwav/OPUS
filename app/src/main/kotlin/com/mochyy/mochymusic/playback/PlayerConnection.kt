@@ -328,10 +328,13 @@ class PlayerConnection(
             snapshotItems.forEachIndexed { i, item ->
                 manualPrefix[i + 1] = manualPrefix[i] + if (item.isManual) 1 else 0
             }
-            snapshotContext = service.queuePresentation?.takeIf { context -> windows.any { context.contains(it.mediaItem) } }
             snapshotWindows = windows
         }
         val current = currentWindowIndex.value
+        snapshotContext = service.queuePresentation?.takeIf { context ->
+            val item = windows.getOrNull(current)?.mediaItem
+            item?.let(context::contains) == true || windows.any { context.contains(it.mediaItem) }
+        }
         queueSnapshot.value = com.mochyy.mochymusic.ui.player.models.QueueState(
             items = snapshotItems,
             currentIndex = current,
@@ -937,9 +940,11 @@ class PlayerConnection(
                     }
                     Timber.tag(TAG).d("Extracted local artwork to $newThumbnailUrl")
 
-                    val currentMetadata = queueMetadata
-                    if (currentMetadata?.id == mediaItem.mediaId) {
-                        showMetadata(currentMetadata.copy(thumbnailUrl = newThumbnailUrl))
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                        val currentMetadata = queueMetadata
+                        if (player.currentMediaItem?.mediaId == mediaItem.mediaId && currentMetadata?.id == mediaItem.mediaId) {
+                            showMetadata(currentMetadata.copy(thumbnailUrl = newThumbnailUrl))
+                        }
                     }
                 }
             } catch (e: Exception) {

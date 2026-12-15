@@ -7,6 +7,14 @@ internal class QueuePositionProgress {
     private var generation: Long? = null
     private var automaticPositionReached = 0
 
+    fun restore(progressiveGeneration: Long, reached: Int) {
+        generation = progressiveGeneration
+        automaticPositionReached = reached.coerceAtLeast(0)
+    }
+
+    fun reached(progressiveGeneration: Long?): Int =
+        automaticPositionReached.takeIf { generation != null && generation == progressiveGeneration } ?: 0
+
     fun update(
         progressiveGeneration: Long?,
         index: Int,
@@ -15,11 +23,11 @@ internal class QueuePositionProgress {
         manualThroughCurrent: Int,
     ): QueuePosition? {
         val full = QueuePosition.full(index, size) ?: return null
+        if (progressiveGeneration == null) return full
         if (generation != progressiveGeneration) {
             generation = progressiveGeneration
             automaticPositionReached = 0
         }
-        if (progressiveGeneration == null) return full
 
         val automaticSize = size - manualCount
         automaticPositionReached = maxOf(

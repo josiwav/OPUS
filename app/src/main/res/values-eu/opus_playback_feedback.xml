@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">%1$s barru geldituko da</string>
+    <string name="opus_sleep_end_song">Abestiaren amaieran geldituko da</string>
+    <string name="opus_sleep_end_album">Albumaren amaieran geldituko da</string>
+    <string name="opus_playback_local">Lokala</string>
+    <string name="opus_playback_online">Linean</string>
+    <string name="opus_playback_eq_off">Ekualizadorea itzalita</string>
+    <string name="opus_playback_eq_on">Ekualizadorea piztuta</string>
+    <string name="opus_media_volume">Bolumena</string>
+    <string name="opus_search_collection">Bilatu bilduman</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">หยุดในอีก %1$s</string>
+    <string name="opus_sleep_end_song">หยุดเมื่อเพลงจบ</string>
+    <string name="opus_sleep_end_album">หยุดเมื่ออัลบั้มจบ</string>
+    <string name="opus_playback_local">ในอุปกรณ์</string>
+    <string name="opus_playback_online">ออนไลน์</string>
+    <string name="opus_playback_eq_off">ปิดอีควอไลเซอร์</string>
+    <string name="opus_playback_eq_on">เปิดอีควอไลเซอร์</string>
+    <string name="opus_media_volume">ระดับเสียง</string>
+    <string name="opus_search_collection">ค้นหาในคอลเลกชัน</string>
+</resources>

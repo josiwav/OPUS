@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Aret dan %1$s</string>
+    <string name="opus_sleep_end_song">Aret kan sante fini</string>
+    <string name="opus_sleep_end_album">Aret kan albom fini</string>
+    <string name="opus_playback_local">Lokal</string>
+    <string name="opus_playback_online">Anlign</string>
+    <string name="opus_playback_eq_off">Egalizer dezaktive</string>
+    <string name="opus_playback_eq_on">Egalizer aktive</string>
+    <string name="opus_media_volume">Volim</string>
+    <string name="opus_search_collection">Rod dan koleksion</string>
+</resources>

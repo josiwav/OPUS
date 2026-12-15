@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">تا %1$s دیگر متوقف می‌شود</string>
+    <string name="opus_sleep_end_song">در پایان آهنگ متوقف می‌شود</string>
+    <string name="opus_sleep_end_album">در پایان آلبوم متوقف می‌شود</string>
+    <string name="opus_playback_local">محلی</string>
+    <string name="opus_playback_online">آنلاین</string>
+    <string name="opus_playback_eq_off">اکولایزر خاموش</string>
+    <string name="opus_playback_eq_on">اکولایزر روشن</string>
+    <string name="opus_media_volume">بلندی صدا</string>
+    <string name="opus_search_collection">جستجو در مجموعه</string>
+</resources>

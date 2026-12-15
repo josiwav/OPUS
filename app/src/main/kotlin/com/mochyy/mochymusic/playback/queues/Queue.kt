@@ -10,6 +10,7 @@ import com.mochyy.mochymusic.models.MediaMetadata
 interface Queue {
     val preloadItem: MediaMetadata?
     val collectionId: CollectionPlaybackId? get() = null
+    val finiteCollection: Boolean get() = collectionId != null
     /** Legacy lists without known provenance display their complete size. */
     val progressivePosition: Boolean get() = true
 

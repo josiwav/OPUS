@@ -1,5 +1,6 @@
 package app.podium.opus
 
+import com.mochyy.mochymusic.extensions.currentMetadata
 import androidx.media3.common.Player
 import app.podium.core.common.PodiumError
 import app.podium.core.model.AlbumId
@@ -118,10 +119,12 @@ internal class OpusVintagePlayback(
 
     private val cast = connection.service.castConnectionHandler
     private val casting = cast?.isCasting ?: MutableStateFlow(false)
-    override val snapshot = combine(connection.mediaMetadata, connection.uiState.transportState, queue, casting) { metadata, transport, queue, remote ->
-        val track = metadata?.let(index::remember)
-        val current = queue.entries.getOrNull(queue.currentIndex)
+    override val snapshot = combine(connection.mediaMetadata, connection.uiState.transportState, connection.queueSnapshot, casting) { metadata, transport, queue, remote ->
         val player = connection.player
+        val mediaId = player.currentMediaItem?.mediaId
+        val effective = if (remote) metadata else metadata?.takeIf { it.id == mediaId } ?: player.currentMetadata
+        val track = effective?.let(index::remember)
+        val current = queue.items.getOrNull(queue.currentIndex)?.takeIf { it.mediaId == effective?.id }
         val status = when {
             !remote && player.playerError != null -> PlaybackStatus.Error(PodiumError.Network(player.playerError?.localizedMessage.orEmpty()))
             track == null -> PlaybackStatus.Idle
@@ -139,19 +142,19 @@ internal class OpusVintagePlayback(
             owner = if (remote) PlaybackOwner.Remote(cast?.castDeviceName?.value ?: "Cast", null) else PlaybackOwner.Podium,
             item = track?.let {
                 NowPlayingItem(
-                    uid = current?.uid ?: QueueUid(it.id.value),
+                    uid = current?.uid?.let { uid -> QueueUid(uid.toString()) } ?: QueueUid(it.id.value),
                     trackId = it.id,
                     title = it.title,
                     artistDisplay = it.artistDisplay,
                     albumTitle = it.album?.title,
                     artworkUri = it.artwork?.key,
                     durationMs = it.durationMs,
-                    indexInQueue = queue.currentIndex,
-                    queueSize = queue.entries.size,
+                    indexInQueue = if (current == null) -1 else queue.currentIndex,
+                    queueSize = if (current == null) 0 else queue.items.size,
                     servedByDisplayName = null,
                     resolutionPath = null,
                     kind = it.kind,
-                    displayedQueuePosition = queue.displayedPosition,
+                    displayedQueuePosition = queue.displayedPosition.takeIf { current != null },
                 )
             },
             repeatMode = when (transport.repeatMode) {
@@ -165,7 +168,11 @@ internal class OpusVintagePlayback(
         )
     }.stateIn(scope, SharingStarted.Eagerly, PlaybackSnapshot())
 
-    override fun positionMs(): Long = connection.effectivePositionMs
+    override fun positionMs(): Long {
+        if (casting.value) return connection.effectivePositionMs
+        val currentId = connection.player.currentMediaItem?.mediaId ?: return 0
+        return if (index.key(currentId) == snapshot.value.item?.trackId) connection.effectivePositionMs else 0
+    }
     override fun play() = connection.play()
     override fun pause() = connection.pause()
     override fun togglePlayPause() = connection.togglePlayPause()

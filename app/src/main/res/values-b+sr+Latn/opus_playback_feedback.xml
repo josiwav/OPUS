@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Zaustavlja se za %1$s</string>
+    <string name="opus_sleep_end_song">Zaustavlja se na kraju pesme</string>
+    <string name="opus_sleep_end_album">Zaustavlja se na kraju albuma</string>
+    <string name="opus_playback_local">Lokalno</string>
+    <string name="opus_playback_online">Onlajn</string>
+    <string name="opus_playback_eq_off">Ekvilajzer isključen</string>
+    <string name="opus_playback_eq_on">Ekvilajzer uključen</string>
+    <string name="opus_media_volume">Jačina zvuka</string>
+    <string name="opus_search_collection">Pretraži kolekciju</string>
+</resources>

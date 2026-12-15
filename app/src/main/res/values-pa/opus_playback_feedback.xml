@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">%1$s ਵਿੱਚ ਰੁਕੇਗਾ</string>
+    <string name="opus_sleep_end_song">ਗੀਤ ਮੁੱਕਣ ਉੱਤੇ ਰੁਕੇਗਾ</string>
+    <string name="opus_sleep_end_album">ਐਲਬਮ ਮੁੱਕਣ ਉੱਤੇ ਰੁਕੇਗਾ</string>
+    <string name="opus_playback_local">ਸਥਾਨਕ</string>
+    <string name="opus_playback_online">ਔਨਲਾਈਨ</string>
+    <string name="opus_playback_eq_off">ਇਕੁਆਲਾਈਜ਼ਰ ਬੰਦ</string>
+    <string name="opus_playback_eq_on">ਇਕੁਆਲਾਈਜ਼ਰ ਚਾਲੂ</string>
+    <string name="opus_media_volume">ਆਵਾਜ਼</string>
+    <string name="opus_search_collection">ਇਸ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਖੋਜੋ</string>
+</resources>

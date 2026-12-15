@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Stopper om %1$s</string>
+    <string name="opus_sleep_end_song">Stopper når låten er ferdig</string>
+    <string name="opus_sleep_end_album">Stopper når albumet er ferdig</string>
+    <string name="opus_playback_local">Lokalt</string>
+    <string name="opus_playback_online">På nett</string>
+    <string name="opus_playback_eq_off">Equalizer av</string>
+    <string name="opus_playback_eq_on">Equalizer på</string>
+    <string name="opus_media_volume">Volum</string>
+    <string name="opus_search_collection">Søk i samlingen</string>
+</resources>

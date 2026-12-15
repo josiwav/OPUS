@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.db.matchesCollectionQuery
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -102,7 +103,7 @@ fun CachePlaylistScreen(
     val filteredSongs = remember(sortedSongs, query.text) {
         val q = query.text.trim()
         if (q.isEmpty()) sortedSongs else sortedSongs.filter { song ->
-            song.title.contains(q, true) || song.artists.any { it.name.contains(q, true) }
+            matchesCollectionQuery(q, song.title, song.artists.asSequence().map { it.name }, song.song.albumName)
         }
     }
 
@@ -128,7 +129,7 @@ fun CachePlaylistScreen(
         onShuffleClick = { playerConnection.player.shuffleModeEnabled = !playerConnection.player.shuffleModeEnabled },
         query = query,
         onQueryChange = { query = it },
-        searchPlaceholder = "Search cached songs",
+        searchPlaceholder = stringResource(R.string.opus_search_collection),
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
         creator = "Opus",

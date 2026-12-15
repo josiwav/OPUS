@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Zastaví se za %1$s</string>
+    <string name="opus_sleep_end_song">Zastaví se na konci skladby</string>
+    <string name="opus_sleep_end_album">Zastaví se na konci alba</string>
+    <string name="opus_playback_local">Místní</string>
+    <string name="opus_playback_online">Online</string>
+    <string name="opus_playback_eq_off">Ekvalizér vypnutý</string>
+    <string name="opus_playback_eq_on">Ekvalizér zapnutý</string>
+    <string name="opus_media_volume">Hlasitost</string>
+    <string name="opus_search_collection">Hledat v kolekci</string>
+</resources>

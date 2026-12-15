@@ -256,7 +256,7 @@ fun AutoPlaylistScreen(
     }
 
     fun matchesQuery(song: Song) =
-        matchesCollectionQuery(query.text, song.song.title, song.artists.asSequence().map { it.name })
+        matchesCollectionQuery(query.text, song.song.title, song.artists.asSequence().map { it.name }, song.song.albumName)
 
     val filteredSongs = remember(songs, query) {
         songs?.filter(::matchesQuery) ?: emptyList()

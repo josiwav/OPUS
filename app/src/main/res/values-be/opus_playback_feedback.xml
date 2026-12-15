@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Спыніцца праз %1$s</string>
+    <string name="opus_sleep_end_song">Спыніцца ў канцы песні</string>
+    <string name="opus_sleep_end_album">Спыніцца ў канцы альбома</string>
+    <string name="opus_playback_local">Лакальна</string>
+    <string name="opus_playback_online">Анлайн</string>
+    <string name="opus_playback_eq_off">Эквалайзер выключаны</string>
+    <string name="opus_playback_eq_on">Эквалайзер уключаны</string>
+    <string name="opus_media_volume">Гучнасць</string>
+    <string name="opus_search_collection">Пошук у калекцыі</string>
+</resources>

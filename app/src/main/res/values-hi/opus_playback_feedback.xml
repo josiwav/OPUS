@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">%1$s में रुकेगा</string>
+    <string name="opus_sleep_end_song">गाना खत्म होने पर रुकेगा</string>
+    <string name="opus_sleep_end_album">एल्बम खत्म होने पर रुकेगा</string>
+    <string name="opus_playback_local">स्थानीय</string>
+    <string name="opus_playback_online">ऑनलाइन</string>
+    <string name="opus_playback_eq_off">इक्वलाइज़र बंद</string>
+    <string name="opus_playback_eq_on">इक्वलाइज़र चालू</string>
+    <string name="opus_media_volume">आवाज़</string>
+    <string name="opus_search_collection">इस संग्रह में खोजें</string>
+</resources>

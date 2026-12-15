@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">ייפסק בעוד %1$s</string>
+    <string name="opus_sleep_end_song">ייפסק בסוף השיר</string>
+    <string name="opus_sleep_end_album">ייפסק בסוף האלבום</string>
+    <string name="opus_playback_local">מקומי</string>
+    <string name="opus_playback_online">מקוון</string>
+    <string name="opus_playback_eq_off">אקולייזר כבוי</string>
+    <string name="opus_playback_eq_on">אקולייזר פעיל</string>
+    <string name="opus_media_volume">עוצמת קול</string>
+    <string name="opus_search_collection">חיפוש באוסף</string>
+</resources>

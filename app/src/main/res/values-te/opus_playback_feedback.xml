@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">%1$sలో ఆగుతుంది</string>
+    <string name="opus_sleep_end_song">పాట చివర ఆగుతుంది</string>
+    <string name="opus_sleep_end_album">ఆల్బమ్ చివర ఆగుతుంది</string>
+    <string name="opus_playback_local">స్థానికం</string>
+    <string name="opus_playback_online">ఆన్‌లైన్</string>
+    <string name="opus_playback_eq_off">ఈక్వలైజర్ ఆఫ్</string>
+    <string name="opus_playback_eq_on">ఈక్వలైజర్ ఆన్</string>
+    <string name="opus_media_volume">శబ్ద స్థాయి</string>
+    <string name="opus_search_collection">ఈ సేకరణలో వెతకండి</string>
+</resources>

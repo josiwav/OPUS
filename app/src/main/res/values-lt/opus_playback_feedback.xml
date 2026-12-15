@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Sustos po %1$s</string>
+    <string name="opus_sleep_end_song">Sustos pasibaigus dainai</string>
+    <string name="opus_sleep_end_album">Sustos pasibaigus albumui</string>
+    <string name="opus_playback_local">Vietinis</string>
+    <string name="opus_playback_online">Internete</string>
+    <string name="opus_playback_eq_off">Glodintuvas išjungtas</string>
+    <string name="opus_playback_eq_on">Glodintuvas įjungtas</string>
+    <string name="opus_media_volume">Garsumas</string>
+    <string name="opus_search_collection">Ieškoti kolekcijoje</string>
+</resources>

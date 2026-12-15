@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">%1$s இல் நிற்கும்</string>
+    <string name="opus_sleep_end_song">பாடல் முடிவில் நிற்கும்</string>
+    <string name="opus_sleep_end_album">ஆல்பம் முடிவில் நிற்கும்</string>
+    <string name="opus_playback_local">உள்ளூர்</string>
+    <string name="opus_playback_online">ஆன்லைன்</string>
+    <string name="opus_playback_eq_off">ஈக்வலைசர் முடக்கம்</string>
+    <string name="opus_playback_eq_on">ஈக்வலைசர் இயக்கம்</string>
+    <string name="opus_media_volume">ஒலியளவு</string>
+    <string name="opus_search_collection">தொகுப்பில் தேடவும்</string>
+</resources>

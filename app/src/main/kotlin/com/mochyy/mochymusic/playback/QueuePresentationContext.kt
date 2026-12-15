@@ -11,6 +11,7 @@ internal data class QueuePresentationContext(
     val generation: Long,
     val collectionId: CollectionPlaybackId?,
     val progressive: Boolean,
+    val finiteCollection: Boolean = collectionId != null,
 ) {
     fun mark(items: List<MediaItem>): List<MediaItem> = items.map { item ->
         val extras = Bundle(item.mediaMetadata.extras ?: Bundle()).apply {

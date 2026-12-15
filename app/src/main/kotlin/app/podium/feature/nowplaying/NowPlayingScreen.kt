@@ -1,5 +1,7 @@
 package app.podium.feature.nowplaying
 
+import androidx.compose.ui.platform.LocalContext
+import com.mochyy.mochymusic.R
 import app.podium.core.designsystem.i18n.LocalAppLanguage
 import app.podium.core.designsystem.i18n.uiText
 
@@ -290,11 +292,24 @@ fun NowPlayingScreen(
 
     // While the sleep timer is set, a line says when the music stops (counting down each second).
     val sleepState by (sleepTimer?.state ?: remember { MutableStateFlow<SleepTimerState>(SleepTimerState.Off) }).collectAsStateWithLifecycle()
-    val sleepNote by produceState<String?>(null, sleepState) {
-        while (true) {
-            value = SleepTimerText.note(sleepState, sleepTimer?.remainingMs())
-            if (sleepState !is SleepTimerState.Counting) break
-            delay(1_000)
+    val remainingTimerMs by produceState<Long?>(null, sleepState) {
+        value = null
+        if (sleepState is SleepTimerState.Counting) {
+            while (true) {
+                value = sleepTimer?.remainingMs()
+                delay(1_000)
+            }
+        }
+    }
+    val timerResources = LocalContext.current.resources
+    val sleepNote = SleepTimerText.note(timerResources, sleepState, remainingTimerMs)
+    val showSleepNote by produceState(false, sleepState) {
+        value = false
+        if (sleepState != SleepTimerState.Off) {
+            while (true) {
+                delay(7_000)
+                value = !value
+            }
         }
     }
 
@@ -326,7 +341,7 @@ fun NowPlayingScreen(
                             }
                         }
                         goTo.forEach(::add)
-                        if (sleepTimer != null) add(MenuAction("Sleep timer") { overlay.show(sleepTimerMenu(sleepTimer)) })
+                        if (sleepTimer != null) add(MenuAction(timerResources.getString(R.string.sleep_timer), localizeLabel = false) { overlay.show(sleepTimerMenu(sleepTimer, timerResources)) })
                         if (remoteOwner != null) {
                             add(MenuAction("Open ${remoteOwner.displayName}") { controller.openRemoteApp() })
                             if (snapshot.canResumeLocal) add(MenuAction("Back to my music") { controller.resumeLocal() })
@@ -560,6 +575,7 @@ fun NowPlayingScreen(
         equalizerEnabled = equalizer?.enabled?.takeIf { snapshot.supportsEqualizer },
         queueHidden = queue.hidden,
         sleepNote = sleepNote,
+        showSleepNote = showSleepNote,
         queueOrder = queue.entries.map { it.uid },
         vinyl = vinyl,
         pulse = pulse,
@@ -623,6 +639,7 @@ internal class NowPlayingParts(
     val queueHidden: Boolean = false,
     /** When the sleep timer stops the music, while it's set (D-75). */
     val sleepNote: String? = null,
+    val showSleepNote: Boolean = false,
     /** The queue's entries in order, to tell Previous from a new song (D-78). */
     val queueOrder: List<QueueUid> = emptyList(),
     /** The covers of the songs either side of this one, loaded ahead so they slide in showing (D-78). */
@@ -858,11 +875,12 @@ internal fun StatusColumn(
     showFacts: Boolean = true,
     showEnvironment: Boolean = true,
     textAlign: TextAlign = TextAlign.Start,
+    showSleep: Boolean = true,
 ) {
     val colors = PodiumTheme.colors
     val type = PodiumTheme.type
     val (note, problem) = statusNote(p, includeEnvironment = false)
-    if (!showFacts && (!showEnvironment || p.environment == null) && p.sleepNote == null && note == null) return
+    if (!showFacts && (!showEnvironment || p.environment == null) && (!showSleep || p.sleepNote == null) && note == null) return
     val quiet = colors.labelSecondary
     Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         if (showFacts) p.queuePosition?.let {
@@ -870,7 +888,7 @@ internal fun StatusColumn(
         }
         if (showFacts) QualityLabel.forNowPlaying(p.snapshot.quality)?.let { QualityChip(it) }
         if (showEnvironment) p.environment?.let { PodiumText(app.podium.core.designsystem.i18n.uiText(it), type.caption, quiet) }
-        p.sleepNote?.let { PodiumText(app.podium.core.designsystem.i18n.uiText(it), type.caption, colors.labelSecondary) }
+        if (showSleep && p.showSleepNote) p.sleepNote?.let { PodiumText(it, type.caption, colors.labelSecondary) }
         if (note != null) {
             PodiumText(
                 app.podium.core.designsystem.i18n.uiText(note),
@@ -1037,19 +1055,22 @@ private fun RepeatMode.next() = when (this) {
  * The sleep timer's choices (D-75, audio-architecture.md §9): a countdown, or the end of the song or
  * album. Set, the title says what's set and Turn off comes first.
  */
-fun sleepTimerMenu(timer: SleepTimer): MenuSpec {
+fun sleepTimerMenu(timer: SleepTimer, resources: android.content.res.Resources): MenuSpec {
     val state = timer.state.value
-    val title = if (state == SleepTimerState.Off) "Sleep timer" else {
-        "Sleep timer, " + SleepTimerText.summary(state, timer.remainingMs()).replaceFirstChar { it.lowercase() }
-    }
+    val title = SleepTimerText.note(resources, state, timer.remainingMs()) ?: resources.getString(R.string.sleep_timer)
     return MenuSpec(
         title,
         buildList {
-            if (state != SleepTimerState.Off) add(MenuAction("Turn off") { timer.cancel() })
-            SleepTimer.CHOICES.forEach { minutes -> add(MenuAction(SleepTimerText.choice(minutes)) { timer.start(minutes) }) }
-            add(MenuAction("End of song") { timer.stopAtEndOfSong() })
-            if (timer.supportsEndOfAlbum) add(MenuAction("End of album") { timer.stopAtEndOfAlbum() })
+            if (state != SleepTimerState.Off) add(MenuAction(resources.getString(R.string.cancel), localizeLabel = false) { timer.cancel() })
+            SleepTimer.CHOICES.forEach { minutes ->
+                add(MenuAction(SleepTimerText.clock(minutes * 60_000L), localizeLabel = false) { timer.start(minutes) })
+            }
+            add(MenuAction(resources.getString(R.string.opus_sleep_end_song), localizeLabel = false) { timer.stopAtEndOfSong() })
+            if (timer.supportsEndOfAlbum) {
+                add(MenuAction(resources.getString(R.string.opus_sleep_end_album), localizeLabel = false) { timer.stopAtEndOfAlbum() })
+            }
         },
+        localizeTitle = false,
     )
 }
 

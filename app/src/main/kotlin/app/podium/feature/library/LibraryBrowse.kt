@@ -406,7 +406,7 @@ internal fun FavoritesScreen(
 
     val visible = remember(songs, query) {
         if (query.isEmpty()) songs else songs.filter { track ->
-            matchesCollectionQuery(query, track.title, track.artists.asSequence().map { it.name })
+            matchesCollectionQuery(query, track.title, track.artists.asSequence().map { it.name }, track.album?.title)
         }
     }
     val visiblePlayable = remember(visible, playable, query) {

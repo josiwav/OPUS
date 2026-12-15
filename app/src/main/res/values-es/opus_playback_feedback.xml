@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Se detiene en %1$s</string>
+    <string name="opus_sleep_end_song">Se detiene al terminar la canción</string>
+    <string name="opus_sleep_end_album">Se detiene al terminar el álbum</string>
+    <string name="opus_playback_local">Local</string>
+    <string name="opus_playback_online">En línea</string>
+    <string name="opus_playback_eq_off">EQ desactivado</string>
+    <string name="opus_playback_eq_on">EQ activo</string>
+    <string name="opus_media_volume">Volumen</string>
+    <string name="opus_search_collection">Buscar en la colección</string>
+</resources>

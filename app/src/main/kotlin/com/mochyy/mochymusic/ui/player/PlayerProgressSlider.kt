@@ -2,6 +2,13 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
+import java.text.NumberFormat
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.RepeatMode
@@ -81,6 +88,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.exp
 
+internal val LocalPlayerVolumeFeedback = compositionLocalOf<State<Float?>?> { null }
+
 @Composable
 fun PlayerProgressSlider(
     modifier: Modifier = Modifier,
@@ -102,6 +111,14 @@ fun PlayerProgressSlider(
     preferTimeRemaining: Boolean = false,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
+    val volume = LocalPlayerVolumeFeedback.current?.value
+    val showingVolume = volume != null
+    var previousVolume by remember { mutableFloatStateOf(0f) }
+    if (volume != null) androidx.compose.runtime.SideEffect { previousVolume = volume }
+    val volumeBlend = animateFloatAsState(if (showingVolume) 1f else 0f, tween(190), label = "playerVolumeFeedback")
+    val locale = LocalConfiguration.current.locales[0] ?: java.util.Locale.ROOT
+    val percent = remember(locale) { NumberFormat.getPercentInstance(locale) }
+
     val endTimestamp by com.mochyy.mochymusic.utils.rememberEnumPreference(
         com.mochyy.mochymusic.constants.PlayerEndTimestampKey,
         if (preferTimeRemaining) com.mochyy.mochymusic.constants.PlayerEndTimestamp.TIME_LEFT
@@ -141,7 +158,7 @@ fun PlayerProgressSlider(
         sliderState.value = position.toFloat()
     }
     sliderState.onValueChangeFinished = {
-        sliderPosition?.let { target ->
+        sliderPosition?.takeUnless { showingVolume }?.let { target ->
             // through the connection, so a fade still holding the volume down lets go, like a seek from the lock screen or the car
             playerConnection.seekTo(target)
             pendingSeek = target
@@ -216,7 +233,7 @@ fun PlayerProgressSlider(
     val stretch = remember { mutableFloatStateOf(0f) }
     val stretchScope = rememberCoroutineScope()
     val stretchSettle = remember { arrayOfNulls<Job>(1) }
-    val held = isTrackDragged || isTrackPressed
+    val held = !showingVolume && (isTrackDragged || isTrackPressed)
     // the bar opening under the finger, read only while drawing: the bar, its thumb and the times all ride it
     val expand = animateFloatAsState(
         targetValue = if (held) 1f else 0f,
@@ -233,17 +250,21 @@ fun PlayerProgressSlider(
     ) {
         Slider(
             state = sliderState,
+            enabled = !showingVolume,
             interactionSource = trackInteractionSource,
             thumb = { Spacer(modifier = Modifier.size(0.dp)) },
             track = {
                 com.mochyy.mochymusic.ui.component.SeekBarTrack(
                     style = seekBarStyle,
-                    fractionProvider = { fill.fraction },
+                    fractionProvider = {
+                        val blend = volumeBlend.value
+                        fill.fraction * (1f - blend) + (volume ?: previousVolume) * blend
+                    },
                     activeColor = barActiveColor,
                     inactiveColor = OpusForeground.copy(alpha = 0.24f),
-                    animateWave = transportState.isPlaying,
+                    animateWave = transportState.isPlaying && !showingVolume,
                     active = held,
-                    loading = showBuffering,
+                    loading = showBuffering && !showingVolume,
                     clockRunning = active,
                     expandProvider = { expand.value },
                 )
@@ -257,47 +278,61 @@ fun PlayerProgressSlider(
                 // outside the failure overlay's offscreen layer, which cut the stretched ends off at the bar's own edges
                 .seekStretch(stretch, draggedState, stretchSettle, stretchScope)
                 .then(seekBarModifier)
-                .streamFailureOverlay(failureProgress)
+                .streamFailureOverlay(if (showingVolume) remember { mutableFloatStateOf(0f) } else failureProgress)
         )
     }
 
-    Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = horizontalPadding + 4.dp)
-    ) {
-        val timeStyle = MaterialTheme.typography.labelMedium
-        val restColor = OpusForeground.copy(alpha = TimeRestAlpha)
-        AnimatedContent(
-            targetState = if (failureLabel != null) FailureKey else if (showLoading) LoadingKey else null,
-            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
-            label = "seekTimeLoading",
-            modifier = Modifier.timeLift(expand, pivotX = 0f) { minOf(stretch.floatValue, 0f) },
-        ) { state ->
-            if (state == LoadingKey) {
-                LoadingLabel(style = timeStyle, color = restColor)
-            } else if (state == FailureKey) {
-                Text(
-                    text = failureLabel ?: stringResource(R.string.error_title),
-                    style = timeStyle,
-                    color = StreamFailureRed,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else {
-                TimeText(text = elapsedText, style = timeStyle, color = timeColor)
+    Box(Modifier.fillMaxWidth().padding(horizontal = horizontalPadding + 4.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(1f - volumeBlend.value)
+                .then(if (showingVolume) Modifier.semantics { hideFromAccessibility() } else Modifier)
+        ) {
+            val timeStyle = MaterialTheme.typography.labelMedium
+            val restColor = OpusForeground.copy(alpha = TimeRestAlpha)
+            AnimatedContent(
+                targetState = if (failureLabel != null) FailureKey else if (showLoading) LoadingKey else null,
+                transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
+                label = "seekTimeLoading",
+                modifier = Modifier.timeLift(expand, pivotX = 0f) { minOf(stretch.floatValue, 0f) },
+            ) { state ->
+                if (state == LoadingKey) {
+                    LoadingLabel(style = timeStyle, color = restColor)
+                } else if (state == FailureKey) {
+                    Text(
+                        text = failureLabel ?: stringResource(R.string.error_title),
+                        style = timeStyle,
+                        color = StreamFailureRed,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                } else {
+                    TimeText(text = elapsedText, style = timeStyle, color = timeColor)
+                }
             }
+            TimeText(
+                text = endText,
+                style = timeStyle,
+                color = timeColor,
+                modifier = (onEndTimePlaced?.let { Modifier.onGloballyPositioned(it) } ?: Modifier)
+                    .then(endTimeModifier)
+                    .timeLift(expand, pivotX = 1f) { maxOf(stretch.floatValue, 0f) },
+            )
         }
-        TimeText(
-            text = endText,
-            style = timeStyle,
-            color = timeColor,
-            modifier = (onEndTimePlaced?.let { Modifier.onGloballyPositioned(it) } ?: Modifier)
-                .then(endTimeModifier)
-                .timeLift(expand, pivotX = 1f) { maxOf(stretch.floatValue, 0f) },
-        )
+        Row(
+            Modifier.matchParentSize().alpha(volumeBlend.value)
+                .then(if (!showingVolume) Modifier.semantics { hideFromAccessibility() } else Modifier),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.opus_media_volume), style = MaterialTheme.typography.labelMedium,
+                color = timeColor(), maxLines = 1)
+            Text(percent.format((volume ?: previousVolume).toDouble()), style = MaterialTheme.typography.labelMedium,
+                color = timeColor(), maxLines = 1)
+        }
     }
 }
 

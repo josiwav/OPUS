@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Se oprește în %1$s</string>
+    <string name="opus_sleep_end_song">Se oprește la sfârșitul melodiei</string>
+    <string name="opus_sleep_end_album">Se oprește la sfârșitul albumului</string>
+    <string name="opus_playback_local">Local</string>
+    <string name="opus_playback_online">Online</string>
+    <string name="opus_playback_eq_off">Egalizator dezactivat</string>
+    <string name="opus_playback_eq_on">Egalizator activat</string>
+    <string name="opus_media_volume">Volum</string>
+    <string name="opus_search_collection">Caută în colecție</string>
+</resources>

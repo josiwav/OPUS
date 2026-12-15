@@ -169,9 +169,12 @@ fun SettingsScreen(
     val customList by (customSources?.sources ?: remember { kotlinx.coroutines.flow.MutableStateFlow(emptyList<CustomSourceState>()) }).collectAsStateWithLifecycle()
     val overlay = app.podium.core.designsystem.component.LocalOverlayHost.current
     val sleepState by (sleepTimer?.state ?: remember { kotlinx.coroutines.flow.MutableStateFlow<SleepTimerState>(SleepTimerState.Off) }).collectAsStateWithLifecycle()
-    val sleepSummary by androidx.compose.runtime.produceState(SleepTimerText.summary(sleepState, sleepTimer?.remainingMs()), sleepState) {
+    val timerResources = androidx.compose.ui.platform.LocalContext.current.resources
+    val sleepSummary by androidx.compose.runtime.produceState(
+        SleepTimerText.note(timerResources, sleepState, sleepTimer?.remainingMs()), sleepState, timerResources,
+    ) {
         while (true) {
-            value = SleepTimerText.summary(sleepState, sleepTimer?.remainingMs())
+            value = SleepTimerText.note(timerResources, sleepState, sleepTimer?.remainingMs())
             if (sleepState !is SleepTimerState.Counting) break
             kotlinx.coroutines.delay(1_000)
         }
@@ -361,7 +364,7 @@ fun SettingsScreen(
             // Podium's own player (D-75 – D-77).
             SettingsRow.Crossfade -> MenuRow("Crossfade", focused, value = effects.transitionDescription ?: if (effects.crossfadeSeconds == 0) "Off" else "${effects.crossfadeSeconds} s", showChevron = false)
             SettingsRow.Equalizer -> MenuRow("Equaliser", focused, value = equalizerSummary(effects))
-            SettingsRow.SleepTimer -> MenuRow("Sleep timer", focused, value = sleepSummary, showChevron = false)
+            SettingsRow.SleepTimer -> MenuRow("Sleep timer", focused, value = sleepSummary ?: uiText("Off"), showChevron = false)
             SettingsRow.Animations -> MenuRow("Animations", focused, value = if (animations) "On" else "Off", showChevron = false)
             SettingsRow.Blur -> MenuRow("Blur", focused, value = if (blur) "On" else "Off", showChevron = false)
             SettingsRow.OnlineLyrics -> MenuRow("Online lyrics", focused, value = if (onlineLyricsOn) "On" else "Off", showChevron = false)

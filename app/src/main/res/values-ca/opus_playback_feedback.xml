@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">S’atura d’aquí a %1$s</string>
+    <string name="opus_sleep_end_song">S’atura al final de la cançó</string>
+    <string name="opus_sleep_end_album">S’atura al final de l’àlbum</string>
+    <string name="opus_playback_local">Local</string>
+    <string name="opus_playback_online">En línia</string>
+    <string name="opus_playback_eq_off">Equalitzador desactivat</string>
+    <string name="opus_playback_eq_on">Equalitzador activat</string>
+    <string name="opus_media_volume">Volum</string>
+    <string name="opus_search_collection">Cerca a la col·lecció</string>
+</resources>

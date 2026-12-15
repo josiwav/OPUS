@@ -78,6 +78,7 @@ internal class AppGraph(
     private val database: MusicDatabase,
     private val connection: PlayerConnection,
     sync: SyncUtils,
+    val volume: SystemVolumeController,
     initialBoot: Boolean = true,
     private val openOpus: (String) -> Unit,
 ) : AutoCloseable {
@@ -102,7 +103,6 @@ internal class AppGraph(
     ).stateIn<FavoriteCollection?>(appScope, SharingStarted.WhileSubscribed(5_000), null)
     val environments = OpusEnvironments()
     val playbackController = OpusVintagePlayback(connection, catalog, appScope)
-    val volume = SystemVolumeController(context)
     val audioOutput = AudioOutputMonitor(context, connection.service, volume, appScope)
     val displayImages = DisplayImages(context, appScope)
     val battery = BatteryMonitor.levels(context).stateIn(appScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -238,7 +238,6 @@ internal class AppGraph(
     override fun close() {
         if (cutterDelegate.isInitialized()) cutter.close()
         sounds.close()
-        volume.close()
     }
 }
 

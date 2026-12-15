@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">يتوقف بعد %1$s</string>
+    <string name="opus_sleep_end_song">يتوقف عند نهاية الأغنية</string>
+    <string name="opus_sleep_end_album">يتوقف عند نهاية الألبوم</string>
+    <string name="opus_playback_local">محلي</string>
+    <string name="opus_playback_online">عبر الإنترنت</string>
+    <string name="opus_playback_eq_off">المعادل متوقف</string>
+    <string name="opus_playback_eq_on">المعادل مفعّل</string>
+    <string name="opus_media_volume">مستوى الصوت</string>
+    <string name="opus_search_collection">البحث في المجموعة</string>
+</resources>

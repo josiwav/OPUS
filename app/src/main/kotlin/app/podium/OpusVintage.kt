@@ -54,6 +54,7 @@ internal fun OpusVintage(
     activity: Activity,
     database: MusicDatabase,
     connection: PlayerConnection,
+    volume: app.podium.player.service.SystemVolumeController,
     onClose: () -> Unit,
     onGuideModern: () -> Unit,
     onModernRoute: (String) -> Unit,
@@ -66,7 +67,7 @@ internal fun OpusVintage(
     val graph = remember(activity, database, connection, sync) {
         val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
         val boot = VintageSession.claimBoot(connection.blocksVintageBoot())
-        AppGraph(activity, scope, database, connection, sync, initialBoot = boot) { navigate.value(it) }
+        AppGraph(activity, scope, database, connection, sync, volume, initialBoot = boot) { navigate.value(it) }
     }
     LaunchedEffect(graph, locale) { graph.deviceSettings.updateLanguage(resources) }
     DisposableEffect(graph, view) {

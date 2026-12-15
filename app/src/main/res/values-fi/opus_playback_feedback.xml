@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Pysähtyy %1$s kuluttua</string>
+    <string name="opus_sleep_end_song">Pysähtyy kappaleen lopussa</string>
+    <string name="opus_sleep_end_album">Pysähtyy albumin lopussa</string>
+    <string name="opus_playback_local">Paikallinen</string>
+    <string name="opus_playback_online">Verkossa</string>
+    <string name="opus_playback_eq_off">Taajuuskorjain pois</string>
+    <string name="opus_playback_eq_on">Taajuuskorjain päällä</string>
+    <string name="opus_media_volume">Äänenvoimakkuus</string>
+    <string name="opus_search_collection">Hae kokoelmasta</string>
+</resources>

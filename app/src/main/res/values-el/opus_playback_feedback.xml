@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Σταματά σε %1$s</string>
+    <string name="opus_sleep_end_song">Σταματά στο τέλος του τραγουδιού</string>
+    <string name="opus_sleep_end_album">Σταματά στο τέλος του άλμπουμ</string>
+    <string name="opus_playback_local">Τοπικά</string>
+    <string name="opus_playback_online">Διαδικτυακά</string>
+    <string name="opus_playback_eq_off">Ισοσταθμιστής ανενεργός</string>
+    <string name="opus_playback_eq_on">Ισοσταθμιστής ενεργός</string>
+    <string name="opus_media_volume">Ένταση</string>
+    <string name="opus_search_collection">Αναζήτηση στη συλλογή</string>
+</resources>

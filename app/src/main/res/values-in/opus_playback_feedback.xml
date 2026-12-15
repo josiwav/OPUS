@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Berhenti dalam %1$s</string>
+    <string name="opus_sleep_end_song">Berhenti di akhir lagu</string>
+    <string name="opus_sleep_end_album">Berhenti di akhir album</string>
+    <string name="opus_playback_local">Lokal</string>
+    <string name="opus_playback_online">Daring</string>
+    <string name="opus_playback_eq_off">Ekualiser nonaktif</string>
+    <string name="opus_playback_eq_on">Ekualiser aktif</string>
+    <string name="opus_media_volume">Volume</string>
+    <string name="opus_search_collection">Cari dalam koleksi</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">ឈប់ក្នុង %1$s</string>
+    <string name="opus_sleep_end_song">ឈប់នៅចុងបទចម្រៀង</string>
+    <string name="opus_sleep_end_album">ឈប់នៅចុងអាល់ប៊ុម</string>
+    <string name="opus_playback_local">ក្នុងឧបករណ៍</string>
+    <string name="opus_playback_online">លើអ៊ីនធឺណិត</string>
+    <string name="opus_playback_eq_off">បិទ EQ</string>
+    <string name="opus_playback_eq_on">បើក EQ</string>
+    <string name="opus_media_volume">កម្រិតសំឡេង</string>
+    <string name="opus_search_collection">ស្វែងរកក្នុងបណ្ដុំ</string>
+</resources>

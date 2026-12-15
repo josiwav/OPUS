@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Peatub %1$s pärast</string>
+    <string name="opus_sleep_end_song">Peatub loo lõpus</string>
+    <string name="opus_sleep_end_album">Peatub albumi lõpus</string>
+    <string name="opus_playback_local">Kohalik</string>
+    <string name="opus_playback_online">Veebis</string>
+    <string name="opus_playback_eq_off">Ekvalaiser väljas</string>
+    <string name="opus_playback_eq_on">Ekvalaiser sees</string>
+    <string name="opus_media_volume">Helitugevus</string>
+    <string name="opus_search_collection">Otsi kogust</string>
+</resources>

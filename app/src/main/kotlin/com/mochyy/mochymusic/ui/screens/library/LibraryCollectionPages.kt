@@ -58,6 +58,7 @@ internal fun LibraryAlbumsPage(navController: NavController) {
         title = title,
         pageKey = "albums",
         items = albums,
+        addedAt = { it.album.bookmarkedAt ?: it.album.inLibrary },
         toEntry = { album ->
             CollectionEntry(
                 id = album.id,
@@ -90,6 +91,7 @@ internal fun LibraryArtistsPage(navController: NavController) {
         title = title,
         pageKey = "artists",
         items = artists,
+        addedAt = { it.artist.bookmarkedAt },
         toEntry = { artist ->
             CollectionEntry(
                 id = artist.id,
@@ -145,7 +147,9 @@ internal fun LibraryPlaylistsPage(navController: NavController) {
             }
         },
         navController = navController,
-        fixedGridColumns = 2,
+        initiallyGrid = true,
+        tileMenu = true,
+        addedAt = { it.playlist.bookmarkedAt ?: it.playlist.createdAt },
         headerActions = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PlaylistAction(

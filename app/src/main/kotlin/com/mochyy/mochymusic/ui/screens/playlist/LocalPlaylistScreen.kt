@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.db.matchesCollectionQuery
 import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -182,7 +183,7 @@ fun LocalPlaylistScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-    val queueTitle by playerConnection.queueTitle.collectAsState()
+    val queue by playerConnection.queueSnapshot.collectAsState()
     val activePlaylistId by playerConnection.activePlaylistId.collectAsState()
 
     val playlist by viewModel.playlist.collectAsState()
@@ -240,8 +241,7 @@ fun LocalPlaylistScreen(
             songs
         } else {
             songs.filter { song ->
-                song.song.song.title.contains(query.text, ignoreCase = true) ||
-                    song.song.artists.fastAny { it.name.contains(query.text, ignoreCase = true) }
+                matchesCollectionQuery(query.text, song.song.title, song.song.artists.asSequence().map { it.name }, song.song.song.albumName)
             }
         }
     }
@@ -468,6 +468,7 @@ fun LocalPlaylistScreen(
                 startIndex = if (shuffled == true) items.indices.randomOrNull() ?: 0 else startIndex,
                 playlistId = if (shuffled == true && current.playlist.mixItEnabled) null else current.id,
                 disableShuffle = shuffled != true && current.playlist.mixItEnabled,
+                collectionId = app.podium.localPlaylistId(current.id),
                 initialShuffle = shuffled,
             )
         )
@@ -678,7 +679,7 @@ fun LocalPlaylistScreen(
             }
         } else if (!isSearching) {
             item(key = "playlist_header") {
-                val isThisQueue = queueTitle == currentPlaylist.playlist.name &&
+                val isThisQueue = queue.collectionId == app.podium.localPlaylistId(currentPlaylist.id) &&
                     (!mixItEnabled || activePlaylistId == currentPlaylist.id)
                 val savedRemote = currentPlaylist.playlist.browseId != null && !currentPlaylist.playlist.isEditable
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -835,6 +836,7 @@ fun LocalPlaylistScreen(
                                 )
                             } else if (
                                 song.song.id == mediaMetadata?.id &&
+                                queue.collectionId == app.podium.localPlaylistId(currentPlaylist.id) &&
                                 (!mixItEnabled || (activePlaylistId == currentPlaylist.id && queueMatchesPlaylistOrder(playerConnection, songs)))
                             ) {
                                 playerConnection.togglePlayPause()

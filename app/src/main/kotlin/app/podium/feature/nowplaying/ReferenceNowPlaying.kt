@@ -118,7 +118,7 @@ internal fun ReferenceNowPlaying(
                     }
                 }
             }
-            NowPlayingProgress(p, seekHeight = 24.dp, timesAbove = true)
+            NowPlayingProgress(p, seekHeight = 24.dp, timesAbove = true, showCenterStatus = layout != ShellPlaybackLayout.SIDE_BY_SIDE)
             Spacer(Modifier.height(4.dp))
             if (nostalgic) {
                 NostalgicFooter(p) { requireNotNull(spectrumColor).value }
@@ -172,15 +172,10 @@ private fun PlaybackMetadata(p: NowPlayingParts, modifier: Modifier, centered: B
                 p.item.artistDisplay, type.nowPlayingSubtitle.copy(fontSize = 14.sp, lineHeight = 17.sp),
                 colors.labelSecondary, Modifier.fillMaxWidth(), maxLines = 2, textAlign = align,
             )
-            val source = p.environment ?: "Local".takeIf { p.snapshot.owner == app.podium.player.api.PlaybackOwner.Podium }
-            val equalizer = p.equalizerEnabled?.let { uiText(if (it) "EQ on" else "EQ off") }
-            if (source != null || equalizer != null) {
-                val origin = if (source != null) uiText(source) else null
-                PodiumText(listOfNotNull(origin, equalizer).joinToString("  |  "), type.caption,
-                    colors.labelSecondary, Modifier.fillMaxWidth().padding(top = 2.dp), maxLines = 2, textAlign = align)
-            }
+            if (!centered) PlaybackSourceAndTimer(p, Modifier.fillMaxWidth().padding(top = 2.dp), align)
         }
-        StatusColumn(p, Modifier.fillMaxWidth(), showFacts = false, showEnvironment = false, textAlign = align)
+        StatusColumn(p, Modifier.fillMaxWidth(), showFacts = false, showEnvironment = false,
+            textAlign = align, showSleep = false)
         if (p.snapshot.status is PlaybackStatus.Error && p.snapshot.recovery == null) {
             PodiumText(
                 uiText("Try again"), type.caption, colors.highlightText,

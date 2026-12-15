@@ -1,5 +1,7 @@
 package app.podium.feature.nowplaying
 
+import com.mochyy.mochymusic.R
+import androidx.compose.animation.Crossfade
 import app.podium.core.designsystem.i18n.LocalAppLanguage
 
 import androidx.compose.animation.AnimatedContent
@@ -220,7 +222,10 @@ private val NostalgicVisualiserHeight = 40.dp
  * Glass draw the wave (D-101); the instrument its flat rule.
  */
 @Composable
-internal fun NowPlayingProgress(p: NowPlayingParts, seekHeight: Dp = 32.dp, timesAbove: Boolean = false) {
+internal fun NowPlayingProgress(
+    p: NowPlayingParts, seekHeight: Dp = 32.dp, timesAbove: Boolean = false,
+    showCenterStatus: Boolean = false,
+) {
     val copyLanguage = LocalAppLanguage.current
     val colors = PodiumTheme.colors
     val motion = PodiumTheme.motion
@@ -258,7 +263,7 @@ internal fun NowPlayingProgress(p: NowPlayingParts, seekHeight: Dp = 32.dp, time
                     }
                 }
                 val seekable = p.snapshot.controls.seek && duration > 0 && !live
-                if (timesAbove) NowPlayingTimes(p)
+                if (timesAbove) NowPlayingTimes(p, showCenterStatus)
                 SeekRule(p, position, seekable, duration, seekHeight)
                 if (!timesAbove) NowPlayingTimes(p)
             }
@@ -324,7 +329,7 @@ private val PlayheadInset = 7.dp
 
 /** Elapsed at the left, time left at the right, under the bar's ends. Its own scope: it ticks, nothing else does. */
 @Composable
-private fun NowPlayingTimes(p: NowPlayingParts) {
+private fun NowPlayingTimes(p: NowPlayingParts, showCenterStatus: Boolean = false) {
     val colors = PodiumTheme.colors
     val type = PodiumTheme.type
     val duration = p.item.durationMs ?: 0L
@@ -334,11 +339,37 @@ private fun NowPlayingTimes(p: NowPlayingParts) {
         val position = p.scrubTarget ?: p.controller.positionMs()
         val style = type.caption.copy(color = colors.labelSecondary)
         BasicText(formatDuration(position) ?: "0:00", style = style)
-        Spacer(Modifier.weight(1f))
+        if (showCenterStatus) {
+            PlaybackSourceAndTimer(p, Modifier.weight(1f).padding(horizontal = 4.dp), TextAlign.Center)
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
         BasicText(
             // A live station has no end: it says so where the time left would be (D-90).
             if (p.item.kind == MediaKind.LIVE) "Live" else "−" + (formatDuration((duration - position).coerceAtLeast(0)) ?: "0:00"),
             style = style.copy(textAlign = TextAlign.End),
+        )
+    }
+}
+
+@Composable
+internal fun PlaybackSourceAndTimer(p: NowPlayingParts, modifier: Modifier, alignment: TextAlign) {
+    val source = when (p.environment) {
+        "Online" -> androidx.compose.ui.res.stringResource(R.string.opus_playback_online)
+        else -> if (p.snapshot.owner == app.podium.player.api.PlaybackOwner.Podium)
+            androidx.compose.ui.res.stringResource(R.string.opus_playback_local) else null
+    }
+    val eq = p.equalizerEnabled?.let {
+        androidx.compose.ui.res.stringResource(if (it) R.string.opus_playback_eq_on else R.string.opus_playback_eq_off)
+    }
+    val status = listOfNotNull(source, eq).joinToString(" · ")
+    val timerVisible = p.showSleepNote && p.sleepNote != null
+    val style = PodiumTheme.type.caption.copy(textAlign = alignment)
+    Crossfade(timerVisible, modifier = modifier, animationSpec = tween(210), label = "vintageTimerStatus") { show ->
+        PodiumText(
+            if (show) p.sleepNote.orEmpty() else status,
+            style, PodiumTheme.colors.labelSecondary, Modifier.fillMaxWidth(),
+            maxLines = 1, textAlign = alignment,
         )
     }
 }

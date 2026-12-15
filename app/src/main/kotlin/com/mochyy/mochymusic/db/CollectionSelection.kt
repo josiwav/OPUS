@@ -62,5 +62,11 @@ internal suspend fun MusicDatabase.insertSelectedTracks(playlistId: String, song
     return added.size
 }
 
-internal fun matchesCollectionQuery(query: String, title: String, artistNames: Sequence<String>): Boolean =
-    query.isEmpty() || title.contains(query, ignoreCase = true) || artistNames.any { it.contains(query, ignoreCase = true) }
+internal fun matchesCollectionQuery(
+    query: String,
+    title: String,
+    artistNames: Sequence<String>,
+    albumName: String? = null,
+): Boolean = query.isEmpty() || title.contains(query, ignoreCase = true) ||
+    albumName?.contains(query, ignoreCase = true) == true ||
+    artistNames.any { it.contains(query, ignoreCase = true) }

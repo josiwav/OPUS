@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">%1$s পরে থামবে</string>
+    <string name="opus_sleep_end_song">গান শেষ হলে থামবে</string>
+    <string name="opus_sleep_end_album">অ্যালবাম শেষ হলে থামবে</string>
+    <string name="opus_playback_local">স্থানীয়</string>
+    <string name="opus_playback_online">অনলাইন</string>
+    <string name="opus_playback_eq_off">ইকুয়ালাইজার বন্ধ</string>
+    <string name="opus_playback_eq_on">ইকুয়ালাইজার চালু</string>
+    <string name="opus_media_volume">ভলিউম</string>
+    <string name="opus_search_collection">এই সংগ্রহে খুঁজুন</string>
+</resources>

@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.playback.queues
 
 import androidx.media3.common.MediaItem
+import app.podium.player.api.CollectionPlaybackId
 import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import com.mochyy.mochymusic.extensions.toMediaItem
@@ -19,11 +20,16 @@ class YouTubePlaylistQueue(
     private val startIndex: Int = 0,
     override val preloadItem: MediaMetadata? = null,
     override val initialShuffle: Boolean? = null,
+    private val restored: Queue.Status? = null,
 ) : Queue {
     private var continuation: String? = initialContinuation
     private var failedPageLoads = 0
+    override val collectionId = CollectionPlaybackId.of("online-playlist", playlistId)
+    internal val savedPlaylistId get() = playlistId
+    internal val savedContinuation get() = continuation
 
     override suspend fun getInitialStatus(): Queue.Status {
+        restored?.let { return it }
         return withContext(IO) {
             if (initialSongs.isNotEmpty()) {
                 Queue.Status(

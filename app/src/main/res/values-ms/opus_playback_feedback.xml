@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Berhenti dalam %1$s</string>
+    <string name="opus_sleep_end_song">Berhenti apabila lagu tamat</string>
+    <string name="opus_sleep_end_album">Berhenti apabila album tamat</string>
+    <string name="opus_playback_local">Setempat</string>
+    <string name="opus_playback_online">Dalam talian</string>
+    <string name="opus_playback_eq_off">Penyama dimatikan</string>
+    <string name="opus_playback_eq_on">Penyama dihidupkan</string>
+    <string name="opus_media_volume">Kelantangan</string>
+    <string name="opus_search_collection">Cari dalam koleksi</string>
+</resources>

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.db.matchesCollectionQuery
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -111,7 +112,8 @@ fun OnlinePlaylistScreen(
 
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-    val queueTitle by playerConnection.queueTitle.collectAsState()
+    val queue by playerConnection.queueSnapshot.collectAsState()
+    val collectionId = app.podium.player.api.CollectionPlaybackId.of("online-playlist", viewModel.playlistId)
 
     val playlist by viewModel.playlist.collectAsState()
     val description by viewModel.playlistDescription.collectAsState()
@@ -133,8 +135,7 @@ fun OnlinePlaylistScreen(
     val filteredSongs = remember(songs, query) {
         if (query.text.isEmpty()) songs.mapIndexed { i, s -> i to s }
         else songs.mapIndexed { i, s -> i to s }.filter {
-            it.second.title.contains(query.text, true) ||
-                    it.second.artists.fastAny { a -> a.name.contains(query.text, true) }
+            matchesCollectionQuery(query.text, it.second.title, it.second.artists.asSequence().map { a -> a.name }, it.second.album?.name)
         }
     }
 
@@ -221,7 +222,7 @@ fun OnlinePlaylistScreen(
         if (!isSearching) {
             item(key = "playlist_header") {
                 // read here, not at the top of the screen: a new queue then only redraws the header
-                val isThisQueue = queueTitle == currentPlaylist.title
+                val isThisQueue = queue.collectionId == collectionId
                 val isEditableRemote = currentPlaylist.id == "LM" || currentPlaylist.isEditable
                 PlaylistHeader(
                     actionOpacity = 0.88f,
@@ -289,7 +290,7 @@ fun OnlinePlaylistScreen(
                         delayMillis = minOf(position, 8) * 28,
                     ),
                     onClick = {
-                        if (songItem.id == mediaMetadata?.id) {
+                        if (songItem.id == mediaMetadata?.id && queue.collectionId == collectionId && query.text.isEmpty()) {
                             playerConnection.togglePlayPause()
                         } else {
                             playerConnection.playQueue(
@@ -297,7 +298,7 @@ fun OnlinePlaylistScreen(
                                     playlistId = currentPlaylist.id,
                                     playlistTitle = currentPlaylist.title,
                                     initialSongs = filteredSongs.map { it.second },
-                                    initialContinuation = viewModel.continuation,
+                                    initialContinuation = viewModel.continuation.takeIf { query.text.isEmpty() },
                                     startIndex = position
                                 )
                             )

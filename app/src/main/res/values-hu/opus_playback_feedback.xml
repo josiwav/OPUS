@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Leáll %1$s múlva</string>
+    <string name="opus_sleep_end_song">Leáll a szám végén</string>
+    <string name="opus_sleep_end_album">Leáll az album végén</string>
+    <string name="opus_playback_local">Helyi</string>
+    <string name="opus_playback_online">Online</string>
+    <string name="opus_playback_eq_off">Hangszínszabályzó ki</string>
+    <string name="opus_playback_eq_on">Hangszínszabályzó be</string>
+    <string name="opus_media_volume">Hangerő</string>
+    <string name="opus_search_collection">Keresés a gyűjteményben</string>
+</resources>

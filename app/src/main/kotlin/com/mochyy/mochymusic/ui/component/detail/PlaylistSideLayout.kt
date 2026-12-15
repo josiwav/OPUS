@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -80,6 +83,7 @@ internal fun PlaylistSideBySide(
     onBackLongClick: () -> Unit,
     onMoreClick: (() -> Unit)?,
     topBarOverride: (@Composable () -> Unit)?,
+    searchScroll: NestedScrollConnection,
     modeBar: PlaylistModeBar?,
     title: String?,
     shareText: String?,
@@ -146,14 +150,18 @@ internal fun PlaylistSideBySide(
                         bottom = contentPadding.calculateBottomPadding().coerceAtLeast(bottomInset),
                     ),
                     modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds()
-                        .clipBehindSelection(modeBar is PlaylistModeBar.Select) { selectionHeight.intValue },
+                        .nestedScroll(searchScroll)
+                        .clipBehindSelection(topBarOverride != null || modeBar is PlaylistModeBar.Select) {
+                            if (topBarOverride != null) overrideBarHeightPx.intValue else selectionHeight.intValue
+                        },
                     content = content,
                 )
             }
 
             if (topBarOverride != null) {
                 Box(
-                    modifier = Modifier
+                    modifier = Modifier.fillMaxWidth()
+                        .drawBehind { drawRect(background.value) }
                         .padding(start = coverWidth)
                         .onSizeChanged { overrideBarHeightPx.intValue = it.height },
                 ) {

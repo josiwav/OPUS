@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Dừng sau %1$s</string>
+    <string name="opus_sleep_end_song">Dừng khi bài hát kết thúc</string>
+    <string name="opus_sleep_end_album">Dừng khi album kết thúc</string>
+    <string name="opus_playback_local">Cục bộ</string>
+    <string name="opus_playback_online">Trực tuyến</string>
+    <string name="opus_playback_eq_off">Bộ cân bằng tắt</string>
+    <string name="opus_playback_eq_on">Bộ cân bằng bật</string>
+    <string name="opus_media_volume">Âm lượng</string>
+    <string name="opus_search_collection">Tìm trong bộ sưu tập</string>
+</resources>

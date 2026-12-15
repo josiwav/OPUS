@@ -1634,7 +1634,7 @@ internal fun ScreenContent(
                 onOnlineService = { navigator.push(Dest.OnlineSources) },
                 onEqualizer = { navigator.push(Dest.Equalizer) },
                 sleepTimer = graph.sleepTimer,
-                onSleepTimer = { overlay.show(sleepTimerMenu(graph.sleepTimer)) },
+                onSleepTimer = { overlay.show(sleepTimerMenu(graph.sleepTimer, context.resources)) },
                 showCustomSources = true,
                 allowRecommendationOptions = false,
                 onCustomSources = graph::openModules,

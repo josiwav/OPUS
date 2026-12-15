@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic
 
+import androidx.compose.runtime.produceState
+import app.podium.player.service.SystemVolumeController
+import com.mochyy.mochymusic.ui.player.LocalPlayerVolumeFeedback
 import androidx.compose.runtime.mutableStateMapOf
 import com.mochyy.mochymusic.ui.theme.LocalDarkArtworkEntries
 import app.podium.LocalVintageLaunch
@@ -310,6 +313,8 @@ class MainActivity : ComponentActivity() {
     private var firstLanguageAtLaunch = false
     private var firstSetupStepReady = false
     private var rootGlassState: GlassState? = null
+    private val mediaVolume = lazy { SystemVolumeController(this) }
+    private var handleLocalVolume: () -> Boolean = { false }
 
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
@@ -401,6 +406,7 @@ class MainActivity : ComponentActivity() {
         }
         rootGlassState?.discard()
         rootGlassState = null
+        if (mediaVolume.isInitialized()) mediaVolume.value.close()
         // the service outlives us, so take our listener off its player or a recreate leaves the old one firing
         com.mochyy.mochymusic.link.LinkPlayer.release(playerConnection)
         playerConnection?.dispose()
@@ -425,6 +431,15 @@ class MainActivity : ComponentActivity() {
             val remote = steeringRemote()
             if (remote != null && remote.takesVolumeKeys()) {
                 if (event.action == android.view.KeyEvent.ACTION_DOWN) remote.stepVolume(up = code == android.view.KeyEvent.KEYCODE_VOLUME_UP)
+                return true
+            }
+            if (hasWindowFocus() && handleLocalVolume() && playerConnection != null &&
+                playerConnection?.service?.castConnectionHandler?.isCasting?.value != true &&
+                !mediaVolume.value.state.value.isFixed
+            ) {
+                if (event.action == android.view.KeyEvent.ACTION_DOWN) {
+                    mediaVolume.value.step(if (code == android.view.KeyEvent.KEYCODE_VOLUME_UP) 1 else -1)
+                }
                 return true
             }
         }
@@ -1004,7 +1019,32 @@ class MainActivity : ComponentActivity() {
                 var finishingSetup by remember { mutableStateOf(com.mochyy.mochymusic.viewmodels.OnboardingViewModel.isResumingAfterRestore(context)) }
 
 
+                val volumeController = remember { mediaVolume.value }
+                val canHandleMediaVolume = setupCompleted && onboardedHere && !forceShowSetup && !finishingSetup && !choosingProfile
+                val modernVolumeEnabled = !vintageOpen && canHandleMediaVolume && playerBottomSheetState.isExpanded
+                val renderedVolume = produceState<Float?>(null, modernVolumeEnabled, volumeController) {
+                    if (!modernVolumeEnabled) {
+                        value = null
+                    } else {
+                        volumeController.activity.collectLatest {
+                            value = volumeController.state.value.fraction
+                            delay(3_000)
+                            value = null
+                        }
+                    }
+                }
+                DisposableEffect(canHandleMediaVolume, playerBottomSheetState, vintageOpen) {
+                    handleLocalVolume = {
+                        canHandleMediaVolume && if (vintageOpen) {
+                            playerConnection?.mediaMetadata?.value != null
+                        } else {
+                            playerBottomSheetState.isExpanded
+                        }
+                    }
+                    onDispose { handleLocalVolume = { false } }
+                }
                 CompositionLocalProvider(
+                    LocalPlayerVolumeFeedback provides renderedVolume,
                     LocalDatabase provides database,
                     com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState provides playerBottomSheetState,
 
@@ -1501,6 +1541,7 @@ class MainActivity : ComponentActivity() {
                                 activity = this@MainActivity,
                                 database = database,
                                 connection = connection,
+                                volume = volumeController,
                                 onClose = { setVintageMode(false) },
                                 // Practice retains the chosen launch interface if the user leaves the tour in Modern.
                                 onGuideModern = { vintageOpen = false },

@@ -6,6 +6,11 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.compose.ui.platform.LocalConfiguration
+import com.mochyy.mochymusic.ui.component.detail.CircleAction
+import java.text.Collator
+import java.time.LocalDateTime
+import java.util.Locale
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -101,7 +106,7 @@ data class CollectionEntry(
     val sharedElementKey: String? = null,
 )
 
-private const val GridColumns = 3
+private const val GridColumns = 2
 private val TileShape = RoundedCornerShape(14.dp)
 
 private sealed interface CollectionRow<out T> {
@@ -135,7 +140,8 @@ private fun <T> layoutOf(
     toEntry: (T) -> CollectionEntry,
     query: String,
     gridColumns: Int?,
-    continuousGrid: Boolean,
+    addedAt: (T) -> LocalDateTime?,
+    locale: Locale,
     secondsOf: ((T) -> Int)?,
 ): CollectionLayout<T> {
     val pairs = items.map { it to toEntry(it) }
@@ -145,30 +151,33 @@ private fun <T> layoutOf(
     } else {
         pairs.filter { (_, e) -> e.title.contains(q, ignoreCase = true) || e.subtitle?.contains(q, ignoreCase = true) == true }
     }
-    val sections = indexSections(visible) { it.second.title }
+    val collator = Collator.getInstance(locale)
+    val sections = if (gridColumns == null) indexSections(visible) { it.second.title }
+        .map { (section, entries) -> section to entries.sortedWith { a, b ->
+            collator.compare(a.second.title, b.second.title)
+        } }
+    else emptyList()
     val rows = ArrayList<CollectionRow<T>>(visible.size + sections.size)
     val firstRowOf = HashMap<String, Int>()
-    if (continuousGrid && gridColumns != null) {
-        sections.flatMap { it.second }.chunked(gridColumns).forEach { chunk ->
-            rows += CollectionRow.Tiles("t_${chunk.first().second.id}", chunk)
-        }
+    val ordered = if (gridColumns != null) {
+        visible.sortedWith(compareByDescending<Pair<T, CollectionEntry>> { addedAt(it.first) }.thenBy { it.second.id })
+            .also { entries ->
+                entries.chunked(gridColumns).forEach { chunk ->
+                    rows += CollectionRow.Tiles("t_${chunk.first().second.id}", chunk)
+                }
+            }
     } else {
-        sections.forEach { (section, entries) ->
+        sections.flatMap { (section, entries) ->
             firstRowOf[section.key] = rows.size
             rows += CollectionRow.Letter(section)
-            if (gridColumns != null) {
-                entries.chunked(gridColumns).forEachIndexed { i, chunk ->
-                    rows += CollectionRow.Tiles("t_${section.key}_$i", chunk)
-                }
-            } else {
-                entries.forEach { (item, entry) -> rows += CollectionRow.Single(item, entry) }
-            }
+            entries.forEach { (item, entry) -> rows += CollectionRow.Single(item, entry) }
+            entries
         }
     }
     return CollectionLayout(
         rows = rows,
-        ordered = sections.flatMap { (_, entries) -> entries.map { it.first } },
-        sections = if (continuousGrid) emptyList() else sections.map { it.first },
+        ordered = ordered.map { it.first },
+        sections = sections.map { it.first },
         firstRowOf = firstRowOf,
         count = items.size,
         totalSeconds = secondsOf?.let { seconds -> items.sumOf(seconds) } ?: 0,
@@ -190,7 +199,9 @@ fun <T> LibraryCollectionPage(
     onOpen: (item: T, ordered: List<T>) -> Unit,
     onMenu: (T) -> Unit,
     navController: NavController,
-    fixedGridColumns: Int? = null,
+    addedAt: (T) -> LocalDateTime?,
+    initiallyGrid: Boolean = false,
+    tileMenu: Boolean = false,
     headerActions: (@Composable () -> Unit)? = null,
     roundCovers: Boolean = false,
     secondsOf: ((T) -> Int)? = null,
@@ -201,8 +212,9 @@ fun <T> LibraryCollectionPage(
     // states, read inside the rows and the header only, so a play or pause never recomposes the page
     val nowPlaying = (playerConnection?.mediaMetadata ?: idle).collectAsState()
     val isPlaying = (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsState()
-    val (savedGrid, setGrid) = rememberPreference(booleanPreferencesKey("libraryGrid_$pageKey"), defaultValue = false)
-    val gridColumns = fixedGridColumns ?: GridColumns.takeIf { savedGrid }
+    val (savedGrid, setGrid) = rememberPreference(booleanPreferencesKey("libraryGrid_$pageKey"), defaultValue = initiallyGrid)
+    val gridColumns = GridColumns.takeIf { savedGrid }
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by remember { mutableStateOf(TextFieldValue()) }
     val searchFocus = remember { FocusRequester() }
@@ -211,9 +223,9 @@ fun <T> LibraryCollectionPage(
     // a letter picked on the rail glides in just under the collapsed bar instead of hiding behind it
     val glide = rememberIndexGlide(listState, landing = indexLandingUnderBar())
 
-    val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, fixedGridColumns) {
+    val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, locale) {
         value = withContext(Dispatchers.Default) {
-            layoutOf(items, toEntry, query.text, gridColumns, fixedGridColumns != null, secondsOf)
+            layoutOf(items, toEntry, query.text, gridColumns, addedAt, locale, secondsOf)
         }
     }
 
@@ -265,15 +277,23 @@ fun <T> LibraryCollectionPage(
                 stats = stats,
                 isPlaying = false,
                 compact = true,
-                onSearchClick = {
-                    searching = true
-                    scope.launch {
-                        listState.animateScrollToItem(0)
-                        runCatching { searchFocus.requestFocus() }
+                aboveActions = headerActions,
+                actionsEnd = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        CircleAction(
+                            icon = R.drawable.podium_search,
+                            contentDescription = stringResource(R.string.opus_search_collection),
+                            onClick = {
+                                searching = true
+                                scope.launch {
+                                    listState.animateScrollToItem(0)
+                                    runCatching { searchFocus.requestFocus() }
+                                }
+                            },
+                        )
+                        ViewSwitch(grid = savedGrid, onChange = setGrid)
                     }
                 },
-                aboveActions = headerActions,
-                actionsEnd = if (fixedGridColumns == null) ({ ViewSwitch(grid = savedGrid, onChange = setGrid) }) else null,
                 below = if (searching) {
                     {
                         GeneratedSearchCapsule(
@@ -332,7 +352,7 @@ fun <T> LibraryCollectionPage(
                 is CollectionRow.Tiles -> Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxWidth()
-                        .padding(horizontal = if (fixedGridColumns != null) 20.dp else 30.dp)
+                        .padding(horizontal = 20.dp)
                         .padding(bottom = 16.dp),
                 ) {
                     row.tiles.forEach { (item, entry) ->
@@ -341,7 +361,7 @@ fun <T> LibraryCollectionPage(
                             round = roundCovers,
                             onClick = { onOpen(item, shown.ordered) },
                             onLongClick = { onMenu(item) },
-                            showMenuButton = fixedGridColumns != null,
+                            showMenuButton = tileMenu,
                             modifier = Modifier.weight(1f),
                         )
                     }

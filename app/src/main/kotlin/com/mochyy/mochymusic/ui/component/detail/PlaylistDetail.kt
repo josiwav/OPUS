@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.mochyy.mochymusic.ui.theme.DarkArtworkSystemBars
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -92,6 +95,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -425,7 +429,18 @@ fun PlaylistDetailScaffold(
     val showAlbumBarTitle = isAlbum && (lazyListState.firstVisibleItemIndex > 0 ||
         titleBottomPx?.let { it <= barBottomPx } == true)
     val collapseHeightPx = with(LocalDensity.current) { (effectiveHeaderHeight - albumHeaderInset).toPx().coerceAtLeast(1f) }
-    val scrollProgress = remember(lazyListState, collapseHeightPx) {
+    val searchOffset = remember(lazyListState, searchBarUp, collapseHeightPx) { mutableFloatStateOf(0f) }
+    val searchScroll = remember(searchOffset, searchBarUp, collapseHeightPx) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (searchBarUp) {
+                    searchOffset.floatValue = (searchOffset.floatValue - consumed.y).coerceIn(0f, collapseHeightPx)
+                }
+                return Offset.Zero
+            }
+        }
+    }
+    val normalProgress = remember(lazyListState, collapseHeightPx) {
         derivedStateOf {
             if (lazyListState.firstVisibleItemIndex > 0) {
                 1f
@@ -435,6 +450,15 @@ fun PlaylistDetailScaffold(
         }
     }
 
+    val searchTransition = animateFloatAsState(
+        if (searchBarUp) 1f else 0f, animationSpec = tween(240), label = "collectionSearchTransition",
+    )
+    val scrollProgress = remember(normalProgress, searchOffset, searchTransition, collapseHeightPx) {
+        derivedStateOf {
+            val blend = searchTransition.value
+            normalProgress.value * (1f - blend) + (searchOffset.floatValue / collapseHeightPx) * blend
+        }
+    }
     val fade = remember(scrollProgress) {
         derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) }
     }
@@ -500,6 +524,7 @@ fun PlaylistDetailScaffold(
             onBackLongClick = onBackLongClick,
             onMoreClick = onMoreClick,
             topBarOverride = topBarOverride,
+            searchScroll = searchScroll,
             modeBar = modeBar,
             title = collectionTitle.takeIf { isAlbum },
             shareText = shareText.takeIf { isAlbum },
@@ -574,7 +599,10 @@ fun PlaylistDetailScaffold(
                 state = lazyListState,
                 contentPadding = listPadding,
                 modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds()
-                    .clipBehindSelection(modeBar is PlaylistModeBar.Select) { selectionHeight.intValue },
+                    .nestedScroll(searchScroll)
+                    .clipBehindSelection(searchBarUp || modeBar is PlaylistModeBar.Select) {
+                        if (searchBarUp) overrideBarHeightPx.intValue else selectionHeight.intValue
+                    },
                 content = content,
             )
         }
@@ -582,7 +610,9 @@ fun PlaylistDetailScaffold(
         if (topBarOverride != null) {
             // measured, so the list starts under it (see listPadding)
             Box(
-                modifier = Modifier.onSizeChanged { overrideBarHeightPx.intValue = it.height },
+                modifier = Modifier.fillMaxWidth()
+                    .drawBehind { drawRect(background.value) }
+                    .onSizeChanged { overrideBarHeightPx.intValue = it.height },
             ) {
                 topBarOverride()
             }

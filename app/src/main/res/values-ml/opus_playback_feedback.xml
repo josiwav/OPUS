@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">%1$s കഴിഞ്ഞ് നിർത്തും</string>
+    <string name="opus_sleep_end_song">പാട്ട് അവസാനിക്കുമ്പോൾ നിർത്തും</string>
+    <string name="opus_sleep_end_album">ആൽബം അവസാനിക്കുമ്പോൾ നിർത്തും</string>
+    <string name="opus_playback_local">ലോക്കൽ</string>
+    <string name="opus_playback_online">ഓൺലൈൻ</string>
+    <string name="opus_playback_eq_off">ഇക്വലൈസർ ഓഫ്</string>
+    <string name="opus_playback_eq_on">ഇക്വലൈസർ ഓൺ</string>
+    <string name="opus_media_volume">ശബ്ദനില</string>
+    <string name="opus_search_collection">ഈ ശേഖരത്തിൽ തിരയുക</string>
+</resources>

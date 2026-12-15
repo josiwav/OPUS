@@ -174,17 +174,21 @@ fun Modifier.damageBoundary(): Modifier =
     }
 
 fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): Modifier = this
-    .onGloballyPositioned { state.rootPosition = it.positionInWindow() }
+    .onGloballyPositioned { state.rootPosition = it.localToWindow(Offset.Zero) }
     .drawWithCache {
         val width = size.width.toInt()
         val height = size.height.toInt()
 
+        val previous = state.renderNode
         val node: Any? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && width > 0 && height > 0) {
-            glassNodeFor(state.renderNode, width, height)
+            previous?.takeIf { glassNodeWidth(it) == width && glassNodeHeight(it) == height }
+                ?: glassNodeFor(null, width, height)
         } else null
 
-        state.renderNode = node
-        state.backdropReady = false
+        if (node !== previous) {
+            state.backdropReady = false
+            state.renderNode = node
+        }
 
         onDrawWithContent {
             val drawContextCanvas = drawContext.canvas
@@ -206,11 +210,12 @@ fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): M
 
                 val ready = glassNodeHasContent(node)
                 state.backdropReady = ready
-                if (ready) {
-                    drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
-                }
+                if (ready) drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+                else drawContent()
             } else {
-                state.backdropReady = false
+                // A software pass cannot refresh the hardware node, but it does not
+                // invalidate the frame a simultaneous hardware consumer is drawing.
+                if (!state.captureEnabled || !isActive()) state.backdropReady = false
                 drawContent()
             }
         }
@@ -511,14 +516,16 @@ fun GlassPillBackground(
                     Modifier.bleed { kotlin.math.ceil(radius()).toInt() }
                 } else Modifier
             )
-            .onGloballyPositioned { position = it.positionInWindow() },
+            .onGloballyPositioned { position = it.localToWindow(Offset.Zero) },
     ) { fullSize ->
         if (foundationColor != null) {
             drawRect(color = foundationColor, size = fullSize)
         }
         val node = state.renderNode
         val wantsBackdrop = !disableBlur && (!(neutralBackdrop || missingBackdropColor != null) || radius() > 0.5f)
-        if (wantsBackdrop && node != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        if (wantsBackdrop && position.x.isFinite() && position.y.isFinite() &&
+            state.rootPosition.x.isFinite() && state.rootPosition.y.isFinite() &&
+            node != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             drawContext.canvas.nativeCanvas.isHardwareAccelerated &&
             (missingBackdropColor == null || state.backdropReady) && glassNodeHasContent(node)
         ) {

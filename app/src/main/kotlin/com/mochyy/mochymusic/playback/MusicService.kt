@@ -4,6 +4,10 @@
 
 package com.mochyy.mochymusic.playback
 
+import com.mochyy.mochymusic.extensions.getCurrentQueueIndex
+import com.mochyy.mochymusic.extensions.getQueueWindows
+import android.util.AtomicFile
+import com.mochyy.mochymusic.playback.queues.YouTubePlaylistQueue
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -203,11 +207,7 @@ import com.mochyy.mochymusic.extensions.metadata
 import com.mochyy.mochymusic.extensions.setOffloadEnabled
 import com.mochyy.mochymusic.extensions.toEnum
 import com.mochyy.mochymusic.extensions.toMediaItem
-import com.mochyy.mochymusic.extensions.toPersistQueue
-import com.mochyy.mochymusic.extensions.toQueue
 import com.mochyy.mochymusic.lyrics.LyricsHelper
-import com.mochyy.mochymusic.models.PersistPlayerState
-import com.mochyy.mochymusic.models.PersistQueue
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.audio.SilenceDetectorAudioProcessor
 import com.mochyy.mochymusic.playback.audio.HapticAudioProcessor
@@ -287,8 +287,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import timber.log.Timber
-import java.io.ObjectInputStream
-import java.io.ObjectOutputStream
 import java.time.LocalDateTime
 import javax.inject.Inject
 import kotlin.coroutines.coroutineContext
@@ -442,8 +440,12 @@ class MusicService :
         private set
 
     private fun newQueuePresentation(queue: Queue): QueuePresentationContext {
-        val id = if ((queue as? ListQueue)?.likedCollection == true) app.podium.localFavoritesId else queue.collectionId
-        return QueuePresentationContext(++presentationGeneration, id, queue.progressivePosition)
+        val list = queue as? ListQueue
+        val id = queue.collectionId ?: when {
+            list?.likedCollection == true -> app.podium.localFavoritesId
+            else -> list?.playlistId?.let { app.podium.localPlaylistId(it) }
+        }
+        return QueuePresentationContext(++presentationGeneration, id, queue.progressivePosition, queue.finiteCollection)
     }
 
     private fun currentQueuePresentation(): QueuePresentationContext? =
@@ -455,6 +457,12 @@ class MusicService :
     internal fun markSessionQueue(items: List<MediaItem>, collectionId: app.podium.player.api.CollectionPlaybackId?): List<MediaItem> {
         if (items.isEmpty()) return items
         val presentation = QueuePresentationContext(++presentationGeneration, collectionId, progressive = true)
+        resetQueueRunway()
+        initialQueueLoading = false
+        currentQueue = ListQueue(items = items, collectionId = collectionId)
+        radioByChoice = false
+        _playingLikedCollection.value = collectionId == app.podium.localFavoritesId
+        observeActivePlaylistMixIt(null)
         queuePresentation = presentation
         return presentation.mark(items)
     }
@@ -1562,86 +1570,25 @@ class MusicService :
             }
 
         if (dataStore.get(PersistentQueueKey, true)) {
-            val queueFile = filesDir.resolve(PERSISTENT_QUEUE_FILE)
-            if (queueFile.exists()) {
-                runCatching {
-                    queueFile.inputStream().use { fis ->
-                        ObjectInputStream(fis).use { oos ->
-                            oos.readObject() as PersistQueue
-                        }
-                    }
-                }.onSuccess { queue ->
+            val generation = queueGeneration
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) {
                     runCatching {
-
-                        val restoredQueue = queue.toQueue().withRestoredManualSongs()
-
-                        val generation = queueGeneration
-                        scope.launch {
-                            playerInitialized.first { it }
-                            if (isActive && generation == queueGeneration) {
-                                playQueue(
-                                    queue = restoredQueue,
-                                    playWhenReady = false,
-                                )
-                            }
+                        val current = AtomicFile(filesDir.resolve(SAVED_PLAYBACK_QUEUE_FILE))
+                        val legacy = filesDir.resolve(PERSISTENT_QUEUE_FILE)
+                        try {
+                            SavedPlaybackQueue.readFrom(current)
+                        } catch (_: java.io.FileNotFoundException) {
+                            if (legacy.exists()) LegacyPlaybackQueue.read(
+                                legacy, filesDir.resolve(PERSISTENT_PLAYER_STATE_FILE),
+                                filesDir.resolve(PERSISTENT_MANUAL_QUEUE_FILE),
+                                filesDir.resolve(PERSISTENT_PLAYLIST_ID_FILE), filesDir.resolve(PERSISTENT_AUTOMIX_FILE),
+                            ) else null
                         }
-                    }.onFailure { error ->
-                        Timber.tag(TAG).w(error, "Failed to restore persisted queue, clearing data")
-                        clearPersistedQueueFiles()
-                    }
-                }.onFailure { error ->
-                    Timber.tag(TAG).w(error, "Failed to read persisted queue, clearing data")
-                    clearPersistedQueueFiles()
-                }
-            }
-
-            val automixFile = filesDir.resolve(PERSISTENT_AUTOMIX_FILE)
-            if (automixFile.exists()) {
-                runCatching {
-                    automixFile.inputStream().use { fis ->
-                        ObjectInputStream(fis).use { oos ->
-                            oos.readObject() as PersistQueue
-                        }
-                    }
-                }.onSuccess { queue ->
-                    runCatching {
-                        automixItems.value = queue.items.map { it.toMediaItem() }
-                    }.onFailure { error ->
-                        Timber.tag(TAG).w(error, "Failed to restore automix queue, clearing data")
-                        clearPersistedQueueFiles()
-                    }
-                }.onFailure { error ->
-                    Timber.tag(TAG).w(error, "Failed to read automix queue, clearing data")
-                    clearPersistedQueueFiles()
-                }
-            }
-
-            val playerStateFile = filesDir.resolve(PERSISTENT_PLAYER_STATE_FILE)
-            if (playerStateFile.exists()) {
-                runCatching {
-                    playerStateFile.inputStream().use { fis ->
-                        ObjectInputStream(fis).use { oos ->
-                            oos.readObject() as PersistPlayerState
-                        }
-                    }
-                }.onSuccess { playerState ->
-
-                    scope.launch {
-                        delay(1000)
-
-                        // older saves held the player's live volume (0 if it was muted or fading
-                        // when saved): only a real one is taken, and the slider's own saved value
-                        // (PlayerVolumeKey, read at start) stands otherwise
-                        if (playerState.volume >= MinRestoredVolume) playerVolume.value = playerState.volume
-
-                        if (playerState.currentMediaItemIndex < player.mediaItemCount) {
-                            player.seekTo(playerState.currentMediaItemIndex, playerState.currentPosition)
-                        }
-                    }
-                }.onFailure { error ->
-                    Timber.tag(TAG).w(error, "Failed to read player state, clearing data")
-                    clearPersistedQueueFiles()
-                }
+                    }.onFailure { Timber.tag(TAG).w(it, "Failed to read saved playback queue") }.getOrNull()
+                } ?: return@launch
+                playerInitialized.first { it }
+                if (generation == queueGeneration && player.mediaItemCount == 0) restorePlaybackQueue(saved)
             }
         }
 
@@ -2014,45 +1961,45 @@ class MusicService :
         if (castConnectionHandler?.isCasting?.value != true) player.play()
     }
 
-    /** Marks the songs the user had queued by hand when the queue was saved, and reattaches the playlist id for Mix It, so a restart doesn't lose either. */
-    private fun Queue.withRestoredManualSongs(): Queue {
-        if (this !is ListQueue) return this
-        val manual = runCatching {
-            val file = filesDir.resolve(PERSISTENT_MANUAL_QUEUE_FILE)
-            if (!file.exists()) return@runCatching null
-            file.inputStream().use { fis ->
-                ObjectInputStream(fis).use { ois -> (ois.readObject() as IntArray).toSet() }
-            }
-        }.getOrNull()
-        val savedPlaylistId = playlistId ?: runCatching {
-            val file = filesDir.resolve(PERSISTENT_PLAYLIST_ID_FILE)
-            if (!file.exists()) return@runCatching null
-            file.readText().trim().ifBlank { null }
-        }.getOrNull()
-        val knownSources = (progressivePosition || savedPlaylistId != null) && manual != null
-        if (manual.isNullOrEmpty() && savedPlaylistId == playlistId && knownSources == progressivePosition) return this
-        return ListQueue(
-            title = title,
-            items = if (manual.isNullOrEmpty()) items else items.mapIndexed { i, item -> if (i in manual) item.withManualQueued(true) else item },
-            startIndex = startIndex,
-            position = position,
-            playlistId = savedPlaylistId,
-            likedCollection = likedCollection,
-            collectionId = collectionId,
-            progressivePosition = knownSources,
-        )
-    }
-
-    private fun clearPersistedQueueFiles() {
-        runCatching { filesDir.resolve(PERSISTENT_QUEUE_FILE).delete() }
-        runCatching { filesDir.resolve(PERSISTENT_AUTOMIX_FILE).delete() }
-        runCatching { filesDir.resolve(PERSISTENT_MANUAL_QUEUE_FILE).delete() }
-        runCatching { filesDir.resolve(PERSISTENT_PLAYLIST_ID_FILE).delete() }
-        runCatching { filesDir.resolve(PERSISTENT_PLAYER_STATE_FILE).delete() }
-    }
-
-    fun hasAudioFocusForPlayback(): Boolean {
-        return hasAudioFocus
+    private fun restorePlaybackQueue(saved: SavedPlaybackQueue) {
+        val items = saved.readItems()
+        val playlist = saved.remotePlaylistId
+        val restored = if (playlist != null) {
+            YouTubePlaylistQueue(
+                playlistId = playlist,
+                initialContinuation = saved.remoteContinuation,
+                restored = Queue.Status(saved.title, items, saved.index, saved.position),
+            )
+        } else {
+            ListQueue(
+                title = saved.title, items = items, startIndex = saved.index, position = saved.position,
+                playlistId = saved.playlistId, likedCollection = saved.likedCollection,
+                collectionId = saved.origin, progressivePosition = saved.progressive, finiteCollection = saved.finiteCollection,
+            )
+        }
+        resetQueueRunway()
+        currentQueue = restored
+        radioByChoice = saved.radioByChoice
+        _playingLikedCollection.value = saved.likedCollection
+        observeActivePlaylistMixIt(saved.playlistId)
+        queueTitle = saved.title
+        val presentation = newQueuePresentation(restored)
+        queuePresentation = presentation
+        queuePositionProgress.restore(presentation.generation, saved.automaticReached)
+        originalQueueSize = items.count { !it.isManualQueued }
+        saved.volume?.takeIf { it >= MinRestoredVolume }?.let { playerVolume.value = it }
+        automixItems.value = saved.automix.map(SavedQueueTrack::toMediaItem)
+        player.repeatMode = saved.repeatMode.coerceIn(REPEAT_MODE_OFF, REPEAT_MODE_ALL)
+        player.shuffleModeEnabled = saved.shuffle
+        player.setMediaItems(presentation.mark(items), saved.index, saved.position.coerceAtLeast(0))
+        if (saved.shuffle && saved.shuffleOrder.size == items.size &&
+            saved.shuffleOrder.all { it in items.indices } && saved.shuffleOrder.toSet().size == items.size
+        ) {
+            player.setShuffleOrder(DefaultShuffleOrder(saved.shuffleOrder.toIntArray(), System.currentTimeMillis()))
+        }
+        player.prepare()
+        player.playWhenReady = saved.playing
+        ensureQueueRunway()
     }
 
     private fun waitOnNetworkError() {
@@ -2520,7 +2467,7 @@ class MusicService :
 
     // autoplay after a playlist or an album ends is the switch's to say; a song's radio, tapped or started by hand, always carries on, and switching autoplay off for a playlist used to stop those too
     private fun keepsFindingMore(): Boolean =
-        !playingLikedCollection.value &&
+        !(currentQueuePresentation()?.finiteCollection ?: currentQueue.finiteCollection) &&
             (isInfiniteQueueEnabled() || (!com.mochyy.mochymusic.utils.OfflineMode.isOn && (radioByChoice || currentQueue.isSongRadio)))
 
     private fun isInfiniteQueueEnabled(): Boolean {
@@ -2614,7 +2561,7 @@ class MusicService :
      * those come first and are what keeps it going.
      */
     private fun wantsAutoplayPreview(): Boolean {
-        if (!isInfiniteQueueEnabled() || player.repeatMode != REPEAT_MODE_OFF) return false
+        if (!keepsFindingMore() || !isInfiniteQueueEnabled() || player.repeatMode != REPEAT_MODE_OFF) return false
         if (android.os.SystemClock.elapsedRealtime() < autoplayPreviewRetryAt) return false
         if (currentQueue.hasOwnNextPage()) return false
         return upcomingAutoplayStart() == player.mediaItemCount
@@ -2681,7 +2628,7 @@ class MusicService :
      */
     private fun ensureQueueRunway() {
         if (!playerInitialized.value) return
-        if (initialQueueLoading || playingLikedCollection.value || runwayJob?.isActive == true) return
+        if (initialQueueLoading || runwayJob?.isActive == true) return
         if (player.mediaItemCount == 0) return
         if (dataStore.get(DisableLoadMoreWhenRepeatAllKey, false) && player.repeatMode == REPEAT_MODE_ALL) return
         val lowOnSongs = upcomingItemCount(QUEUE_RUNWAY_SIZE + 1) <= QUEUE_RUNWAY_SIZE
@@ -3068,6 +3015,12 @@ class MusicService :
         val queued = items.asManualQueue()
         // a stopped player starts fresh with these, like before
         if (player.mediaItemCount == 0 || player.playbackState == STATE_IDLE) {
+            resetQueueRunway()
+            initialQueueLoading = false
+            currentQueue = ListQueue(items = queued, progressivePosition = false)
+            radioByChoice = false
+            _playingLikedCollection.value = false
+            observeActivePlaylistMixIt(null)
             queuePresentation = null
             player.setMediaItems(queued)
             player.prepare()
@@ -3090,6 +3043,12 @@ class MusicService :
         if (items.isEmpty()) return
         val queued = items.asManualQueue()
         if (player.mediaItemCount == 0) {
+            resetQueueRunway()
+            initialQueueLoading = false
+            currentQueue = ListQueue(items = queued, progressivePosition = false)
+            radioByChoice = false
+            _playingLikedCollection.value = false
+            observeActivePlaylistMixIt(null)
             queuePresentation = null
             player.addMediaItems(queued)
             player.prepare()
@@ -3397,6 +3356,14 @@ class MusicService :
             }
         }
         previousMediaItemIndex = player.currentMediaItemIndex
+        currentQueuePresentation()?.takeIf { it.progressive }?.let { presentation ->
+            val index = player.getCurrentQueueIndex()
+            val windows = player.getQueueWindows()
+            val manualCount = windows.count { it.mediaItem.isManualQueued }
+            val manualThroughCurrent = windows.asSequence().take((index + 1).coerceAtLeast(0))
+                .count { it.mediaItem.isManualQueued }
+            queuePositionProgress.update(presentation.generation, index, windows.size, manualCount, manualThroughCurrent)
+        }
 
         mediaItem?.mediaId?.let { announceStreamSource(it) }
         mediaItem?.mediaId?.let { announceMusicVideoAudio(it) }
@@ -4856,138 +4823,62 @@ class MusicService :
         }
     }
 
-    // what the last save wrote, so a timed save can tell nothing changed (it used to write all three files every 30 s, paused or not)
     private var savedQueueKey: Int? = null
     private var savedPosition = -1L
+    private val saveSequence = java.util.concurrent.atomic.AtomicLong()
+    private var lastWrittenSave = 0L
 
-    // a cheap fingerprint of everything in the queue and automix files: the songs, where in them we are, and how they play
-    private fun queueKey(): Int {
-        var key = java.util.Objects.hash(queueTitle, activePlaylistId, queuePresentation?.collectionId, playingLikedCollection.value, player.currentMediaItemIndex, player.shuffleModeEnabled, player.repeatMode, player.playWhenReady, playerVolume.value)
-        for (i in 0 until player.mediaItemCount) {
-            val item = player.getMediaItemAt(i)
-            key = 31 * key + item.mediaId.hashCode()
-            if (item.isManualQueued) key = 31 * key + 1
-        }
-        automixItems.value.forEach { key = 31 * key + it.mediaId.hashCode() }
-        return key
-    }
-
-    // hands back the write, for a profile switch that has to wait for it before the app restarts
     private fun saveQueueToDisk(onlyChanges: Boolean = false): Job? {
-        if (player.mediaItemCount == 0) {
-            Timber.tag(TAG).d("Skipping queue save - no media items")
-            return null
-        }
-        val key = queueKey()
+        if (player.mediaItemCount == 0 || initialQueueLoading) return null
         val position = player.currentPosition
-        val queueChanged = key != savedQueueKey
-        if (onlyChanges && !queueChanged && kotlin.math.abs(position - savedPosition) < PositionSaveStepMs) return null
-        // a timed save with only the place moved writes the small player state, not the whole queue again
-        val writeQueue = !onlyChanges || queueChanged
+        val index = player.currentMediaItemIndex
+        if (index !in 0 until player.mediaItemCount) return null
+        val presentation = currentQueuePresentation()
+        val progressivelyDisplayed = presentation?.progressive == true
+        val playlist = currentQueue as? YouTubePlaylistQueue
+        val timeline = player.currentTimeline
+        val shuffledOrder = if (player.shuffleModeEnabled) {
+            buildList {
+                var at = timeline.getFirstWindowIndex(true)
+                while (at != C.INDEX_UNSET && size < timeline.windowCount) {
+                    add(at)
+                    at = timeline.getNextWindowIndex(at, REPEAT_MODE_OFF, true)
+                }
+            }
+        } else emptyList()
+        val reached = queuePositionProgress.reached(presentation?.generation)
+        var key = java.util.Objects.hash(
+            queueTitle, index, activePlaylistId, presentation, radioByChoice, reached, playlist?.savedContinuation,
+            player.shuffleModeEnabled, shuffledOrder, player.repeatMode, player.playWhenReady, playerVolume.value,
+        )
+        player.mediaItems.forEach { item -> key = 31 * key + item.hashCode() }
+        automixItems.value.forEach { item -> key = 31 * key + item.hashCode() }
+        if (onlyChanges && key == savedQueueKey && kotlin.math.abs(position - savedPosition) < PositionSaveStepMs) return null
         savedQueueKey = key
         savedPosition = position
-
-        try {
-            // the whole queue is only gathered when it's going to be written
-            val persistQueue = if (writeQueue) currentQueue.toPersistQueue(
-                title = queueTitle,
-                items = player.mediaItems.mapNotNull { it.metadata },
-                mediaItemIndex = player.currentMediaItemIndex,
-                position = player.currentPosition,
-                activeCollectionId = currentQueuePresentation()?.collectionId,
-            ) else null
-
-            // which of those songs the user queued by hand: they keep their place ahead of the rest after a restart
-            // (a separate file, so the saved queue's own format stays readable by older saves)
-            val manualIndices = if (writeQueue) {
-                player.mediaItems.filter { it.metadata != null }
-                    .mapIndexedNotNull { i, item -> if (item.isManualQueued) i else null }
-                    .toIntArray()
-            } else null
-
-            val persistAutomix = if (writeQueue) {
-                PersistQueue(
-                    title = "automix",
-                    items = automixItems.value.mapNotNull { it.metadata },
-                    mediaItemIndex = 0,
-                    position = 0,
-                )
-            } else null
-
-            val persistPlayerState = PersistPlayerState(
-                playWhenReady = player.playWhenReady,
-                repeatMode = player.repeatMode,
-                shuffleModeEnabled = player.shuffleModeEnabled,
-                // the user's volume, not the player's live one: that's 0 while muted, a fifth while
-                // ducked and anywhere at all mid-crossfade, and coming back to it next launch left
-                // the app silent until the slider was touched
-                volume = playerVolume.value,
-                currentPosition = player.currentPosition,
-                currentMediaItemIndex = player.currentMediaItemIndex,
-                playbackState = player.playbackState
-            )
-
-            val playlistIdToSave = if (writeQueue) activePlaylistId else null
-            val writePlaylistId = writeQueue
-
-            // write a side file and swap it in, so a crash mid-save can't leave half a queue behind
-            fun writeAtomicObject(fileName: String, obj: Any) {
-                val target = filesDir.resolve(fileName)
-                val temp = filesDir.resolve("$fileName.tmp")
-                temp.outputStream().use { fos ->
-                    ObjectOutputStream(fos).use { oos -> oos.writeObject(obj) }
-                }
-                if (!temp.renameTo(target)) {
-                    temp.copyTo(target, overwrite = true)
-                    temp.delete()
-                }
+        val saveId = saveSequence.incrementAndGet()
+        val snapshot = SavedPlaybackQueue(
+            title = queueTitle, entries = player.mediaItems.map(SavedQueueTrack::from), index = index, position = position,
+            playlistId = activePlaylistId, collectionId = presentation?.collectionId?.value,
+            finiteCollection = presentation?.finiteCollection ?: currentQueue.finiteCollection,
+            progressive = progressivelyDisplayed, automaticReached = reached, likedCollection = playingLikedCollection.value,
+            playing = player.playWhenReady && player.playbackState != Player.STATE_ENDED,
+            repeatMode = player.repeatMode, shuffle = player.shuffleModeEnabled, shuffleOrder = shuffledOrder,
+            volume = playerVolume.value, radioByChoice = radioByChoice || currentQueue.isSongRadio,
+            remotePlaylistId = playlist?.savedPlaylistId,
+            remoteContinuation = playlist?.savedContinuation, automix = automixItems.value.map(SavedQueueTrack::from),
+        )
+        return scope.launch(Dispatchers.IO) {
+            queueSaveMutex.withLock {
+                if (saveId < lastWrittenSave) return@withLock
+                runCatching { snapshot.writeTo(AtomicFile(filesDir.resolve(SAVED_PLAYBACK_QUEUE_FILE))) }
+                    .onSuccess { lastWrittenSave = saveId }
+                    .onFailure { error ->
+                        if (saveId == saveSequence.get()) savedQueueKey = null
+                        Timber.tag(TAG).e(error, "Failed to save playback queue")
+                        reportException(error)
+                    }
             }
-
-            // one write at a time, so two saves never interleave in the same file
-            return scope.launch(Dispatchers.IO) {
-                queueSaveMutex.withLock {
-                    if (persistQueue != null) runCatching {
-                        writeAtomicObject(PERSISTENT_QUEUE_FILE, persistQueue)
-                        Timber.tag(TAG).d("Queue saved successfully")
-                    }.onFailure {
-                        Timber.tag(TAG).e(it, "Failed to save queue")
-                        reportException(it)
-                    }
-
-                    if (writePlaylistId) runCatching {
-                        val file = filesDir.resolve(PERSISTENT_PLAYLIST_ID_FILE)
-                        if (playlistIdToSave != null) file.writeText(playlistIdToSave) else file.delete()
-                    }.onFailure {
-                        Timber.tag(TAG).e(it, "Failed to save active playlist id")
-                    }
-
-                    if (manualIndices != null) runCatching {
-                        writeAtomicObject(PERSISTENT_MANUAL_QUEUE_FILE, manualIndices)
-                    }.onFailure {
-                        Timber.tag(TAG).e(it, "Failed to save manual queue marks")
-                    }
-
-                    if (persistAutomix != null) runCatching {
-                        writeAtomicObject(PERSISTENT_AUTOMIX_FILE, persistAutomix)
-                        Timber.tag(TAG).d("Automix saved successfully")
-                    }.onFailure {
-                        Timber.tag(TAG).e(it, "Failed to save automix")
-                        reportException(it)
-                    }
-
-                    runCatching {
-                        writeAtomicObject(PERSISTENT_PLAYER_STATE_FILE, persistPlayerState)
-                        Timber.tag(TAG).d("Player state saved successfully")
-                    }.onFailure {
-                        Timber.tag(TAG).e(it, "Failed to save player state")
-                        reportException(it)
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            Timber.tag(TAG).e(e, "Error during queue save operation")
-            reportException(e)
-            return null
         }
     }
 
@@ -6304,6 +6195,7 @@ class MusicService :
 
         /** how long a provider that failed on a song is passed over for it (Force playback) */
         const val FailedSourceMemoryMs = 10L * 60 * 1000
+        private const val SAVED_PLAYBACK_QUEUE_FILE = "playback_queue.json"
         const val PERSISTENT_QUEUE_FILE = "persistent_queue.data"
         const val PERSISTENT_AUTOMIX_FILE = "persistent_automix.data"
         const val PERSISTENT_MANUAL_QUEUE_FILE = "persistent_manual_queue.data"

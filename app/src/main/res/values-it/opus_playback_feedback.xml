@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Si ferma tra %1$s</string>
+    <string name="opus_sleep_end_song">Si ferma alla fine del brano</string>
+    <string name="opus_sleep_end_album">Si ferma alla fine dell’album</string>
+    <string name="opus_playback_local">Locale</string>
+    <string name="opus_playback_online">Online</string>
+    <string name="opus_playback_eq_off">Equalizzatore disattivato</string>
+    <string name="opus_playback_eq_on">Equalizzatore attivo</string>
+    <string name="opus_media_volume">Volume</string>
+    <string name="opus_search_collection">Cerca nella raccolta</string>
+</resources>

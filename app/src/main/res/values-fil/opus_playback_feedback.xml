@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_sleep_countdown">Hihinto sa loob ng %1$s</string>
+    <string name="opus_sleep_end_song">Hihinto sa dulo ng kanta</string>
+    <string name="opus_sleep_end_album">Hihinto sa dulo ng album</string>
+    <string name="opus_playback_local">Lokal</string>
+    <string name="opus_playback_online">Online</string>
+    <string name="opus_playback_eq_off">Naka-off ang EQ</string>
+    <string name="opus_playback_eq_on">Naka-on ang EQ</string>
+    <string name="opus_media_volume">Lakas ng tunog</string>
+    <string name="opus_search_collection">Maghanap sa koleksyon</string>
+</resources>
