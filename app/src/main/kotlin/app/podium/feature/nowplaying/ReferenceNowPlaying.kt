@@ -172,8 +172,8 @@ private fun PlaybackMetadata(p: NowPlayingParts, modifier: Modifier, centered: B
                 p.item.artistDisplay, type.nowPlayingSubtitle.copy(fontSize = 14.sp, lineHeight = 17.sp),
                 colors.labelSecondary, Modifier.fillMaxWidth(), maxLines = 2, textAlign = align,
             )
-            if (!centered) PlaybackSourceAndTimer(p, Modifier.fillMaxWidth().padding(top = 2.dp), align)
         }
+        if (!centered) PlaybackSourceAndTimer(p, Modifier.fillMaxWidth().padding(top = 2.dp), align)
         StatusColumn(p, Modifier.fillMaxWidth(), showFacts = false, showEnvironment = false,
             textAlign = align, showSleep = false)
         if (p.snapshot.status is PlaybackStatus.Error && p.snapshot.recovery == null) {
