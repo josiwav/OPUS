@@ -41,7 +41,6 @@ import com.mochyy.mochymusic.ui.screens.library.LibraryIndexRail
 import com.mochyy.mochymusic.ui.screens.library.indexLandingUnderBar
 import com.mochyy.mochymusic.ui.screens.library.indexSections
 import com.mochyy.mochymusic.ui.screens.library.rememberIndexGlide
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.viewmodels.ArtistAlbumsViewModel
 
 /** the artist's albums in your library: big squares two up, or an A-Z list with the rail */
@@ -92,7 +91,6 @@ fun ArtistAlbumsScreen(
         coverUrl = bannerUrl ?: albums.firstOrNull()?.album?.thumbnailUrl,
         lazyListState = lazyListState,
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
         overlay = {
             if (indexed != null && rows.size >= 12) {

@@ -59,7 +59,6 @@ import com.mochyy.mochymusic.ui.menu.YouTubeSongMenu
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedPlaylistPage
 import com.mochyy.mochymusic.ui.screens.playlist.generatedStats
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.utils.makeTimeString
 import com.mochyy.mochymusic.viewmodels.HomeViewModel
 import com.music.innertube.models.AlbumItem
@@ -230,7 +229,6 @@ fun SectionDetailScreen(
         onQueryChange = { query = it },
         searchPlaceholder = "Search in $title",
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
         creator = accountName,
     ) {
         if (visible.isEmpty() && query.text.isNotBlank()) {

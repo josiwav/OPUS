@@ -44,7 +44,6 @@ import com.mochyy.mochymusic.ui.component.queueSwipeAction
 import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedPlaylistPage
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.utils.makeTimeString
 import com.mochyy.mochymusic.viewmodels.LocalGenreViewModel
 
@@ -100,7 +99,6 @@ fun LibraryGenreScreen(navController: NavController) {
         onQueryChange = { query = it },
         searchPlaceholder = stringResource(R.string.lib_genre_search),
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
     ) {
         if (loaded == null) {
             item(key = "loading", contentType = "loading") { PlaylistTrackBones() }

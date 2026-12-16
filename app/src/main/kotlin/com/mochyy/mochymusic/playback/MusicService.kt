@@ -3365,14 +3365,6 @@ class MusicService :
             }
         }
         previousMediaItemIndex = player.currentMediaItemIndex
-        if (player.mediaItemCount > 0) {
-            val index = player.getCurrentQueueIndex()
-            val windows = player.getQueueWindows()
-            val manualCount = windows.count { it.mediaItem.isManualQueued }
-            val manualThroughCurrent = windows.asSequence().take((index + 1).coerceAtLeast(0))
-                .count { it.mediaItem.isManualQueued }
-            queuePositionProgress.update(queueCounterGeneration, index, windows.size, manualCount, manualThroughCurrent)
-        }
 
         mediaItem?.mediaId?.let { announceStreamSource(it) }
         mediaItem?.mediaId?.let { announceMusicVideoAudio(it) }
@@ -3405,9 +3397,8 @@ class MusicService :
             ensureQueueRunway()
         }
 
-        if (dataStore.get(PersistentQueueKey, true)) {
-            saveQueueToDisk()
-        }
+        // Player swaps also call this directly, without a Media3 event for the incoming song.
+        scheduleQueueProgress()
     }
 
     override fun onPlaybackStateChanged(
@@ -3475,10 +3466,29 @@ class MusicService :
         }
     }
 
+    private var queueProgressJob: Job? = null
+
+    private fun scheduleQueueProgress() {
+        if (queueProgressJob?.isActive == true) return
+        // Wait until Media3 and OPUS finish installing the same timeline and shuffle order.
+        queueProgressJob = scope.launch(Dispatchers.Main) {
+            val windows = player.getQueueWindows()
+            val current = player.getCurrentQueueIndex(windows)
+            if (current !in windows.indices) return@launch
+            val manualCount = windows.count { it.mediaItem.isManualQueued }
+            val manualThroughCurrent = windows.asSequence().take(current + 1).count { it.mediaItem.isManualQueued }
+            queuePositionProgress.update(queueCounterGeneration, current, windows.size, manualCount, manualThroughCurrent)
+            if (dataStore.get(PersistentQueueKey, true)) saveQueueToDisk(onlyChanges = true)
+        }
+    }
+
     override fun onEvents(
         player: Player,
         events: Player.Events,
     ) {
+        if (player === this.player && events.containsAny(EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)) {
+            scheduleQueueProgress()
+        }
         if (events.containsAny(
                 Player.EVENT_PLAYBACK_STATE_CHANGED,
                 Player.EVENT_PLAY_WHEN_READY_CHANGED
@@ -3566,10 +3576,6 @@ class MusicService :
                     settings[ShuffleModeKey] = shuffleModeEnabled
                 }
             }
-        }
-
-        if (dataStore.get(PersistentQueueKey, true)) {
-            saveQueueToDisk()
         }
     }
 

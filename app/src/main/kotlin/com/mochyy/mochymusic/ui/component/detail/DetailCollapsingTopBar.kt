@@ -2,11 +2,12 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.utils.collectionBackClick
+
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.os.Build
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -120,7 +121,6 @@ fun DetailCollapsingTopBar(
     subtitle: String? = null,
     accentColor: Color? = null,
     onBackClick: () -> Unit,
-    onBackLongClick: () -> Unit = {},
 
     coverBoundsInWindow: Rect? = null,
     modifier: Modifier = Modifier,
@@ -171,7 +171,7 @@ fun DetailCollapsingTopBar(
                     .size(36.dp)
                     .clip(CircleShape)
                     .background(backFill.copy(alpha = backFill.alpha * (1f - 0.5f * morphProgress)))
-                    .combinedClickable(onClick = onBackClick, onLongClick = onBackLongClick),
+                    .collectionBackClick(onBackClick),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

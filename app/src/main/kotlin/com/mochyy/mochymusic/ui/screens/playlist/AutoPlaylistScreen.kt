@@ -112,7 +112,6 @@ import com.mochyy.mochymusic.ui.menu.showCollectionSelectionMenu
 import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.screens.library.ImportSourceIcon
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.SquircleShape
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.utils.dataStore
 import com.mochyy.mochymusic.utils.makeTimeString
 import com.mochyy.mochymusic.utils.rememberEnumPreference
@@ -321,7 +320,6 @@ fun AutoPlaylistScreen(
         coverFillsViewport = emptyLiked,
         lazyListState = state,
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
         modifier = if (canRefresh) {
             Modifier.pullToRefresh(

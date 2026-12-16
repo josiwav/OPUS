@@ -87,7 +87,6 @@ import com.mochyy.mochymusic.ui.menu.YouTubeArtistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubePlaylistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubeSongMenu
 import com.mochyy.mochymusic.ui.menu.toggleSavedPlaylist
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.utils.makeTimeString
 import com.mochyy.mochymusic.viewmodels.OnlinePlaylistViewModel
 import com.music.innertube.models.AlbumItem
@@ -167,7 +166,6 @@ fun OnlinePlaylistScreen(
         shareText = playlist?.shareLink,
         lazyListState = lazyListState,
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
             .union(WindowInsets.ime).asPaddingValues(),
         onMoreClick = playlist?.let { currentPlaylist ->

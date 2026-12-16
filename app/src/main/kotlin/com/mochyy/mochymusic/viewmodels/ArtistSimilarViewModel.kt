@@ -5,6 +5,7 @@ package com.mochyy.mochymusic.viewmodels
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.utils.ArtistPageCache
 import com.mochyy.mochymusic.utils.ArtistVideos
 import com.mochyy.mochymusic.utils.reportException
@@ -36,8 +37,10 @@ data class SimilarGroups(
 @HiltViewModel
 class ArtistSimilarViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
+    database: MusicDatabase,
 ) : ViewModel() {
     val artistId = savedStateHandle.get<String>("artistId")!!
+    val libraryArtist = database.artist(artistId)
 
     private val _page = MutableStateFlow(ArtistPageCache.page(artistId))
     val page: StateFlow<ArtistPage?> = _page

@@ -3,11 +3,6 @@
 package com.mochyy.mochymusic.ui.screens.artist
 
 import androidx.compose.foundation.background
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.drawWithCache
-import com.mochyy.mochymusic.ui.utils.stableStatusBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.runtime.snapshotFlow
 import com.mochyy.mochymusic.LocalArtistStatusBackdrop
 import com.mochyy.mochymusic.ui.theme.podiumInspiredArtworkTone
@@ -32,7 +27,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -126,7 +120,6 @@ import com.mochyy.mochymusic.ui.menu.YouTubeArtistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubePlaylistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubeSongMenu
 import com.mochyy.mochymusic.ui.screens.settings.importsync.rememberYouTubeSignedIn
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.ArtistVideos
 import com.mochyy.mochymusic.utils.makeTimeString
@@ -295,8 +288,6 @@ fun ArtistScreen(
     val artistStatusBackdrop = LocalArtistStatusBackdrop.current
     val hasArtwork = !photo.isNullOrBlank()
     val showStatusScrim = !darkTheme && hasArtwork
-    val statusStripHeight = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
-        .asPaddingValues().calculateTopPadding()
     val currentShowStatusScrim by androidx.compose.runtime.rememberUpdatedState(showStatusScrim)
     LaunchedEffect(artistStatusBackdrop, scrollProgress) {
         snapshotFlow { currentShowStatusScrim && scrollProgress.value < 0.45f }
@@ -615,30 +606,13 @@ fun ArtistScreen(
             }
         }
 
-        if (showStatusScrim && statusStripHeight > 0.dp) {
-            // Protect only the system glyphs. The image below the status area keeps its own colours.
-            Box(
-                Modifier.fillMaxWidth().height(statusStripHeight + 12.dp).drawWithCache {
-                    val shade = background.value.copy(alpha = 0.62f)
-                    val gradient = Brush.verticalGradient(
-                        0f to shade,
-                        (statusStripHeight.toPx() / size.height) to shade,
-                        1f to Color.Transparent,
-                    )
-                    onDrawBehind {
-                        val opacity = 1f - smoothstep(0.38f, 0.50f, scrollProgress.value)
-                        if (opacity > 0f) drawRect(gradient, alpha = opacity)
-                    }
-                },
-            )
-        }
+        ArtistStatusScrim(showStatusScrim, background) { scrollProgress.value }
         ArtistTopBar(
             morph = { morph.value },
             title = name,
             background = background,
             profileImage = profilePic.ifBlank { null },
             onBackClick = { navController.navigateUp() },
-            onBackLongClick = { navController.backToMain() },
             onProfileClick = { navController.navigateToTab("settings") },
             onSettingsClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
         )

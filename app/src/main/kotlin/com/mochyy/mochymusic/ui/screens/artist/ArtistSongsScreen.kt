@@ -43,7 +43,6 @@ import com.mochyy.mochymusic.ui.component.queueSwipeAction
 import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
 import com.mochyy.mochymusic.ui.component.revealOnAppear
 import com.mochyy.mochymusic.ui.menu.SongMenu
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.utils.makeTimeString
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -90,7 +89,6 @@ fun ArtistSongsScreen(
         coverUrl = bannerUrl ?: songs.firstOrNull()?.song?.thumbnailUrl,
         lazyListState = lazyListState,
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
     ) {
         item(key = "header", contentType = "header") {

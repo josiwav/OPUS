@@ -51,7 +51,6 @@ import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedGroupHeader
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedPlaylistPage
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.viewmodels.LibraryHomeViewModel
 import com.mochyy.mochymusic.viewmodels.LibraryShelfKind
 import kotlinx.coroutines.Dispatchers
@@ -181,7 +180,6 @@ fun LibraryRecentlyAddedScreen(
         onQueryChange = { query = it },
         searchPlaceholder = stringResource(R.string.lib_recent_search),
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
     ) {
         val shown = rows
         if (shown == null) {

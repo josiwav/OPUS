@@ -45,7 +45,6 @@ import com.mochyy.mochymusic.ui.screens.playlist.GeneratedGroupHeader
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedPlaylistPage
 import com.mochyy.mochymusic.ui.screens.playlist.generatedStats
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.utils.makeTimeString
 import com.mochyy.mochymusic.viewmodels.HistoryViewModel
 import java.time.LocalDate
@@ -124,7 +123,6 @@ fun HistoryScreen(
         onQueryChange = { query = it },
         searchPlaceholder = "Find something you played",
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
     ) {
         if (groups.isEmpty() && query.text.isNotBlank()) {
             item(key = "no_results") { GeneratedNoResults(query.text) }

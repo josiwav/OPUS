@@ -36,6 +36,7 @@ import com.mochyy.mochymusic.playback.queues.Queue
 import com.mochyy.mochymusic.utils.NotRecommended
 import com.mochyy.mochymusic.utils.reportException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -290,7 +291,7 @@ class PlayerConnection(
 
     /**
      * The queue's items and the current song's position in them, published as one value from the
-     * same player callback. queueItems and currentWindowIndex arrive separately (one goes through
+     * same player event batch. queueItems and currentWindowIndex arrive separately (one goes through
      * a map on another dispatcher), so a reader pairing them saw the new index against the old
      * list for a frame whenever both changed at once - clearing history, toggling shuffle.
      */
@@ -319,8 +320,13 @@ class PlayerConnection(
         )
     }
 
-    private fun publishQueueSnapshot() {
-        val windows = queueWindows.value
+    private fun publishQueueSnapshot(player: Player, refreshWindows: Boolean) {
+        val windows = if (refreshWindows) player.getQueueWindows() else queueWindows.value
+        val current = player.getCurrentQueueIndex(windows)
+        queueWindows.value = windows
+        queueTitle.value = service.queueTitle
+        currentMediaItemIndex.value = player.currentMediaItemIndex
+        currentWindowIndex.value = current
         // A song change moves the index but not the list: only remap when the windows changed.
         if (windows !== snapshotWindows) {
             snapshotItems = windows.map(::toQueueItem)
@@ -330,7 +336,6 @@ class PlayerConnection(
             }
             snapshotWindows = windows
         }
-        val current = currentWindowIndex.value
         snapshotContext = service.queuePresentation?.takeIf { context ->
             val item = windows.getOrNull(current)?.mediaItem
             item?.let(context::contains) == true || windows.any { context.contains(it.mediaItem) }
@@ -510,13 +515,14 @@ class PlayerConnection(
         playbackState.value = newPlayer.playbackState
         playWhenReady.value = newPlayer.playWhenReady
         showMetadata(newPlayer.currentMetadata)
-        queueTitle.value = service.queueTitle
-        queueWindows.value = newPlayer.getQueueWindows()
-        currentWindowIndex.value = newPlayer.getCurrentQueueIndex()
-        currentMediaItemIndex.value = newPlayer.currentMediaItemIndex
         shuffleModeEnabled.value = newPlayer.shuffleModeEnabled
         repeatMode.value = newPlayer.repeatMode
-        publishQueueSnapshot()
+        // The new player can attach in the middle of installing the queue and its shuffle order.
+        scope.launch(Dispatchers.Main) {
+            if (attachedPlayer === newPlayer && service.player === newPlayer) {
+                publishQueueSnapshot(newPlayer, refreshWindows = true)
+            }
+        }
         progressNudge.tryEmit(Unit)
 
         Timber.tag(TAG).d("Attached to new player instance: $newPlayer")
@@ -882,10 +888,6 @@ class PlayerConnection(
         reason: Int,
     ) {
         showMetadata(mediaItem?.metadata)
-        currentMediaItemIndex.value = player.currentMediaItemIndex
-        currentWindowIndex.value = player.getCurrentQueueIndex()
-        publishQueueSnapshot()
-        updateCanSkipPreviousAndNext()
         progressNudge.tryEmit(Unit)
     }
 
@@ -953,26 +955,17 @@ class PlayerConnection(
         }
     }
 
-    override fun onTimelineChanged(
-        timeline: Timeline,
-        reason: Int,
-    ) {
-        queueWindows.value = player.getQueueWindows()
-        queueTitle.value = service.queueTitle
-        currentMediaItemIndex.value = player.currentMediaItemIndex
-        currentWindowIndex.value = player.getCurrentQueueIndex()
-        publishQueueSnapshot()
-        updateCanSkipPreviousAndNext()
-        progressNudge.tryEmit(Unit)
-    }
-
-    override fun onShuffleModeEnabledChanged(enabled: Boolean) {
-        shuffleModeEnabled.value = enabled
-        queueWindows.value = player.getQueueWindows()
-        currentWindowIndex.value = player.getCurrentQueueIndex()
-        publishQueueSnapshot()
-        updateCanSkipPreviousAndNext()
-        progressNudge.tryEmit(Unit)
+    override fun onEvents(player: Player, events: Player.Events) {
+        if (player !== attachedPlayer || player !== service.player) return
+        val refreshWindows = events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)
+        if (refreshWindows || events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_POSITION_DISCONTINUITY)) {
+            // Individual callbacks can still see Media3's provisional order. Use the final order
+            // so a temporary index cannot advance the maximum for the rest of the queue.
+            shuffleModeEnabled.value = player.shuffleModeEnabled
+            publishQueueSnapshot(player, refreshWindows)
+            updateCanSkipPreviousAndNext()
+            progressNudge.tryEmit(Unit)
+        }
     }
 
     override fun onRepeatModeChanged(mode: Int) {

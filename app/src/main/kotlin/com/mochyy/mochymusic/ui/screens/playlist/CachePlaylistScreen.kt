@@ -55,7 +55,6 @@ import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
 import com.mochyy.mochymusic.ui.component.revealOnAppear
 import com.mochyy.mochymusic.ui.menu.CachePlaylistMenu
 import com.mochyy.mochymusic.ui.menu.SongMenu
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.utils.makeTimeString
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -131,7 +130,6 @@ fun CachePlaylistScreen(
         onQueryChange = { query = it },
         searchPlaceholder = stringResource(R.string.opus_search_collection),
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
         creator = "Opus",
         onMoreClick = {
             menuState.show {

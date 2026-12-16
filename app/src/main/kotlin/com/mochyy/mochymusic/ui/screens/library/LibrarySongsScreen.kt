@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -20,8 +21,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
@@ -44,7 +48,6 @@ import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedGroupHeader
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedPlaylistPage
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.utils.makeTimeString
 import com.mochyy.mochymusic.viewmodels.LibraryHomeViewModel
 import kotlinx.coroutines.Dispatchers
@@ -114,7 +117,19 @@ fun LibrarySongsScreen(
     val isPlaying = playerConnection.isEffectivelyPlaying.collectAsState()
     val currentQueue by playerConnection.queueTitle.collectAsState()
 
-    var query by remember { mutableStateOf(TextFieldValue()) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+
+    fun closeSearch() {
+        focus.clearFocus(force = true)
+        keyboard?.hide()
+        searchOpen = false
+        query = TextFieldValue()
+    }
+
+    BackHandler(enabled = searchOpen, onBack = ::closeSearch)
     val listState = rememberLazyListState()
     val glide = rememberIndexGlide(listState, landing = indexLandingUnderBar())
     // sorting thousands of titles waits off the main thread, so the page opens straight away
@@ -155,8 +170,10 @@ fun LibrarySongsScreen(
         query = query,
         onQueryChange = { query = it },
         searchPlaceholder = stringResource(R.string.lib_songs_search),
+        searchOpen = searchOpen,
+        onOpenSearch = { searchOpen = true },
+        onCloseSearch = ::closeSearch,
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
         overlay = {
             val shown = layout
             if (shown != null && shown.sections.size > 1 && query.text.isBlank()) {

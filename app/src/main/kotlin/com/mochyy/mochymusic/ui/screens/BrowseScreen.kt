@@ -40,7 +40,6 @@ package com.mochyy.mochymusic.ui.screens
  import com.mochyy.mochymusic.ui.menu.YouTubeAlbumMenu
  import com.mochyy.mochymusic.ui.menu.YouTubeArtistMenu
  import com.mochyy.mochymusic.ui.menu.YouTubePlaylistMenu
- import com.mochyy.mochymusic.ui.utils.backToMain
  import com.mochyy.mochymusic.utils.rememberEnumPreference
  import com.mochyy.mochymusic.viewmodels.BrowseViewModel
 
@@ -143,7 +142,7 @@ package com.mochyy.mochymusic.ui.screens
          navigationIcon = {
              IconButton(
                  onClick = navController::navigateUp,
-                 onLongClick = navController::backToMain
+                 onLongClick = {}
              ) {
                  Icon(
                      painterResource(R.drawable.podium_chevron_left),

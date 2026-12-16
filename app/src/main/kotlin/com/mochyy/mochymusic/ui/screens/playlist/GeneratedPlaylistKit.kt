@@ -37,6 +37,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,24 +92,26 @@ fun GeneratedPlaylistPage(
     onQueryChange: (TextFieldValue) -> Unit,
     searchPlaceholder: String,
     onBackClick: () -> Unit,
-    onBackLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     creator: String? = null,
     onMoreClick: (() -> Unit)? = null,
     sortControl: (@Composable () -> Unit)? = null,
     modeBar: PlaylistModeBar? = null,
+    searchOpen: Boolean = true,
+    onOpenSearch: (() -> Unit)? = null,
+    onCloseSearch: (() -> Unit)? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
     rows: LazyListScope.() -> Unit,
 ) {
     // the round search button beside shuffle jumps to the capsule under the buttons and opens the keyboard
     val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    var focusOnOpen by remember { mutableStateOf(false) }
     PlaylistDetailScaffold(
         sharedElementKey = null,
         coverUrl = coverUrl,
         lazyListState = lazyListState,
         onBackClick = onBackClick,
-        onBackLongClick = onBackLongClick,
         modifier = modifier,
         onMoreClick = onMoreClick,
         showCover = false,
@@ -130,19 +133,33 @@ fun GeneratedPlaylistPage(
                 sortControl = sortControl,
                 compact = true,
                 onSearchClick = {
-                    scope.launch {
-                        lazyListState.animateScrollToItem(0)
-                        runCatching { searchFocus.requestFocus() }
+                    if (!searchOpen && onOpenSearch != null) {
+                        focusOnOpen = true
+                        onOpenSearch()
+                    } else {
+                        scope.launch {
+                            lazyListState.animateScrollToItem(0)
+                            runCatching { searchFocus.requestFocus() }
+                        }
                     }
                 },
-                below = {
-                    GeneratedSearchCapsule(
-                        query = query,
-                        onQueryChange = onQueryChange,
-                        placeholder = searchPlaceholder,
-                        focusRequester = searchFocus,
-                    )
-                },
+                below = if (searchOpen) {
+                    {
+                        GeneratedSearchCapsule(
+                            query = query,
+                            onQueryChange = onQueryChange,
+                            placeholder = searchPlaceholder,
+                            focusRequester = searchFocus,
+                            onClose = onCloseSearch,
+                        )
+                        if (focusOnOpen) {
+                            LaunchedEffect(Unit) {
+                                focusOnOpen = false
+                                searchFocus.requestFocus()
+                            }
+                        }
+                    }
+                } else null,
             )
         }
         rows()
@@ -160,6 +177,7 @@ fun GeneratedSearchCapsule(
     placeholder: String,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester = remember { FocusRequester() },
+    onClose: (() -> Unit)? = null,
 ) {
     val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
@@ -203,7 +221,7 @@ fun GeneratedSearchCapsule(
                     .onFocusChanged { focused = it.isFocused },
             )
         }
-        if (query.text.isNotEmpty()) {
+        if (onClose != null || query.text.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
             Box(
                 contentAlignment = Alignment.Center,
@@ -212,12 +230,12 @@ fun GeneratedSearchCapsule(
                     .clip(CircleShape)
                     .background(clearFill)
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus) {
-                        onQueryChange(TextFieldValue())
+                        if (onClose != null) onClose() else onQueryChange(TextFieldValue())
                     },
             ) {
                 Icon(
                     painter = painterResource(R.drawable.podium_close),
-                    contentDescription = stringResource(R.string.clear),
+                    contentDescription = stringResource(if (onClose == null) R.string.clear else R.string.close),
                     tint = clearInk,
                     modifier = Modifier.size(14.dp),
                 )

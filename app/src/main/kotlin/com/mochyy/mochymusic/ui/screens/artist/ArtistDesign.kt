@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.utils.collectionBackClick
+
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.graphics.Shader
@@ -22,7 +24,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +42,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -277,6 +280,23 @@ private fun BoxScope.BannerBlurBand(
         val dy = if (atTop) 0f else fullSize.height - mediaLayer.size.height.toFloat()
         translate(top = dy) { drawLayer(mediaLayer) }
     }
+}
+
+@Composable
+internal fun ArtistStatusScrim(visible: Boolean, background: State<Color>, scrollProgress: () -> Float) {
+    if (!visible) return
+    val height = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
+        .asPaddingValues().calculateTopPadding()
+    if (height <= 0.dp) return
+
+    Box(Modifier.fillMaxWidth().height(height + 12.dp).drawWithCache {
+        val shade = background.value.copy(alpha = 0.62f)
+        val gradient = Brush.verticalGradient(0f to shade, (height.toPx() / size.height) to shade, 1f to Color.Transparent)
+        onDrawBehind {
+            val opacity = 1f - smoothstep(0.38f, 0.50f, scrollProgress())
+            if (opacity > 0f) drawRect(gradient, alpha = opacity)
+        }
+    })
 }
 
 /** a little dim for the white text, darker under the status bar, and the foot sinking into the page */
@@ -759,7 +779,6 @@ internal fun ArtistTopBar(
     background: State<Color>,
     profileImage: String?,
     onBackClick: () -> Unit,
-    onBackLongClick: () -> Unit,
     onProfileClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
@@ -803,7 +822,7 @@ internal fun ArtistTopBar(
                         val m = morph().coerceIn(0f, 1f)
                         drawCircle(Color.Black.copy(alpha = 0.28f + 0.1f * m))
                     }
-                    .combinedClickable(onClick = onBackClick, onLongClick = onBackLongClick)
+                    .collectionBackClick(onBackClick)
             ) {
                 Icon(
                     painter = painterResource(R.drawable.podium_chevron_left),

@@ -82,7 +82,6 @@ import com.mochyy.mochymusic.ui.screens.library.LibraryIndexRail
 import com.mochyy.mochymusic.ui.screens.library.indexLandingUnderBar
 import com.mochyy.mochymusic.ui.screens.library.indexSections
 import com.mochyy.mochymusic.ui.screens.library.rememberIndexGlide
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.utils.ArtistVideos
 import com.mochyy.mochymusic.utils.makeTimeString
 import com.mochyy.mochymusic.viewmodels.ArtistItemsViewModel
@@ -238,7 +237,6 @@ fun ArtistItemsScreen(
         fadeArtworkToSurface = true,
         lazyListState = lazyListState,
         onBackClick = { navController.navigateUp() },
-        onBackLongClick = { navController.backToMain() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
         overlay = {
             if (indexed != null && rows.size >= 12) {

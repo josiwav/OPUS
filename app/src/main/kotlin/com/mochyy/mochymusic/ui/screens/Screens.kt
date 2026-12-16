@@ -49,9 +49,6 @@ sealed class Screens(
         route = "vintage",
     )
 
-    companion object {
-        val MainScreens = listOf(Home, Search, Library, Settings)
-    }
 }
 
 enum class NavigationTab {

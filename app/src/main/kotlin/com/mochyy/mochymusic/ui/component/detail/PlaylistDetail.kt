@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.utils.collectionBackClick
+
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -310,7 +312,6 @@ fun PlaylistDetailScaffold(
     coverUrl: String?,
     lazyListState: LazyListState,
     onBackClick: () -> Unit,
-    onBackLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     onMoreClick: (() -> Unit)? = null,
     showCover: Boolean = true,
@@ -529,7 +530,6 @@ fun PlaylistDetailScaffold(
             lazyListState = lazyListState,
             contentPadding = contentPadding,
             onBackClick = onBackClick,
-            onBackLongClick = onBackLongClick,
             onMoreClick = onMoreClick,
             topBarOverride = topBarOverride,
             searchScroll = searchScroll,
@@ -634,7 +634,6 @@ fun PlaylistDetailScaffold(
                 artworkFade = { fade.value },
                 pageSurface = pageSurface,
                 onBackClick = onBackClick,
-                onBackLongClick = onBackLongClick,
                 onMoreClick = onMoreClick,
                 onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },
                 roundCapsule = effectiveRoundCapsule,
@@ -826,7 +825,6 @@ internal fun PlaylistTopBar(
     cover: (@Composable (Modifier) -> Unit)?,
     background: State<Color>,
     onBackClick: () -> Unit,
-    onBackLongClick: () -> Unit,
     onMoreClick: (() -> Unit)?,
     onMiniCoverClick: () -> Unit,
     roundCapsule: Boolean = false,
@@ -906,7 +904,6 @@ internal fun PlaylistTopBar(
                     cover = cover,
                     background = background,
                     onBackClick = onBackClick,
-                    onBackLongClick = onBackLongClick,
                     onMoreClick = onMoreClick,
                     onMiniCoverClick = onMiniCoverClick,
                     roundCapsule = roundCapsule,
@@ -929,7 +926,6 @@ private fun PlaylistNormalBarRow(
     cover: (@Composable (Modifier) -> Unit)?,
     background: State<Color>,
     onBackClick: () -> Unit,
-    onBackLongClick: () -> Unit,
     onMoreClick: (() -> Unit)?,
     onMiniCoverClick: () -> Unit,
     roundCapsule: Boolean,
@@ -947,7 +943,6 @@ private fun PlaylistNormalBarRow(
                 cover = cover,
                 tint = background,
                 onBackClick = onBackClick,
-                onBackLongClick = onBackLongClick,
                 onMiniCoverClick = onMiniCoverClick,
                 round = roundCapsule,
                 albumActions = albumActions,
@@ -1038,7 +1033,6 @@ private fun BackPill(
     cover: (@Composable (Modifier) -> Unit)?,
     tint: State<Color>,
     onBackClick: () -> Unit,
-    onBackLongClick: () -> Unit,
     onMiniCoverClick: () -> Unit,
     round: Boolean = false,
     albumActions: Boolean = false,
@@ -1086,7 +1080,7 @@ private fun BackPill(
                     val m = morph().coerceIn(0f, 1f)
                     drawCircle(if (lightActions) actionFill else Color.Black.copy(alpha = 0.28f + 0.17f * m))
                 })
-                .combinedClickable(onClick = onBackClick, onLongClick = onBackLongClick)
+                .collectionBackClick(onBackClick)
         ) {
             Icon(
                 painter = painterResource(R.drawable.podium_chevron_left),

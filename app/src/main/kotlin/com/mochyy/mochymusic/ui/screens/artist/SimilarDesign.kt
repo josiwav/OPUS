@@ -1,14 +1,15 @@
 // SimilarDesign.kt
 //
-// "similar to <artist>" and Home's Artist list share one page: a blurred band from an artist's
-// photo with the title on it, START OF THE LINE, then everything grouped by kind: the artists,
+// The artist recommendations open with the profile photo and title, then group the artists,
 // the playlists they're on, their songs, their newest records.
 
 package com.mochyy.mochymusic.ui.screens.artist
 
 import com.mochyy.mochymusic.ui.theme.DarkArtworkSystemBars
-import androidx.compose.runtime.rememberUpdatedState
 import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.transitioningArtworkForeground
 import androidx.compose.runtime.CompositionLocalProvider
 import app.podium.rememberModernPalette
 import app.podium.NowPlayingBackdrop
@@ -65,10 +66,11 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -82,8 +84,6 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.transformations
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
@@ -97,6 +97,8 @@ import com.mochyy.mochymusic.ui.component.HomeCoverCard
 import com.mochyy.mochymusic.ui.component.homeRowHeight
 import com.mochyy.mochymusic.ui.component.HomeTrackRow
 import com.mochyy.mochymusic.ui.component.LocalMenuState
+import com.mochyy.mochymusic.ui.component.rememberCoverBlurAvailable
+import com.mochyy.mochymusic.ui.component.smoothstep
 import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistUi
 import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
@@ -116,8 +118,6 @@ import com.mochyy.mochymusic.ui.menu.YouTubePlaylistMenu
 import com.mochyy.mochymusic.ui.menu.YouTubeSongMenu
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.SnapLayoutInfoProvider
-import com.mochyy.mochymusic.ui.utils.SoftBlurTransformation
-import com.mochyy.mochymusic.ui.utils.backToMain
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.SimilarGroups
@@ -149,6 +149,7 @@ private val TallCardShape = RoundedCornerShape(20.dp)
 internal fun SimilarPage(
     navController: NavController,
     bandImageUrl: String?,
+    onBandImageError: (String) -> Unit,
     smallLine: String,
     bigLine: String,
     groups: SimilarGroups?,
@@ -167,20 +168,30 @@ internal fun SimilarPage(
     val profilePic by rememberPreference(ProfilePicUriKey, defaultValue = "")
 
     val surface = MaterialTheme.colorScheme.background
-    val hasArtwork = !bandImageUrl.isNullOrBlank()
-    DarkArtworkSystemBars(hasArtwork)
-    val color = if (hasArtwork) rememberModernPalette(bandImageUrl).side else surface
-    val background = rememberUpdatedState(color)
+    val hasArtwork = bandImageUrl != null
+    val color = if (hasArtwork) rememberModernPalette(bandImageUrl).top else surface
 
     val bandHeight = (LocalConfiguration.current.screenHeightDp * 0.42f).dp
-    val bandHeightPx = with(LocalDensity.current) { bandHeight.toPx() }
+    val bandHeightPx = with(LocalDensity.current) { bandHeight.toPx().coerceAtLeast(1f) }
     val listState = rememberLazyListState()
     val revealSeen = rememberRevealSeenState()
-    val collapsed by remember(listState, bandHeightPx) {
+    val scrollProgress = remember(listState, bandHeightPx) {
         derivedStateOf {
-            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > bandHeightPx * 0.7f
+            if (listState.firstVisibleItemIndex > 0) 1f
+            else (listState.firstVisibleItemScrollOffset / bandHeightPx).coerceIn(0f, 1f)
         }
     }
+    val fade = remember(scrollProgress) { derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) } }
+    val background = remember(color, surface, fade) { derivedStateOf { lerp(color, surface, fade.value) } }
+    val ink by remember(hasArtwork, background) {
+        derivedStateOf { if (hasArtwork) transitioningArtworkForeground(background.value) else null }
+    }
+    val keepLightSystemIcons by remember(hasArtwork, scrollProgress, background) {
+        derivedStateOf { hasArtwork && (scrollProgress.value < 0.45f || ink == Color.White) }
+    }
+    DarkArtworkSystemBars(keepLightSystemIcons)
+    val edgeBlur = rememberCoverBlurAvailable()
+    val collapsed by remember(scrollProgress) { derivedStateOf { scrollProgress.value > 0.62f } }
     val morph = remember { Animatable(0f) }
     LaunchedEffect(collapsed) {
         morph.animateTo(
@@ -219,10 +230,22 @@ internal fun SimilarPage(
         }
     }
 
-    val ink = if (hasArtwork) Color.White else LocalArtworkForeground.current
     CompositionLocalProvider(LocalArtworkForeground provides ink) {
     Box(Modifier.fillMaxSize().background(surface)) {
-        if (hasArtwork) NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize())
+        if (hasArtwork) {
+            NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value })
+            ArtistBanner(
+                photoUrl = bandImageUrl,
+                onPhotoError = onBandImageError,
+                stillUrl = null,
+                motionUrl = null,
+                playMotion = { false },
+                edgeBlur = edgeBlur,
+                height = bandHeight,
+                scrollProgress = { scrollProgress.value },
+                background = background,
+            )
+        }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -236,11 +259,9 @@ internal fun SimilarPage(
                 ) {
                     item(key = "band", contentType = "band") {
                         SimilarTitleBand(
-                            imageUrl = bandImageUrl,
                             smallLine = smallLine,
                             bigLine = bigLine,
                             height = bandHeight,
-                            background = { background.value },
                         )
                     }
                     item(key = "start_of_line") {
@@ -378,13 +399,13 @@ internal fun SimilarPage(
             }
         }
 
+        ArtistStatusScrim(!LocalOpusDarkTheme.current && hasArtwork, background) { scrollProgress.value }
         ArtistTopBar(
             morph = { morph.value },
             title = bigLine,
             background = background,
             profileImage = profilePic.ifBlank { null },
             onBackClick = { navController.navigateUp() },
-            onBackLongClick = { navController.backToMain() },
             onProfileClick = { navController.navigateToTab("settings") },
             onSettingsClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
         )
@@ -392,75 +413,23 @@ internal fun SimilarPage(
     }
 }
 
-/**
- * the photo, small and heavily softened (a 64px copy blurred once, so it looks the same on every
- * Android version and costs nothing to draw), fading into the page under the two title lines
- */
 @Composable
 private fun SimilarTitleBand(
-    imageUrl: String?,
     smallLine: String,
     bigLine: String,
     height: Dp,
-    background: () -> Color,
 ) {
-    val context = LocalContext.current
-    val request = remember(imageUrl) {
-        ImageRequest.Builder(context)
-            .data(imageUrl)
-            .size(256)
-            .transformations(SoftBlurTransformation(width = 64, radius = 3))
-            .build()
-    }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(height)
-    ) {
-        if (imageUrl != null) {
-            AsyncImage(
-                model = request,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .drawWithCache {
-                    val h = size.height
-                    val top = Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.32f),
-                        1f to Color.Transparent,
-                        endY = h * 0.35f,
-                    )
-                    onDrawBehind {
-                        val bg = background()
-                        drawRect(top)
-                        drawRect(
-                            Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                0.6f to bg.copy(alpha = 0.72f),
-                                1f to bg,
-                                startY = h * 0.38f,
-                                endY = h,
-                            ),
-                            topLeft = Offset(0f, h * 0.38f),
-                        )
-                    }
-                }
-        )
+    Box(Modifier.fillMaxWidth().height(height)) {
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = PlaylistInset - 3.dp, end = PlaylistInset, bottom = 14.dp)
         ) {
-            Text(text = smallLine, style = SmallLineStyle, color = Color.White, maxLines = 1)
+            Text(text = smallLine, style = SmallLineStyle, color = OpusForeground, maxLines = 1)
             Text(
                 text = bigLine,
                 style = BigLineStyle,
-                color = Color.White,
+                color = OpusForeground,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -66,23 +66,13 @@ fun Player.getQueueWindows(): List<Timeline.Window> {
     return queue.toList()
 }
 
-fun Player.getCurrentQueueIndex(): Int {
-    if (currentTimeline.isEmpty) {
-        return -1
-    }
-    var index = 0
-    var currentMediaItemIndex = currentMediaItemIndex
-    while (currentMediaItemIndex != C.INDEX_UNSET) {
-        currentMediaItemIndex = currentTimeline.getPreviousWindowIndex(
-            currentMediaItemIndex,
-            REPEAT_MODE_OFF,
-            shuffleModeEnabled
-        )
-        if (currentMediaItemIndex != C.INDEX_UNSET) {
-            index++
-        }
-    }
-    return index
+fun Player.getCurrentQueueIndex(windows: List<Timeline.Window>): Int {
+    val timeline = currentTimeline
+    val mediaIndex = currentMediaItemIndex
+    if (mediaIndex !in 0 until timeline.windowCount) return C.INDEX_UNSET
+    // A repeated track can appear in multiple windows. The window ID identifies the occurrence.
+    val currentUid = timeline.getWindow(mediaIndex, Timeline.Window()).uid
+    return windows.indexOfFirst { it.uid == currentUid }
 }
 
 val Player.currentMetadata: MediaMetadata?
