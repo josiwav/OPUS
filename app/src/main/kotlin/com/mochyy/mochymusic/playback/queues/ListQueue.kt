@@ -18,7 +18,6 @@ class ListQueue(
     override val initialShuffle: Boolean? = null,
     val likedCollection: Boolean = false,
     override val collectionId: CollectionPlaybackId? = null,
-    override val progressivePosition: Boolean = true,
     override val finiteCollection: Boolean = collectionId != null || playlistId != null || likedCollection,
 ) : Queue {
     override val preloadItem: MediaMetadata? = null

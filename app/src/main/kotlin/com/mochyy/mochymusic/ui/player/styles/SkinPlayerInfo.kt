@@ -131,10 +131,10 @@ private fun fillPlayer(text: String, context: SkinContext): String {
     if (SkinQueueField.containsMatchIn(filled)) {
         val queue = context.queue ?: return filled
         val state = queue.state
-        val at = state.currentIndex + 1
-        val size = state.items.size
+        val label = state.displayedPosition
+        val at = label?.position ?: 0
+        val size = label?.total ?: 0
         val left = (size - at).coerceAtLeast(0)
-        val label = state.displayedPosition ?: app.podium.player.api.QueuePosition.full(state.currentIndex, size)
         filled = SkinQueueField.replace(filled) { match ->
             val key = match.groupValues[1].lowercase()
             when (key) {

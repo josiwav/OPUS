@@ -6,11 +6,12 @@ import androidx.navigation.NavController
 import com.mochyy.mochymusic.ui.screens.Screens
 
 fun NavController.backToMain() {
+    val stack = currentBackStack.value
+    val currentRoute = stack.lastOrNull()?.destination?.route ?: return
     val mainRoutes = Screens.MainScreens.map { it.route }
+    if (currentRoute in mainRoutes) return
+    val target = stack.lastOrNull { it.destination.route in mainRoutes }?.destination?.route ?: return
 
-    while (previousBackStackEntry != null &&
-        currentBackStackEntry?.destination?.route !in mainRoutes
-    ) {
-        popBackStack()
-    }
+    // One pop keeps the current tab and leaves its root in the stack.
+    popBackStack(target, inclusive = false)
 }

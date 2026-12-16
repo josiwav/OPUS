@@ -2,7 +2,7 @@ package com.mochyy.mochymusic.playback
 
 import app.podium.player.api.QueuePosition
 
-/** One instance per connection, shared by both player interfaces. */
+/** One counter per playback service, independent of the queue's origin. */
 internal class QueuePositionProgress {
     private var generation: Long? = null
     private var automaticPositionReached = 0
@@ -12,26 +12,22 @@ internal class QueuePositionProgress {
         automaticPositionReached = reached.coerceAtLeast(0)
     }
 
-    fun reached(progressiveGeneration: Long?): Int =
-        automaticPositionReached.takeIf { generation != null && generation == progressiveGeneration } ?: 0
+    fun reached(queueGeneration: Long): Int =
+        automaticPositionReached.takeIf { generation == queueGeneration } ?: 0
 
     fun update(
-        progressiveGeneration: Long?,
+        queueGeneration: Long,
         index: Int,
         size: Int,
         manualCount: Int,
         manualThroughCurrent: Int,
     ): QueuePosition? {
         val full = QueuePosition.full(index, size) ?: return null
-        if (progressiveGeneration == null) return full
-        if (generation != progressiveGeneration) {
-            generation = progressiveGeneration
-            automaticPositionReached = 0
-        }
+        if (generation != queueGeneration) restore(queueGeneration, 0)
 
         val automaticSize = size - manualCount
         automaticPositionReached = maxOf(
-            automaticPositionReached.coerceAtMost(automaticSize),
+            automaticPositionReached,
             full.position - manualThroughCurrent,
         )
         val automaticLimit = if (automaticPositionReached <= 50) 50L

@@ -34,6 +34,7 @@ import com.mochyy.mochymusic.LocalDownloadUtil
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.playback.StreamFacts
 import com.mochyy.mochymusic.ui.player.StreamFormatBadge
+import com.mochyy.mochymusic.ui.theme.opusColor
 import kotlinx.coroutines.flow.map
 
 /** Imported files have ids of their own; everything else is a YouTube video id. */
@@ -117,19 +118,19 @@ fun TitleWithMarks(
     }
 }
 
-/** A grey disc with a dark down arrow: on this device. */
+/** A translucent disc and a contrasting arrow: on this device. */
 @Composable
 fun OnDeviceIcon(modifier: Modifier = Modifier, size: Dp = 17.dp) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
-            .background(Color.White.copy(alpha = 0.45f), CircleShape),
+            .background(opusColor(Color.White, Color.Black).copy(alpha = 0.45f), CircleShape),
     ) {
         Icon(
             painter = painterResource(R.drawable.arrow_downward),
             contentDescription = stringResource(R.string.pc_on_this_device),
-            tint = Color.Black.copy(alpha = 0.8f),
+            tint = opusColor(Color.Black.copy(alpha = 0.8f), Color.White),
             modifier = Modifier.size(size * 0.7f),
         )
     }

@@ -44,19 +44,20 @@ class Opus123CorrectionsTest {
     @Test
     fun automaticQueueHonorsSmallExactAndNonMultipleSizesAndClampsAfterRemoval() {
         val progress = QueuePositionProgress()
-        assertEquals(QueuePosition(1, 30), progress.update(1, 0, 30, 0, 0))
+        assertEquals(QueuePosition(1, 32), progress.update(1, 0, 32, 0, 0))
         assertEquals(QueuePosition(50, 50), progress.update(2, 49, 50, 0, 0))
         assertEquals(QueuePosition(50, 50), progress.update(3, 49, 53, 0, 0))
         assertEquals(QueuePosition(51, 53), progress.update(3, 50, 53, 0, 0))
+        assertEquals(QueuePosition(51, 51), progress.update(5, 50, 51, 0, 0))
         assertEquals(QueuePosition(101, 110), progress.update(4, 100, 428, 0, 0))
         assertEquals(QueuePosition(46, 46), progress.update(4, 45, 46, 0, 0))
     }
 
     @Test
-    fun manualAndUnknownQueuesShowTheirRealTotalAndUnknownPositionStaysHidden() {
+    fun manualQueuesShowTheirRealTotalAndUnknownOriginDoesNotRemoveTheVisualLimit() {
         val progress = QueuePositionProgress()
-        assertEquals(QueuePosition(1, 65), progress.update(null, 0, 65, 65, 1))
-        assertEquals(QueuePosition(1, 428), progress.update(null, 0, 428, 0, 0))
+        assertEquals(QueuePosition(1, 65), progress.update(-1, 0, 65, 65, 1))
+        assertEquals(QueuePosition(1, 50), progress.update(-2, 0, 428, 0, 0))
         assertNull(progress.update(1, -1, 0, 0, 0))
         assertNull(progress.update(1, 3, 3, 0, 0))
     }

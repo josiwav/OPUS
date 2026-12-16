@@ -1745,7 +1745,7 @@ fun HomeScreen(
                             top = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 14.dp,
                             bottom = 16.dp,
                             start = HomeContentInset,
-                            end = 8.dp
+                            end = HomeHeaderEndInset
                         ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -1799,25 +1799,8 @@ fun HomeScreen(
                             },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .clickable { navController.navigate("settings") },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (profileImageUrl != null) {
-                                AsyncImage(
-                                    model = profileImageRequest,
-                                    placeholder = painterResource(R.drawable.podium_person),
-                                    error = painterResource(R.drawable.podium_person),
-                                    contentDescription = stringResource(R.string.profile_label),
-                                    modifier = Modifier.size(36.dp).clip(CircleShape),
-                                    contentScale = ContentScale.Crop,
-                                )
-                            } else {
-                                HomeHeaderIcon(R.drawable.podium_person, R.string.profile_label)
-                            }
+                        HomeProfileButton(profileImageRequest) {
+                            navController.navigate("settings")
                         }
                         HomeSettingsButton({ navController.navigate(SettingsListRoute) })
                     }
@@ -1832,8 +1815,33 @@ fun HomeScreen(
 }
 
 
+internal val HomeHeaderEndInset = 8.dp
+private val HomeHeaderActionSize = 44.dp
+private val HomeHeaderFaceSize = 36.dp
+
 @Composable
-internal fun HomeSettingsButton(onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 44.dp) {
+internal fun HomeProfileButton(image: Any?, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier.size(HomeHeaderActionSize).clip(CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (image == null) {
+            HomeHeaderIcon(R.drawable.podium_person, R.string.profile_label)
+        } else {
+            AsyncImage(
+                model = image,
+                placeholder = painterResource(R.drawable.podium_person),
+                error = painterResource(R.drawable.podium_person),
+                contentDescription = stringResource(R.string.profile_label),
+                modifier = Modifier.size(HomeHeaderFaceSize).clip(CircleShape),
+                contentScale = ContentScale.Crop,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun HomeSettingsButton(onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = HomeHeaderActionSize) {
     Box(
         modifier = Modifier.size(size).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -1845,7 +1853,7 @@ internal fun HomeSettingsButton(onClick: () -> Unit, size: androidx.compose.ui.u
 @Composable
 private fun HomeHeaderIcon(icon: Int, label: Int) {
     Box(
-        modifier = Modifier.size(36.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+        modifier = Modifier.size(HomeHeaderFaceSize).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

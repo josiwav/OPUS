@@ -453,6 +453,8 @@ fun GlassPillBackground(
      * outside the bounds, so the parent has to clip.
      */
     bleed: Boolean = false,
+    /** Floating chrome needs real pixels past the edge even at low sampling resolution. */
+    bleedInLowQuality: Boolean = false,
     // grows the blur from sharp at the start to blurRadius at the far end, in one pass (android 13+)
     progressive: BlurDirection? = null,
     // how far along the progressive blur reaches its full radius (1 is the far end), holding it from there on
@@ -485,7 +487,7 @@ fun GlassPillBackground(
             state = state,
             radius = radius,
             tint = tint,
-            foundationColor = foundationColor ?: missingBackdropColor,
+            foundationColor = missingBackdropColor ?: foundationColor,
             accentWash = accentWash,
             neutralBackdrop = neutralBackdrop,
             progressive = progressive,
@@ -508,19 +510,14 @@ fun GlassPillBackground(
         modifier = modifier
             .then(if (shape != null) Modifier.clip(shape) else Modifier)
             .then(
-                // no blur below Android 12, so nothing to read past the edges; and low quality
-                // keeps to what's right under the glass, a much smaller area to blur
                 if (bleed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH
+                    (bleedInLowQuality || LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH)
                 ) {
                     Modifier.bleed { kotlin.math.ceil(radius()).toInt() }
                 } else Modifier
             )
             .onGloballyPositioned { position = it.localToWindow(Offset.Zero) },
     ) { fullSize ->
-        if (foundationColor != null) {
-            drawRect(color = foundationColor, size = fullSize)
-        }
         val node = state.renderNode
         val wantsBackdrop = !disableBlur && (!(neutralBackdrop || missingBackdropColor != null) || radius() > 0.5f)
         if (wantsBackdrop && position.x.isFinite() && position.y.isFinite() &&
@@ -529,13 +526,14 @@ fun GlassPillBackground(
             drawContext.canvas.nativeCanvas.isHardwareAccelerated &&
             (missingBackdropColor == null || state.backdropReady) && glassNodeHasContent(node)
         ) {
+            foundationColor?.let { drawRect(color = it, size = fullSize) }
             val relX = position.x - state.rootPosition.x
             val relY = position.y - state.rootPosition.y
             translate(left = -relX, top = -relY) {
                 drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
             }
-        } else if (missingBackdropColor != null && missingBackdropColor != foundationColor) {
-            drawRect(color = missingBackdropColor, size = fullSize)
+        } else {
+            (missingBackdropColor ?: foundationColor)?.let { drawRect(color = it, size = fullSize) }
         }
         if (tint != Color.Transparent) {
             drawRect(color = tint, size = fullSize)

@@ -341,7 +341,7 @@ class PlayerConnection(
             title = queueTitle.value.orEmpty(),
             collectionId = snapshotContext?.collectionId,
             displayedPosition = service.queuePositionProgress.update(
-                progressiveGeneration = snapshotContext?.takeIf { it.progressive }?.generation,
+                queueGeneration = service.queueCounterGeneration,
                 index = current,
                 size = snapshotItems.size,
                 manualCount = manualPrefix.last(),

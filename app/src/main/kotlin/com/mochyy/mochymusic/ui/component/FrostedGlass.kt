@@ -146,12 +146,14 @@ fun FrostedChromeGlass(
             blurRadius = { GlassChromeBlurRadius },
             tint = color.copy(alpha = if (darkTheme) FrostTintAlphaDark else FrostTintAlphaLight),
             // The captured layer can have holes where the page lets the window background show.
-            // Fill those holes under the blur so the real, sharp page cannot bleed through it.
-            foundationColor = color.copy(alpha = 0.94f),
+            // Fill holes before sampling the page, so sharp pixels from the live page cannot
+            // leak through the blurred copy. This backing is only used with a captured frame.
+            foundationColor = color,
             missingBackdropColor = color.copy(alpha = 0.94f),
             // Only reaches the margin's outer edge now, too far out to show.
             tileMode = android.graphics.Shader.TileMode.CLAMP,
             bleed = true,
+            bleedInLowQuality = true,
             coarseSampling = true,
             fallbackBlur = fallbackBlur,
             modifier = Modifier.fillMaxSize(),

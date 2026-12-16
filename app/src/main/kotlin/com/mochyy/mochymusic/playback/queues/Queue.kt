@@ -11,9 +11,6 @@ interface Queue {
     val preloadItem: MediaMetadata?
     val collectionId: CollectionPlaybackId? get() = null
     val finiteCollection: Boolean get() = collectionId != null
-    /** Legacy lists without known provenance display their complete size. */
-    val progressivePosition: Boolean get() = true
-
     /** Explicit collection play selection, independent of the keep-shuffle-between-queues preference. */
     val initialShuffle: Boolean? get() = null
 

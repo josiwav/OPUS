@@ -653,9 +653,7 @@ internal class NowPlayingParts(
     val optionsInUse: Boolean = false,
     val onTrayHeld: (Boolean) -> Unit = {},
 ) {
-    val queuePosition get() = if (queueHidden) null else (
-        item.displayedQueuePosition ?: app.podium.player.api.QueuePosition.full(item.indexInQueue, item.queueSize)
-    )
+    val queuePosition get() = item.displayedQueuePosition.takeUnless { queueHidden }
 }
 
 /** Tall screens: the same stacked composition in every theme (D-103). */

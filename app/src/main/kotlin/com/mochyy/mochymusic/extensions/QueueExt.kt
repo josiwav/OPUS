@@ -98,6 +98,5 @@ fun PersistQueue.toQueue(): Queue {
         position = position,
         likedCollection = liked,
         collectionId = albumId,
-        progressivePosition = liked || queueType !is QueueType.LIST || albumId != null,
     )
 }

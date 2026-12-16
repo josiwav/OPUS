@@ -258,6 +258,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -438,6 +439,12 @@ class MusicService :
     internal val queuePositionProgress = QueuePositionProgress()
     internal var queuePresentation: QueuePresentationContext? = null
         private set
+    internal val queueCounterGeneration: Long
+        get() {
+            val presentation = queuePresentation ?: return -1L - queueGeneration
+            // During a transition, the outgoing player can still be presenting the old queue.
+            return player.currentMediaItem?.queuePresentationGeneration ?: presentation.generation
+        }
 
     private fun newQueuePresentation(queue: Queue): QueuePresentationContext {
         val list = queue as? ListQueue
@@ -445,7 +452,7 @@ class MusicService :
             list?.likedCollection == true -> app.podium.localFavoritesId
             else -> list?.playlistId?.let { app.podium.localPlaylistId(it) }
         }
-        return QueuePresentationContext(++presentationGeneration, id, queue.progressivePosition, queue.finiteCollection)
+        return QueuePresentationContext(++presentationGeneration, id, queue.finiteCollection)
     }
 
     private fun currentQueuePresentation(): QueuePresentationContext? =
@@ -456,7 +463,7 @@ class MusicService :
     /** A Media3 request supplies a complete, explicitly sourced list outside playQueue(). */
     internal fun markSessionQueue(items: List<MediaItem>, collectionId: app.podium.player.api.CollectionPlaybackId?): List<MediaItem> {
         if (items.isEmpty()) return items
-        val presentation = QueuePresentationContext(++presentationGeneration, collectionId, progressive = true)
+        val presentation = QueuePresentationContext(++presentationGeneration, collectionId)
         resetQueueRunway()
         initialQueueLoading = false
         currentQueue = ListQueue(items = items, collectionId = collectionId)
@@ -941,7 +948,6 @@ class MusicService :
     // lyrics in the notification rest while nobody can see them
     private val screenOnFlow = MutableStateFlow(true)
     private var screenReceiverRegistered = false
-    private val queueSaveMutex = kotlinx.coroutines.sync.Mutex()
 
     private val appLifecycleObserver = androidx.lifecycle.LifecycleEventObserver { _, _ ->
         val visible = androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
@@ -1574,16 +1580,18 @@ class MusicService :
             scope.launch {
                 val saved = withContext(Dispatchers.IO) {
                     runCatching {
-                        val current = AtomicFile(filesDir.resolve(SAVED_PLAYBACK_QUEUE_FILE))
-                        val legacy = filesDir.resolve(PERSISTENT_QUEUE_FILE)
-                        try {
-                            SavedPlaybackQueue.readFrom(current)
-                        } catch (_: java.io.FileNotFoundException) {
-                            if (legacy.exists()) LegacyPlaybackQueue.read(
-                                legacy, filesDir.resolve(PERSISTENT_PLAYER_STATE_FILE),
-                                filesDir.resolve(PERSISTENT_MANUAL_QUEUE_FILE),
-                                filesDir.resolve(PERSISTENT_PLAYLIST_ID_FILE), filesDir.resolve(PERSISTENT_AUTOMIX_FILE),
-                            ) else null
+                        queueSaveMutex.withLock {
+                            val current = AtomicFile(filesDir.resolve(SAVED_PLAYBACK_QUEUE_FILE))
+                            val legacy = filesDir.resolve(PERSISTENT_QUEUE_FILE)
+                            try {
+                                SavedPlaybackQueue.readFrom(current)
+                            } catch (_: java.io.FileNotFoundException) {
+                                if (legacy.exists()) LegacyPlaybackQueue.read(
+                                    legacy, filesDir.resolve(PERSISTENT_PLAYER_STATE_FILE),
+                                    filesDir.resolve(PERSISTENT_MANUAL_QUEUE_FILE),
+                                    filesDir.resolve(PERSISTENT_PLAYLIST_ID_FILE), filesDir.resolve(PERSISTENT_AUTOMIX_FILE),
+                                ) else null
+                            }
                         }
                     }.onFailure { Timber.tag(TAG).w(it, "Failed to read saved playback queue") }.getOrNull()
                 } ?: return@launch
@@ -1974,7 +1982,7 @@ class MusicService :
             ListQueue(
                 title = saved.title, items = items, startIndex = saved.index, position = saved.position,
                 playlistId = saved.playlistId, likedCollection = saved.likedCollection,
-                collectionId = saved.origin, progressivePosition = saved.progressive, finiteCollection = saved.finiteCollection,
+                collectionId = saved.origin, finiteCollection = saved.finiteCollection,
             )
         }
         resetQueueRunway()
@@ -1997,8 +2005,9 @@ class MusicService :
         ) {
             player.setShuffleOrder(DefaultShuffleOrder(saved.shuffleOrder.toIntArray(), System.currentTimeMillis()))
         }
+        // The stored session supplies the queue and position, not permission to play.
+        // Only a command received by the new player can have set playWhenReady.
         player.prepare()
-        player.playWhenReady = saved.playing
         ensureQueueRunway()
     }
 
@@ -3017,7 +3026,7 @@ class MusicService :
         if (player.mediaItemCount == 0 || player.playbackState == STATE_IDLE) {
             resetQueueRunway()
             initialQueueLoading = false
-            currentQueue = ListQueue(items = queued, progressivePosition = false)
+            currentQueue = ListQueue(items = queued)
             radioByChoice = false
             _playingLikedCollection.value = false
             observeActivePlaylistMixIt(null)
@@ -3045,7 +3054,7 @@ class MusicService :
         if (player.mediaItemCount == 0) {
             resetQueueRunway()
             initialQueueLoading = false
-            currentQueue = ListQueue(items = queued, progressivePosition = false)
+            currentQueue = ListQueue(items = queued)
             radioByChoice = false
             _playingLikedCollection.value = false
             observeActivePlaylistMixIt(null)
@@ -3356,13 +3365,13 @@ class MusicService :
             }
         }
         previousMediaItemIndex = player.currentMediaItemIndex
-        currentQueuePresentation()?.takeIf { it.progressive }?.let { presentation ->
+        if (player.mediaItemCount > 0) {
             val index = player.getCurrentQueueIndex()
             val windows = player.getQueueWindows()
             val manualCount = windows.count { it.mediaItem.isManualQueued }
             val manualThroughCurrent = windows.asSequence().take((index + 1).coerceAtLeast(0))
                 .count { it.mediaItem.isManualQueued }
-            queuePositionProgress.update(presentation.generation, index, windows.size, manualCount, manualThroughCurrent)
+            queuePositionProgress.update(queueCounterGeneration, index, windows.size, manualCount, manualThroughCurrent)
         }
 
         mediaItem?.mediaId?.let { announceStreamSource(it) }
@@ -4823,10 +4832,8 @@ class MusicService :
         }
     }
 
-    private var savedQueueKey: Int? = null
+    @Volatile private var savedQueueKey: Int? = null
     private var savedPosition = -1L
-    private val saveSequence = java.util.concurrent.atomic.AtomicLong()
-    private var lastWrittenSave = 0L
 
     private fun saveQueueToDisk(onlyChanges: Boolean = false): Job? {
         if (player.mediaItemCount == 0 || initialQueueLoading) return null
@@ -4834,7 +4841,6 @@ class MusicService :
         val index = player.currentMediaItemIndex
         if (index !in 0 until player.mediaItemCount) return null
         val presentation = currentQueuePresentation()
-        val progressivelyDisplayed = presentation?.progressive == true
         val playlist = currentQueue as? YouTubePlaylistQueue
         val timeline = player.currentTimeline
         val shuffledOrder = if (player.shuffleModeEnabled) {
@@ -4846,7 +4852,7 @@ class MusicService :
                 }
             }
         } else emptyList()
-        val reached = queuePositionProgress.reached(presentation?.generation)
+        val reached = queuePositionProgress.reached(queueCounterGeneration)
         var key = java.util.Objects.hash(
             queueTitle, index, activePlaylistId, presentation, radioByChoice, reached, playlist?.savedContinuation,
             player.shuffleModeEnabled, shuffledOrder, player.repeatMode, player.playWhenReady, playerVolume.value,
@@ -4857,18 +4863,19 @@ class MusicService :
         savedQueueKey = key
         savedPosition = position
         val saveId = saveSequence.incrementAndGet()
+        val tracks = player.mediaItems.map(SavedQueueTrack::from)
         val snapshot = SavedPlaybackQueue(
-            title = queueTitle, entries = player.mediaItems.map(SavedQueueTrack::from), index = index, position = position,
+            title = queueTitle, entries = tracks, index = index, position = position,
             playlistId = activePlaylistId, collectionId = presentation?.collectionId?.value,
             finiteCollection = presentation?.finiteCollection ?: currentQueue.finiteCollection,
-            progressive = progressivelyDisplayed, automaticReached = reached, likedCollection = playingLikedCollection.value,
+            progressive = tracks.any { !it.manual }, automaticReached = reached, likedCollection = playingLikedCollection.value,
             playing = player.playWhenReady && player.playbackState != Player.STATE_ENDED,
             repeatMode = player.repeatMode, shuffle = player.shuffleModeEnabled, shuffleOrder = shuffledOrder,
             volume = playerVolume.value, radioByChoice = radioByChoice || currentQueue.isSongRadio,
             remotePlaylistId = playlist?.savedPlaylistId,
             remoteContinuation = playlist?.savedContinuation, automix = automixItems.value.map(SavedQueueTrack::from),
         )
-        return scope.launch(Dispatchers.IO) {
+        return queueSaveScope.launch {
             queueSaveMutex.withLock {
                 if (saveId < lastWrittenSave) return@withLock
                 runCatching { snapshot.writeTo(AtomicFile(filesDir.resolve(SAVED_PLAYBACK_QUEUE_FILE))) }
@@ -4970,11 +4977,22 @@ class MusicService :
     override fun onBind(intent: Intent?) = super.onBind(intent) ?: binder
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (dataStore.get(StopPlaybackOnTaskRemovedKey, true)) {
-            player.stop()
-            stopSelf()
+        if (!dataStore.get(StopPlaybackOnTaskRemovedKey, true)) {
+            super.onTaskRemoved(rootIntent)
+            return
         }
-        super.onTaskRemoved(rootIntent)
+
+        // A pending provider read must not install a new playing timeline after task removal.
+        if (initialQueueLoading) resetQueueRunway()
+        transport.pause()
+        fadingPlayer?.pause()
+        secondaryPlayer?.pause()
+        val write = if (dataStore.get(PersistentQueueKey, true)) saveQueueToDisk() else null
+        scope.launch {
+            write?.join()
+            // A new explicit command may have arrived while we were saving.
+            if (!player.playWhenReady) stopSelf()
+        }
     }
 
     // every player the session is handed keeps the car's lyric wrapper, a crossfade's new player used to come without it and the lyrics left the car for good
@@ -5172,6 +5190,7 @@ class MusicService :
         if (reason == Player.DISCONTINUITY_REASON_SEEK) {
             crossmixDirector.onUserSeek()
             scheduleCrossfade()
+            if (dataStore.get(PersistentQueueKey, true)) saveQueueToDisk(onlyChanges = true)
         }
         // this comes before the song change itself, the last moment the old song's real end spot is known
         val sameSong = reason != Player.DISCONTINUITY_REASON_AUTO_TRANSITION &&
@@ -6159,6 +6178,12 @@ class MusicService :
     }
 
     companion object {
+        // A shutdown write must outlive this service instance, and must not overtake a newer save.
+        private val queueSaveScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        private val queueSaveMutex = kotlinx.coroutines.sync.Mutex()
+        private val saveSequence = java.util.concurrent.atomic.AtomicLong()
+        private var lastWrittenSave = 0L
+
         const val ROOT = "root"
         const val SONG = "song"
         const val ARTIST = "artist"

@@ -45,14 +45,18 @@ class Opus124RegressionTest {
         assertEquals(QueuePosition(1, 50), before.update(9, 0, 161, 0, 0))
         assertEquals(QueuePosition(50, 50), before.update(9, 49, 161, 0, 0))
         assertEquals(QueuePosition(51, 60), before.update(9, 50, 161, 0, 0))
+        assertEquals(QueuePosition(60, 60), before.update(9, 59, 161, 0, 0))
         assertEquals(QueuePosition(61, 70), before.update(9, 60, 161, 0, 0))
 
         val reopened = QueuePositionProgress()
         reopened.restore(2, before.reached(9))
-        assertEquals(QueuePosition(45, 161), reopened.update(null, 44, 161, 0, 0))
         assertEquals(QueuePosition(45, 70), reopened.update(2, 44, 161, 0, 0))
+        assertEquals(QueuePosition(45, 48), reopened.update(2, 44, 48, 0, 0))
+        assertEquals(QueuePosition(45, 70), reopened.update(2, 44, 161, 0, 0))
+        assertEquals(QueuePosition(151, 160), reopened.update(2, 150, 161, 0, 0))
+        assertEquals(QueuePosition(161, 161), reopened.update(2, 160, 161, 0, 0))
         assertEquals(QueuePosition(1, 55), reopened.update(3, 0, 166, 5, 0))
-        assertEquals(QueuePosition(1, 65), reopened.update(null, 0, 65, 65, 1))
+        assertEquals(QueuePosition(1, 65), reopened.update(4, 0, 65, 65, 1))
     }
 
     @Test fun savedStateRetainsTheCurrentOccurrenceAndManualMarks() {

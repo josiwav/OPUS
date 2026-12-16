@@ -111,7 +111,9 @@ import com.mochyy.mochymusic.ui.component.detail.TrackSubtitleStyle
 import com.mochyy.mochymusic.ui.component.detail.TrackTitleStyle
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.player.CanvasArtworkPlayer
-import com.mochyy.mochymusic.ui.screens.search.SearchAvatar
+import com.mochyy.mochymusic.ui.screens.HomeHeaderEndInset
+import com.mochyy.mochymusic.ui.screens.HomeProfileButton
+import com.mochyy.mochymusic.ui.screens.HomeSettingsButton
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.viewmodels.ArtistRelease
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
@@ -764,6 +766,11 @@ internal fun ArtistTopBar(
     val density = LocalDensity.current
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
     val statusBarTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
+    val profileModel = remember(profileImage) {
+        profileImage?.trim()?.takeIf { it.isNotEmpty() }?.let { path ->
+            if (android.net.Uri.parse(path).scheme == null) java.io.File(path) else path
+        }
+    }
 
     Box(modifier = Modifier.fillMaxWidth()) {
         if (showChrome) {
@@ -785,7 +792,7 @@ internal fun ArtistTopBar(
                 .stableStatusBarsPadding()
                 .padding(top = 6.dp)
                 .height(47.dp)
-                .padding(start = 26.dp, end = 28.dp)
+                .padding(start = 26.dp, end = HomeHeaderEndInset)
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -820,8 +827,8 @@ internal fun ArtistTopBar(
                         translationY = with(density) { 10.dp.toPx() } * (1f - m)
                     },
             )
-            SearchAvatar(imageUrl = profileImage, onClick = onProfileClick, size = 32.dp)
-            com.mochyy.mochymusic.ui.screens.HomeSettingsButton(onSettingsClick, size = 40.dp)
+            HomeProfileButton(profileModel, onProfileClick)
+            HomeSettingsButton(onSettingsClick)
         }
     }
 }

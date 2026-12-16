@@ -10,7 +10,6 @@ private const val QueueGenerationExtra = "opus.queuePresentationGeneration"
 internal data class QueuePresentationContext(
     val generation: Long,
     val collectionId: CollectionPlaybackId?,
-    val progressive: Boolean,
     val finiteCollection: Boolean = collectionId != null,
 ) {
     fun mark(items: List<MediaItem>): List<MediaItem> = items.map { item ->
@@ -21,5 +20,8 @@ internal data class QueuePresentationContext(
     }
 
     fun contains(item: MediaItem): Boolean =
-        item.mediaMetadata.extras?.getLong(QueueGenerationExtra) == generation
+        item.queuePresentationGeneration == generation
 }
+
+internal val MediaItem.queuePresentationGeneration: Long?
+    get() = mediaMetadata.extras?.getLong(QueueGenerationExtra)?.takeIf { it > 0 }
