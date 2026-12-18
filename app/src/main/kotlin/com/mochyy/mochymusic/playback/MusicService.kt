@@ -7,6 +7,7 @@ package com.mochyy.mochymusic.playback
 import com.mochyy.mochymusic.extensions.getCurrentQueueIndex
 import com.mochyy.mochymusic.extensions.getQueueWindows
 import android.util.AtomicFile
+import android.util.LruCache
 import com.mochyy.mochymusic.playback.queues.YouTubePlaylistQueue
 import android.app.Notification
 import android.app.NotificationChannel
@@ -196,11 +197,13 @@ import com.mochyy.mochymusic.eq.audio.SpatialAudioProcessor
 import com.mochyy.mochymusic.extensions.SilentHandler
 import com.mochyy.mochymusic.extensions.collect
 import com.mochyy.mochymusic.extensions.collectLatest
+import com.mochyy.mochymusic.extensions.creditsBrowseId
 import com.mochyy.mochymusic.extensions.currentMetadata
 import com.mochyy.mochymusic.extensions.findNextMediaItemById
 import com.mochyy.mochymusic.extensions.isAutoplay
 import com.mochyy.mochymusic.extensions.isManualQueued
 import com.mochyy.mochymusic.extensions.withAutoplay
+import com.mochyy.mochymusic.extensions.withProviderCredits
 import com.mochyy.mochymusic.extensions.withManualQueued
 import com.mochyy.mochymusic.extensions.mediaItems
 import com.mochyy.mochymusic.extensions.metadata
@@ -208,7 +211,11 @@ import com.mochyy.mochymusic.extensions.setOffloadEnabled
 import com.mochyy.mochymusic.extensions.toEnum
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.lyrics.LyricsHelper
+import com.mochyy.mochymusic.models.MediaMetadata
+import com.mochyy.mochymusic.models.ResolvedSongCredits
 import com.mochyy.mochymusic.models.toMediaMetadata
+import com.mochyy.mochymusic.songedit.SongEdits
+import com.mochyy.mochymusic.utils.OfflineMode
 import com.mochyy.mochymusic.playback.audio.SilenceDetectorAudioProcessor
 import com.mochyy.mochymusic.playback.audio.HapticAudioProcessor
 import com.mochyy.mochymusic.playback.audio.CrossmixClockSink
@@ -2419,6 +2426,8 @@ class MusicService :
             val items = initialItems
             val preloadIndex = items.indexOfFirst { it.mediaId == preloadId }
             if (preloadIndex >= 0) {
+                val detailItem = items[preloadIndex]
+                detailItem.metadata?.let { applyProviderCredits(it, detailItem.creditsBrowseId) }
                 player.addMediaItems(0, items.subList(0, preloadIndex))
                 player.addMediaItems(items.subList(preloadIndex + 1, items.size))
             } else {
@@ -3335,6 +3344,59 @@ class MusicService :
         )
     }
 
+    private val youTubeRecordingId = Regex("[A-Za-z0-9_-]{11}")
+    private val performerCredits = LruCache<Pair<String, String?>, List<MediaMetadata.Artist>>(192)
+    private var creditsRequest: Pair<String, String?>? = null
+    private var performerCreditsJob: Job? = null
+
+    private fun applyProviderCredits(detail: MediaMetadata, browseId: String?) {
+        val current = player.currentMediaItem ?: return
+        val updated = current.withProviderCredits(detail, browseId)
+        if (updated === current) return
+        player.replaceMediaItem(player.currentMediaItemIndex, updated)
+        val resolved = updated.metadata ?: return
+        if (resolved.artists != current.metadata?.artists) {
+            ResolvedSongCredits.record(resolved)
+            database.query {
+                if (getSongByIdBlocking(resolved.id) != null) insert(resolved)
+            }
+        }
+    }
+
+    private fun schedulePerformerCredits() {
+        val current = player.currentMediaItem
+        val metadata = current?.metadata
+        val key = if (current != null && metadata != null && metadata.localUri == null &&
+            !OfflineMode.isOn && SongEdits.of(current.mediaId)?.artistList == null &&
+            (current.creditsBrowseId != null || youTubeRecordingId.matches(current.mediaId))
+        ) current.mediaId to current.creditsBrowseId else null
+        if (key == creditsRequest) return
+        creditsRequest = key
+        performerCreditsJob?.cancel()
+        if (key == null) return
+        performerCreditsJob = scope.launch {
+            // A track skipped immediately never needs the extra request. Cached results are reused.
+            val performers = performerCredits.get(key) ?: run {
+                delay(750L)
+                withTimeoutOrNull(5_000L) {
+                    // Older saved items may lack the menu link. Accept only the exact video row.
+                    val endpoint = key.second ?: run {
+                        val matching = YouTube.queue(videoIds = listOf(key.first)).getOrNull()
+                            ?.firstOrNull { it.id == key.first } ?: return@withTimeoutOrNull null
+                        matching.creditsBrowseId
+                    }
+                    if (endpoint == null) emptyList() else YouTube.songPerformerCredits(endpoint).getOrNull()
+                }?.map { MediaMetadata.Artist(id = it.id, name = it.name) }
+                    ?.also { performerCredits.put(key, it) } ?: return@launch
+            }
+            val active = player.currentMediaItem ?: return@launch
+            val metadata = active.metadata ?: return@launch
+            if (performers.isNotEmpty() && active.mediaId == key.first && active.creditsBrowseId == key.second) {
+                applyProviderCredits(metadata.copy(artists = performers), key.second)
+            }
+        }
+    }
+
     private var previousMediaItemIndex = C.INDEX_UNSET
 
     override fun onMediaItemTransition(
@@ -3505,6 +3567,12 @@ class MusicService :
             } else {
                 closeAudioEffectSession()
             }
+        }
+        if (player === this.player && events.containsAny(
+                EVENT_TIMELINE_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_MEDIA_METADATA_CHANGED,
+            )
+        ) {
+            schedulePerformerCredits()
         }
         if (events.containsAny(EVENT_TIMELINE_CHANGED, EVENT_POSITION_DISCONTINUITY)) {
             currentMediaMetadata.value = player.currentMetadata

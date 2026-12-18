@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Вінтажны падручнік</string>
-    <string name="opus_guide_intro">Паспрабуйце элементы кіравання Vintage за адзінаццаць крокаў. Вы можаце паўтарыць падручнік з сістэмы або даведкі.</string>
+    <string name="opus_guide_intro">Паспрабуйце элементы кіравання Vintage за чатыры крокі. Вы можаце паўтарыць падручнік з сістэмы або даведкі.</string>
     <string name="opus_guide_count">%1$d з %2$d</string>
     <string name="opus_guide_wheel">Круціць руль</string>
     <string name="opus_guide_wheel_help">Правядзіце пальцам па коле, каб перамяшчацца па меню.</string>

@@ -1,5 +1,7 @@
 package com.music.innertube
 
+import com.music.innertube.pages.performerCreditsFromDialog
+import kotlinx.serialization.json.JsonObject
 import com.music.innertube.models.AccountInfo
 import com.music.innertube.models.YTItem
 import com.music.innertube.models.AlbumItem
@@ -1400,6 +1402,11 @@ object YouTube {
             }
         }
         RelatedPage(songs, albums, artists, playlists)
+    }
+
+    suspend fun songPerformerCredits(browseId: String): Result<List<Artist>> = runCatching {
+        require(browseId.startsWith("MPTC"))
+        performerCreditsFromDialog(innerTube.browse(WEB_REMIX, browseId = browseId, hlOverride = "en").body<JsonObject>())
     }
 
     suspend fun queue(videoIds: List<String>? = null, playlistId: String? = null): Result<List<SongItem>> = runCatching {

@@ -1,13 +1,10 @@
 package com.music.innertube.pages
 
 import com.music.innertube.models.Album
-import com.music.innertube.models.Artist
 import com.music.innertube.models.MusicResponsiveListItemRenderer
 import com.music.innertube.models.MusicShelfRenderer
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.getItems
-import com.music.innertube.models.looksLikeTimestamp
-import com.music.innertube.models.oddElements
 import com.music.innertube.models.splitBySeparator
 import com.music.innertube.utils.parseTime
 
@@ -50,12 +47,7 @@ data class HistoryPage(
                 title = renderer.flexColumns.firstOrNull()
                     ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()
                     ?.text ?: return null,
-                artists = secondaryLineRuns?.firstOrNull()?.oddElements()?.map {
-                    Artist(
-                        name = it.text,
-                        id = it.navigationEndpoint?.browseEndpoint?.browseId
-                    )
-                }?.filter { !it.name.looksLikeTimestamp() } ?: emptyList(),
+                artists = songCredits(secondaryLineRuns.orEmpty()),
                 album = renderer.flexColumns.getOrNull(3)?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()?.let {
                     Album(
                         name = it.text,
@@ -74,6 +66,7 @@ data class HistoryPage(
                     ?.musicPlayButtonRenderer?.playNavigationEndpoint?.watchEndpoint,
                 libraryAddToken = libraryTokens.addToken,
                 libraryRemoveToken = libraryTokens.removeToken,
+                creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
                 historyRemoveToken = renderer.menu?.menuRenderer?.items?.find {
                     it.menuServiceItemRenderer?.icon?.iconType == "REMOVE_FROM_HISTORY"
                 }?.menuServiceItemRenderer?.serviceEndpoint?.feedbackEndpoint?.feedbackToken

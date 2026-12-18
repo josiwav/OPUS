@@ -547,16 +547,16 @@ private fun GuideNavigation(guide: GuideState, step: GuideStep) {
 }
 
 @Composable
-private fun GuideProgress(step: GuideStep, onSkip: () -> Unit) {
-    val count = stringResource(R.string.opus_guide_count, step.station, GuideStep.CHECKPOINTS)
+internal fun GuideProgress(step: GuideStep, onSkip: () -> Unit, total: Int = GuideStep.CHECKPOINTS) {
+    val count = stringResource(R.string.opus_guide_count, step.station, total)
     val colors = PodiumTheme.colors
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically) {
         PodiumText(count, PodiumTheme.type.caption, PodiumTheme.colors.labelPrimary, fontSize = 12.sp)
         Canvas(Modifier.weight(1f).height(4.dp)) {
             val gap = 2.dp.toPx()
-            val width = ((size.width - gap * (GuideStep.CHECKPOINTS - 1)) / GuideStep.CHECKPOINTS).coerceAtLeast(0f)
-            repeat(GuideStep.CHECKPOINTS) { index ->
+            val width = ((size.width - gap * (total - 1)) / total).coerceAtLeast(0f)
+            repeat(total) { index ->
                 drawRoundRect(
                     if (index < step.station) colors.highlightText else colors.labelTertiary.copy(alpha = 0.35f),
                     Offset(index * (width + gap), 0f), Size(width, size.height), CornerRadius(2.dp.toPx()),
@@ -568,7 +568,7 @@ private fun GuideProgress(step: GuideStep, onSkip: () -> Unit) {
 }
 
 @Composable
-private fun GuideKey(label: String, action: () -> Unit, modifier: Modifier = Modifier) {
+internal fun GuideKey(label: String, action: () -> Unit, modifier: Modifier = Modifier) {
     val colors = PodiumTheme.colors
     val dark = colors.canvasRaised.luminance() < .345f
     val ink = if (dark) Color.White else Color.Black
@@ -590,7 +590,7 @@ private fun GuideKey(label: String, action: () -> Unit, modifier: Modifier = Mod
 }
 
 @Composable
-private fun GuideInstruction(step: GuideStep, maxHeight: Dp? = null, guide: GuideState? = null) {
+internal fun GuideInstruction(step: GuideStep, maxHeight: Dp? = null, guide: GuideState? = null) {
     val (title, line) = when (step) {
         GuideStep.OFFER, GuideStep.WELCOME -> R.string.opus_guide_title to R.string.opus_guide_intro
         GuideStep.TURN -> R.string.opus_guide_wheel to R.string.opus_guide_wheel_help

@@ -66,7 +66,7 @@ internal class GuideStore(
 
 internal enum class GuideStep(val station: Int, val title: String, val line: String, val demo: String = title) {
     OFFER(0, "Explore the updated tutorial", "Try the current Podium controls whenever you like. You can also open Tutorial from System."),
-    WELCOME(0, "Welcome to Podium", "Discover the Wheel, the controls and both interfaces in six steps.", "A model of your Podium."),
+    WELCOME(0, "Welcome to Podium", "Discover the essential Vintage controls.", "A model of your Podium."),
     TURN(1, "Turn the Wheel", "Slide a finger around the Wheel to move the focus. Try it on the model.", "The Wheel moves the focus through a menu."),
     CENTER(2, "Press the center", "Press the center to open the highlighted item.", "The center opens the highlighted item."),
     MENU(3, "Press Menu to go back", "Press Menu to go back, or hold it to return Home.", "Menu goes back. Holding Menu returns Home."),
@@ -81,9 +81,11 @@ internal enum class GuideStep(val station: Int, val title: String, val line: Str
     ;
 
     val isCheckpoint: Boolean get() = station != 0
+    val isEssentials: Boolean get() = station <= ESSENTIAL_CHECKPOINTS
 
     companion object {
         const val CHECKPOINTS = 11
+        const val ESSENTIAL_CHECKPOINTS = 4
     }
 }
 
@@ -102,7 +104,9 @@ internal class GuideState(
     private var replaying = false
 
     fun finishDemonstration(step: GuideStep) {
-        if (this.step == step && phase == LessonPhase.Demonstration) phase = LessonPhase.Ready
+        if (this.step == step && phase == LessonPhase.Demonstration) {
+            phase = if (step.isEssentials) LessonPhase.Practice else LessonPhase.Ready
+        }
     }
 
     fun practice(step: GuideStep) {
@@ -126,17 +130,14 @@ internal class GuideState(
         replaying = step != GuideStep.WELCOME && step != GuideStep.OFFER
         store.triedModes(false)
         passed = emptySet()
-        if (step == GuideStep.OFFER) {
-            show(GuideStep.WELCOME)
-        } else {
-            show(GuideStep.TURN)
-        }
+        show(GuideStep.TURN)
     }
 
     fun next() {
         val current = step ?: return
         if (!current.isCheckpoint) return
-        val next = GuideStep.entries.getOrNull(current.ordinal + 1)
+        if (current.isEssentials && (current !in passed || phase != LessonPhase.Practice)) return
+        val next = if (current == GuideStep.PLAY) null else GuideStep.entries.getOrNull(current.ordinal + 1)
         if (next == null) close(skipped = false) else show(next)
     }
 
@@ -147,6 +148,12 @@ internal class GuideState(
             GuideStep.WELCOME -> skip()
             GuideStep.TURN -> if (replaying) skip() else show(GuideStep.WELCOME)
             else -> show(GuideStep.entries[current.ordinal - 1])
+        }
+    }
+
+    fun repeatDemonstration(current: GuideStep) {
+        if (step == current && phase == LessonPhase.Practice && current !in passed) {
+            phase = LessonPhase.Demonstration
         }
     }
 
@@ -163,6 +170,7 @@ internal class GuideState(
     fun skip() = close(skipped = true)
 
     private fun show(next: GuideStep) {
+        if (next.isEssentials) passed = passed - next
         phase = if (next in passed) LessonPhase.Practice else LessonPhase.Demonstration
         step = next
         if (replaying) store.replay(next) else store.checkpoint(next)

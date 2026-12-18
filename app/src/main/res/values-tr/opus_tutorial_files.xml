@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Vintage öğretici</string>
-    <string name="opus_guide_intro">Vintage kontrollerini on bir adımda deneyin. Öğreticiyi Sistem veya Yardım\'dan tekrarlayabilirsiniz.</string>
+    <string name="opus_guide_intro">Vintage kontrollerini dört adımda deneyin. Öğreticiyi Sistem veya Yardım\'dan tekrarlayabilirsiniz.</string>
     <string name="opus_guide_count">%2$d\'in %1$d\'u</string>
     <string name="opus_guide_wheel">Tekerleği çevir</string>
     <string name="opus_guide_wheel_help">Menüde gezinmek için parmağınızı tekerleğin etrafında kaydırın.</string>

@@ -1,13 +1,10 @@
 package com.music.innertube.pages
 
 import com.music.innertube.models.Album
-import com.music.innertube.models.Artist
 import com.music.innertube.models.BrowseEndpoint
 import com.music.innertube.models.PlaylistPanelVideoRenderer
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint
-import com.music.innertube.models.looksLikeTimestamp
-import com.music.innertube.models.oddElements
 import com.music.innertube.models.splitBySeparator
 import com.music.innertube.utils.parseTime
 
@@ -23,7 +20,12 @@ data class NextResult(
 
 object NextPage {
     fun fromPlaylistPanelVideoRenderer(renderer: PlaylistPanelVideoRenderer): SongItem? {
-        val longByLineRuns = (renderer.longBylineText ?: renderer.shortBylineText)?.runs?.splitBySeparator() ?: return null
+        val longByLineRuns = renderer.longBylineText?.runs?.splitBySeparator().orEmpty()
+        val shortByLineRuns = renderer.shortBylineText?.runs?.splitBySeparator().orEmpty()
+        val longCredits = songCredits(longByLineRuns)
+        val shortCredits = songCredits(shortByLineRuns)
+        val credits = if (longCredits.size >= shortCredits.size) mergeSongCredits(longCredits, shortCredits)
+            else mergeSongCredits(shortCredits, longCredits)
 
         val libraryTokens = PageHelper.extractLibraryTokensFromMenuItems(renderer.menu?.menuRenderer?.items)
 
@@ -34,13 +36,7 @@ object NextPage {
                     ?.runs
                     ?.firstOrNull()
                     ?.text ?: return null,
-            artists =
-                longByLineRuns.firstOrNull()?.oddElements()?.map {
-                    Artist(
-                        name = it.text,
-                        id = it.navigationEndpoint?.browseEndpoint?.browseId,
-                    )
-                }?.filter { !it.name.looksLikeTimestamp() } ?: return null,
+            artists = credits,
             album =
                 longByLineRuns
                     .getOrNull(1)
@@ -69,7 +65,8 @@ object NextPage {
                     it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
                 } != null,
             libraryAddToken = libraryTokens.addToken,
-            libraryRemoveToken = libraryTokens.removeToken
+            libraryRemoveToken = libraryTokens.removeToken,
+            creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
         )
     }
 }

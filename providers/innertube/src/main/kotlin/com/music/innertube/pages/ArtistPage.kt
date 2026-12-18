@@ -15,7 +15,6 @@ import com.music.innertube.models.SectionListRenderer
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.YTItem
 import com.music.innertube.models.getItems
-import com.music.innertube.models.oddElements
 import com.music.innertube.models.splitBySeparator
 
 data class ArtistSection(
@@ -77,12 +76,7 @@ data class ArtistPage(
                 ?.runs
                 ?.splitBySeparator()
 
-            val artists = secondaryLineRuns?.firstOrNull()?.oddElements()?.map {
-                Artist(
-                    name = it.text,
-                    id = it.navigationEndpoint?.browseEndpoint?.browseId
-                )
-            }
+            val artists = songCredits(secondaryLineRuns.orEmpty())
 
             val album = renderer.flexColumns.lastOrNull()
                 ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs
@@ -102,7 +96,7 @@ data class ArtistPage(
                 title = renderer.flexColumns.firstOrNull()
                     ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()
                     ?.text ?: return null,
-                artists = artists ?: return null,
+                artists = artists,
                 album = album,
                 duration = null,
                 musicVideoType = renderer.musicVideoType,
@@ -113,32 +107,22 @@ data class ArtistPage(
                 endpoint = renderer.overlay?.musicItemThumbnailOverlayRenderer?.content
                     ?.musicPlayButtonRenderer?.playNavigationEndpoint?.watchEndpoint,
                 libraryAddToken = libraryTokens.addToken,
-                libraryRemoveToken = libraryTokens.removeToken
+                libraryRemoveToken = libraryTokens.removeToken,
+                creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
             )
         }
 
         private fun fromMusicTwoRowItemRenderer(renderer: MusicTwoRowItemRenderer): YTItem? {
             return when {
                 renderer.isSong -> {
-                    val subtitleRuns = renderer.subtitle?.runs?.oddElements() ?: return null
+                    val subtitleRuns = renderer.subtitle?.runs?.splitBySeparator().orEmpty()
                     SongItem(
                         id = renderer.navigationEndpoint.watchEndpoint?.videoId ?: return null,
                         title = renderer.title.runs?.firstOrNull()?.text ?: return null,
-                        artists = subtitleRuns.filter {
-                            it.navigationEndpoint?.browseEndpoint?.browseId?.startsWith("UC") == true ||
-                            it.navigationEndpoint?.browseEndpoint != null
-                        }.map {
-                            Artist(
-                                name = it.text,
-                                id = it.navigationEndpoint?.browseEndpoint?.browseId
-                            )
-                        }.ifEmpty {
-                            subtitleRuns.firstOrNull()?.let {
-                                listOf(Artist(name = it.text, id = null))
-                            } ?: emptyList()
-                        },
+                        artists = songCredits(subtitleRuns),
                         album = null,
                         duration = null,
+                        creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
                         musicVideoType = renderer.musicVideoType,
                         thumbnail = renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
                         explicit = renderer.subtitleBadges?.find {

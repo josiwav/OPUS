@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.db.matchesCollectionQuery
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -360,7 +361,7 @@ fun OnlinePlaylistScreen(
                                         item.artists?.joinToString { it.name }?.ifBlank { null },
                                         item.year?.toString(),
                                     ).joinToString(" · ").ifBlank { null }
-                                    is SongItem -> item.artists.joinToString { it.name }
+                                    is SongItem -> item.artistCreditText()
                                     is ArtistItem -> null
                                 },
                                 thumbnailUrl = item.thumbnail,

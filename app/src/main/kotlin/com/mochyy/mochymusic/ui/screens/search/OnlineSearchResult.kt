@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.activity.compose.BackHandler
@@ -493,7 +494,7 @@ private fun TopResultCard(
     val detail = when (item) {
         is SongItem -> listOfNotNull(
             kind,
-            item.artists.joinToString { it.name }.takeIf { it.isNotBlank() }?.let { stringResource(R.string.search_by_artist, it) },
+            item.artistCreditText().takeIf { it.isNotBlank() }?.let { stringResource(R.string.search_by_artist, it) },
             item.duration?.let { formatDuration(it) },
         ).joinToString("  •  ")
 
@@ -663,7 +664,7 @@ private fun ResultRow(
     val playlistLabel = stringResource(R.string.item_kind_playlist)
     val subtitle = when (item) {
         is SongItem -> listOfNotNull(
-            item.artists.joinToString { it.name }.takeIf { it.isNotBlank() },
+            item.artistCreditText().takeIf { it.isNotBlank() },
         ).joinToString("  •  ")
 
         is AlbumItem -> listOfNotNull(

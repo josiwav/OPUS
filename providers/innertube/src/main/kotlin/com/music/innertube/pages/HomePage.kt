@@ -1,5 +1,6 @@
 package com.music.innertube.pages
 
+import com.music.innertube.models.splitBySeparator
 import com.music.innertube.models.Album
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.Artist
@@ -83,24 +84,12 @@ data class HomePage(
             private fun fromMusicTwoRowItemRenderer(renderer: MusicTwoRowItemRenderer): YTItem? {
                 return when {
                     renderer.isSong -> {
-                        val subtitleRuns = renderer.subtitle?.runs?.oddElements() ?: return null
+                        val subtitleRuns = renderer.subtitle?.runs.orEmpty()
                         SongItem(
                             id = renderer.navigationEndpoint.watchEndpoint?.videoId ?: return null,
                             title = renderer.title.runs?.firstOrNull()?.text ?: return null,
-                            artists = subtitleRuns.filter { run ->
-                                run.navigationEndpoint?.browseEndpoint?.browseId?.startsWith("UC") == true ||
-                                (run.navigationEndpoint?.browseEndpoint != null &&
-                                 run.navigationEndpoint.browseEndpoint.browseId.startsWith("MPREb_") != true)
-                            }.map { run ->
-                                Artist(
-                                    name = run.text,
-                                    id = run.navigationEndpoint?.browseEndpoint?.browseId
-                                )
-                            }.ifEmpty {
-                                subtitleRuns.firstOrNull()?.let { run ->
-                                    listOf(Artist(name = run.text, id = null))
-                                } ?: emptyList()
-                            },
+                            artists = songCredits(subtitleRuns.splitBySeparator()),
+                            creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
                             album = subtitleRuns.firstOrNull {
                                 it.navigationEndpoint?.browseEndpoint?.browseId?.startsWith("MPREb_") == true
                             }?.let {

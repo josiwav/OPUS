@@ -1,5 +1,6 @@
 package com.music.innertube.pages
 
+import com.music.innertube.models.splitBySeparator
 import com.music.innertube.models.Album
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.Artist
@@ -10,7 +11,6 @@ import com.music.innertube.models.PlaylistItem
 import com.music.innertube.models.Run
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.YTItem
-import com.music.innertube.models.oddElements
 import com.music.innertube.utils.parseTime
 
 data class LibraryPage(
@@ -89,12 +89,8 @@ data class LibraryPage(
                         ?.musicResponsiveListItemFlexColumnRenderer?.text
                         ?.runs?.firstOrNull()?.text ?: return null
 
-                    val artistRuns = renderer.flexColumns.getOrNull(1)?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.oddElements()
-
-                    val artists = artistRuns?.mapNotNull {
-                        val browseId = it.navigationEndpoint?.browseEndpoint?.browseId
-                        Artist(name = it.text, id = browseId ?: "")
-                    } ?: emptyList()
+                    val artists = songCredits(renderer.flexColumns.getOrNull(1)
+                        ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.splitBySeparator().orEmpty())
 
                     val albumRun = renderer.flexColumns.getOrNull(2)?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()
 
@@ -118,7 +114,8 @@ data class LibraryPage(
                         } != null,
                         endpoint = renderer.overlay?.musicItemThumbnailOverlayRenderer?.content?.musicPlayButtonRenderer?.playNavigationEndpoint?.watchEndpoint,
                         libraryAddToken = libraryTokens.addToken,
-                        libraryRemoveToken = libraryTokens.removeToken
+                        libraryRemoveToken = libraryTokens.removeToken,
+                        creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
                     )
                 }
 

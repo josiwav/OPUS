@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Vintage tutorial</string>
-    <string name="opus_guide_intro">Isprobajte Vintage kontrole u jedanaest koraka. Tutorijal možete ponoviti iz System ili Help.</string>
+    <string name="opus_guide_intro">Isprobajte Vintage kontrole u četiri koraka. Tutorijal možete ponoviti iz System ili Help.</string>
     <string name="opus_guide_count">%1$d od %2$d</string>
     <string name="opus_guide_wheel">Okreni volan</string>
     <string name="opus_guide_wheel_help">Prevucite prstom oko točkića da se krećete kroz meni.</string>

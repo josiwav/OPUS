@@ -13,7 +13,6 @@ import com.music.innertube.models.clean
 import com.music.innertube.models.filterExplicit
 import com.music.innertube.models.filterVideoSongs
 import com.music.innertube.models.filterYoutubeShorts
-import com.music.innertube.models.looksLikeTimestamp
 import com.music.innertube.models.oddElements
 import com.music.innertube.models.Run
 import com.music.innertube.models.splitBySeparator
@@ -89,15 +88,9 @@ data class SearchSummaryPage(
                             renderer.title.runs
                                 ?.firstOrNull()
                                 ?.text ?: return null,
-                        artists =
-                            subtitle?.getOrNull(1)?.oddElements()?.map {
-                                Artist(
-                                    name = it.text,
-                                    id = it.navigationEndpoint?.browseEndpoint?.browseId,
-                                )
-                            } ?: return null,
+                        artists = songCredits(subtitle.orEmpty(), defaultSegment = 1),
                         album =
-                            subtitle.getOrNull(2)?.firstOrNull()?.takeIf { it.navigationEndpoint?.browseEndpoint != null }?.let {
+                            subtitle?.getOrNull(2)?.firstOrNull()?.takeIf { it.navigationEndpoint?.browseEndpoint != null }?.let {
                                 Album(
                                     name = it.text,
                                     id = it.navigationEndpoint?.browseEndpoint?.browseId!!,
@@ -105,7 +98,7 @@ data class SearchSummaryPage(
                             },
                         duration =
                             subtitle
-                                .lastOrNull()
+                                ?.lastOrNull()
                                 ?.firstOrNull()
                                 ?.text
                                 ?.parseTime(),
@@ -210,21 +203,9 @@ data class SearchSummaryPage(
         }
 
         // a top-result card's songs read "song • 3:02" with no artist, so take the segment that links to an artist, never a timestamp, and let the card supply its own artist
-        private fun songArtists(segments: List<List<Run>>, fallback: Artist?): List<Artist> {
-            val linked = segments.firstOrNull { seg ->
-                seg.any { it.navigationEndpoint?.browseEndpoint?.isArtistEndpoint == true }
-            }
-            if (linked == null && fallback != null) return listOf(fallback)
-            val segment = linked ?: segments.firstOrNull() ?: return emptyList()
-            return segment.oddElements()
-                .filterNot { it.text.looksLikeTimestamp() }
-                .map {
-                    Artist(
-                        name = it.text,
-                        id = it.navigationEndpoint?.browseEndpoint?.browseId,
-                    )
-                }
-        }
+        private fun songArtists(segments: List<List<Run>>, fallback: Artist?): List<Artist> =
+            songCredits(segments, defaultSegment = if (fallback == null) 0 else null)
+                .ifEmpty { listOfNotNull(fallback) }
 
         fun fromMusicResponsiveListItemRenderer(
             renderer: MusicResponsiveListItemRenderer,
@@ -282,7 +263,8 @@ data class SearchSummaryPage(
                                 it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
                             } != null,
                         libraryAddToken = libraryTokens.addToken,
-                        libraryRemoveToken = libraryTokens.removeToken
+                        libraryRemoveToken = libraryTokens.removeToken,
+                        creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
                     )
                 }
 

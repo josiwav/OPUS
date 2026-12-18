@@ -5,7 +5,9 @@ package com.mochyy.mochymusic.extensions
 import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata.MEDIA_TYPE_MUSIC
+import com.music.innertube.models.Artist
 import com.music.innertube.models.SongItem
+import com.music.innertube.pages.mergeSongCredits
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.importer.LocalArtwork
 import com.mochyy.mochymusic.models.MediaMetadata
@@ -41,7 +43,7 @@ fun Song.toMediaItem() = MediaItem.Builder()
     .build()
 
 // built through the metadata so a youtube result picks up the song's hand edits too
-fun SongItem.toMediaItem() = toMediaMetadata().toMediaItem()
+fun SongItem.toMediaItem() = toMediaMetadata().toMediaItem().withCreditsBrowseId(creditsBrowseId)
 
 // the hand edits from the song edit sheet go on here, so the notification, the lock screen and the queue show them
 fun MediaMetadata.toMediaItem(): MediaItem = SongEdits.applyTo(this).buildMediaItem()
@@ -69,6 +71,38 @@ private fun MediaMetadata.buildMediaItem() = MediaItem.Builder()
             .build()
     )
     .build()
+
+/** Refresh only credits for the same recording, keeping the media source and queue extras. */
+fun MediaItem.withProviderCredits(detail: MediaMetadata, browseId: String? = null): MediaItem {
+    val current = metadata ?: return this
+    if (detail.id != current.id || current.localUri != null ||
+        SongEdits.of(current.id)?.artistList != null
+    ) return this
+    val storedCredits = current.artists.map { Artist(name = it.name, id = it.id) }
+    val detailCredits = detail.artists.map { Artist(name = it.name, id = it.id) }
+    val artists = if (detailCredits.size >= storedCredits.size) mergeSongCredits(detailCredits, storedCredits)
+        else mergeSongCredits(storedCredits, detailCredits)
+    val mapped = artists.map { MediaMetadata.Artist(id = it.id, name = it.name) }
+    val endpoint = browseId ?: creditsBrowseId
+    if (mapped == current.artists) return withCreditsBrowseId(endpoint)
+    val display = mapped.joinToString { it.name }
+    return buildUpon()
+        .setTag(current.copy(artists = mapped))
+        .setMediaMetadata(mediaMetadata.buildUpon().setArtist(display).setSubtitle(display).build())
+        .build()
+        .withCreditsBrowseId(endpoint)
+}
+
+private const val CreditsBrowseIdExtra = "opus.creditsBrowseId"
+
+val MediaItem.creditsBrowseId: String?
+    get() = mediaMetadata.extras?.getString(CreditsBrowseIdExtra)
+
+fun MediaItem.withCreditsBrowseId(id: String?): MediaItem {
+    if (id == null || id == creditsBrowseId) return this
+    val extras = Bundle(mediaMetadata.extras ?: Bundle()).apply { putString(CreditsBrowseIdExtra, id) }
+    return buildUpon().setMediaMetadata(mediaMetadata.buildUpon().setExtras(extras).build()).build()
+}
 
 /**
  * Flags a song the infinite queue lined up on its own (the queue's "Autoplay" section), as

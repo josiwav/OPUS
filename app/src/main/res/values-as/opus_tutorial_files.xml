@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">ভিনটেজ টিউটোৰিয়েল</string>
-    <string name="opus_guide_intro">এঘাৰটা স্তৰত ভিনটেজ নিয়ন্ত্ৰণসমূহ চেষ্টা কৰক। আপুনি চিস্টেম বা সহায়ৰ পৰা টিউটোৰিয়েল পুনৰাবৃত্তি কৰিব পাৰে।</string>
+    <string name="opus_guide_intro">চাৰিটা স্তৰত ভিনটেজ নিয়ন্ত্ৰণসমূহ চেষ্টা কৰক। আপুনি চিস্টেম বা সহায়ৰ পৰা টিউটোৰিয়েল পুনৰাবৃত্তি কৰিব পাৰে।</string>
     <string name="opus_guide_count">%2$dৰ %1$d</string>
     <string name="opus_guide_wheel">চকাটো ঘূৰাই দিয়ক</string>
     <string name="opus_guide_wheel_help">মেনুৰ মাজেৰে যাবলৈ চকাৰ চাৰিওফালে আঙুলি এটা সোমাই দিয়ক।</string>

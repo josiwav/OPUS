@@ -274,6 +274,7 @@ internal class Scene(
     val page: Float = 0f,
     val playing: Boolean = false,
     val progress: Float = 0.3f,
+    val alternateTrack: Boolean = false,
     val note: Float = -1f,
     val pinch: Float = 0f,
     val centerDown: Boolean = false,
@@ -302,7 +303,8 @@ internal object Demo {
         GuideStep.OFFER, GuideStep.WELCOME -> 8f
         GuideStep.CONTEXT, GuideStep.CONTROLS, GuideStep.DISPLAY_OFF, GuideStep.DESIGN, GuideStep.INTERFACES -> 4f
         GuideStep.TURN -> 3.4f
-        GuideStep.CENTER, GuideStep.MENU, GuideStep.PLAY -> 3.2f
+        GuideStep.CENTER, GuideStep.MENU -> 3.2f
+        GuideStep.PLAY -> 5.6f
         GuideStep.PINCH -> 3.8f
         GuideStep.STICKERS -> 4.2f
     }
@@ -335,11 +337,19 @@ internal object Demo {
         GuideStep.MENU -> press(u, from = Offset(152f, 214f), to = onRing(-90f, LABEL_R)).let { (finger, ripple, _) ->
             Scene(page = (1f - ease((u - 0.75f) / 0.5f) + ease((u - 2.6f) / 0.4f)).coerceIn(0f, 1f), fingers = listOf(finger), ripple = ripple)
         }
-        GuideStep.PLAY -> press(u, from = Offset(152f, 392f), to = onRing(90f, LABEL_R)).let { (finger, ripple, _) ->
-            val playing = u in 0.75f..2.6f
+        GuideStep.PLAY -> {
+            val skip = u >= 2.6f
+            val (finger, ripple) = if (skip) {
+                press(u - 2.6f, from = Offset(180f, 382f), to = onRing(0f, LABEL_R))
+            } else {
+                press(u, from = Offset(152f, 392f), to = onRing(90f, LABEL_R))
+            }
+            val switched = u >= 3.35f
+            val elapsed = if (switched) u - 3.35f else (u - 0.75f).coerceAtLeast(0f)
             Scene(
-                playing = playing,
-                progress = 0.3f + 0.05f * (u - 0.75f).coerceIn(0f, 1.85f),
+                playing = u >= 0.75f,
+                progress = (if (switched) 0f else 0.3f) + 0.05f * elapsed,
+                alternateTrack = switched,
                 note = if (u in 0.8f..2f) (u - 0.8f) / 1.2f else -1f,
                 fingers = listOf(finger),
                 ripple = ripple,
@@ -407,6 +417,9 @@ internal class TourUser(step: GuideStep) {
     var contextBar = false
     var option = 0
     var transportProgress = 0.3f
+    private var alternateTrack = false
+    private var practicedPlay = false
+    private var practicedSkip = false
     var modernTab: Int? = null
     var layoutPreview = 0
     var sticker: StickerPlacement? = null
@@ -438,12 +451,12 @@ internal class TourUser(step: GuideStep) {
         sticker = sticker?.let { STICKER_FIT.drop(it, 1f) } ?: previous
     }
 
-    fun tryAccessible(step: GuideStep, now: Float) {
+    fun tryAccessible(step: GuideStep, now: Float): Boolean {
         when (step) {
             GuideStep.TURN -> sweep = (sweep + DEG_PER_ROW) % (5 * DEG_PER_ROW)
             GuideStep.CENTER -> slidePage(1f, now)
             GuideStep.MENU -> slidePage(0f, now)
-            GuideStep.PLAY -> togglePlay(now)
+            GuideStep.PLAY -> return practiceTransport(now, direction = 0)
             GuideStep.CONTEXT -> if (contextBar) option = (option + 1) % 3 else {
                 contextBar = true
                 option = 0
@@ -467,6 +480,23 @@ internal class TourUser(step: GuideStep) {
         }
         touched(now)
         redraw()
+        return true
+    }
+
+    fun practiceTransport(now: Float, direction: Int): Boolean {
+        if (direction == 0) {
+            if (playing) transportProgress = (transportProgress + 0.05f * (now - playAt)).coerceIn(0f, 1f)
+            togglePlay(now)
+            practicedPlay = true
+        } else {
+            alternateTrack = !alternateTrack
+            transportProgress = 0f
+            playAt = now
+            practicedSkip = true
+        }
+        press(onRing(if (direction == 0) 90f else if (direction > 0) 0f else 180f, LABEL_R), now)
+        redraw()
+        return practicedPlay && practicedSkip
     }
 
     fun active(now: Float) = revision.let { down || now < until }
@@ -526,9 +556,10 @@ internal class TourUser(step: GuideStep) {
         val sinceFly = now - flyAt
         val flying = !reduced && flyIndex >= 0 && sinceFly < FLY_S
         return Scene(
-            lit = if (step == GuideStep.TURN) (abs(sweep) / DEG_PER_ROW).coerceIn(0f, 4f) else 0f,
+            lit = if (step == GuideStep.TURN) (2f + sweep / DEG_PER_ROW).coerceIn(0f, 4f) else 0f,
             page = if (reduced) pageTo else pageAt(now),
             playing = playing,
+            alternateTrack = alternateTrack,
             progress = if (playing && !reduced) transportProgress + 0.05f * (now - playAt) else transportProgress,
             note = (now - noteAt).let { if (!reduced && it in 0f..1.2f) it / 1.2f else -1f },
             pinch = if (reduced && releasing) pinchTarget else if (releasing) pinchFrom + (pinchTarget - pinchFrom) * ease((now - pinchAt) / 0.5f) else pinch,
@@ -565,7 +596,8 @@ internal suspend fun PointerInputScope.tourGestures(step: GuideStep, user: TourU
         try {
             when (step) {
                 GuideStep.TURN -> {
-                    var prev = geo.angleAt(down.position)
+                    var prev: Float? = geo.angleAt(down.position) ?: return@awaitEachGesture
+                    var gestureSweep = 0f
                     user.down = true
                     user.touched(now())
                     user.redraw()
@@ -575,8 +607,10 @@ internal suspend fun PointerInputScope.tourGestures(step: GuideStep, user: TourU
                         if (!change.pressed) break
                         val a = geo.angleAt(change.position)
                         if (a != null && prev != null) {
-                            user.sweep += wrap(a - prev)
-                            if (abs(user.sweep) >= TURN_TO_PASS) done()
+                            val movement = wrap(a - prev)
+                            gestureSweep += movement
+                            user.sweep += movement
+                            if (abs(gestureSweep) >= TURN_TO_PASS) done()
                         }
                         prev = a
                         change.consume()
@@ -586,27 +620,34 @@ internal suspend fun PointerInputScope.tourGestures(step: GuideStep, user: TourU
                 }
                 GuideStep.CENTER, GuideStep.MENU, GuideStep.PLAY -> {
                     val up = waitForUpOrCancellation() ?: return@awaitEachGesture
-                    val m = geo.toModel(up.position)
-                    val hit = when (step) {
-                        GuideStep.CENTER -> geo.isCenter(m)
-                        GuideStep.MENU -> geo.isOnWheelAt(m, -90f)
-                        else -> geo.isOnWheelAt(m, 90f) || geo.isOnWheelAt(m, 0f) || geo.isOnWheelAt(m, 180f)
-                    }
-                    if (hit) {
-                        user.press(if (step == GuideStep.CENTER) WHEEL else onRing(if (step == GuideStep.MENU) -90f else 90f, LABEL_R), now())
-                        when (step) {
-                            GuideStep.CENTER -> user.slidePage(1f, now())
-                            GuideStep.MENU -> user.slidePage(0f, now())
-                            else -> when {
-                                geo.isOnWheelAt(m, 90f) -> user.togglePlay(now())
-                                up.uptimeMillis - down.uptimeMillis >= 450L -> {
-                                    val direction = if (m.x > WHEEL.x) 1 else -1
-                                    user.transportProgress = (user.transportProgress + direction * 0.15f).coerceIn(0f, 1f)
-                                }
-                                else -> user.transportProgress = if (m.x > WHEEL.x) 0.08f else 0.25f
+                    val start = geo.toModel(down.position)
+                    val end = geo.toModel(up.position)
+                    fun hit(degrees: Float) = geo.isOnWheelAt(start, degrees) && geo.isOnWheelAt(end, degrees)
+                    when (step) {
+                        GuideStep.CENTER -> if (geo.isCenter(start) && geo.isCenter(end)) {
+                            user.press(WHEEL, now())
+                            user.slidePage(1f, now())
+                            done()
+                        }
+                        GuideStep.MENU -> if (hit(-90f)) {
+                            user.press(onRing(-90f, LABEL_R), now())
+                            user.slidePage(0f, now())
+                            done()
+                        }
+                        else -> {
+                            val direction = when {
+                                hit(90f) -> 0
+                                hit(0f) -> 1
+                                hit(180f) -> -1
+                                else -> return@awaitEachGesture
+                            }
+                            if (direction != 0 && up.uptimeMillis - down.uptimeMillis >= 450L) {
+                                user.transportProgress = (user.transportProgress + direction * 0.15f).coerceIn(0f, 1f)
+                                user.redraw()
+                            } else if (user.practiceTransport(now(), direction)) {
+                                done()
                             }
                         }
-                        done()
                     }
                 }
                 GuideStep.CONTEXT -> {
@@ -945,8 +986,8 @@ private fun DrawScope.drawScreen(labels: ModelLabels, scene: Scene) {
     } else {
         drawPath(Path().apply { moveTo(g.x - 3f, g.y - 4.5f); lineTo(g.x + 4f, g.y); lineTo(g.x - 3f, g.y + 4.5f); close() }, Color.White)
     }
-    drawLine(Color.White.copy(alpha = 0.5f), Offset(46f, MINI.top + 7f), Offset(118f, MINI.top + 7f), 3f, StrokeCap.Round)
-    drawLine(Color.White.copy(alpha = 0.28f), Offset(46f, MINI.top + 13.5f), Offset(94f, MINI.top + 13.5f), 2.4f, StrokeCap.Round)
+    drawLine(Color.White.copy(alpha = 0.5f), Offset(46f, MINI.top + 7f), Offset(if (scene.alternateTrack) 140f else 118f, MINI.top + 7f), 3f, StrokeCap.Round)
+    drawLine(Color.White.copy(alpha = 0.28f), Offset(46f, MINI.top + 13.5f), Offset(if (scene.alternateTrack) 82f else 94f, MINI.top + 13.5f), 2.4f, StrokeCap.Round)
     val end = 46f + 124f * scene.progress.coerceIn(0f, 1f)
     drawLine(Color.White.copy(alpha = 0.14f), Offset(46f, MINI.bottom - 3.5f), Offset(170f, MINI.bottom - 3.5f), 1.4f, StrokeCap.Round)
     drawLine(Color.White.copy(alpha = 0.7f), Offset(46f, MINI.bottom - 3.5f), Offset(end, MINI.bottom - 3.5f), 1.4f, StrokeCap.Round)

@@ -1,0 +1,43 @@
+package com.mochyy.mochymusic.models
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mochyy.mochymusic.songedit.SongEdits
+import com.music.innertube.models.Artist
+import com.music.innertube.models.SongItem
+import com.music.innertube.pages.mergeSongCredits
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+
+/** Recent same-recording updates also label online rows that are still open. Saved songs use Room. */
+internal object ResolvedSongCredits {
+    private val recent = MutableStateFlow<Map<String, List<Artist>>>(emptyMap())
+
+    fun record(song: MediaMetadata) {
+        val artists = song.artists.map { Artist(it.name, it.id) }
+        recent.update { previous ->
+            if (previous[song.id] == artists) previous else LinkedHashMap(previous).apply {
+                remove(song.id)
+                put(song.id, artists)
+                if (size > 192) remove(keys.first())
+            }
+        }
+    }
+
+    fun get(songId: String): List<Artist> = recent.value[songId].orEmpty()
+
+    fun follow(songId: String) = recent.map { it[songId].orEmpty() }.distinctUntilChanged()
+}
+
+@Composable
+internal fun SongItem.artistCreditText(): String {
+    val credits by remember(id) { ResolvedSongCredits.follow(id) }
+        .collectAsStateWithLifecycle(initialValue = ResolvedSongCredits.get(id))
+    val edited by remember(id) { SongEdits.all.map { it[id]?.artistList }.distinctUntilChanged() }
+        .collectAsStateWithLifecycle(initialValue = SongEdits.of(id)?.artistList)
+    return edited?.joinToString { it.name } ?: mergeSongCredits(credits, artists).joinToString { it.name }
+}

@@ -14,6 +14,7 @@ import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.source.MediaSourceEventListener
 import androidx.media3.exoplayer.source.CompositeMediaSource
+import androidx.media3.exoplayer.source.ForwardingTimeline
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.drm.MediaDrmCallback
@@ -42,7 +43,8 @@ class DynamicResolvingMediaSource(
 ) : CompositeMediaSource<Void>() {
 
     private var innerMediaSource: MediaSource? = null
-    private var timeline: Timeline? = null
+    @Volatile private var presentedMediaItem = originalMediaItem
+    @Volatile private var resolvedMediaItem: MediaItem? = null
     // written on dispatchers.io and read on exoplayer's playback thread in maybeThrowSourceInfoRefreshError
     @Volatile private var fetchError: IOException? = null
     private var fetchScope = CoroutineScope(Dispatchers.IO + Job())
@@ -174,7 +176,21 @@ class DynamicResolvingMediaSource(
         }
     }
 
-    override fun getMediaItem(): MediaItem = originalMediaItem
+    override fun getMediaItem(): MediaItem = presentedMediaItem
+
+    // Credits may arrive after a preload starts. Media3 can update the timeline in place as long
+    // as the new item changes only its metadata and app tag, preserving the active stream.
+    override fun canUpdateMediaItem(mediaItem: MediaItem): Boolean {
+        fun matchesSource(source: MediaItem) = source.buildUpon()
+            .setMediaMetadata(mediaItem.mediaMetadata)
+            .setTag(mediaItem.localConfiguration?.tag)
+            .build() == mediaItem
+        return matchesSource(presentedMediaItem) || resolvedMediaItem?.let(::matchesSource) == true
+    }
+
+    override fun updateMediaItem(mediaItem: MediaItem) {
+        presentedMediaItem = mediaItem
+    }
 
     override fun maybeThrowSourceInfoRefreshError() {
         super.maybeThrowSourceInfoRefreshError()
@@ -193,8 +209,13 @@ class DynamicResolvingMediaSource(
     }
 
     override fun onChildSourceInfoRefreshed(id: Void?, mediaSource: MediaSource, timeline: Timeline) {
-        this.timeline = timeline
-        refreshSourceInfo(timeline)
+        resolvedMediaItem = if (timeline.isEmpty) null else timeline.getWindow(0, Timeline.Window()).mediaItem
+        val presented = presentedMediaItem
+        val presentedTimeline = if (presented === originalMediaItem) timeline else object : ForwardingTimeline(timeline) {
+            override fun getWindow(windowIndex: Int, window: Timeline.Window, defaultPositionProjectionUs: Long): Timeline.Window =
+                super.getWindow(windowIndex, window, defaultPositionProjectionUs).apply { mediaItem = presented }
+        }
+        refreshSourceInfo(presentedTimeline)
     }
 
     override fun releaseSourceInternal() {
@@ -203,7 +224,7 @@ class DynamicResolvingMediaSource(
         playbackHandler = null
         fetchScope.cancel()
         innerMediaSource = null
-        timeline = null
+        resolvedMediaItem = null
     }
 
     private fun hexStringToByteArray(s: String): ByteArray {

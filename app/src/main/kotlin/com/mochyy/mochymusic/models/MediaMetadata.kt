@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.models
 
+import com.music.innertube.pages.mergeSongCredits
 import androidx.compose.runtime.Immutable
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_ATV
@@ -99,7 +100,7 @@ fun SongItem.toMediaMetadata() =
         id = id,
         title = title,
         artists =
-        artists.map {
+        mergeSongCredits(ResolvedSongCredits.get(id), artists).map {
             MediaMetadata.Artist(
                 id = it.id,
                 name = it.name,

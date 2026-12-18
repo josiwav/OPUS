@@ -49,6 +49,12 @@ object PageHelper {
         return filteredRuns
     }
 
+    fun trackCreditsBrowseId(menu: Menu?): String? = menu?.menuRenderer?.items?.firstNotNullOfOrNull { item ->
+        val endpoint = item.menuNavigationItemRenderer?.navigationEndpoint?.browseEndpoint
+            ?: item.menuServiceItemRenderer?.serviceEndpoint?.browseEndpoint
+        endpoint?.browseId?.takeIf { it.startsWith("MPTC") }
+    }
+
     fun extractLibraryTokensFromMenuItems(
         menuItems: List<Menu.MenuRenderer.Item>?
     ): LibraryFeedbackTokens {

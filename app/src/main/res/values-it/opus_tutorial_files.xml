@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Tutorial d\'epoca</string>
-    <string name="opus_guide_intro">Prova i controlli Vintage in undici passaggi. È possibile ripetere il tutorial da Sistema o Guida.</string>
+    <string name="opus_guide_intro">Prova i controlli Vintage in quattro passaggi. È possibile ripetere il tutorial da Sistema o Guida.</string>
     <string name="opus_guide_count">%1$d di %2$d</string>
     <string name="opus_guide_wheel">Girare la ruota</string>
     <string name="opus_guide_wheel_help">Fai scorrere un dito sulla rotella per spostarti nel menu.</string>

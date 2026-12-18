@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Vintage-Tutorial</string>
-    <string name="opus_guide_intro">Probieren Sie die Vintage-Steuerelemente in elf Schritten aus. Sie können das Tutorial über das System oder die Hilfe wiederholen.</string>
+    <string name="opus_guide_intro">Probieren Sie die Vintage-Steuerelemente in vier Schritten aus. Sie können das Tutorial über das System oder die Hilfe wiederholen.</string>
     <string name="opus_guide_count">%1$d von %2$d</string>
     <string name="opus_guide_wheel">Drehen Sie das Rad</string>
     <string name="opus_guide_wheel_help">Bewegen Sie einen Finger über das Rad, um durch das Menü zu navigieren.</string>

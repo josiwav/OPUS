@@ -48,7 +48,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -572,11 +571,6 @@ private fun RepeatButton(
         animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
         label = "flagshipRepeatLit",
     )
-    val one by animateFloatAsState(
-        targetValue = if (repeatMode == Player.REPEAT_MODE_ONE) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 520f),
-        label = "flagshipRepeatOne",
-    )
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -598,35 +592,7 @@ private fun RepeatButton(
                 role = Role.Button
             },
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            RepeatIcon(iconSize, spin = { spin.value * 28f })
-            if (one > 0.01f) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .offset(x = 4.dp, y = 4.dp)
-                        .size(13.dp)
-                        .graphicsLayer {
-                            val s = one.coerceIn(0f, 1.2f)
-                            alpha = s.coerceIn(0f, 1f)
-                            scaleX = s
-                            scaleY = s
-                        }
-                        .clip(CircleShape)
-                        .background(Color.White),
-                ) {
-                    Text(
-                        text = "1",
-                        color = Color.Black,
-                        fontSize = 8.sp,
-                        lineHeight = 8.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-        }
+        RepeatIcon(iconSize, repeatMode, spin = { spin.value * 28f })
         ActiveDot(lit = { lit }, offsetY = iconSize.height / 2 + 6.dp)
     }
 }
@@ -657,9 +623,9 @@ private fun QueueIcon(size: DpSize) {
 }
 
 @Composable
-private fun RepeatIcon(size: DpSize, spin: () -> Float = { 0f }) {
+private fun RepeatIcon(size: DpSize, repeatMode: Int = Player.REPEAT_MODE_OFF, spin: () -> Float = { 0f }) {
     Image(
-        painter = painterResource(R.drawable.podium_repeat),
+        painter = painterResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.podium_repeat_one else R.drawable.podium_repeat),
         contentDescription = null,
         colorFilter = ColorFilter.tint(OpusForeground),
         modifier = Modifier

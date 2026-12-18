@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">വിൻ്റേജ് ട്യൂട്ടോറിയൽ</string>
-    <string name="opus_guide_intro">പതിനൊന്ന് ഘട്ടങ്ങളിൽ വിൻ്റേജ് നിയന്ത്രണങ്ങൾ പരീക്ഷിക്കുക. സിസ്റ്റത്തിൽ നിന്നോ സഹായത്തിൽ നിന്നോ നിങ്ങൾക്ക് ട്യൂട്ടോറിയൽ ആവർത്തിക്കാം.</string>
+    <string name="opus_guide_intro">നാല് ഘട്ടങ്ങളിൽ വിൻ്റേജ് നിയന്ത്രണങ്ങൾ പരീക്ഷിക്കുക. സിസ്റ്റത്തിൽ നിന്നോ സഹായത്തിൽ നിന്നോ നിങ്ങൾക്ക് ട്യൂട്ടോറിയൽ ആവർത്തിക്കാം.</string>
     <string name="opus_guide_count">%2$d-ൽ %1$d</string>
     <string name="opus_guide_wheel">ചക്രം തിരിക്കുക</string>
     <string name="opus_guide_wheel_help">മെനുവിലൂടെ നീങ്ങാൻ ചക്രത്തിന് ചുറ്റും ഒരു വിരൽ സ്ലൈഡ് ചെയ്യുക.</string>

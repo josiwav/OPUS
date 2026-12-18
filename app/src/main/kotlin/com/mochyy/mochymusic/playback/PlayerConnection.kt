@@ -958,6 +958,13 @@ class PlayerConnection(
     override fun onEvents(player: Player, events: Player.Events) {
         if (player !== attachedPlayer || player !== service.player) return
         val refreshWindows = events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)
+        if (events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_MEDIA_METADATA_CHANGED)) {
+            val updated = player.currentMetadata
+            val shown = queueMetadata
+            if (updated != null && shown?.id == updated.id && shown.artists != updated.artists) {
+                showMetadata(shown.copy(artists = updated.artists))
+            }
+        }
         if (refreshWindows || events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_POSITION_DISCONTINUITY)) {
             // Individual callbacks can still see Media3's provisional order. Use the final order
             // so a temporary index cannot advance the maximum for the rest of the queue.

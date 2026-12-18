@@ -4,11 +4,13 @@ import android.util.AtomicFile
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import app.podium.player.api.CollectionPlaybackId
+import com.mochyy.mochymusic.extensions.creditsBrowseId
 import com.mochyy.mochymusic.extensions.isAutoplay
 import com.mochyy.mochymusic.extensions.isManualQueued
 import com.mochyy.mochymusic.extensions.metadata
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.extensions.withAutoplay
+import com.mochyy.mochymusic.extensions.withCreditsBrowseId
 import com.mochyy.mochymusic.extensions.withManualQueued
 import com.mochyy.mochymusic.models.MediaMetadata
 import java.time.LocalDateTime
@@ -81,6 +83,7 @@ internal data class SavedQueueTrack(
     val localUri: String? = null,
     val manual: Boolean = false,
     val autoplay: Boolean = false,
+    val creditsBrowseId: String? = null,
 ) {
     @Serializable data class SavedArtist(val id: String?, val name: String)
     @Serializable data class SavedAlbum(val id: String, val title: String)
@@ -90,7 +93,7 @@ internal data class SavedQueueTrack(
         album?.let { MediaMetadata.Album(it.id, it.title) }, videoSetId, videoType, explicit, liked,
         likedAt?.let(LocalDateTime::parse), addedAt?.let(LocalDateTime::parse),
         libraryAddToken, libraryRemoveToken, suggestedBy, localUri,
-    ).toMediaItem().withManualQueued(manual).withAutoplay(autoplay)
+    ).toMediaItem().withManualQueued(manual).withAutoplay(autoplay).withCreditsBrowseId(creditsBrowseId)
 
     companion object {
         fun from(item: MediaItem): SavedQueueTrack {
@@ -102,7 +105,7 @@ internal data class SavedQueueTrack(
                 thumbnailUrl = item.mediaMetadata.artworkUri?.toString(),
                 localUri = item.localConfiguration?.uri?.takeIf { it.scheme in setOf("file", "content") }?.toString(),
             )
-            return from(metadata, item.isManualQueued, item.isAutoplay)
+            return from(metadata, item.isManualQueued, item.isAutoplay).copy(creditsBrowseId = item.creditsBrowseId)
         }
 
         fun from(metadata: MediaMetadata, manual: Boolean = false, autoplay: Boolean = false) = SavedQueueTrack(

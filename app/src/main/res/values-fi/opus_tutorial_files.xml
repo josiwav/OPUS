@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Vintage opetusohjelma</string>
-    <string name="opus_guide_intro">Kokeile Vintage-säätimiä 11 vaiheessa. Voit toistaa opetusohjelman Järjestelmästä tai Ohjeesta.</string>
+    <string name="opus_guide_intro">Kokeile Vintage-säätimiä 4 vaiheessa. Voit toistaa opetusohjelman Järjestelmästä tai Ohjeesta.</string>
     <string name="opus_guide_count">%1$d/%2$d</string>
     <string name="opus_guide_wheel">Käännä pyörää</string>
     <string name="opus_guide_wheel_help">Liu\'uta sormea ​​pyörän ympäri liikkuaksesi valikossa.</string>

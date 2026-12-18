@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">विंटेज ट्यूटोरियल</string>
-    <string name="opus_guide_intro">ग्यारह चरणों में विंटेज नियंत्रण आज़माएँ। आप सिस्टम या हेल्प से ट्यूटोरियल दोहरा सकते हैं।</string>
+    <string name="opus_guide_intro">चार चरणों में विंटेज नियंत्रण आज़माएँ। आप सिस्टम या हेल्प से ट्यूटोरियल दोहरा सकते हैं।</string>
     <string name="opus_guide_count">%2$d में से %1$d</string>
     <string name="opus_guide_wheel">पहिया घुमाओ</string>
     <string name="opus_guide_wheel_help">मेनू के माध्यम से जाने के लिए पहिये के चारों ओर एक उंगली स्लाइड करें।</string>

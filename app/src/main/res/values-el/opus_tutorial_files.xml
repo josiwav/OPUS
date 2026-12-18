@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Εκλεκτής ποιότητας φροντιστήριο</string>
-    <string name="opus_guide_intro">Δοκιμάστε τα Vintage χειριστήρια σε έντεκα βήματα. Μπορείτε να επαναλάβετε το σεμινάριο από το Σύστημα ή τη Βοήθεια.</string>
+    <string name="opus_guide_intro">Δοκιμάστε τα Vintage χειριστήρια σε τέσσερα βήματα. Μπορείτε να επαναλάβετε το σεμινάριο από το Σύστημα ή τη Βοήθεια.</string>
     <string name="opus_guide_count">%1$d από %2$d</string>
     <string name="opus_guide_wheel">Γυρίστε τον τροχό</string>
     <string name="opus_guide_wheel_help">Σύρετε ένα δάχτυλο γύρω από τον τροχό για να μετακινηθείτε στο μενού.</string>

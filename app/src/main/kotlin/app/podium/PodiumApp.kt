@@ -208,6 +208,7 @@ import app.podium.stickers.StickerLayer
 import app.podium.core.designsystem.shell.ShellSurface
 import app.podium.stickers.StickerMaker
 import app.podium.guide.GuideDisplay
+import app.podium.guide.GuideEssentials
 import app.podium.guide.GuideStep
 import app.podium.guide.LessonPhase
 import app.podium.guide.GuideContact
@@ -558,7 +559,7 @@ private fun PodiumAppContent(
         var pendingPracticePhoto by rememberSaveable { mutableStateOf<String?>(null) }
         val photoStep = GuideStep.entries.firstOrNull { it.name == pendingPracticePhoto }
         val guideStep = guide.step ?: photoStep
-        val practice = rememberGuidePractice(guide, guideStep)
+        val practice = rememberGuidePractice(guide, guideStep?.takeUnless { it.isEssentials })
         val demoGesture = remember(guideStep, guide.phase) { GuideGesture() }
         val guidePracticing = guide.phase == LessonPhase.Practice
         val practiceFinish = guideStep == GuideStep.DESIGN && practice?.designLayout != null
@@ -725,6 +726,10 @@ private fun PodiumAppContent(
             ),
             LocalVolumeActivity provides volumeVisibility::adjusted,
         ) {
+         if (guideStep?.isEssentials == true) {
+             GuideEssentials(guideStep, guide, palette, reducedGuideMotion)
+             return@CompositionLocalProvider
+         }
          Box(Modifier.fillMaxSize()) {
          Box {
          val displayLight by graph.deviceSettings.displayLight.collectAsStateWithLifecycle()

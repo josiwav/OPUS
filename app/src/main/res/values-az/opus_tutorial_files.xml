@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Vintage dərsliyi</string>
-    <string name="opus_guide_intro">On bir addımda Vintage nəzarətlərini sınayın. Siz Sistemdən və ya Yardımdan dərsliyi təkrarlaya bilərsiniz.</string>
+    <string name="opus_guide_intro">Dörd addımda Vintage nəzarətlərini sınayın. Siz Sistemdən və ya Yardımdan dərsliyi təkrarlaya bilərsiniz.</string>
     <string name="opus_guide_count">%2$d-dən %1$d</string>
     <string name="opus_guide_wheel">Təkəri çevirin</string>
     <string name="opus_guide_wheel_help">Menyuda hərəkət etmək üçün barmağınızı təkər ətrafında sürüşdürün.</string>

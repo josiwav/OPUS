@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.models.artistCreditText
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -605,7 +606,7 @@ private fun SuggestionResultRow(
     onClick: () -> Unit,
 ) {
     val subtitle = when (item) {
-        is SongItem -> item.artists.joinToString { it.name }
+        is SongItem -> item.artistCreditText()
         is AlbumItem -> "Album" + (item.artists?.takeIf { it.isNotEmpty() }
             ?.let { " • " + it.joinToString { a -> a.name } } ?: "")
 

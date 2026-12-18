@@ -1655,9 +1655,12 @@ interface DatabaseDao {
     private fun storeSongCredits(songId: String, credits: List<MediaMetadata.Artist>, preserveExisting: Boolean) {
         if (credits.isEmpty() && preserveExisting) return
         val current = songArtistMap(songId).sortedBy { it.position }
-        val existing = if (preserveExisting) getSongByIdBlocking(songId)?.artists.orEmpty() else emptyList()
+        val existing = if (preserveExisting) {
+            getSongByIdBlocking(songId)?.artists.orEmpty().filter { it.id.isNotBlank() }
+        } else emptyList()
         val currentById = existing.associateBy { it.id }
-        val distinctCredits = credits.distinctBy { it.id?.let { id -> "id:$id" } ?: "name:${it.name.trim().lowercase()}" }
+        val distinctCredits = credits.map { it.copy(id = it.id?.takeIf(String::isNotBlank)) }
+            .distinctBy { it.id?.let { id -> "id:$id" } ?: "name:${it.name.trim().lowercase()}" }
         val knownIds = distinctCredits.mapNotNullTo(HashSet()) { it.id }
         val incomingNames = distinctCredits.groupBy { it.name.trim().lowercase() }
         val existingNames = existing.groupBy { it.name.trim().lowercase() }
@@ -1674,7 +1677,9 @@ interface DatabaseDao {
             insert(ArtistEntity(id = id, name = credit.name, channelId = credit.id))
             id
         }.distinct()
-        val previous = if (preserveExisting) current.map { upgradedIds[it.artistId] ?: it.artistId } else emptyList()
+        val previous = if (preserveExisting) {
+            current.map { upgradedIds[it.artistId] ?: it.artistId }.filter { it.isNotBlank() || incoming.isEmpty() }
+        } else emptyList()
         val merged = (if (incoming.containsAll(previous)) incoming else previous + incoming).distinct()
         if (merged == current.map { it.artistId }) return
         current.forEach(::delete)
