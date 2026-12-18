@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.flagship
 
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -627,7 +628,7 @@ private fun RepeatIcon(size: DpSize, repeatMode: Int = Player.REPEAT_MODE_OFF, s
     Image(
         painter = painterResource(if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.podium_repeat_one else R.drawable.podium_repeat),
         contentDescription = null,
-        colorFilter = ColorFilter.tint(OpusForeground),
+        colorFilter = ColorFilter.tint(if (repeatMode != Player.REPEAT_MODE_OFF) OpusAccentForeground else OpusForeground),
         modifier = Modifier
             .size(size)
             .graphicsLayer { rotationZ = spin() },
@@ -744,7 +745,7 @@ private fun ShuffleGlyph(selected: Boolean, modifier: Modifier = Modifier) {
         androidx.compose.material3.Icon(
             painter = painterResource(R.drawable.podium_shuffle),
             contentDescription = stringResource(R.string.shuffle),
-            tint = if (selected) com.mochyy.mochymusic.ui.theme.OpusAccentForeground else OpusForeground,
+            tint = if (selected) OpusAccentForeground else OpusForeground,
             modifier = Modifier.size(21.dp),
         )
     }

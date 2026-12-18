@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.models.displayArtists
+
 import com.mochyy.mochymusic.db.matchesCollectionQuery
 import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
@@ -804,7 +806,7 @@ fun LocalPlaylistScreen(
                 val content: @Composable () -> Unit = {
                     val active = song.song.id == mediaMetadata?.id
                     val baseSubtitle = remember(song.song.artists, song.song.song.duration) {
-                        "${song.song.artists.joinToString { it.name }} • ${makeTimeString(song.song.song.duration * 1000L)}"
+                        "${song.song.displayArtists.joinToString { it.name }} • ${makeTimeString(song.song.song.duration * 1000L)}"
                     }
                     val bpmSuffix = if (isMixItMode && cachedBpm != null) " • $cachedBpm BPM" else ""
                     PlaylistTrackRow(

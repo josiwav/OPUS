@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.models.displayArtists
+import com.mochyy.mochymusic.models.isProviderRecording
+import com.music.innertube.pages.isYouTubeArtistProfileId
+
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -211,12 +215,16 @@ fun SongMenu(
         mutableStateOf(false)
     }
 
+    val visibleArtists = song.displayArtists.filter {
+        !isProviderRecording(song.id, song.song.localUri) || it.id.isYouTubeArtistProfileId() || it.isPrivatelyOwnedArtist
+    }
+
     if (showSelectArtistDialog) {
         ListDialog(
             onDismiss = { showSelectArtistDialog = false },
         ) {
             items(
-                items = song.artists.distinctBy { it.id },
+                items = visibleArtists.distinctBy { it.id },
                 key = { it.id },
             ) { artist ->
                 Row(
@@ -366,7 +374,7 @@ fun SongMenu(
                             }
                         )
                     } else null,
-                    Material3MenuItemData(
+                    if (visibleArtists.isNotEmpty()) Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.view_artist)) },
                         icon = {
                             Icon(
@@ -375,14 +383,14 @@ fun SongMenu(
                             )
                         },
                         onClick = {
-                            if (song.artists.size == 1) {
-                                navController.navigate("artist/${song.artists[0].id}")
+                            if (visibleArtists.size == 1) {
+                                navController.navigate("artist/${visibleArtists[0].id}")
                                 onDismiss()
                             } else {
                                 showSelectArtistDialog = true
                             }
                         }
-                    ),
+                    ) else null,
                 )
             )
         }
@@ -508,7 +516,7 @@ fun SongMenu(
                                             SpeedDialItem(
                                                 id = song.id,
                                                 title = song.song.title,
-                                                subtitle = song.artists.joinToString(", ") { it.name },
+                                                subtitle = song.displayArtists.joinToString(", ") { it.name },
                                                 thumbnailUrl = song.song.thumbnailUrl,
                                                 type = "SONG",
                                                 explicit = song.song.explicit

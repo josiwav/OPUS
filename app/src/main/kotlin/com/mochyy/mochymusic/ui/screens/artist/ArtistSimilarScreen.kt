@@ -27,10 +27,12 @@ fun ArtistSimilarScreen(
     val libraryArtist by viewModel.libraryArtist.collectAsState(initial = null)
     val header = ArtistPageCache.header(viewModel.artistId)
     val artistId = viewModel.artistId
-    val photos = remember(artistId, page, libraryArtist, header, viewModel.picks) {
-        (artistProfilePhotos(artistId, page, libraryArtist?.artist) + listOfNotNull(
+    val appleProfilePhoto by viewModel.appleProfilePhoto.collectAsState()
+    val photos = remember(artistId, page, libraryArtist, header, viewModel.picks, appleProfilePhoto) {
+        (artistProfilePhotos(artistId, page, libraryArtist?.artist, appleProfilePhoto) + listOfNotNull(
             header?.takeIf { it.id == artistId }?.avatarUrl,
-            viewModel.picks?.takeIf { it.artistId == artistId }?.artistThumbnailUrl,
+            viewModel.picks?.takeIf { it.artistId == artistId }?.artistThumbnailUrl
+                ?.takeUnless { it.contains(".mzstatic.com/") },
         )).filter(String::isNotBlank).map { it.resize(1200, 1200) }.distinct()
     }
     var unavailablePhotos by remember(artistId, photos) { mutableStateOf(emptySet<String>()) }

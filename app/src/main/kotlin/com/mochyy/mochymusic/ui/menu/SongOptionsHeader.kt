@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.models.displayCredits
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +33,7 @@ import com.mochyy.mochymusic.ui.theme.OpusAccent
 @Composable
 internal fun SongOptionsHeader(song: MediaMetadata, liked: Boolean, onLike: () -> Unit) {
     val likeLabel = stringResource(if (liked) R.string.action_remove_like else R.string.action_like)
-    val artist = remember(song.artists) { song.artists.joinToString(", ") { it.name } }
+    val artist = remember(song.artists) { song.displayCredits.joinToString(", ") { it.name } }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),

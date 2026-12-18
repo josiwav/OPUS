@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.models.displayArtists
+
 import android.content.res.Resources
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Spacer
@@ -117,7 +119,7 @@ private fun addedRows(songs: List<Song>, query: String, resources: Resources): L
                 DateUtils.getRelativeTimeSpanString(millis, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE),
             )
         }
-        val subtitle = listOfNotNull(song.artists.joinToString { it.name }.ifBlank { null }, whenAdded).joinToString(" • ")
+        val subtitle = listOfNotNull(song.displayArtists.joinToString { it.name }.ifBlank { null }, whenAdded).joinToString(" • ")
         rows += AddedRow.Track(song, subtitle)
     }
     return rows

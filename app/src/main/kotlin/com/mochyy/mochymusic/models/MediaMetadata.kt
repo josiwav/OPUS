@@ -93,7 +93,7 @@ fun Song.toMediaMetadata() =
         musicVideoType = if (song.isVideo) "MUSIC_VIDEO_TYPE_OMV" else null,
         suggestedBy = null,
         localUri = song.localUri,
-    )
+    ).let { it.copy(artists = it.displayCredits) }
 
 fun SongItem.toMediaMetadata() =
     MediaMetadata(

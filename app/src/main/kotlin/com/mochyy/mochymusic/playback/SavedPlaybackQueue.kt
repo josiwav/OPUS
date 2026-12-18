@@ -13,6 +13,7 @@ import com.mochyy.mochymusic.extensions.withAutoplay
 import com.mochyy.mochymusic.extensions.withCreditsBrowseId
 import com.mochyy.mochymusic.extensions.withManualQueued
 import com.mochyy.mochymusic.models.MediaMetadata
+import com.mochyy.mochymusic.models.displayCredits
 import java.time.LocalDateTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -93,7 +94,7 @@ internal data class SavedQueueTrack(
         album?.let { MediaMetadata.Album(it.id, it.title) }, videoSetId, videoType, explicit, liked,
         likedAt?.let(LocalDateTime::parse), addedAt?.let(LocalDateTime::parse),
         libraryAddToken, libraryRemoveToken, suggestedBy, localUri,
-    ).toMediaItem().withManualQueued(manual).withAutoplay(autoplay).withCreditsBrowseId(creditsBrowseId)
+    ).let { it.copy(artists = it.displayCredits) }.toMediaItem().withManualQueued(manual).withAutoplay(autoplay).withCreditsBrowseId(creditsBrowseId)
 
     companion object {
         fun from(item: MediaItem): SavedQueueTrack {

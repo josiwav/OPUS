@@ -2,6 +2,10 @@ package com.music.innertube.pages
 
 import com.music.innertube.models.Artist
 import com.music.innertube.models.BrowseEndpoint
+import com.music.innertube.models.BrowseEndpoint.BrowseEndpointContextSupportedConfigs
+import com.music.innertube.models.BrowseEndpoint.BrowseEndpointContextSupportedConfigs.BrowseEndpointContextMusicConfig
+import com.music.innertube.models.BrowseEndpoint.BrowseEndpointContextSupportedConfigs.BrowseEndpointContextMusicConfig.Companion.MUSIC_PAGE_TYPE_ARTIST
+import com.music.innertube.models.BrowseEndpoint.BrowseEndpointContextSupportedConfigs.BrowseEndpointContextMusicConfig.Companion.MUSIC_PAGE_TYPE_USER_CHANNEL
 import com.music.innertube.models.NavigationEndpoint
 import com.music.innertube.models.Run
 import com.music.innertube.models.splitBySeparator
@@ -15,11 +19,11 @@ class SongCreditsTest {
     fun aLinkedLeadDoesNotHideUnlinkedCollaboratorsOrSplitArtistNames() {
         val runs = listOf(
             Run("Song", null), Run(" • ", null),
-            artistRun("Lead", "UC-lead"), Run(" & ", null), Run("A, B & C", null),
+            artistRun("Lead", leadId), Run(" & ", null), Run("A, B & C", null),
             Run(" • ", null), Run("Album", NavigationEndpoint(browseEndpoint = BrowseEndpoint("MPREb_record"))),
             Run(" • ", null), Run("3:22", null),
         )
-        assertEquals(listOf(Artist("Lead", "UC-lead"), Artist("A, B & C", null)), songCredits(runs.splitBySeparator()))
+        assertEquals(listOf(Artist("Lead", leadId), Artist("A, B & C", null)), songCredits(runs.splitBySeparator()))
     }
 
     @Test
@@ -45,7 +49,7 @@ class SongCreditsTest {
 
     @Test
     fun differentKnownIdsDoNotCollapseIntoASingleArtist() {
-        val primary = listOf(Artist("Same Name", "UC-one"), Artist("Same Name", "UC-two"))
+        val primary = listOf(Artist("Same Name", leadId), Artist("Same Name", otherId))
         assertEquals(primary, mergeSongCredits(primary, listOf(Artist("Same Name", null))))
     }
 
@@ -66,10 +70,41 @@ class SongCreditsTest {
                   "subtitle":{"runs":[{"text":"YH 엔터테인먼트"}]}}}
               ]}}}}]}
         """).jsonObject
-        val byline = listOf(Artist("YENA", "UC-yena"))
+        val byline = listOf(Artist("YENA", leadId))
         val complete = mergeSongCredits(performerCreditsFromDialog(response), byline)
-        assertEquals(listOf(Artist("YENA", "UC-yena"), Artist("MRCH", null)), complete)
+        assertEquals(listOf(Artist("YENA", leadId), Artist("MRCH", null)), complete)
     }
 
-    private fun artistRun(name: String, id: String) = Run(name, NavigationEndpoint(browseEndpoint = BrowseEndpoint(id)))
+    @Test
+    fun spanishConjunctionAndUnicodeDuplicatesAreRemovedWithoutLosingPerformers() {
+        val primary = songCredits(listOf(listOf(
+            artistRun("Beyoncé", leadId), Run(" Y ", null), Run("Otro\u00A0Artista", null),
+            Run(" y\u200e ", null), Run("Other, & Friends", null),
+        )))
+        val stored = listOf(Artist("Beyonce\u0301", "LA123"), Artist(" y ", null), Artist("otro artista", "LA456"))
+        assertEquals(
+            listOf(Artist("Beyoncé", leadId), Artist("Otro Artista", null), Artist("Other, & Friends", null)),
+            mergeSongCredits(primary, stored),
+        )
+    }
+
+    @Test
+    fun onlyArtistEndpointsProducePublicProfileLinks() {
+        val credits = songCredits(listOf(listOf(
+            artistRun("Verified", leadId),
+            artistRun("User channel", otherId, MUSIC_PAGE_TYPE_USER_CHANNEL),
+            Run("Unverified", NavigationEndpoint(browseEndpoint = BrowseEndpoint(otherId))),
+            artistRun("Broken", "UC-broken"),
+        )))
+        assertEquals(listOf(Artist("Verified", leadId), Artist("Unverified", null)), credits)
+    }
+
+    private val leadId = "UCnAcxgRZ065f_eXK1o85c1w"
+    private val otherId = "UCc8qwNDy-XWx8P3qMx1b6Wg"
+
+    private fun artistRun(name: String, id: String, pageType: String = MUSIC_PAGE_TYPE_ARTIST) =
+        Run(name, NavigationEndpoint(browseEndpoint = BrowseEndpoint(
+            browseId = id,
+            browseEndpointContextSupportedConfigs = BrowseEndpointContextSupportedConfigs(BrowseEndpointContextMusicConfig(pageType)),
+        )))
 }

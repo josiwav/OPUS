@@ -4,9 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mochyy.mochymusic.db.entities.ArtistEntity
+import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.songedit.SongEdits
 import com.music.innertube.models.Artist
 import com.music.innertube.models.SongItem
+import com.music.innertube.pages.artistCreditKey
 import com.music.innertube.pages.mergeSongCredits
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -41,3 +44,24 @@ internal fun SongItem.artistCreditText(): String {
         .collectAsStateWithLifecycle(initialValue = SongEdits.of(id)?.artistList)
     return edited?.joinToString { it.name } ?: mergeSongCredits(credits, artists).joinToString { it.name }
 }
+
+/** Project saved provider credits without changing local or manually edited artists. */
+internal val Song.displayArtists: List<ArtistEntity>
+    get() {
+        if (!isProviderRecording(id, song.localUri) || SongEdits.of(id)?.artistList != null) return artists
+        return mergeSongCredits(artists.map { Artist(it.name, it.id) }, emptyList()).mapNotNull { credit ->
+            if (credit.id != null) artists.firstOrNull { it.id == credit.id }
+            else artists.firstOrNull { it.name.artistCreditKey() == credit.name.artistCreditKey() }
+        }
+    }
+
+internal val MediaMetadata.displayCredits: List<MediaMetadata.Artist>
+    get() {
+        if (!isProviderRecording(id, localUri) || SongEdits.of(id)?.artistList != null) return artists
+        return mergeSongCredits(artists.map { Artist(it.name, it.id) }, emptyList())
+            .map { MediaMetadata.Artist(id = it.id, name = it.name) }
+    }
+
+private val providerVideoId = Regex("[A-Za-z0-9_-]{11}")
+
+internal fun isProviderRecording(id: String, localUri: String?): Boolean = localUri == null && providerVideoId.matches(id)

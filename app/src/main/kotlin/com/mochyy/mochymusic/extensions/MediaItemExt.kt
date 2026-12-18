@@ -17,30 +17,34 @@ import com.mochyy.mochymusic.songedit.SongEdits
 val MediaItem.metadata: MediaMetadata?
     get() = localConfiguration?.tag as? MediaMetadata
 
-fun Song.toMediaItem() = MediaItem.Builder()
-    .setMediaId(song.id)
-    .setUri(if (song.isLocal && song.localUri != null) song.localUri else song.id)
-    .setCustomCacheKey(song.id)
-    .setTag(toMediaMetadata())
-    .setMediaMetadata(
-        androidx.media3.common.MediaMetadata.Builder()
-            .setTitle(song.title)
-            .setSubtitle(artists.joinToString { it.name })
-            .setArtist(artists.joinToString { it.name })
-            // a local cover goes out as a link android auto and widgets can open, not a file inside mochy's own folder
-            .setArtworkUri(LocalArtwork.shareableUri(song.thumbnailUrl))
-            .setAlbumTitle(song.albumName)
-            .setAlbumArtist(artists.firstOrNull()?.name)
-            .setDisplayTitle(song.title)
-            .setMediaType(MEDIA_TYPE_MUSIC)
-            .setIsBrowsable(false)
-            .setIsPlayable(true)
-            .setExtras(Bundle().apply {
-                putString("artwork_uri", song.thumbnailUrl)
-            })
-            .build()
-    )
-    .build()
+fun Song.toMediaItem(): MediaItem {
+    val metadata = toMediaMetadata()
+    val display = metadata.artists.joinToString { it.name }
+    return MediaItem.Builder()
+        .setMediaId(song.id)
+        .setUri(if (song.isLocal && song.localUri != null) song.localUri else song.id)
+        .setCustomCacheKey(song.id)
+        .setTag(metadata)
+        .setMediaMetadata(
+            androidx.media3.common.MediaMetadata.Builder()
+                .setTitle(song.title)
+                .setSubtitle(display)
+                .setArtist(display)
+                // a local cover goes out as a link android auto and widgets can open, not a file inside mochy's own folder
+                .setArtworkUri(LocalArtwork.shareableUri(song.thumbnailUrl))
+                .setAlbumTitle(song.albumName)
+                .setAlbumArtist(metadata.artists.firstOrNull()?.name)
+                .setDisplayTitle(song.title)
+                .setMediaType(MEDIA_TYPE_MUSIC)
+                .setIsBrowsable(false)
+                .setIsPlayable(true)
+                .setExtras(Bundle().apply {
+                    putString("artwork_uri", song.thumbnailUrl)
+                })
+                .build()
+        )
+        .build()
+}
 
 // built through the metadata so a youtube result picks up the song's hand edits too
 fun SongItem.toMediaItem() = toMediaMetadata().toMediaItem().withCreditsBrowseId(creditsBrowseId)

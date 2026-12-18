@@ -24,6 +24,7 @@ import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.ArtistEntity
 import com.mochyy.mochymusic.extensions.filterExplicit
 import com.mochyy.mochymusic.extensions.filterExplicitAlbums
+import com.mochyy.mochymusic.utils.ArtistImageResolver
 import com.mochyy.mochymusic.utils.ArtistHeader
 import com.mochyy.mochymusic.utils.ArtistBannerLook
 import com.mochyy.mochymusic.utils.ArtistPageCache
@@ -74,9 +75,13 @@ internal fun artistProfilePhotos(
     artistId: String,
     page: com.music.innertube.pages.ArtistPage?,
     stored: ArtistEntity?,
+    appleProfilePhoto: String? = null,
 ): List<String> {
     val artistPage = page?.takeIf { it.artist.id == artistId }
-    return listOfNotNull(artistPage?.profilePhotoUrl, artistPage?.artist?.thumbnail, stored?.takeIf { it.id == artistId }?.thumbnailUrl)
+    // Older versions also saved Apple album covers in this column.
+    val savedPhoto = stored?.takeIf { it.id == artistId }?.thumbnailUrl
+        ?.takeUnless { stored?.isLocal != true && it.contains(".mzstatic.com/") }
+    return listOfNotNull(appleProfilePhoto, artistPage?.profilePhotoUrl, artistPage?.artist?.thumbnail, savedPhoto)
         .filter { it.isNotBlank() }
         .distinct()
 }
@@ -127,10 +132,16 @@ class ArtistViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    /** the round photo from YouTube Music, the banner, motion and name logo from Apple Music */
-    val header: StateFlow<ArtistHeader?> = combine(_page, libraryArtist, _apple, _canvasMotion) { page, library, apple, canvas ->
+    val appleProfilePhoto = combine(_page, libraryArtist) { page, stored ->
+        val name = if (stored?.artist?.isLocal == true || stored?.artist?.isPrivatelyOwnedArtist == true) null
+        else page?.artist?.title ?: stored?.artist?.name
+        name to page
+    }.distinctUntilChanged().map { (name, page) -> name?.let { ArtistImageResolver.resolveAppleProfilePhoto(it, page) } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val header: StateFlow<ArtistHeader?> = combine(_page, libraryArtist, _apple, _canvasMotion, appleProfilePhoto) { page, library, apple, canvas, profilePhoto ->
         val name = page?.artist?.title ?: library?.artist?.name ?: return@combine null
-        val photo = artistProfilePhotos(artistId, page, library?.artist).firstOrNull()
+        val photo = artistProfilePhotos(artistId, page, library?.artist, profilePhoto).firstOrNull()
         ArtistHeader(
             id = artistId,
             name = name,

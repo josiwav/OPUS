@@ -167,7 +167,7 @@ internal class OpusOnline(
     override suspend fun artist(id: ArtistId): Outcome<ArtistDetail> = fromCatalogue {
         val page = YouTube.artist(id.value.substringAfter('|')).getOrThrow()
         val items = filtered(page.sections.flatMap { it.items })
-        val artist = page.artist.summary().copy(artwork = page.profilePhotoUrl?.let {
+        val artist = page.artist.summary().copy(artwork = (page.profilePhotoUrl ?: page.artist.thumbnail)?.let {
             ArtworkRef(OpusCatalogueSource, it)
         })
         ArtistDetail(

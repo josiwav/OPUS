@@ -20,6 +20,11 @@ on:
         type: boolean
         default: false
 
+      replace_130_draft:
+        description: 'Replace assets in existing unpublished OPUS 1.3.0 draft 488409960'
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -28,8 +33,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-replacement:
+    if: inputs.replace_130_draft && !inputs.create_draft && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify identity and version sequence of the existing draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPUS_VERSION: ${{ inputs.version }}
+          OPUS_CODE: ${{ inputs.version_code }}
+        run: python3 scripts/release/replace_opus_130_draft.py
+
   sign:
-    if: github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
+    needs: validate-replacement
+    if: >-
+      ${{ !cancelled() && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main' &&
+      ((!inputs.replace_130_draft && needs.validate-replacement.result == 'skipped') ||
+       (inputs.replace_130_draft && !inputs.create_draft && needs.validate-replacement.result == 'success')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     environment: opus-production-signing
@@ -37,6 +64,7 @@ jobs:
       OPUS_VERSION: ${{ inputs.version }}
       OPUS_CODE: ${{ inputs.version_code }}
       OPUS_NOTES: ${{ inputs.notes }}
+      OPUS_REPLACE_130_DRAFT: ${{ inputs.replace_130_draft }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -67,10 +95,12 @@ jobs:
               releases, end = json.JSONDecoder().raw_decode(remaining)
               remaining = remaining[end:].lstrip()
               for release in releases:
+                  if os.environ["OPUS_REPLACE_130_DRAFT"] == "true" and release["id"] == 488409960:
+                      continue
                   tag = release["tag_name"]
                   if not tag.startswith("opus-v"):
                       continue
-                  match = re.search(r"^<!-- opus-version-code: ([1-9][0-9]*) -->$", release["body"] or "", re.M)
+                  match = re.search(r"^<!-- opus-version-code: ([1-9][0-9]*) -->\r?$", release["body"] or "", re.M)
                   if (tag == f'opus-v{os.environ["OPUS_VERSION"]}' or not match
                           or int(match[1]) >= int(os.environ["OPUS_CODE"])):
                       sys.exit(f"Conflicting release, or missing version ledger marker: {tag}")
@@ -136,7 +166,7 @@ jobs:
           retention-days: 3
 
   draft:
-    if: inputs.create_draft
+    if: inputs.create_draft && !inputs.replace_130_draft
     needs: sign
     runs-on: ubuntu-24.04
     environment: opus-release-draft
@@ -160,3 +190,29 @@ jobs:
           if [[ "$OPUS_VERSION" == *-beta.* ]]; then flags+=(--prerelease); fi
           gh release create "opus-v$OPUS_VERSION" release/*.apk release/opus-update.json release/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" "${flags[@]}"
+
+
+  replace-draft:
+    if: inputs.replace_130_draft && !inputs.create_draft
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: opus-release-draft
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: opus-signed-release
+          path: release
+      - name: Replace four verified assets in existing draft 488409960
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPUS_VERSION: ${{ inputs.version }}
+          OPUS_CODE: ${{ inputs.version_code }}
+          CERTIFICATE: f8372032cc26672be4e826708cecc1b3d9a07463bcbb06b6ec386f391bc9b377
+        run: python3 scripts/release/replace_opus_130_draft.py --replace release

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.models.displayArtists
+
 import com.mochyy.mochymusic.db.matchesCollectionQuery
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import app.podium.player.api.collectionTransport
@@ -299,7 +301,7 @@ fun AlbumScreen(
                     songId = song.id,
                     title = song.song.title,
                     explicit = song.song.explicit,
-                    subtitle = "${song.artists.joinToString { it.name }} • ${makeTimeString(song.song.duration * 1000L)}",
+                    subtitle = "${song.displayArtists.joinToString { it.name }} • ${makeTimeString(song.song.duration * 1000L)}",
                     isActive = active,
                     isPlaying = active && isPlaying,
                     modifier = Modifier.revealOnAppear(

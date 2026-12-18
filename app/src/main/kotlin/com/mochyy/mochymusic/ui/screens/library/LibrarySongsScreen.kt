@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.models.displayArtists
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -91,7 +93,7 @@ private fun songLayout(songs: List<Song>, query: String): SongLayout {
         rows += SongRow.Heading("h_${section.key}", section.label)
         entries.forEach { song ->
             val subtitle = listOfNotNull(
-                song.artists.joinToString { it.name }.ifBlank { null },
+                song.displayArtists.joinToString { it.name }.ifBlank { null },
                 song.song.duration.takeIf { it > 0 }?.let { makeTimeString(it * 1000L) },
             ).joinToString(" • ")
             rows += SongRow.Track(song, subtitle)

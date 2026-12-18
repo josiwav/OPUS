@@ -1,5 +1,10 @@
 package com.mochyy.mochymusic.db
 
+import com.mochyy.mochymusic.models.isProviderRecording
+import com.music.innertube.models.Artist as ProviderArtist
+import com.music.innertube.pages.artistCreditKey
+import com.music.innertube.pages.mergeSongCredits
+
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -1646,29 +1651,40 @@ interface DatabaseDao {
     ) {
         val inserted = insert(mediaMetadata.toSongEntity().let(block)) != -1L
         if (inserted || (mediaMetadata.artists.isNotEmpty() && songEditBlocking(mediaMetadata.id)?.artistList == null)) {
-            storeSongCredits(mediaMetadata.id, mediaMetadata.artists, preserveExisting = !inserted)
+            storeSongCredits(mediaMetadata.id, mediaMetadata.artists, preserveExisting = !inserted,
+                normalizeProviderCredits = isProviderRecording(mediaMetadata.id, mediaMetadata.localUri))
         }
     }
 
     // Import and refresh write credits for the exact same song id. A partial provider response
     // can add credits, but has no authority to erase the other performers of that recording.
-    private fun storeSongCredits(songId: String, credits: List<MediaMetadata.Artist>, preserveExisting: Boolean) {
+    private fun storeSongCredits(
+        songId: String,
+        credits: List<MediaMetadata.Artist>,
+        preserveExisting: Boolean,
+        normalizeProviderCredits: Boolean,
+    ) {
         if (credits.isEmpty() && preserveExisting) return
         val current = songArtistMap(songId).sortedBy { it.position }
         val existing = if (preserveExisting) {
             getSongByIdBlocking(songId)?.artists.orEmpty().filter { it.id.isNotBlank() }
         } else emptyList()
         val currentById = existing.associateBy { it.id }
-        val distinctCredits = credits.map { it.copy(id = it.id?.takeIf(String::isNotBlank)) }
+        val distinctCredits = if (normalizeProviderCredits) {
+            mergeSongCredits(credits.map { ProviderArtist(it.name, it.id) }, emptyList())
+                .map { MediaMetadata.Artist(id = it.id, name = it.name) }
+        } else credits.map { it.copy(id = it.id?.takeIf(String::isNotBlank)) }
             .distinctBy { it.id?.let { id -> "id:$id" } ?: "name:${it.name.trim().lowercase()}" }
         val knownIds = distinctCredits.mapNotNullTo(HashSet()) { it.id }
-        val incomingNames = distinctCredits.groupBy { it.name.trim().lowercase() }
-        val existingNames = existing.groupBy { it.name.trim().lowercase() }
+        val incomingNames = distinctCredits.groupBy { it.name.artistCreditKey() }
+        val existingNames = existing.groupBy { it.name.artistCreditKey() }
         val upgradedIds = mutableMapOf<String, String>()
         val incoming = distinctCredits.filter { it.name.isNotBlank() && !it.name.looksLikeTimestampName() }.map { credit ->
-            val name = credit.name.trim().lowercase()
+            val name = credit.name.artistCreditKey()
             val sameName = existingNames[name]?.singleOrNull()?.takeIf { incomingNames[name]?.size == 1 }
-            val id = credit.id ?: sameName?.id ?: ArtistEntity.generateArtistId()
+            val existingId = sameName?.id ?: existingNames[name]?.firstOrNull()
+                ?.takeIf { normalizeProviderCredits && existingNames[name].orEmpty().none { artist -> artist.isYouTubeArtist } }?.id
+            val id = credit.id ?: existingId ?: ArtistEntity.generateArtistId()
             if (credit.id != null && id !in currentById && sameName != null && sameName.channelId == null &&
                 !sameName.isYouTubeArtist && sameName.id !in knownIds
             ) {
@@ -1677,7 +1693,12 @@ interface DatabaseDao {
             insert(ArtistEntity(id = id, name = credit.name, channelId = credit.id))
             id
         }.distinct()
-        val previous = if (preserveExisting) {
+        val previous = if (preserveExisting && normalizeProviderCredits) {
+            val previousCredits = existing.map { ProviderArtist(it.name, upgradedIds[it.id] ?: it.id) }
+            mergeSongCredits(previousCredits, distinctCredits.map { ProviderArtist(it.name, it.id) }).mapNotNull { credit ->
+                credit.id ?: existingNames[credit.name.artistCreditKey()]?.firstOrNull()?.id
+            }
+        } else if (preserveExisting) {
             current.map { upgradedIds[it.artistId] ?: it.artistId }.filter { it.isNotBlank() || incoming.isEmpty() }
         } else emptyList()
         val merged = (if (incoming.containsAll(previous)) incoming else previous + incoming).distinct()
@@ -1757,7 +1778,8 @@ interface DatabaseDao {
                 libraryRemoveToken = mediaMetadata.libraryRemoveToken
             ),
         )
-        storeSongCredits(song.id, mediaMetadata.artists, preserveExisting = edit?.artistList == null)
+        storeSongCredits(song.id, mediaMetadata.artists, preserveExisting = edit?.artistList == null,
+            normalizeProviderCredits = edit?.artistList == null && isProviderRecording(song.id, song.song.localUri))
     }
 
     @Update

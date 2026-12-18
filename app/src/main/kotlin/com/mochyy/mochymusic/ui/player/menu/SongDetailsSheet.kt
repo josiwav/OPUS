@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.models.displayCredits
+import com.mochyy.mochymusic.utils.ArtistImageResolver
+
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -105,9 +108,9 @@ fun SongDetailsSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Every artist credited, each its own row: a duet or a feature lists two or
                     // three. One with no id (a local file) has no page to open, so it isn't offered.
-                    song.artists.filter { !it.id.isNullOrBlank() }.forEach { artist ->
+                    song.displayCredits.filter { !it.id.isNullOrBlank() }.forEach { artist ->
                         val artistId = artist.id!!
-                        val avatar by rememberArtistAvatar(artistId)
+                        val avatar by rememberArtistAvatar(artistId, artist.name)
                         DetailRow(
                             title = stringResource(R.string.opus_go_artist_profile, artist.name),
                             onClick = { onOpenArtist(artistId) },
@@ -331,17 +334,22 @@ private fun DoneButton(onClick: () -> Unit) {
 private val ArtistAvatars = ConcurrentHashMap<String, String>()
 
 /**
- * The artist's own photo for [artistId]: the library's copy if the artist is in it, otherwise the
- * one on their YouTube Music page. null until (or unless) one is found.
+ * Use the provider's profile photos for this artist, retaining the user's local artwork.
  */
 @Composable
-private fun rememberArtistAvatar(artistId: String): State<String?> {
+private fun rememberArtistAvatar(artistId: String, artistName: String): State<String?> {
     val database = LocalDatabase.current
     return produceState(initialValue = ArtistAvatars[artistId], artistId) {
         if (value != null) return@produceState
         val url = withContext(Dispatchers.IO) {
-            database.artist(artistId).first()?.artist?.thumbnailUrl
-                ?: YouTube.artist(artistId).getOrNull()?.artist?.thumbnail
+            val stored = database.artist(artistId).first()?.artist
+            if (stored?.isLocal == true) stored.thumbnailUrl
+            else {
+                val page = YouTube.artist(artistId).getOrNull()
+                ArtistImageResolver.resolveAppleProfilePhoto(page?.artist?.title ?: artistName, page)
+                    ?: page?.profilePhotoUrl ?: page?.artist?.thumbnail
+                    ?: stored?.thumbnailUrl?.takeUnless { it.contains(".mzstatic.com/") }
+            }
         }?.resize(120, 120)
         if (url != null) {
             ArtistAvatars[artistId] = url

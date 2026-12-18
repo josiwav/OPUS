@@ -1,185 +1,150 @@
 package com.mochyy.mochymusic.utils
 
-import android.util.Log
 import com.mochyy.mochymusic.db.entities.ArtistEntity
 import com.mochyy.mochymusic.ui.utils.resize
 import com.music.innertube.YouTube
-import com.music.innertube.models.ArtistItem
+import com.music.innertube.models.AlbumItem
+import com.music.innertube.pages.ArtistPage
+import com.music.innertube.pages.artistCreditKey
+import com.music.innertube.pages.isYouTubeArtistProfileId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
-import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 object ArtistImageResolver {
-    private const val TAG = "ArtistImageResolver"
-
     private val client by lazy {
         OkHttpClient.Builder()
             .dispatcher(AppProxy.dispatcher)
             .connectionPool(AppProxy.connectionPool)
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(10, TimeUnit.SECONDS)
+            .callTimeout(8, TimeUnit.SECONDS)
             .build()
     }
-
-    private val memoryCache = ConcurrentHashMap<String, String>()
+    private data class Photo(val url: String?, val timestamp: Long)
+    private val applePhotos = ConcurrentHashMap<Pair<String, Set<String>>, Photo>()
 
     suspend fun resolveThumbnail(artist: ArtistEntity): String? {
-        val normalizedName = artist.name.trim()
-        if (normalizedName.isBlank()) return null
+        if (artist.isLocal || artist.isPrivatelyOwnedArtist) return null
+        return resolveAppleProfilePhoto(artist.name) ?: artist.id.takeIf { it.isYouTubeArtistProfileId() }
+            ?.let { YouTube.artist(it).getOrNull() }
+            ?.let { it.profilePhotoUrl ?: it.artist.thumbnail }
+            ?.resize(544, 544)
+    }
 
-        val key = "${artist.id}:${normalizedName.lowercase(Locale.ROOT)}"
-        if (memoryCache.containsKey(key)) return memoryCache[key]
+    suspend fun resolveAppleProfilePhoto(name: String, page: ArtistPage?): String? =
+        resolveAppleProfilePhoto(name, page?.sections.orEmpty().flatMap { it.items }.filterIsInstance<AlbumItem>().map { it.title })
 
-        val resolved = fetchAppleArtwork(normalizedName)
-            ?: fetchYouTubeThumbnail(artist)
-
-        if (!resolved.isNullOrBlank()) {
-            memoryCache[key] = resolved
+    suspend fun resolveAppleProfilePhoto(name: String, albumTitles: List<String> = emptyList()): String? = withContext(Dispatchers.IO) {
+        val nameKey = name.artistCreditKey()
+        if (nameKey.isBlank()) return@withContext null
+        val albums = albumTitles.map { it.artistCreditKey() }.filter(String::isNotBlank).toSet()
+        val key = nameKey to albums
+        val now = System.currentTimeMillis()
+        applePhotos[key]?.let { cached ->
+            val ttl = if (cached.url == null) TimeUnit.MINUTES.toMillis(5) else TimeUnit.HOURS.toMillis(12)
+            if (now - cached.timestamp < ttl) return@withContext cached.url
         }
-        return resolved
+        val url = runCatching { fetchAppleArtistProfile(name, nameKey, albums) }.getOrNull()
+        applePhotos[key] = Photo(url, now)
+        url
     }
 
-    private fun fetchAppleArtwork(artistName: String): String? {
-
-        val artistImage = fetchAppleArtistProfile(artistName)
-        if (artistImage != null) return artistImage
-
-        return fetchAppleAlbumArtwork(artistName)
-    }
-
-    private fun fetchAppleArtistProfile(artistName: String): String? {
-        return runCatching {
-            val encoded = URLEncoder.encode(artistName, Charsets.UTF_8.name())
-            val url = "https://itunes.apple.com/search?term=$encoded&media=music&entity=musicArtist&limit=5"
-            val request = Request.Builder()
-                .url(url)
-                .header("User-Agent", "Mozilla/5.0")
-                .build()
-
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@runCatching null
-                val body = response.body?.string() ?: return@runCatching null
-                val results = JSONObject(body).optJSONArray("results") ?: return@runCatching null
-
-                var bestScore = 0
-                var bestLink: String? = null
-
-                for (index in 0 until results.length()) {
-                    val item = results.optJSONObject(index) ?: continue
-                    val resultArtist = item.optString("artistName").trim()
-                    val artistLinkUrl = item.optString("artistLinkUrl").takeIf { it.isNotBlank() } ?: continue
-
-                    val score = artistMatchScore(artistName, resultArtist)
-                    if (score > bestScore) {
-                        bestScore = score
-                        bestLink = artistLinkUrl
-                    }
-                }
-
-                if (bestScore >= 8 && bestLink != null) {
-                    val linkRequest = Request.Builder().url(bestLink).header("User-Agent", "Mozilla/5.0").build()
-                    client.newCall(linkRequest).execute().use { linkResponse ->
-                        if (linkResponse.isSuccessful) {
-                            val html = linkResponse.body?.string() ?: return@runCatching null
-                            val ogImageRegex = Regex("""<meta\s+property="og:image"\s+content="([^"]+)"""")
-                            val match = ogImageRegex.find(html)
-                            val imageUrl = match?.groupValues?.get(1)
-                            if (imageUrl != null) {
-                                return@runCatching imageUrl.replace(Regex("""/1200x630[a-zA-Z0-9]*\.png"""), "/600x600bb.jpg")
-                                    .replace(Regex("""/1200x630[a-zA-Z0-9]*\.jpg"""), "/600x600bb.jpg")
-                            }
-                        }
-                    }
-                }
-                null
-            }
-        }.onFailure {
-            Log.d(TAG, "Apple artist profile lookup failed for $artistName", it)
-        }.getOrNull()
-    }
-
-    private fun fetchAppleAlbumArtwork(artistName: String): String? {
-        return runCatching {
-            val encoded = URLEncoder.encode(artistName, Charsets.UTF_8.name())
-            val url = "https://itunes.apple.com/search?term=$encoded&media=music&entity=song&limit=25"
-            val request = Request.Builder()
-                .url(url)
-                .header("User-Agent", "Mozilla/5.0")
-                .build()
-
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@runCatching null
-                val body = response.body?.string() ?: return@runCatching null
-                val results = JSONObject(body).optJSONArray("results") ?: return@runCatching null
-                var bestScore = 0
-                var bestArtwork: String? = null
-
-                for (index in 0 until results.length()) {
-                    val item = results.optJSONObject(index) ?: continue
-                    val resultArtist = item.optString("artistName").trim()
-                    val artwork = item.optString("artworkUrl100").takeIf { it.isNotBlank() } ?: continue
-                    val score = artistMatchScore(artistName, resultArtist)
-                    if (score > bestScore) {
-                        bestScore = score
-                        bestArtwork = artwork
-                            .replace(Regex("(\\d+)x(\\d+)bb"), "600x600bb")
-                            .replace(Regex("(\\d+)x(\\d+)"), "600x600")
-                    }
-                }
-
-                bestArtwork.takeIf { bestScore >= 8 }
-            }
-        }.onFailure {
-            Log.d(TAG, "Apple album artwork lookup failed for $artistName", it)
-        }.getOrNull()
-    }
-
-    private suspend fun fetchYouTubeThumbnail(artist: ArtistEntity): String? {
-        val directThumbnail = if (artist.isYouTubeArtist && !artist.isPrivatelyOwnedArtist) {
-            YouTube.artist(artist.id)
-                .getOrNull()
-                ?.artist
-                ?.thumbnail
-                ?.resize(544, 544)
-        } else {
-            null
+    private fun fetchAppleArtistProfile(name: String, nameKey: String, albums: Set<String>): String? {
+        val encoded = URLEncoder.encode(name, Charsets.UTF_8.name())
+        val search = Request.Builder()
+            .url("https://itunes.apple.com/search?term=$encoded&media=music&entity=musicArtist&limit=15")
+            .build()
+        val candidates = client.newCall(search).execute().use { response ->
+            if (!response.isSuccessful) return null
+            val results = JSONObject(response.body?.string() ?: return null).optJSONArray("results") ?: return null
+            (0 until results.length()).mapNotNull { index ->
+                val record = results.optJSONObject(index) ?: return@mapNotNull null
+                if (record.optString("wrapperType") != "artist" ||
+                    record.optString("artistName").artistCreditKey() != nameKey
+                ) return@mapNotNull null
+                val id = record.optLong("artistId").takeIf { it > 0 }?.toString() ?: return@mapNotNull null
+                id to record.optString("artistLinkUrl").toHttpUrlOrNull()
+            }.distinctBy { it.first }
         }
-
-        if (!directThumbnail.isNullOrBlank()) return directThumbnail
-
-        return YouTube.search(artist.name, YouTube.SearchFilter.FILTER_ARTIST)
-            .getOrNull()
-            ?.items
-            ?.filterIsInstance<ArtistItem>()
-            ?.mapNotNull { item ->
-                val thumbnail = item.thumbnail?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                artistMatchScore(artist.name, item.title) to thumbnail.resize(544, 544)
-            }
-            ?.filter { it.first >= 5 }
-            ?.maxByOrNull { it.first }
-            ?.second
+        if (candidates.size > 3 || (candidates.size > 1 && albums.isEmpty())) return null
+        return candidates.mapNotNull { (id, profile) ->
+            fetchProfilePhoto(id, profile, nameKey, if (candidates.size > 1) albums else emptySet())
+        }.singleOrNull()
     }
 
-    private fun artistMatchScore(expected: String, actual: String): Int {
-        val expectedClean = expected.normalizedArtistName()
-        val actualClean = actual.normalizedArtistName()
-        return when {
-            expectedClean.isBlank() || actualClean.isBlank() -> 0
-            expectedClean == actualClean -> 12
-            expectedClean.contains(actualClean) || actualClean.contains(expectedClean) -> 8
-            expectedClean.split(" ").intersect(actualClean.split(" ").toSet()).size >= 2 -> 5
-            else -> 0
+    private fun fetchProfilePhoto(
+        id: String,
+        profile: HttpUrl?,
+        nameKey: String,
+        corroboratingAlbums: Set<String>,
+    ): String? {
+        if (profile == null || profile.host !in setOf("music.apple.com", "itunes.apple.com") ||
+            !profile.isHttps || "artist" !in profile.pathSegments || profile.pathSegments.last() != id
+        ) return null
+        val request = Request.Builder()
+            .url(profile.newBuilder().host("music.apple.com").query(null).build())
+            .header("User-Agent", "Mozilla/5.0")
+            .build()
+        return client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful || response.request.url.host != "music.apple.com" ||
+                response.request.url.pathSegments.last() != id
+            ) return null
+            artistPhotoFromApplePage(response.body?.string() ?: return null, id, nameKey, corroboratingAlbums)
         }
     }
 
-    private fun String.normalizedArtistName(): String =
-        lowercase(Locale.ROOT)
-            .replace(Regex("\\b(feat|ft|with)\\.?\\b.*"), "")
-            .replace(Regex("[^a-z0-9 ]"), " ")
-            .replace(Regex("\\s+"), " ")
-            .trim()
+    private val serverData = Regex("""<script\b[^>]*\bid="serialized-server-data"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
+
+    internal fun artistPhotoFromApplePage(
+        html: String,
+        id: String,
+        nameKey: String,
+        corroboratingAlbums: Set<String> = emptySet(),
+    ): String? {
+        val data = serverData.find(html)?.groupValues?.get(1) ?: return null
+        val pages = JSONObject(data).optJSONArray("data") ?: return null
+        for (pageIndex in 0 until pages.length()) {
+            val page = pages.optJSONObject(pageIndex) ?: continue
+            val intent = page.optJSONObject("intent")?.optJSONObject("contentDescriptor") ?: continue
+            if (intent.optString("kind") != "artist" ||
+                intent.optJSONObject("identifiers")?.optString("storeAdamID") != id
+            ) continue
+            val sections = page.optJSONObject("data")?.optJSONArray("sections") ?: continue
+            if (corroboratingAlbums.isNotEmpty() && corroboratingAlbums.intersect(profileAlbumTitles(sections)).isEmpty()) continue
+            for (index in 0 until sections.length()) {
+                val section = sections.optJSONObject(index) ?: continue
+                if (section.optString("itemKind") != "artistDetailHeader") continue
+                val header = section.optJSONArray("items")?.optJSONObject(0) ?: continue
+                if (header.optString("id") != id || header.optString("title").artistCreditKey() != nameKey) continue
+                val artwork = header.optJSONObject("circleArtwork") ?: continue
+                val template = artwork.optJSONObject("dictionary")?.optString("url") ?: continue
+                val crop = artwork.optString("cropStyle").takeIf { it.matches(Regex("[a-z]{2}")) } ?: "bb"
+                val url = template.replace("{w}", "1200").replace("{h}", "1200")
+                    .replace("{c}", crop).replace("{f}", "jpg").toHttpUrlOrNull() ?: continue
+                if (url.isHttps && url.host.endsWith(".mzstatic.com")) return url.toString()
+            }
+        }
+        return null
+    }
+
+    private fun profileAlbumTitles(sections: JSONArray): Set<String> = buildSet {
+        for (index in 0 until sections.length()) {
+            val section = sections.optJSONObject(index) ?: continue
+            if (".marker.Albums-" !in section.optString("id")) continue
+            val items = section.optJSONArray("items") ?: continue
+            for (itemIndex in 0 until items.length()) {
+                val item = items.optJSONObject(itemIndex) ?: continue
+                if (item.optJSONObject("contentDescriptor")?.optString("kind") != "album") continue
+                val title = item.optJSONArray("titleLinks")?.optJSONObject(0)?.optString("title")
+                if (!title.isNullOrBlank()) add(title.artistCreditKey())
+            }
+        }
+    }
 }

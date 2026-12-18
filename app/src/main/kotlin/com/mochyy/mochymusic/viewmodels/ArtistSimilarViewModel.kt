@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mochyy.mochymusic.db.MusicDatabase
+import com.mochyy.mochymusic.utils.ArtistImageResolver
 import com.mochyy.mochymusic.utils.ArtistPageCache
 import com.mochyy.mochymusic.utils.ArtistVideos
 import com.mochyy.mochymusic.utils.reportException
@@ -21,6 +22,11 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -44,6 +50,12 @@ class ArtistSimilarViewModel @Inject constructor(
 
     private val _page = MutableStateFlow(ArtistPageCache.page(artistId))
     val page: StateFlow<ArtistPage?> = _page
+    val appleProfilePhoto = combine(_page, libraryArtist) { page, stored ->
+        val name = if (stored?.artist?.isLocal == true || stored?.artist?.isPrivatelyOwnedArtist == true) null
+        else page?.artist?.title ?: stored?.artist?.name
+        name to page
+    }.distinctUntilChanged().map { (name, page) -> name?.let { ArtistImageResolver.resolveAppleProfilePhoto(it, page) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** what the Home box showed, when the page was opened from one: it leads every group */
     val picks = ArtistPageCache.picks(artistId)

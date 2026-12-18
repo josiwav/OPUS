@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.models.displayArtists
+
 import com.mochyy.mochymusic.models.artistCreditText
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -439,7 +441,7 @@ fun SongListItem(
 ) {
     val subtitle = remember(song.id, song.song.duration, song.artists) {
         joinByBullet(
-            song.artists.joinToString { it.name },
+            song.displayArtists.joinToString { it.name },
             makeTimeString(song.song.duration * 1000L)
         )
     }
@@ -521,7 +523,7 @@ fun SongGridItem(
     subtitle = {
         val subtitle = remember(song.id, song.song.duration, song.artists) {
             joinByBullet(
-                song.artists.joinToString { it.name },
+                song.displayArtists.joinToString { it.name },
                 makeTimeString(song.song.duration * 1000L)
             )
         }
