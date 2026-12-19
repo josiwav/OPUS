@@ -1666,6 +1666,18 @@ interface DatabaseDao {
     """)
     fun albumCreditArtists(albumId: String): List<ArtistEntity>
 
+    data class AlbumCreditRow(val albumId: String, val id: String, val name: String)
+
+    @Query("""
+        SELECT m.albumId, a.id, a.name FROM album_artist_map m
+        JOIN artist a ON a.id = m.artistId
+        WHERE m.albumId IN (:albumIds) ORDER BY m.albumId, m.`order`
+    """)
+    fun savedQueueAlbumCredits(albumIds: List<String>): List<AlbumCreditRow>
+
+    @Query("SELECT songId FROM song_edit WHERE songId IN (:songIds) AND artists IS NOT NULL")
+    fun songsWithEditedCredits(songIds: List<String>): List<String>
+
     @Query("""
         SELECT id FROM song WHERE id > :after AND length(id) = 11 AND isLocal = 0 AND localUri IS NULL
           AND EXISTS (SELECT 1 FROM song_artist_map m WHERE m.songId = song.id)

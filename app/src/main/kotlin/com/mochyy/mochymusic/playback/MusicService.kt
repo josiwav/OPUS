@@ -218,6 +218,7 @@ import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.lyrics.LyricsHelper
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.ResolvedSongCredits
+import com.mochyy.mochymusic.models.isProviderRecording
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.songedit.SongEdits
 import com.mochyy.mochymusic.utils.OfflineMode
@@ -1591,7 +1592,7 @@ class MusicService :
             val generation = queueGeneration
             scope.launch {
                 val saved = withContext(Dispatchers.IO) {
-                    runCatching {
+                    val queue = runCatching {
                         queueSaveMutex.withLock {
                             val current = AtomicFile(filesDir.resolve(SAVED_PLAYBACK_QUEUE_FILE))
                             val legacy = filesDir.resolve(PERSISTENT_QUEUE_FILE)
@@ -1606,6 +1607,11 @@ class MusicService :
                             }
                         }
                     }.onFailure { Timber.tag(TAG).w(it, "Failed to read saved playback queue") }.getOrNull()
+                    queue?.let { original ->
+                        runCatching { reconcileSavedCreditOrder(original) }
+                            .onFailure { Timber.tag(TAG).w(it, "Could not reconcile saved queue credits") }
+                            .getOrDefault(original)
+                    }
                 } ?: return@launch
                 playerInitialized.first { it }
                 if (generation == queueGeneration && player.mediaItemCount == 0) restorePlaybackQueue(saved)
@@ -1979,6 +1985,20 @@ class MusicService :
         if (!wasPlayingBeforeCall) return
         wasPlayingBeforeCall = false
         if (castConnectionHandler?.isCasting?.value != true) player.play()
+    }
+
+    private fun reconcileSavedCreditOrder(saved: SavedPlaybackQueue): SavedPlaybackQueue {
+        val tracks = (saved.entries + saved.automix).filter {
+            it.artists.size >= 2 && isProviderRecording(it.id, it.localUri) && it.album?.id?.startsWith("MPRE") == true
+        }
+        if (tracks.isEmpty()) return saved
+        val albumArtists = tracks.mapNotNull { it.album?.id }.distinct().chunked(128)
+            .flatMap(database::savedQueueAlbumCredits)
+            .groupBy({ it.albumId }, { Artist(it.name, it.id) })
+        if (albumArtists.isEmpty()) return saved
+        val editedSongs = tracks.map { it.id }.distinct().chunked(128)
+            .flatMap(database::songsWithEditedCredits).toSet()
+        return saved.withCreditOrder(albumArtists, editedSongs)
     }
 
     private fun restorePlaybackQueue(saved: SavedPlaybackQueue) {
