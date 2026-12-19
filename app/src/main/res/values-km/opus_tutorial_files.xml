@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">ការបង្រៀនបែបបុរាណ</string>
-    <string name="opus_guide_intro">សាកល្បងការគ្រប់គ្រងបែប Vintage ក្នុងបួនជំហាន។ អ្នកអាចធ្វើមេរៀនម្តងទៀតពីប្រព័ន្ធ ឬជំនួយ។</string>
+    <string name="opus_guide_intro">អ្នកអាចធ្វើមេរៀនម្តងទៀតពីប្រព័ន្ធ ឬជំនួយ។</string>
     <string name="opus_guide_count">%1$d នៃ %2$d</string>
     <string name="opus_guide_wheel">បង្វិលកង់</string>
     <string name="opus_guide_wheel_help">រុញម្រាមដៃជុំវិញកង់ដើម្បីផ្លាស់ទីតាមម៉ឺនុយ។</string>

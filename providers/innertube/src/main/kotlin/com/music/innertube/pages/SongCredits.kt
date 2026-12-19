@@ -33,32 +33,47 @@ private fun BrowseEndpoint.creditedProfileId(): String? = browseId.takeIf {
             it.isPrivateLibraryArtistId())
 }
 
-// Prefer the primary source's order. An unlinked spelling can acquire an ID, but two explicit
-// and different IDs are distinct credits even if the names match.
+/** Both lists must describe the same recording. Two distinct provider IDs never become aliases. */
 fun mergeSongCredits(primary: List<Artist>, additional: List<Artist>): List<Artist> {
-    val result = mutableListOf<Artist>()
     val credits = (primary + additional).mapNotNull { credit ->
         val id = credit.id?.takeIf { it.isYouTubeArtistProfileId() || it.isPrivateLibraryArtistId() }
         val name = credit.name.cleanCreditName()
         if (name.isBlank() || name.looksLikeTimestamp() || (id == null && name.artistCreditKey() in artistSeparators)) null
         else Artist(name, id)
     }
-    val idsByName = credits.groupBy { it.name.artistCreditKey() }
-        .mapValues { (_, entries) -> entries.mapNotNull { it.id }.distinct() }
-    val added = HashSet<String>()
+    val linked = credits.filter { it.id != null }.groupBy { it.name.artistAliasKey() }
+    val result = LinkedHashMap<String, Artist>()
     for (credit in credits) {
-        val nameKey = credit.name.artistCreditKey()
-        val ids = idsByName.getValue(nameKey)
-        if (credit.id == null && ids.size > 1) continue
-        val id = credit.id ?: ids.singleOrNull()
-        if (added.add(id?.let { "id:$it" } ?: "name:$nameKey")) result += credit.copy(id = id)
+        val aliases = linked[credit.name.artistAliasKey()].orEmpty()
+        val matches = aliases.mapNotNull { it.id }.distinct()
+        val exact = aliases.filter { it.name.artistCreditKey() == credit.name.artistCreditKey() }.mapNotNull { it.id }.distinct()
+        val id = credit.id ?: exact.singleOrNull() ?: matches.singleOrNull()
+        // An ambiguous duplicate has no authority to introduce a third performer with the same name.
+        if (id == null && exact.isNotEmpty()) continue
+        val key = id?.let { "id:$it" } ?: "name:${credit.name.artistCreditKey()}"
+        val previous = result[key]
+        if (previous == null ||
+            previous.name.artistAliasKey() == credit.name.artistAliasKey() &&
+            previous.name.accentCount() < credit.name.accentCount()
+        ) {
+            result[key] = credit.copy(id = id)
+        }
     }
-    return result
+    return result.values.toList()
+}
+
+/** A verified single album lead can be moved within the track's existing credits. */
+fun prioritizeAlbumLead(credits: List<Artist>, albumArtists: List<Artist>): List<Artist> {
+    val lead = albumArtists.singleOrNull()?.id?.takeIf { it.isYouTubeArtistProfileId() } ?: return credits
+    val index = credits.indexOfFirst { it.id == lead }
+    if (index <= 0) return credits
+    return listOf(credits[index]) + credits.filterIndexed { i, _ -> i != index }
 }
 
 private val artistProfileId = Regex("UC[A-Za-z0-9_-]{22}")
 private val artistSeparators = setOf(",", "&", "+", "and", "y", "e", "•", "·", "feat", "feat.", "ft", "ft.", "/", "、", "，", "x")
 private val creditSpaces = Regex("[\\s\\p{Z}]+")
+private val accentMarks = Regex("\\p{M}+")
 private val creditFormatting = Regex("[\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060\\u2066-\\u2069\\uFEFF]")
 
 fun String.isYouTubeArtistProfileId(): Boolean = artistProfileId.matches(this)
@@ -67,11 +82,17 @@ private fun String.isPrivateLibraryArtistId() = startsWith("FEmusic_library_priv
 
 fun String.artistCreditKey(): String = cleanCreditName().lowercase(Locale.ROOT)
 
+fun String.artistAliasKey(): String =
+    Normalizer.normalize(artistCreditKey(), Normalizer.Form.NFD).replace(accentMarks, "")
+
+private fun String.accentCount(): Int = accentMarks.findAll(Normalizer.normalize(this, Normalizer.Form.NFD)).count()
+
 private fun String.cleanCreditName(): String =
     Normalizer.normalize(this, Normalizer.Form.NFC).replace(creditFormatting, "").replace(creditSpaces, " ").trim()
 
 /** A separate provider dialog lists performers even when the row's byline is abbreviated. */
 internal fun performerCreditsFromDialog(response: JsonObject): List<Artist> {
+    val performerHeadings = setOf("performed by", "interpretado por", "interpretada por", "intérpretes")
     val performers = response.arrayAt("onResponseReceivedActions").asSequence()
         .filterIsInstance<JsonObject>()
         .flatMap { action ->
@@ -82,7 +103,7 @@ internal fun performerCreditsFromDialog(response: JsonObject): List<Artist> {
         .mapNotNull { it.objectAt("dismissableDialogContentSectionRenderer") }
         .firstOrNull { section ->
             section.objectAt("title")?.arrayAt("runs").orEmpty().filterIsInstance<JsonObject>()
-                .any { it.textAt("text")?.trim()?.equals("Performed by", ignoreCase = true) == true }
+                .any { it.textAt("text")?.artistCreditKey() in performerHeadings }
         } ?: return emptyList()
     return mergeSongCredits(performers.objectAt("subtitle")?.arrayAt("runs").orEmpty()
         .filterIsInstance<JsonObject>()

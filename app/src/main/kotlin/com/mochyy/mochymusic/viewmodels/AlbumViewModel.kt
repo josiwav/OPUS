@@ -10,6 +10,7 @@ import com.music.innertube.models.AlbumItem
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.utils.reportException
 import com.mochyy.mochymusic.utils.ArtistImageResolver
+import com.mochyy.mochymusic.models.ResolvedSongCredits
 import com.mochyy.mochymusic.utils.ArtistPageCache
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,6 +72,7 @@ constructor(
                 .onSuccess {
                     loadFailed.value = false
                     playlistId.value = it.album.playlistId
+                    ResolvedSongCredits.recordAlbum(it)
                     if (moreByArtist.value.isEmpty()) {
                         it.album.artists?.firstOrNull()?.id?.let(::loadMoreByArtist)
                     }

@@ -7,7 +7,6 @@ import com.music.innertube.models.MusicResponsiveHeaderRenderer
 import com.music.innertube.models.MusicResponsiveListItemRenderer
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.getItems
-import com.music.innertube.models.oddElements
 import com.music.innertube.models.response.BrowseResponse
 import com.music.innertube.models.splitBySeparator
 import com.music.innertube.utils.parseTime
@@ -47,19 +46,9 @@ data class AlbumPage(
         }
 
         fun getArtists(response: BrowseResponse): List<Artist> {
-            val artists = getHeader(response)?.straplineTextOne?.runs?.oddElements()?.map {
-                Artist(
-                    name = it.text,
-                    id = it.navigationEndpoint?.browseEndpoint?.browseId
-                )
-            } ?: response.header?.musicDetailHeaderRenderer?.subtitle?.runs?.splitBySeparator()?.getOrNull(1)?.oddElements()?.map {
-                Artist(
-                    name = it.text,
-                    id = it.navigationEndpoint?.browseEndpoint?.browseId
-                )
-            } ?: emptyList()
-
-            return artists
+            val credits = getHeader(response)?.straplineTextOne?.runs
+                ?: response.header?.musicDetailHeaderRenderer?.subtitle?.runs?.splitBySeparator()?.getOrNull(1)
+            return songCredits(listOf(credits.orEmpty()))
         }
 
         private fun getHeader(response: BrowseResponse): MusicResponsiveHeaderRenderer? {
@@ -89,9 +78,11 @@ data class AlbumPage(
             return SongItem(
                 id = renderer.playlistItemData?.videoId ?: return null,
                 title = PageHelper.extractRuns(renderer.flexColumns, "MUSIC_VIDEO").firstOrNull()?.text ?: return null,
-                artists = songCredits(renderer.flexColumns.getOrNull(1)
-                    ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.splitBySeparator().orEmpty())
-                    .ifEmpty { album?.artists.orEmpty() },
+                artists = prioritizeAlbumLead(
+                    songCredits(renderer.flexColumns.getOrNull(1)
+                        ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.splitBySeparator().orEmpty()),
+                    album?.artists.orEmpty(),
+                ),
                 album = album?.let {
                     Album(it.title, it.browseId)
                 } ?: renderer.flexColumns.getOrNull(2)?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()?.let {

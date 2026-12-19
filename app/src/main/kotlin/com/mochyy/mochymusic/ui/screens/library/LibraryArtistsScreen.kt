@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -59,7 +61,7 @@ fun LibraryArtistsScreen(
                 null -> count
             }
         },
-        thumbnailOf = { it.artist.thumbnailUrl },
+        thumbnailOf = { rememberArtistPortrait(it.id, it.title, it.artist.thumbnailUrl) },
         roundThumbnails = true,
         onClick = { artist -> navController.navigate("artist/${artist.id}") },
         onLongClick = { artist ->

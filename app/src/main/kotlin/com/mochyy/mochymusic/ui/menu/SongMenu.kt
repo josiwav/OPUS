@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
+
 import com.mochyy.mochymusic.models.displayArtists
 import com.mochyy.mochymusic.models.isProviderRecording
 import com.music.innertube.pages.isYouTubeArtistProfileId
@@ -243,7 +245,7 @@ fun SongMenu(
                         contentAlignment = Alignment.Center,
                     ) {
                         AsyncImage(
-                            model = artist.thumbnailUrl,
+                            model = rememberArtistPortrait(artist.id, artist.name, artist.thumbnailUrl),
                             contentDescription = null,
                             modifier = Modifier
                                 .size(ListThumbnailSize)

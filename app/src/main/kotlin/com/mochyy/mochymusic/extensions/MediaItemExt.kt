@@ -77,14 +77,18 @@ private fun MediaMetadata.buildMediaItem() = MediaItem.Builder()
     .build()
 
 /** Refresh only credits for the same recording, keeping the media source and queue extras. */
-fun MediaItem.withProviderCredits(detail: MediaMetadata, browseId: String? = null): MediaItem {
+fun MediaItem.withProviderCredits(
+    detail: MediaMetadata,
+    browseId: String? = null,
+    canonical: Boolean = false,
+): MediaItem {
     val current = metadata ?: return this
     if (detail.id != current.id || current.localUri != null ||
         SongEdits.of(current.id)?.artistList != null
     ) return this
     val storedCredits = current.artists.map { Artist(name = it.name, id = it.id) }
     val detailCredits = detail.artists.map { Artist(name = it.name, id = it.id) }
-    val artists = if (detailCredits.size >= storedCredits.size) mergeSongCredits(detailCredits, storedCredits)
+    val artists = if (canonical) mergeSongCredits(detailCredits, storedCredits)
         else mergeSongCredits(storedCredits, detailCredits)
     val mapped = artists.map { MediaMetadata.Artist(id = it.id, name = it.name) }
     val endpoint = browseId ?: creditsBrowseId
@@ -92,7 +96,8 @@ fun MediaItem.withProviderCredits(detail: MediaMetadata, browseId: String? = nul
     val display = mapped.joinToString { it.name }
     return buildUpon()
         .setTag(current.copy(artists = mapped))
-        .setMediaMetadata(mediaMetadata.buildUpon().setArtist(display).setSubtitle(display).build())
+        .setMediaMetadata(mediaMetadata.buildUpon().setArtist(display).setSubtitle(display)
+            .setAlbumArtist(mapped.firstOrNull()?.name).build())
         .build()
         .withCreditsBrowseId(endpoint)
 }

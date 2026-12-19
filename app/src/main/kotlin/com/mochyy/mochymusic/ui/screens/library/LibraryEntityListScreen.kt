@@ -40,7 +40,7 @@ fun <T> LibraryEntityListScreen(
     idOf: (T) -> String,
     nameOf: (T) -> String,
     subtitleOf: (T) -> String?,
-    thumbnailOf: (T) -> String?,
+    thumbnailOf: @Composable (T) -> String?,
     onClick: (T) -> Unit,
     onLongClick: (T) -> Unit,
     modifier: Modifier = Modifier,

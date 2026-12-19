@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">הדרכה וינטג\'</string>
-    <string name="opus_guide_intro">נסה את הפקדים Vintage בארבעה צעדים. אתה יכול לחזור על המדריך ממערכת או מעזרה.</string>
+    <string name="opus_guide_intro">אתה יכול לחזור על המדריך ממערכת או מעזרה.</string>
     <string name="opus_guide_count">%1$d מתוך %2$d</string>
     <string name="opus_guide_wheel">סובב את ההגה</string>
     <string name="opus_guide_wheel_help">החלק אצבע מסביב להגה כדי לעבור בתפריט.</string>

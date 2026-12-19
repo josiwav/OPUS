@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -52,6 +54,7 @@ import app.podium.core.designsystem.component.LocalOverlayHost
 import app.podium.core.designsystem.shell.ScreenHeader
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.podium.core.designsystem.component.OverlayHost
+import app.podium.core.designsystem.shell.ShellPalette
 import app.podium.core.designsystem.shell.ShellPlaybackLayout
 import app.podium.core.designsystem.theme.LocalPodiumColors
 import app.podium.core.designsystem.theme.PodiumTheme
@@ -105,8 +108,6 @@ import app.podium.feature.nowplaying.LocalNostalgicTraySession
 import app.podium.feature.nowplaying.LocalShellPlaybackSurface
 import app.podium.feature.nowplaying.NostalgicTraySession
 import app.podium.feature.settings.DeviceSettingsRepository
-import com.mochyy.mochymusic.ui.component.AppNavigationBar
-import com.mochyy.mochymusic.ui.screens.Screens
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -138,43 +139,22 @@ internal class GuidePractice(
         else -> null
     }
     var page by mutableStateOf(initialPage())
-    var demoRevision by mutableStateOf(0)
-        private set
     var playerOpen by mutableStateOf(false)
     var devices by mutableStateOf(false)
     var displayOff by mutableStateOf(false)
     var designLayout by mutableStateOf<ShellPlaybackLayout?>(null)
     var designSpectrum by mutableStateOf<Boolean?>(null)
     var showDesignResult by mutableStateOf(false)
-    var modernPreview by mutableStateOf(false)
     var scan by mutableStateOf(0)
     private var played = false
     private var skippedTrack = false
-    private var sought = false
     private var shortcutsRevealed = false
     private var shortcutsTurned = false
     private var raisedVolume = false
     private var sawDevices = false
 
-    fun resetDemo() {
-        page = initialPage()
-        playerOpen = false
-        devices = false
-        displayOff = false
-        designLayout = null
-        designSpectrum = null
-        showDesignResult = false
-        modernPreview = false
-        scan = 0
-        overlay.dismiss()
-        player.resetDemo()
-        volume.set(.4f)
-        demoRevision++
-    }
-
     fun input(input: PodiumInput) {
         val oldPage = page
-        val wasOff = displayOff
         val oldItem = player.snapshot.value.item?.uid
         val oldIntent = player.snapshot.value.intent
         val consumed = handleInput(input)
@@ -189,22 +169,17 @@ internal class GuidePractice(
                 playbackPass()
             }
             GuideStep.CONTEXT -> if (shortcutsRevealed && consumed && input is PodiumInput.Rotate && input.detents != 0) shortcutsTurned = true
-            GuideStep.DISPLAY_OFF -> if (wasOff && !displayOff && input is PodiumInput.Press) onPassed(step)
             else -> Unit
         }
     }
 
     private fun playbackPass() {
-        if (played && skippedTrack && sought) onPassed(step)
+        if (played && skippedTrack) onPassed(step)
     }
 
     fun seekPractice(direction: Int) {
         val position = player.positionMs()
         player.seekTo(position + direction * 5_000)
-        if (kotlin.math.abs(player.positionMs() - position) >= 1_000L) {
-            sought = true
-            playbackPass()
-        }
     }
 
     fun revealedShortcuts() {
@@ -241,7 +216,7 @@ internal class GuidePractice(
         if (input is PodiumInput.LongPress) {
             when (input.button) {
                 WheelButton.MENU -> { page = null; devices = false; playerOpen = false }
-                WheelButton.PLAY_PAUSE -> if (step == GuideStep.DISPLAY_OFF) displayOff = true
+                WheelButton.PLAY_PAUSE -> if (step == GuideStep.CONTROLS) displayOff = true
                 WheelButton.NEXT -> if (step == GuideStep.PLAY) { scan = 1 }
                 WheelButton.PREVIOUS -> if (step == GuideStep.PLAY) { scan = -1 }
                 WheelButton.CENTER -> Unit
@@ -262,7 +237,7 @@ internal class GuidePractice(
 
 @Composable
 internal fun rememberGuidePractice(guide: GuideState, step: GuideStep?): GuidePractice? {
-    val practicing = guide.phase == LessonPhase.Practice
+    val practicing = guide.phase != LessonPhase.Demonstration
     val context = LocalContext.current
     val names = listOf(stringResource(R.string.opus_guide_demo_track), stringResource(R.string.opus_guide_demo_track_two))
     val artist = stringResource(R.string.app_name)
@@ -301,10 +276,13 @@ internal fun GuideDisplay(
     online: OnlineRepository,
     settings: DeviceSettingsRepository,
     inSpace: Boolean,
-    gesture: GuideGesture,
+    palette: ShellPalette,
+    reducedMotion: Boolean,
+    openPracticeSpace: () -> Boolean,
 ) {
     val step = practice.step
-    LaunchedEffect(practice, practice.scan) {
+    LaunchedEffect(practice, practice.scan, guide.phase) {
+        if (guide.phase != LessonPhase.Practice) return@LaunchedEffect
         val direction = practice.scan
         if (direction == 0) return@LaunchedEffect
         while (true) {
@@ -325,7 +303,7 @@ internal fun GuideDisplay(
         }
     }
     val immersive = remember(practice) { ImmersiveHost() }
-    val tray = remember(practice, practice.demoRevision) { NostalgicTraySession(initiallyShown = step == GuideStep.CONTEXT) }
+    val tray = remember(practice) { NostalgicTraySession(initiallyShown = step == GuideStep.CONTEXT) }
     val chrome = remember(practice) { PlaybackChrome() }
     CompositionLocalProvider(
         LocalInputRouter provides practice.router,
@@ -337,9 +315,9 @@ internal fun GuideDisplay(
         val player = practice.playerOpen || step == GuideStep.PLAY || step == GuideStep.CONTEXT ||
             (step == GuideStep.DESIGN && practice.showDesignResult)
         val designPractice = step == GuideStep.DESIGN && guide.phase == LessonPhase.Practice && practice.page == GuidePage.PLAYBACK_DESIGN
-        val menu = !player && !designPractice && !practice.devices && !practice.modernPreview &&
+        val menu = !player && !designPractice && !practice.devices &&
             step != GuideStep.STICKERS && step.isCheckpoint
-        val practiceSettings = remember(practice, practice.demoRevision, settings) { object : DeviceSettingsRepository by settings {
+        val practiceSettings = remember(practice, settings) { object : DeviceSettingsRepository by settings {
             override val shellPlaybackLayout = MutableStateFlow(settings.shellPlaybackLayout.value)
             override val nostalgicNowPlaying = MutableStateFlow(settings.nostalgicNowPlaying.value)
             override val shellReduceTransparency = MutableStateFlow(settings.shellReduceTransparency.value)
@@ -365,7 +343,13 @@ internal fun GuideDisplay(
         val page = practice.page
         val preview by practice.player.snapshot.collectAsStateWithLifecycle()
         val presentation = rememberVintagePlaybackPresentation(preview, player, player)
-        BoxWithConstraints(Modifier.fillMaxSize().semantics { paneTitle = title }) {
+        val openSpace = stringResource(R.string.opus_guide_space)
+        BoxWithConstraints(Modifier.fillMaxSize().semantics {
+            paneTitle = title
+            if (step == GuideStep.PINCH && guide.phase == LessonPhase.Practice) {
+                customActions = listOf(CustomAccessibilityAction(openSpace, openPracticeSpace))
+            }
+        }) {
             if (!step.isCheckpoint) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(
@@ -399,10 +383,12 @@ internal fun GuideDisplay(
                         }
                     }
                 ) {
-                    if (practice.displayOff) {
+                    if (guide.phase == LessonPhase.Demonstration) {
+                        ModelStage(step, palette, Modifier.fillMaxSize(), reducedMotion = reducedMotion)
+                    } else if (practice.displayOff) {
                         val label = stringResource(R.string.opus_guide_display_off)
                         Box(Modifier.fillMaxSize().background(Color.Black).semantics { contentDescription = label })
-                    } else key(practice, practice.demoRevision) {
+                    } else key(practice) {
                         Column(Modifier.fillMaxSize()) {
                             if (player || menu || practice.devices) {
                                 CompositionLocalProvider(LocalPodiumColors provides presentation.colors, LocalAlbumTone provides presentation.tone) {
@@ -451,21 +437,6 @@ internal fun GuideDisplay(
                                         devices = emptyList(), pending = null, error = null, onSelect = {}, onMore = {},
                                     )
                                     page == GuidePage.PLAYBACK_DESIGN -> app.podium.feature.settings.ShellPlaybackSettings(practiceSettings)
-                                    step == GuideStep.INTERFACES && practice.modernPreview -> Column(
-                                        Modifier.fillMaxSize().padding(vertical = 4.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center,
-                                    ) {
-                                        PodiumText(stringResource(R.string.home), PodiumTheme.type.row, PodiumTheme.colors.labelPrimary)
-                                        AppNavigationBar(
-                                            navigationItems = listOf(Screens.Home, Screens.Search, Screens.Library, Screens.Vintage),
-                                            currentRoute = Screens.Home.route,
-                                            selectedTabRoute = Screens.Home.route,
-                                            onItemClick = { _, _ -> },
-                                            modifier = Modifier.guideContact(gesture, GuideContact.VintageTab),
-                                            obscured = { true },
-                                        )
-                                    }
                                     step == GuideStep.STICKERS -> Unit
                                     page == GuidePage.LIBRARY -> MusicScreen(library, {}, {}, {}, {}, {}, {})
                                     page == GuidePage.FAVORITES -> EmptyState(
@@ -530,15 +501,15 @@ internal fun GuideSpaceNavigation(guide: GuideState, step: GuideStep) {
 private fun GuideNavigation(guide: GuideState, step: GuideStep) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         if (step.isCheckpoint) {
-            if (step.station > 1) GuideKey(stringResource(R.string.previous), guide::back, Modifier.weight(1f))
+            if (step.station > 1 && guide.phase != LessonPhase.Success) GuideKey(stringResource(R.string.previous), guide::back, Modifier.weight(1f))
             else Box(Modifier.weight(1f))
-            if (guide.phase == LessonPhase.Ready) {
-                GuideKey(stringResource(R.string.opus_guide_preview), { guide.practice(step) }, Modifier.weight(1f))
+            when (guide.phase) {
+                LessonPhase.Demonstration -> GuideKey(stringResource(R.string.opus_guide_preview),
+                    { guide.finishDemonstration(step) }, Modifier.weight(1f))
+                LessonPhase.Practice -> GuideKey(stringResource(R.string.retry),
+                    { guide.repeatDemonstration(step) }, Modifier.weight(1f))
+                LessonPhase.Success -> Box(Modifier.weight(1f))
             }
-            GuideKey(
-                stringResource(if (step == GuideStep.INTERFACES) R.string.opus_guide_finish else R.string.next),
-                guide::next, Modifier.weight(1f),
-            )
         } else {
             GuideKey(stringResource(R.string.onb_skip), guide::skip, Modifier.weight(1f))
             GuideKey(stringResource(R.string.onb_continue_button), guide::begin, Modifier.weight(1f))
@@ -599,7 +570,6 @@ internal fun GuideInstruction(step: GuideStep, maxHeight: Dp? = null, guide: Gui
         GuideStep.PLAY -> R.string.opus_guide_play to R.string.opus_guide_play_help
         GuideStep.CONTEXT -> R.string.opus_guide_shortcuts to R.string.opus_guide_shortcuts_help
         GuideStep.CONTROLS -> R.string.opus_guide_volume to R.string.opus_guide_volume_help
-        GuideStep.DISPLAY_OFF -> R.string.opus_guide_display to R.string.opus_guide_display_help
         GuideStep.DESIGN -> R.string.opus_guide_design to R.string.opus_guide_design_help
         GuideStep.PINCH -> R.string.opus_guide_space to R.string.opus_guide_space_help
         GuideStep.STICKERS -> R.string.opus_guide_stickers to R.string.opus_guide_stickers_help
@@ -629,7 +599,11 @@ internal fun GuideInstruction(step: GuideStep, maxHeight: Dp? = null, guide: Gui
                 fontSize = 12.sp, maxLines = Int.MAX_VALUE,
             )
         }
-        val copy = if (step == GuideStep.INTERFACES) stringResource(line, stringResource(R.string.opus_vintage_mode)) else stringResource(line)
+        val copy = when (step) {
+            GuideStep.INTERFACES -> stringResource(line, stringResource(R.string.opus_vintage_mode))
+            GuideStep.CONTROLS -> stringResource(line) + " " + stringResource(R.string.opus_guide_display_help)
+            else -> stringResource(line)
+        }
         PodiumText(copy, PodiumTheme.type.caption, colors.labelPrimary, fontSize = 12.sp, maxLines = Int.MAX_VALUE)
     }
 }
@@ -641,12 +615,6 @@ internal class GuidePlayer(private val tracks: List<NowPlayingItem>) : PlaybackC
     override val favorites = MutableStateFlow(emptySet<TrackId>())
     private var position = 14_000L
     private var startedAt = 0L
-    fun resetDemo() {
-        position = 14_000L
-        startedAt = 0L
-        snapshot.value = PlaybackSnapshot(item = tracks.first(), status = PlaybackStatus.Paused(PauseReason.USER))
-        favorites.value = emptySet()
-    }
     override fun positionMs(): Long {
         val elapsed = if (snapshot.value.intent == PlayIntent.PLAY) android.os.SystemClock.elapsedRealtime() - startedAt else 0L
         return (position + elapsed).coerceAtMost(snapshot.value.item?.durationMs ?: 180_000)

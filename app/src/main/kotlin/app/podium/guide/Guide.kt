@@ -17,7 +17,7 @@ internal class GuideStore(
     fun initialStep(): GuideStep? {
         if (prefs.getInt("version", 0) == VERSION) {
             return prefs.getString("step", null)?.let { name ->
-                if (name == "LANGUAGE") GuideStep.OFFER else GuideStep.entries.find { it.name == name }
+                savedStep(name)
             }
         }
         return GuideStep.OFFER
@@ -46,7 +46,13 @@ internal class GuideStore(
     }
 
     fun replayStep(): GuideStep? =
-        prefs.getString("replay_step", null)?.let { name -> GuideStep.entries.find { it.name == name && it.isCheckpoint } }
+        prefs.getString("replay_step", null)?.let(::savedStep)?.takeIf(GuideStep::isCheckpoint)
+
+    private fun savedStep(name: String): GuideStep? = when (name) {
+        "LANGUAGE" -> GuideStep.OFFER
+        "DISPLAY_OFF" -> GuideStep.CONTROLS
+        else -> GuideStep.entries.firstOrNull { it.name == name }
+    }
 
     fun replay(step: GuideStep?) {
         prefs.edit().putString("replay_step", step?.name).apply()
@@ -64,32 +70,18 @@ internal class GuideStore(
     }
 }
 
-internal enum class GuideStep(val station: Int, val title: String, val line: String, val demo: String = title) {
-    OFFER(0, "Explore the updated tutorial", "Try the current Podium controls whenever you like. You can also open Tutorial from System."),
-    WELCOME(0, "Welcome to Podium", "Discover the essential Vintage controls.", "A model of your Podium."),
-    TURN(1, "Turn the Wheel", "Slide a finger around the Wheel to move the focus. Try it on the model.", "The Wheel moves the focus through a menu."),
-    CENTER(2, "Press the center", "Press the center to open the highlighted item.", "The center opens the highlighted item."),
-    MENU(3, "Press Menu to go back", "Press Menu to go back, or hold it to return Home.", "Menu goes back. Holding Menu returns Home."),
-    PLAY(4, "Playback controls", "Press Play/Pause. Use the sides of the Wheel to skip, or hold them to scan in a seekable track.", "Practice Play/Pause and skip on the Wheel."),
-    CONTEXT(5, "Spectrum shortcuts", "In Now Playing with Spectrum active, double-tap the center to reveal and focus the controls. Then turn the Wheel and confirm a choice.", "The center reveals the contextual controls."),
-    CONTROLS(6, "Volume, devices and power", "Change the volume and open Devices. Paired devices, connected devices and the actual or estimated output are shown separately. Hold Play/Pause to switch off the Podium display. Any Wheel press wakes it. Locking Android can leave audio playing. Turn off Podium in System closes the app.", "Practice changing the volume, viewing the output and switching the display off."),
-    DISPLAY_OFF(7, "Display", "Hold Play/Pause to switch off the display."),
-    DESIGN(8, "Personalize Podium", "Try the available finishes, display and playback layouts. Spectrum and the controls bar keep their existing behavior."),
-    PINCH(9, "Step outside", "Pinch two fingers together on the shell to open Space. You can also open Stickers from Customization.", "Two fingers pinch together to open Space."),
-    STICKERS(10, "Make it yours", "Choose a sticker, then move it. Use two fingers to rotate or resize it. It settles in a free part of the shell. You can use your own photos in Podium.", "Choose and position a demo sticker."),
-    INTERFACES(11, "Two modes", "Press the power-off button to open Modern Mode. Use the Vintage tab to return. Each mode keeps its own design settings.", "Switch modes and try the Modern Mode tabs."),
-    ;
+internal enum class GuideStep(val station: Int) {
+    OFFER(0), WELCOME(0), TURN(1), CENTER(2), MENU(3), PLAY(4), CONTEXT(5),
+    CONTROLS(6), DESIGN(7), PINCH(8), STICKERS(9), INTERFACES(10);
 
-    val isCheckpoint: Boolean get() = station != 0
-    val isEssentials: Boolean get() = station <= ESSENTIAL_CHECKPOINTS
+    val isCheckpoint: Boolean get() = station > 0
 
     companion object {
-        const val CHECKPOINTS = 11
-        const val ESSENTIAL_CHECKPOINTS = 4
+        val CHECKPOINTS get() = INTERFACES.station
     }
 }
 
-internal enum class LessonPhase { Demonstration, Ready, Practice }
+internal enum class LessonPhase { Demonstration, Practice, Success }
 
 @Stable
 internal class GuideState(
@@ -104,13 +96,7 @@ internal class GuideState(
     private var replaying = false
 
     fun finishDemonstration(step: GuideStep) {
-        if (this.step == step && phase == LessonPhase.Demonstration) {
-            phase = if (step.isEssentials) LessonPhase.Practice else LessonPhase.Ready
-        }
-    }
-
-    fun practice(step: GuideStep) {
-        if (this.step == step && phase == LessonPhase.Ready) phase = LessonPhase.Practice
+        if (this.step == step && phase == LessonPhase.Demonstration) phase = LessonPhase.Practice
     }
 
     fun offer() {
@@ -133,11 +119,9 @@ internal class GuideState(
         show(GuideStep.TURN)
     }
 
-    fun next() {
-        val current = step ?: return
-        if (!current.isCheckpoint) return
-        if (current.isEssentials && (current !in passed || phase != LessonPhase.Practice)) return
-        val next = if (current == GuideStep.PLAY) null else GuideStep.entries.getOrNull(current.ordinal + 1)
+    fun next(current: GuideStep) {
+        if (step != current || phase != LessonPhase.Success) return
+        val next = GuideStep.entries.getOrNull(current.ordinal + 1)
         if (next == null) close(skipped = false) else show(next)
     }
 
@@ -152,13 +136,15 @@ internal class GuideState(
     }
 
     fun repeatDemonstration(current: GuideStep) {
-        if (step == current && phase == LessonPhase.Practice && current !in passed) {
+        if (step == current && phase == LessonPhase.Practice) {
             phase = LessonPhase.Demonstration
         }
     }
 
     fun pass(current: GuideStep) {
-        if (step == current && current.isCheckpoint && phase == LessonPhase.Practice) passed = passed + current
+        if (step != current || !current.isCheckpoint || phase != LessonPhase.Practice) return
+        passed = passed + current
+        phase = LessonPhase.Success
     }
 
     fun tryModern(onOpen: () -> Unit) {
@@ -170,8 +156,8 @@ internal class GuideState(
     fun skip() = close(skipped = true)
 
     private fun show(next: GuideStep) {
-        if (next.isEssentials) passed = passed - next
-        phase = if (next in passed) LessonPhase.Practice else LessonPhase.Demonstration
+        passed = passed - next
+        phase = LessonPhase.Demonstration
         step = next
         if (replaying) store.replay(next) else store.checkpoint(next)
     }

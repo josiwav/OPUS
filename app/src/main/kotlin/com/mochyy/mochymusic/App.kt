@@ -84,6 +84,7 @@ class App : Application(), SingletonImageLoader.Factory {
 
         AppLanguage.initialize(this)
         CrashHandler.install(this)
+        com.mochyy.mochymusic.utils.ArtistImageResolver.initialize(this)
 
         // share one okhttp connection pool and dispatcher between innertube, coil, and the rest of the app
         YouTube.configureSharedPool(AppProxy.connectionPool, AppProxy.dispatcher)
@@ -105,6 +106,29 @@ class App : Application(), SingletonImageLoader.Factory {
                 musicDatabase.query { purgeTimestampArtists() }
             } catch (e: Exception) {
                 reportException(e)
+            }
+        }
+
+        if (isMainProcess(this)) applicationScope.launch(Dispatchers.IO) {
+            val repair = getSharedPreferences("opus_provider_credit_repair", MODE_PRIVATE)
+            if (!repair.getBoolean("completed", false)) {
+                try {
+                    var cursor = repair.getString("cursor", "").orEmpty()
+                    while (true) {
+                        val next = musicDatabase.repairProviderCreditBatch(cursor)
+                        if (next == null) {
+                            repair.edit().putBoolean("completed", true).remove("cursor").apply()
+                            break
+                        }
+                        cursor = next
+                        repair.edit().putString("cursor", cursor).apply()
+                        kotlinx.coroutines.delay(50)
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    reportException(e)
+                }
             }
         }
 

@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.utils.displayArtwork
+
+import com.mochyy.mochymusic.models.artistCreditText
+import com.mochyy.mochymusic.models.displayArtists
+
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.drawWithCache
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
@@ -460,7 +465,7 @@ fun AllTimeHitsCard(
     modifier: Modifier = Modifier,
 ) {
     val artistName = when (item) {
-        is SongItem -> item.artists.joinToString(", ") { it.name }
+        is SongItem -> item.artistCreditText()
         is AlbumItem -> item.artists?.joinToString(", ") { it.name } ?: ""
         is ArtistItem -> item.title
         is PlaylistItem -> item.author?.name ?: ""
@@ -843,7 +848,7 @@ fun HomeScreen(
         HomeCoverCard(
             title = localItem.title,
             subtitle = when (localItem) {
-                is Song -> localItem.artists.joinToString(", ") { it.name }
+                is Song -> localItem.displayArtists.joinToString(", ") { it.name }
                 is Album -> localItem.artists.joinToString(", ") { it.name }
                 is Playlist -> pluralStringResource(R.plurals.n_song, localItem.songCount, localItem.songCount)
                 is Artist -> null
@@ -961,12 +966,12 @@ fun HomeScreen(
         HomeCoverCard(
             title = item.title,
             subtitle = when (item) {
-                is SongItem -> item.artists.joinToString(", ") { it.name }
+                is SongItem -> item.artistCreditText()
                 is AlbumItem -> joinByBullet(item.artists?.joinToString(", ") { it.name }, item.year?.toString())
                 is ArtistItem -> null
                 is PlaylistItem -> joinByBullet(item.author?.name, item.songCountText)
             },
-            thumbnailUrl = item.thumbnail,
+            thumbnailUrl = item.displayArtwork(),
             circular = item is ArtistItem,
             isActive = item.id in listOf(mediaMetadataState?.value?.album?.id, mediaMetadataState?.value?.id),
             isPlaying = isPlayingNow,
@@ -1095,7 +1100,7 @@ fun HomeScreen(
             thumbnailUrl = song.song.thumbnailUrl,
             songId = song.id,
             title = song.song.title,
-            subtitle = song.artists.joinToString(", ") { it.name },
+            subtitle = song.displayArtists.joinToString(", ") { it.name },
             isActive = song.id == mediaMetadataState?.value?.id,
             isPlaying = isPlayingNow,
             rank = index + 1,
@@ -1110,7 +1115,7 @@ fun HomeScreen(
             thumbnailUrl = song.song.thumbnailUrl,
             songId = song.id,
             title = song.song.title,
-            subtitle = song.artists.joinToString(", ") { it.name },
+            subtitle = song.displayArtists.joinToString(", ") { it.name },
             isActive = song.id == mediaMetadataState?.value?.id,
             isPlaying = isPlayingNow,
             onClick = { playSong(song) },
@@ -1242,7 +1247,7 @@ fun HomeScreen(
                 HomeHopInCard(
                     title = localItem.title,
                     subtitle = when (localItem) {
-                        is Song -> localItem.artists.joinToString(", ") { it.name }
+                        is Song -> localItem.displayArtists.joinToString(", ") { it.name }
                         is Album -> localItem.artists.joinToString(", ") { it.name }
                         is Playlist -> pluralStringResource(R.plurals.n_song, localItem.songCount, localItem.songCount)
                         is Artist -> null

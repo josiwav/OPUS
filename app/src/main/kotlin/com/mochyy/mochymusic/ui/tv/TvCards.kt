@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.tv
 
+import com.mochyy.mochymusic.utils.displayArtwork
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -118,7 +120,7 @@ internal fun TvShelf(
                     TvItemCard(
                         title = item.title,
                         subtitle = item.tvSubtitle(),
-                        thumbnailUrl = item.thumbnail,
+                        thumbnailUrl = item.displayArtwork(),
                         round = item is ArtistItem,
                         transformKey = tvTransformKey(item),
                         onFocused = onFocused?.let { { it(item) } },

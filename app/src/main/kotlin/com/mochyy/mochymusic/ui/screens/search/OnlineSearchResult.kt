@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.utils.displayArtwork
+
 import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -519,9 +521,10 @@ private fun TopResultCard(
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
 
-        if (item.thumbnail != null) {
+        val artwork = item.displayArtwork()
+        if (artwork != null) {
             AsyncImage(
-                model = item.thumbnail?.resize(256, 256),
+                model = artwork.resize(256, 256),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -554,7 +557,7 @@ private fun TopResultCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SearchArtwork(
-                url = item.thumbnail,
+                url = artwork,
                 size = 86.dp,
                 circle = item is ArtistItem,
                 corner = 8.dp,
@@ -690,7 +693,7 @@ private fun ResultRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SearchArtwork(
-                url = item.thumbnail,
+                url = item.displayArtwork(),
                 size = 46.dp,
                 circle = item is ArtistItem,
                 sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),

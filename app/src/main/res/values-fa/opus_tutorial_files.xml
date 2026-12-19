@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">آموزش وینتیج</string>
-    <string name="opus_guide_intro">کنترل‌های Vintage را در چهار مرحله امتحان کنید. می توانید آموزش را از System یا Help تکرار کنید.</string>
+    <string name="opus_guide_intro">می توانید آموزش را از System یا Help تکرار کنید.</string>
     <string name="opus_guide_count">%1$d از %2$d</string>
     <string name="opus_guide_wheel">چرخ را بچرخانید</string>
     <string name="opus_guide_wheel_help">برای حرکت در منو، انگشت خود را دور چرخ حرکت دهید.</string>

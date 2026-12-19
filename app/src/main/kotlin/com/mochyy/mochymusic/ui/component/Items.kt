@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.utils.displayArtwork
+
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
+
 import com.mochyy.mochymusic.models.displayArtists
 
 import com.mochyy.mochymusic.models.artistCreditText
@@ -579,7 +583,7 @@ fun ArtistListItem(
     badges = badges,
     thumbnailContent = {
         AsyncImage(
-            model = rememberThumbnailRequest(artist.artist.thumbnailUrl, 256),
+            model = rememberThumbnailRequest(rememberArtistPortrait(artist.id, artist.title, artist.artist.thumbnailUrl), 256),
             contentDescription = null,
             modifier = Modifier
                 .size(ListThumbnailSize)
@@ -607,7 +611,7 @@ fun ArtistGridItem(
     badges = badges,
     thumbnailContent = {
         AsyncImage(
-            model = artist.artist.thumbnailUrl?.resize(544, 544),
+            model = rememberArtistPortrait(artist.id, artist.title, artist.artist.thumbnailUrl)?.resize(544, 544),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -965,7 +969,7 @@ fun YouTubeListItem(
             badges = badges,
             thumbnailContent = {
                 ItemThumbnail(
-                    thumbnailUrl = item.thumbnail,
+                    thumbnailUrl = item.displayArtwork(),
                     albumIndex = albumIndex,
                     isSelected = isSelected,
                     isActive = isActive,
@@ -1048,7 +1052,7 @@ fun YouTubeGridItem(
     badges = badges,
     thumbnailContent = {
         ItemThumbnail(
-            thumbnailUrl = item.thumbnail,
+            thumbnailUrl = item.displayArtwork(),
             isActive = isActive,
             isPlaying = isPlaying,
             shape = if (item is ArtistItem) CircleShape else GridThumbnailShape,

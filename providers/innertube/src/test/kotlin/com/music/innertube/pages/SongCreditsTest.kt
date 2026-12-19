@@ -99,6 +99,34 @@ class SongCreditsTest {
         assertEquals(listOf(Artist("Verified", leadId), Artist("Unverified", null)), credits)
     }
 
+    @Test
+    fun creditsKeepTheAccentedNameAndTheTypedProfileForTheSameRecording() {
+        val alvaro = Artist("Alvaro Diaz", "UCoHRmfxqEHTHoNTddLS3ErQ")
+        val tainy = Artist("Tainy", "UCeN6GRz4bN054slorYxms0w")
+        val expected = listOf(alvaro.copy(name = "Álvaro Díaz"), tainy)
+        val merged = mergeSongCredits(listOf(alvaro, tainy), listOf(Artist("y", "LAlegacy"), Artist("Álvaro Díaz", null)))
+        assertEquals(expected, merged)
+        assertEquals(expected, mergeSongCredits(merged, listOf(alvaro, tainy)))
+    }
+
+    @Test
+    fun albumLeadMovesOnlyWhenTheExactTrackAlreadyCreditsThatIdentity() {
+        val alvaro = Artist("Álvaro Díaz", "UCoHRmfxqEHTHoNTddLS3ErQ")
+        val tainy = Artist("Tainy", "UCeN6GRz4bN054slorYxms0w")
+        val collaboratorFirst = listOf(tainy, alvaro)
+        assertEquals(listOf(alvaro, tainy), prioritizeAlbumLead(collaboratorFirst, listOf(alvaro)))
+        assertEquals(listOf(tainy), prioritizeAlbumLead(listOf(tainy), listOf(alvaro)))
+        assertEquals(collaboratorFirst, prioritizeAlbumLead(collaboratorFirst, listOf(alvaro, tainy)))
+    }
+
+    @Test
+    fun matchingAccentsNeverReplaceTwoDistinctArtistProfiles() {
+        val linked = listOf(Artist("Jose", leadId), Artist("José", otherId))
+        assertEquals(linked, mergeSongCredits(linked, listOf(Artist("JOSÉ", null))))
+        assertEquals(listOf(Artist("Jose", null), Artist("José", null)),
+            mergeSongCredits(listOf(Artist("Jose", null), Artist("José", null)), emptyList()))
+    }
+
     private val leadId = "UCnAcxgRZ065f_eXK1o85c1w"
     private val otherId = "UCc8qwNDy-XWx8P3qMx1b6Wg"
 

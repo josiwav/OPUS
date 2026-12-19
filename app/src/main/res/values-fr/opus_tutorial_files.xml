@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Tutoriel vintage</string>
-    <string name="opus_guide_intro">Essayez les commandes Vintage en quatre étapes. Vous pouvez répéter le didacticiel à partir du système ou de l\'aide.</string>
+    <string name="opus_guide_intro">Vous pouvez répéter le didacticiel à partir du système ou de l\'aide.</string>
     <string name="opus_guide_count">%1$d sur %2$d</string>
     <string name="opus_guide_wheel">Tourne la roue</string>
     <string name="opus_guide_wheel_help">Faites glisser un doigt autour de la molette pour vous déplacer dans le menu.</string>

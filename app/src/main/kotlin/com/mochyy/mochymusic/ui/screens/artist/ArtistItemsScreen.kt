@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.utils.displayArtwork
+
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -377,7 +379,7 @@ fun ArtistItemsScreen(
                             SubpageSquareCell(
                                 title = item.title,
                                 subtitle = cellSubtitle(item),
-                                thumbnailUrl = item.thumbnail,
+                                thumbnailUrl = item.displayArtwork(),
                                 round = item is ArtistItem,
                                 sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),
                                 isActive = active,
@@ -393,7 +395,7 @@ fun ArtistItemsScreen(
             else -> itemsIndexed(rows, key = { _, it -> it.id }, contentType = { _, _ -> "row" }) { position, item ->
                 val active = item is AlbumItem && item.id == mediaMetadata?.album?.id
                 PlaylistTrackRow(
-                    thumbnailUrl = item.thumbnail,
+                    thumbnailUrl = item.displayArtwork(),
                     songId = (item as? SongItem)?.id,
                     title = item.title,
                     subtitle = cellSubtitle(item).orEmpty(),

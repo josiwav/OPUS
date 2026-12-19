@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Vintage tutoriál</string>
-    <string name="opus_guide_intro">Vyzkoušejte Vintage ovládání v čtyřech krocích. Výukový program můžete zopakovat ze systému nebo nápovědy.</string>
+    <string name="opus_guide_intro">Výukový program můžete zopakovat ze systému nebo nápovědy.</string>
     <string name="opus_guide_count">%1$d z %2$d</string>
     <string name="opus_guide_wheel">Otočte kolo</string>
     <string name="opus_guide_wheel_help">Posouváním prstu kolem kolečka se pohybujete v nabídce.</string>

@@ -4,17 +4,8 @@ import app.podium.core.designsystem.i18n.AppLanguage
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.calculateRotation
-import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
 import app.podium.stickers.StickerFit
 import app.podium.stickers.StickerPlacement
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -31,7 +22,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -49,7 +39,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
@@ -85,8 +74,6 @@ private val STICKER_FIT = StickerFit(
 )
 
 /** Degrees of the Wheel per row of the menu, and how far a try must turn to count. */
-private const val DEG_PER_ROW = 50f
-internal const val TURN_TO_PASS = 150f
 
 /** How long the listener's own try stays on the model before the demonstration comes back. */
 private const val HOLD_S = 3.5f
@@ -112,14 +99,6 @@ private fun ease(t: Float): Float {
 /** In over [a0]..[a1], out over [b0]..[b1]. */
 private fun fade(u: Float, a0: Float, a1: Float, b0: Float, b1: Float) = min(ease((u - a0) / (a1 - a0)), 1f - ease((u - b0) / (b1 - b0)))
 
-private fun wrap(deg: Float): Float {
-    var d = deg % 360f
-    if (d > 180f) d -= 360f
-    if (d < -180f) d += 360f
-    return d
-}
-
-/** The model's colours: the listener's own finish (Glass, which has no body colour, shows graphite). */
 internal class ModelInk(val bodyTop: Color, val bodyBottom: Color, val ring: Color, val ringRim: Color, val center: Color, val legend: Color) {
     val display = Color(0xFF0C0D10)
 
@@ -172,7 +151,7 @@ internal data class Shot(
     companion object {
         fun of(step: GuideStep): Shot = when (step) {
             GuideStep.OFFER, GuideStep.WELCOME,
-            GuideStep.CONTROLS, GuideStep.DISPLAY_OFF, GuideStep.DESIGN, GuideStep.INTERFACES -> Shot(MODEL_CENTER.x, MODEL_CENTER.y, 1f, 0f, 100f, 190f, 160f, 0f)
+            GuideStep.CONTROLS, GuideStep.DESIGN, GuideStep.INTERFACES -> Shot(MODEL_CENTER.x, MODEL_CENTER.y, 1f, 0f, 100f, 190f, 160f, 0f)
             GuideStep.CONTEXT -> Shot(100f, 235f, 1f, 0f, WHEEL.x, WHEEL.y, 32f, 0.55f)
             GuideStep.TURN -> Shot(100f, 224f, 1.22f, 0f, WHEEL.x, WHEEL.y, 84f, 1f)
             GuideStep.CENTER -> Shot(100f, 258f, 1.45f, 0f, WHEEL.x, WHEEL.y, 31f, 1f)
@@ -242,26 +221,6 @@ internal class StageGeometry {
 
     fun toScreen(m: Offset) = Offset(m.x * scale + ox, m.y * scale + oy)
 
-    fun toModel(p: Offset) = Offset((p.x - ox) / scale, (p.y - oy) / scale)
-
-    /** The angle round the Wheel under [p], or null when [p] isn't on the Wheel. */
-    fun angleAt(p: Offset): Float? {
-        val v = toModel(p) - WHEEL
-        val d = v.getDistance()
-        return if (d in (CENTER_R - 6f)..(WHEEL_R + 22f)) Math.toDegrees(atan2(v.y, v.x).toDouble()).toFloat() else null
-    }
-
-    fun isCenter(m: Offset) = (m - WHEEL).getDistance() <= CENTER_R + 8f
-
-    /** On the Wheel's ring, within 42° of [deg] (−90 Menu, 90 play/pause). */
-    fun isOnWheelAt(m: Offset, deg: Float): Boolean {
-        val v = m - WHEEL
-        val d = v.getDistance()
-        if (d < CENTER_R + 2f || d > WHEEL_R + 14f) return false
-        return abs(wrap(Math.toDegrees(atan2(v.y, v.x).toDouble()).toFloat() - deg)) <= 42f
-    }
-
-    fun tileAt(p: Offset): Int = if (cardAlpha < 0.5f) -1 else tiles.indexOfFirst { it.contains(p) }
 }
 
 internal class Finger(val x: Float, val y: Float, val alpha: Float, val press: Float = 0f, val tile: Int = -1, val approach: Float = 0f)
@@ -301,7 +260,8 @@ internal class Scene(
 internal object Demo {
     fun period(step: GuideStep): Float = when (step) {
         GuideStep.OFFER, GuideStep.WELCOME -> 8f
-        GuideStep.CONTEXT, GuideStep.CONTROLS, GuideStep.DISPLAY_OFF, GuideStep.DESIGN, GuideStep.INTERFACES -> 4f
+        GuideStep.CONTEXT, GuideStep.DESIGN, GuideStep.INTERFACES -> 4f
+        GuideStep.CONTROLS -> 7f
         GuideStep.TURN -> 3.4f
         GuideStep.CENTER, GuideStep.MENU -> 3.2f
         GuideStep.PLAY -> 5.6f
@@ -312,7 +272,7 @@ internal object Demo {
     /** With reduced motion: one telling frame, held. */
     fun stillFrame(step: GuideStep): Float = when (step) {
         GuideStep.OFFER, GuideStep.WELCOME -> 0f
-        GuideStep.CONTEXT, GuideStep.CONTROLS, GuideStep.DISPLAY_OFF, GuideStep.DESIGN, GuideStep.INTERFACES -> 1.6f
+        GuideStep.CONTEXT, GuideStep.CONTROLS, GuideStep.DESIGN, GuideStep.INTERFACES -> 1.6f
         GuideStep.TURN -> 1.6f
         GuideStep.CENTER, GuideStep.MENU, GuideStep.PLAY -> 1.6f
         GuideStep.PINCH -> 2.4f
@@ -355,11 +315,34 @@ internal object Demo {
                 ripple = ripple,
             )
         }
-        GuideStep.CONTEXT -> Scene(playerPreview = true, contextBar = u > 1f, option = if (u > 2.5f) 1 else 0)
-        GuideStep.DISPLAY_OFF -> Scene(displayOff = u > 2f)
-        GuideStep.CONTROLS -> Scene(volume = 0.4f + 0.3f * sin(u), controls = if (u > 2f) 1 else 0)
-        GuideStep.DESIGN -> Scene(playerPreview = true, layoutPreview = if (u > 2f) 1 else 0)
-        GuideStep.INTERFACES -> Scene(modernTab = if (u > 1.7f) 0 else null)
+        GuideStep.CONTEXT -> {
+            val (finger, ripple) = press(if (u < 1f) u else u - 0.35f, Offset(155f, 385f), WHEEL)
+            val rotate = ease((u - 1.8f) / 0.9f)
+            val position = onRing(160f + 100f * rotate, LABEL_R)
+            Scene(playerPreview = true, contextBar = u > 1.15f, option = if (u > 2.5f) 1 else 0,
+                fingers = if (u < 1.8f) listOf(finger) else listOf(Finger(position.x, position.y, fade(u, 1.7f, 2f, 3.2f, 3.7f))),
+                ripple = ripple)
+        }
+        GuideStep.CONTROLS -> {
+            val display = u >= 4f
+            val volume = 0.4f + 0.35f * ease((u - 0.35f) / 1.2f)
+            val point = Offset(VOLUME.left + volume * VOLUME.width, VOLUME.center.y)
+            val (finger, ripple) = if (display) press(u - 4f, Offset(162f, 396f), onRing(90f, LABEL_R))
+                else press(u - 1.8f, Offset(163f, 372f), DEVICES_BUTTON)
+            Scene(volume = volume, controls = if (u in 2.55f..3.9f) 1 else 0,
+                displayOff = u in 5.2f..6.25f,
+                fingers = listOf(if (u < 1.8f) Finger(point.x, point.y, fade(u, 0f, 0.3f, 1.4f, 1.8f), 1f) else finger),
+                ripple = ripple)
+        }
+        GuideStep.DESIGN -> {
+            val (finger, ripple) = press(u, Offset(179f, 213f), Offset(114f, 157f))
+            Scene(playerPreview = true, layoutPreview = if (u > 0.75f) 1 else 0, fingers = listOf(finger), ripple = ripple)
+        }
+        GuideStep.INTERFACES -> {
+            val (finger, ripple) = if (u < 2f) press(u, Offset(173f, 390f), MODE_BUTTON)
+                else press(u - 2f, Offset(161f, 336f), Offset(171f, MH - 24f))
+            Scene(modernTab = if (u in 0.75f..2.75f) 0 else null, fingers = listOf(finger), ripple = ripple)
+        }
         GuideStep.PINCH -> {
             val t = ease((u - 0.4f) / 1.5f)
             val a = fade(u, 0f, 0.3f, 2.4f, 2.7f)
@@ -384,399 +367,6 @@ internal object Demo {
         return Triple(Finger(pos.x, pos.y, fade(u, 0f, 0.2f, 2.2f, 2.5f), if (pressed) 1f else 0f), ripple, pressed)
     }
 }
-
-/** The listener's own tries on the model, for one checkpoint. Times are the stage clock's seconds. */
-internal class TourUser(step: GuideStep) {
-    private var revision by mutableIntStateOf(0)
-    fun redraw() { revision++ }
-
-    var down = false
-    var done = false
-    private var until = -1f
-    var sweep = 0f
-    private var pageFrom = if (step == GuideStep.MENU) 1f else 0f
-    private var pageTo = pageFrom
-    private var pageStart = -10f
-    private var playing = false
-    private var playAt = -10f
-    private var noteAt = -10f
-    var pinch = 0f
-        private set
-    private var pinchFrom = 0f
-    private var pinchTarget = 0f
-    private var pinchAt = -10f
-    private var releasing = false
-    private var pressAt = -10f
-    private var pressAtPoint = Offset.Zero
-    private var flyIndex = -1
-    private var flyAt = -10f
-    var volume = 0.4f
-    var volumeDesign = 0
-    var controls = 0
-    var displayOff = false
-    var contextBar = false
-    var option = 0
-    var transportProgress = 0.3f
-    private var alternateTrack = false
-    private var practicedPlay = false
-    private var practicedSkip = false
-    var modernTab: Int? = null
-    var layoutPreview = 0
-    var sticker: StickerPlacement? = null
-        private set
-    private var previousCenterTap = Long.MIN_VALUE
-
-    fun tapContext(time: Long) {
-        if (contextBar) {
-            contextBar = false
-        } else if (previousCenterTap != Long.MIN_VALUE && time - previousCenterTap in 0L..300L) {
-            contextBar = true
-            option = 0
-            previousCenterTap = Long.MIN_VALUE
-        } else {
-            previousCenterTap = time
-        }
-    }
-
-    fun liftSticker(at: Offset): Boolean = sticker?.let {
-        val center = Offset(it.x * MW, it.y * MH)
-        (at - center).getDistance() <= it.scale * MW * 0.85f
-    } ?: false
-
-    fun transformSticker(pan: Offset, zoom: Float, rotation: Float) {
-        sticker = sticker?.let { STICKER_FIT.gesture(it, pan, zoom, rotation) }
-    }
-
-    fun dropSticker(previous: StickerPlacement?) {
-        sticker = sticker?.let { STICKER_FIT.drop(it, 1f) } ?: previous
-    }
-
-    fun tryAccessible(step: GuideStep, now: Float): Boolean {
-        when (step) {
-            GuideStep.TURN -> sweep = (sweep + DEG_PER_ROW) % (5 * DEG_PER_ROW)
-            GuideStep.CENTER -> slidePage(1f, now)
-            GuideStep.MENU -> slidePage(0f, now)
-            GuideStep.PLAY -> return practiceTransport(now, direction = 0)
-            GuideStep.CONTEXT -> if (contextBar) option = (option + 1) % 3 else {
-                contextBar = true
-                option = 0
-            }
-            GuideStep.CONTROLS -> when {
-                controls == 0 -> { controls = 1; volume = 0.65f }
-                controls == 1 -> { controls = 0; displayOff = !displayOff; volumeDesign = (volumeDesign + 1) % 3 }
-            }
-            GuideStep.DESIGN -> layoutPreview = (layoutPreview + 1) % 7
-            GuideStep.PINCH -> { pinchTo(1f); done = true; releasePinch(now) }
-            GuideStep.STICKERS -> {
-                if (sticker == null) fly(1, now)
-                else {
-                    val previous = sticker
-                    transformSticker(Offset(12f, 14f), 1.1f, 30f)
-                    dropSticker(previous)
-                }
-            }
-            GuideStep.INTERFACES -> modernTab = if (modernTab == null) 0 else (modernTab!! + 1).takeIf { it < 3 }
-            else -> Unit
-        }
-        touched(now)
-        redraw()
-        return true
-    }
-
-    fun practiceTransport(now: Float, direction: Int): Boolean {
-        if (direction == 0) {
-            if (playing) transportProgress = (transportProgress + 0.05f * (now - playAt)).coerceIn(0f, 1f)
-            togglePlay(now)
-            practicedPlay = true
-        } else {
-            alternateTrack = !alternateTrack
-            transportProgress = 0f
-            playAt = now
-            practicedSkip = true
-        }
-        press(onRing(if (direction == 0) 90f else if (direction > 0) 0f else 180f, LABEL_R), now)
-        redraw()
-        return practicedPlay && practicedSkip
-    }
-
-    fun active(now: Float) = revision.let { down || now < until }
-
-    fun touched(now: Float) {
-        until = now + HOLD_S
-    }
-
-    fun press(at: Offset, now: Float) {
-        pressAtPoint = at
-        pressAt = now
-        touched(now)
-    }
-
-    private fun pageAt(now: Float) = pageFrom + (pageTo - pageFrom) * ease((now - pageStart) / 0.45f)
-
-    fun slidePage(to: Float, now: Float) {
-        pageFrom = pageAt(now)
-        pageTo = to
-        pageStart = now
-    }
-
-    fun togglePlay(now: Float) {
-        playing = !playing
-        if (playing) {
-            playAt = now
-            noteAt = now
-        }
-    }
-
-    fun pinchTo(p: Float) {
-        releasing = false
-        pinch = p
-    }
-
-    /** Fingers lifted: a pinch that counted stays outside; one that didn't springs back. */
-    fun releasePinch(now: Float) {
-        pinchFrom = pinch
-        pinchTarget = if (done) 1f else 0f
-        pinchAt = now
-        releasing = true
-    }
-
-    fun fly(index: Int, now: Float) {
-        val point = STICK_AT.getValue(index)
-        sticker = STICKER_FIT.fit(
-            StickerPlacement("demo", index.toString(), point.x / MW, point.y / MH, STICK_SIZE / MW, STICK_ROT.getValue(index), 0),
-            1f,
-        )
-        flyIndex = index
-        flyAt = now
-        touched(now)
-    }
-
-    fun scene(step: GuideStep, now: Float, reduced: Boolean = false): Scene {
-        val sincePress = now - pressAt
-        val sinceFly = now - flyAt
-        val flying = !reduced && flyIndex >= 0 && sinceFly < FLY_S
-        return Scene(
-            lit = if (step == GuideStep.TURN) (2f + sweep / DEG_PER_ROW).coerceIn(0f, 4f) else 0f,
-            page = if (reduced) pageTo else pageAt(now),
-            playing = playing,
-            alternateTrack = alternateTrack,
-            progress = if (playing && !reduced) transportProgress + 0.05f * (now - playAt) else transportProgress,
-            note = (now - noteAt).let { if (!reduced && it in 0f..1.2f) it / 1.2f else -1f },
-            pinch = if (reduced && releasing) pinchTarget else if (releasing) pinchFrom + (pinchTarget - pinchFrom) * ease((now - pinchAt) / 0.5f) else pinch,
-            centerDown = step == GuideStep.CENTER && sincePress in 0f..0.18f,
-            ripple = if (!reduced && sincePress in 0f..0.6f) Ripple(pressAtPoint.x, pressAtPoint.y, sincePress / 0.6f) else null,
-            fly = if (flying) Fly(flyIndex, sinceFly / FLY_S) else null,
-            volume = volume,
-            volumeDesign = volumeDesign,
-            controls = controls,
-            displayOff = displayOff,
-            playerPreview = step == GuideStep.DESIGN || step == GuideStep.CONTEXT,
-            contextBar = contextBar,
-            option = option,
-            layoutPreview = layoutPreview.takeIf { step == GuideStep.DESIGN },
-            modernTab = modernTab,
-            sticker = sticker.takeUnless { flying },
-        )
-    }
-}
-
-/**
- * The listener trying it on the model: around the Wheel (Turn), the center, Menu or play/pause
- * (a press on that part), two fingers together (Pinch), a sticker on the page (Stickers).
- */
-internal suspend fun PointerInputScope.tourGestures(step: GuideStep, user: TourUser, geo: StageGeometry, now: () -> Float, pass: () -> Unit) {
-    fun done() {
-        if (!user.done) {
-            user.done = true
-            pass()
-        }
-    }
-    awaitEachGesture {
-        val down = awaitFirstDown()
-        try {
-            when (step) {
-                GuideStep.TURN -> {
-                    var prev: Float? = geo.angleAt(down.position) ?: return@awaitEachGesture
-                    var gestureSweep = 0f
-                    user.down = true
-                    user.touched(now())
-                    user.redraw()
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) break
-                        val a = geo.angleAt(change.position)
-                        if (a != null && prev != null) {
-                            val movement = wrap(a - prev)
-                            gestureSweep += movement
-                            user.sweep += movement
-                            if (abs(gestureSweep) >= TURN_TO_PASS) done()
-                        }
-                        prev = a
-                        change.consume()
-                        user.touched(now())
-                        user.redraw()
-                    }
-                }
-                GuideStep.CENTER, GuideStep.MENU, GuideStep.PLAY -> {
-                    val up = waitForUpOrCancellation() ?: return@awaitEachGesture
-                    val start = geo.toModel(down.position)
-                    val end = geo.toModel(up.position)
-                    fun hit(degrees: Float) = geo.isOnWheelAt(start, degrees) && geo.isOnWheelAt(end, degrees)
-                    when (step) {
-                        GuideStep.CENTER -> if (geo.isCenter(start) && geo.isCenter(end)) {
-                            user.press(WHEEL, now())
-                            user.slidePage(1f, now())
-                            done()
-                        }
-                        GuideStep.MENU -> if (hit(-90f)) {
-                            user.press(onRing(-90f, LABEL_R), now())
-                            user.slidePage(0f, now())
-                            done()
-                        }
-                        else -> {
-                            val direction = when {
-                                hit(90f) -> 0
-                                hit(0f) -> 1
-                                hit(180f) -> -1
-                                else -> return@awaitEachGesture
-                            }
-                            if (direction != 0 && up.uptimeMillis - down.uptimeMillis >= 450L) {
-                                user.transportProgress = (user.transportProgress + direction * 0.15f).coerceIn(0f, 1f)
-                                user.redraw()
-                            } else if (user.practiceTransport(now(), direction)) {
-                                done()
-                            }
-                        }
-                    }
-                }
-                GuideStep.CONTEXT -> {
-                    var angle = geo.angleAt(down.position)
-                    var sweep = 0f
-                    while (true) {
-                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) {
-                            if (abs(sweep) < 12f && geo.isCenter(geo.toModel(change.position))) {
-                                user.tapContext(change.uptimeMillis)
-                                if (user.contextBar) done()
-                            }
-                            break
-                        }
-                        val next = geo.angleAt(change.position)
-                        if (user.contextBar && next != null && angle != null) {
-                            sweep += wrap(next - angle)
-                            if (abs(sweep) >= DEG_PER_ROW) {
-                                user.option = (user.option + (if (sweep > 0f) 1 else 2)) % 3
-                                sweep = 0f
-                            }
-                        }
-                        angle = next
-                        change.consume()
-                        user.touched(now())
-                        user.redraw()
-                    }
-                }
-                GuideStep.CONTROLS -> {
-                    val start = geo.toModel(down.position)
-                    val target = if (user.volumeDesign == 2) Rect(76f, 394f, 146f, 409f) else VOLUME
-                    if (target.contains(start)) {
-                        var change = down
-                        while (true) {
-                            user.volume = ((geo.toModel(change.position).x - target.left) / target.width).coerceIn(0f, 1f)
-                            change.consume()
-                            user.touched(now())
-                            user.redraw()
-                            if (!change.pressed) break
-                            change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                        }
-                        done()
-                    } else {
-                        val up = waitForUpOrCancellation() ?: return@awaitEachGesture
-                        val at = geo.toModel(up.position)
-                        when {
-                            user.displayOff && (at - WHEEL).getDistance() <= WHEEL_R -> user.displayOff = false
-                            (at - DEVICES_BUTTON).getDistance() <= 15f -> user.controls = 1 - user.controls
-                            geo.isOnWheelAt(at, 90f) && up.uptimeMillis - down.uptimeMillis >= 450L ->
-                                user.displayOff = true
-                            user.controls > 0 && geo.isOnWheelAt(at, -90f) -> user.controls = 0
-                            else -> return@awaitEachGesture
-                        }
-                        user.touched(now())
-                        done()
-                    }
-                }
-                GuideStep.DESIGN -> {
-                    val up = waitForUpOrCancellation() ?: return@awaitEachGesture
-                    val at = geo.toModel(up.position)
-                    if (SCREEN.contains(at) || geo.isCenter(at)) {
-                        user.layoutPreview = (user.layoutPreview + 1) % 7
-                        user.touched(now())
-                        done()
-                    }
-                }
-                GuideStep.INTERFACES -> {
-                    val up = waitForUpOrCancellation() ?: return@awaitEachGesture
-                    val at = geo.toModel(up.position)
-                    if (user.modernTab == null && (at - MODE_BUTTON).getDistance() <= 16f) {
-                        user.modernTab = 0
-                    } else if (user.modernTab != null && MODERN_DOCK.contains(at)) {
-                        user.modernTab = ((at.x - MODERN_DOCK.left) * 4 / MODERN_DOCK.width).toInt().takeIf { it in 0..2 }
-                    } else return@awaitEachGesture
-                    user.touched(now())
-                    done()
-                }
-                GuideStep.PINCH -> {
-                    var start = 0f
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val pressed = event.changes.filter { it.pressed }
-                        if (pressed.isEmpty()) break
-                        if (pressed.size >= 2) {
-                            user.down = true
-                            val d = (pressed[0].position - pressed[1].position).getDistance()
-                            if (start == 0f) start = d
-                            user.pinchTo(((start - d) / (start * 0.55f)).coerceIn(0f, 1f))
-                            if (user.pinch > 0.6f) done()
-                            event.changes.forEach { it.consume() }
-                            user.touched(now())
-                            user.redraw()
-                        }
-                    }
-                    if (user.down) user.releasePinch(now())
-                }
-                GuideStep.STICKERS -> {
-                    if (user.liftSticker(geo.toModel(down.position))) {
-                        val original = user.sticker
-                        user.down = true
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            if (event.changes.none { it.pressed }) break
-                            user.transformSticker(event.calculatePan() / geo.scale, event.calculateZoom(), event.calculateRotation())
-                            event.changes.forEach { it.consume() }
-                            user.redraw()
-                        }
-                        user.dropSticker(original)
-                        done()
-                        return@awaitEachGesture
-                    }
-                    val up = waitForUpOrCancellation() ?: return@awaitEachGesture
-                    val tile = geo.tileAt(up.position)
-                    if (tile >= 1) {
-                        user.fly(tile, now())
-                        done()
-                    }
-                }
-                GuideStep.OFFER, GuideStep.WELCOME, GuideStep.DISPLAY_OFF -> Unit
-            }
-        } finally {
-            if (user.down) user.touched(now())
-            user.down = false
-            user.redraw()
-        }
-    }
-}
-
-// --- Drawing -----------------------------------------------------------------------------------
 
 private val stars = Random(57).let { r -> List(34) { floatArrayOf(r.nextFloat(), r.nextFloat(), 0.5f + r.nextFloat(), r.nextFloat() * 6.28f) } }
 

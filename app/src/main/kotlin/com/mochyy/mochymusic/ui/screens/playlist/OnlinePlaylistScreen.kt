@@ -280,7 +280,7 @@ fun OnlinePlaylistScreen(
                     songId = songItem.id,
                     title = songItem.title,
                     explicit = songItem.explicit,
-                    subtitle = "${songItem.artists.joinToString { it.name }} • ${makeTimeString(songItem.duration?.times(1000L))}",
+                    subtitle = "${songItem.artistCreditText()} • ${makeTimeString(songItem.duration?.times(1000L))}",
                     isActive = active,
                     isPlaying = active && isPlaying,
                     modifier = Modifier.revealOnAppear(

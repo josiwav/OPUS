@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Vintage handledning</string>
-    <string name="opus_guide_intro">Prova Vintage-kontrollerna i fyra steg. Du kan upprepa handledningen från System eller Hjälp.</string>
+    <string name="opus_guide_intro">Du kan upprepa handledningen från System eller Hjälp.</string>
     <string name="opus_guide_count">%1$d av %2$d</string>
     <string name="opus_guide_wheel">Vrid på hjulet</string>
     <string name="opus_guide_wheel_help">Dra ett finger runt hjulet för att gå igenom menyn.</string>

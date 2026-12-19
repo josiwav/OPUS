@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
+
 import com.mochyy.mochymusic.ui.utils.collectionBackClick
 
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -1550,11 +1552,8 @@ private fun CreatorRow(creators: List<CreatorUi>, onClick: ((CreatorUi) -> Unit)
 
 @Composable
 private fun CreatorAvatar(creator: CreatorUi, size: Dp, modifier: Modifier = Modifier) {
-    val looked = rememberArtistThumbnail(
-        artistId = creator.artistId.takeIf { creator.avatarUrl == null },
-        artistName = creator.name,
-    )
-    val url = creator.avatarUrl ?: looked.value
+    val url = if (creator.artistId == null) creator.avatarUrl
+        else rememberArtistPortrait(creator.artistId, creator.name, creator.avatarUrl)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -1965,8 +1964,7 @@ fun FeaturedArtistsRow(
             horizontalArrangement = Arrangement.spacedBy(15.dp),
         ) {
             items(items = artists, key = { it.id }) { artist ->
-                val looked = rememberArtistThumbnail(artist.id.takeIf { artist.thumbnailUrl == null }, artist.name)
-                val thumbnail = artist.thumbnailUrl ?: looked.value
+                val thumbnail = rememberArtistPortrait(artist.id, artist.name, artist.thumbnailUrl)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
@@ -2012,34 +2010,6 @@ fun FeaturedArtistsRow(
         }
     }
 }
-
-// artist photos already found this session, so re-opening a playlist doesn't hit the network again
-private val artistThumbnailCache = ConcurrentHashMap<String, String>()
-
-/** an artist's photo: memory, then the database, then YouTube (and remembered in the database) */
-@Composable
-fun rememberArtistThumbnail(artistId: String?, artistName: String): State<String?> {
-    val database = LocalDatabase.current
-    val state = remember(artistId) { mutableStateOf(artistId?.let { artistThumbnailCache[it] }) }
-    LaunchedEffect(artistId) {
-        val id = artistId ?: return@LaunchedEffect
-        if (state.value != null) return@LaunchedEffect
-        val url = withContext(Dispatchers.IO) {
-            database.artist(id).firstOrNull()?.artist?.thumbnailUrl
-                ?: YouTube.artist(id).getOrNull()?.artist?.thumbnail?.also { fetched ->
-                    database.query {
-                        insert(ArtistEntity(id = id, name = artistName, thumbnailUrl = fetched))
-                    }
-                }
-        }
-        if (url != null) {
-            artistThumbnailCache[id] = url
-            state.value = url
-        }
-    }
-    return state
-}
-
 
 /** One continuous artwork field. The theme only enters through the scroll fade. */
 internal fun Modifier.ambientArtworkBackdrop(

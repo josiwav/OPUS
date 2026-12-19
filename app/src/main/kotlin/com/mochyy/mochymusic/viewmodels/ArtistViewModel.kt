@@ -132,16 +132,22 @@ class ArtistViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    val appleProfilePhoto = combine(_page, libraryArtist) { page, stored ->
-        val name = if (stored?.artist?.isLocal == true || stored?.artist?.isPrivatelyOwnedArtist == true) null
-        else page?.artist?.title ?: stored?.artist?.name
-        name to page
-    }.distinctUntilChanged().map { (name, page) -> name?.let { ArtistImageResolver.resolveAppleProfilePhoto(it, page) } }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val portrait = combine(_page, libraryArtist) { page, stored -> page to stored?.artist }
+        .distinctUntilChanged().flatMapLatest { (page, stored) ->
+            kotlinx.coroutines.flow.flow {
+                val name = page?.artist?.title ?: stored?.name ?: return@flow
+                val fallback = page?.profilePhotoUrl ?: page?.artist?.thumbnail ?: stored?.thumbnailUrl
+                val portrait = ArtistImageResolver.resolve(artistId, name, fallback, page)
+                emit(portrait.url)
+                if (portrait.transient) {
+                    kotlinx.coroutines.delay(31_000)
+                    emit(ArtistImageResolver.resolve(artistId, name, fallback, page).url)
+                }
+            }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val header: StateFlow<ArtistHeader?> = combine(_page, libraryArtist, _apple, _canvasMotion, appleProfilePhoto) { page, library, apple, canvas, profilePhoto ->
+    val header: StateFlow<ArtistHeader?> = combine(_page, libraryArtist, _apple, _canvasMotion, portrait) { page, library, apple, canvas, photo ->
         val name = page?.artist?.title ?: library?.artist?.name ?: return@combine null
-        val photo = artistProfilePhotos(artistId, page, library?.artist, profilePhoto).firstOrNull()
         ArtistHeader(
             id = artistId,
             name = name,

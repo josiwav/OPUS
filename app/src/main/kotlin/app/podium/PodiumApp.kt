@@ -208,15 +208,9 @@ import app.podium.stickers.StickerLayer
 import app.podium.core.designsystem.shell.ShellSurface
 import app.podium.stickers.StickerMaker
 import app.podium.guide.GuideDisplay
-import app.podium.guide.GuideEssentials
 import app.podium.guide.GuideStep
 import app.podium.guide.LessonPhase
-import app.podium.guide.GuideContact
-import app.podium.guide.GuideGesture
-import app.podium.guide.demonstrateVintageLesson
-import app.podium.guide.guideContact
 import com.mochyy.mochymusic.ui.utils.AppMotion
-import app.podium.guide.guideStickerCue
 import app.podium.opus.opusId
 import app.podium.guide.guideControlHighlight
 import app.podium.guide.guideWheelHighlight
@@ -559,11 +553,12 @@ private fun PodiumAppContent(
         var pendingPracticePhoto by rememberSaveable { mutableStateOf<String?>(null) }
         val photoStep = GuideStep.entries.firstOrNull { it.name == pendingPracticePhoto }
         val guideStep = guide.step ?: photoStep
-        val practice = rememberGuidePractice(guide, guideStep?.takeUnless { it.isEssentials })
-        val demoGesture = remember(guideStep, guide.phase) { GuideGesture() }
+        val practice = rememberGuidePractice(guide, guideStep)
         val guidePracticing = guide.phase == LessonPhase.Practice
+        fun acceptsPractice() = guide.phase == LessonPhase.Practice &&
+            lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
         val practiceFinish = guideStep == GuideStep.DESIGN && practice?.designLayout != null
-        val guideStickers = rememberGuideStickers(guideStep == GuideStep.PINCH || guideStep == GuideStep.STICKERS, guidePracticing)
+        val guideStickers = rememberGuideStickers(guideStep == GuideStep.PINCH || guideStep == GuideStep.STICKERS, guide.phase != LessonPhase.Demonstration)
         val palette = (if (practiceFinish) effective.copy(preset = app.podium.core.designsystem.shell.FinishPreset.ANODIZED_BLUE)
             else effective).palette(colors.isDark)
         val outputState by graph.audioOutput.state.collectAsStateWithLifecycle()
@@ -654,13 +649,14 @@ private fun PodiumAppContent(
                 pendingPracticePhoto = null
             }
         }
-        LaunchedEffect(guideStep, guidePracticing) {
+        LaunchedEffect(guideStep, guide.phase) {
             when (guideStep) {
-                GuideStep.STICKERS -> if (guidePracticing) enterPracticeSpace() else {
-                    spacePage = SpacePage.MAIN
-                    openSticker = null
+                GuideStep.STICKERS -> when (guide.phase) {
+                    LessonPhase.Practice -> enterPracticeSpace()
+                    LessonPhase.Demonstration -> if (space.isOut) space.leave()
+                    LessonPhase.Success -> Unit
                 }
-                GuideStep.PINCH -> if (space.isOut) space.leave()
+                GuideStep.PINCH -> if (guide.phase != LessonPhase.Success && space.isOut) space.leave()
                 else -> {
                     guidePhoto = null
                     if (space.isOut && guideStep != null) space.leave()
@@ -668,18 +664,22 @@ private fun PodiumAppContent(
             }
         }
         val reducedGuideMotion = PodiumTheme.motion.reduced || AppMotion.durationScale.scaleFactor == 0f
-        LaunchedEffect(guide, practice, guide.phase, lifecycle, reducedGuideMotion) {
-            if (practice == null || !practice.step.isCheckpoint || guide.phase != LessonPhase.Demonstration) return@LaunchedEffect
+        val lessonPhase = guide.phase
+        LaunchedEffect(guideStep, lessonPhase, lifecycle, reducedGuideMotion) {
+            val step = guideStep ?: return@LaunchedEffect
+            if (!step.isCheckpoint || lessonPhase == LessonPhase.Practice) return@LaunchedEffect
             lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
-                demonstrateVintageLesson(
-                    practice, demoGesture, graph.deviceSettings.shellPlaybackLayout.value, reducedGuideMotion,
-                    space, guideStickers, practiceEditor,
-                    showSticker = { id ->
-                        openSticker = id
-                        spacePage = if (id == null) SpacePage.MAIN else SpacePage.STICKER
-                    },
-                )
-                guide.finishDemonstration(practice.step)
+                when (lessonPhase) {
+                    LessonPhase.Demonstration -> {
+                        delay(if (reducedGuideMotion) 1_300L else (app.podium.guide.Demo.period(step) * 1_000).toLong())
+                        guide.finishDemonstration(step)
+                    }
+                    LessonPhase.Success -> {
+                        delay(950)
+                        guide.next(step)
+                    }
+                    LessonPhase.Practice -> Unit
+                }
             }
         }
         DisposableEffect(practiceSpace) {
@@ -726,10 +726,6 @@ private fun PodiumAppContent(
             ),
             LocalVolumeActivity provides volumeVisibility::adjusted,
         ) {
-         if (guideStep?.isEssentials == true) {
-             GuideEssentials(guideStep, guide, palette, reducedGuideMotion)
-             return@CompositionLocalProvider
-         }
          Box(Modifier.fillMaxSize()) {
          Box {
          val displayLight by graph.deviceSettings.displayLight.collectAsStateWithLifecycle()
@@ -770,7 +766,7 @@ private fun PodiumAppContent(
             spaceTint = androidx.compose.ui.graphics.lerp(if (palette.isGlass) GlassEdge else palette.bodyBottom, Color.Black, 0.94f),
             faceModifier = stickerSurface.face(),
             pinchEnabled = !guideVisible || (practiceSpace && guidePracticing),
-            onEnteredByPinch = { if (guideStep == GuideStep.PINCH && guidePracticing) guide.pass(GuideStep.PINCH) },
+            onEnteredByPinch = { if (guideStep == GuideStep.PINCH && acceptsPractice()) guide.pass(GuideStep.PINCH) },
             stickers = {
                 if (guideVisible) {
                     if (guideStickers != null && practiceEditor != null) StickerLayer(guideStickers, editor = practiceEditor, surface = stickerSurface)
@@ -781,16 +777,10 @@ private fun PodiumAppContent(
                     if (guideStickers != null && practiceEditor != null) {
                         if (guidePracticing) StickerEditor(
                             guideStickers, practiceEditor, surface = stickerSurface,
-                            onGestureApplied = { if (guideStep == GuideStep.STICKERS) guide.pass(GuideStep.STICKERS) },
+                            onGestureApplied = { if (guideStep == GuideStep.STICKERS && acceptsPractice()) guide.pass(GuideStep.STICKERS) },
                         )
                         if (GuideStep.STICKERS in guide.passed && guideStep == GuideStep.STICKERS) {
                             app.podium.guide.GuidePassedBadge(Modifier.align(Alignment.TopCenter).padding(12.dp))
-                        }
-                        if (guideStep == GuideStep.STICKERS && guide.phase == LessonPhase.Demonstration) {
-                            val stickers by guideStickers.placements.collectAsStateWithLifecycle()
-                            stickers.lastOrNull()?.let { sticker ->
-                                Box(Modifier.fillMaxSize().guideStickerCue(sticker, stickerSurface, guidePhase, demoGesture))
-                            }
                         }
                     }
                 } else StickerEditor(graph.stickers, stickerEditor, surface = stickerSurface, freezeGeometry = keyboardVisible || keyboardSettling)
@@ -836,7 +826,6 @@ private fun PodiumAppContent(
                                     }
                                 },
                                 onArrange = { if (!guideVisible || guidePracticing) space.startEditing() },
-                                firstStickerModifier = if (guideVisible) Modifier.guideContact(demoGesture, GuideContact.StickerTile) else Modifier,
                             )
                         },
                         sticker = {
@@ -844,7 +833,6 @@ private fun PodiumAppContent(
                                 store, openSticker, onStick = ::place,
                                 onArrange = { if (!guideVisible || guidePracticing) space.startEditing() },
                                 onDeleted = { spacePage = SpacePage.MAIN; openSticker = null },
-                                applyModifier = if (guideVisible) Modifier.guideContact(demoGesture, GuideContact.ApplySticker) else Modifier,
                             )
                         },
                         help = { HelpContent(onReplayGuide = guide::begin) },
@@ -891,7 +879,7 @@ private fun PodiumAppContent(
                         connectivityButton = {
                             PowerButton(true, palette, onToggle = {
                                 if (practice != null) {
-                                    if (guideStep == GuideStep.CONTROLS && guidePracticing) practice.showDevices()
+                                    if (guideStep == GuideStep.CONTROLS && acceptsPractice()) practice.showDevices()
                                 } else {
                                     if (navigator.current == Dest.NowPlaying) {
                                         overlay.dismiss()
@@ -900,8 +888,7 @@ private fun PodiumAppContent(
                                     graph.audioOutput.refresh()
                                     if (navigator.current != Dest.AudioDevices) navigator.push(Dest.AudioDevices)
                                 }
-                            }, modifier = Modifier.guideControlHighlight(guideStep == GuideStep.CONTROLS, round = true, phase = guidePhase)
-                                .guideContact(demoGesture, GuideContact.Devices),
+                            }, modifier = Modifier.guideControlHighlight(guideStep == GuideStep.CONTROLS, round = true, phase = guidePhase),
                                 description = if (guideStep == GuideStep.CONTROLS) {
                                     androidx.compose.ui.res.stringResource(com.mochyy.mochymusic.R.string.opus_guide_volume)
                                 } else copyLanguage.text("Audio output"), symbol = PodiumSymbol.AudioOutput)
@@ -912,15 +899,14 @@ private fun PodiumAppContent(
                                 enabled = if (practice != null) guideStep == GuideStep.CONTROLS && guidePracticing else !mediaVolume.isFixed,
                                 palette = palette,
                                 modifier = stickerSurface.bounds(ShellSurface.Part.VOLUME)
-                                    .guideControlHighlight(guideStep == GuideStep.CONTROLS, round = false, phase = guidePhase)
-                                    .guideContact(demoGesture, GuideContact.Volume),
+                                    .guideControlHighlight(guideStep == GuideStep.CONTROLS, round = false, phase = guidePhase),
                                 design = volumeControlSettings.design, active = volumeVisibility.visible || guideStep == GuideStep.CONTROLS,
                                 digitalStyle = volumeControlSettings.digitalStyle, indicatorArgb = volumeControlSettings.indicatorArgb,
                                 illumination = volumeControlSettings.illumination, idleOpacity = volumeControlSettings.idleOpacity,
                                 accent = hardwareAccent, onInteraction = volumeVisibility::interaction, onChange = { fraction ->
                                 volumeVisibility.adjusted()
                                 if (practice != null) {
-                                    practice.adjustVolume(fraction)
+                                    if (guideStep == GuideStep.CONTROLS && acceptsPractice()) practice.adjustVolume(fraction)
                                 } else {
                                     val current = graph.volume.state.value
                                     graph.volume.step((fraction * current.max).roundToInt() - current.level)
@@ -930,7 +916,14 @@ private fun PodiumAppContent(
                         screen = {
                           if (practice != null) {
                             GuideDisplay(
-                                guide, practice, graph.library, graph.online, graph.deviceSettings, space.isOut, demoGesture,
+                                guide, practice, graph.library, graph.online, graph.deviceSettings, space.isOut, palette, reducedGuideMotion,
+                                openPracticeSpace = {
+                                    if (guideStep == GuideStep.PINCH && acceptsPractice()) {
+                                        enterPracticeSpace()
+                                        guide.pass(GuideStep.PINCH)
+                                        true
+                                    } else false
+                                },
                             )
                           } else CompositionLocalProvider(LocalAlbumTone provides displayTone) {
                             // Booting and on are one screen (D-102): the menu is there behind the boot, which
@@ -975,17 +968,17 @@ private fun PodiumAppContent(
                         },
                         wheel = { diameter ->
                             WheelKeyboard(keyboard, diameter, palette, surface = stickerSurface) {
-                                PodWheel(
+                                androidx.compose.runtime.key(guideStep, guidePracticing) { PodWheel(
                                     onInput = { input ->
                                         if (guidePracticing && guideStep == GuideStep.PINCH && space.phase == SpacePhase.PHYSICAL &&
                                             input == PodiumInput.Press(WheelButton.MENU)
                                         ) space.leave()
                                         else if (practice != null) {
-                                            if (guidePracticing) practice.input(input)
+                                            if (acceptsPractice()) practice.input(input)
                                         }
                                         else router.dispatch(input)
                                     },
-                                    modifier = Modifier.guideWheelHighlight(guideStep, guidePhase, demoGesture),
+                                    modifier = Modifier.guideWheelHighlight(guideStep.takeIf { guidePracticing }, guidePhase),
                                     diameter = diameter,
                                     isPlaying = (practice?.player?.snapshot?.collectAsStateWithLifecycle()?.value ?: snapshot).intent == PlayIntent.PLAY,
                                     palette = palette,
@@ -997,10 +990,10 @@ private fun PodiumAppContent(
                                     onContactChanged = wheelTray?.takeIf { practice == null }?.let { session -> session::wheelContact },
                                     onCenterContact = {
                                         if (practice != null) {
-                                            if (guidePracticing) practice.router.contactCenter()
+                                            if (acceptsPractice()) practice.router.contactCenter()
                                         } else if (navigator.current == Dest.NowPlaying && overlay.menu == null) router.contactCenter()
                                     },
-                                )
+                                ) }
                             }
                         },
                         keyboardOpen = keyboard.isOpen,
@@ -1009,9 +1002,12 @@ private fun PodiumAppContent(
                             PowerButton(
                                 on = power != Power.OFF && practice?.displayOff != true,
                                 palette = palette,
-                                onToggle = { if (guideVisible) guide.tryModern(onGuideModern) else onReturn() },
-                                modifier = Modifier.guideControlHighlight(guideStep == GuideStep.INTERFACES, round = true, phase = guidePhase)
-                                    .guideContact(demoGesture, GuideContact.Power),
+                                onToggle = {
+                                    if (guideVisible) {
+                                        if (acceptsPractice()) guide.tryModern(onGuideModern)
+                                    } else onReturn()
+                                },
+                                modifier = Modifier.guideControlHighlight(guideStep == GuideStep.INTERFACES, round = true, phase = guidePhase),
                                 description = if (guideStep == GuideStep.INTERFACES) {
                                     androidx.compose.ui.res.stringResource(
                                         com.mochyy.mochymusic.R.string.opus_guide_modes_help,
@@ -1025,8 +1021,8 @@ private fun PodiumAppContent(
                             StatusLeds(battery, DiskActivity.pulses, palette)
                         },
                     )
-                    if (guideStep == GuideStep.PINCH && !space.isOut) {
-                        Box(Modifier.fillMaxSize().guidePinchHighlight(stickerSurface, guidePhase, demoGesture))
+                    if (guideStep == GuideStep.PINCH && guidePracticing && !space.isOut) {
+                        Box(Modifier.fillMaxSize().guidePinchHighlight(stickerSurface, guidePhase))
                     }
                 },
             )

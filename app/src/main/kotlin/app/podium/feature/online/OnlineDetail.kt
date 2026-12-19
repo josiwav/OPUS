@@ -1,11 +1,8 @@
 package app.podium.feature.online
 
-import app.podium.core.designsystem.artwork.rememberArtworkState
 import app.podium.opus.OpusCatalogueSource
 import app.podium.player.api.CollectionControls
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.unit.dp
-import com.mochyy.mochymusic.utils.ArtistImageResolver
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -112,13 +109,9 @@ fun OnlineArtistScreen(place: OnlinePlace.Artist, repository: OnlineRepository, 
         is Remote.Ready -> Unit
     }
     val artist = d!!.summary
-    val appleProfilePhoto by produceState<String?>(null, artist.id, d.albums) {
-        if (artist.id.sourceId == OpusCatalogueSource) {
-            value = ArtistImageResolver.resolveAppleProfilePhoto(artist.name, d.albums.map { it.title })
-        }
-    }
-    val appleArtwork = rememberArtworkState(appleProfilePhoto, 64.dp)
-    val artistPhoto = appleProfilePhoto?.takeIf { appleArtwork.bitmap != null } ?: artist.artwork?.uri
+    val artistPhoto = if (artist.id.sourceId == OpusCatalogueSource) {
+        rememberArtistPortrait(artist.id.value.substringAfter('|'), artist.name, artist.artwork?.uri)
+    } else artist.artwork?.uri
     FocusList(
         items = rows,
         state = focus,

@@ -1,5 +1,8 @@
 package app.podium.feature.online
 
+import app.podium.opus.OpusCatalogueSource
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -273,7 +276,9 @@ fun OnlineArtistRow(artist: ArtistSummary, focused: Boolean) {
         title = artist.name,
         subtitle = artist.trackCount?.let { if (it == 1) "1 song" else "$it songs" } ?: "Artist",
         focused = focused,
-        artworkUri = artist.artwork?.uri,
+        artworkUri = if (artist.id.sourceId == OpusCatalogueSource) {
+            rememberArtistPortrait(artist.id.value.substringAfter('|'), artist.name, artist.artwork?.uri)
+        } else artist.artwork?.uri,
         roundArtwork = true,
     )
 }

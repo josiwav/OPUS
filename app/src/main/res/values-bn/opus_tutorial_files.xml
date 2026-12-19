@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">ভিনটেজ টিউটোরিয়াল</string>
-    <string name="opus_guide_intro">চার ধাপে ভিনটেজ কন্ট্রোল ব্যবহার করে দেখুন। আপনি সিস্টেম বা সাহায্য থেকে টিউটোরিয়াল পুনরাবৃত্তি করতে পারেন।</string>
+    <string name="opus_guide_intro">আপনি সিস্টেম বা সাহায্য থেকে টিউটোরিয়াল পুনরাবৃত্তি করতে পারেন।</string>
     <string name="opus_guide_count">%2$d এর %1$d</string>
     <string name="opus_guide_wheel">চাকা ঘুরিয়ে দিন</string>
     <string name="opus_guide_wheel_help">মেনুর মধ্য দিয়ে যেতে চাকার চারপাশে একটি আঙুল স্লাইড করুন।</string>

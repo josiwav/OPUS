@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Vintage õpetus</string>
-    <string name="opus_guide_intro">Proovige Vintage\'i juhtnuppe nelja sammuga. Saate korrata õpetust süsteemist või spikrist.</string>
+    <string name="opus_guide_intro">Saate korrata õpetust süsteemist või spikrist.</string>
     <string name="opus_guide_count">%1$d numbrist %2$d</string>
     <string name="opus_guide_wheel">Keera ratast</string>
     <string name="opus_guide_wheel_help">Menüüs liikumiseks libistage sõrme ümber ratta.</string>

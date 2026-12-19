@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">ヴィンテージのチュートリアル</string>
-    <string name="opus_guide_intro">4 つのステップでビンテージ コントロールを試してください。システムまたはヘルプからチュートリアルを繰り返すことができます。</string>
+    <string name="opus_guide_intro">システムまたはヘルプからチュートリアルを繰り返すことができます。</string>
     <string name="opus_guide_count">%1$d/%2$d</string>
     <string name="opus_guide_wheel">ハンドルを回してください</string>
     <string name="opus_guide_wheel_help">ホイールの周りを指でスライドさせて、メニュー内を移動します。</string>

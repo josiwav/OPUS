@@ -44,6 +44,8 @@ import com.music.innertube.models.response.SearchResponse
 import com.music.innertube.models.comment.CommentThreadRenderer
 import com.music.innertube.models.comment.CommentResponse
 import com.music.innertube.pages.AlbumPage
+import com.music.innertube.pages.prioritizeAlbumLead
+import kotlinx.coroutines.withTimeoutOrNull
 import com.music.innertube.pages.ArtistItemsContinuationPage
 import com.music.innertube.pages.ArtistItemsPage
 import com.music.innertube.pages.ArtistPage
@@ -346,13 +348,7 @@ object YouTube {
                 browseId = browseId,
                 playlistId = playlistId,
                 title = response.contents?.twoColumnBrowseResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.musicResponsiveHeaderRenderer?.title?.runs?.firstOrNull()?.text!!,
-                artists = response.contents.twoColumnBrowseResultsRenderer.tabs.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.musicResponsiveHeaderRenderer?.straplineTextOne?.runs?.oddElements()
-                    ?.map {
-                        Artist(
-                            name = it.text,
-                            id = it.navigationEndpoint?.browseEndpoint?.browseId
-                        )
-                    }!!,
+                artists = AlbumPage.getArtists(response),
                 year = response.contents.twoColumnBrowseResultsRenderer.tabs.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.musicResponsiveHeaderRenderer?.subtitle?.runs?.lastOrNull()?.text?.toIntOrNull(),
                 thumbnail = response.contents.twoColumnBrowseResultsRenderer.tabs.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.musicResponsiveHeaderRenderer?.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails?.lastOrNull()?.url!!,
                 explicit = false,
@@ -414,7 +410,24 @@ object YouTube {
             }.orEmpty()
             continuation = response.continuationContents?.musicPlaylistShelfContinuation?.continuations?.getContinuation()
         }
-        songs
+        val withoutCredits = songs.filter { it.artists.isEmpty() }.map { it.id }
+        if (withoutCredits.isEmpty()) return@runCatching songs
+
+        // Some album shelves hide their byline. A queue lookup provides the artists of the
+        // exact track without assuming that the album's artists performed every song.
+        val exactCredits = withTimeoutOrNull(3_000L) {
+            withoutCredits.distinct().chunked(MAX_GET_QUEUE_SIZE).flatMap { ids ->
+                queue(videoIds = ids).getOrNull().orEmpty()
+            }.associateBy { it.id }
+        }.orEmpty()
+        songs.map { song ->
+            val exact = exactCredits[song.id]
+            if (song.artists.isNotEmpty() || exact == null || exact.artists.isEmpty()) song
+            else song.copy(
+                artists = prioritizeAlbumLead(exact.artists, album?.artists.orEmpty()),
+                creditsBrowseId = song.creditsBrowseId ?: exact.creditsBrowseId,
+            )
+        }
     }
 
     suspend fun artist(browseId: String): Result<ArtistPage> = runCatching {

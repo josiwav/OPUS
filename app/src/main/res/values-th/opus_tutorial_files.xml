@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">กวดวิชาวินเทจ</string>
-    <string name="opus_guide_intro">ลองใช้การควบคุมแบบวินเทจในสี่ขั้นตอน คุณสามารถทำซ้ำบทช่วยสอนได้จากระบบหรือวิธีใช้</string>
+    <string name="opus_guide_intro">คุณสามารถทำซ้ำบทช่วยสอนได้จากระบบหรือวิธีใช้</string>
     <string name="opus_guide_count">%1$d จาก %2$d</string>
     <string name="opus_guide_wheel">หมุนวงล้อ</string>
     <string name="opus_guide_wheel_help">เลื่อนนิ้วไปรอบๆ วงล้อเพื่อเลื่อนไปตามเมนู</string>

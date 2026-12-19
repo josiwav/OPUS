@@ -8,6 +8,7 @@ import com.mochyy.mochymusic.db.entities.ArtistEntity
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.songedit.SongEdits
 import com.music.innertube.models.Artist
+import com.music.innertube.pages.AlbumPage
 import com.music.innertube.models.SongItem
 import com.music.innertube.pages.artistCreditKey
 import com.music.innertube.pages.mergeSongCredits
@@ -31,6 +32,20 @@ internal object ResolvedSongCredits {
         }
     }
 
+    fun recordAlbum(page: AlbumPage) {
+        recent.update { previous ->
+            LinkedHashMap(previous).apply {
+                for (song in page.songs) {
+                    if (song.artists.isNotEmpty()) {
+                        val credits = mergeSongCredits(song.artists, remove(song.id).orEmpty())
+                        put(song.id, credits)
+                    }
+                }
+                while (size > 192) remove(keys.first())
+            }
+        }
+    }
+
     fun get(songId: String): List<Artist> = recent.value[songId].orEmpty()
 
     fun follow(songId: String) = recent.map { it[songId].orEmpty() }.distinctUntilChanged()
@@ -50,8 +65,9 @@ internal val Song.displayArtists: List<ArtistEntity>
     get() {
         if (!isProviderRecording(id, song.localUri) || SongEdits.of(id)?.artistList != null) return artists
         return mergeSongCredits(artists.map { Artist(it.name, it.id) }, emptyList()).mapNotNull { credit ->
-            if (credit.id != null) artists.firstOrNull { it.id == credit.id }
+            val stored = if (credit.id != null) artists.firstOrNull { it.id == credit.id }
             else artists.firstOrNull { it.name.artistCreditKey() == credit.name.artistCreditKey() }
+            stored?.copy(name = credit.name)
         }
     }
 

@@ -202,12 +202,11 @@ fun ArtistScreen(
     val signedIn = rememberYouTubeSignedIn()
 
     val name = header?.name ?: page?.artist?.title ?: libraryArtist?.artist?.name.orEmpty()
-    val appleProfilePhoto by viewModel.appleProfilePhoto.collectAsState()
-    val photos = remember(viewModel.artistId, page, libraryArtist, header, appleProfilePhoto) {
-        com.mochyy.mochymusic.viewmodels.artistProfilePhotos(viewModel.artistId, page, libraryArtist?.artist, appleProfilePhoto)
-            .ifEmpty { listOfNotNull(header?.takeIf { it.id == viewModel.artistId }?.avatarUrl?.takeIf(String::isNotBlank)) }
-            .map { it.resize(1200, 1200) }
-            .distinct()
+    val portrait by viewModel.portrait.collectAsState()
+    val photos = remember(viewModel.artistId, page, libraryArtist, portrait) {
+        if (portrait == null) emptyList()
+        else com.mochyy.mochymusic.viewmodels.artistProfilePhotos(viewModel.artistId, page, libraryArtist?.artist, portrait)
+            .map { it.resize(1200, 1200) }.distinct()
     }
     var unavailablePhotos by remember(viewModel.artistId, photos) { mutableStateOf(emptySet<String>()) }
     val photo = photos.firstOrNull { it !in unavailablePhotos }

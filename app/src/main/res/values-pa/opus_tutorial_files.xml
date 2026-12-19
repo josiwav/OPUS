@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">ਵਿੰਟੇਜ ਟਿਊਟੋਰਿਅਲ</string>
-    <string name="opus_guide_intro">ਚਾਰ ਪੜਾਵਾਂ ਵਿੱਚ ਵਿੰਟੇਜ ਨਿਯੰਤਰਣ ਅਜ਼ਮਾਓ। ਤੁਸੀਂ ਸਿਸਟਮ ਜਾਂ ਮਦਦ ਤੋਂ ਟਿਊਟੋਰਿਅਲ ਨੂੰ ਦੁਹਰਾ ਸਕਦੇ ਹੋ।</string>
+    <string name="opus_guide_intro">ਤੁਸੀਂ ਸਿਸਟਮ ਜਾਂ ਮਦਦ ਤੋਂ ਟਿਊਟੋਰਿਅਲ ਨੂੰ ਦੁਹਰਾ ਸਕਦੇ ਹੋ।</string>
     <string name="opus_guide_count">%2$d ਵਿੱਚੋਂ %1$d</string>
     <string name="opus_guide_wheel">ਚੱਕਰ ਮੋੜੋ</string>
     <string name="opus_guide_wheel_help">ਮੀਨੂ ਵਿੱਚੋਂ ਲੰਘਣ ਲਈ ਪਹੀਏ ਦੇ ਦੁਆਲੇ ਉਂਗਲ ਨੂੰ ਸਲਾਈਡ ਕਰੋ।</string>

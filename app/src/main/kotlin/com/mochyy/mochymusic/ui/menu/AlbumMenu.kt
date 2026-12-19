@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
+
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetHeaderButton
 import com.mochyy.mochymusic.ui.component.SheetHeader
@@ -236,7 +238,7 @@ fun AlbumMenu(
                         contentAlignment = Alignment.Center,
                     ) {
                         AsyncImage(
-                            model = artist.thumbnailUrl,
+                            model = rememberArtistPortrait(artist.id, artist.name, artist.thumbnailUrl),
                             contentDescription = null,
                             modifier =
                             Modifier

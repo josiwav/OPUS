@@ -4,6 +4,11 @@
 
 package com.mochyy.mochymusic.playback
 
+import com.music.innertube.models.Artist
+import com.music.innertube.pages.AlbumPage
+import com.music.innertube.pages.mergeSongCredits
+import com.music.innertube.pages.prioritizeAlbumLead
+
 import com.mochyy.mochymusic.extensions.getCurrentQueueIndex
 import com.mochyy.mochymusic.extensions.getQueueWindows
 import android.util.AtomicFile
@@ -3345,13 +3350,15 @@ class MusicService :
     }
 
     private val youTubeRecordingId = Regex("[A-Za-z0-9_-]{11}")
-    private val performerCredits = LruCache<Pair<String, String?>, List<MediaMetadata.Artist>>(192)
+    private data class VerifiedCredits(val credits: List<Artist>, val albumArtists: List<Artist>)
+    private val performerCredits = LruCache<Pair<String, String?>, VerifiedCredits>(192)
+    private val creditAlbums = LruCache<String, AlbumPage>(8)
     private var creditsRequest: Pair<String, String?>? = null
     private var performerCreditsJob: Job? = null
 
-    private fun applyProviderCredits(detail: MediaMetadata, browseId: String?) {
+    private fun applyProviderCredits(detail: MediaMetadata, browseId: String?, canonical: Boolean = false) {
         val current = player.currentMediaItem ?: return
-        val updated = current.withProviderCredits(detail, browseId)
+        val updated = current.withProviderCredits(detail, browseId, canonical)
         if (updated === current) return
         player.replaceMediaItem(player.currentMediaItemIndex, updated)
         val resolved = updated.metadata ?: return
@@ -3375,25 +3382,38 @@ class MusicService :
         performerCreditsJob?.cancel()
         if (key == null) return
         performerCreditsJob = scope.launch {
-            // A track skipped immediately never needs the extra request. Cached results are reused.
-            val performers = performerCredits.get(key) ?: run {
+            val verified = performerCredits.get(key) ?: run {
                 delay(750L)
-                withTimeoutOrNull(5_000L) {
-                    // Older saved items may lack the menu link. Accept only the exact video row.
-                    val endpoint = key.second ?: run {
-                        val matching = YouTube.queue(videoIds = listOf(key.first)).getOrNull()
-                            ?.firstOrNull { it.id == key.first } ?: return@withTimeoutOrNull null
-                        matching.creditsBrowseId
-                    }
-                    if (endpoint == null) emptyList() else YouTube.songPerformerCredits(endpoint).getOrNull()
-                }?.map { MediaMetadata.Artist(id = it.id, name = it.name) }
-                    ?.also { performerCredits.put(key, it) } ?: return@launch
+                val matching = withTimeoutOrNull(4_000L) {
+                    YouTube.queue(videoIds = listOf(key.first)).getOrNull()?.firstOrNull { it.id == key.first }
+                }
+                val albumId = (matching?.album?.id ?: metadata?.album?.id)?.takeIf { it.startsWith("MPRE") }
+                val album = albumId?.let { id ->
+                    creditAlbums.get(id) ?: withTimeoutOrNull(4_000L) { YouTube.album(id).getOrNull() }
+                        ?.also { creditAlbums.put(id, it) }
+                }
+                val albumTrack = album?.songs?.firstOrNull { it.id == key.first }
+                if (albumTrack != null && album != null) ResolvedSongCredits.recordAlbum(album)
+                val byline = albumTrack?.artists?.takeIf { it.isNotEmpty() } ?: matching?.artists.orEmpty()
+                val endpoint = matching?.creditsBrowseId ?: key.second
+                val performers = endpoint?.let {
+                    withTimeoutOrNull(4_000L) { YouTube.songPerformerCredits(it).getOrNull() }
+                }.orEmpty()
+                val credits = mergeSongCredits(byline, performers)
+                if (credits.isEmpty()) return@launch
+                VerifiedCredits(credits, if (albumTrack != null) album?.album?.artists.orEmpty() else emptyList())
+                    .also { performerCredits.put(key, it) }
             }
             val active = player.currentMediaItem ?: return@launch
-            val metadata = active.metadata ?: return@launch
-            if (performers.isNotEmpty() && active.mediaId == key.first && active.creditsBrowseId == key.second) {
-                applyProviderCredits(metadata.copy(artists = performers), key.second)
-            }
+            val currentMetadata = active.metadata ?: return@launch
+            if (active.mediaId != key.first || active.creditsBrowseId != key.second ||
+                SongEdits.of(key.first)?.artistList != null
+            ) return@launch
+            val artists = prioritizeAlbumLead(
+                mergeSongCredits(verified.credits, currentMetadata.artists.map { Artist(it.name, it.id) }),
+                verified.albumArtists,
+            ).map { MediaMetadata.Artist(id = it.id, name = it.name) }
+            applyProviderCredits(currentMetadata.copy(artists = artists), key.second, canonical = true)
         }
     }
 

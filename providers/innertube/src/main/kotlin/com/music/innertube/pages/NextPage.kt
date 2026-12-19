@@ -24,8 +24,7 @@ object NextPage {
         val shortByLineRuns = renderer.shortBylineText?.runs?.splitBySeparator().orEmpty()
         val longCredits = songCredits(longByLineRuns)
         val shortCredits = songCredits(shortByLineRuns)
-        val credits = if (longCredits.size >= shortCredits.size) mergeSongCredits(longCredits, shortCredits)
-            else mergeSongCredits(shortCredits, longCredits)
+        val credits = mergeSongCredits(longCredits, shortCredits)
 
         val libraryTokens = PageHelper.extractLibraryTokensFromMenuItems(renderer.menu?.menuRenderer?.items)
 

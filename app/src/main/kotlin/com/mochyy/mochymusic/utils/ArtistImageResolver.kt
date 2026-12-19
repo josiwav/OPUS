@@ -1,150 +1,281 @@
 package com.mochyy.mochymusic.utils
 
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import com.mochyy.mochymusic.db.entities.ArtistEntity
-import com.mochyy.mochymusic.ui.utils.resize
 import com.music.innertube.YouTube
 import com.music.innertube.models.AlbumItem
+import com.music.innertube.models.ArtistItem
+import com.music.innertube.models.YTItem
 import com.music.innertube.pages.ArtistPage
-import com.music.innertube.pages.artistCreditKey
+import com.music.innertube.pages.artistAliasKey
 import com.music.innertube.pages.isYouTubeArtistProfileId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
+import timber.log.Timber
+import java.io.IOException
 import java.net.URLEncoder
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 object ArtistImageResolver {
+    enum class Source { Apple, YouTube, Local, None }
+    enum class Reason { Verified, NoProfile, NoPortrait, Ambiguous, Unconfirmed, Network, Parse, Decode, Offline }
+    data class Portrait(val url: String?, val source: Source, val reason: Reason, val appleId: String? = null) {
+        val transient get() = reason in setOf(Reason.Network, Reason.Parse, Reason.Decode, Reason.Offline)
+    }
+
+    private data class Profile(val id: String, val url: String?, val albums: Set<String>)
+    private data class Decision(val portrait: Portrait, val expires: Long, val evaluatedCatalogue: Boolean)
+    private class UnexpectedProfile : IOException()
+    private const val RETRY_MS = 30_000L
     private val client by lazy {
-        OkHttpClient.Builder()
-            .dispatcher(AppProxy.dispatcher)
-            .connectionPool(AppProxy.connectionPool)
-            .callTimeout(8, TimeUnit.SECONDS)
-            .build()
+        OkHttpClient.Builder().dispatcher(AppProxy.dispatcher).connectionPool(AppProxy.connectionPool)
+            .callTimeout(7, TimeUnit.SECONDS).build()
     }
-    private data class Photo(val url: String?, val timestamp: Long)
-    private val applePhotos = ConcurrentHashMap<Pair<String, Set<String>>, Photo>()
+    private val permits = Semaphore(3)
+    private val active = Array(48) { Mutex() }
+    private val cache = android.util.LruCache<String, Decision>(192)
+    private lateinit var context: Context
+    private lateinit var verified: SharedPreferences
 
-    suspend fun resolveThumbnail(artist: ArtistEntity): String? {
-        if (artist.isLocal || artist.isPrivatelyOwnedArtist) return null
-        return resolveAppleProfilePhoto(artist.name) ?: artist.id.takeIf { it.isYouTubeArtistProfileId() }
-            ?.let { YouTube.artist(it).getOrNull() }
-            ?.let { it.profilePhotoUrl ?: it.artist.thumbnail }
-            ?.resize(544, 544)
+    fun initialize(application: Context) {
+        context = application.applicationContext
+        verified = context.getSharedPreferences("opus_verified_artist_portraits", Context.MODE_PRIVATE)
     }
 
-    suspend fun resolveAppleProfilePhoto(name: String, page: ArtistPage?): String? =
-        resolveAppleProfilePhoto(name, page?.sections.orEmpty().flatMap { it.items }.filterIsInstance<AlbumItem>().map { it.title })
+    suspend fun resolveThumbnail(artist: ArtistEntity): String? =
+        resolve(artist.id, artist.name, artist.thumbnailUrl).url
 
-    suspend fun resolveAppleProfilePhoto(name: String, albumTitles: List<String> = emptyList()): String? = withContext(Dispatchers.IO) {
-        val nameKey = name.artistCreditKey()
-        if (nameKey.isBlank()) return@withContext null
-        val albums = albumTitles.map { it.artistCreditKey() }.filter(String::isNotBlank).toSet()
-        val key = nameKey to albums
-        val now = System.currentTimeMillis()
-        applePhotos[key]?.let { cached ->
-            val ttl = if (cached.url == null) TimeUnit.MINUTES.toMillis(5) else TimeUnit.HOURS.toMillis(12)
-            if (now - cached.timestamp < ttl) return@withContext cached.url
-        }
-        val url = runCatching { fetchAppleArtistProfile(name, nameKey, albums) }.getOrNull()
-        applePhotos[key] = Photo(url, now)
-        url
-    }
-
-    private fun fetchAppleArtistProfile(name: String, nameKey: String, albums: Set<String>): String? {
-        val encoded = URLEncoder.encode(name, Charsets.UTF_8.name())
-        val search = Request.Builder()
-            .url("https://itunes.apple.com/search?term=$encoded&media=music&entity=musicArtist&limit=15")
-            .build()
-        val candidates = client.newCall(search).execute().use { response ->
-            if (!response.isSuccessful) return null
-            val results = JSONObject(response.body?.string() ?: return null).optJSONArray("results") ?: return null
-            (0 until results.length()).mapNotNull { index ->
-                val record = results.optJSONObject(index) ?: return@mapNotNull null
-                if (record.optString("wrapperType") != "artist" ||
-                    record.optString("artistName").artistCreditKey() != nameKey
-                ) return@mapNotNull null
-                val id = record.optLong("artistId").takeIf { it > 0 }?.toString() ?: return@mapNotNull null
-                id to record.optString("artistLinkUrl").toHttpUrlOrNull()
-            }.distinctBy { it.first }
-        }
-        if (candidates.size > 3 || (candidates.size > 1 && albums.isEmpty())) return null
-        return candidates.mapNotNull { (id, profile) ->
-            fetchProfilePhoto(id, profile, nameKey, if (candidates.size > 1) albums else emptySet())
-        }.singleOrNull()
-    }
-
-    private fun fetchProfilePhoto(
+    suspend fun resolve(
         id: String,
-        profile: HttpUrl?,
-        nameKey: String,
-        corroboratingAlbums: Set<String>,
-    ): String? {
-        if (profile == null || profile.host !in setOf("music.apple.com", "itunes.apple.com") ||
-            !profile.isHttps || "artist" !in profile.pathSegments || profile.pathSegments.last() != id
-        ) return null
-        val request = Request.Builder()
-            .url(profile.newBuilder().host("music.apple.com").query(null).build())
-            .header("User-Agent", "Mozilla/5.0")
-            .build()
-        return client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful || response.request.url.host != "music.apple.com" ||
-                response.request.url.pathSegments.last() != id
-            ) return null
-            artistPhotoFromApplePage(response.body?.string() ?: return null, id, nameKey, corroboratingAlbums)
+        name: String,
+        fallback: String?,
+        page: ArtistPage? = null,
+    ): Portrait {
+        if (!id.isYouTubeArtistProfileId()) {
+            val image = fallback?.takeUnless { it.isBlank() || it.contains(".mzstatic.com/") }
+            return Portrait(image, if (image == null) Source.None else Source.Local, Reason.Unconfirmed)
         }
+        val mutex = active[(id.hashCode() and Int.MAX_VALUE) % active.size]
+        return mutex.withLock {
+            val now = System.currentTimeMillis()
+            val stored = cache.get(id)?.takeIf { it.expires > now }
+            if (stored != null && (stored.portrait.url != null || fallback == null) &&
+                (stored.portrait.reason != Reason.Unconfirmed || page == null || stored.evaluatedCatalogue)
+            ) {
+                log(id, stored.portrait, "memory")
+                return@withLock stored.portrait
+            }
+
+            permits.withPermit {
+                var knownPage = page?.takeIf { it.artist.id == id } ?: ArtistPageCache.page(id)
+                val saved = readVerified(id, now)
+                var apple = saved ?: if (OfflineMode.isOn) Portrait(null, Source.None, Reason.Offline) else {
+                    try {
+                        val matches = withContext(Dispatchers.IO) { search(name) }
+                        if (matches.isEmpty()) Portrait(null, Source.None, Reason.NoProfile) else {
+                            if (knownPage == null) {
+                                val result = YouTube.artist(id)
+                                knownPage = result.getOrNull()
+                                if (knownPage == null) throw IOException("Artist catalogue unavailable")
+                            }
+                            val albums = knownPage!!.sections.flatMap { it.items }.filterIsInstance<AlbumItem>()
+                                .filter { album -> album.artists.orEmpty().let { it.isEmpty() || it.any { credit -> credit.id == id } } }
+                                .map { albumKey(it.title) }.filter(String::isNotBlank).toSet()
+                            selectProfile(matches, albums)
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: UnexpectedProfile) {
+                        Portrait(null, Source.None, Reason.Parse)
+                    } catch (_: org.json.JSONException) {
+                        Portrait(null, Source.None, Reason.Parse)
+                    } catch (_: IOException) {
+                        Portrait(null, Source.None, Reason.Network)
+                    }
+                }
+                if (apple.url != null) {
+                    val request = ImageRequest.Builder(context).data(apple.url).size(192).build()
+                    if (context.imageLoader.execute(request) is SuccessResult) {
+                        if (saved == null) writeVerified(id, apple, now)
+                    } else {
+                        // A stale or corrupt rendition is retried on a later visit.
+                        verified.edit().remove(id).apply()
+                        apple = Portrait(null, Source.None, Reason.Decode)
+                    }
+                }
+                if (apple.url == null && knownPage == null && !OfflineMode.isOn &&
+                    (fallback == null || !isYouTubePortrait(fallback))
+                ) {
+                    knownPage = YouTube.artist(id).getOrNull()
+                }
+                val youtube = sequenceOf(knownPage?.profilePhotoUrl, knownPage?.artist?.thumbnail, fallback)
+                    .filterNotNull().firstOrNull(::isYouTubePortrait)
+                val result = if (apple.url != null) apple else
+                    Portrait(youtube, if (youtube == null) Source.None else Source.YouTube, apple.reason)
+                val ttl = when {
+                    result.transient -> RETRY_MS
+                    result.source == Source.Apple -> TimeUnit.HOURS.toMillis(12)
+                    else -> TimeUnit.MINUTES.toMillis(15)
+                }
+                cache.put(id, Decision(result, now + ttl, knownPage != null))
+                log(id, result, if (saved == null) "resolved" else "disk")
+                result
+            }
+        }
+    }
+
+    private fun readVerified(id: String, now: Long): Portrait? =
+        verified.getString(id, null)?.split('|', limit = 3)?.takeIf {
+            it.size == 3 && (it[0].toLongOrNull() ?: 0) > now && it[1].all(Char::isDigit) && isApplePortrait(it[2])
+        }?.let { Portrait(it[2], Source.Apple, Reason.Verified, it[1]) }
+
+    private fun writeVerified(id: String, portrait: Portrait, now: Long) {
+        val expires = now + TimeUnit.HOURS.toMillis(12)
+        verified.edit().putString(id, "$expires|${portrait.appleId}|${portrait.url}").apply()
+    }
+
+    private fun log(id: String, portrait: Portrait, cache: String) {
+        Timber.tag("ArtistPortrait").d("artist=%s source=%s reason=%s cache=%s", id, portrait.source, portrait.reason, cache)
+    }
+
+    private fun search(name: String): Map<String, String> {
+        val encoded = URLEncoder.encode(name, Charsets.UTF_8.name())
+        val request = Request.Builder()
+            .url("https://itunes.apple.com/search?term=$encoded&media=music&entity=musicArtist&limit=15").build()
+        val result = JSONObject(read(request)).getJSONArray("results")
+        return buildMap {
+            for (i in 0 until result.length()) {
+                val row = result.optJSONObject(i) ?: continue
+                if (row.optString("wrapperType") != "artist" || row.optString("artistName").artistAliasKey() != name.artistAliasKey()) continue
+                val id = row.optLong("artistId").takeIf { it > 0 }?.toString() ?: continue
+                val url = row.optString("artistLinkUrl").toHttpUrlOrNull() ?: continue
+                if (url.isHttps && url.host in setOf("music.apple.com", "itunes.apple.com") &&
+                    "artist" in url.pathSegments && url.pathSegments.last() == id
+                ) put(id, url.newBuilder().host("music.apple.com").query(null).build().toString())
+            }
+        }
+    }
+
+    private suspend fun selectProfile(candidates: Map<String, String>, albums: Set<String>): Portrait {
+        if (albums.isEmpty()) return Portrait(null, Source.None, Reason.Unconfirmed)
+        val profiles = candidates.entries.chunked(3).flatMap { batch ->
+            coroutineScope {
+                batch.map { (id, url) ->
+                    async(Dispatchers.IO) {
+                        parseProfile(read(Request.Builder().url(url).header("User-Agent", "Mozilla/5.0").build()), id)
+                    }
+                }.awaitAll()
+            }
+        }
+        val matches = profiles.filter { profile ->
+            profile.albums.intersect(albums).let { shared -> shared.size >= 2 || shared.any { it.length > 10 } }
+        }
+        val profile = matches.singleOrNull()
+            ?: return Portrait(null, Source.None, if (matches.size > 1) Reason.Ambiguous else Reason.Unconfirmed)
+        return if (profile.url == null) Portrait(null, Source.None, Reason.NoPortrait, profile.id)
+        else Portrait(profile.url, Source.Apple, Reason.Verified, profile.id)
+    }
+
+    private fun read(request: Request): String = client.newCall(request).execute().use { response ->
+        if (!response.isSuccessful) throw IOException("Apple HTTP ${response.code}")
+        response.body?.string() ?: throw UnexpectedProfile()
     }
 
     private val serverData = Regex("""<script\b[^>]*\bid="serialized-server-data"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
 
-    internal fun artistPhotoFromApplePage(
-        html: String,
-        id: String,
-        nameKey: String,
-        corroboratingAlbums: Set<String> = emptySet(),
-    ): String? {
-        val data = serverData.find(html)?.groupValues?.get(1) ?: return null
-        val pages = JSONObject(data).optJSONArray("data") ?: return null
+    private fun parseProfile(html: String, id: String): Profile {
+        val data = serverData.find(html)?.groupValues?.get(1) ?: throw UnexpectedProfile()
+        val pages = JSONObject(data).getJSONArray("data")
         for (pageIndex in 0 until pages.length()) {
             val page = pages.optJSONObject(pageIndex) ?: continue
             val intent = page.optJSONObject("intent")?.optJSONObject("contentDescriptor") ?: continue
             if (intent.optString("kind") != "artist" ||
                 intent.optJSONObject("identifiers")?.optString("storeAdamID") != id
             ) continue
-            val sections = page.optJSONObject("data")?.optJSONArray("sections") ?: continue
-            if (corroboratingAlbums.isNotEmpty() && corroboratingAlbums.intersect(profileAlbumTitles(sections)).isEmpty()) continue
+            val sections = page.optJSONObject("data")?.getJSONArray("sections") ?: throw UnexpectedProfile()
             for (index in 0 until sections.length()) {
                 val section = sections.optJSONObject(index) ?: continue
                 if (section.optString("itemKind") != "artistDetailHeader") continue
                 val header = section.optJSONArray("items")?.optJSONObject(0) ?: continue
-                if (header.optString("id") != id || header.optString("title").artistCreditKey() != nameKey) continue
-                val artwork = header.optJSONObject("circleArtwork") ?: continue
-                val template = artwork.optJSONObject("dictionary")?.optString("url") ?: continue
-                val crop = artwork.optString("cropStyle").takeIf { it.matches(Regex("[a-z]{2}")) } ?: "bb"
-                val url = template.replace("{w}", "1200").replace("{h}", "1200")
-                    .replace("{c}", crop).replace("{f}", "jpg").toHttpUrlOrNull() ?: continue
-                if (url.isHttps && url.host.endsWith(".mzstatic.com")) return url.toString()
+                if (header.optString("id") != id) continue
+                val artwork = header.optJSONObject("circleArtwork")
+                val crop = artwork?.optString("cropStyle")?.takeIf { it.matches(Regex("[a-z]{2}")) } ?: "bb"
+                val url = artwork?.optJSONObject("dictionary")?.optString("url")
+                    ?.replace("{w}", "1200")?.replace("{h}", "1200")?.replace("{c}", crop)?.replace("{f}", "jpg")
+                    ?.takeIf(::isApplePortrait)
+                if (artwork != null && url == null) throw UnexpectedProfile()
+                return Profile(id, url, profileAlbumTitles(sections))
             }
         }
-        return null
+        throw UnexpectedProfile()
     }
 
     private fun profileAlbumTitles(sections: JSONArray): Set<String> = buildSet {
         for (index in 0 until sections.length()) {
             val section = sections.optJSONObject(index) ?: continue
-            if (".marker.Albums-" !in section.optString("id")) continue
+            val sectionId = section.optString("id")
+            if (".marker.Albums-" !in sectionId && ".marker.ArtistSingles-" !in sectionId) continue
             val items = section.optJSONArray("items") ?: continue
             for (itemIndex in 0 until items.length()) {
                 val item = items.optJSONObject(itemIndex) ?: continue
                 if (item.optJSONObject("contentDescriptor")?.optString("kind") != "album") continue
                 val title = item.optJSONArray("titleLinks")?.optJSONObject(0)?.optString("title")
-                if (!title.isNullOrBlank()) add(title.artistCreditKey())
+                if (!title.isNullOrBlank()) add(albumKey(title))
             }
         }
     }
+
+    private fun albumKey(name: String): String = name.artistAliasKey().removeSuffix(" - single").removeSuffix(" - ep")
+    private fun isApplePortrait(url: String): Boolean = url.toHttpUrlOrNull()?.let {
+        it.isHttps && it.host.endsWith(".mzstatic.com") && it.encodedPath.startsWith("/image/thumb/")
+    } == true
+
+    private fun isYouTubePortrait(url: String): Boolean = url.toHttpUrlOrNull()?.let {
+        it.isHttps && (it.host == "yt3.ggpht.com" || it.host.endsWith(".googleusercontent.com"))
+    } == true
 }
+
+/** Only the current artist's completed decision can update its image. */
+@Composable
+fun rememberArtistPortrait(id: String?, name: String, fallback: String?, page: ArtistPage? = null): String? {
+    val context = LocalContext.current
+    return key(id, name) {
+        val state = produceState<String?>(null, context, page, fallback) {
+            if (id.isNullOrBlank() || name.isBlank()) return@produceState
+            var result = ArtistImageResolver.resolve(id, name, fallback, page)
+            value = result.url
+            if (result.transient) {
+                delay(31_000)
+                result = ArtistImageResolver.resolve(id, name, fallback, page)
+                value = result.url
+            }
+        }
+        state.value
+    }
+}
+
+@Composable
+fun YTItem.displayArtwork(): String? =
+    if (this is ArtistItem) rememberArtistPortrait(id, title, thumbnail) else thumbnail

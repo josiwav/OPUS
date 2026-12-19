@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
+
 import androidx.compose.ui.platform.LocalConfiguration
 import com.mochyy.mochymusic.ui.component.detail.CircleAction
 import java.text.Collator
@@ -334,7 +336,7 @@ fun <T> LibraryCollectionPage(
                     val entry = row.entry
                     val active = entry.songId != null && entry.songId == nowPlaying.value?.id
                     PlaylistTrackRow(
-                        thumbnailUrl = entry.thumbnailUrl,
+                        thumbnailUrl = if (roundCovers) rememberArtistPortrait(entry.id, entry.title, entry.thumbnailUrl) else entry.thumbnailUrl,
                         title = entry.title,
                         subtitle = entry.subtitle.orEmpty(),
                         isActive = active,

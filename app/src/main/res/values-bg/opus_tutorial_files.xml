@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Винтидж урок</string>
-    <string name="opus_guide_intro">Опитайте Vintage контролите в четири стъпки. Можете да повторите урока от System или Help.</string>
+    <string name="opus_guide_intro">Можете да повторите урока от System или Help.</string>
     <string name="opus_guide_count">%1$d от %2$d</string>
     <string name="opus_guide_wheel">Завъртете колелото</string>
     <string name="opus_guide_wheel_help">Плъзнете пръст около колелото, за да се движите през менюто.</string>

@@ -14,6 +14,7 @@ import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.ArtistPageCache
 import com.mochyy.mochymusic.viewmodels.ArtistSimilarViewModel
 import com.mochyy.mochymusic.viewmodels.artistProfilePhotos
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
 
 /** "similar to <artist>": the artists around them, the playlists they're on, those artists' songs */
 @Composable
@@ -27,13 +28,13 @@ fun ArtistSimilarScreen(
     val libraryArtist by viewModel.libraryArtist.collectAsState(initial = null)
     val header = ArtistPageCache.header(viewModel.artistId)
     val artistId = viewModel.artistId
-    val appleProfilePhoto by viewModel.appleProfilePhoto.collectAsState()
-    val photos = remember(artistId, page, libraryArtist, header, viewModel.picks, appleProfilePhoto) {
-        (artistProfilePhotos(artistId, page, libraryArtist?.artist, appleProfilePhoto) + listOfNotNull(
-            header?.takeIf { it.id == artistId }?.avatarUrl,
-            viewModel.picks?.takeIf { it.artistId == artistId }?.artistThumbnailUrl
-                ?.takeUnless { it.contains(".mzstatic.com/") },
-        )).filter(String::isNotBlank).map { it.resize(1200, 1200) }.distinct()
+    val name = page?.artist?.title ?: libraryArtist?.artist?.name ?: viewModel.picks?.artistName.orEmpty()
+    val legacy = page?.profilePhotoUrl ?: page?.artist?.thumbnail ?: libraryArtist?.artist?.thumbnailUrl
+        ?: viewModel.picks?.takeIf { it.artistId == artistId }?.artistThumbnailUrl
+    val portrait = rememberArtistPortrait(artistId, name, legacy, page)
+    val photos = remember(artistId, page, libraryArtist, portrait) {
+        if (portrait == null) emptyList()
+        else artistProfilePhotos(artistId, page, libraryArtist?.artist, portrait).map { it.resize(1200, 1200) }.distinct()
     }
     var unavailablePhotos by remember(artistId, photos) { mutableStateOf(emptySet<String>()) }
 

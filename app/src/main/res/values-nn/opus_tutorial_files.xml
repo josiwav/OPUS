@@ -1,6 +1,6 @@
 <resources>
     <string name="opus_guide_title">Rettleiing for Vintage</string>
-    <string name="opus_guide_intro">Prøv Vintage-kontrollane i fire steg. Du kan opne rettleiinga på nytt frå System eller Hjelp.</string>
+    <string name="opus_guide_intro">Du kan opne rettleiinga på nytt frå System eller Hjelp.</string>
     <string name="opus_guide_count">%1$d av %2$d</string>
     <string name="opus_guide_wheel">Drei hjulet</string>
     <string name="opus_guide_wheel_help">Før ein finger rundt hjulet for å bla i menyen.</string>

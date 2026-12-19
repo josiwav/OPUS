@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.models.ArtistGroup
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
 import com.music.innertube.models.YTItem
 
 @Composable
@@ -45,8 +46,9 @@ fun ArtistListCard(
     onItemClick: (YTItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val tintCovers = remember(group) {
-        listOfNotNull(group.artistThumbnailUrl) + group.items.take(2).mapNotNull { it.thumbnail }
+    val portrait = rememberArtistPortrait(group.artistId, group.artistName, group.artistThumbnailUrl)
+    val tintCovers = remember(group, portrait) {
+        listOfNotNull(portrait) + group.items.take(2).mapNotNull { it.thumbnail }
     }
 
     Box(
@@ -74,9 +76,9 @@ fun ArtistListCard(
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
-                    if (group.artistThumbnailUrl != null) {
+                    if (portrait != null) {
                         AsyncImage(
-                            model = group.artistThumbnailUrl,
+                            model = portrait,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.size(52.dp).clip(CircleShape),

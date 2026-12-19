@@ -1,5 +1,8 @@
 package app.podium.feature.library
 
+import app.podium.opus.OpusCatalogueSource
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
+
 import app.podium.core.designsystem.i18n.LocalAppLanguage
 import app.podium.core.designsystem.i18n.uiText
 
@@ -288,7 +291,9 @@ fun ArtistsScreen(repository: LibraryRepository, onOpen: (ArtistId) -> Unit) {
                 artist.name,
                 albumCount(artist.albumCount),
                 focused,
-                artist.artworkUri,
+                if (artist.id.sourceId == OpusCatalogueSource) {
+                    rememberArtistPortrait(artist.id.value.substringAfter('|'), artist.name, artist.artworkUri)
+                } else artist.artworkUri,
                 trailing = artist.trackCount.toString(),
                 roundArtwork = true,
             )
@@ -344,7 +349,9 @@ fun ArtistScreen(repository: LibraryRepository, artistId: ArtistId, onOpenAlbum:
         ) { row, _, focused ->
             when (row) {
                 ArtistRow.Header -> DetailHeader(
-                    artist.artworkUri,
+                    if (artist.id.sourceId == OpusCatalogueSource) {
+                        rememberArtistPortrait(artist.id.value.substringAfter('|'), artist.name, artist.artworkUri)
+                    } else artist.artworkUri,
                     artist.name,
                     albumCount(artist.albumCount),
                     listOf(songCount(artist.trackCount)),

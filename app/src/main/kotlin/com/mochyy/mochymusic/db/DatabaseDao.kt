@@ -3,6 +3,9 @@ package com.mochyy.mochymusic.db
 import com.mochyy.mochymusic.models.isProviderRecording
 import com.music.innertube.models.Artist as ProviderArtist
 import com.music.innertube.pages.artistCreditKey
+import com.music.innertube.pages.artistAliasKey
+import com.music.innertube.pages.isYouTubeArtistProfileId
+import com.music.innertube.pages.prioritizeAlbumLead
 import com.music.innertube.pages.mergeSongCredits
 
 import androidx.room.Dao
@@ -1652,56 +1655,73 @@ interface DatabaseDao {
         val inserted = insert(mediaMetadata.toSongEntity().let(block)) != -1L
         if (inserted || (mediaMetadata.artists.isNotEmpty() && songEditBlocking(mediaMetadata.id)?.artistList == null)) {
             storeSongCredits(mediaMetadata.id, mediaMetadata.artists, preserveExisting = !inserted,
-                normalizeProviderCredits = isProviderRecording(mediaMetadata.id, mediaMetadata.localUri))
+                normalizeProviderCredits = isProviderRecording(mediaMetadata.id, mediaMetadata.localUri) &&
+                    songEditBlocking(mediaMetadata.id)?.artistList == null)
         }
     }
 
-    // Import and refresh write credits for the exact same song id. A partial provider response
-    // can add credits, but has no authority to erase the other performers of that recording.
+    @Query("""
+        SELECT a.* FROM artist a
+        JOIN album_artist_map m ON m.artistId = a.id WHERE m.albumId = :albumId ORDER BY m.`order`
+    """)
+    fun albumCreditArtists(albumId: String): List<ArtistEntity>
+
+    @Query("""
+        SELECT id FROM song WHERE id > :after AND length(id) = 11 AND isLocal = 0 AND localUri IS NULL
+          AND EXISTS (SELECT 1 FROM song_artist_map m WHERE m.songId = song.id)
+          ORDER BY id LIMIT 48
+    """)
+    fun providerCreditRepairBatch(after: String): List<String>
+
+    /** The cursor only advances after a complete transaction. Existing artist rows retain other relations. */
+    @Transaction
+    fun repairProviderCreditBatch(after: String): String? {
+        val ids = providerCreditRepairBatch(after)
+        for (id in ids) {
+            if (songEditBlocking(id)?.artistList == null) {
+                storeSongCredits(id, emptyList(), preserveExisting = true, normalizeProviderCredits = true)
+            }
+        }
+        return ids.lastOrNull()
+    }
+
     private fun storeSongCredits(
         songId: String,
         credits: List<MediaMetadata.Artist>,
         preserveExisting: Boolean,
         normalizeProviderCredits: Boolean,
     ) {
-        if (credits.isEmpty() && preserveExisting) return
+        if (credits.isEmpty() && preserveExisting && !normalizeProviderCredits) return
         val current = songArtistMap(songId).sortedBy { it.position }
-        val existing = if (preserveExisting) {
-            getSongByIdBlocking(songId)?.artists.orEmpty().filter { it.id.isNotBlank() }
-        } else emptyList()
-        val currentById = existing.associateBy { it.id }
-        val distinctCredits = if (normalizeProviderCredits) {
-            mergeSongCredits(credits.map { ProviderArtist(it.name, it.id) }, emptyList())
-                .map { MediaMetadata.Artist(id = it.id, name = it.name) }
-        } else credits.map { it.copy(id = it.id?.takeIf(String::isNotBlank)) }
-            .distinctBy { it.id?.let { id -> "id:$id" } ?: "name:${it.name.trim().lowercase()}" }
-        val knownIds = distinctCredits.mapNotNullTo(HashSet()) { it.id }
-        val incomingNames = distinctCredits.groupBy { it.name.artistCreditKey() }
-        val existingNames = existing.groupBy { it.name.artistCreditKey() }
-        val upgradedIds = mutableMapOf<String, String>()
-        val incoming = distinctCredits.filter { it.name.isNotBlank() && !it.name.looksLikeTimestampName() }.map { credit ->
-            val name = credit.name.artistCreditKey()
-            val sameName = existingNames[name]?.singleOrNull()?.takeIf { incomingNames[name]?.size == 1 }
-            val existingId = sameName?.id ?: existingNames[name]?.firstOrNull()
-                ?.takeIf { normalizeProviderCredits && existingNames[name].orEmpty().none { artist -> artist.isYouTubeArtist } }?.id
-            val id = credit.id ?: existingId ?: ArtistEntity.generateArtistId()
-            if (credit.id != null && id !in currentById && sameName != null && sameName.channelId == null &&
-                !sameName.isYouTubeArtist && sameName.id !in knownIds
-            ) {
-                upgradedIds[sameName.id] = id
+        val saved = getSongByIdBlocking(songId)
+        val byId = if (preserveExisting) saved?.artists.orEmpty().associateBy { it.id } else emptyMap()
+        val existing = current.mapNotNull { byId[it.artistId] }
+        val merged = if (normalizeProviderCredits) {
+            val album = saved?.song?.albumId?.let(::albumCreditArtists).orEmpty()
+            val combined = mergeSongCredits(credits.map { ProviderArtist(it.name, it.id) },
+                existing.map { ProviderArtist(it.name, it.id) })
+            prioritizeAlbumLead(combined, album.map { ProviderArtist(it.name, it.id) }).map { credit ->
+                val row = credit.id?.let(byId::get)
+                    ?: existing.firstOrNull { !it.isYouTubeArtist && it.name.artistCreditKey() == credit.name.artistCreditKey() }
+                val id = credit.id ?: row?.id ?: ArtistEntity.generateArtistId()
+                val artist = ArtistEntity(id = id, name = credit.name, channelId = credit.id)
+                insert(artist)
+                if (row != null && row.id == id && id.isYouTubeArtistProfileId() && row.name != credit.name &&
+                    row.name.artistAliasKey() == credit.name.artistAliasKey()
+                ) update(row.copy(name = credit.name))
+                id
             }
-            insert(ArtistEntity(id = id, name = credit.name, channelId = credit.id))
-            id
+        } else {
+            val added = credits.filter { it.name.isNotBlank() && !it.name.looksLikeTimestampName() }.map { credit ->
+                val id = credit.id?.takeIf(String::isNotBlank)
+                    ?: existing.singleOrNull { it.name.artistCreditKey() == credit.name.artistCreditKey() }?.id
+                    ?: ArtistEntity.generateArtistId()
+                insert(ArtistEntity(id = id, name = credit.name, channelId = credit.id))
+                id
+            }
+            val prior = existing.map { it.id }
+            if (added.containsAll(prior)) added else prior + added
         }.distinct()
-        val previous = if (preserveExisting && normalizeProviderCredits) {
-            val previousCredits = existing.map { ProviderArtist(it.name, upgradedIds[it.id] ?: it.id) }
-            mergeSongCredits(previousCredits, distinctCredits.map { ProviderArtist(it.name, it.id) }).mapNotNull { credit ->
-                credit.id ?: existingNames[credit.name.artistCreditKey()]?.firstOrNull()?.id
-            }
-        } else if (preserveExisting) {
-            current.map { upgradedIds[it.artistId] ?: it.artistId }.filter { it.isNotBlank() || incoming.isEmpty() }
-        } else emptyList()
-        val merged = (if (incoming.containsAll(previous)) incoming else previous + incoming).distinct()
         if (merged == current.map { it.artistId }) return
         current.forEach(::delete)
         merged.forEachIndexed { position, id ->
