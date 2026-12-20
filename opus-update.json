@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "tag": "opus-v1.3.1",
+  "version": "1.3.1",
+  "versionCode": 1017,
+  "channel": "stable",
+  "commit": "ab62080133b79360ceee5726b9fed6cb021ff1f1",
+  "apks": [
+    {
+      "name": "OPUS-1.3.1-arm64-foss.apk",
+      "applicationId": "app.opus.music",
+      "distribution": "foss",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "minSdk": 24,
+      "size": 57368080,
+      "sha256": "f923b9f04bbe484164d4d4745ec576c8234bea5d38a8d80aaccb4369aa0e0501",
+      "certificateSha256": "f8372032cc26672be4e826708cecc1b3d9a07463bcbb06b6ec386f391bc9b377"
+    },
+    {
+      "name": "OPUS-1.3.1-universal-foss.apk",
+      "applicationId": "app.opus.music",
+      "distribution": "foss",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "minSdk": 24,
+      "size": 81538963,
+      "sha256": "76e5a97ec48f6092da02247789d808839af3aa4c1c8a4917393cac0338ae782e",
+      "certificateSha256": "f8372032cc26672be4e826708cecc1b3d9a07463bcbb06b6ec386f391bc9b377"
+    }
+  ]
+}
