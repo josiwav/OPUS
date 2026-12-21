@@ -195,7 +195,11 @@ def exercise_lyrics_order(expected):
     tap("Profile")
     tap("Open settings", swipe=True)
     tap("App behaviour", "App behavior", swipe=True)
-    tap("Override lyrics sorting", swipe=True)
+    tap("Search settings")
+    adb("shell", "input", "text", "lyrics")
+    wait_for("Override lyrics sorting")
+    back()
+    tap("Override lyrics sorting")
     for _ in range(4):
         tree = layout()
         known = matched(tree, ("Apple Music", "Unison", "YouLyPlus", "LrcLib"))
@@ -239,6 +243,10 @@ def exercise_album():
 
 
 def main():
+    if MODE == "notification-permission":
+        capture("android-notification-permission")
+        tap("Allow", "Don't allow")
+        return
     if MODE == "release-types":
         exercise_release_types()
         return

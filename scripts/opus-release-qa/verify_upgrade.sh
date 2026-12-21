@@ -99,6 +99,9 @@ start() {
     local label=$1
     bridge shell am start -W -a android.intent.action.MAIN -n "$activity" | tee "$evidence/start-$label.txt"
     sleep 7
+    if [[ "$label" == clean-install ]] && bridge shell dumpsys activity activities | grep -E 'ResumedActivity.*permissioncontroller' >/dev/null; then
+        python3 "$review/android_ui.py" "$evidence/clean-install-ui" notification-permission
+    fi
     bridge shell dumpsys activity activities | grep -E 'mResumedActivity.*app\.opus\.music|topResumedActivity.*app\.opus\.music' > "$evidence/resumed-$label.txt"
     bridge exec-out screencap -p > "$evidence/app-$label.png"
 }

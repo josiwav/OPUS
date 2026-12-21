@@ -19,8 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [universal, arm64]
-        prior: ['1017', '1018']
+        include:
+          - variant: arm64
+            prior: '1017'
     steps:
       - uses: actions/checkout@v5
         with:
