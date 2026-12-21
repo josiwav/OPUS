@@ -136,6 +136,18 @@ def exercise_collection_search():
     wait_for("Search", "Search this list", "Search this collection", swipe=True)
 
 
+def exercise_playlist_credits():
+    tap("Library", "Your library")
+    tap("Search", "Search this list", "Search this collection", swipe=True)
+    wait_for("Close search")
+    adb("shell", "input", "text", "OPUS")
+    tap("OPUS 1.3.1 QA")
+    tree, _ = wait_for("MALASNOTICIAS.", swipe=True)
+    rows = [node.get("text", "") for node in tree.iter("node")]
+    assert any("Álvaro Díaz, LATIN MAFIA" in row for row in rows), rows
+    capture("playlist-recording-credits")
+
+
 def open_catalogue(kind, identifier):
     adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d",
         f"https://music.youtube.com/{kind}/{identifier}", "-n", "app.opus.music/com.mochyy.mochymusic.IconDefault")
@@ -212,6 +224,9 @@ def main():
         return
     if MODE == "library":
         exercise_collection_search()
+        return
+    if MODE == "playlist-credits":
+        exercise_playlist_credits()
         return
     if MODE == "album":
         exercise_album()

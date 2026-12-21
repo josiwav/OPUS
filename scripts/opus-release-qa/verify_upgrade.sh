@@ -141,9 +141,10 @@ bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
   rm -f '$appdata/databases/mochy.db-wal' '$appdata/databases/mochy.db-shm' && \
   chown \"\$uid:\$uid\" '$appdata/databases/mochy.db' && restorecon '$appdata/databases/mochy.db'"
 
+baseline_export_ok=true
 if [[ "$variant" == universal && "$from_code" == 1018 ]]; then
     start baseline-export
-    python3 "$review/android_ui.py" "$evidence/ui" baseline-export
+    python3 "$review/android_ui.py" "$evidence/ui" baseline-export || baseline_export_ok=false
     bridge shell am force-stop "$app"
 fi
 bridge push "$review/playback_queue.json" /data/local/tmp/opus-queue.json >/dev/null
@@ -154,6 +155,7 @@ install "$candidate" 1019
 bridge pull "$appdata/files/playback_queue.json" "$evidence/queue-before-launch.json" >/dev/null
 cmp "$review/playback_queue.json" "$evidence/queue-before-launch.json"
 start 1019
+bridge shell dumpsys media_session > "$evidence/media-session-after-upgrade.txt"
 snapshot "$RUNNER_TEMP/candidate-db"
 bridge pull "$appdata/files/playback_queue.json" "$evidence/queue-after-launch.json" >/dev/null
 python3 - "$evidence" <<'PYTHON'
@@ -166,6 +168,7 @@ for q in queues:
     assert q["index"] == 1
     assert [entry["id"] for entry in q["entries"]] == ["euurUq0YNbk", "5GAjsDoTkZs"]
 assert abs(queues[1]["position"] - queues[0]["position"]) <= 1_000
+print("Saved queue entries, index and position survived installation and launch.")
 PYTHON
 python3 "$review/check_database.py" snapshot "$RUNNER_TEMP/candidate-db/mochy.db" "$review/seed.sql" > "$evidence/library-after.json"
 python3 - "$evidence" "$from_code" <<'PY'
@@ -188,9 +191,11 @@ print('Upgrade preserved the test playlist, favorites, history, manual credits a
 PY
 if [[ "$variant" == universal && "$from_code" == 1018 ]]; then
     ui_failure=0
+    "$baseline_export_ok" || ui_failure=1
     start profile
     if python3 "$review/android_ui.py" "$evidence/ui"; then
         for source in baseline candidate; do
+            if [[ "$source" == baseline && "$baseline_export_ok" == false ]]; then continue; fi
             bridge shell am force-stop "$app"
             start "restore-$source"
             if python3 "$review/android_ui.py" "$evidence/ui" "restore-$source"; then
@@ -207,6 +212,9 @@ if [[ "$variant" == universal && "$from_code" == 1018 ]]; then
     bridge shell am force-stop "$app"
     start collection-search
     python3 "$review/android_ui.py" "$evidence/library-ui" library || ui_failure=1
+    bridge shell am force-stop "$app"
+    start recording-credits
+    python3 "$review/android_ui.py" "$evidence/credits-ui" playlist-credits || ui_failure=1
     python3 "$review/android_ui.py" "$evidence/album-ui" album || ui_failure=1
     python3 "$review/android_ui.py" "$evidence/release-types-ui" release-types || ui_failure=1
     bridge shell am force-stop "$app"
@@ -220,5 +228,10 @@ fi
 
 if [[ "$variant" == arm64 && "$from_code" == 1017 ]]; then
     start lyrics-manual
-    python3 "$review/android_ui.py" "$evidence/lyrics-ui" lyrics-manual
+    lyrics_failure=0
+    python3 "$review/android_ui.py" "$evidence/lyrics-ui" lyrics-manual || lyrics_failure=1
+    bridge uninstall "$app"
+    install "$candidate" 1019
+    start clean-install
+    exit "$lyrics_failure"
 fi
