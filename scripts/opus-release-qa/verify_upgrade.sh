@@ -134,6 +134,9 @@ bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
   chown -R \"\$uid:\$uid\" '$appdata/files' '$appdata/no_backup' '$appdata/shared_prefs' && \
   restorecon -RF '$appdata/files' '$appdata/no_backup' '$appdata/shared_prefs'"
 start "$from_code"
+if [[ "$variant" == universal && "$from_code" == 1018 ]]; then
+    python3 "$review/android_ui.py" "$evidence/stream-baseline" album-stream || true
+fi
 base_db="$RUNNER_TEMP/baseline-db"
 snapshot "$base_db"
 python3 "$review/check_database.py" seed "$base_db/mochy.db" "$review/seed.sql"
@@ -148,7 +151,6 @@ baseline_export_ok=true
 if [[ "$variant" == universal && "$from_code" == 1018 ]]; then
     start baseline-export
     python3 "$review/android_ui.py" "$evidence/ui" baseline-export || baseline_export_ok=false
-    python3 "$review/android_ui.py" "$evidence/stream-baseline" album-stream || true
     bridge shell am force-stop "$app"
 fi
 bridge push "$review/playback_queue.json" /data/local/tmp/opus-queue.json >/dev/null
