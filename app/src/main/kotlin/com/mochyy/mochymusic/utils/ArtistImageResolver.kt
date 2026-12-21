@@ -173,7 +173,7 @@ object ArtistImageResolver {
 
     private fun log(id: String, portrait: Portrait, cache: String) {
         if (Log.isLoggable("ArtistPortrait", Log.DEBUG)) {
-            Log.d("ArtistPortrait", "artist=$id source=${portrait.source} reason=${portrait.reason} cache=$cache")
+            Log.i("ArtistPortrait", "artist=$id source=${portrait.source} reason=${portrait.reason} cache=$cache")
         }
     }
 

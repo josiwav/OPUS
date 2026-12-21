@@ -173,7 +173,7 @@ internal object AlbumAudio {
         val edition = AlbumIdentityTrace.album(request.editionId) ?: return
         val track = AlbumIdentityTrace.video(request.recordingId) ?: return
         val audio = AlbumIdentityTrace.video(resolvedId)
-        Log.d("AlbumAudio", "edition=$edition track=$track decision=$decision audio=$audio")
+        Log.i("AlbumAudio", "edition=$edition track=$track decision=$decision audio=$audio")
     }
 
     private fun <T> Result<T>.getOrNullUnlessCancelled(): T? {
