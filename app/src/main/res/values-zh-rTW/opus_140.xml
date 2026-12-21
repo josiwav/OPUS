@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">匯入和匯出個人資料</string>
+    <string name="opus_profile_transfer_description">ZIP 包含資料庫、歷史記錄、下載項目和設定。請另外傳輸本機音訊檔案。登入狀態會保留在這部裝置上。</string>
+    <string name="opus_vintage_info_tutorial">教學和控制</string>
+    <string name="opus_vintage_info_player">播放和導覽</string>
+    <string name="opus_vintage_info_space">空間和貼紙</string>
+    <string name="opus_vintage_info_devices">裝置和功能</string>
+    <string name="opus_vintage_restart_tutorial">重新開始教學</string>
+    <string name="opus_latest_release">最新發行</string>
+    <string name="opus_featured_track">精選歌曲</string>
+    <string name="opus_format_single">單曲</string>
+    <string name="opus_format_release">發行作品</string>
+    <string name="opus_view_ep">查看 EP</string>
+    <string name="opus_view_release">查看發行作品</string>
+    <string name="opus_end_of_ep">EP 已結束</string>
+    <string name="opus_end_of_release">發行作品已結束</string>
+    <string name="opus_vintage_sticker_controls">選擇貼紙或使用照片。拖曳以移動它。用兩根手指旋轉或調整其大小。</string>
+</resources>

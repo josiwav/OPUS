@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Ohjaa toistoa</string>
     <string name="opus_guide_play_help">Toista, keskeytä tai ohita kappale. Pidä kiinni jommastakummasta reunasta etsiäksesi sitä tukevan raidan sisällä.</string>
     <string name="opus_guide_shortcuts">Soittimen pikakuvakkeet</string>
-    <string name="opus_guide_shortcuts_help">Kun Spectrum on aktiivinen, napauta keskustaa kahdesti. Valitse pikakuvake kääntämällä ja paina sitten keskustaa.</string>
+    <string name="opus_guide_shortcuts_help">Kun Spectrum on käytössä, napauta keskustaa kahdesti. Vaihda pikavalintaa pyöräyttämällä kiekkoa ja odota 3 sekuntia.</string>
     <string name="opus_guide_volume">Äänenvoimakkuus ja laitteet</string>
     <string name="opus_guide_volume_help">Käytä äänenvoimakkuuspalkkia. Paina laitepainiketta nähdäksesi äänilähdöt.</string>
     <string name="opus_guide_display">Sammuta näyttö</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Avoin avaruus</string>
     <string name="opus_guide_space_help">Avaa Tila nipistämällä kahta sormea yhteen kotelon päällä. Voit myös avata Mukauttaminenin tarrat.</string>
     <string name="opus_guide_stickers">Aseta tarrat</string>
-    <string name="opus_guide_stickers_help">Valitse tarra tai käytä valokuvaa. Siirrä se vetämällä. Käännä sitä kahdella sormella tai muuta sen kokoa.</string>
+    <string name="opus_guide_stickers_help">Valitse ja aseta tarra tai käytä kuvaa.</string>
     <string name="opus_guide_modes">Vaihda tilaa</string>
     <string name="opus_guide_modes_help">Avaa moderni tila painamalla sammutuspainiketta. Palaa valitsemalla alapalkista ”%1$s”.</string>
     <string name="opus_guide_finish">Aloita OPUSin käyttö</string>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Profili idxal və ixrac et</string>
+    <string name="opus_profile_transfer_description">ZIP faylı kitabxananı, tarixçəni, endirmələri və ayarları ehtiva edir. Yerli audio fayllarını ayrıca köçür. Giriş sessiyaları bu cihazda qalır.</string>
+    <string name="opus_vintage_info_tutorial">Təlimat və idarəetmə</string>
+    <string name="opus_vintage_info_player">Oynatma və naviqasiya</string>
+    <string name="opus_vintage_info_space">Məkan və stikerlər</string>
+    <string name="opus_vintage_info_devices">Cihazlar və funksiyalar</string>
+    <string name="opus_vintage_restart_tutorial">Təlimatı yenidən başlat</string>
+    <string name="opus_latest_release">Son buraxılış</string>
+    <string name="opus_featured_track">Seçilmiş mahnı</string>
+    <string name="opus_format_single">Sinql</string>
+    <string name="opus_format_release">Buraxılış</string>
+    <string name="opus_view_ep">EP-yə bax</string>
+    <string name="opus_view_release">Buraxılışa bax</string>
+    <string name="opus_end_of_ep">EP BİTDİ</string>
+    <string name="opus_end_of_release">BURAXILIŞ BİTDİ</string>
+    <string name="opus_vintage_sticker_controls">Bir stiker seçin və ya bir şəkil istifadə edin. Köçürmək üçün sürüşdürün. Onu fırlatmaq və ya ölçüsünü dəyişmək üçün iki barmağınızdan istifadə edin.</string>
+</resources>

@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Oxumağa nəzarət edin</string>
     <string name="opus_guide_play_help">Treki çalın, dayandırın və ya keçin. Onu dəstəkləyən trekdə axtarmaq üçün hər iki tərəfi tutun.</string>
     <string name="opus_guide_shortcuts">Oyunçu qısa yolları</string>
-    <string name="opus_guide_shortcuts_help">Spektr aktiv olduqda, mərkəzə iki dəfə toxunun. Qısayol seçmək üçün döndərin, sonra mərkəzi basın.</string>
+    <string name="opus_guide_shortcuts_help">Spectrum aktivkən mərkəzə iki dəfə toxun. Seçilmiş qısayolu dəyişmək üçün çarxı fırlat, sonra 3 saniyə gözlə.</string>
     <string name="opus_guide_volume">Həcmi və cihazları</string>
     <string name="opus_guide_volume_help">Səs çubuğundan istifadə edin. Audio çıxışlara baxmaq üçün cihazlar düyməsini basın.</string>
     <string name="opus_guide_display">Ekranı söndürün</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Açıq Məkan</string>
     <string name="opus_guide_space_help">Məkanı açmaq üçün korpusun üzərində iki barmağınızı bir-birinə yaxınlaşdırın. Siz həmçinin Fərdiləşdirmə-dan Stikerləri aça bilərsiniz.</string>
     <string name="opus_guide_stickers">Stikerləri yerləşdirin</string>
-    <string name="opus_guide_stickers_help">Bir stiker seçin və ya bir şəkil istifadə edin. Köçürmək üçün sürüşdürün. Onu fırlatmaq və ya ölçüsünü dəyişmək üçün iki barmağınızdan istifadə edin.</string>
+    <string name="opus_guide_stickers_help">Stiker seçib yerləşdir və ya foto istifadə et.</string>
     <string name="opus_guide_modes">Rejimləri dəyişdirin</string>
     <string name="opus_guide_modes_help">Modern rejimini açmaq üçün söndürmə düyməsini basın. Geri qayıtmaq üçün aşağı paneldə “%1$s” seçin.</string>
     <string name="opus_guide_finish">OPUS istifadə etməyə başlayın</string>

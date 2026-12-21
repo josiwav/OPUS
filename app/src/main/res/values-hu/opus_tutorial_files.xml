@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Lejátszás vezérlése</string>
     <string name="opus_guide_play_help">Zeneszám lejátszása, szüneteltetése vagy kihagyása. Tartsa meg bármelyik oldalt, hogy az azt támogató sávon belül keressen.</string>
     <string name="opus_guide_shortcuts">Lejátszó parancsikonok</string>
-    <string name="opus_guide_shortcuts_help">Ha a Spectrum aktív, érintse meg kétszer a közepét. Forgassa el a parancsikon kiválasztásához, majd nyomja meg a közepét.</string>
+    <string name="opus_guide_shortcuts_help">Aktív Spectrum esetén koppints kétszer középre. Forgasd a tárcsát a kiválasztott gyorsgomb váltásához, majd várj 3 másodpercet.</string>
     <string name="opus_guide_volume">Hangerő és eszközök</string>
     <string name="opus_guide_volume_help">Használja a hangerő sávot. Nyomja meg az eszközök gombot az audiokimenetek megtekintéséhez.</string>
     <string name="opus_guide_display">Kapcsolja ki a kijelzőt</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Nyílt Tér</string>
     <string name="opus_guide_space_help">Közelítsd egymáshoz két ujjadat a készülékházon a Tér megnyitásához. A Személyre szabás matricáit is megnyithatja.</string>
     <string name="opus_guide_stickers">Helyezzen matricákat</string>
-    <string name="opus_guide_stickers_help">Válasszon egy matricát vagy használjon fényképet. Húzza az áthelyezéshez. Használja két ujját a forgatásához vagy átméretezéséhez.</string>
+    <string name="opus_guide_stickers_help">Válassz és helyezz el egy matricát, vagy használj fényképet.</string>
     <string name="opus_guide_modes">Módok váltása</string>
     <string name="opus_guide_modes_help">A Modern mód megnyitásához nyomja meg a kikapcsológombot. A visszatéréshez válassza a(z) „%1$s” elemet az alsó sávban.</string>
     <string name="opus_guide_finish">Kezdje el használni az OPUS-t</string>

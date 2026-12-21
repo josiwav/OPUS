@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">प्रोफ़ाइल आयात और निर्यात करें</string>
+    <string name="opus_profile_transfer_description">ZIP में लाइब्रेरी, इतिहास, डाउनलोड और सेटिंग हैं। स्थानीय ऑडियो फ़ाइलें अलग से स्थानांतरित करें। साइन-इन इसी डिवाइस पर रहेंगे।</string>
+    <string name="opus_vintage_info_tutorial">ट्यूटोरियल और नियंत्रण</string>
+    <string name="opus_vintage_info_player">प्लेबैक और नेविगेशन</string>
+    <string name="opus_vintage_info_space">स्पेस और स्टिकर</string>
+    <string name="opus_vintage_info_devices">डिवाइस और सुविधाएँ</string>
+    <string name="opus_vintage_restart_tutorial">ट्यूटोरियल फिर शुरू करें</string>
+    <string name="opus_latest_release">नवीनतम रिलीज़</string>
+    <string name="opus_featured_track">चुनिंदा गाना</string>
+    <string name="opus_format_single">सिंगल</string>
+    <string name="opus_format_release">रिलीज़</string>
+    <string name="opus_view_ep">EP देखें</string>
+    <string name="opus_view_release">रिलीज़ देखें</string>
+    <string name="opus_end_of_ep">EP समाप्त</string>
+    <string name="opus_end_of_release">रिलीज़ समाप्त</string>
+    <string name="opus_vintage_sticker_controls">कोई स्टिकर चुनें या फ़ोटो का उपयोग करें. इसे स्थानांतरित करने के लिए खींचें. इसे घुमाने या आकार बदलने के लिए दो उंगलियों का उपयोग करें।</string>
+</resources>

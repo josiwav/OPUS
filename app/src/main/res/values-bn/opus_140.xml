@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">প্রোফাইল আমদানি ও রপ্তানি</string>
+    <string name="opus_profile_transfer_description">ZIP ফাইলে লাইব্রেরি, ইতিহাস, ডাউনলোড ও সেটিংস থাকে। স্থানীয় অডিও ফাইল আলাদাভাবে সরান। সাইন-ইন এই ডিভাইসেই থাকবে।</string>
+    <string name="opus_vintage_info_tutorial">টিউটোরিয়াল ও নিয়ন্ত্রণ</string>
+    <string name="opus_vintage_info_player">প্লেব্যাক ও নেভিগেশন</string>
+    <string name="opus_vintage_info_space">স্পেস ও স্টিকার</string>
+    <string name="opus_vintage_info_devices">ডিভাইস ও সুবিধা</string>
+    <string name="opus_vintage_restart_tutorial">টিউটোরিয়াল আবার শুরু করুন</string>
+    <string name="opus_latest_release">সাম্প্রতিক প্রকাশনা</string>
+    <string name="opus_featured_track">বিশেষ গান</string>
+    <string name="opus_format_single">সিঙ্গেল</string>
+    <string name="opus_format_release">প্রকাশনা</string>
+    <string name="opus_view_ep">EP দেখুন</string>
+    <string name="opus_view_release">প্রকাশনা দেখুন</string>
+    <string name="opus_end_of_ep">EP শেষ</string>
+    <string name="opus_end_of_release">প্রকাশনা শেষ</string>
+    <string name="opus_vintage_sticker_controls">একটি স্টিকার বাছুন বা একটি ছবি ব্যবহার করুন। এটি সরাতে টেনে আনুন। এটি ঘোরাতে বা আকার পরিবর্তন করতে দুটি আঙ্গুল ব্যবহার করুন।</string>
+</resources>

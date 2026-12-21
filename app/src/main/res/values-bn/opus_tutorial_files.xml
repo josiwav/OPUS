@@ -11,7 +11,7 @@
     <string name="opus_guide_play">প্লেব্যাক নিয়ন্ত্রণ করুন</string>
     <string name="opus_guide_play_help">একটি ট্র্যাক চালান, বিরতি দিন বা এড়িয়ে যান। এটি সমর্থন করে এমন একটি ট্র্যাকের মধ্যে সন্ধান করতে উভয় পাশে ধরে রাখুন।</string>
     <string name="opus_guide_shortcuts">প্লেয়ার শর্টকাট</string>
-    <string name="opus_guide_shortcuts_help">স্পেকট্রাম সক্রিয় হলে, কেন্দ্রে দুবার আলতো চাপুন। একটি শর্টকাট বেছে নিতে ঘুরুন, তারপর কেন্দ্রে টিপুন।</string>
+    <string name="opus_guide_shortcuts_help">Spectrum চালু থাকলে মাঝখানে দুবার ট্যাপ করুন। নির্বাচিত শর্টকাট বদলাতে চাকা ঘুরিয়ে ৩ সেকেন্ড অপেক্ষা করুন।</string>
     <string name="opus_guide_volume">ভলিউম এবং ডিভাইস</string>
     <string name="opus_guide_volume_help">ভলিউম বার ব্যবহার করুন। অডিও আউটপুট দেখতে ডিভাইস বোতাম টিপুন.</string>
     <string name="opus_guide_display">ডিসপ্লে বন্ধ করুন</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">খোলা স্থান</string>
     <string name="opus_guide_space_help">স্পেস খুলতে কেসের ওপর দুই আঙুল একসঙ্গে আনুন। আপনি নিজের মতো সাজান থেকে স্টিকারও খুলতে পারেন।</string>
     <string name="opus_guide_stickers">স্টিকার রাখুন</string>
-    <string name="opus_guide_stickers_help">একটি স্টিকার বাছুন বা একটি ছবি ব্যবহার করুন। এটি সরাতে টেনে আনুন। এটি ঘোরাতে বা আকার পরিবর্তন করতে দুটি আঙ্গুল ব্যবহার করুন।</string>
+    <string name="opus_guide_stickers_help">একটি স্টিকার বেছে লাগান অথবা একটি ছবি ব্যবহার করুন।</string>
     <string name="opus_guide_modes">মোড পরিবর্তন করুন</string>
     <string name="opus_guide_modes_help">মডার্ন মোড খুলতে বন্ধ করার বোতামটি চাপুন। ফিরে যেতে নিচের বারে “%1$s” বেছে নিন।</string>
     <string name="opus_guide_finish">OPUS ব্যবহার শুরু করুন</string>

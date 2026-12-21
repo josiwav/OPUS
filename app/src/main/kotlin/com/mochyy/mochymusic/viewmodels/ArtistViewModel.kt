@@ -51,7 +51,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import java.util.Locale
 import javax.inject.Inject
 import com.mochyy.mochymusic.artistvideo.ArtistVideoCanvasProvider
@@ -62,9 +61,9 @@ import com.mochyy.mochymusic.extensions.filterVideoSongs as filterVideoSongsLoca
  * their top song. [album] or [song] is what the card's play and save act on.
  */
 data class ArtistRelease(
-    val label: String,
     val title: String,
-    val subtitle: String,
+    val subtitle: String? = null,
+    val trackCount: Int? = null,
     val thumbnailUrl: String?,
     val dateLabel: String?,
     val album: AlbumItem? = null,
@@ -326,20 +325,15 @@ class ArtistViewModel @Inject constructor(
     }
 
     private fun pickRelease(page: ArtistPage, apple: AppleArtistEditorial?): ArtistRelease? {
-        // albums come first on the page, then singles & EPs; neither shelf says which it is in a
-        // way that survives translation, so the order does
-        val albumShelves = page.sections.filter { it.items.firstOrNull() is AlbumItem }
-        val candidates = albumShelves.flatMapIndexed { shelf, section ->
-            section.items.filterIsInstance<AlbumItem>().take(8).map { it to (shelf > 0) }
-        }
+        val candidates = page.sections.flatMap { it.items.filterIsInstance<AlbumItem>().take(8) }
         val latest = apple?.latestRelease
-        val matched = latest?.let { rel ->
-            val wanted = normalize(rel.name)
-            candidates.firstOrNull { normalize(it.first.title) == wanted }
-                ?: candidates.firstOrNull { normalize(it.first.title).startsWith(wanted) || wanted.startsWith(normalize(it.first.title)) }
+        val matched = latest?.let { release ->
+            val wanted = normalize(release.name)
+            candidates.firstOrNull { normalize(it.title) == wanted }
         }
-        val pick = matched
-            ?: candidates.maxWithOrNull(compareBy<Pair<AlbumItem, Boolean>> { it.first.year ?: 0 }.thenByDescending { candidates.indexOf(it) })
+        val pick = matched ?: candidates.withIndex().maxWithOrNull(
+            compareBy<IndexedValue<AlbumItem>> { it.value.year ?: 0 }.thenByDescending { it.index },
+        )?.value
 
         if (pick == null) {
             val top = page.sections
@@ -347,30 +341,19 @@ class ArtistViewModel @Inject constructor(
                 ?.items?.firstOrNull() as? SongItem
                 ?: return null
             return ArtistRelease(
-                label = "Highlight",
                 title = top.title,
-                subtitle = top.album?.name ?: "Top song",
+                subtitle = top.album?.name,
                 thumbnailUrl = top.thumbnail,
                 dateLabel = null,
                 song = top,
             )
         }
 
-        val (album, fromSingles) = pick
+        val album = pick
         val date = if (matched != null) latest?.releaseDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } else null
-        val isSingle = if (matched != null) latest?.isSingle == true else fromSingles
-        val recent = when {
-            date != null -> ChronoUnit.DAYS.between(date, LocalDate.now()) in 0..120
-            else -> album.year != null && album.year!! >= LocalDate.now().year
-        }
-        val kind = if (isSingle) "Single" else "Album"
         return ArtistRelease(
-            label = if (recent) "New release" else "Latest release",
             title = album.title,
-            subtitle = listOfNotNull(
-                kind,
-                latest?.trackCount?.takeIf { matched != null && it > 1 }?.let { "$it songs" },
-            ).joinToString(" · "),
+            trackCount = latest?.trackCount?.takeIf { matched != null && it > 0 },
             thumbnailUrl = album.thumbnail,
             dateLabel = date?.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault()))
                 ?: album.year?.toString(),
@@ -379,7 +362,10 @@ class ArtistViewModel @Inject constructor(
     }
 
     private fun normalize(title: String): String =
-        java.text.Normalizer.normalize(title.lowercase(Locale.ROOT), java.text.Normalizer.Form.NFD)
+        java.text.Normalizer.normalize(
+            title.replace(Regex("""\s+(?:[-–—]\s*|\()(EP|Single)\)?$""", RegexOption.IGNORE_CASE), "").lowercase(Locale.ROOT),
+            java.text.Normalizer.Form.NFD,
+        )
             .replace(Regex("\\p{M}+"), "")
             .replace(Regex("[^\\p{L}\\p{N}]+"), "")
 }

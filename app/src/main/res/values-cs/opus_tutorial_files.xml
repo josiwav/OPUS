@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Ovládání přehrávání</string>
     <string name="opus_guide_play_help">Přehrajte, pozastavte nebo přeskočte skladbu. Podržte obě strany a hledejte ve stopě, která ji podporuje.</string>
     <string name="opus_guide_shortcuts">Zkratky přehrávače</string>
-    <string name="opus_guide_shortcuts_help">S aktivním spektrem dvakrát klepněte na střed. Otáčením vyberte zkratku a poté stiskněte střed.</string>
+    <string name="opus_guide_shortcuts_help">Při zapnutém Spectrum dvakrát klepněte na střed. Otočte kolečkem, změňte vybranou zkratku a počkejte 3 sekundy.</string>
     <string name="opus_guide_volume">Hlasitost a zařízení</string>
     <string name="opus_guide_volume_help">Použijte panel hlasitosti. Stisknutím tlačítka zařízení zobrazíte zvukové výstupy.</string>
     <string name="opus_guide_display">Vypněte displej</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Open Space</string>
     <string name="opus_guide_space_help">Přibližte dva prsty na těle přehrávače a otevře se Prostor. Můžete také otevřít Stickers from Přizpůsobení.</string>
     <string name="opus_guide_stickers">Umístěte samolepky</string>
-    <string name="opus_guide_stickers_help">Vyberte si nálepku nebo použijte fotografii. Přetažením jej přesunete. K otočení nebo změně velikosti použijte dva prsty.</string>
+    <string name="opus_guide_stickers_help">Vyberte a umístěte samolepku nebo použijte fotografii.</string>
     <string name="opus_guide_modes">Přepínání režimů</string>
     <string name="opus_guide_modes_help">Stisknutím tlačítka vypnutí otevřete moderní režim. Pokud se chcete vrátit, vyberte ve spodní liště „%1$s“.</string>
     <string name="opus_guide_finish">Začněte používat OPUS</string>

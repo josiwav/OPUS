@@ -3,6 +3,7 @@ package com.music.innertube.pages
 import com.music.innertube.models.splitBySeparator
 import com.music.innertube.models.Album
 import com.music.innertube.models.AlbumItem
+import com.music.innertube.models.declaredReleaseKind
 import com.music.innertube.models.Artist
 import com.music.innertube.models.ArtistItem
 import com.music.innertube.models.BrowseEndpoint
@@ -109,6 +110,10 @@ data class HomePage(
                     renderer.isAlbum -> {
                         AlbumItem(
                             browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
+                    releaseKind = declaredReleaseKind(
+                        renderer.navigationEndpoint.browseEndpoint?.browseId.orEmpty(),
+                        renderer.title.runs?.firstOrNull()?.text.orEmpty(), renderer.subtitle,
+                    ),
                             playlistId = renderer.thumbnailOverlay?.musicItemThumbnailOverlayRenderer?.content
                                 ?.musicPlayButtonRenderer?.playNavigationEndpoint
                                 ?.watchPlaylistEndpoint?.playlistId ?: return null,

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">นำเข้าและส่งออกโปรไฟล์</string>
+    <string name="opus_profile_transfer_description">ไฟล์ ZIP มีคลังเพลง ประวัติ ดาวน์โหลด และการตั้งค่า ย้ายไฟล์เสียงในเครื่องแยกต่างหาก การลงชื่อเข้าใช้จะอยู่บนอุปกรณ์นี้</string>
+    <string name="opus_vintage_info_tutorial">บทแนะนำและการควบคุม</string>
+    <string name="opus_vintage_info_player">การเล่นและการนำทาง</string>
+    <string name="opus_vintage_info_space">สเปซและสติกเกอร์</string>
+    <string name="opus_vintage_info_devices">อุปกรณ์และฟีเจอร์</string>
+    <string name="opus_vintage_restart_tutorial">เริ่มบทแนะนำใหม่</string>
+    <string name="opus_latest_release">ผลงานล่าสุด</string>
+    <string name="opus_featured_track">เพลงเด่น</string>
+    <string name="opus_format_single">ซิงเกิล</string>
+    <string name="opus_format_release">ผลงาน</string>
+    <string name="opus_view_ep">ดู EP</string>
+    <string name="opus_view_release">ดูผลงาน</string>
+    <string name="opus_end_of_ep">จบ EP</string>
+    <string name="opus_end_of_release">จบผลงาน</string>
+    <string name="opus_vintage_sticker_controls">เลือกสติกเกอร์หรือใช้รูปถ่าย ลากเพื่อย้าย ใช้สองนิ้วเพื่อหมุนหรือปรับขนาด</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Profiilin tuonti ja vienti</string>
+    <string name="opus_profile_transfer_description">ZIP-tiedosto sisältää kirjaston, historian, lataukset ja asetukset. Siirrä paikalliset äänitiedostot erikseen. Kirjautumiset pysyvät tässä laitteessa.</string>
+    <string name="opus_vintage_info_tutorial">Opastus ja säätimet</string>
+    <string name="opus_vintage_info_player">Toisto ja navigointi</string>
+    <string name="opus_vintage_info_space">Tila ja tarrat</string>
+    <string name="opus_vintage_info_devices">Laitteet ja toiminnot</string>
+    <string name="opus_vintage_restart_tutorial">Aloita opastus alusta</string>
+    <string name="opus_latest_release">Uusin julkaisu</string>
+    <string name="opus_featured_track">Nostettu kappale</string>
+    <string name="opus_format_single">Single</string>
+    <string name="opus_format_release">Julkaisu</string>
+    <string name="opus_view_ep">Näytä EP</string>
+    <string name="opus_view_release">Näytä julkaisu</string>
+    <string name="opus_end_of_ep">EP:N LOPPU</string>
+    <string name="opus_end_of_release">JULKAISUN LOPPU</string>
+    <string name="opus_vintage_sticker_controls">Valitse tarra tai käytä valokuvaa. Siirrä se vetämällä. Käännä sitä kahdella sormella tai muuta sen kokoa.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Importă și exportă profilul</string>
+    <string name="opus_profile_transfer_description">ZIP-ul include biblioteca, istoricul, descărcările și setările. Transferă separat fișierele audio locale. Sesiunile rămân pe acest dispozitiv.</string>
+    <string name="opus_vintage_info_tutorial">Tutorial și comenzi</string>
+    <string name="opus_vintage_info_player">Redare și navigare</string>
+    <string name="opus_vintage_info_space">Spațiu și autocolante</string>
+    <string name="opus_vintage_info_devices">Dispozitive și funcții</string>
+    <string name="opus_vintage_restart_tutorial">Repornește tutorialul</string>
+    <string name="opus_latest_release">Cea mai recentă lansare</string>
+    <string name="opus_featured_track">Melodie recomandată</string>
+    <string name="opus_format_single">Single</string>
+    <string name="opus_format_release">Lansare</string>
+    <string name="opus_view_ep">Vezi EP-ul</string>
+    <string name="opus_view_release">Vezi lansarea</string>
+    <string name="opus_end_of_ep">SFÂRȘITUL EP-ULUI</string>
+    <string name="opus_end_of_release">SFÂRȘITUL LANSĂRII</string>
+    <string name="opus_vintage_sticker_controls">Alegeți un autocolant sau folosiți o fotografie. Trageți pentru ao muta. Folosește două degete pentru a-l roti sau redimensiona.</string>
+</resources>

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.displayReleaseKind
+import com.mochyy.mochymusic.ui.component.viewReleaseLabel
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetHeaderButton
 import com.mochyy.mochymusic.ui.component.SheetHeader
@@ -341,7 +343,7 @@ fun YouTubeAlbumMenu(
                                 contentDescription = null,
                             )
                         },
-                        text = stringResource(R.string.view_album),
+                        text = stringResource(viewReleaseLabel(album?.album?.displayReleaseKind() ?: albumItem.releaseKind)),
                         onClick = {
                             onDismiss()
                             navController.navigate("album/${albumItem.browseId}")

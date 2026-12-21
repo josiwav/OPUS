@@ -1,6 +1,7 @@
 package com.music.innertube.pages
 
 import com.music.innertube.models.AlbumItem
+import com.music.innertube.models.declaredReleaseKind
 import com.music.innertube.models.Artist
 import com.music.innertube.models.MusicTwoRowItemRenderer
 import com.music.innertube.models.oddElements
@@ -10,6 +11,10 @@ object NewReleaseAlbumPage {
     fun fromMusicTwoRowItemRenderer(renderer: MusicTwoRowItemRenderer): AlbumItem? {
         return AlbumItem(
             browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
+                    releaseKind = declaredReleaseKind(
+                        renderer.navigationEndpoint.browseEndpoint?.browseId.orEmpty(),
+                        renderer.title.runs?.firstOrNull()?.text.orEmpty(), renderer.subtitle,
+                    ),
             playlistId =
                 renderer.thumbnailOverlay
                     ?.musicItemThumbnailOverlayRenderer

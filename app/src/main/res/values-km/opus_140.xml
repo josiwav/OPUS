@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">នាំចូល និងនាំចេញប្រវត្តិរូប</string>
+    <string name="opus_profile_transfer_description">ឯកសារ ZIP មានបណ្ណាល័យ ប្រវត្តិ ការទាញយក និងការកំណត់។ សូមផ្ទេរឯកសារអូឌីយ៉ូក្នុងឧបករណ៍ដោយឡែក។ សម័យចូលប្រើនៅលើឧបករណ៍នេះដដែល។</string>
+    <string name="opus_vintage_info_tutorial">ការណែនាំ និងប៊ូតុងបញ្ជា</string>
+    <string name="opus_vintage_info_player">ការចាក់ និងការរុករក</string>
+    <string name="opus_vintage_info_space">លំហ និងស្ទីគ័រ</string>
+    <string name="opus_vintage_info_devices">ឧបករណ៍ និងមុខងារ</string>
+    <string name="opus_vintage_restart_tutorial">ចាប់ផ្ដើមការណែនាំឡើងវិញ</string>
+    <string name="opus_latest_release">ការចេញផ្សាយចុងក្រោយ</string>
+    <string name="opus_featured_track">បទចម្រៀងពិសេស</string>
+    <string name="opus_format_single">បទចម្រៀងទោល</string>
+    <string name="opus_format_release">ការចេញផ្សាយ</string>
+    <string name="opus_view_ep">មើល EP</string>
+    <string name="opus_view_release">មើលការចេញផ្សាយ</string>
+    <string name="opus_end_of_ep">ចប់ EP</string>
+    <string name="opus_end_of_release">ចប់ការចេញផ្សាយ</string>
+    <string name="opus_vintage_sticker_controls">ជ្រើសរើសស្ទីគ័រ ឬប្រើរូបថត។ អូសដើម្បីផ្លាស់ទីវា។ ប្រើម្រាមដៃពីរដើម្បីបង្វិល ឬប្តូរទំហំវា។</string>
+</resources>

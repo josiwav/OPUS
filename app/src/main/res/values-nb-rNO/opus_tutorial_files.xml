@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Kontroller avspilling</string>
     <string name="opus_guide_play_help">Spill av, pause eller hopp over et spor. Hold hver side for å søke innenfor et spor som støtter den.</string>
     <string name="opus_guide_shortcuts">Spillerens snarveier</string>
-    <string name="opus_guide_shortcuts_help">Med Spectrum aktivt, trykk på midten to ganger. Vri for å velge en snarvei, og trykk deretter på midten.</string>
+    <string name="opus_guide_shortcuts_help">Når Spectrum er aktivt, trykk to ganger på midten. Vri hjulet for å endre snarvei, og vent deretter i 3 sekunder.</string>
     <string name="opus_guide_volume">Volum og enheter</string>
     <string name="opus_guide_volume_help">Bruk volumlinjen. Trykk på enhetsknappen for å se lydutganger.</string>
     <string name="opus_guide_display">Slå av skjermen</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Åpen plass</string>
     <string name="opus_guide_space_help">Før to fingre sammen på dekselet for å åpne Rommet. Du kan også åpne Stickers fra Tilpasning.</string>
     <string name="opus_guide_stickers">Plasser klistremerker</string>
-    <string name="opus_guide_stickers_help">Velg et klistremerke eller bruk et bilde. Dra for å flytte den. Bruk to fingre for å rotere eller endre størrelsen på den.</string>
+    <string name="opus_guide_stickers_help">Velg og plasser et klistremerke eller bruk et bilde.</string>
     <string name="opus_guide_modes">Bytt modus</string>
     <string name="opus_guide_modes_help">Trykk på av-knappen for å åpne moderne modus. Velg «%1$s» i linjen nederst for å gå tilbake.</string>
     <string name="opus_guide_finish">Begynn å bruke OPUS</string>

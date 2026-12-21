@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Controlați redarea</string>
     <string name="opus_guide_play_help">Redați, întrerupeți sau omiteți o piesă. Țineți ambele părți pentru a căuta într-o pistă care o susține.</string>
     <string name="opus_guide_shortcuts">Comenzi rapide pentru jucători</string>
-    <string name="opus_guide_shortcuts_help">Cu Spectrum activ, atingeți centrul de două ori. Rotiți pentru a alege o comandă rapidă, apoi apăsați pe centru.</string>
+    <string name="opus_guide_shortcuts_help">Cu Spectrum activ, atinge centrul de două ori. Rotește roata pentru a schimba comanda rapidă selectată și așteaptă 3 secunde.</string>
     <string name="opus_guide_volume">Volumul și dispozitivele</string>
     <string name="opus_guide_volume_help">Folosiți bara de volum. Apăsați butonul dispozitive pentru a vizualiza ieșirile audio.</string>
     <string name="opus_guide_display">Opriți afișajul</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Spațiu deschis</string>
     <string name="opus_guide_space_help">Apropie două degete pe carcasă pentru a deschide Spațiul. De asemenea, puteți deschide Stickere din Personalizare.</string>
     <string name="opus_guide_stickers">Așezați autocolante</string>
-    <string name="opus_guide_stickers_help">Alegeți un autocolant sau folosiți o fotografie. Trageți pentru ao muta. Folosește două degete pentru a-l roti sau redimensiona.</string>
+    <string name="opus_guide_stickers_help">Alege și aplică un autocolant sau folosește o fotografie.</string>
     <string name="opus_guide_modes">Comutare moduri</string>
     <string name="opus_guide_modes_help">Apăsați butonul de oprire pentru a deschide modul Modern. Pentru a reveni, selectați „%1$s” în bara de jos.</string>
     <string name="opus_guide_finish">Începeți să utilizați OPUS</string>

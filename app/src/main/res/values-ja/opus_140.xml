@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">プロフィールのインポートとエクスポート</string>
+    <string name="opus_profile_transfer_description">ZIP にはライブラリ、履歴、ダウンロード、設定が含まれます。ローカル音声ファイルは別に移してください。ログイン状態はこの端末に残ります。</string>
+    <string name="opus_vintage_info_tutorial">チュートリアルと操作</string>
+    <string name="opus_vintage_info_player">再生とナビゲーション</string>
+    <string name="opus_vintage_info_space">スペースとステッカー</string>
+    <string name="opus_vintage_info_devices">デバイスと機能</string>
+    <string name="opus_vintage_restart_tutorial">チュートリアルをやり直す</string>
+    <string name="opus_latest_release">最新リリース</string>
+    <string name="opus_featured_track">注目の曲</string>
+    <string name="opus_format_single">シングル</string>
+    <string name="opus_format_release">リリース</string>
+    <string name="opus_view_ep">EP を表示</string>
+    <string name="opus_view_release">リリースを表示</string>
+    <string name="opus_end_of_ep">EP の終わり</string>
+    <string name="opus_end_of_release">リリースの終わり</string>
+    <string name="opus_vintage_sticker_controls">ステッカーを選択するか、写真を使用します。ドラッグして移動します。 2 本の指を使用して回転またはサイズ変更します。</string>
+</resources>

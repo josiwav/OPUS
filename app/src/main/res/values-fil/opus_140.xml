@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">I-import at i-export ang profile</string>
+    <string name="opus_profile_transfer_description">Kasama sa ZIP ang library, kasaysayan, mga download at setting. Ilipat nang hiwalay ang mga lokal na audio file. Mananatili sa device na ito ang mga session.</string>
+    <string name="opus_vintage_info_tutorial">Tutorial at mga kontrol</string>
+    <string name="opus_vintage_info_player">Pag-play at pag-navigate</string>
+    <string name="opus_vintage_info_space">Space at mga sticker</string>
+    <string name="opus_vintage_info_devices">Mga device at feature</string>
+    <string name="opus_vintage_restart_tutorial">Ulitin ang tutorial</string>
+    <string name="opus_latest_release">Pinakabagong release</string>
+    <string name="opus_featured_track">Tampok na kanta</string>
+    <string name="opus_format_single">Single</string>
+    <string name="opus_format_release">Release</string>
+    <string name="opus_view_ep">Tingnan ang EP</string>
+    <string name="opus_view_release">Tingnan ang release</string>
+    <string name="opus_end_of_ep">DULO NG EP</string>
+    <string name="opus_end_of_release">DULO NG RELEASE</string>
+    <string name="opus_vintage_sticker_controls">Pumili ng sticker o gumamit ng larawan. I-drag upang ilipat ito. Gumamit ng dalawang daliri para paikutin o baguhin ang laki nito.</string>
+</resources>

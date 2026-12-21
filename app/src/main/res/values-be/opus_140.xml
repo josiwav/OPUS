@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Імпарт і экспарт профілю</string>
+    <string name="opus_profile_transfer_description">У ZIP ёсць медыятэка, гісторыя, спампоўкі і налады. Лакальныя аўдыяфайлы перанясіце асобна. Сеансы ўваходу застануцца на гэтай прыладзе.</string>
+    <string name="opus_vintage_info_tutorial">Даведнік і кіраванне</string>
+    <string name="opus_vintage_info_player">Прайграванне і навігацыя</string>
+    <string name="opus_vintage_info_space">Прастора і налепкі</string>
+    <string name="opus_vintage_info_devices">Прылады і функцыі</string>
+    <string name="opus_vintage_restart_tutorial">Перазапусціць даведнік</string>
+    <string name="opus_latest_release">Найноўшы рэліз</string>
+    <string name="opus_featured_track">Выбраная песня</string>
+    <string name="opus_format_single">Сінгл</string>
+    <string name="opus_format_release">Рэліз</string>
+    <string name="opus_view_ep">Адкрыць EP</string>
+    <string name="opus_view_release">Адкрыць рэліз</string>
+    <string name="opus_end_of_ep">КАНЕЦ EP</string>
+    <string name="opus_end_of_release">КАНЕЦ РЭЛІЗУ</string>
+    <string name="opus_vintage_sticker_controls">Выберыце стыкер або выкарыстоўвайце фота. Перацягніце, каб перамясціць яго. Выкарыстоўвайце два пальцы, каб павярнуць або змяніць яго памер.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Importa ed esporta il profilo</string>
+    <string name="opus_profile_transfer_description">Lo ZIP contiene la raccolta, la cronologia, i download e le impostazioni. Trasferisci a parte i file audio locali. Gli accessi restano su questo dispositivo.</string>
+    <string name="opus_vintage_info_tutorial">Tutorial e comandi</string>
+    <string name="opus_vintage_info_player">Riproduzione e navigazione</string>
+    <string name="opus_vintage_info_space">Spazio e adesivi</string>
+    <string name="opus_vintage_info_devices">Dispositivi e funzioni</string>
+    <string name="opus_vintage_restart_tutorial">Riavvia il tutorial</string>
+    <string name="opus_latest_release">Ultima uscita</string>
+    <string name="opus_featured_track">Brano in evidenza</string>
+    <string name="opus_format_single">Singolo</string>
+    <string name="opus_format_release">Uscita</string>
+    <string name="opus_view_ep">Mostra EP</string>
+    <string name="opus_view_release">Mostra uscita</string>
+    <string name="opus_end_of_ep">FINE EP</string>
+    <string name="opus_end_of_release">FINE DELL’USCITA</string>
+    <string name="opus_vintage_sticker_controls">Scegli un adesivo o usa una foto. Trascina per spostarlo. Usa due dita per ruotarlo o ridimensionarlo.</string>
+</resources>

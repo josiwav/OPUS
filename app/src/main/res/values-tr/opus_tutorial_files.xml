@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Oynatmayı kontrol et</string>
     <string name="opus_guide_play_help">Bir parçayı çalın, duraklatın veya atlayın. Onu destekleyen bir yol aramak için her iki tarafı da tutun.</string>
     <string name="opus_guide_shortcuts">Oyuncu kısayolları</string>
-    <string name="opus_guide_shortcuts_help">Spectrum etkinken merkeze iki kez dokunun. Bir kısayol seçmek için çevirin ve ardından ortaya basın.</string>
+    <string name="opus_guide_shortcuts_help">Spectrum açıkken merkeze iki kez dokun. Seçili kısayolu değiştirmek için çarkı çevir ve 3 saniye bekle.</string>
     <string name="opus_guide_volume">Hacim ve cihazlar</string>
     <string name="opus_guide_volume_help">Ses çubuğunu kullanın. Ses çıkışlarını görüntülemek için cihazlar düğmesine basın.</string>
     <string name="opus_guide_display">Ekranı kapat</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Açık Alan</string>
     <string name="opus_guide_space_help">Alanı açmak için gövde üzerinde iki parmağınızı birbirine yaklaştırın. Çıkartmaları Kişiselleştirme\'dan da açabilirsiniz.</string>
     <string name="opus_guide_stickers">Çıkartmaları yerleştirin</string>
-    <string name="opus_guide_stickers_help">Bir çıkartma seçin veya bir fotoğraf kullanın. Taşımak için sürükleyin. Döndürmek veya yeniden boyutlandırmak için iki parmağınızı kullanın.</string>
+    <string name="opus_guide_stickers_help">Bir çıkartma seçip yerleştir veya fotoğraf kullan.</string>
     <string name="opus_guide_modes">Modları değiştir</string>
     <string name="opus_guide_modes_help">Modern modu açmak için kapatma düğmesine basın. Geri dönmek için alt çubukta “%1$s” seçeneğini seçin.</string>
     <string name="opus_guide_finish">OPUS\'u kullanmaya başlayın</string>

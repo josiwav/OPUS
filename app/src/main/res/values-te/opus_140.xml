@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">ప్రొఫైల్ దిగుమతి మరియు ఎగుమతి</string>
+    <string name="opus_profile_transfer_description">ZIPలో లైబ్రరీ, చరిత్ర, డౌన్‌లోడ్‌లు, సెట్టింగ్‌లు ఉంటాయి. స్థానిక ఆడియో ఫైల్‌లను వేరుగా బదిలీ చేయండి. సైన్-ఇన్‌లు ఈ పరికరంలోనే ఉంటాయి.</string>
+    <string name="opus_vintage_info_tutorial">ట్యుటోరియల్ మరియు నియంత్రణలు</string>
+    <string name="opus_vintage_info_player">ప్లేబ్యాక్ మరియు నావిగేషన్</string>
+    <string name="opus_vintage_info_space">స్పేస్ మరియు స్టిక్కర్లు</string>
+    <string name="opus_vintage_info_devices">పరికరాలు మరియు సదుపాయాలు</string>
+    <string name="opus_vintage_restart_tutorial">ట్యుటోరియల్ మళ్లీ ప్రారంభించండి</string>
+    <string name="opus_latest_release">తాజా విడుదల</string>
+    <string name="opus_featured_track">ప్రత్యేక పాట</string>
+    <string name="opus_format_single">సింగిల్</string>
+    <string name="opus_format_release">విడుదల</string>
+    <string name="opus_view_ep">EP చూడండి</string>
+    <string name="opus_view_release">విడుదల చూడండి</string>
+    <string name="opus_end_of_ep">EP ముగింపు</string>
+    <string name="opus_end_of_release">విడుదల ముగింపు</string>
+    <string name="opus_vintage_sticker_controls">స్టిక్కర్‌ని ఎంచుకోండి లేదా ఫోటోను ఉపయోగించండి. దాన్ని తరలించడానికి లాగండి. దాన్ని తిప్పడానికి లేదా పరిమాణం మార్చడానికి రెండు వేళ్లను ఉపయోగించండి.</string>
+</resources>

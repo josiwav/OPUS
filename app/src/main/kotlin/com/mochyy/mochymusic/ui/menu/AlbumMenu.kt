@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.displayReleaseKind
+import com.mochyy.mochymusic.ui.component.viewReleaseLabel
 import com.mochyy.mochymusic.utils.rememberArtistPortrait
 
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
@@ -378,7 +380,7 @@ fun AlbumMenu(
                                 contentDescription = null,
                             )
                         },
-                        text = stringResource(R.string.view_album),
+                        text = stringResource(viewReleaseLabel(album.album.displayReleaseKind())),
                         onClick = {
                             onDismiss()
                             navController.navigate("album/${album.album.id}")

@@ -34,6 +34,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,12 +55,15 @@ import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.displayReleaseKind
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.ui.player.info.AboutPreviewCard
 import com.mochyy.mochymusic.ui.player.info.SongAbout
 import com.mochyy.mochymusic.ui.player.info.SongAboutLoader
 import com.mochyy.mochymusic.ui.utils.resize
 import com.music.innertube.YouTube
+import com.music.innertube.models.ReleaseKind
+import com.music.innertube.models.releaseKindFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -123,13 +127,13 @@ fun SongDetailsSheet(
                         }
                     }
                     song.album?.let { album ->
-                        val albumCover by rememberDetailsAlbumCover(album.id, song.thumbnailUrl)
+                        val release by rememberDetailsRelease(album.id, album.title, song.thumbnailUrl, includeCover = true)
                         DetailRow(
-                            title = stringResource(R.string.opus_view_album),
+                            title = stringResource(com.mochyy.mochymusic.ui.component.viewReleaseLabel(release.kind)),
                             onClick = { onOpenAlbum(album.id) },
                         ) {
                             DetailImage(
-                                url = albumCover?.resize(120, 120),
+                                url = release.cover?.resize(120, 120),
                                 shape = RoundedCornerShape(7.dp),
                                 placeholder = R.drawable.podium_album,
                             )
@@ -345,20 +349,32 @@ private fun rememberArtistAvatar(artistId: String, artistName: String): String? 
 }
 
 /** Prefer the album's artwork, even when the track is a video or has its own thumbnail. */
+internal data class DetailsRelease(val kind: ReleaseKind, val cover: String?)
+
 @Composable
-private fun rememberDetailsAlbumCover(albumId: String, fallback: String?): State<String?> {
+internal fun rememberDetailsRelease(
+    id: String,
+    title: String,
+    fallback: String? = null,
+    includeCover: Boolean = false,
+): State<DetailsRelease> {
     val database = LocalDatabase.current
-    return produceState(initialValue = fallback, albumId, fallback) {
-        val stored = withContext(Dispatchers.IO) {
-            runCatching { database.album(albumId).first()?.thumbnailUrl }.getOrNull()
-        }
-        if (!stored.isNullOrBlank()) {
-            value = stored
-        } else {
-            val remote = withContext(Dispatchers.IO) {
-                YouTube.album(albumId).getOrNull()?.album?.thumbnail
+    val known = releaseKindFor(id, title)
+    return key(id, title, fallback, includeCover, database) {
+        produceState(DetailsRelease(known, fallback)) {
+            val album = database.album(id).first()?.album
+            val storedKind = album?.displayReleaseKind()?.takeUnless { it == ReleaseKind.UNKNOWN } ?: known
+            val storedCover = album?.thumbnailUrl?.takeIf { it.isNotBlank() }
+            value = DetailsRelease(storedKind, storedCover ?: fallback)
+            if (id.startsWith("MPRE") && !com.mochyy.mochymusic.utils.OfflineMode.isOn &&
+                (storedKind == ReleaseKind.UNKNOWN || includeCover && storedCover == null)
+            ) {
+                val fetched = YouTube.album(id, withSongs = false).getOrNull()?.album ?: return@produceState
+                value = DetailsRelease(
+                    fetched.releaseKind.takeUnless { it == ReleaseKind.UNKNOWN } ?: storedKind,
+                    storedCover ?: fetched.thumbnail.takeIf { it.isNotBlank() } ?: fallback,
+                )
             }
-            value = remote?.takeIf { it.isNotBlank() } ?: fallback
         }
     }
 }

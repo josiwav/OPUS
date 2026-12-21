@@ -110,13 +110,17 @@ class SongCreditsTest {
     }
 
     @Test
-    fun albumLeadMovesOnlyWhenTheExactTrackAlreadyCreditsThatIdentity() {
+    fun verifiedLeadOnlyMovesForTheExactRecordingAndPreservesJointBylines() {
         val alvaro = Artist("Álvaro Díaz", "UCoHRmfxqEHTHoNTddLS3ErQ")
         val tainy = Artist("Tainy", "UCeN6GRz4bN054slorYxms0w")
         val collaboratorFirst = listOf(tainy, alvaro)
-        assertEquals(listOf(alvaro, tainy), prioritizeAlbumLead(collaboratorFirst, listOf(alvaro)))
-        assertEquals(listOf(tainy), prioritizeAlbumLead(listOf(tainy), listOf(alvaro)))
-        assertEquals(collaboratorFirst, prioritizeAlbumLead(collaboratorFirst, listOf(alvaro, tainy)))
+        assertEquals(listOf(alvaro, tainy), orderRecordingCredits("5GAjsDoTkZs", collaboratorFirst))
+        assertEquals(listOf(tainy), orderRecordingCredits("5GAjsDoTkZs", listOf(tainy)))
+        val feid = Artist("Feid", "UCc3e8O2V5_7OA300ursDyFQ")
+        val latinMafia = Artist("LATIN MAFIA", "UCdZtwhUvPz7akSSIbsG1VJA")
+        val officialJointByline = listOf(feid, alvaro)
+        assertEquals(officialJointByline, orderRecordingCredits("cQeYWJoQI9o", officialJointByline))
+        assertEquals(listOf(alvaro, latinMafia), orderRecordingCredits("euurUq0YNbk", listOf(latinMafia, alvaro)))
     }
 
     @Test

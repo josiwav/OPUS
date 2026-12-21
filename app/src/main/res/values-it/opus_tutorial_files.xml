@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Controlla la riproduzione</string>
     <string name="opus_guide_play_help">Riproduci, metti in pausa o salta una traccia. Tieni uno dei due lati per cercare all\'interno di una traccia che lo supporti.</string>
     <string name="opus_guide_shortcuts">Scorciatoie del giocatore</string>
-    <string name="opus_guide_shortcuts_help">Con Spettro attivo, tocca due volte il centro. Ruotare per scegliere una scorciatoia, quindi premere al centro.</string>
+    <string name="opus_guide_shortcuts_help">Con Spectrum attivo, tocca due volte il centro. Ruota la ghiera per cambiare la scorciatoia selezionata, poi attendi 3 secondi.</string>
     <string name="opus_guide_volume">Volume e dispositivi</string>
     <string name="opus_guide_volume_help">Utilizza la barra del volume. Premere il pulsante dei dispositivi per visualizzare le uscite audio.</string>
     <string name="opus_guide_display">Spegnere lo schermo</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Spazio aperto</string>
     <string name="opus_guide_space_help">Avvicina due dita sulla scocca per aprire lo Spazio. Puoi anche aprire Adesivi da Personalizzazione.</string>
     <string name="opus_guide_stickers">Posiziona gli adesivi</string>
-    <string name="opus_guide_stickers_help">Scegli un adesivo o usa una foto. Trascina per spostarlo. Usa due dita per ruotarlo o ridimensionarlo.</string>
+    <string name="opus_guide_stickers_help">Scegli e posiziona un adesivo o usa una foto.</string>
     <string name="opus_guide_modes">Cambia modalità</string>
     <string name="opus_guide_modes_help">Premi il pulsante di spegnimento per aprire la modalità Moderna. Per tornare indietro, seleziona «%1$s» nella barra in basso.</string>
     <string name="opus_guide_finish">Inizia a utilizzare OPUS</string>

@@ -6,7 +6,7 @@ import org.junit.Test
 
 class SavedQueueCreditsTest {
     @Test
-    fun restoredQueueUsesLocalVerifiedAlbumCreditsWithoutChangingPlaybackOrEdits() {
+    fun restoredQueueUsesRecordingCreditsWithoutChangingPlaybackOrEdits() {
         val leadId = "UCoHRmfxqEHTHoNTddLS3ErQ"
         val collaborator = SavedQueueTrack.SavedArtist("UCeN6GRz4bN054slorYxms0w", "Tainy")
         val album = SavedQueueTrack.SavedAlbum("MPREb_MGCxsmXaPds", "OMAKASE")
@@ -23,11 +23,11 @@ class SavedQueueCreditsTest {
             title = "Test", entries = listOf(restored, edited, unrelated), index = 1,
             position = 12_345L, shuffle = true, shuffleOrder = listOf(1, 0, 2), automix = listOf(restored),
         )
-        val albums = mapOf(album.id to listOf(Artist("Álvaro Díaz", leadId)))
+        val recordings = mapOf(restored.id to listOf(Artist("Álvaro Díaz", leadId)))
 
-        val after = before.withCreditOrder(albums, setOf(edited.id))
+        val after = before.withCreditOrder(recordings, setOf(edited.id))
         val corrected = restored.copy(artists = listOf(SavedQueueTrack.SavedArtist(leadId, "Álvaro Díaz"), collaborator))
         assertEquals(before.copy(entries = listOf(corrected, edited, unrelated), automix = listOf(corrected)), after)
-        assertEquals(after, after.withCreditOrder(albums, setOf(edited.id)))
+        assertEquals(after, after.withCreditOrder(recordings, setOf(edited.id)))
     }
 }

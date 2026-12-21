@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Profil importálása és exportálása</string>
+    <string name="opus_profile_transfer_description">A ZIP a könyvtárat, az előzményeket, a letöltéseket és a beállításokat tartalmazza. A helyi hangfájlokat külön másold át. A bejelentkezések ezen az eszközön maradnak.</string>
+    <string name="opus_vintage_info_tutorial">Útmutató és vezérlők</string>
+    <string name="opus_vintage_info_player">Lejátszás és navigáció</string>
+    <string name="opus_vintage_info_space">Tér és matricák</string>
+    <string name="opus_vintage_info_devices">Eszközök és funkciók</string>
+    <string name="opus_vintage_restart_tutorial">Útmutató újraindítása</string>
+    <string name="opus_latest_release">Legújabb kiadvány</string>
+    <string name="opus_featured_track">Kiemelt dal</string>
+    <string name="opus_format_single">Kislemez</string>
+    <string name="opus_format_release">Kiadvány</string>
+    <string name="opus_view_ep">EP megtekintése</string>
+    <string name="opus_view_release">Kiadvány megtekintése</string>
+    <string name="opus_end_of_ep">AZ EP VÉGE</string>
+    <string name="opus_end_of_release">A KIADVÁNY VÉGE</string>
+    <string name="opus_vintage_sticker_controls">Válasszon egy matricát vagy használjon fényképet. Húzza az áthelyezéshez. Használja két ujját a forgatásához vagy átméretezéséhez.</string>
+</resources>

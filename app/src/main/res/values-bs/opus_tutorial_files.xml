@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Kontrolirajte reprodukciju</string>
     <string name="opus_guide_play_help">Pustite, pauzirajte ili preskočite pjesmu. Držite bilo koju stranu da tražite unutar staze koja je podržava.</string>
     <string name="opus_guide_shortcuts">Prečice za igrače</string>
-    <string name="opus_guide_shortcuts_help">Kada je Spectrum aktivan, dvaput dodirnite centar. Okrenite da odaberete prečicu, a zatim pritisnite centar.</string>
+    <string name="opus_guide_shortcuts_help">Kad je Spectrum uključen, dvaput dodirni sredinu. Okreni točkić da promijeniš prečicu, pa sačekaj 3 sekunde.</string>
     <string name="opus_guide_volume">Volumen i uređaji</string>
     <string name="opus_guide_volume_help">Koristite traku za jačinu zvuka. Pritisnite dugme uređaja da vidite audio izlaze.</string>
     <string name="opus_guide_display">Isključite ekran</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Open Space</string>
     <string name="opus_guide_space_help">Približite dva prsta na kućištu da otvorite Prostor. Također možete otvoriti Stickers iz Prilagođavanje-a.</string>
     <string name="opus_guide_stickers">Stavite naljepnice</string>
-    <string name="opus_guide_stickers_help">Odaberite naljepnicu ili koristite fotografiju. Prevucite da ga pomerite. Koristite dva prsta da ga rotirate ili promijenite veličinu.</string>
+    <string name="opus_guide_stickers_help">Izaberi i postavi naljepnicu ili upotrijebi fotografiju.</string>
     <string name="opus_guide_modes">Prebacite modove</string>
     <string name="opus_guide_modes_help">Pritisnite dugme za isključivanje da otvorite Modern. Za povratak odaberite „%1$s“ na donjoj traci.</string>
     <string name="opus_guide_finish">Počnite koristiti OPUS</string>

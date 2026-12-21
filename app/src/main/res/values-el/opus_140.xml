@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Εισαγωγή και εξαγωγή προφίλ</string>
+    <string name="opus_profile_transfer_description">Το ZIP περιλαμβάνει τη βιβλιοθήκη, το ιστορικό, τις λήψεις και τις ρυθμίσεις. Μεταφέρετε χωριστά τα τοπικά αρχεία ήχου. Οι συνδέσεις μένουν σε αυτή τη συσκευή.</string>
+    <string name="opus_vintage_info_tutorial">Οδηγός και χειριστήρια</string>
+    <string name="opus_vintage_info_player">Αναπαραγωγή και πλοήγηση</string>
+    <string name="opus_vintage_info_space">Χώρος και αυτοκόλλητα</string>
+    <string name="opus_vintage_info_devices">Συσκευές και λειτουργίες</string>
+    <string name="opus_vintage_restart_tutorial">Επανεκκίνηση οδηγού</string>
+    <string name="opus_latest_release">Τελευταία κυκλοφορία</string>
+    <string name="opus_featured_track">Επιλεγμένο τραγούδι</string>
+    <string name="opus_format_single">Σινγκλ</string>
+    <string name="opus_format_release">Κυκλοφορία</string>
+    <string name="opus_view_ep">Προβολή EP</string>
+    <string name="opus_view_release">Προβολή κυκλοφορίας</string>
+    <string name="opus_end_of_ep">ΤΕΛΟΣ EP</string>
+    <string name="opus_end_of_release">ΤΕΛΟΣ ΚΥΚΛΟΦΟΡΙΑΣ</string>
+    <string name="opus_vintage_sticker_controls">Επιλέξτε ένα αυτοκόλλητο ή χρησιμοποιήστε μια φωτογραφία. Σύρετε για να το μετακινήσετε. Χρησιμοποιήστε δύο δάχτυλα για να το περιστρέψετε ή να αλλάξετε το μέγεθός του.</string>
+</resources>

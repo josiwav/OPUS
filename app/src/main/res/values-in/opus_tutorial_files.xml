@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Kontrol pemutaran</string>
     <string name="opus_guide_play_help">Memutar, menjeda, atau melewati trek. Pegang kedua sisi untuk mencari jalur yang mendukungnya.</string>
     <string name="opus_guide_shortcuts">Pintasan pemain</string>
-    <string name="opus_guide_shortcuts_help">Dengan Spectrum aktif, ketuk bagian tengahnya dua kali. Putar untuk memilih pintasan, lalu tekan bagian tengah.</string>
+    <string name="opus_guide_shortcuts_help">Saat Spectrum aktif, ketuk bagian tengah dua kali. Putar roda untuk mengganti pintasan yang dipilih, lalu tunggu 3 detik.</string>
     <string name="opus_guide_volume">Volume dan perangkat</string>
     <string name="opus_guide_volume_help">Gunakan bilah volume. Tekan tombol perangkat untuk view output audio.</string>
     <string name="opus_guide_display">Matikan layar</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Ruang Terbuka</string>
     <string name="opus_guide_space_help">Rapatkan dua jari pada bodi pemutar untuk membuka Ruang. Anda juga dapat membuka Stiker dari Personalisasi.</string>
     <string name="opus_guide_stickers">Tempatkan stiker</string>
-    <string name="opus_guide_stickers_help">Pilih stiker atau gunakan foto. Seret untuk memindahkannya. Gunakan dua jari untuk memutar atau mengubah ukurannya.</string>
+    <string name="opus_guide_stickers_help">Pilih dan tempel stiker atau gunakan foto.</string>
     <string name="opus_guide_modes">Beralih mode</string>
     <string name="opus_guide_modes_help">Tekan tombol mati untuk membuka mode Modern. Untuk kembali, pilih “%1$s” di bilah bawah.</string>
     <string name="opus_guide_finish">Mulai gunakan OPUS</string>

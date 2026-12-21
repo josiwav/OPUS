@@ -11,7 +11,7 @@
     <string name="opus_guide_play">ควบคุมการเล่น</string>
     <string name="opus_guide_play_help">เล่น หยุดชั่วคราว หรือข้ามแทร็ก จับด้านใดด้านหนึ่งเพื่อค้นหาภายในเส้นทางที่รองรับ</string>
     <string name="opus_guide_shortcuts">ทางลัดของผู้เล่น</string>
-    <string name="opus_guide_shortcuts_help">ขณะที่ Spectrum ทำงานอยู่ ให้แตะตรงกลางสองครั้ง หมุนเลือกทางลัดแล้วกดตรงกลาง</string>
+    <string name="opus_guide_shortcuts_help">เมื่อ Spectrum เปิดอยู่ ให้แตะตรงกลางสองครั้ง หมุนวงล้อเพื่อเปลี่ยนทางลัดที่เลือก แล้วรอ 3 วินาที</string>
     <string name="opus_guide_volume">ระดับเสียงและอุปกรณ์</string>
     <string name="opus_guide_volume_help">ใช้แถบระดับเสียง กดปุ่มอุปกรณ์เพื่อดูเอาต์พุตเสียง</string>
     <string name="opus_guide_display">ปิดจอแสดงผล</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">พื้นที่เปิดโล่ง</string>
     <string name="opus_guide_space_help">เลื่อนสองนิ้วเข้าหากันบนตัวเครื่องเพื่อเปิดพื้นที่ คุณยังสามารถเปิดสติ๊กเกอร์จาก การปรับแต่ง ได้</string>
     <string name="opus_guide_stickers">วางสติ๊กเกอร์</string>
-    <string name="opus_guide_stickers_help">เลือกสติกเกอร์หรือใช้รูปถ่าย ลากเพื่อย้าย ใช้สองนิ้วเพื่อหมุนหรือปรับขนาด</string>
+    <string name="opus_guide_stickers_help">เลือกและวางสติกเกอร์ หรือใช้รูปภาพ</string>
     <string name="opus_guide_modes">สลับโหมด</string>
     <string name="opus_guide_modes_help">กดปุ่มปิดเครื่องเพื่อเปิดโหมดโมเดิร์น หากต้องการกลับ ให้เลือก “%1$s” ในแถบด้านล่าง</string>
     <string name="opus_guide_finish">เริ่มใช้ OPUS</string>

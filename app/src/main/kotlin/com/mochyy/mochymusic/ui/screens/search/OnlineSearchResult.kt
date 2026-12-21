@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.releaseKindLabel
 import com.mochyy.mochymusic.utils.displayArtwork
 
 import com.mochyy.mochymusic.models.artistCreditText
@@ -489,7 +490,7 @@ private fun TopResultCard(
 ) {
     val kind = when (item) {
         is SongItem -> if (item.isVideoSong) stringResource(R.string.item_kind_video) else stringResource(R.string.item_kind_song)
-        is AlbumItem -> stringResource(R.string.item_kind_album)
+        is AlbumItem -> stringResource(releaseKindLabel(item.releaseKind))
         is ArtistItem -> stringResource(R.string.item_kind_artist)
         is PlaylistItem -> stringResource(R.string.item_kind_playlist)
     }
@@ -662,7 +663,6 @@ private fun ResultRow(
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = SearchHorizontalPadding,
 ) {
-    val albumLabel = stringResource(R.string.item_kind_album)
     val artistLabel = stringResource(R.string.item_kind_artist)
     val playlistLabel = stringResource(R.string.item_kind_playlist)
     val subtitle = when (item) {
@@ -671,7 +671,7 @@ private fun ResultRow(
         ).joinToString("  •  ")
 
         is AlbumItem -> listOfNotNull(
-            albumLabel,
+            stringResource(releaseKindLabel(item.releaseKind)),
             item.artists?.joinToString { it.name }?.takeIf { it.isNotBlank() },
         ).joinToString("  •  ")
 

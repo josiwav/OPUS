@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Import ek export profil</string>
+    <string name="opus_profile_transfer_description">Dosie ZIP ena to bibliotek, istorik, telezarsman ek paramet. Transfer bann fisie audio lokal separeman. To bann sesion res lor sa aparey-la.</string>
+    <string name="opus_vintage_info_tutorial">Gid ek kontrol</string>
+    <string name="opus_vintage_info_player">Lektir ek navigasion</string>
+    <string name="opus_vintage_info_space">Lespas ek stikèr</string>
+    <string name="opus_vintage_info_devices">Aparey ek fonksion</string>
+    <string name="opus_vintage_restart_tutorial">Rekomanse gid</string>
+    <string name="opus_latest_release">Dernie sorti</string>
+    <string name="opus_featured_track">Sanson vedet</string>
+    <string name="opus_format_single">Singl</string>
+    <string name="opus_format_release">Sorti</string>
+    <string name="opus_view_ep">Get EP</string>
+    <string name="opus_view_release">Get sorti</string>
+    <string name="opus_end_of_ep">FIN EP</string>
+    <string name="opus_end_of_release">FIN SORTI</string>
+    <string name="opus_vintage_sticker_controls">Swazir enn stiker ouswa servi enn foto. Trene pou bouz li. Servi de ledwa pou fer li tourne ouswa redimansionn li.</string>
+</resources>

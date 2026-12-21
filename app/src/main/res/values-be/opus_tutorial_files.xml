@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Кіраванне прайграваннем</string>
     <string name="opus_guide_play_help">Прайграйце, прыпыніце або прапусціце трэк. Утрымлівайце любы бок, каб шукаць у межах дарожкі, якая падтрымлівае яго.</string>
     <string name="opus_guide_shortcuts">Ярлыкі плэера</string>
-    <string name="opus_guide_shortcuts_help">Калі Spectrum актыўны, двойчы націсніце на цэнтр. Павярніце, каб выбраць ярлык, затым націсніце ў цэнтры.</string>
+    <string name="opus_guide_shortcuts_help">Калі Spectrum уключаны, двойчы дакраніцеся да цэнтра. Павярніце колца, каб змяніць цэтлік, і пачакайце 3 секунды.</string>
     <string name="opus_guide_volume">Аб\'ём і прылады</string>
     <string name="opus_guide_volume_help">Выкарыстоўвайце панэль гучнасці. Націсніце кнопку прылад, каб праглядзець аўдыявыхад.</string>
     <string name="opus_guide_display">Выключыце дысплей</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Адкрытая прастора</string>
     <string name="opus_guide_space_help">Звядзіце два пальцы на корпусе, каб адкрыць Прастору. Вы таксама можаце адкрыць Stickers from Персаналізацыя.</string>
     <string name="opus_guide_stickers">Размесціце налепкі</string>
-    <string name="opus_guide_stickers_help">Выберыце стыкер або выкарыстоўвайце фота. Перацягніце, каб перамясціць яго. Выкарыстоўвайце два пальцы, каб павярнуць або змяніць яго памер.</string>
+    <string name="opus_guide_stickers_help">Выберыце і размясціце налепку або скарыстайцеся фота.</string>
     <string name="opus_guide_modes">Пераключэнне рэжымаў</string>
     <string name="opus_guide_modes_help">Націсніце кнопку выключэння, каб адкрыць сучасны рэжым. Каб вярнуцца, выберыце «%1$s» на ніжняй панэлі.</string>
     <string name="opus_guide_finish">Пачніце выкарыстоўваць OPUS</string>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Import dan eksport profil</string>
+    <string name="opus_profile_transfer_description">ZIP mengandungi pustaka, sejarah, muat turun dan tetapan. Pindahkan fail audio setempat secara berasingan. Sesi log masuk kekal pada peranti ini.</string>
+    <string name="opus_vintage_info_tutorial">Tutorial dan kawalan</string>
+    <string name="opus_vintage_info_player">Main balik dan navigasi</string>
+    <string name="opus_vintage_info_space">Ruang dan pelekat</string>
+    <string name="opus_vintage_info_devices">Peranti dan ciri</string>
+    <string name="opus_vintage_restart_tutorial">Mulakan semula tutorial</string>
+    <string name="opus_latest_release">Keluaran terbaharu</string>
+    <string name="opus_featured_track">Lagu pilihan</string>
+    <string name="opus_format_single">Single</string>
+    <string name="opus_format_release">Keluaran</string>
+    <string name="opus_view_ep">Lihat EP</string>
+    <string name="opus_view_release">Lihat keluaran</string>
+    <string name="opus_end_of_ep">TAMAT EP</string>
+    <string name="opus_end_of_release">TAMAT KELUARAN</string>
+    <string name="opus_vintage_sticker_controls">Pilih pelekat atau gunakan foto. Seret untuk mengalihkannya. Gunakan dua jari untuk memutar atau mengubah saiznya.</string>
+</resources>

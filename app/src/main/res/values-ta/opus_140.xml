@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">சுயவிவரத்தை இறக்குமதி மற்றும் ஏற்றுமதி செய்</string>
+    <string name="opus_profile_transfer_description">நூலகம், வரலாறு, பதிவிறக்கங்கள் மற்றும் அமைப்புகள் ZIP கோப்பில் இருக்கும். உள்ளூர் ஆடியோ கோப்புகளைத் தனியாக மாற்றவும். உள்நுழைவுகள் இந்தச் சாதனத்திலேயே இருக்கும்.</string>
+    <string name="opus_vintage_info_tutorial">பயிற்சியும் கட்டுப்பாடுகளும்</string>
+    <string name="opus_vintage_info_player">பின்னணியும் வழிசெலுத்தலும்</string>
+    <string name="opus_vintage_info_space">வெளியும் ஸ்டிக்கர்களும்</string>
+    <string name="opus_vintage_info_devices">சாதனங்களும் அம்சங்களும்</string>
+    <string name="opus_vintage_restart_tutorial">பயிற்சியை மீண்டும் தொடங்கு</string>
+    <string name="opus_latest_release">சமீபத்திய வெளியீடு</string>
+    <string name="opus_featured_track">சிறப்புப் பாடல்</string>
+    <string name="opus_format_single">தனிப்பாடல்</string>
+    <string name="opus_format_release">வெளியீடு</string>
+    <string name="opus_view_ep">EP-ஐப் பார்</string>
+    <string name="opus_view_release">வெளியீட்டைப் பார்</string>
+    <string name="opus_end_of_ep">EP முடிந்தது</string>
+    <string name="opus_end_of_release">வெளியீடு முடிந்தது</string>
+    <string name="opus_vintage_sticker_controls">ஒரு ஸ்டிக்கரைத் தேர்ந்தெடுக்கவும் அல்லது புகைப்படத்தைப் பயன்படுத்தவும். அதை நகர்த்த இழுக்கவும். அதை சுழற்ற அல்லது அளவை மாற்ற இரண்டு விரல்களைப் பயன்படுத்தவும்.</string>
+</resources>

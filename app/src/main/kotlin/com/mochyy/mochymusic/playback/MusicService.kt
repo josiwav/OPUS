@@ -6,8 +6,7 @@ package com.mochyy.mochymusic.playback
 
 import com.music.innertube.models.Artist
 import com.music.innertube.pages.AlbumPage
-import com.music.innertube.pages.mergeSongCredits
-import com.music.innertube.pages.prioritizeAlbumLead
+import com.music.innertube.pages.orderRecordingCredits
 
 import com.mochyy.mochymusic.extensions.getCurrentQueueIndex
 import com.mochyy.mochymusic.extensions.getQueueWindows
@@ -1988,17 +1987,13 @@ class MusicService :
     }
 
     private fun reconcileSavedCreditOrder(saved: SavedPlaybackQueue): SavedPlaybackQueue {
-        val tracks = (saved.entries + saved.automix).filter {
-            it.artists.size >= 2 && isProviderRecording(it.id, it.localUri) && it.album?.id?.startsWith("MPRE") == true
-        }
-        if (tracks.isEmpty()) return saved
-        val albumArtists = tracks.mapNotNull { it.album?.id }.distinct().chunked(128)
-            .flatMap(database::savedQueueAlbumCredits)
-            .groupBy({ it.albumId }, { Artist(it.name, it.id) })
-        if (albumArtists.isEmpty()) return saved
-        val editedSongs = tracks.map { it.id }.distinct().chunked(128)
-            .flatMap(database::songsWithEditedCredits).toSet()
-        return saved.withCreditOrder(albumArtists, editedSongs)
+        val ids = (saved.entries + saved.automix).filter { isProviderRecording(it.id, it.localUri) }
+            .map { it.id }.distinct()
+        if (ids.isEmpty()) return saved
+        val recordingArtists = ids.chunked(128).flatMap(database::savedQueueRecordingCredits)
+            .groupBy({ it.songId }, { Artist(it.name, it.id) })
+        val editedSongs = ids.chunked(128).flatMap(database::songsWithEditedCredits).toSet()
+        return saved.withCreditOrder(recordingArtists, editedSongs)
     }
 
     private fun restorePlaybackQueue(saved: SavedPlaybackQueue) {
@@ -3370,7 +3365,7 @@ class MusicService :
     }
 
     private val youTubeRecordingId = Regex("[A-Za-z0-9_-]{11}")
-    private data class VerifiedCredits(val credits: List<Artist>, val albumArtists: List<Artist>)
+    private data class VerifiedCredits(val credits: List<Artist>)
     private val performerCredits = LruCache<Pair<String, String?>, VerifiedCredits>(192)
     private val creditAlbums = LruCache<String, AlbumPage>(8)
     private var creditsRequest: Pair<String, String?>? = null
@@ -3419,9 +3414,9 @@ class MusicService :
                 val performers = endpoint?.let {
                     withTimeoutOrNull(4_000L) { YouTube.songPerformerCredits(it).getOrNull() }
                 }.orEmpty()
-                val credits = mergeSongCredits(byline, performers)
+                val credits = orderRecordingCredits(key.first, byline, performers)
                 if (credits.isEmpty()) return@launch
-                VerifiedCredits(credits, if (albumTrack != null) album?.album?.artists.orEmpty() else emptyList())
+                VerifiedCredits(credits)
                     .also { performerCredits.put(key, it) }
             }
             val active = player.currentMediaItem ?: return@launch
@@ -3429,9 +3424,8 @@ class MusicService :
             if (active.mediaId != key.first || active.creditsBrowseId != key.second ||
                 SongEdits.of(key.first)?.artistList != null
             ) return@launch
-            val artists = prioritizeAlbumLead(
-                mergeSongCredits(verified.credits, currentMetadata.artists.map { Artist(it.name, it.id) }),
-                verified.albumArtists,
+            val artists = orderRecordingCredits(
+                key.first, verified.credits, currentMetadata.artists.map { Artist(it.name, it.id) },
             ).map { MediaMetadata.Artist(id = it.id, name = it.name) }
             applyProviderCredits(currentMetadata.copy(artists = artists), key.second, canonical = true)
         }

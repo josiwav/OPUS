@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">وارد کردن و صادر کردن نمایه</string>
+    <string name="opus_profile_transfer_description">فایل ZIP شامل کتابخانه، سابقه، دانلودها و تنظیمات است. فایل‌های صوتی محلی را جداگانه منتقل کنید. نشست‌های ورود در همین دستگاه می‌مانند.</string>
+    <string name="opus_vintage_info_tutorial">راهنما و کنترل‌ها</string>
+    <string name="opus_vintage_info_player">پخش و پیمایش</string>
+    <string name="opus_vintage_info_space">فضا و برچسب‌ها</string>
+    <string name="opus_vintage_info_devices">دستگاه‌ها و امکانات</string>
+    <string name="opus_vintage_restart_tutorial">شروع دوبارهٔ راهنما</string>
+    <string name="opus_latest_release">آخرین انتشار</string>
+    <string name="opus_featured_track">آهنگ برگزیده</string>
+    <string name="opus_format_single">تک‌آهنگ</string>
+    <string name="opus_format_release">انتشار</string>
+    <string name="opus_view_ep">نمایش EP</string>
+    <string name="opus_view_release">نمایش انتشار</string>
+    <string name="opus_end_of_ep">پایان EP</string>
+    <string name="opus_end_of_release">پایان انتشار</string>
+    <string name="opus_vintage_sticker_controls">یک برچسب انتخاب کنید یا از یک عکس استفاده کنید. برای حرکت آن را بکشید. از دو انگشت برای چرخاندن یا تغییر اندازه آن استفاده کنید.</string>
+</resources>

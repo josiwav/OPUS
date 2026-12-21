@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Импорт и экспорт профиля</string>
+    <string name="opus_profile_transfer_description">В ZIP входят медиатека, история, загрузки и настройки. Локальные аудиофайлы перенесите отдельно. Сеансы входа останутся на этом устройстве.</string>
+    <string name="opus_vintage_info_tutorial">Руководство и управление</string>
+    <string name="opus_vintage_info_player">Воспроизведение и навигация</string>
+    <string name="opus_vintage_info_space">Пространство и наклейки</string>
+    <string name="opus_vintage_info_devices">Устройства и функции</string>
+    <string name="opus_vintage_restart_tutorial">Начать руководство заново</string>
+    <string name="opus_latest_release">Последний релиз</string>
+    <string name="opus_featured_track">Избранная композиция</string>
+    <string name="opus_format_single">Сингл</string>
+    <string name="opus_format_release">Релиз</string>
+    <string name="opus_view_ep">Открыть EP</string>
+    <string name="opus_view_release">Открыть релиз</string>
+    <string name="opus_end_of_ep">КОНЕЦ EP</string>
+    <string name="opus_end_of_release">КОНЕЦ РЕЛИЗА</string>
+    <string name="opus_vintage_sticker_controls">Выберите наклейку или используйте фотографию. Перетащите, чтобы переместить его. Используйте два пальца, чтобы повернуть его или изменить размер.</string>
+</resources>

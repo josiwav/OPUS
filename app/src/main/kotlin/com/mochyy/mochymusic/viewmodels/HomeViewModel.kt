@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.viewmodels
 
+import com.mochyy.mochymusic.ui.component.displayReleaseKind
 import android.content.Context
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
@@ -267,6 +268,7 @@ class HomeViewModel @Inject constructor(
                                 title = item.title,
                                 artists = item.artists.map { Artist(name = it.name, id = it.id) },
                                 year = item.album.year,
+                                releaseKind = item.album.displayReleaseKind(),
                                 thumbnail = item.thumbnailUrl ?: ""
                             )
                             is com.mochyy.mochymusic.db.entities.Playlist -> com.music.innertube.models.PlaylistItem(

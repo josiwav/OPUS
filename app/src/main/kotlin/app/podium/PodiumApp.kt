@@ -217,7 +217,6 @@ import app.podium.guide.guideWheelHighlight
 import app.podium.guide.rememberGuidePractice
 import app.podium.guide.rememberGuideStickers
 import app.podium.guide.rememberGuideIndicatorPhase
-import app.podium.guide.guidePinchHighlight
 import app.podium.guide.GuideSpaceNavigation
 import app.podium.guide.GuideState
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -665,21 +664,12 @@ private fun PodiumAppContent(
         }
         val reducedGuideMotion = PodiumTheme.motion.reduced || AppMotion.durationScale.scaleFactor == 0f
         val lessonPhase = guide.phase
-        LaunchedEffect(guideStep, lessonPhase, lifecycle, reducedGuideMotion) {
+        LaunchedEffect(guideStep, lessonPhase, lifecycle) {
             val step = guideStep ?: return@LaunchedEffect
-            if (!step.isCheckpoint || lessonPhase == LessonPhase.Practice) return@LaunchedEffect
+            if (!step.isCheckpoint || lessonPhase != LessonPhase.Success) return@LaunchedEffect
             lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
-                when (lessonPhase) {
-                    LessonPhase.Demonstration -> {
-                        delay(if (reducedGuideMotion) 1_300L else (app.podium.guide.Demo.period(step) * 1_000).toLong())
-                        guide.finishDemonstration(step)
-                    }
-                    LessonPhase.Success -> {
-                        delay(950)
-                        guide.next(step)
-                    }
-                    LessonPhase.Practice -> Unit
-                }
+                delay(950)
+                guide.next(step)
             }
         }
         DisposableEffect(practiceSpace) {
@@ -777,11 +767,7 @@ private fun PodiumAppContent(
                     if (guideStickers != null && practiceEditor != null) {
                         if (guidePracticing) StickerEditor(
                             guideStickers, practiceEditor, surface = stickerSurface,
-                            onGestureApplied = { if (guideStep == GuideStep.STICKERS && acceptsPractice()) guide.pass(GuideStep.STICKERS) },
                         )
-                        if (GuideStep.STICKERS in guide.passed && guideStep == GuideStep.STICKERS) {
-                            app.podium.guide.GuidePassedBadge(Modifier.align(Alignment.TopCenter).padding(12.dp))
-                        }
                     }
                 } else StickerEditor(graph.stickers, stickerEditor, surface = stickerSurface, freezeGeometry = keyboardVisible || keyboardSettling)
             },
@@ -791,10 +777,10 @@ private fun PodiumAppContent(
                 if (store != null && editor != null) {
                     fun place(sticker: Sticker) {
                         if (!guideVisible) stickOn(sticker)
-                        else if (guidePracticing) {
+                        else if (guideStep == GuideStep.STICKERS && acceptsPractice()) {
                             editor.select(store.place(sticker.id, x = 0.12f, y = 0.74f, scale = 0.15f).id)
                             spacePage = SpacePage.MAIN
-                            space.startEditing()
+                            guide.pass(GuideStep.STICKERS)
                         }
                     }
                     BackHandler {
@@ -1021,9 +1007,6 @@ private fun PodiumAppContent(
                             StatusLeds(battery, DiskActivity.pulses, palette)
                         },
                     )
-                    if (guideStep == GuideStep.PINCH && guidePracticing && !space.isOut) {
-                        Box(Modifier.fillMaxSize().guidePinchHighlight(stickerSurface, guidePhase))
-                    }
                 },
             )
           }

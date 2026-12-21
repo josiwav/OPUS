@@ -53,6 +53,7 @@ import app.podium.AudioDevicesScreen
 import app.podium.core.designsystem.component.LocalOverlayHost
 import app.podium.core.designsystem.shell.ScreenHeader
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import app.podium.core.designsystem.component.OverlayHost
 import app.podium.core.designsystem.shell.ShellPalette
 import app.podium.core.designsystem.shell.ShellPlaybackLayout
@@ -148,8 +149,8 @@ internal class GuidePractice(
     var scan by mutableStateOf(0)
     private var played = false
     private var skippedTrack = false
-    private var shortcutsRevealed = false
-    private var shortcutsTurned = false
+    var shortcutSelectionChanges by mutableStateOf(0)
+        private set
     private var raisedVolume = false
     private var sawDevices = false
 
@@ -168,7 +169,6 @@ internal class GuidePractice(
                 skippedTrack = skippedTrack || player.snapshot.value.item?.uid != oldItem
                 playbackPass()
             }
-            GuideStep.CONTEXT -> if (shortcutsRevealed && consumed && input is PodiumInput.Rotate && input.detents != 0) shortcutsTurned = true
             else -> Unit
         }
     }
@@ -182,13 +182,8 @@ internal class GuidePractice(
         player.seekTo(position + direction * 5_000)
     }
 
-    fun revealedShortcuts() {
-        shortcutsRevealed = true
-        shortcutsTurned = false
-    }
-
-    fun choseShortcut() {
-        if (step == GuideStep.CONTEXT && shortcutsRevealed && shortcutsTurned) onPassed(step)
+    fun shortcutSelectionChanged() {
+        shortcutSelectionChanges++
     }
 
     fun showDevices() {
@@ -290,6 +285,15 @@ internal fun GuideDisplay(
             kotlinx.coroutines.delay(200)
         }
     }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val shortcutChanges = practice.shortcutSelectionChanges
+    LaunchedEffect(practice, shortcutChanges, guide.phase, lifecycle) {
+        if (step != GuideStep.CONTEXT || shortcutChanges == 0 || guide.phase != LessonPhase.Practice) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            kotlinx.coroutines.delay(3_000)
+            guide.pass(step)
+        }
+    }
     val title = stringResource(R.string.opus_guide_title)
     BackHandler(enabled = !inSpace) {
         when {
@@ -303,7 +307,7 @@ internal fun GuideDisplay(
         }
     }
     val immersive = remember(practice) { ImmersiveHost() }
-    val tray = remember(practice) { NostalgicTraySession(initiallyShown = step == GuideStep.CONTEXT) }
+    val tray = remember(practice) { NostalgicTraySession() }
     val chrome = remember(practice) { PlaybackChrome() }
     CompositionLocalProvider(
         LocalInputRouter provides practice.router,
@@ -359,6 +363,13 @@ internal fun GuideDisplay(
                         GuideInstruction(step)
                         GuideNavigation(guide, step)
                     }
+                }
+                return@BoxWithConstraints
+            }
+            if (inSpace && step == GuideStep.STICKERS) {
+                val displayHeight = (maxHeight - 16.dp).coerceAtLeast(1.dp)
+                Box(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
+                    GuideInstruction(step, displayHeight, guide, inSmallDisplay = true)
                 }
                 return@BoxWithConstraints
             }
@@ -427,8 +438,7 @@ internal fun GuideDisplay(
                                                 nostalgic = step == GuideStep.CONTEXT || (practice.designSpectrum ?: spectrum),
                                                 displayLayout = practice.designLayout ?: normalLayout,
                                                 equalizer = effects.equalizer,
-                                                onActionsRevealed = practice::revealedShortcuts,
-                                                onActionPerformed = practice::choseShortcut,
+                                                onActionSelectionChanged = practice::shortcutSelectionChanged,
                                             )
                                         }
                                     }
@@ -480,20 +490,9 @@ internal fun GuideDisplay(
 }
 
 @Composable
-internal fun GuidePassedBadge(modifier: Modifier = Modifier) {
-    val colors = PodiumTheme.colors
-    PodiumText(
-        "✓  ${stringResource(R.string.done)}",
-        PodiumTheme.type.caption.copy(fontWeight = FontWeight.Bold),
-        colors.labelPrimary,
-        modifier.background(colors.canvasRaised, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
-    )
-}
-
-@Composable
 internal fun GuideSpaceNavigation(guide: GuideState, step: GuideStep) {
     GuideProgress(step, guide::skip)
-    GuideInstruction(step, 92.dp, guide)
+    if (step != GuideStep.STICKERS) GuideInstruction(step, 92.dp, guide)
     GuideNavigation(guide, step)
 }
 
@@ -506,8 +505,8 @@ private fun GuideNavigation(guide: GuideState, step: GuideStep) {
             when (guide.phase) {
                 LessonPhase.Demonstration -> GuideKey(stringResource(R.string.opus_guide_preview),
                     { guide.finishDemonstration(step) }, Modifier.weight(1f))
-                LessonPhase.Practice -> GuideKey(stringResource(R.string.retry),
-                    { guide.repeatDemonstration(step) }, Modifier.weight(1f))
+                LessonPhase.Practice -> GuideKey(stringResource(R.string.next),
+                    { guide.skipPractice(step) }, Modifier.weight(1f))
                 LessonPhase.Success -> Box(Modifier.weight(1f))
             }
         } else {
@@ -561,7 +560,12 @@ internal fun GuideKey(label: String, action: () -> Unit, modifier: Modifier = Mo
 }
 
 @Composable
-internal fun GuideInstruction(step: GuideStep, maxHeight: Dp? = null, guide: GuideState? = null) {
+internal fun GuideInstruction(
+    step: GuideStep,
+    maxHeight: Dp? = null,
+    guide: GuideState? = null,
+    inSmallDisplay: Boolean = false,
+) {
     val (title, line) = when (step) {
         GuideStep.OFFER, GuideStep.WELCOME -> R.string.opus_guide_title to R.string.opus_guide_intro
         GuideStep.TURN -> R.string.opus_guide_wheel to R.string.opus_guide_wheel_help
@@ -584,17 +588,14 @@ internal fun GuideInstruction(step: GuideStep, maxHeight: Dp? = null, guide: Gui
             .then(scroll).padding(horizontal = 9.dp, vertical = 6.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
-        PodiumText(stringResource(title), PodiumTheme.type.row.copy(fontWeight = FontWeight.Bold),
-            colors.labelPrimary, modifier = Modifier.semantics { heading() }, fontSize = 14.sp, maxLines = Int.MAX_VALUE)
-        if (guide != null) {
-            val passed = step in guide.passed
-            val label = stringResource(when {
-                passed -> R.string.done
-                guide.phase == LessonPhase.Practice -> R.string.opus_guide_preview
-                else -> R.string.opus_guide_demonstration
-            })
+        val type = PodiumTheme.type
+        val titleStyle = if (inSmallDisplay) type.row.copy(fontSize = 30.sp, lineHeight = 36.sp) else type.row.copy(fontSize = 14.sp)
+        val bodyStyle = if (inSmallDisplay) type.caption.copy(fontSize = 30.sp, lineHeight = 36.sp) else type.caption.copy(fontSize = 12.sp)
+        PodiumText(stringResource(title), titleStyle.copy(fontWeight = FontWeight.Bold),
+            colors.labelPrimary, modifier = Modifier.semantics { heading() }, maxLines = Int.MAX_VALUE)
+        if (guide != null && step in guide.passed) {
             PodiumText(
-                if (passed) "✓  $label" else label,
+                "✓  ${stringResource(R.string.done)}",
                 PodiumTheme.type.caption.copy(fontWeight = FontWeight.SemiBold), colors.labelPrimary,
                 fontSize = 12.sp, maxLines = Int.MAX_VALUE,
             )
@@ -604,7 +605,7 @@ internal fun GuideInstruction(step: GuideStep, maxHeight: Dp? = null, guide: Gui
             GuideStep.CONTROLS -> stringResource(line) + " " + stringResource(R.string.opus_guide_display_help)
             else -> stringResource(line)
         }
-        PodiumText(copy, PodiumTheme.type.caption, colors.labelPrimary, fontSize = 12.sp, maxLines = Int.MAX_VALUE)
+        PodiumText(copy, bodyStyle, colors.labelPrimary, maxLines = Int.MAX_VALUE)
     }
 }
 

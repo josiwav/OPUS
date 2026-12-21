@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.viewReleaseLabel
+import com.mochyy.mochymusic.ui.player.menu.rememberDetailsRelease
 import com.mochyy.mochymusic.utils.rememberArtistPortrait
 
 import com.mochyy.mochymusic.models.displayArtists
@@ -361,9 +363,12 @@ fun SongMenu(
                             com.mochyy.mochymusic.ui.player.share.song.SongShare.open(song.toMediaMetadata())
                         }
                     ),
-                    if (song.song.albumId != null) {
+                    song.song.albumId?.let { albumId ->
                         Material3MenuItemData(
-                            title = { Text(text = stringResource(R.string.view_album)) },
+                            title = {
+                                val release by rememberDetailsRelease(albumId, song.song.albumName.orEmpty())
+                                Text(stringResource(viewReleaseLabel(release.kind)))
+                            },
                             icon = {
                                 Icon(
                                     painter = painterResource(R.drawable.podium_album),
@@ -372,10 +377,10 @@ fun SongMenu(
                             },
                             onClick = {
                                 onDismiss()
-                                navController.navigate("album/${song.song.albumId}")
+                                navController.navigate("album/$albumId")
                             }
                         )
-                    } else null,
+                    },
                     if (visibleArtists.isNotEmpty()) Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.view_artist)) },
                         icon = {

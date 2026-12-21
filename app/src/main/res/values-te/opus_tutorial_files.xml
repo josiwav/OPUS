@@ -11,7 +11,7 @@
     <string name="opus_guide_play">ప్లేబ్యాక్‌ని నియంత్రించండి</string>
     <string name="opus_guide_play_help">ట్రాక్‌ని ప్లే చేయండి, పాజ్ చేయండి లేదా దాటవేయండి. దానికి మద్దతిచ్చే ట్రాక్‌లో వెతకడానికి ఇరువైపులా పట్టుకోండి.</string>
     <string name="opus_guide_shortcuts">ప్లేయర్ సత్వరమార్గాలు</string>
-    <string name="opus_guide_shortcuts_help">స్పెక్ట్రమ్ సక్రియంగా ఉన్నప్పుడు, మధ్యలో రెండుసార్లు నొక్కండి. సత్వరమార్గాన్ని ఎంచుకోవడానికి తిరగండి, ఆపై మధ్యలో నొక్కండి.</string>
+    <string name="opus_guide_shortcuts_help">Spectrum చురుకుగా ఉన్నప్పుడు మధ్యలో రెండుసార్లు ట్యాప్ చేయండి. ఎంపిక చేసిన సత్వరమార్గాన్ని మార్చడానికి చక్రాన్ని తిప్పి 3 సెకన్లు వేచి ఉండండి.</string>
     <string name="opus_guide_volume">వాల్యూమ్ మరియు పరికరాలు</string>
     <string name="opus_guide_volume_help">వాల్యూమ్ బార్ ఉపయోగించండి. ఆడియో అవుట్‌పుట్‌లను వీక్షించడానికి పరికరాల బటన్‌ను నొక్కండి.</string>
     <string name="opus_guide_display">ప్రదర్శనను ఆఫ్ చేయండి</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">ఓపెన్ స్పేస్</string>
     <string name="opus_guide_space_help">స్పేస్‌ను తెరవడానికి కేసుపై రెండు వేళ్లను దగ్గరకు తీసుకురండి. మీరు వ్యక్తిగతీకరణ నుండి స్టిక్కర్‌లను కూడా తెరవవచ్చు.</string>
     <string name="opus_guide_stickers">స్టిక్కర్లను ఉంచండి</string>
-    <string name="opus_guide_stickers_help">స్టిక్కర్‌ని ఎంచుకోండి లేదా ఫోటోను ఉపయోగించండి. దాన్ని తరలించడానికి లాగండి. దాన్ని తిప్పడానికి లేదా పరిమాణం మార్చడానికి రెండు వేళ్లను ఉపయోగించండి.</string>
+    <string name="opus_guide_stickers_help">స్టిక్కర్‌ని ఎంచుకుని అతికించండి లేదా ఫోటోను వాడండి.</string>
     <string name="opus_guide_modes">మోడ్‌లను మార్చండి</string>
     <string name="opus_guide_modes_help">మోడ్రన్ మోడ్‌ను తెరవడానికి ఆఫ్ బటన్ నొక్కండి. తిరిగి వెళ్లడానికి దిగువ పట్టీలో “%1$s” ఎంచుకోండి.</string>
     <string name="opus_guide_finish">OPUSని ఉపయోగించడం ప్రారంభించండి</string>

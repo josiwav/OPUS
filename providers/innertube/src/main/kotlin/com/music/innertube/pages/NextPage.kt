@@ -24,12 +24,13 @@ object NextPage {
         val shortByLineRuns = renderer.shortBylineText?.runs?.splitBySeparator().orEmpty()
         val longCredits = songCredits(longByLineRuns)
         val shortCredits = songCredits(shortByLineRuns)
-        val credits = mergeSongCredits(longCredits, shortCredits)
+        val recordingId = renderer.videoId ?: return null
+        val credits = orderRecordingCredits(recordingId, longCredits, shortCredits)
 
         val libraryTokens = PageHelper.extractLibraryTokensFromMenuItems(renderer.menu?.menuRenderer?.items)
 
         return SongItem(
-            id = renderer.videoId ?: return null,
+            id = recordingId,
             title =
                 renderer.title
                     ?.runs

@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Kontrol leze</string>
     <string name="opus_guide_play_help">Zwe, fer enn poz ouswa sot enn morso. Tenir sak kote pou rod enn pist ki soutenir li.</string>
     <string name="opus_guide_shortcuts">Bann rakor pou zwer</string>
-    <string name="opus_guide_shortcuts_help">Avek Spectrum aktiv, tap lor sant de fwa. Vire pou swazir enn rakor, apre pez lor sant.</string>
+    <string name="opus_guide_shortcuts_help">Kan Spectrum aktif, tap de fwa dan sant. Tourn larou pou sanz rakoursi, apre atann 3 segonn.</string>
     <string name="opus_guide_volume">Volim ek bann laparey</string>
     <string name="opus_guide_volume_help">Servi bar volim. Pez bouton laparey pou get bann sorti odio.</string>
     <string name="opus_guide_display">Tegn afis-la</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Lespas ouver</string>
     <string name="opus_guide_space_help">Ramas de ledwa ansam lor lekok zwer pou ouver Lespas. Ou kapav osi ouver bann stiker depi Personnalizasyon.</string>
     <string name="opus_guide_stickers">Plas bann stiker</string>
-    <string name="opus_guide_stickers_help">Swazir enn stiker ouswa servi enn foto. Trene pou bouz li. Servi de ledwa pou fer li tourne ouswa redimansionn li.</string>
+    <string name="opus_guide_stickers_help">Swazir ek poz enn stikèr ouswa servi enn foto.</string>
     <string name="opus_guide_modes">Sanz mod</string>
     <string name="opus_guide_modes_help">Pez bouton pou tengn pou ouver mod Modern. Pou retourne, swazir “%1$s” dan bar anba.</string>
     <string name="opus_guide_finish">Koumans servi OPUS</string>

@@ -61,6 +61,7 @@ import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.LocalSyncUtils
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.displayReleaseKind
 import com.mochyy.mochymusic.constants.HideExplicitKey
 import com.mochyy.mochymusic.constants.HideVideoSongsKey
 import com.mochyy.mochymusic.db.entities.Album
@@ -341,7 +342,7 @@ fun AlbumScreen(
         }
 
         item(key = "end_of_line") {
-            CollectionEndOfLine(songCount = filteredSongs.size, totalSeconds = totalSeconds, label = R.string.pc_end_of_album)
+            CollectionEndOfLine(songCount = filteredSongs.size, totalSeconds = totalSeconds, label = com.mochyy.mochymusic.ui.component.releaseEndLabel(album.album.displayReleaseKind()))
         }
 
         if (featuredArtists.isNotEmpty()) {

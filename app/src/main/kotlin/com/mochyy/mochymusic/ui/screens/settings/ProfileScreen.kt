@@ -8,7 +8,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
 import com.mochyy.mochymusic.ui.theme.OpusPanel
-import app.podium.LocalVintageLaunch
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusPage
@@ -865,20 +864,24 @@ fun ProfileScreen(navController: NavController) {
                         )
                         Spacer(Modifier.height(13.dp))
                         Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.profile_settings_title), style = PageTitle.copy(fontSize = 15.sp))
+                            Text(stringResource(R.string.general), style = PageTitle.copy(fontSize = 15.sp))
                             Spacer(Modifier.width(12.dp))
                             Box(Modifier.weight(1f).height(1.dp).background(OpusDivider))
                             Box(Modifier.width(24.dp).height(2.dp).background(Color(0xFF00A9E2)))
                         }
                         OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
-                        LocalVintageLaunch.current?.let { openVintage ->
-                            Spacer(Modifier.height(8.dp))
-                            OpenSettingsRow(
-                                onClick = openVintage,
-                                title = R.string.opus_vintage_mode,
-                                icon = R.drawable.podium_note,
-                            )
-                        }
+                        Spacer(Modifier.height(8.dp))
+                        OpenSettingsRow(
+                            onClick = { navController.navigate(VintageInformationRoute) },
+                            title = R.string.opus_vintage_mode,
+                            icon = R.drawable.podium_note,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        OpenSettingsRow(
+                            onClick = { navController.navigate(ProfileTransferRoute) },
+                            title = R.string.opus_profile_transfer,
+                            icon = R.drawable.backup,
+                        )
                         Spacer(Modifier.height(180.dp))
                     }
                     },
@@ -1233,7 +1236,7 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
 }
 
 @Composable
-private fun OpenSettingsRow(
+internal fun OpenSettingsRow(
     onClick: () -> Unit,
     title: Int = R.string.profile_open_settings,
     icon: Int = R.drawable.podium_settings,

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Nhập và xuất hồ sơ</string>
+    <string name="opus_profile_transfer_description">Tệp ZIP gồm thư viện, lịch sử, nội dung tải xuống và cài đặt. Chuyển riêng các tệp âm thanh cục bộ. Phiên đăng nhập vẫn ở thiết bị này.</string>
+    <string name="opus_vintage_info_tutorial">Hướng dẫn và điều khiển</string>
+    <string name="opus_vintage_info_player">Phát nhạc và điều hướng</string>
+    <string name="opus_vintage_info_space">Không gian và nhãn dán</string>
+    <string name="opus_vintage_info_devices">Thiết bị và tính năng</string>
+    <string name="opus_vintage_restart_tutorial">Bắt đầu lại hướng dẫn</string>
+    <string name="opus_latest_release">Bản phát hành mới nhất</string>
+    <string name="opus_featured_track">Bài hát nổi bật</string>
+    <string name="opus_format_single">Đĩa đơn</string>
+    <string name="opus_format_release">Bản phát hành</string>
+    <string name="opus_view_ep">Xem EP</string>
+    <string name="opus_view_release">Xem bản phát hành</string>
+    <string name="opus_end_of_ep">HẾT EP</string>
+    <string name="opus_end_of_release">HẾT BẢN PHÁT HÀNH</string>
+    <string name="opus_vintage_sticker_controls">Chọn nhãn dán hoặc sử dụng ảnh. Kéo để di chuyển nó. Sử dụng hai ngón tay để xoay hoặc thay đổi kích thước nó.</string>
+</resources>

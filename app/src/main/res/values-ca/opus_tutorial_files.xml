@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Controla la reproducció</string>
     <string name="opus_guide_play_help">Reprodueix, posa en pausa o salta una pista. Mantingueu premuts els dos costats per buscar dins d\'una pista que el suporti.</string>
     <string name="opus_guide_shortcuts">Dreceres del jugador</string>
-    <string name="opus_guide_shortcuts_help">Amb Spectrum actiu, toqueu el centre dues vegades. Gireu per triar una drecera i, a continuació, premeu el centre.</string>
+    <string name="opus_guide_shortcuts_help">Amb Spectrum actiu, toca dues vegades el centre. Gira la roda per canviar la drecera i espera 3 segons.</string>
     <string name="opus_guide_volume">Volum i dispositius</string>
     <string name="opus_guide_volume_help">Utilitzeu la barra de volum. Premeu el botó dels dispositius per veure les sortides d\'àudio.</string>
     <string name="opus_guide_display">Apagueu la pantalla</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Espai obert</string>
     <string name="opus_guide_space_help">Ajunta dos dits sobre la carcassa per obrir Espai. També podeu obrir Adhesius de Personalització.</string>
     <string name="opus_guide_stickers">Col·loqueu adhesius</string>
-    <string name="opus_guide_stickers_help">Tria un adhesiu o utilitza una foto. Arrossegueu per moure\'l. Feu servir dos dits per girar-lo o canviar-lo de mida.</string>
+    <string name="opus_guide_stickers_help">Tria i col·loca un adhesiu o fes servir una foto.</string>
     <string name="opus_guide_modes">Canvia de modes</string>
     <string name="opus_guide_modes_help">Prem el botó d\'apagada per obrir el mode Modern. Per tornar, selecciona «%1$s» a la barra inferior.</string>
     <string name="opus_guide_finish">Comenceu a utilitzar OPUS</string>

@@ -121,7 +121,7 @@ class MusicDatabase(
 }
 
 // bump this with every schema change and add its migration to AllMigrations, the import checks old exports against it too
-const val MusicDatabaseVersion = 47
+const val MusicDatabaseVersion = 48
 
 @Database(
     entities = [
@@ -219,6 +219,7 @@ val AllMigrations: Array<Migration>
         MIGRATION_44_45,
         MIGRATION_45_46,
         MIGRATION_46_47,
+        MIGRATION_47_48,
     )
 
 val MIGRATION_1_2 =
@@ -981,5 +982,12 @@ val MIGRATION_46_47 =
                     db.execSQL("ALTER TABLE `playlist_transition` ADD COLUMN `$col` REAL NOT NULL DEFAULT 1.0")
                 }
             }
+        }
+    }
+
+val MIGRATION_47_48 =
+    object : Migration(47, 48) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `album` ADD COLUMN `releaseKind` TEXT DEFAULT NULL")
         }
     }

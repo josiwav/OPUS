@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import app.podium.core.designsystem.shell.ShellSurface
 import app.podium.core.designsystem.theme.PodiumTheme
 import app.podium.core.interaction.HapticEngine
 import app.podium.core.interaction.HapticProfile
@@ -116,25 +115,3 @@ internal fun Modifier.guideControlHighlight(
             drawRoundRect(GuideAccent.copy(alpha = 0.87f + 0.13f * level), cornerRadius = radius, style = Stroke(2.dp.toPx()))
         }
     }
-
-/** Place both fingers on a free strip of the measured case beside the wheel. */
-internal fun Modifier.guidePinchHighlight(
-    surface: ShellSurface,
-    phase: State<Float>,
-): Modifier = drawWithContent {
-    drawContent()
-    val wheel = surface.partBounds(ShellSurface.Part.WHEEL) ?: return@drawWithContent
-    val obstacles = surface.geometry(frozen = false)?.obstacles.orEmpty().map { it.inflate(8.dp.toPx()) }
-    val radius = 7.dp.toPx()
-    val halfTravel = 32.dp.toPx()
-    val y = wheel.center.y
-    val columns = listOf(wheel.left - 17.dp.toPx(), wheel.right + 17.dp.toPx())
-    val x = columns.firstOrNull { x ->
-        x in radius..size.width - radius &&
-            y - halfTravel >= radius && y + halfTravel <= size.height - radius &&
-            obstacles.none { x in it.left..it.right && y + halfTravel >= it.top && y - halfTravel <= it.bottom }
-    } ?: return@drawWithContent
-    for (sign in listOf(-1, 1)) {
-        pulseCircle(Offset(x, y + sign * halfTravel), radius, phase.value)
-    }
-}

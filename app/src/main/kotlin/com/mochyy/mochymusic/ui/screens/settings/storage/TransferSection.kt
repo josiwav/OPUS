@@ -32,7 +32,10 @@ private val ZipTypes = arrayOf("application/zip", "application/x-zip-compressed"
 
 // export your user data to one zip for a new phone, or bring such a zip back in
 @Composable
-internal fun TransferSection(viewModel: TransferViewModel = hiltViewModel()) {
+internal fun TransferSection(
+    viewModel: TransferViewModel = hiltViewModel(),
+    showProfileExplanation: Boolean = false,
+) {
     val export by viewModel.export.collectAsState()
     val import by viewModel.import.collectAsState()
     val menuState = LocalMenuState.current
@@ -73,6 +76,13 @@ internal fun TransferSection(viewModel: TransferViewModel = hiltViewModel()) {
         style = storageText(17f, FontWeight.SemiBold),
         modifier = Modifier.padding(horizontal = 2.dp),
     )
+    if (showProfileExplanation) {
+        Text(
+            stringResource(R.string.opus_profile_transfer_description),
+            style = storageText(14f, FontWeight.Normal),
+            modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp),
+        )
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 14.dp)) {
         StorageActionButton(
             label = stringResource(R.string.storage_export_user_data),

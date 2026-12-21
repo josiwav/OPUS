@@ -11,7 +11,7 @@
     <string name="opus_guide_play">គ្រប់គ្រងការចាក់សារថ្មី។</string>
     <string name="opus_guide_play_help">លេង ផ្អាក ឬរំលងបទមួយ។ សង្កត់ផ្នែកម្ខាងៗដើម្បីស្វែងរកក្នុងផ្លូវដែលគាំទ្រវា។</string>
     <string name="opus_guide_shortcuts">ផ្លូវកាត់អ្នកលេង</string>
-    <string name="opus_guide_shortcuts_help">ដោយប្រើ Spectrum សកម្ម សូមប៉ះកណ្តាលពីរដង។ បើកដើម្បីជ្រើសរើសផ្លូវកាត់ បន្ទាប់មកចុចកណ្តាល។</string>
+    <string name="opus_guide_shortcuts_help">ពេល Spectrum សកម្ម សូមប៉ះកណ្ដាលពីរដង។ បង្វិលកង់ដើម្បីប្តូរផ្លូវកាត់ដែលបានជ្រើស ហើយរង់ចាំ ៣ វិនាទី។</string>
     <string name="opus_guide_volume">កម្រិតសំឡេង និងឧបករណ៍</string>
     <string name="opus_guide_volume_help">ប្រើរបារកម្រិតសំឡេង។ ចុចប៊ូតុងឧបករណ៍ដើម្បីមើលលទ្ធផលសំឡេង។</string>
     <string name="opus_guide_display">បិទការបង្ហាញ</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">កន្លែងទំនេរ</string>
     <string name="opus_guide_space_help">រំកិលម្រាមដៃពីរឱ្យជិតគ្នាលើតួឧបករណ៍ ដើម្បីបើកលំហ។ អ្នកក៏អាចបើក Stickers ពី ការប្ដូរតាមចិត្ត ផងដែរ។</string>
     <string name="opus_guide_stickers">ដាក់ស្ទីគ័រ</string>
-    <string name="opus_guide_stickers_help">ជ្រើសរើសស្ទីគ័រ ឬប្រើរូបថត។ អូសដើម្បីផ្លាស់ទីវា។ ប្រើម្រាមដៃពីរដើម្បីបង្វិល ឬប្តូរទំហំវា។</string>
+    <string name="opus_guide_stickers_help">ជ្រើស និងបិទស្ទីគ័រ ឬប្រើរូបថត។</string>
     <string name="opus_guide_modes">ប្តូររបៀប</string>
     <string name="opus_guide_modes_help">ចុចប៊ូតុងបិទ ដើម្បីបើករបៀបទំនើប។ ដើម្បីត្រឡប់វិញ សូមជ្រើស «%1$s» នៅលើរបារខាងក្រោម។</string>
     <string name="opus_guide_finish">ចាប់ផ្តើមប្រើ OPUS</string>

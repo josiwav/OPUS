@@ -5,8 +5,7 @@ import com.music.innertube.models.Artist as ProviderArtist
 import com.music.innertube.pages.artistCreditKey
 import com.music.innertube.pages.artistAliasKey
 import com.music.innertube.pages.isYouTubeArtistProfileId
-import com.music.innertube.pages.prioritizeAlbumLead
-import com.music.innertube.pages.mergeSongCredits
+import com.music.innertube.pages.orderRecordingCredits
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -1660,26 +1659,20 @@ interface DatabaseDao {
         }
     }
 
-    @Query("""
-        SELECT a.* FROM artist a
-        JOIN album_artist_map m ON m.artistId = a.id WHERE m.albumId = :albumId ORDER BY m.`order`
-    """)
-    fun albumCreditArtists(albumId: String): List<ArtistEntity>
-
-    data class AlbumCreditRow(val albumId: String, val id: String, val name: String)
+    data class RecordingCreditRow(val songId: String, val id: String, val name: String)
 
     @Query("""
-        SELECT m.albumId, a.id, a.name FROM album_artist_map m
+        SELECT m.songId, a.id, a.name FROM song_artist_map m
         JOIN artist a ON a.id = m.artistId
-        WHERE m.albumId IN (:albumIds) ORDER BY m.albumId, m.`order`
+        WHERE m.songId IN (:songIds) ORDER BY m.songId, m.position
     """)
-    fun savedQueueAlbumCredits(albumIds: List<String>): List<AlbumCreditRow>
+    fun savedQueueRecordingCredits(songIds: List<String>): List<RecordingCreditRow>
 
     @Query("SELECT songId FROM song_edit WHERE songId IN (:songIds) AND artists IS NOT NULL")
     fun songsWithEditedCredits(songIds: List<String>): List<String>
 
     @Query("""
-        SELECT id FROM song WHERE id > :after AND length(id) = 11 AND isLocal = 0 AND localUri IS NULL
+        SELECT id FROM song WHERE id > :after AND length(id) = 11 AND NOT isLocal AND localUri IS NULL
           AND EXISTS (SELECT 1 FROM song_artist_map m WHERE m.songId = song.id)
           ORDER BY id LIMIT 48
     """)
@@ -1697,6 +1690,17 @@ interface DatabaseDao {
         return ids.lastOrNull()
     }
 
+    @Transaction
+    fun applyVerifiedRecordingCredits(credits: Map<String, List<ProviderArtist>>) {
+        for ((id, artists) in credits) {
+            if (artists.isEmpty() || songEditBlocking(id)?.artistList != null) continue
+            val savedSong = getSongByIdBlocking(id)?.song ?: continue
+            if (!isProviderRecording(id, savedSong.localUri) || savedSong.isLocal) continue
+            storeSongCredits(id, artists.map { MediaMetadata.Artist(it.id, it.name) },
+                preserveExisting = true, normalizeProviderCredits = true)
+        }
+    }
+
     private fun storeSongCredits(
         songId: String,
         credits: List<MediaMetadata.Artist>,
@@ -1709,10 +1713,8 @@ interface DatabaseDao {
         val byId = if (preserveExisting) saved?.artists.orEmpty().associateBy { it.id } else emptyMap()
         val existing = current.mapNotNull { byId[it.artistId] }
         val merged = if (normalizeProviderCredits) {
-            val album = saved?.song?.albumId?.let(::albumCreditArtists).orEmpty()
-            val combined = mergeSongCredits(credits.map { ProviderArtist(it.name, it.id) },
-                existing.map { ProviderArtist(it.name, it.id) })
-            prioritizeAlbumLead(combined, album.map { ProviderArtist(it.name, it.id) }).map { credit ->
+            orderRecordingCredits(songId, credits.map { ProviderArtist(it.name, it.id) },
+                existing.map { ProviderArtist(it.name, it.id) }).map { credit ->
                 val row = credit.id?.let(byId::get)
                     ?: existing.firstOrNull { !it.isYouTubeArtist && it.name.artistCreditKey() == credit.name.artistCreditKey() }
                 val id = credit.id ?: row?.id ?: ArtistEntity.generateArtistId()
@@ -1754,6 +1756,8 @@ interface DatabaseDao {
                     duration = albumPage.songs.sumOf { it.duration ?: 0 },
                     explicit = albumPage.album.explicit || albumPage.songs.any { it.explicit },
                     description = albumPage.description,
+                    releaseKind = albumPage.album.releaseKind
+                        .takeUnless { it == com.music.innertube.models.ReleaseKind.UNKNOWN }?.name,
                 ),
             ) == -1L
         ) {
@@ -2149,6 +2153,8 @@ interface DatabaseDao {
                 duration = albumPage.songs.sumOf { it.duration ?: 0 },
                 explicit = albumPage.album.explicit || albumPage.songs.any { it.explicit },
                 description = albumPage.description ?: album.description,
+                releaseKind = albumPage.album.releaseKind
+                    .takeUnless { it == com.music.innertube.models.ReleaseKind.UNKNOWN }?.name ?: album.releaseKind,
             ),
         )
         if (artists?.size != albumPage.album.artists?.size) {

@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Regel het afspelen</string>
     <string name="opus_guide_play_help">Speel, pauzeer of sla een nummer over. Houd een van beide zijden vast om te zoeken binnen een spoor dat dit ondersteunt.</string>
     <string name="opus_guide_shortcuts">Snelkoppelingen voor spelers</string>
-    <string name="opus_guide_shortcuts_help">Terwijl Spectrum actief is, tikt u twee keer op het midden. Draai om een ​​snelkoppeling te kiezen en druk vervolgens op het midden.</string>
+    <string name="opus_guide_shortcuts_help">Tik tweemaal in het midden terwijl Spectrum actief is. Draai aan het wiel om de geselecteerde snelkoppeling te wijzigen en wacht 3 seconden.</string>
     <string name="opus_guide_volume">Volume en apparaten</string>
     <string name="opus_guide_volume_help">Gebruik de volumebalk. Druk op de apparaatknop om de audio-uitvoer te bekijken.</string>
     <string name="opus_guide_display">Schakel het beeldscherm uit</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Open ruimte</string>
     <string name="opus_guide_space_help">Beweeg twee vingers op de behuizing naar elkaar toe om Ruimte te openen. Je kunt ook Stickers van Personalisatie openen.</string>
     <string name="opus_guide_stickers">Plakstickers plaatsen</string>
-    <string name="opus_guide_stickers_help">Kies een sticker of gebruik een foto. Sleep om het te verplaatsen. Gebruik twee vingers om het te roteren of het formaat ervan te wijzigen.</string>
+    <string name="opus_guide_stickers_help">Kies en plaats een sticker of gebruik een foto.</string>
     <string name="opus_guide_modes">Schakel tussen modi</string>
     <string name="opus_guide_modes_help">Druk op de uitknop om de moderne modus te openen. Kies ‘%1$s’ in de onderste balk om terug te gaan.</string>
     <string name="opus_guide_finish">Begin met het gebruik van OPUS</string>

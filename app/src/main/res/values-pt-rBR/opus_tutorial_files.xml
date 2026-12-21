@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Controlar a reprodução</string>
     <string name="opus_guide_play_help">Reproduza, pause ou pule uma faixa. Segure um dos lados para procurar uma trilha que o suporte.</string>
     <string name="opus_guide_shortcuts">Atalhos do jogador</string>
-    <string name="opus_guide_shortcuts_help">Com o Spectrum ativo, toque duas vezes no centro. Gire para escolher um atalho e pressione o centro.</string>
+    <string name="opus_guide_shortcuts_help">Com o Spectrum ativo, toque duas vezes no centro. Gire a roda para mudar o atalho selecionado e aguarde 3 segundos.</string>
     <string name="opus_guide_volume">Volume e dispositivos</string>
     <string name="opus_guide_volume_help">Use a barra de volume. Pressione o botão de dispositivos para visualizar as saídas de áudio.</string>
     <string name="opus_guide_display">Desligue a tela</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Espaço Aberto</string>
     <string name="opus_guide_space_help">Junte dois dedos sobre a carcaça para abrir o Espaço. Você também pode abrir adesivos do Personalização.</string>
     <string name="opus_guide_stickers">Coloque adesivos</string>
-    <string name="opus_guide_stickers_help">Escolha um adesivo ou use uma foto. Arraste para movê-lo. Use dois dedos para girar ou redimensionar.</string>
+    <string name="opus_guide_stickers_help">Escolha e posicione um adesivo ou use uma foto.</string>
     <string name="opus_guide_modes">Alternar modos</string>
     <string name="opus_guide_modes_help">Pressione o botão de desligar para abrir o modo Moderno. Para voltar, selecione “%1$s” na barra inferior.</string>
     <string name="opus_guide_finish">Comece a usar OPUS</string>

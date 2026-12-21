@@ -260,7 +260,8 @@ internal class Scene(
 internal object Demo {
     fun period(step: GuideStep): Float = when (step) {
         GuideStep.OFFER, GuideStep.WELCOME -> 8f
-        GuideStep.CONTEXT, GuideStep.DESIGN, GuideStep.INTERFACES -> 4f
+        GuideStep.CONTEXT -> 6.2f
+        GuideStep.DESIGN, GuideStep.INTERFACES -> 4f
         GuideStep.CONTROLS -> 7f
         GuideStep.TURN -> 3.4f
         GuideStep.CENTER, GuideStep.MENU -> 3.2f

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">프로필 가져오기 및 내보내기</string>
+    <string name="opus_profile_transfer_description">ZIP에는 보관함, 기록, 다운로드 및 설정이 포함됩니다. 로컬 오디오 파일은 따로 옮기세요. 로그인 세션은 이 기기에 남습니다.</string>
+    <string name="opus_vintage_info_tutorial">튜토리얼과 조작</string>
+    <string name="opus_vintage_info_player">재생과 탐색</string>
+    <string name="opus_vintage_info_space">공간과 스티커</string>
+    <string name="opus_vintage_info_devices">기기와 기능</string>
+    <string name="opus_vintage_restart_tutorial">튜토리얼 다시 시작</string>
+    <string name="opus_latest_release">최신 발매</string>
+    <string name="opus_featured_track">추천 곡</string>
+    <string name="opus_format_single">싱글</string>
+    <string name="opus_format_release">발매작</string>
+    <string name="opus_view_ep">EP 보기</string>
+    <string name="opus_view_release">발매작 보기</string>
+    <string name="opus_end_of_ep">EP 끝</string>
+    <string name="opus_end_of_release">발매작 끝</string>
+    <string name="opus_vintage_sticker_controls">스티커를 선택하거나 사진을 사용하세요. 드래그하여 이동하세요. 두 손가락을 사용하여 회전하거나 크기를 조정합니다.</string>
+</resources>

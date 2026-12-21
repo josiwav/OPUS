@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Nadzor predvajanja</string>
     <string name="opus_guide_play_help">Predvajajte, začasno ustavite ali preskočite skladbo. Držite katero koli stran za iskanje znotraj sledi, ki jo podpira.</string>
     <string name="opus_guide_shortcuts">Bližnjice predvajalnika</string>
-    <string name="opus_guide_shortcuts_help">Ko je Spectrum aktiven, dvakrat tapnite sredino. Obrnite, da izberete bližnjico, nato pritisnite sredino.</string>
+    <string name="opus_guide_shortcuts_help">Ko je Spectrum vklopljen, dvakrat tapni sredino. Zavrti kolesce, da zamenjaš bližnjico, in počakaj 3 sekunde.</string>
     <string name="opus_guide_volume">Glasnost in naprave</string>
     <string name="opus_guide_volume_help">Uporabite vrstico za glasnost. Pritisnite gumb naprave za ogled zvočnih izhodov.</string>
     <string name="opus_guide_display">Izklopite zaslon</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Odprti prostor</string>
     <string name="opus_guide_space_help">Približaj dva prsta na ohišju, da odpreš Prostor. Odprete lahko tudi nalepke iz Prilagajanje.</string>
     <string name="opus_guide_stickers">Namestite nalepke</string>
-    <string name="opus_guide_stickers_help">Izberite nalepko ali uporabite fotografijo. Povlecite, da ga premaknete. Z dvema prstoma ga zavrtite ali spremenite velikost.</string>
+    <string name="opus_guide_stickers_help">Izberi in namesti nalepko ali uporabi fotografijo.</string>
     <string name="opus_guide_modes">Preklop načinov</string>
     <string name="opus_guide_modes_help">Pritisnite gumb za izklop, da odprete sodobni način. Za vrnitev v spodnji vrstici izberite »%1$s«.</string>
     <string name="opus_guide_finish">Začnite uporabljati OPUS</string>

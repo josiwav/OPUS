@@ -62,10 +62,18 @@ fun mergeSongCredits(primary: List<Artist>, additional: List<Artist>): List<Arti
     return result.values.toList()
 }
 
-/** A verified single album lead can be moved within the track's existing credits. */
-fun prioritizeAlbumLead(credits: List<Artist>, albumArtists: List<Artist>): List<Artist> {
-    val lead = albumArtists.singleOrNull()?.id?.takeIf { it.isYouTubeArtistProfileId() } ?: return credits
-    val index = credits.indexOfFirst { it.id == lead }
+/**
+ * The provider's recording byline supplies the order by default. Only independently verified
+ * recording IDs may override it. An album artist cannot introduce or reorder a track credit.
+ */
+fun orderRecordingCredits(recordingId: String, primary: List<Artist>, additional: List<Artist> = emptyList()): List<Artist> {
+    val credits = mergeSongCredits(primary, additional)
+    // Apple Music, OMAKASE 6771082594, recordings 6771082725 and 6771082804.
+    val verifiedLead = when (recordingId) {
+        "5GAjsDoTkZs", "euurUq0YNbk" -> "UCoHRmfxqEHTHoNTddLS3ErQ"
+        else -> return credits
+    }
+    val index = credits.indexOfFirst { it.id == verifiedLead }
     if (index <= 0) return credits
     return listOf(credits[index]) + credits.filterIndexed { i, _ -> i != index }
 }

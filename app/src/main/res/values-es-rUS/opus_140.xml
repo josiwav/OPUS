@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Importar y exportar perfil</string>
+    <string name="opus_profile_transfer_description">El ZIP incluye tu biblioteca, historial, descargas y ajustes. Transfiere por separado tus archivos de audio locales. Las sesiones se quedan en este dispositivo.</string>
+    <string name="opus_vintage_info_tutorial">Tutorial y controles</string>
+    <string name="opus_vintage_info_player">Reproductor y navegación</string>
+    <string name="opus_vintage_info_space">Espacio y pegatinas</string>
+    <string name="opus_vintage_info_devices">Dispositivos y funciones</string>
+    <string name="opus_vintage_restart_tutorial">Reiniciar tutorial</string>
+    <string name="opus_latest_release">Último lanzamiento</string>
+    <string name="opus_featured_track">Canción destacada</string>
+    <string name="opus_format_single">Sencillo</string>
+    <string name="opus_format_release">Publicación</string>
+    <string name="opus_view_ep">Ver EP</string>
+    <string name="opus_view_release">Ver publicación</string>
+    <string name="opus_end_of_ep">FIN DE EP</string>
+    <string name="opus_end_of_release">FIN DE LA PUBLICACIÓN</string>
+    <string name="opus_guide_shortcuts_help">Con Spectrum activo, da dos toques al centro. Gira la rueda para cambiar el atajo seleccionado y espera 3 segundos.</string>
+    <string name="opus_guide_stickers_help">Elige y coloca una pegatina o usa una foto.</string>
+</resources>

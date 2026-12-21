@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Import and export profile</string>
+    <string name="opus_profile_transfer_description">The ZIP includes your library, history, downloads and settings. Move local audio files separately. Sign-ins stay on this device.</string>
+    <string name="opus_vintage_info_tutorial">Tutorial and controls</string>
+    <string name="opus_vintage_info_player">Playback and navigation</string>
+    <string name="opus_vintage_info_space">Space and stickers</string>
+    <string name="opus_vintage_info_devices">Devices and features</string>
+    <string name="opus_vintage_restart_tutorial">Restart tutorial</string>
+    <string name="opus_latest_release">Latest release</string>
+    <string name="opus_featured_track">Featured song</string>
+    <string name="opus_format_single">Single</string>
+    <string name="opus_format_release">Release</string>
+    <string name="opus_view_ep">View EP</string>
+    <string name="opus_view_release">View release</string>
+    <string name="opus_end_of_ep">END OF EP</string>
+    <string name="opus_end_of_release">END OF RELEASE</string>
+    <string name="opus_format_ep" translatable="false">EP</string>
+    <string name="opus_vintage_sticker_controls">Pick a sticker or use a photo. Drag to move it. Use two fingers to rotate or resize it.</string>
+</resources>

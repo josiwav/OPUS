@@ -11,7 +11,7 @@
     <string name="opus_guide_play">ਪਲੇਬੈਕ ਨੂੰ ਕੰਟਰੋਲ ਕਰੋ</string>
     <string name="opus_guide_play_help">ਕੋਈ ਟਰੈਕ ਚਲਾਓ, ਰੋਕੋ ਜਾਂ ਛੱਡੋ। ਇਸ ਨੂੰ ਸਮਰਥਨ ਦੇਣ ਵਾਲੇ ਟਰੈਕ ਦੇ ਅੰਦਰ ਲੱਭਣ ਲਈ ਕਿਸੇ ਵੀ ਪਾਸੇ ਨੂੰ ਫੜੋ।</string>
     <string name="opus_guide_shortcuts">ਪਲੇਅਰ ਸ਼ਾਰਟਕੱਟ</string>
-    <string name="opus_guide_shortcuts_help">ਸਪੈਕਟ੍ਰਮ ਸਰਗਰਮ ਹੋਣ ਦੇ ਨਾਲ, ਕੇਂਦਰ ਨੂੰ ਦੋ ਵਾਰ ਟੈਪ ਕਰੋ। ਇੱਕ ਸ਼ਾਰਟਕੱਟ ਚੁਣਨ ਲਈ ਮੁੜੋ, ਫਿਰ ਕੇਂਦਰ ਨੂੰ ਦਬਾਓ।</string>
+    <string name="opus_guide_shortcuts_help">Spectrum ਚਾਲੂ ਹੋਣ ’ਤੇ ਕੇਂਦਰ ਨੂੰ ਦੋ ਵਾਰ ਟੈਪ ਕਰੋ। ਚੁਣਿਆ ਸ਼ਾਰਟਕੱਟ ਬਦਲਣ ਲਈ ਪਹੀਆ ਘੁੰਮਾਓ ਅਤੇ 3 ਸਕਿੰਟ ਉਡੀਕੋ।</string>
     <string name="opus_guide_volume">ਵਾਲੀਅਮ ਅਤੇ ਡਿਵਾਈਸਾਂ</string>
     <string name="opus_guide_volume_help">ਵਾਲੀਅਮ ਪੱਟੀ ਦੀ ਵਰਤੋਂ ਕਰੋ। ਆਡੀਓ ਆਉਟਪੁੱਟ ਦੇਖਣ ਲਈ ਡਿਵਾਈਸਾਂ ਬਟਨ ਦਬਾਓ।</string>
     <string name="opus_guide_display">ਡਿਸਪਲੇਅ ਬੰਦ ਕਰੋ</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">ਓਪਨ ਸਪੇਸ</string>
     <string name="opus_guide_space_help">ਸਪੇਸ ਖੋਲ੍ਹਣ ਲਈ ਕੇਸ ਉੱਤੇ ਦੋ ਉਂਗਲਾਂ ਨੇੜੇ ਲਿਆਓ। ਤੁਸੀਂ ਆਪਣੇ ਮੁਤਾਬਕ ਸਜਾਓ ਤੋਂ ਸਟਿੱਕਰ ਵੀ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।</string>
     <string name="opus_guide_stickers">ਸਟਿੱਕਰ ਲਗਾਓ</string>
-    <string name="opus_guide_stickers_help">ਇੱਕ ਸਟਿੱਕਰ ਚੁਣੋ ਜਾਂ ਇੱਕ ਫੋਟੋ ਦੀ ਵਰਤੋਂ ਕਰੋ। ਇਸਨੂੰ ਮੂਵ ਕਰਨ ਲਈ ਖਿੱਚੋ। ਇਸਨੂੰ ਘੁੰਮਾਉਣ ਜਾਂ ਮੁੜ ਆਕਾਰ ਦੇਣ ਲਈ ਦੋ ਉਂਗਲਾਂ ਦੀ ਵਰਤੋਂ ਕਰੋ।</string>
+    <string name="opus_guide_stickers_help">ਸਟਿੱਕਰ ਚੁਣ ਕੇ ਲਗਾਓ ਜਾਂ ਫ਼ੋਟੋ ਵਰਤੋ।</string>
     <string name="opus_guide_modes">ਮੋਡ ਬਦਲੋ</string>
     <string name="opus_guide_modes_help">ਮਾਡਰਨ ਮੋਡ ਖੋਲ੍ਹਣ ਲਈ ਬੰਦ ਕਰਨ ਵਾਲਾ ਬਟਨ ਦਬਾਓ। ਵਾਪਸ ਜਾਣ ਲਈ ਹੇਠਲੀ ਪੱਟੀ ਵਿੱਚੋਂ “%1$s” ਚੁਣੋ।</string>
     <string name="opus_guide_finish">OPUS ਦੀ ਵਰਤੋਂ ਸ਼ੁਰੂ ਕਰੋ</string>

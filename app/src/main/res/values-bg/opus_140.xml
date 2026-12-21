@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Импорт и експорт на профила</string>
+    <string name="opus_profile_transfer_description">ZIP архивът съдържа библиотеката, историята, изтеглянията и настройките. Прехвърлете местните аудиофайлове отделно. Сесиите остават на това устройство.</string>
+    <string name="opus_vintage_info_tutorial">Ръководство и управление</string>
+    <string name="opus_vintage_info_player">Възпроизвеждане и навигация</string>
+    <string name="opus_vintage_info_space">Пространство и стикери</string>
+    <string name="opus_vintage_info_devices">Устройства и функции</string>
+    <string name="opus_vintage_restart_tutorial">Стартиране на ръководството отначало</string>
+    <string name="opus_latest_release">Най-ново издание</string>
+    <string name="opus_featured_track">Подбрана песен</string>
+    <string name="opus_format_single">Сингъл</string>
+    <string name="opus_format_release">Издание</string>
+    <string name="opus_view_ep">Преглед на EP</string>
+    <string name="opus_view_release">Преглед на изданието</string>
+    <string name="opus_end_of_ep">КРАЙ НА EP</string>
+    <string name="opus_end_of_release">КРАЙ НА ИЗДАНИЕТО</string>
+    <string name="opus_vintage_sticker_controls">Изберете стикер или използвайте снимка. Плъзнете, за да го преместите. Използвайте два пръста, за да го завъртите или преоразмерите.</string>
+</resources>

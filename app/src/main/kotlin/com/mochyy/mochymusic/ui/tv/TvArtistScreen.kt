@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,6 +46,7 @@ import com.music.innertube.models.SongItem
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.mochyy.mochymusic.ui.component.releaseKindLabel
 import com.mochyy.mochymusic.viewmodels.ArtistViewModel
 
 // the artist page from the concept: their photo across the page, who they are and what's new on the left, their music on the right
@@ -106,10 +108,15 @@ internal fun TvArtistScreen(viewModel: ArtistViewModel = hiltViewModel()) {
                     }
                     release?.let { latest ->
                         item(key = "release") {
+                            val subtitle = latest.album?.let { album ->
+                                val kind = stringResource(releaseKindLabel(album.releaseKind))
+                                val count = latest.trackCount
+                                if (count == null) kind else "$kind · ${pluralStringResource(R.plurals.n_song, count, count)}"
+                            } ?: latest.subtitle.orEmpty()
                             TvReleaseCard(
-                                label = latest.label,
+                                label = stringResource(if (latest.album == null) R.string.opus_featured_track else R.string.opus_latest_release),
                                 title = latest.title,
-                                subtitle = latest.subtitle,
+                                subtitle = subtitle,
                                 thumbnailUrl = latest.thumbnailUrl,
                                 modifier = Modifier.padding(top = 18.dp, end = 10.dp).tvReveal("release", seen),
                                 onClick = { latest.album?.let(actions::open) ?: latest.song?.let(actions::open) },

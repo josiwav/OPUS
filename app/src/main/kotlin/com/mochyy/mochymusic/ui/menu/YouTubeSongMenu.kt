@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.viewReleaseLabel
+import com.mochyy.mochymusic.ui.player.menu.rememberDetailsRelease
 import com.music.innertube.pages.mergeSongCredits
 
 import com.mochyy.mochymusic.ui.component.SheetActionCard
@@ -281,7 +283,10 @@ fun YouTubeSongMenu(
                     ),
                     song.album?.let { album ->
                         Material3MenuItemData(
-                            title = { Text(text = stringResource(R.string.view_album)) },
+                            title = {
+                                val release by rememberDetailsRelease(album.id, album.name)
+                                Text(stringResource(viewReleaseLabel(release.kind)))
+                            },
                             icon = {
                                 Icon(
                                     painter = painterResource(R.drawable.podium_album),

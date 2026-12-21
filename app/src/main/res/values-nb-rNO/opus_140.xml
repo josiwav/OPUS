@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Importer og eksporter profil</string>
+    <string name="opus_profile_transfer_description">ZIP-filen inneholder bibliotek, historikk, nedlastinger og innstillinger. Overfør lokale lydfiler separat. Pålogginger blir på denne enheten.</string>
+    <string name="opus_vintage_info_tutorial">Veiledning og kontroller</string>
+    <string name="opus_vintage_info_player">Avspilling og navigering</string>
+    <string name="opus_vintage_info_space">Rom og klistremerker</string>
+    <string name="opus_vintage_info_devices">Enheter og funksjoner</string>
+    <string name="opus_vintage_restart_tutorial">Start veiledningen på nytt</string>
+    <string name="opus_latest_release">Nyeste utgivelse</string>
+    <string name="opus_featured_track">Fremhevet låt</string>
+    <string name="opus_format_single">Singel</string>
+    <string name="opus_format_release">Utgivelse</string>
+    <string name="opus_view_ep">Vis EP</string>
+    <string name="opus_view_release">Vis utgivelse</string>
+    <string name="opus_end_of_ep">SLUTT PÅ EP</string>
+    <string name="opus_end_of_release">SLUTT PÅ UTGIVELSEN</string>
+    <string name="opus_vintage_sticker_controls">Velg et klistremerke eller bruk et bilde. Dra for å flytte den. Bruk to fingre for å rotere eller endre størrelsen på den.</string>
+</resources>

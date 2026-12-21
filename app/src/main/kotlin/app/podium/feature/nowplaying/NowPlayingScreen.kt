@@ -1,6 +1,8 @@
 package app.podium.feature.nowplaying
 
 import androidx.compose.ui.platform.LocalContext
+import com.mochyy.mochymusic.ui.component.viewReleaseLabel
+import com.music.innertube.models.releaseKindFor
 import com.mochyy.mochymusic.R
 import app.podium.core.designsystem.i18n.LocalAppLanguage
 import app.podium.core.designsystem.i18n.uiText
@@ -199,8 +201,7 @@ fun NowPlayingScreen(
     displayLayout: ShellPlaybackLayout = ShellPlaybackLayout.SIDE_BY_SIDE,
     equalizer: EqualizerSettings? = null,
     isPlayerVisible: () -> Boolean = { true },
-    onActionsRevealed: (() -> Unit)? = null,
-    onActionPerformed: (() -> Unit)? = null,
+    onActionSelectionChanged: (() -> Unit)? = null,
 ) {
     val snapshot by controller.snapshot.collectAsStateWithLifecycle()
     val queue by controller.queue.collectAsStateWithLifecycle()
@@ -319,7 +320,11 @@ fun NowPlayingScreen(
     val showMore: () -> Unit = {
         if (item != null) {
             if (nostalgic) revealActions()
-            val goTo = goToActions(playingTrack, onOpenAlbum, onOpenArtist)
+            val releaseLabel = playingTrack?.album?.let { album ->
+                val kind = releaseKindFor(album.id?.value.orEmpty().substringAfter('|'), album.title)
+                timerResources.getString(viewReleaseLabel(kind))
+            }
+            val goTo = goToActions(playingTrack, releaseLabel, onOpenAlbum, onOpenArtist)
             // The lookup also carries Add to playlist for an online song: ask again if it is not in yet.
             if (goTo.isEmpty() || playingTrack == null) lookAgain++
             overlay.show(
@@ -376,7 +381,6 @@ fun NowPlayingScreen(
         }
     }
     val perform: (Action) -> Unit = { action ->
-        if (mode == WheelMode.Actions) onActionPerformed?.invoke()
         if (nostalgic && actionsVisible) actionActivity++
         when (action) {
             // Only what the playing owner supports does anything (§8.4); the rest says no.
@@ -449,7 +453,6 @@ fun NowPlayingScreen(
                     revealActions()
                     mode = WheelMode.Actions
                     actionFocus = Action.Repeat.ordinal
-                    onActionsRevealed?.invoke()
                     scrubTarget = null
                     showVolume = false
                 }
@@ -499,8 +502,12 @@ fun NowPlayingScreen(
                     WheelMode.Actions -> {
                         if (nostalgic) actionActivity++
                         val next = (actionFocus + input.detents).coerceIn(0, Action.entries.lastIndex)
-                        if (next == actionFocus) haptics.boundary()
-                        actionFocus = next
+                        if (next == actionFocus) {
+                            haptics.boundary()
+                        } else {
+                            actionFocus = next
+                            onActionSelectionChanged?.invoke()
+                        }
                     }
                 }
                 true
@@ -1089,13 +1096,16 @@ internal fun videoNote(kind: MediaKind): String? = when (kind) {
  */
 internal fun goToActions(
     track: Track?,
+    releaseLabel: String?,
     onOpenAlbum: (Track) -> Unit,
     onOpenArtist: (ArtistCredit) -> Unit,
 ): List<MenuAction> {
     if (track == null) return emptyList()
     val artists = track.artists.filter { it.id != null }.distinctBy { it.id }
     return buildList {
-        if (track.album?.id != null) add(MenuAction("Go to album") { onOpenAlbum(track) })
+        if (track.album?.id != null && releaseLabel != null) {
+            add(MenuAction(releaseLabel, localizeLabel = false) { onOpenAlbum(track) })
+        }
         artists.forEach { a -> add(MenuAction(a.name, localizeLabel = false, prefix = "Go to") { onOpenArtist(a) }) }
     }
 }

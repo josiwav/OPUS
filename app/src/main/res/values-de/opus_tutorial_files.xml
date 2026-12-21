@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Steuern Sie die Wiedergabe</string>
     <string name="opus_guide_play_help">Spielen Sie einen Titel ab, pausieren Sie ihn oder überspringen Sie ihn. Halten Sie eine Seite gedrückt, um innerhalb einer Spur zu suchen, die sie unterstützt.</string>
     <string name="opus_guide_shortcuts">Spielerverknüpfungen</string>
-    <string name="opus_guide_shortcuts_help">Tippen Sie bei aktivem Spektrum zweimal auf die Mitte. Drehen Sie, um eine Verknüpfung auszuwählen, und drücken Sie dann auf die Mitte.</string>
+    <string name="opus_guide_shortcuts_help">Tippe bei aktivem Spectrum zweimal in die Mitte. Drehe das Rad, um die Verknüpfung zu wechseln, und warte 3 Sekunden.</string>
     <string name="opus_guide_volume">Lautstärke und Geräte</string>
     <string name="opus_guide_volume_help">Verwenden Sie die Lautstärkeleiste. Drücken Sie die Gerätetaste, um die Audioausgaben anzuzeigen.</string>
     <string name="opus_guide_display">Schalten Sie das Display aus</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Freiraum</string>
     <string name="opus_guide_space_help">Führe zwei Finger auf dem Gehäuse zusammen, um den Raum zu öffnen. Sie können auch Aufkleber von Anpassung öffnen.</string>
     <string name="opus_guide_stickers">Aufkleber anbringen</string>
-    <string name="opus_guide_stickers_help">Wählen Sie einen Aufkleber oder verwenden Sie ein Foto. Ziehen Sie, um es zu verschieben. Verwenden Sie zwei Finger, um es zu drehen oder seine Größe zu ändern.</string>
+    <string name="opus_guide_stickers_help">Wähle einen Sticker und platziere ihn oder verwende ein Foto.</string>
     <string name="opus_guide_modes">Modi wechseln</string>
     <string name="opus_guide_modes_help">Drücke die Ausschalttaste, um den modernen Modus zu öffnen. Wähle unten in der Leiste „%1$s“, um zurückzukehren.</string>
     <string name="opus_guide_finish">Beginnen Sie mit der Nutzung von OPUS</string>

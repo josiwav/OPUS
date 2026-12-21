@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Управление воспроизведением</string>
     <string name="opus_guide_play_help">Воспроизведение, пауза или пропуск трека. Удерживайте любую сторону, чтобы найти дорожку, которая ее поддерживает.</string>
     <string name="opus_guide_shortcuts">Ярлыки проигрывателя</string>
-    <string name="opus_guide_shortcuts_help">Когда Spectrum активен, дважды коснитесь центра. Поверните, чтобы выбрать ярлык, затем нажмите центр.</string>
+    <string name="opus_guide_shortcuts_help">Когда Spectrum включён, дважды коснитесь центра. Поверните колесо, чтобы сменить выбранный ярлык, и подождите 3 секунды.</string>
     <string name="opus_guide_volume">Громкость и устройства</string>
     <string name="opus_guide_volume_help">Используйте панель громкости. Нажмите кнопку устройства, чтобы просмотреть аудиовыходы.</string>
     <string name="opus_guide_display">Выключить дисплей</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Открытое пространство</string>
     <string name="opus_guide_space_help">Сведите два пальца на корпусе, чтобы открыть Пространство. Вы также можете открыть «Стикеры от Персонализация».</string>
     <string name="opus_guide_stickers">Разместите наклейки</string>
-    <string name="opus_guide_stickers_help">Выберите наклейку или используйте фотографию. Перетащите, чтобы переместить его. Используйте два пальца, чтобы повернуть его или изменить размер.</string>
+    <string name="opus_guide_stickers_help">Выберите и разместите наклейку или используйте фотографию.</string>
     <string name="opus_guide_modes">Переключение режимов</string>
     <string name="opus_guide_modes_help">Нажмите кнопку выключения, чтобы открыть современный режим. Чтобы вернуться, выберите «%1$s» на нижней панели.</string>
     <string name="opus_guide_finish">Начни использовать ОПУС</string>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Uvoz i izvoz profila</string>
+    <string name="opus_profile_transfer_description">ZIP sadrži biblioteku, historiju, preuzimanja i postavke. Lokalne audio datoteke prenesi zasebno. Sesije ostaju na ovom uređaju.</string>
+    <string name="opus_vintage_info_tutorial">Upute i kontrole</string>
+    <string name="opus_vintage_info_player">Reprodukcija i navigacija</string>
+    <string name="opus_vintage_info_space">Prostor i naljepnice</string>
+    <string name="opus_vintage_info_devices">Uređaji i funkcije</string>
+    <string name="opus_vintage_restart_tutorial">Pokreni upute ponovo</string>
+    <string name="opus_latest_release">Najnovije izdanje</string>
+    <string name="opus_featured_track">Istaknuta pjesma</string>
+    <string name="opus_format_single">Singl</string>
+    <string name="opus_format_release">Izdanje</string>
+    <string name="opus_view_ep">Prikaži EP</string>
+    <string name="opus_view_release">Prikaži izdanje</string>
+    <string name="opus_end_of_ep">KRAJ EP-a</string>
+    <string name="opus_end_of_release">KRAJ IZDANJA</string>
+    <string name="opus_vintage_sticker_controls">Odaberite naljepnicu ili koristite fotografiju. Prevucite da ga pomerite. Koristite dva prsta da ga rotirate ili promijenite veličinu.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">导入和导出个人资料</string>
+    <string name="opus_profile_transfer_description">ZIP 包含资料库、历史记录、下载和设置。请另外传输本地音频文件。登录状态保留在此设备上。</string>
+    <string name="opus_vintage_info_tutorial">教程和控制</string>
+    <string name="opus_vintage_info_player">播放和导航</string>
+    <string name="opus_vintage_info_space">空间和贴纸</string>
+    <string name="opus_vintage_info_devices">设备和功能</string>
+    <string name="opus_vintage_restart_tutorial">重新开始教程</string>
+    <string name="opus_latest_release">最新发行</string>
+    <string name="opus_featured_track">精选歌曲</string>
+    <string name="opus_format_single">单曲</string>
+    <string name="opus_format_release">发行作品</string>
+    <string name="opus_view_ep">查看 EP</string>
+    <string name="opus_view_release">查看发行作品</string>
+    <string name="opus_end_of_ep">EP 已结束</string>
+    <string name="opus_end_of_release">发行作品已结束</string>
+    <string name="opus_vintage_sticker_controls">选择贴纸或使用照片。拖动以移动它。用两根手指旋转或调整其大小。</string>
+</resources>

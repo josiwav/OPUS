@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Profiel importeren en exporteren</string>
+    <string name="opus_profile_transfer_description">De ZIP bevat je bibliotheek, geschiedenis, downloads en instellingen. Zet lokale audiobestanden apart over. Je aanmeldingen blijven op dit apparaat.</string>
+    <string name="opus_vintage_info_tutorial">Handleiding en bediening</string>
+    <string name="opus_vintage_info_player">Afspelen en navigeren</string>
+    <string name="opus_vintage_info_space">Ruimte en stickers</string>
+    <string name="opus_vintage_info_devices">Apparaten en functies</string>
+    <string name="opus_vintage_restart_tutorial">Handleiding opnieuw starten</string>
+    <string name="opus_latest_release">Laatste uitgave</string>
+    <string name="opus_featured_track">Uitgelicht nummer</string>
+    <string name="opus_format_single">Single</string>
+    <string name="opus_format_release">Uitgave</string>
+    <string name="opus_view_ep">EP bekijken</string>
+    <string name="opus_view_release">Uitgave bekijken</string>
+    <string name="opus_end_of_ep">EINDE VAN EP</string>
+    <string name="opus_end_of_release">EINDE VAN UITGAVE</string>
+    <string name="opus_vintage_sticker_controls">Kies een sticker of gebruik een foto. Sleep om het te verplaatsen. Gebruik twee vingers om het te roteren of het formaat ervan te wijzigen.</string>
+</resources>

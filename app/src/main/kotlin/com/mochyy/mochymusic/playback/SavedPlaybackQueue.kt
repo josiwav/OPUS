@@ -16,8 +16,7 @@ import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.displayCredits
 import com.mochyy.mochymusic.models.isProviderRecording
 import com.music.innertube.models.Artist
-import com.music.innertube.pages.mergeSongCredits
-import com.music.innertube.pages.prioritizeAlbumLead
+import com.music.innertube.pages.orderRecordingCredits
 import java.time.LocalDateTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -51,14 +50,13 @@ internal data class SavedPlaybackQueue(
     fun readItems() = entries.map(SavedQueueTrack::toMediaItem)
 
     fun withCreditOrder(
-        albumArtists: Map<String, List<Artist>>,
+        recordingArtists: Map<String, List<Artist>>,
         editedSongIds: Set<String>,
     ): SavedPlaybackQueue {
         fun reconcile(track: SavedQueueTrack): SavedQueueTrack {
             if (track.id in editedSongIds || !isProviderRecording(track.id, track.localUri)) return track
-            val verifiedAlbumArtists = track.album?.id?.let(albumArtists::get) ?: return track
-            val cleaned = mergeSongCredits(track.artists.map { Artist(it.name, it.id) }, emptyList())
-            val artists = prioritizeAlbumLead(cleaned, verifiedAlbumArtists).map {
+            val stored = track.artists.map { Artist(it.name, it.id) }
+            val artists = orderRecordingCredits(track.id, recordingArtists[track.id].orEmpty(), stored).map {
                 SavedQueueTrack.SavedArtist(it.id, it.name)
             }
             return track.copy(artists = artists)

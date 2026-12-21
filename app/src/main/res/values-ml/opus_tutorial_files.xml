@@ -11,7 +11,7 @@
     <string name="opus_guide_play">പ്ലേബാക്ക് നിയന്ത്രിക്കുക</string>
     <string name="opus_guide_play_help">ഒരു ട്രാക്ക് പ്ലേ ചെയ്യുക, താൽക്കാലികമായി നിർത്തുക അല്ലെങ്കിൽ ഒഴിവാക്കുക. അതിനെ പിന്തുണയ്ക്കുന്ന ഒരു ട്രാക്കിനുള്ളിൽ തിരയാൻ ഇരുവശത്തും പിടിക്കുക.</string>
     <string name="opus_guide_shortcuts">പ്ലെയർ കുറുക്കുവഴികൾ</string>
-    <string name="opus_guide_shortcuts_help">സ്പെക്ട്രം സജീവമായിരിക്കുമ്പോൾ, മധ്യഭാഗത്ത് രണ്ടുതവണ ടാപ്പുചെയ്യുക. ഒരു കുറുക്കുവഴി തിരഞ്ഞെടുക്കാൻ തിരിയുക, തുടർന്ന് മധ്യഭാഗത്ത് അമർത്തുക.</string>
+    <string name="opus_guide_shortcuts_help">Spectrum സജീവമാകുമ്പോൾ മധ്യഭാഗത്ത് രണ്ടുതവണ ടാപ്പ് ചെയ്യുക. തിരഞ്ഞെടുത്ത കുറുക്കുവഴി മാറ്റാൻ ചക്രം തിരിച്ച് 3 സെക്കൻഡ് കാത്തിരിക്കുക.</string>
     <string name="opus_guide_volume">വോളിയവും ഉപകരണങ്ങളും</string>
     <string name="opus_guide_volume_help">വോളിയം ബാർ ഉപയോഗിക്കുക. ഓഡിയോ ഔട്ട്പുട്ടുകൾ കാണുന്നതിന് ഉപകരണങ്ങളുടെ ബട്ടൺ അമർത്തുക.</string>
     <string name="opus_guide_display">ഡിസ്പ്ലേ ഓഫാക്കുക</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">തുറന്ന ഇടം</string>
     <string name="opus_guide_space_help">സ്‌പേസ് തുറക്കാൻ ഉപകരണത്തിന്റെ പുറംഭാഗത്ത് രണ്ട് വിരലുകൾ അടുപ്പിക്കുക. നിങ്ങൾക്ക് വിൻ്റേജ് ഡിസൈനിൽ നിന്ന് സ്റ്റിക്കറുകൾ തുറക്കാനും കഴിയും.</string>
     <string name="opus_guide_stickers">സ്റ്റിക്കറുകൾ സ്ഥാപിക്കുക</string>
-    <string name="opus_guide_stickers_help">ഒരു സ്റ്റിക്കർ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ഒരു ഫോട്ടോ ഉപയോഗിക്കുക. അത് നീക്കാൻ വലിച്ചിടുക. ഇത് തിരിക്കാനോ വലുപ്പം മാറ്റാനോ രണ്ട് വിരലുകൾ ഉപയോഗിക്കുക.</string>
+    <string name="opus_guide_stickers_help">ഒരു സ്റ്റിക്കർ തിരഞ്ഞെടുത്ത് ഒട്ടിക്കുക അല്ലെങ്കിൽ ഒരു ഫോട്ടോ ഉപയോഗിക്കുക.</string>
     <string name="opus_guide_modes">മോഡുകൾ മാറുക</string>
     <string name="opus_guide_modes_help">മോഡേൺ മോഡ് തുറക്കാൻ ഓഫ് ബട്ടൺ അമർത്തുക. മടങ്ങാൻ താഴത്തെ ബാറിൽ “%1$s” തിരഞ്ഞെടുക്കുക.</string>
     <string name="opus_guide_finish">OPUS ഉപയോഗിച്ച് ആരംഭിക്കുക</string>

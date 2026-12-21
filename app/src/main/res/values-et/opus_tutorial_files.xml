@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Juhtige taasesitust</string>
     <string name="opus_guide_play_help">Esitage, peatage või jätke lugu vahele. Hoidke mõlemal küljel, et otsida seda toetaval rajal.</string>
     <string name="opus_guide_shortcuts">Mängija otseteed</string>
-    <string name="opus_guide_shortcuts_help">Kui spekter on aktiivne, puudutage kaks korda keskpunkti. Pöörake otsetee valimiseks, seejärel vajutage keskele.</string>
+    <string name="opus_guide_shortcuts_help">Kui Spectrum on sees, puuduta keskosa kaks korda. Keera valitud otsetee muutmiseks ratast ja oota 3 sekundit.</string>
     <string name="opus_guide_volume">Helitugevus ja seadmed</string>
     <string name="opus_guide_volume_help">Kasutage helitugevuse riba. Heliväljundite vaatamiseks vajutage seadmete nuppu.</string>
     <string name="opus_guide_display">Lülitage ekraan välja</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Avatud ruum</string>
     <string name="opus_guide_space_help">Ruumi avamiseks vii korpusel kaks sõrme kokku. Saate avada ka Kohandaminei kleebised.</string>
     <string name="opus_guide_stickers">Asetage kleebised</string>
-    <string name="opus_guide_stickers_help">Valige kleebis või kasutage fotot. Liigutamiseks lohistage. Kasutage selle pööramiseks või suuruse muutmiseks kahte sõrme.</string>
+    <string name="opus_guide_stickers_help">Vali ja aseta kleebis või kasuta fotot.</string>
     <string name="opus_guide_modes">Vahetage režiime</string>
     <string name="opus_guide_modes_help">Moodsa režiimi avamiseks vajuta väljalülitusnuppu. Naasmiseks vali alumisel ribal „%1$s“.</string>
     <string name="opus_guide_finish">Alustage OPUSe kasutamist</string>

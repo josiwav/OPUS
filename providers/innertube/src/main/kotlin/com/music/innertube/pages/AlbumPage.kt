@@ -2,6 +2,8 @@ package com.music.innertube.pages
 
 import com.music.innertube.models.Album
 import com.music.innertube.models.AlbumItem
+import com.music.innertube.models.ReleaseKind
+import com.music.innertube.models.declaredReleaseKind
 import com.music.innertube.models.Artist
 import com.music.innertube.models.MusicResponsiveHeaderRenderer
 import com.music.innertube.models.MusicResponsiveListItemRenderer
@@ -34,6 +36,11 @@ data class AlbumPage(
             val title = getHeader(response)?.title ?: response.header?.musicDetailHeaderRenderer?.title
             return title?.runs?.firstOrNull()?.text
         }
+
+        fun getReleaseKind(response: BrowseResponse, id: String): ReleaseKind = declaredReleaseKind(
+            id, getTitle(response).orEmpty(),
+            getHeader(response)?.subtitle ?: response.header?.musicDetailHeaderRenderer?.subtitle,
+        )
 
         fun getYear(response: BrowseResponse): Int? {
             val title = getHeader(response)?.subtitle ?: response.header?.musicDetailHeaderRenderer?.subtitle
@@ -75,13 +82,14 @@ data class AlbumPage(
 
             val libraryTokens = PageHelper.extractLibraryTokensFromMenuItems(renderer.menu?.menuRenderer?.items)
 
+            val recordingId = renderer.playlistItemData?.videoId ?: return null
             return SongItem(
-                id = renderer.playlistItemData?.videoId ?: return null,
+                id = recordingId,
                 title = PageHelper.extractRuns(renderer.flexColumns, "MUSIC_VIDEO").firstOrNull()?.text ?: return null,
-                artists = prioritizeAlbumLead(
+                artists = orderRecordingCredits(
+                    recordingId,
                     songCredits(renderer.flexColumns.getOrNull(1)
                         ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.splitBySeparator().orEmpty()),
-                    album?.artists.orEmpty(),
                 ),
                 album = album?.let {
                     Album(it.title, it.browseId)

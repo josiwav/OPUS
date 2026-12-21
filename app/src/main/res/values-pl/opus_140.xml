@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Import i eksport profilu</string>
+    <string name="opus_profile_transfer_description">ZIP zawiera bibliotekę, historię, pobrania i ustawienia. Lokalne pliki audio przenieś osobno. Sesje logowania pozostaną na tym urządzeniu.</string>
+    <string name="opus_vintage_info_tutorial">Samouczek i sterowanie</string>
+    <string name="opus_vintage_info_player">Odtwarzanie i nawigacja</string>
+    <string name="opus_vintage_info_space">Przestrzeń i naklejki</string>
+    <string name="opus_vintage_info_devices">Urządzenia i funkcje</string>
+    <string name="opus_vintage_restart_tutorial">Uruchom samouczek ponownie</string>
+    <string name="opus_latest_release">Najnowsze wydanie</string>
+    <string name="opus_featured_track">Wyróżniony utwór</string>
+    <string name="opus_format_single">Singiel</string>
+    <string name="opus_format_release">Wydanie</string>
+    <string name="opus_view_ep">Zobacz EP</string>
+    <string name="opus_view_release">Zobacz wydanie</string>
+    <string name="opus_end_of_ep">KONIEC EP</string>
+    <string name="opus_end_of_release">KONIEC WYDANIA</string>
+    <string name="opus_vintage_sticker_controls">Wybierz naklejkę lub użyj zdjęcia. Przeciągnij, aby go przesunąć. Aby obrócić lub zmienić rozmiar, użyj dwóch palców.</string>
+</resources>

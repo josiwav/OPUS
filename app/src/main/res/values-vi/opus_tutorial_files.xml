@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Kiểm soát phát lại</string>
     <string name="opus_guide_play_help">Phát, tạm dừng hoặc bỏ qua một bản nhạc. Giữ một trong hai bên để tìm kiếm trong đường đi hỗ trợ nó.</string>
     <string name="opus_guide_shortcuts">Phím tắt trình phát</string>
-    <string name="opus_guide_shortcuts_help">Khi Spectrum đang hoạt động, hãy chạm vào giữa hai lần. Xoay để chọn phím tắt rồi nhấn vào giữa.</string>
+    <string name="opus_guide_shortcuts_help">Khi Spectrum đang bật, chạm hai lần vào giữa. Xoay vòng điều khiển để đổi lối tắt đã chọn rồi đợi 3 giây.</string>
     <string name="opus_guide_volume">Khối lượng và thiết bị</string>
     <string name="opus_guide_volume_help">Sử dụng thanh âm lượng. Nhấn nút thiết bị để xem đầu ra âm thanh.</string>
     <string name="opus_guide_display">Tắt màn hình</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Không gian mở</string>
     <string name="opus_guide_space_help">Chụm hai ngón tay trên vỏ máy để mở Không gian. Bạn cũng có thể mở Nhãn dán từ Cá nhân hóa.</string>
     <string name="opus_guide_stickers">Đặt nhãn dán</string>
-    <string name="opus_guide_stickers_help">Chọn nhãn dán hoặc sử dụng ảnh. Kéo để di chuyển nó. Sử dụng hai ngón tay để xoay hoặc thay đổi kích thước nó.</string>
+    <string name="opus_guide_stickers_help">Chọn và đặt nhãn dán hoặc dùng một ảnh.</string>
     <string name="opus_guide_modes">Chuyển đổi chế độ</string>
     <string name="opus_guide_modes_help">Nhấn nút tắt nguồn để mở chế độ Hiện đại. Để quay lại, chọn “%1$s” trên thanh dưới cùng.</string>
     <string name="opus_guide_finish">Bắt đầu sử dụng OPUS</string>

@@ -58,7 +58,7 @@ internal fun ModelStage(
     }
     val description = stringResource(R.string.opus_guide_demonstration)
     Canvas(modifier.clipToBounds().semantics { contentDescription = description }) {
-        val now = if (reduced) Demo.stillFrame(step) else clock.coerceAtMost(Demo.period(step))
+        val now = if (reduced) Demo.stillFrame(step) else clock % Demo.period(step)
         val scene = Demo.scene(step, now)
         geometry.update(this, camera, scene)
         drawStage(geometry, camera, modelInk, labels, scene, now)

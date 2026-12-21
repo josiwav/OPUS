@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Profili içe ve dışa aktar</string>
+    <string name="opus_profile_transfer_description">ZIP; kitaplığı, geçmişi, indirmeleri ve ayarları içerir. Yerel ses dosyalarını ayrıca aktar. Oturumlar bu cihazda kalır.</string>
+    <string name="opus_vintage_info_tutorial">Eğitim ve kontroller</string>
+    <string name="opus_vintage_info_player">Çalma ve gezinme</string>
+    <string name="opus_vintage_info_space">Alan ve çıkartmalar</string>
+    <string name="opus_vintage_info_devices">Cihazlar ve özellikler</string>
+    <string name="opus_vintage_restart_tutorial">Eğitimi yeniden başlat</string>
+    <string name="opus_latest_release">Son yayın</string>
+    <string name="opus_featured_track">Öne çıkan şarkı</string>
+    <string name="opus_format_single">Tekli</string>
+    <string name="opus_format_release">Yayın</string>
+    <string name="opus_view_ep">EP’yi göster</string>
+    <string name="opus_view_release">Yayını göster</string>
+    <string name="opus_end_of_ep">EP SONU</string>
+    <string name="opus_end_of_release">YAYIN SONU</string>
+    <string name="opus_vintage_sticker_controls">Bir çıkartma seçin veya bir fotoğraf kullanın. Taşımak için sürükleyin. Döndürmek veya yeniden boyutlandırmak için iki parmağınızı kullanın.</string>
+</resources>

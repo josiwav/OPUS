@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Profiili importimine ja eksportimine</string>
+    <string name="opus_profile_transfer_description">ZIP sisaldab teeki, ajalugu, allalaadimisi ja seadeid. Teisalda kohalikud helifailid eraldi. Sisselogimised jäävad sellesse seadmesse.</string>
+    <string name="opus_vintage_info_tutorial">Juhend ja juhtnupud</string>
+    <string name="opus_vintage_info_player">Esitus ja navigeerimine</string>
+    <string name="opus_vintage_info_space">Ruum ja kleebised</string>
+    <string name="opus_vintage_info_devices">Seadmed ja funktsioonid</string>
+    <string name="opus_vintage_restart_tutorial">Alusta juhendit uuesti</string>
+    <string name="opus_latest_release">Uusim väljalase</string>
+    <string name="opus_featured_track">Esiletõstetud pala</string>
+    <string name="opus_format_single">Singel</string>
+    <string name="opus_format_release">Väljalase</string>
+    <string name="opus_view_ep">Kuva EP</string>
+    <string name="opus_view_release">Kuva väljalase</string>
+    <string name="opus_end_of_ep">EP LÕPP</string>
+    <string name="opus_end_of_release">VÄLJALASKE LÕPP</string>
+    <string name="opus_vintage_sticker_controls">Valige kleebis või kasutage fotot. Liigutamiseks lohistage. Kasutage selle pööramiseks või suuruse muutmiseks kahte sõrme.</string>
+</resources>

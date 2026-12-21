@@ -479,6 +479,13 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundScreen(navController = navController)
     }
 
+    composable(com.mochyy.mochymusic.ui.screens.settings.VintageInformationRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.VintageInformationScreen(navController)
+    }
+    composable(com.mochyy.mochymusic.ui.screens.settings.ProfileTransferRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.ProfileTransferScreen(navController)
+    }
+
     composable(com.mochyy.mochymusic.ui.screens.settings.storage.StorageRoute) {
         com.mochyy.mochymusic.ui.screens.settings.storage.StorageScreen(navController = navController)
     }

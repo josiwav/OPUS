@@ -11,7 +11,7 @@
     <string name="opus_guide_play">재생 제어</string>
     <string name="opus_guide_play_help">트랙을 재생, 일시 정지 또는 건너뛰세요. 이를 지원하는 트랙 내에서 찾으려면 양쪽을 잡으십시오.</string>
     <string name="opus_guide_shortcuts">플레이어 단축키</string>
-    <string name="opus_guide_shortcuts_help">스펙트럼이 활성화된 상태에서 중앙을 두 번 탭합니다. 돌려 바로가기를 선택한 다음 가운데를 누르세요.</string>
+    <string name="opus_guide_shortcuts_help">Spectrum이 켜져 있을 때 중앙을 두 번 탭하세요. 휠을 돌려 선택한 바로가기를 바꾸고 3초 기다리세요.</string>
     <string name="opus_guide_volume">볼륨 및 장치</string>
     <string name="opus_guide_volume_help">볼륨 막대를 사용하십시오. 오디오 출력을 보려면 장치 버튼을 누르세요.</string>
     <string name="opus_guide_display">디스플레이 끄기</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">오픈 스페이스</string>
     <string name="opus_guide_space_help">기기 본체에서 두 손가락을 오므리면 공간이 열립니다. 꾸미기에서 스티커를 열 수도 있습니다.</string>
     <string name="opus_guide_stickers">스티커 붙이기</string>
-    <string name="opus_guide_stickers_help">스티커를 선택하거나 사진을 사용하세요. 드래그하여 이동하세요. 두 손가락을 사용하여 회전하거나 크기를 조정합니다.</string>
+    <string name="opus_guide_stickers_help">스티커를 골라 붙이거나 사진을 사용하세요.</string>
     <string name="opus_guide_modes">모드 전환</string>
     <string name="opus_guide_modes_help">전원 끄기 버튼을 누르면 모던 모드가 열립니다. 돌아가려면 하단 바에서 ‘%1$s’를 선택하세요.</string>
     <string name="opus_guide_finish">OPUS 사용 시작</string>

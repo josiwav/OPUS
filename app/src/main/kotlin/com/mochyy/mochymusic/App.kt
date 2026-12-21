@@ -28,6 +28,7 @@ import com.mochyy.mochymusic.constants.*
 import com.mochyy.mochymusic.di.ApplicationScope
 import com.mochyy.mochymusic.i18n.AppLanguage
 import com.mochyy.mochymusic.extensions.toEnum
+import com.mochyy.mochymusic.models.ResolvedSongCredits
 import com.mochyy.mochymusic.ui.theme.AppFonts
 import com.mochyy.mochymusic.utils.CrashHandler
 import com.mochyy.mochymusic.utils.PreferencesCache
@@ -110,7 +111,7 @@ class App : Application(), SingletonImageLoader.Factory {
         }
 
         if (isMainProcess(this)) applicationScope.launch(Dispatchers.IO) {
-            val repair = getSharedPreferences("opus_provider_credit_repair", MODE_PRIVATE)
+            val repair = getSharedPreferences("opus_recording_credit_repair_v140", MODE_PRIVATE)
             if (!repair.getBoolean("completed", false)) {
                 try {
                     var cursor = repair.getString("cursor", "").orEmpty()
@@ -129,6 +130,37 @@ class App : Application(), SingletonImageLoader.Factory {
                 } catch (e: Exception) {
                     reportException(e)
                 }
+            }
+        }
+
+        if (isMainProcess(this)) applicationScope.launch(Dispatchers.IO) {
+            val repair = getSharedPreferences("opus_recording_credit_repair_v140", MODE_PRIVATE)
+            if (repair.getBoolean("catalog_completed", false)) return@launch
+            try {
+                kotlinx.coroutines.delay(2_000)
+                var cursor = repair.getString("catalog_cursor", "").orEmpty()
+                while (dataStore.data.first()[OfflineModeKey] != true) {
+                    val ids = musicDatabase.providerCreditRepairBatch(cursor)
+                    if (ids.isEmpty()) {
+                        repair.edit().putBoolean("catalog_completed", true).remove("catalog_cursor").apply()
+                        break
+                    }
+                    val recordings = kotlinx.coroutines.withTimeoutOrNull(6_000) {
+                        YouTube.queue(videoIds = ids).getOrNull()
+                    } ?: break
+                    if (recordings.isEmpty()) break
+                    val requested = ids.toSet()
+                    val verified = recordings.filter { it.id in requested && it.artists.isNotEmpty() }
+                    musicDatabase.applyVerifiedRecordingCredits(verified.associate { it.id to it.artists })
+                    ResolvedSongCredits.recordRecordings(verified)
+                    cursor = ids.last()
+                    repair.edit().putString("catalog_cursor", cursor).apply()
+                    kotlinx.coroutines.delay(1_500)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportException(e)
             }
         }
 

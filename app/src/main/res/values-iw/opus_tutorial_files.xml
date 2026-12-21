@@ -11,7 +11,7 @@
     <string name="opus_guide_play">שליטה בהשמעה</string>
     <string name="opus_guide_play_help">הפעל, השהה או דילג על רצועה. החזק את כל הצדדים כדי לחפש בתוך מסלול שתומך בו.</string>
     <string name="opus_guide_shortcuts">קיצורי דרך לנגן</string>
-    <string name="opus_guide_shortcuts_help">כשספקטרום פעיל, הקש על המרכז פעמיים. סובב כדי לבחור קיצור דרך ולאחר מכן לחץ על המרכז.</string>
+    <string name="opus_guide_shortcuts_help">כאשר Spectrum פועל, הקישו פעמיים במרכז. סובבו את הגלגל כדי לשנות את הקיצור שנבחר, ואז המתינו 3 שניות.</string>
     <string name="opus_guide_volume">עוצמת קול ומכשירים</string>
     <string name="opus_guide_volume_help">השתמש בסרגל עוצמת הקול. לחץ על לחצן ההתקנים כדי להציג יציאות שמע.</string>
     <string name="opus_guide_display">כבה את התצוגה</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">מרחב פתוח</string>
     <string name="opus_guide_space_help">לפתיחת המרחב, קרבו שתי אצבעות על גוף הנגן. ניתן גם לפתוח מדבקות מבית התאמה אישית.</string>
     <string name="opus_guide_stickers">הצב מדבקות</string>
-    <string name="opus_guide_stickers_help">בחר מדבקה או השתמש בתמונה. גרור כדי להזיז אותו. השתמש בשתי אצבעות כדי לסובב או לשנות את גודלו.</string>
+    <string name="opus_guide_stickers_help">בחרו מדבקה והניחו אותה, או השתמשו בתמונה.</string>
     <string name="opus_guide_modes">החלף מצבים</string>
     <string name="opus_guide_modes_help">לחצו על כפתור הכיבוי כדי לפתוח את המצב המודרני. כדי לחזור, בחרו ב־״%1$s״ בסרגל התחתון.</string>
     <string name="opus_guide_finish">התחל להשתמש ב-OPUS</string>

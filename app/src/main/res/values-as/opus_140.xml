@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">প্ৰ’ফাইল আমদানি আৰু ৰপ্তানি</string>
+    <string name="opus_profile_transfer_description">ZIP ফাইলত লাইব্ৰেৰী, ইতিহাস, ডাউনল’ড আৰু ছেটিংছ থাকে। স্থানীয় অডিঅ’ ফাইল পৃথকে স্থানান্তৰ কৰক। ছাইন-ইন এই ডিভাইচতে থাকিব।</string>
+    <string name="opus_vintage_info_tutorial">টিউটোৰিয়েল আৰু নিয়ন্ত্ৰণ</string>
+    <string name="opus_vintage_info_player">প্লেবেক আৰু নেভিগেচন</string>
+    <string name="opus_vintage_info_space">স্পেচ আৰু ষ্টিকাৰ</string>
+    <string name="opus_vintage_info_devices">ডিভাইচ আৰু সুবিধা</string>
+    <string name="opus_vintage_restart_tutorial">টিউটোৰিয়েল পুনৰ আৰম্ভ কৰক</string>
+    <string name="opus_latest_release">শেহতীয়া প্ৰকাশ</string>
+    <string name="opus_featured_track">বিশেষ গান</string>
+    <string name="opus_format_single">ছিংগল</string>
+    <string name="opus_format_release">প্ৰকাশ</string>
+    <string name="opus_view_ep">EP চাওক</string>
+    <string name="opus_view_release">প্ৰকাশ চাওক</string>
+    <string name="opus_end_of_ep">EP শেষ</string>
+    <string name="opus_end_of_release">প্ৰকাশ শেষ</string>
+    <string name="opus_vintage_sticker_controls">ষ্টীকাৰ বাছি লওক বা ফটো ব্যৱহাৰ কৰক। ইয়াক লৰচৰ কৰিবলৈ টানিব। ইয়াক ঘূৰাবলৈ বা আকাৰ সলনি কৰিবলৈ দুটা আঙুলি ব্যৱহাৰ কৰক।</string>
+</resources>

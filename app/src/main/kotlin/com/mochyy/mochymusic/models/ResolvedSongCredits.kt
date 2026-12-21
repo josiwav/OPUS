@@ -11,7 +11,7 @@ import com.music.innertube.models.Artist
 import com.music.innertube.pages.AlbumPage
 import com.music.innertube.models.SongItem
 import com.music.innertube.pages.artistCreditKey
-import com.music.innertube.pages.mergeSongCredits
+import com.music.innertube.pages.orderRecordingCredits
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -32,12 +32,12 @@ internal object ResolvedSongCredits {
         }
     }
 
-    fun recordAlbum(page: AlbumPage) {
+    fun recordRecordings(songs: List<SongItem>) {
         recent.update { previous ->
             LinkedHashMap(previous).apply {
-                for (song in page.songs) {
+                for (song in songs) {
                     if (song.artists.isNotEmpty()) {
-                        val credits = mergeSongCredits(song.artists, remove(song.id).orEmpty())
+                        val credits = orderRecordingCredits(song.id, song.artists, remove(song.id).orEmpty())
                         put(song.id, credits)
                     }
                 }
@@ -45,6 +45,8 @@ internal object ResolvedSongCredits {
             }
         }
     }
+
+    fun recordAlbum(page: AlbumPage) = recordRecordings(page.songs)
 
     fun get(songId: String): List<Artist> = recent.value[songId].orEmpty()
 
@@ -57,14 +59,14 @@ internal fun SongItem.artistCreditText(): String {
         .collectAsStateWithLifecycle(initialValue = ResolvedSongCredits.get(id))
     val edited by remember(id) { SongEdits.all.map { it[id]?.artistList }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(initialValue = SongEdits.of(id)?.artistList)
-    return edited?.joinToString { it.name } ?: mergeSongCredits(credits, artists).joinToString { it.name }
+    return edited?.joinToString { it.name } ?: orderRecordingCredits(id, credits, artists).joinToString { it.name }
 }
 
 /** Project saved provider credits without changing local or manually edited artists. */
 internal val Song.displayArtists: List<ArtistEntity>
     get() {
         if (!isProviderRecording(id, song.localUri) || SongEdits.of(id)?.artistList != null) return artists
-        return mergeSongCredits(artists.map { Artist(it.name, it.id) }, emptyList()).mapNotNull { credit ->
+        return orderRecordingCredits(id, artists.map { Artist(it.name, it.id) }).mapNotNull { credit ->
             val stored = if (credit.id != null) artists.firstOrNull { it.id == credit.id }
             else artists.firstOrNull { it.name.artistCreditKey() == credit.name.artistCreditKey() }
             stored?.copy(name = credit.name)
@@ -74,7 +76,7 @@ internal val Song.displayArtists: List<ArtistEntity>
 internal val MediaMetadata.displayCredits: List<MediaMetadata.Artist>
     get() {
         if (!isProviderRecording(id, localUri) || SongEdits.of(id)?.artistList != null) return artists
-        return mergeSongCredits(artists.map { Artist(it.name, it.id) }, emptyList())
+        return orderRecordingCredits(id, ResolvedSongCredits.get(id), artists.map { Artist(it.name, it.id) })
             .map { MediaMetadata.Artist(id = it.id, name = it.name) }
     }
 

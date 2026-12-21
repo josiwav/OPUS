@@ -44,7 +44,7 @@ import com.music.innertube.models.response.SearchResponse
 import com.music.innertube.models.comment.CommentThreadRenderer
 import com.music.innertube.models.comment.CommentResponse
 import com.music.innertube.pages.AlbumPage
-import com.music.innertube.pages.prioritizeAlbumLead
+import com.music.innertube.pages.orderRecordingCredits
 import kotlinx.coroutines.withTimeoutOrNull
 import com.music.innertube.pages.ArtistItemsContinuationPage
 import com.music.innertube.pages.ArtistItemsPage
@@ -330,7 +330,8 @@ object YouTube {
                 year = response.header.musicDetailHeaderRenderer.subtitle.runs?.lastOrNull()?.text?.toIntOrNull(),
                 thumbnail = response.header.musicDetailHeaderRenderer.thumbnail.croppedSquareThumbnailRenderer?.thumbnail?.thumbnails?.lastOrNull()!!.url,
                 explicit = false,
-                description = description
+                description = description,
+                releaseKind = AlbumPage.getReleaseKind(response, browseId),
             )
             return@runCatching AlbumPage(
                 album = albumItem,
@@ -352,7 +353,8 @@ object YouTube {
                 year = response.contents.twoColumnBrowseResultsRenderer.tabs.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.musicResponsiveHeaderRenderer?.subtitle?.runs?.lastOrNull()?.text?.toIntOrNull(),
                 thumbnail = response.contents.twoColumnBrowseResultsRenderer.tabs.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.musicResponsiveHeaderRenderer?.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails?.lastOrNull()?.url!!,
                 explicit = false,
-                description = description
+                description = description,
+                releaseKind = AlbumPage.getReleaseKind(response, browseId),
             )
             return@runCatching AlbumPage(
                 album = albumItem,
@@ -424,7 +426,7 @@ object YouTube {
             val exact = exactCredits[song.id]
             if (song.artists.isNotEmpty() || exact == null || exact.artists.isEmpty()) song
             else song.copy(
-                artists = prioritizeAlbumLead(exact.artists, album?.artists.orEmpty()),
+                artists = orderRecordingCredits(song.id, exact.artists),
                 creditsBrowseId = song.creditsBrowseId ?: exact.creditsBrowseId,
             )
         }

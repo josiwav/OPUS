@@ -11,7 +11,7 @@
     <string name="opus_guide_play">প্লেবেক নিয়ন্ত্ৰণ কৰক</string>
     <string name="opus_guide_play_help">এটা ট্ৰেক বজাওক, থমকি ৰওক বা এৰি দিয়ক। ইয়াক সমৰ্থন কৰা ট্ৰেকৰ ভিতৰত বিচাৰিবলৈ দুয়োফালে ধৰি ৰাখক।</string>
     <string name="opus_guide_shortcuts">খেলুৱৈৰ চৰ্টকাট</string>
-    <string name="opus_guide_shortcuts_help">Spectrum সক্ৰিয় হৈ, কেন্দ্ৰটো দুবাৰ টেপ কৰক। এটা চৰ্টকাট বাছনি কৰিবলৈ ঘূৰি যাওক, তাৰ পিছত কেন্দ্ৰটো টিপক।</string>
+    <string name="opus_guide_shortcuts_help">Spectrum সক্ৰিয় থাকিলে মাজত দুবাৰ টিপক। নিৰ্বাচিত চৰ্টকাট সলনি কৰিবলৈ চকা ঘূৰাই ৩ ছেকেণ্ড অপেক্ষা কৰক।</string>
     <string name="opus_guide_volume">ভলিউম আৰু ডিভাইচসমূহ</string>
     <string name="opus_guide_volume_help">ভলিউম বাৰ ব্যৱহাৰ কৰক। অডিঅ\' আউটপুটসমূহ চাবলৈ ডিভাইচসমূহ বুটাম টিপক।</string>
     <string name="opus_guide_display">ডিছপ্লে বন্ধ কৰক</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">মুকলি স্থান</string>
     <string name="opus_guide_space_help">স্পেচ খুলিবলৈ কেছৰ ওপৰত দুটা আঙুলি ওচৰ চপাই আনক। নিজৰ দৰে সজাওকৰ পৰাও Stickers খুলিব পাৰে।</string>
     <string name="opus_guide_stickers">ষ্টীকাৰ ৰাখক</string>
-    <string name="opus_guide_stickers_help">ষ্টীকাৰ বাছি লওক বা ফটো ব্যৱহাৰ কৰক। ইয়াক লৰচৰ কৰিবলৈ টানিব। ইয়াক ঘূৰাবলৈ বা আকাৰ সলনি কৰিবলৈ দুটা আঙুলি ব্যৱহাৰ কৰক।</string>
+    <string name="opus_guide_stickers_help">এটা ষ্টিকাৰ বাছি লগাওক বা এখন ফটো ব্যৱহাৰ কৰক।</string>
     <string name="opus_guide_modes">মোডসমূহ সলনি কৰক</string>
     <string name="opus_guide_modes_help">Modern খুলিবলৈ বন্ধ কৰাৰ বুটামটো টিপক। উভতি আহিবলৈ তলৰ বাৰত “%1$s” বাছনি কৰক।</string>
     <string name="opus_guide_finish">OPUS ব্যৱহাৰ কৰিবলৈ আৰম্ভ কৰক</string>

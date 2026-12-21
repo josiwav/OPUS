@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Styr uppspelningen</string>
     <string name="opus_guide_play_help">Spela, pausa eller hoppa över ett spår. Håll i vardera sidan för att söka inom ett spår som stöder den.</string>
     <string name="opus_guide_shortcuts">Spelarens genvägar</string>
-    <string name="opus_guide_shortcuts_help">Med Spectrum aktivt trycker du två gånger på mitten. Vrid för att välja en genväg och tryck sedan på mitten.</string>
+    <string name="opus_guide_shortcuts_help">Dubbeltryck i mitten när Spectrum är aktivt. Vrid hjulet för att byta genväg och vänta sedan 3 sekunder.</string>
     <string name="opus_guide_volume">Volym och enheter</string>
     <string name="opus_guide_volume_help">Använd volymfältet. Tryck på enhetsknappen för att se ljudutgångar.</string>
     <string name="opus_guide_display">Stäng av displayen</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Öppet utrymme</string>
     <string name="opus_guide_space_help">För ihop två fingrar på höljet för att öppna Rymden. Du kan också öppna Stickers från Anpassning.</string>
     <string name="opus_guide_stickers">Placera klistermärken</string>
-    <string name="opus_guide_stickers_help">Välj ett klistermärke eller använd ett foto. Dra för att flytta den. Använd två fingrar för att rotera eller ändra storlek på den.</string>
+    <string name="opus_guide_stickers_help">Välj och placera ett klistermärke eller använd ett foto.</string>
     <string name="opus_guide_modes">Växla lägen</string>
     <string name="opus_guide_modes_help">Tryck på avstängningsknappen för att öppna det moderna läget. Välj ”%1$s” i fältet längst ned för att gå tillbaka.</string>
     <string name="opus_guide_finish">Börja använda OPUS</string>

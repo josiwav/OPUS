@@ -62,6 +62,7 @@ data class AlbumItem(
     override val thumbnail: String,
     override val explicit: Boolean = false,
     val description: String? = null,
+    val releaseKind: ReleaseKind = releaseKindFor(browseId, title),
 ) : YTItem() {
     override val shareLink: String
         get() = "https://music.youtube.com/playlist?list=$playlistId"

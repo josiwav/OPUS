@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Ovládanie prehrávania</string>
     <string name="opus_guide_play_help">Prehrajte, pozastavte alebo preskočte skladbu. Podržte obe strany a hľadajte v rámci stopy, ktorá ju podporuje.</string>
     <string name="opus_guide_shortcuts">Skratky prehrávača</string>
-    <string name="opus_guide_shortcuts_help">Keď je spektrum aktívne, dvakrát klepnite na stred. Otáčaním vyberte skratku a potom stlačte stred.</string>
+    <string name="opus_guide_shortcuts_help">Keď je Spectrum zapnuté, dvakrát ťuknite na stred. Otočením kolieska zmeňte vybranú skratku a počkajte 3 sekundy.</string>
     <string name="opus_guide_volume">Hlasitosť a zariadenia</string>
     <string name="opus_guide_volume_help">Použite panel hlasitosti. Stlačením tlačidla zariadenia zobrazíte zvukové výstupy.</string>
     <string name="opus_guide_display">Vypnite displej</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Otvorený priestor</string>
     <string name="opus_guide_space_help">Priblížte k sebe dva prsty na kryte a otvorí sa Priestor. Môžete tiež otvoriť nálepky z Prispôsobenie.</string>
     <string name="opus_guide_stickers">Umiestnite nálepky</string>
-    <string name="opus_guide_stickers_help">Vyberte si nálepku alebo použite fotografiu. Presuňte ho potiahnutím. Pomocou dvoch prstov ho otočte alebo zmeňte jeho veľkosť.</string>
+    <string name="opus_guide_stickers_help">Vyberte a umiestnite nálepku alebo použite fotografiu.</string>
     <string name="opus_guide_modes">Prepínajte režimy</string>
     <string name="opus_guide_modes_help">Stlačením tlačidla vypnutia otvoríte moderný režim. Ak sa chcete vrátiť, v dolnej lište vyberte „%1$s“.</string>
     <string name="opus_guide_finish">Začnite používať OPUS</string>

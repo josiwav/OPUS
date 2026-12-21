@@ -649,7 +649,10 @@ fun AlbumListItem(
     subtitle = joinByBullet(
         album.artists.joinToString { it.name },
         pluralStringResource(R.plurals.n_song, album.album.songCount, album.album.songCount),
-        album.album.year?.toString()
+        album.album.year?.toString(),
+        stringResource(R.string.opus_format_ep).takeIf {
+            album.album.displayReleaseKind() == com.music.innertube.models.ReleaseKind.EP
+        }
     ),
     badges = badges,
     thumbnailContent = {
@@ -962,7 +965,10 @@ fun YouTubeListItem(
             subtitle = when (item) {
                 is SongItem ->
                     joinByBullet(item.artistCreditText(), makeTimeString(item.duration?.times(1000L)))
-                is AlbumItem -> joinByBullet(item.artists?.joinToString { it.name }, item.year?.toString())
+                is AlbumItem -> joinByBullet(
+                    item.artists?.joinToString { it.name }, item.year?.toString(),
+                    stringResource(releaseKindLabel(item.releaseKind)).takeIf { item.releaseKind == com.music.innertube.models.ReleaseKind.EP },
+                )
                 is ArtistItem -> null
                 is PlaylistItem -> joinByBullet(item.author?.name, item.songCountText)
             },
@@ -1035,7 +1041,10 @@ fun YouTubeGridItem(
     subtitle = {
         val subtitle = when (item) {
             is SongItem -> joinByBullet(item.artistCreditText(), makeTimeString(item.duration?.times(1000L)))
-            is AlbumItem -> joinByBullet(item.artists?.joinToString { it.name }, item.year?.toString())
+            is AlbumItem -> joinByBullet(
+                    item.artists?.joinToString { it.name }, item.year?.toString(),
+                    stringResource(releaseKindLabel(item.releaseKind)).takeIf { item.releaseKind == com.music.innertube.models.ReleaseKind.EP },
+                )
             is ArtistItem -> null
             is PlaylistItem -> joinByBullet(item.author?.name, item.songCountText)
         }

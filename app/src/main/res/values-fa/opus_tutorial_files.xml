@@ -11,7 +11,7 @@
     <string name="opus_guide_play">کنترل پخش</string>
     <string name="opus_guide_play_help">پخش، مکث یا رد شدن از یک آهنگ. هر طرف را نگه دارید تا در مسیری که آن را پشتیبانی می کند جستجو کنید.</string>
     <string name="opus_guide_shortcuts">میانبرهای پخش کننده</string>
-    <string name="opus_guide_shortcuts_help">با فعال بودن Spectrum، دو بار روی مرکز ضربه بزنید. برای انتخاب میانبر بچرخانید، سپس مرکز را فشار دهید.</string>
+    <string name="opus_guide_shortcuts_help">وقتی Spectrum فعال است، دوبار وسط را لمس کنید. برای تغییر میان‌بر انتخاب‌شده چرخ را بچرخانید و ۳ ثانیه صبر کنید.</string>
     <string name="opus_guide_volume">حجم و دستگاه ها</string>
     <string name="opus_guide_volume_help">از نوار صدا استفاده کنید. برای مشاهده خروجی های صوتی دکمه دستگاه ها را فشار دهید.</string>
     <string name="opus_guide_display">نمایشگر را خاموش کنید</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">فضای باز</string>
     <string name="opus_guide_space_help">برای باز کردن فضا، دو انگشت را روی بدنه به هم نزدیک کنید. همچنین می‌توانید Stickers را از شخصی‌سازی باز کنید.</string>
     <string name="opus_guide_stickers">برچسب ها را قرار دهید</string>
-    <string name="opus_guide_stickers_help">یک برچسب انتخاب کنید یا از یک عکس استفاده کنید. برای حرکت آن را بکشید. از دو انگشت برای چرخاندن یا تغییر اندازه آن استفاده کنید.</string>
+    <string name="opus_guide_stickers_help">یک برچسب را انتخاب کنید و بچسبانید یا از یک عکس استفاده کنید.</string>
     <string name="opus_guide_modes">تغییر حالت ها</string>
     <string name="opus_guide_modes_help">برای باز کردن حالت مدرن، دکمهٔ خاموش کردن را فشار دهید. برای بازگشت، «%1$s» را در نوار پایین انتخاب کنید.</string>
     <string name="opus_guide_finish">شروع به استفاده از OPUS کنید</string>

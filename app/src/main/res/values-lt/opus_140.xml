@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Importuoti ir eksportuoti profilį</string>
+    <string name="opus_profile_transfer_description">ZIP faile yra biblioteka, istorija, atsisiuntimai ir nuostatos. Vietinius garso failus perkelkite atskirai. Prisijungimai lieka šiame įrenginyje.</string>
+    <string name="opus_vintage_info_tutorial">Vadovas ir valdymas</string>
+    <string name="opus_vintage_info_player">Atkūrimas ir naršymas</string>
+    <string name="opus_vintage_info_space">Erdvė ir lipdukai</string>
+    <string name="opus_vintage_info_devices">Įrenginiai ir funkcijos</string>
+    <string name="opus_vintage_restart_tutorial">Pradėti vadovą iš naujo</string>
+    <string name="opus_latest_release">Naujausias leidinys</string>
+    <string name="opus_featured_track">Išskirta daina</string>
+    <string name="opus_format_single">Singlas</string>
+    <string name="opus_format_release">Leidinys</string>
+    <string name="opus_view_ep">Rodyti EP</string>
+    <string name="opus_view_release">Rodyti leidinį</string>
+    <string name="opus_end_of_ep">EP PABAIGA</string>
+    <string name="opus_end_of_release">LEIDINIO PABAIGA</string>
+    <string name="opus_vintage_sticker_controls">Pasirinkite lipduką arba naudokite nuotrauką. Vilkite, kad perkeltumėte. Dviem pirštais jį pasukite arba pakeiskite dydį.</string>
+</resources>

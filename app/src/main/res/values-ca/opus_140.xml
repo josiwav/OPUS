@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opus_profile_transfer">Importa i exporta el perfil</string>
+    <string name="opus_profile_transfer_description">El ZIP inclou la biblioteca, l’historial, les baixades i la configuració. Transfereix els fitxers d’àudio locals a part. Les sessions es queden en aquest dispositiu.</string>
+    <string name="opus_vintage_info_tutorial">Tutorial i controls</string>
+    <string name="opus_vintage_info_player">Reproducció i navegació</string>
+    <string name="opus_vintage_info_space">Espai i adhesius</string>
+    <string name="opus_vintage_info_devices">Dispositius i funcions</string>
+    <string name="opus_vintage_restart_tutorial">Reinicia el tutorial</string>
+    <string name="opus_latest_release">Últim llançament</string>
+    <string name="opus_featured_track">Cançó destacada</string>
+    <string name="opus_format_single">Senzill</string>
+    <string name="opus_format_release">Llançament</string>
+    <string name="opus_view_ep">Mostra l’EP</string>
+    <string name="opus_view_release">Mostra el llançament</string>
+    <string name="opus_end_of_ep">FINAL DE L’EP</string>
+    <string name="opus_end_of_release">FINAL DEL LLANÇAMENT</string>
+    <string name="opus_vintage_sticker_controls">Tria un adhesiu o utilitza una foto. Arrossegueu per moure\'l. Feu servir dos dits per girar-lo o canviar-lo de mida.</string>
+</resources>

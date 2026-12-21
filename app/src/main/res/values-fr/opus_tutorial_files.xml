@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Contrôler la lecture</string>
     <string name="opus_guide_play_help">Lisez, mettez en pause ou sautez une piste. Tenez l’un ou l’autre côté pour chercher dans une piste qui le supporte.</string>
     <string name="opus_guide_shortcuts">Raccourcis du joueur</string>
-    <string name="opus_guide_shortcuts_help">Avec Spectrum actif, appuyez deux fois sur le centre. Tournez pour choisir un raccourci, puis appuyez au centre.</string>
+    <string name="opus_guide_shortcuts_help">Lorsque Spectrum est actif, touchez deux fois le centre. Tournez la molette pour changer de raccourci, puis attendez 3 secondes.</string>
     <string name="opus_guide_volume">Volumes et appareils</string>
     <string name="opus_guide_volume_help">Utilisez la barre de volume. Appuyez sur le bouton des appareils pour afficher les sorties audio.</string>
     <string name="opus_guide_display">Éteindre l\'écran</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Espace ouvert</string>
     <string name="opus_guide_space_help">Rapprochez deux doigts sur le boîtier pour ouvrir l’Espace. Vous pouvez également ouvrir des autocollants de Personnalisation.</string>
     <string name="opus_guide_stickers">Placer des autocollants</string>
-    <string name="opus_guide_stickers_help">Choisissez un autocollant ou utilisez une photo. Faites glisser pour le déplacer. Utilisez deux doigts pour le faire pivoter ou le redimensionner.</string>
+    <string name="opus_guide_stickers_help">Choisissez et placez un autocollant ou utilisez une photo.</string>
     <string name="opus_guide_modes">Changer de mode</string>
     <string name="opus_guide_modes_help">Appuyez sur le bouton d\'arrêt pour ouvrir le mode Moderne. Pour revenir, sélectionnez « %1$s » dans la barre du bas.</string>
     <string name="opus_guide_finish">Commencez à utiliser OPUS</string>

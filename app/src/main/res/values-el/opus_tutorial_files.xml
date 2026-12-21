@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Έλεγχος της αναπαραγωγής</string>
     <string name="opus_guide_play_help">Αναπαραγωγή, παύση ή παράλειψη κομματιού. Κρατήστε κάθε πλευρά για να ψάξετε μέσα σε ένα κομμάτι που το υποστηρίζει.</string>
     <string name="opus_guide_shortcuts">Συντομεύσεις προγράμματος αναπαραγωγής</string>
-    <string name="opus_guide_shortcuts_help">Με ενεργό το Spectrum, πατήστε το κέντρο δύο φορές. Γυρίστε για να επιλέξετε μια συντόμευση και, στη συνέχεια, πατήστε το κέντρο.</string>
+    <string name="opus_guide_shortcuts_help">Με ενεργό το Spectrum, πατήστε δύο φορές στο κέντρο. Γυρίστε τον τροχό για να αλλάξετε συντόμευση και περιμένετε 3 δευτερόλεπτα.</string>
     <string name="opus_guide_volume">Όγκος και συσκευές</string>
     <string name="opus_guide_volume_help">Χρησιμοποιήστε τη γραμμή έντασης ήχου. Πατήστε το κουμπί συσκευών για να δείτε τις εξόδους ήχου.</string>
     <string name="opus_guide_display">Απενεργοποιήστε την οθόνη</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Ανοιχτός χώρος</string>
     <string name="opus_guide_space_help">Φέρε δύο δάχτυλα κοντά πάνω στο περίβλημα για να ανοίξεις τον Χώρο. Μπορείτε επίσης να ανοίξετε αυτοκόλλητα από το Εξατομίκευση.</string>
     <string name="opus_guide_stickers">Τοποθετήστε αυτοκόλλητα</string>
-    <string name="opus_guide_stickers_help">Επιλέξτε ένα αυτοκόλλητο ή χρησιμοποιήστε μια φωτογραφία. Σύρετε για να το μετακινήσετε. Χρησιμοποιήστε δύο δάχτυλα για να το περιστρέψετε ή να αλλάξετε το μέγεθός του.</string>
+    <string name="opus_guide_stickers_help">Επιλέξτε και τοποθετήστε ένα αυτοκόλλητο ή χρησιμοποιήστε μια φωτογραφία.</string>
     <string name="opus_guide_modes">Εναλλαγή λειτουργιών</string>
     <string name="opus_guide_modes_help">Πατήστε το κουμπί απενεργοποίησης για να ανοίξετε τη σύγχρονη λειτουργία. Για να επιστρέψετε, επιλέξτε «%1$s» στην κάτω γραμμή.</string>
     <string name="opus_guide_finish">Ξεκινήστε να χρησιμοποιείτε το OPUS</string>

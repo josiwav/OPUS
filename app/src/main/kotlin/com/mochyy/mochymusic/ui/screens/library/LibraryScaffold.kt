@@ -5,6 +5,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.displayReleaseKind
+import com.mochyy.mochymusic.ui.component.releaseKindLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -146,7 +148,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.librarySearchResults
     items(results, key = { it.id }) { item ->
         val subtitle = when (item) {
             is SongItem -> item.artists.joinToString { it.name }
-            is AlbumItem -> stringResource(R.string.lib_album)
+            is AlbumItem -> stringResource(releaseKindLabel(item.releaseKind))
             is ArtistItem -> stringResource(R.string.lib_artist)
             is PlaylistItem -> stringResource(R.string.lib_playlist)
         }
@@ -228,6 +230,7 @@ internal fun searchLibrary(
             artists = it.artists.map { a -> InnertubeArtist(name = a.name, id = a.id) },
             thumbnail = it.album.thumbnailUrl ?: "",
             explicit = it.album.explicit,
+            releaseKind = it.album.displayReleaseKind(),
         )
     }
     playlists.filter { it.playlist.name.lowercase().contains(q) }.take(6).forEach {

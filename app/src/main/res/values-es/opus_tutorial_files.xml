@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Controla la reproducción</string>
     <string name="opus_guide_play_help">Reproduce, pausa o cambia de pista. Mantén pulsado un lateral para avanzar o retroceder dentro de una pista compatible.</string>
     <string name="opus_guide_shortcuts">Atajos del reproductor</string>
-    <string name="opus_guide_shortcuts_help">Con Spectrum activo, da dos toques al centro. Gira para elegir un atajo y pulsa el centro para confirmarlo.</string>
+    <string name="opus_guide_shortcuts_help">Con Spectrum activo, da dos toques al centro. Gira la rueda para cambiar el atajo seleccionado y espera 3 segundos.</string>
     <string name="opus_guide_volume">Volumen y dispositivos</string>
     <string name="opus_guide_volume_help">Usa la barra de volumen. Pulsa el botón de dispositivos para ver las salidas de audio.</string>
     <string name="opus_guide_display">Apaga y despierta la pantalla</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Abre Espacio</string>
     <string name="opus_guide_space_help">Junta dos dedos sobre la carcasa para abrir Espacio. También puedes abrir Pegatinas desde Personalización.</string>
     <string name="opus_guide_stickers">Coloca pegatinas</string>
-    <string name="opus_guide_stickers_help">Elige una pegatina o usa una foto. Arrástrala para moverla. Usa dos dedos para girarla o cambiar su tamaño.</string>
+    <string name="opus_guide_stickers_help">Elige y coloca una pegatina o usa una foto.</string>
     <string name="opus_guide_modes">Cambia de modo</string>
     <string name="opus_guide_modes_help">Pulsa el botón de apagado para abrir Moderno. Para volver, elige «%1$s» en la barra inferior.</string>
     <string name="opus_guide_finish">Empezar a usar OPUS</string>

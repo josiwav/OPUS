@@ -33,15 +33,40 @@ class GuideStateTest {
             completed += step
         }
         assertEquals(GuideStep.entries.filter(GuideStep::isCheckpoint), completed)
-        assertEquals(10, completed.size)
+        assertEquals(8, completed.size)
     }
 
     @Test
     fun oldDisplayCheckpointKeepsItsPlaceAndAnOptOutSurvivesUpgrade() {
         val old = GuideStore(preferences(mapOf("version" to 2, "step" to "DISPLAY_OFF")))
-        assertEquals(GuideStep.CONTROLS, old.initialStep())
+        assertEquals(GuideStep.PINCH, old.initialStep())
+        assertEquals(GuideStep.PINCH, GuideStore(preferences(mapOf("version" to 2, "step" to "DESIGN"))).initialStep())
         val skipped = GuideStore(preferences(mapOf("version" to 2, "seen" to true, "result" to "skipped")))
         assertNull(skipped.initialStep())
+    }
+
+    @Test
+    fun nextSkipsOnlyTheCurrentPracticeAndFinishesTheLastStep() {
+        val guide = GuideState(GuideStore(preferences(mapOf("version" to 2, "step" to "CONTEXT"))))
+        guide.offer()
+        guide.skipPractice(GuideStep.CONTEXT)
+        assertEquals(GuideStep.CONTEXT, guide.step)
+        guide.finishDemonstration(GuideStep.CONTEXT)
+        guide.skipPractice(GuideStep.CONTEXT)
+        guide.skipPractice(GuideStep.CONTEXT)
+        assertEquals(GuideStep.PINCH, guide.step)
+        assertEquals(LessonPhase.Demonstration, guide.phase)
+        guide.finishDemonstration(GuideStep.PINCH)
+        guide.pass(GuideStep.PINCH)
+        guide.skipPractice(GuideStep.PINCH)
+        assertEquals(LessonPhase.Success, guide.phase)
+        guide.next(GuideStep.PINCH)
+        guide.finishDemonstration(GuideStep.STICKERS)
+        guide.skipPractice(GuideStep.STICKERS)
+        assertEquals(GuideStep.INTERFACES, guide.step)
+        guide.finishDemonstration(GuideStep.INTERFACES)
+        guide.skipPractice(GuideStep.INTERFACES)
+        assertNull(guide.step)
     }
 
     private fun preferences(initial: Map<String, Any> = emptyMap()): SharedPreferences {

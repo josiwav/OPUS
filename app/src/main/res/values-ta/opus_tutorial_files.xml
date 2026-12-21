@@ -11,7 +11,7 @@
     <string name="opus_guide_play">இயக்கத்தைக் கட்டுப்படுத்தவும்</string>
     <string name="opus_guide_play_help">ஒரு டிராக்கை விளையாடுங்கள், இடைநிறுத்தவும் அல்லது தவிர்க்கவும். அதை ஆதரிக்கும் பாதையில் தேடுவதற்கு இருபுறமும் பிடிக்கவும்.</string>
     <string name="opus_guide_shortcuts">பிளேயர் குறுக்குவழிகள்</string>
-    <string name="opus_guide_shortcuts_help">ஸ்பெக்ட்ரம் செயலில் இருந்தால், மையத்தை இருமுறை தட்டவும். குறுக்குவழியைத் தேர்வுசெய்ய திரும்பவும், பின்னர் மையத்தை அழுத்தவும்.</string>
+    <string name="opus_guide_shortcuts_help">Spectrum இயக்கத்தில் இருக்கும்போது நடுவில் இருமுறை தட்டவும். தேர்ந்தெடுத்த குறுக்குவழியை மாற்ற சக்கரத்தைச் சுழற்றி 3 வினாடிகள் காத்திருக்கவும்.</string>
     <string name="opus_guide_volume">தொகுதி மற்றும் சாதனங்கள்</string>
     <string name="opus_guide_volume_help">தொகுதி பட்டியைப் பயன்படுத்தவும். ஆடியோ வெளியீடுகளைக் காண சாதனங்கள் பொத்தானை அழுத்தவும்.</string>
     <string name="opus_guide_display">காட்சியை அணைக்கவும்</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">திறந்தவெளி</string>
     <string name="opus_guide_space_help">ஸ்பேஸைத் திறக்க, சாதனத்தின் உறையின் மேல் இரு விரல்களை ஒன்றாகக் கொண்டுவரவும். விண்டேஜ் டிசைனிலிருந்து ஸ்டிக்கர்களையும் திறக்கலாம்.</string>
     <string name="opus_guide_stickers">ஸ்டிக்கர்களை வைக்கவும்</string>
-    <string name="opus_guide_stickers_help">ஒரு ஸ்டிக்கரைத் தேர்ந்தெடுக்கவும் அல்லது புகைப்படத்தைப் பயன்படுத்தவும். அதை நகர்த்த இழுக்கவும். அதை சுழற்ற அல்லது அளவை மாற்ற இரண்டு விரல்களைப் பயன்படுத்தவும்.</string>
+    <string name="opus_guide_stickers_help">ஸ்டிக்கரைத் தேர்ந்தெடுத்து ஒட்டவும் அல்லது படத்தைப் பயன்படுத்தவும்.</string>
     <string name="opus_guide_modes">முறைகளை மாற்றவும்</string>
     <string name="opus_guide_modes_help">நவீனப் பயன்முறையைத் திறக்க அணைக்கும் பொத்தானை அழுத்தவும். திரும்பிச் செல்ல, கீழ்ப் பட்டியில் “%1$s” என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="opus_guide_finish">OPUS ஐப் பயன்படுத்தத் தொடங்குங்கள்</string>

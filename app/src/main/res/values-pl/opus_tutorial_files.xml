@@ -11,7 +11,7 @@
     <string name="opus_guide_play">Steruj odtwarzaniem</string>
     <string name="opus_guide_play_help">Odtwórz, wstrzymaj lub pomiń utwór. Przytrzymaj dowolną stronę, aby wyszukać ścieżkę, która ją obsługuje.</string>
     <string name="opus_guide_shortcuts">Skróty odtwarzacza</string>
-    <string name="opus_guide_shortcuts_help">Gdy widmo jest aktywne, dotknij dwukrotnie środka. Obróć, aby wybrać skrót, a następnie naciśnij środek.</string>
+    <string name="opus_guide_shortcuts_help">Gdy Spectrum jest włączone, dotknij środka dwukrotnie. Obróć kółko, aby zmienić wybrany skrót, i poczekaj 3 sekundy.</string>
     <string name="opus_guide_volume">Głośność i urządzenia</string>
     <string name="opus_guide_volume_help">Użyj paska głośności. Naciśnij przycisk urządzeń, aby wyświetlić wyjścia audio.</string>
     <string name="opus_guide_display">Wyłącz wyświetlacz</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">Majdan</string>
     <string name="opus_guide_space_help">Zbliż do siebie dwa palce na obudowie, aby otworzyć Przestrzeń. Możesz także otworzyć Naklejki z Personalizacja.</string>
     <string name="opus_guide_stickers">Umieść naklejki</string>
-    <string name="opus_guide_stickers_help">Wybierz naklejkę lub użyj zdjęcia. Przeciągnij, aby go przesunąć. Aby obrócić lub zmienić rozmiar, użyj dwóch palców.</string>
+    <string name="opus_guide_stickers_help">Wybierz i umieść naklejkę lub użyj zdjęcia.</string>
     <string name="opus_guide_modes">Przełącz tryby</string>
     <string name="opus_guide_modes_help">Naciśnij przycisk wyłączania, aby otworzyć tryb nowoczesny. Aby wrócić, wybierz „%1$s” na dolnym pasku.</string>
     <string name="opus_guide_finish">Zacznij korzystać z OPUS-a</string>

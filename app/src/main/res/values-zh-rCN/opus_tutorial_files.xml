@@ -11,7 +11,7 @@
     <string name="opus_guide_play">控制播放</string>
     <string name="opus_guide_play_help">播放、暂停或跳过曲目。按住任一侧以在支持它的轨道内寻找。</string>
     <string name="opus_guide_shortcuts">播放器快捷键</string>
-    <string name="opus_guide_shortcuts_help">当频谱处于活动状态时，点击中心两次。转动以选择快捷方式，然后按中心。</string>
+    <string name="opus_guide_shortcuts_help">启用 Spectrum 时，轻点中央两次。转动滚轮更改所选快捷操作，然后等待 3 秒。</string>
     <string name="opus_guide_volume">音量和设备</string>
     <string name="opus_guide_volume_help">使用音量栏。按设备按钮查看音频输出。</string>
     <string name="opus_guide_display">关闭显示器</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">开放空间</string>
     <string name="opus_guide_space_help">在机身上用两根手指向内捏合，即可打开空间。您还可以打开 个性化 中的贴纸。</string>
     <string name="opus_guide_stickers">放置贴纸</string>
-    <string name="opus_guide_stickers_help">选择贴纸或使用照片。拖动以移动它。用两根手指旋转或调整其大小。</string>
+    <string name="opus_guide_stickers_help">选择并贴上一张贴纸，或使用照片。</string>
     <string name="opus_guide_modes">切换模式</string>
     <string name="opus_guide_modes_help">按关机键打开现代模式。要返回，请在底部栏选择“%1$s”。</string>
     <string name="opus_guide_finish">开始使用OPUS</string>

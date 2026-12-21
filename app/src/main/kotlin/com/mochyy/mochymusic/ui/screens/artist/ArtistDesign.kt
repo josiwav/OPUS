@@ -574,7 +574,7 @@ private fun ReleaseCard(
         Column(modifier = Modifier.fillMaxSize()) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = release.label,
+                    text = stringResource(if (release.album == null) R.string.opus_featured_track else R.string.opus_latest_release),
                     style = CardLabelStyle,
                     color = OpusForeground,
                     maxLines = 1,
@@ -623,7 +623,14 @@ private fun ReleaseCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = release.subtitle,
+                        text = release.album?.let { album ->
+                            listOfNotNull(
+                                stringResource(com.mochyy.mochymusic.ui.component.releaseKindLabel(album.releaseKind)),
+                                release.trackCount?.let { count ->
+                                    androidx.compose.ui.res.pluralStringResource(R.plurals.n_song, count, count)
+                                },
+                            ).joinToString(" · ")
+                        } ?: release.subtitle ?: stringResource(R.string.opus_featured_track),
                         style = TrackSubtitleStyle,
                         color = OpusForeground.copy(alpha = 0.6f),
                         maxLines = 1,

@@ -11,7 +11,7 @@
     <string name="opus_guide_play">التحكم في التشغيل</string>
     <string name="opus_guide_play_help">تشغيل أو إيقاف مؤقت أو تخطي المسار. أمسك أحد الجانبين للبحث ضمن المسار الذي يدعمه.</string>
     <string name="opus_guide_shortcuts">اختصارات اللاعب</string>
-    <string name="opus_guide_shortcuts_help">عندما يكون Spectrum نشطًا، اضغط على المركز مرتين. أدر لاختيار اختصار، ثم اضغط على المركز.</string>
+    <string name="opus_guide_shortcuts_help">عند تفعيل Spectrum، انقر مرتين على الوسط. أدر العجلة لتغيير الاختصار المحدد، ثم انتظر 3 ثوانٍ.</string>
     <string name="opus_guide_volume">الحجم والأجهزة</string>
     <string name="opus_guide_volume_help">استخدم شريط الصوت. اضغط على زر الأجهزة لعرض مخرجات الصوت.</string>
     <string name="opus_guide_display">قم بإيقاف تشغيل الشاشة</string>
@@ -22,7 +22,7 @@
     <string name="opus_guide_space">الفضاء المفتوح</string>
     <string name="opus_guide_space_help">ضمّ إصبعين على هيكل الجهاز لفتح الفضاء. يمكنك أيضًا فتح الملصقات من التخصيص.</string>
     <string name="opus_guide_stickers">ضع الملصقات</string>
-    <string name="opus_guide_stickers_help">اختر ملصقًا أو استخدم صورة. اسحب لتحريكه. استخدم إصبعين لتدويره أو تغيير حجمه.</string>
+    <string name="opus_guide_stickers_help">اختر ملصقًا وضعه أو استخدم صورة.</string>
     <string name="opus_guide_modes">تبديل الأوضاع</string>
     <string name="opus_guide_modes_help">اضغط على زر إيقاف التشغيل لفتح الوضع الحديث. للعودة، اختر «%1$s» في الشريط السفلي.</string>
     <string name="opus_guide_finish">البدء في استخدام OPUS</string>
