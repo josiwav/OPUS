@@ -1,0 +1,37 @@
+name: OPUS 1.4.0 Android QA
+
+on:
+  push:
+    branches: [qa/opus-1.4.0-review]
+    paths:
+      - '.github/workflows/opus-vintage-review-qa.yml'
+      - 'scripts/qa/**'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  vintage-menu:
+    if: github.repository == 'josiwav/OPUS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: opus-signed-release
+          path: signed
+          run-id: 50718805973
+          github-token: ${{ github.token }}
+      - name: Capture the installed Vintage menu
+        run: bash scripts/qa/capture_vintage_menu.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opus-vintage-menu-1018
+          path: android-evidence/
+          if-no-files-found: error
+          retention-days: 7
