@@ -78,7 +78,8 @@ def transfer():
 
 
 def archives():
-    return set(adb("shell", "find", "/sdcard/Download", "-maxdepth", "1", "-name", "'opus-export-*.zip'").decode().splitlines())
+    paths = adb("shell", "find /storage/emulated/0/ -maxdepth 4 -type f -name 'opus-export-*.zip' 2>/dev/null || true")
+    return set(paths.decode().splitlines())
 
 
 def export_archive(label):
@@ -86,6 +87,7 @@ def export_archive(label):
     tap("Export user data")
     picker = layout()
     assert any("opus-export-" in node.get("text", "") for node in picker.iter("node"))
+    capture(f"export-{label}-document-picker")
     tap("Save")
     for _ in range(15):
         new = archives() - prior
@@ -101,6 +103,7 @@ def export_archive(label):
                 pass
         time.sleep(1)
     else:
+        (EVIDENCE / f"export-{label}-paths.txt").write_text("\n".join(sorted(archives())))
         raise AssertionError("The Android exporter did not finish a valid opus-export ZIP")
     (EVIDENCE / f"export-{label}.json").write_text(json.dumps({
         "filename": Path(source).name, "bytes": len(data),
@@ -118,7 +121,7 @@ def restore_archive(filename):
         tap(filename)
     except AssertionError:
         tap("Show roots", "Show navigation drawer")
-        tap("Downloads")
+        tap("Downloads", "Documents")
         tap(filename)
     time.sleep(6)
     wait_for("Profile")
@@ -227,12 +230,12 @@ def exercise_album():
     session = ""
     for _ in range(7):
         session = adb("shell", "dumpsys", "media_session").decode()
-        if "PIToRRO DE COCO" in session and "state=3" in session:
+        if "PIToRRO DE COCO" in session and "state=PLAYING(3)" in session:
             break
         time.sleep(2)
     (EVIDENCE / "album-playback.txt").write_text(session)
     capture("album-playback")
-    assert "PIToRRO DE COCO" in session and "state=3" in session
+    assert "PIToRRO DE COCO" in session and "state=PLAYING(3)" in session
 
 
 def main():

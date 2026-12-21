@@ -165,9 +165,12 @@ from sys import argv
 folder = Path(argv[1])
 queues = [json.loads((folder / f"queue-{phase}-launch.json").read_text()) for phase in ("before", "after")]
 for q in queues:
-    assert q["index"] == 1
-    assert [entry["id"] for entry in q["entries"]] == ["euurUq0YNbk", "5GAjsDoTkZs"]
-assert abs(queues[1]["position"] - queues[0]["position"]) <= 1_000
+    assert q["index"] == 1, q["index"]
+    assert q["finiteCollection"] and q["shuffle"], q.get("title")
+    assert [entry["id"] for entry in q["entries"]] == ["euurUq0YNbk", "5GAjsDoTkZs"], len(q["entries"])
+assert abs(queues[1]["position"] - queues[0]["position"]) <= 1_000, [q["position"] for q in queues]
+session = (folder / "media-session-after-upgrade.txt").read_text()
+assert "state=PAUSED(2), position=12345" in session and "description=PERDISTE EL EMMY., Álvaro Díaz, Tainy" in session
 print("Saved queue entries, index and position survived installation and launch.")
 PYTHON
 python3 "$review/check_database.py" snapshot "$RUNNER_TEMP/candidate-db/mochy.db" "$review/seed.sql" > "$evidence/library-after.json"
