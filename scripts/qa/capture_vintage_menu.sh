@@ -58,6 +58,7 @@ adb_qa shell wm density 320
 timeout 110 adb install --no-streaming "$apk" | tee "$evidence/install.txt"
 adb_qa shell dumpsys package "$app" | grep -E 'versionCode=1018|versionName=1.4.0|primaryCpuAbi=' > "$evidence/package.txt"
 grep -Fq 'versionCode=1018' "$evidence/package.txt"
+adb_qa shell pm grant "$app" android.permission.POST_NOTIFICATIONS
 installed=$(adb_qa shell pm path "$app" | sed -n 's/^package://p' | tr -d '\r' | head -1)
 [[ "$installed" == /data/app/*/base.apk ]]
 adb_qa shell sha256sum "$installed" | tee "$evidence/installed-sha.txt" | grep -Fq f63bbddb15b1065757d1470122af40128a866ef7b0a8be3cccd253f4c755fb92
@@ -76,6 +77,7 @@ sleep 7
 adb_qa exec-out screencap -p > "$evidence/vintage-menu-first.png"
 if adb_qa shell uiautomator dump /data/local/tmp/opus-window.xml; then
     adb_qa pull /data/local/tmp/opus-window.xml "$evidence/vintage-menu.xml" >/dev/null
+    ! grep -Fq 'package="com.android.permissioncontroller"' "$evidence/vintage-menu.xml"
 fi
 sleep 3
 adb_qa exec-out screencap -p > "$evidence/vintage-menu.png"
