@@ -1,0 +1,58 @@
+name: OPUS 1.4.0 revision signed APK validation
+
+on:
+  push:
+    branches: [qa/opus-1.4.0-review]
+    paths:
+      - '.github/workflows/opus-review-1019-device-qa.yml'
+      - 'scripts/opus-release-qa/**'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  upgrade:
+    if: github.repository == 'josiwav/OPUS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [universal, arm64]
+        prior: ['1017', '1018']
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: opus-signed-release
+          path: candidate
+          run-id: 50822234243
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: matrix.prior == '1018'
+        with:
+          name: opus-signed-release
+          path: baseline
+          run-id: 50718805973
+          github-token: ${{ github.token }}
+      - name: Download the previous official APK when testing from 1.3.1
+        if: matrix.prior == '1017'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VARIANT: ${{ matrix.variant }}
+        run: gh release download opus-v1.3.1 --repo "$GITHUB_REPOSITORY" --pattern "OPUS-1.3.1-$VARIANT-foss.apk" --dir baseline
+      - name: Install official APKs and validate upgrade and profile workflows
+        env:
+          VARIANT: ${{ matrix.variant }}
+          PRIOR: ${{ matrix.prior }}
+        run: bash scripts/opus-release-qa/verify_upgrade.sh "$VARIANT" "$PRIOR"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opus-review-1019-${{ matrix.variant }}-from-${{ matrix.prior }}
+          path: android-evidence/
+          if-no-files-found: error
+          retention-days: 10

@@ -1,0 +1,263 @@
+"""Exercise the APK's visible controls on the disposable Android QA device."""
+import re
+import json
+import io
+import hashlib
+import zipfile
+import subprocess
+import sys
+import time
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+EVIDENCE = Path(sys.argv[1])
+EVIDENCE.mkdir(parents=True, exist_ok=True)
+MODE = sys.argv[2] if len(sys.argv) > 2 else "candidate"
+
+
+def adb(*args, timeout=20):
+    return subprocess.check_output(["adb", *args], timeout=timeout)
+
+
+def layout():
+    adb("shell", "uiautomator", "dump", "/data/local/tmp/opus-qa.xml", timeout=22)
+    return ET.fromstring(adb("shell", "cat", "/data/local/tmp/opus-qa.xml"))
+
+
+def bounds(node):
+    return tuple(int(value) for value in re.findall(r"\d+", node.get("bounds", "")))
+
+
+def matched(tree, words):
+    words = [word.casefold() for word in words]
+    return [node for node in tree.iter("node") if any(
+        candidate.casefold() in words for candidate in (node.get("text", ""), node.get("content-desc", ""))
+    ) and len(bounds(node)) == 4 and bounds(node)[2] > bounds(node)[0] and bounds(node)[3] > bounds(node)[1]]
+
+
+def wait_for(*words, swipe=False):
+    for attempt in range(5):
+        try:
+            tree = layout()
+            choices = matched(tree, words)
+            if choices:
+                return tree, min(choices, key=lambda node: bounds(node)[1])
+        except (subprocess.SubprocessError, ET.ParseError):
+            pass
+        if swipe:
+            adb("shell", "input", "swipe", "360", "1160", "360", "500", "350")
+        time.sleep(1)
+    raise AssertionError(f"Android control not found: {words}")
+
+
+def tap(*words, swipe=False):
+    node = wait_for(*words, swipe=swipe)[1]
+    left, top, right, bottom = bounds(node)
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+    time.sleep(0.7)
+
+
+def capture(name):
+    (EVIDENCE / (name + ".png")).write_bytes(adb("exec-out", "screencap", "-p"))
+    try:
+        ET.ElementTree(layout()).write(EVIDENCE / (name + ".xml"), encoding="utf-8")
+    except (subprocess.SubprocessError, ET.ParseError):
+        pass
+
+
+def back():
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    time.sleep(0.6)
+
+
+def transfer():
+    tap("Profile")
+    wait_for("General", swipe=True)
+    tap("Import and export profile", swipe=True)
+    wait_for("Export user data")
+
+
+def archives():
+    return set(adb("shell", "find", "/sdcard/Download", "-maxdepth", "1", "-name", "'opus-export-*.zip'").decode().splitlines())
+
+
+def export_archive(label):
+    prior = archives()
+    tap("Export user data")
+    picker = layout()
+    assert any("opus-export-" in node.get("text", "") for node in picker.iter("node"))
+    tap("Save")
+    for _ in range(15):
+        new = archives() - prior
+        if len(new) == 1:
+            source = new.pop()
+            data = adb("exec-out", "cat", "'" + source + "'", timeout=45)
+            try:
+                with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                    assert archive.testzip() is None
+                    entries = archive.namelist()
+                break
+            except zipfile.BadZipFile:
+                pass
+        time.sleep(1)
+    else:
+        raise AssertionError("The Android exporter did not finish a valid opus-export ZIP")
+    (EVIDENCE / f"export-{label}.json").write_text(json.dumps({
+        "filename": Path(source).name, "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(), "entries": entries,
+    }, indent=2))
+    return Path(source).name
+
+
+def restore_archive(filename):
+    tap("Import user data")
+    wait_for("Replace your library?")
+    capture("restore-warning")
+    tap("Pick the .zip")
+    try:
+        tap(filename)
+    except AssertionError:
+        tap("Show roots", "Show navigation drawer")
+        tap("Downloads")
+        tap(filename)
+    time.sleep(6)
+    wait_for("Profile")
+
+
+def exercise_collection_search():
+    tap("Library", "Your library")
+    wait_for("Library")
+    tap("Search", "Search this list", "Search this collection", swipe=True)
+    wait_for("Close search")
+    adb("shell", "input", "text", "OPUS")
+    wait_for("OPUS 1.3.1 QA")
+    capture("library-search")
+    tap("Close search")
+    wait_for("Search", "Search this list", "Search this collection", swipe=True)
+
+
+def open_catalogue(kind, identifier):
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d",
+        f"https://music.youtube.com/{kind}/{identifier}", "-n", "app.opus.music/com.mochyy.mochymusic.IconDefault")
+
+
+def exercise_release_types():
+    for key, identifier, heading in (
+        ("album", "MPREb_tZC7e1H5mfm", "END OF ALBUM"),
+        ("ep", "MPREb_TEbD3MOkm5G", "END OF EP"),
+    ):
+        open_catalogue("browse", identifier)
+        wait_for(heading, swipe=True)
+        capture(f"release-type-{key}")
+    open_catalogue("channel", "UCiY3z8HAGD6BlSNKVn2kSvQ")
+    wait_for("Latest release", swipe=True)
+    tree = layout()
+    assert not matched(tree, ("Publication", "Release"))
+    capture("latest-release")
+
+
+def exercise_lyrics_order(expected):
+    tap("Profile")
+    tap("Open settings", swipe=True)
+    tap("App behaviour", "App behavior", swipe=True)
+    tap("Override lyrics sorting", swipe=True)
+    for _ in range(4):
+        tree = layout()
+        known = matched(tree, ("Apple Music", "Unison", "YouLyPlus", "LrcLib"))
+        if len(known) >= 2:
+            first = min(known, key=lambda node: bounds(node)[1])
+            assert expected.casefold() in ((first.get("text") or "") + (first.get("content-desc") or "")).casefold()
+            capture("lyrics-provider-order")
+            return
+        time.sleep(1)
+    raise AssertionError("The lyrics provider order sheet was not visible")
+
+
+def exercise_album():
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d",
+        "https://music.youtube.com/browse/MPREb_tZC7e1H5mfm", "-n", "app.opus.music/com.mochyy.mochymusic.IconDefault")
+    wait_for("DeBÍ TiRAR MáS FOToS", swipe=True)
+    capture("album-edition")
+    tap("Search", "Search this list", "Search this collection", swipe=True)
+    wait_for("Close search")
+    adb("shell", "input", "text", "COCO")
+    wait_for("PIToRRO DE COCO")
+    capture("album-search")
+    tap("Close search")
+    for _ in range(2):
+        adb("shell", "input", "swipe", "350", "1080", "350", "330", "380")
+    tree, title = wait_for("DeBÍ TiRAR MáS FOToS")
+    left, top, right, bottom = bounds(title)
+    assert top < 160 and abs((left + right) / 2 - 360) < 18
+    capture("album-collapsed-header")
+    adb("shell", "input", "swipe", "350", "360", "350", "1420", "450")
+    tap("PIToRRO DE COCO", swipe=True)
+    session = ""
+    for _ in range(7):
+        session = adb("shell", "dumpsys", "media_session").decode()
+        if "PIToRRO DE COCO" in session and "state=3" in session:
+            break
+        time.sleep(2)
+    (EVIDENCE / "album-playback.txt").write_text(session)
+    capture("album-playback")
+    assert "PIToRRO DE COCO" in session and "state=3" in session
+
+
+def main():
+    if MODE == "release-types":
+        exercise_release_types()
+        return
+    if MODE in {"lyrics-default", "lyrics-manual"}:
+        exercise_lyrics_order("Apple Music" if MODE == "lyrics-default" else "LrcLib")
+        return
+    if MODE == "library":
+        exercise_collection_search()
+        return
+    if MODE == "album":
+        exercise_album()
+        return
+    if MODE in {"restore-baseline", "restore-candidate"}:
+        label = MODE.removeprefix("restore-")
+        filename = json.loads((EVIDENCE / f"export-{label}.json").read_text())["filename"]
+        transfer()
+        restore_archive(filename)
+        capture(f"restored-{label}-backup")
+        return
+    if MODE == "baseline-export":
+        transfer()
+        export_archive("baseline")
+        return
+
+    tap("Profile")
+    wait_for("General", swipe=True)
+    capture("profile-general")
+    tap("Vintage mode", "Vintage Mode", swipe=True)
+    wait_for("Playback and navigation", swipe=True)
+    capture("vintage-information")
+    tap("Playback and navigation")
+    before = layout()
+    assert any("connect the library" in node.get("text", "").lower() for node in before.iter("node"))
+    capture("vintage-expanded")
+    tap("Playback and navigation")
+    after = layout()
+    assert not any("connect the library" in node.get("text", "").lower() for node in after.iter("node"))
+    back()
+    tap("Import and export profile", swipe=True)
+    wait_for("Moving to a new phone?")
+    wait_for("Take everything with you")
+    capture("profile-transfer")
+    tap("Export user data")
+    picker = layout()
+    assert any("opus-export-" in node.get("text", "") for node in picker.iter("node"))
+    capture("export-picker")
+    back()
+    wait_for("Export user data")
+    export_archive("candidate")
+    print("Profile, Vintage information, export cancellation and actual ZIP creation checked.")
+
+
+try:
+    main()
+except Exception:
+    capture("ui-failure-state")
+    raise
