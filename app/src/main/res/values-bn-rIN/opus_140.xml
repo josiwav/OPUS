@@ -17,4 +17,5 @@
     <string name="opus_end_of_release">প্রকাশনা শেষ</string>
     <string name="opus_guide_shortcuts_help">Spectrum চালু থাকলে মাঝখানে দুবার ট্যাপ করুন। নির্বাচিত শর্টকাট বদলাতে চাকা ঘুরিয়ে ৩ সেকেন্ড অপেক্ষা করুন।</string>
     <string name="opus_guide_stickers_help">একটি স্টিকার বেছে লাগান অথবা একটি ছবি ব্যবহার করুন।</string>
+    <string name="item_kind_album">অ্যালবাম</string>
 </resources>

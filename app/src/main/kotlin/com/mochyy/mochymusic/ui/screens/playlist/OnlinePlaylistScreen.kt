@@ -42,7 +42,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -77,7 +76,7 @@ import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
-import com.mochyy.mochymusic.ui.component.detail.PlaylistSearchBar
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSectionTitle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackBones
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackRow
@@ -140,20 +139,8 @@ fun OnlinePlaylistScreen(
     }
 
 
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(isSearching) { if (isSearching) focusRequester.requestFocus() }
-    // each new search shows its matches from the first, not from wherever the last one was scrolled (#128)
-    LaunchedEffect(query.text) {
-        if (isSearching) lazyListState.scrollToItem(0)
-    }
 
 
-    if (isSearching) {
-        BackHandler {
-            isSearching = false
-            query = TextFieldValue()
-        }
-    }
 
     val coverUrl = playlist?.thumbnail?.takeIf { it.isNotBlank() } ?: songs.firstOrNull { !it.thumbnail.isNullOrEmpty() }?.thumbnail
     val totalSeconds = remember(songs) { songs.sumOf { it.duration ?: 0 } }
@@ -184,20 +171,10 @@ fun OnlinePlaylistScreen(
                 }
             }
         },
-        topBarOverride = if (isSearching) {
-            {
-                PlaylistSearchBar(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = stringResource(R.string.search_in_playlist),
-                    focusRequester = focusRequester,
-                    onClose = {
-                        isSearching = false
-                        query = TextFieldValue()
-                    },
-                )
-            }
-        } else null,
+        topBarOverride = collectionSearchBar(isSearching, query, { query = it }, {
+            isSearching = false
+            query = TextFieldValue()
+        }, lazyListState, stringResource(R.string.search_in_playlist)),
         overlay = {
             SnackbarHost(
                 hostState = snackbarHostState,

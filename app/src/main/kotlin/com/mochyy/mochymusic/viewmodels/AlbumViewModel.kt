@@ -61,7 +61,7 @@ constructor(
     private fun load() {
         viewModelScope.launch {
             val album = database.album(albumId).first()
-            // a local album only lives on this phone, youtube would answer not found and the album would get deleted below
+            // A local album is indexed on this device, so it has no provider edition to refresh.
             if (album?.album?.isLocal == true) return@launch
             album?.description?.let { description.value = Description(it, "cached") }
             // a saved album can start its automix before YouTube has answered
@@ -146,14 +146,6 @@ constructor(
                     reportException(it)
                     if (album == null || database.albumWithSongs(albumId).first()?.songs.isNullOrEmpty()) {
                         loadFailed.value = true
-                    }
-                    if (it.message?.contains("NOT_FOUND") == true) {
-                        val albumToDelete = album?.album
-                        if (albumToDelete != null) {
-                            database.query {
-                                delete(albumToDelete)
-                            }
-                        }
                     }
                 }
         }

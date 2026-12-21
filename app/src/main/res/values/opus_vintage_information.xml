@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_vintage_description">Vintage brings the feel of a classic music player to OPUS. The wheel and compact display give you a dedicated space for your music.</string>
+    <string name="opus_vintage_playback_description">The wheel, centre button and Menu connect the library, playback screen and queue. Playback controls and shortcuts are available while listening, and Spectrum responds to the music.</string>
+    <string name="opus_vintage_appearance_description">You can personalise the case, display and playback layout. Vintage preserves your library and playback when you switch between interfaces.</string>
+    <string name="opus_vintage_space_description">Space is a view of the entire player where you can arrange stickers on the case and make its appearance your own.</string>
+    <string name="opus_vintage_devices_description">Vintage includes volume and audio output controls. The display can sleep while music keeps playing, and the original interface is available whenever you switch modes.</string>
+</resources>

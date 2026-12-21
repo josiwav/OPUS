@@ -109,9 +109,10 @@ internal fun TvArtistScreen(viewModel: ArtistViewModel = hiltViewModel()) {
                     release?.let { latest ->
                         item(key = "release") {
                             val subtitle = latest.album?.let { album ->
-                                val kind = stringResource(releaseKindLabel(album.releaseKind))
+                                val kind = album.releaseKind.takeUnless { it == com.music.innertube.models.ReleaseKind.UNKNOWN }
+                                    ?.let { stringResource(releaseKindLabel(it)) }
                                 val count = latest.trackCount
-                                if (count == null) kind else "$kind · ${pluralStringResource(R.plurals.n_song, count, count)}"
+                                listOfNotNull(kind, count?.let { pluralStringResource(R.plurals.n_song, it, it) }).joinToString(" · ")
                             } ?: latest.subtitle.orEmpty()
                             TvReleaseCard(
                                 label = stringResource(if (latest.album == null) R.string.opus_featured_track else R.string.opus_latest_release),

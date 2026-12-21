@@ -16,4 +16,5 @@
     <string name="opus_end_of_ep">FIM DO EP</string>
     <string name="opus_end_of_release">FIM DO LANÇAMENTO</string>
     <string name="opus_vintage_sticker_controls">Escolha um adesivo ou use uma foto. Arraste para movê-lo. Use dois dedos para girar ou redimensionar.</string>
+    <string name="item_kind_album">Álbum</string>
 </resources>

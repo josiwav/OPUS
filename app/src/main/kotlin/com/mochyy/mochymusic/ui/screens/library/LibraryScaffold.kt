@@ -5,15 +5,21 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.ime
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
+import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
+import com.mochyy.mochymusic.ui.component.detail.playlistCompactHeaderHeight
 import com.mochyy.mochymusic.ui.component.displayReleaseKind
 import com.mochyy.mochymusic.ui.component.releaseKindLabel
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -31,14 +37,13 @@ import com.mochyy.mochymusic.db.entities.Artist
 import com.mochyy.mochymusic.db.entities.Playlist
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.toMediaItem
+import com.mochyy.mochymusic.models.artistCreditText
+import com.mochyy.mochymusic.models.displayArtists
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
-import com.mochyy.mochymusic.ui.screens.search.SearchField
-import com.mochyy.mochymusic.ui.screens.search.SearchGlassTopBar
 import com.mochyy.mochymusic.ui.screens.search.SearchHorizontalPadding
-import com.mochyy.mochymusic.ui.screens.search.searchTopBarHeight
 import com.mochyy.mochymusic.viewmodels.ShelfAlbum
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.Artist as InnertubeArtist
@@ -47,13 +52,7 @@ import com.music.innertube.models.PlaylistItem
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.YTItem
 
-/**
- * Shared page frame for every Library screen: collapsing title/subtitle, a pinned search pill, and
- * the caller's content below.
- *
- * Every Library screen carries its own search that only covers that screen's contents, which is
- * why the field lives in the scaffold rather than in one global place.
- */
+/** Library collections retain their rows and filters inside the common collection frame. */
 @Composable
 fun LibraryScaffold(
     title: String,
@@ -62,66 +61,49 @@ fun LibraryScaffold(
     query: TextFieldValue,
     onQueryChange: (TextFieldValue) -> Unit,
     listState: LazyListState,
-    collapseProvider: () -> Float,
     pureBlack: Boolean,
     bottomInset: Dp,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
     trailingWidth: Dp = com.mochyy.mochymusic.ui.screens.search.AvatarSize,
+    coverUrl: String? = null,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(SearchColors.page(pureBlack)),
+    var searching by rememberSaveable { mutableStateOf(false) }
+    val search = collectionSearchBar(searching, query, onQueryChange, {
+        searching = false
+        onQueryChange(TextFieldValue())
+    }, listState, searchPlaceholder)
+    PlaylistDetailScaffold(
+        sharedElementKey = null,
+        coverUrl = coverUrl,
+        lazyListState = listState,
+        onBackClick = {},
+        showBackAction = false,
+        sideBySide = false,
+        showCover = false,
+        fadeArtworkToSurface = coverUrl != null,
+        headerHeight = playlistCompactHeaderHeight(),
+        pageColor = SearchColors.page(pureBlack),
+        barTitle = title,
+        topBarOverride = search,
+        topBarTrailing = trailing,
+        topBarTrailingWidth = if (trailing == null) 0.dp else trailingWidth,
+        contentPadding = PaddingValues(bottom = maxOf(bottomInset + 24.dp,
+            WindowInsets.ime.asPaddingValues().calculateBottomPadding())),
+        modifier = modifier,
     ) {
-        // Only the list is recorded. The top bar draws this recording as its glass, so recording
-        // the bar too made the node draw itself: a native stack overflow the moment a scroll
-        // settled with the title collapsed. The bar stays a sibling, as on Search.
-        // Recorded while scrolling too: the bar's blur stays up through a scroll instead of
-        // dropping out and coming back when the list settles.
-        Box(
-            modifier = Modifier
-                .fillMaxSize(),
-        ) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    top = searchTopBarHeight(
-                        withTitle = true,
-                        titleBlockHeight = if (subtitle != null) LibraryTitleBlockHeight else 62.dp,
-                    ),
-                    bottom = bottomInset + 24.dp,
-                ),
-                content = content,
+        if (!searching) item(key = "library_collection_header", contentType = "header") {
+            PlaylistHeader(
+                title = title,
+                creators = emptyList(),
+                stats = subtitle.orEmpty(),
+                isPlaying = false,
+                compact = true,
+                onSearchClick = { searching = true },
             )
         }
-
-        SearchGlassTopBar(
-            progressProvider = collapseProvider,
-            pureBlack = pureBlack,
-            title = title,
-            subtitle = subtitle,
-            titleBlockHeight = if (subtitle != null) LibraryTitleBlockHeight else 62.dp,
-            trailing = trailing,
-            trailingWidth = trailingWidth,
-        ) {
-            SearchField(
-                value = query,
-                onValueChange = onQueryChange,
-                onSearch = {},
-                placeholder = searchPlaceholder,
-                leading = {
-                    androidx.compose.material3.Icon(
-                        painter = androidx.compose.ui.res.painterResource(R.drawable.podium_search),
-                        contentDescription = null,
-                        tint = SearchColors.Secondary,
-                        modifier = Modifier.size(18.dp),
-                    )
-                },
-            )
-        }
+        content()
     }
 }
 
@@ -147,7 +129,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.librarySearchResults
     }
     items(results, key = { it.id }) { item ->
         val subtitle = when (item) {
-            is SongItem -> item.artists.joinToString { it.name }
+            is SongItem -> item.artistCreditText()
             is AlbumItem -> stringResource(releaseKindLabel(item.releaseKind))
             is ArtistItem -> stringResource(R.string.lib_artist)
             is PlaylistItem -> stringResource(R.string.lib_playlist)
@@ -208,7 +190,7 @@ internal fun searchLibrary(
         results += SongItem(
             id = it.id,
             title = it.title,
-            artists = it.artists.map { a -> InnertubeArtist(name = a.name, id = a.id) },
+            artists = it.displayArtists.map { a -> InnertubeArtist(name = a.name, id = a.id) },
             thumbnail = it.song.thumbnailUrl ?: "",
             explicit = it.song.explicit,
         )

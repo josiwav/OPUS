@@ -24,6 +24,10 @@ on:
         description: 'Replace assets in existing unpublished OPUS 1.3.0 draft 488409960'
         type: boolean
         default: false
+      rebuild_140_draft:
+        description: 'Sign OPUS 1.4.0 revision 1019 for QA against existing draft 490674390'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,7 +38,7 @@ concurrency:
 
 jobs:
   validate-replacement:
-    if: inputs.replace_130_draft && !inputs.create_draft && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
+    if: inputs.replace_130_draft && !inputs.create_draft && !inputs.rebuild_140_draft && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -51,12 +55,44 @@ jobs:
           OPUS_CODE: ${{ inputs.version_code }}
         run: python3 scripts/release/replace_opus_130_draft.py
 
+  validate-140-draft:
+    if: inputs.rebuild_140_draft && !inputs.replace_130_draft && !inputs.create_draft && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Verify the original 1.4.0 draft before allowing a new signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPUS_VERSION: ${{ inputs.version }}
+          OPUS_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          test "$OPUS_VERSION" = 1.4.0
+          test "$OPUS_CODE" = 1019
+          tags="$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git" refs/tags/opus-v1.4.0)"
+          test -z "$tags"
+          gh api "repos/$GITHUB_REPOSITORY/releases/490674390" | jq -e '
+            .id == 490674390 and .draft and (.prerelease | not) and .tag_name == "opus-v1.4.0"
+            and .target_commitish == "e4a2e1a798ea2108b7ae97c99df7dffca5074639"
+            and (.body | contains("<!-- opus-version-code: 1018 -->"))
+            and (.assets | length == 4 and all(.[]; .state == "uploaded"))
+            and (reduce .assets[] as $asset ({}; .[$asset.name] = $asset.digest)) == {
+              "OPUS-1.4.0-arm64-foss.apk": "sha256:a03a96482bd886f7475485242aff088d83bd45d8e2d546fbe0a43d75adcaffbd",
+              "OPUS-1.4.0-universal-foss.apk": "sha256:f63bbddb15b1065757d1470122af40128a866ef7b0a8be3cccd253f4c755fb92",
+              "opus-update.json": "sha256:245485469dbc2246754b1d9586a65de62411513a3c5b1b486c08e8c7e9feec18",
+              "SHA256SUMS": "sha256:99e872e53e5628c1405527d9848dca94ae9398e8a1770ee546c1a0e79c7e9594"
+            }
+          '
+
   sign:
-    needs: validate-replacement
+    needs: [validate-replacement, validate-140-draft]
     if: >-
       ${{ !cancelled() && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main' &&
-      ((!inputs.replace_130_draft && needs.validate-replacement.result == 'skipped') ||
-       (inputs.replace_130_draft && !inputs.create_draft && needs.validate-replacement.result == 'success')) }}
+      ((!inputs.replace_130_draft && !inputs.rebuild_140_draft && needs.validate-replacement.result == 'skipped' && needs.validate-140-draft.result == 'skipped') ||
+       (inputs.replace_130_draft && !inputs.create_draft && !inputs.rebuild_140_draft && needs.validate-replacement.result == 'success') ||
+       (inputs.rebuild_140_draft && !inputs.create_draft && !inputs.replace_130_draft && needs.validate-140-draft.result == 'success')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     environment: opus-production-signing
@@ -65,6 +101,7 @@ jobs:
       OPUS_CODE: ${{ inputs.version_code }}
       OPUS_NOTES: ${{ inputs.notes }}
       OPUS_REPLACE_130_DRAFT: ${{ inputs.replace_130_draft }}
+      OPUS_REBUILD_140_DRAFT: ${{ inputs.rebuild_140_draft }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -101,6 +138,9 @@ jobs:
                   if not tag.startswith("opus-v"):
                       continue
                   match = re.search(r"^<!-- opus-version-code: ([1-9][0-9]*) -->\r?$", release["body"] or "", re.M)
+                  if (os.environ["OPUS_REBUILD_140_DRAFT"] == "true" and release["id"] == 490674390
+                          and release["draft"] and tag == "opus-v1.4.0" and match and match[1] == "1018"):
+                      continue
                   if (tag == f'opus-v{os.environ["OPUS_VERSION"]}' or not match
                           or int(match[1]) >= int(os.environ["OPUS_CODE"])):
                       sys.exit(f"Conflicting release, or missing version ledger marker: {tag}")
@@ -166,7 +206,7 @@ jobs:
           retention-days: 3
 
   draft:
-    if: inputs.create_draft && !inputs.replace_130_draft
+    if: inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft
     needs: sign
     runs-on: ubuntu-24.04
     environment: opus-release-draft
@@ -193,7 +233,7 @@ jobs:
 
 
   replace-draft:
-    if: inputs.replace_130_draft && !inputs.create_draft
+    if: inputs.replace_130_draft && !inputs.create_draft && !inputs.rebuild_140_draft
     needs: sign
     runs-on: ubuntu-24.04
     timeout-minutes: 15

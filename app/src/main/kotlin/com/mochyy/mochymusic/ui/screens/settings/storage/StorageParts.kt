@@ -280,6 +280,7 @@ internal fun StorageActionButton(
     detail: String? = null,
     danger: Boolean = false,
     enabled: Boolean = true,
+    icon: Int? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Column(
@@ -295,11 +296,13 @@ internal fun StorageActionButton(
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 9.dp),
     ) {
-        Text(
-            label,
-            style = storageText(15f, FontWeight.SemiBold, if (danger) StorageDanger else OpusForeground, -0.4f),
-            textAlign = TextAlign.Center,
-        )
+        val foreground = if (danger) StorageDanger else OpusForeground
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (icon != null) androidx.compose.material3.Icon(
+                androidx.compose.ui.res.painterResource(icon), null, Modifier.size(17.dp), tint = foreground,
+            )
+            Text(label, style = storageText(15f, FontWeight.SemiBold, foreground, -0.4f), textAlign = TextAlign.Center)
+        }
         if (detail != null) {
             Text(detail, style = storageText(11f, FontWeight.Medium, StorageMuted, 0f), textAlign = TextAlign.Center)
         }

@@ -1098,6 +1098,9 @@ interface DatabaseDao {
     @Query("SELECT * FROM album_artist_map WHERE albumId = :albumId")
     fun albumArtistMaps(albumId: String): List<AlbumArtistMap>
 
+    @Query("DELETE FROM song_album_map WHERE albumId = :albumId")
+    fun clearAlbumTrackOrder(albumId: String)
+
     // Albums that group local files or explicitly added library songs.
     @Transaction
     @SuppressWarnings(RoomWarnings.QUERY_MISMATCH)
@@ -2157,9 +2160,9 @@ interface DatabaseDao {
                     .takeUnless { it == com.music.innertube.models.ReleaseKind.UNKNOWN }?.name ?: album.releaseKind,
             ),
         )
-        if (artists?.size != albumPage.album.artists?.size) {
-            artists?.forEach(::delete)
-        }
+        // A successful edition refresh replaces its ordering, including tracks removed by the source.
+        // Keep the song rows, download keys and independent playlist/like relationships intact.
+        if (albumPage.songs.isNotEmpty()) clearAlbumTrackOrder(album.id)
         albumPage.songs
             .map(SongItem::toMediaMetadata)
             .onEach(::insert)

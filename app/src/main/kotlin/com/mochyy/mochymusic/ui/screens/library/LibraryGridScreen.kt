@@ -58,7 +58,6 @@ import com.mochyy.mochymusic.ui.component.detail.TrackTitleStyle
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import com.mochyy.mochymusic.ui.screens.search.SearchHorizontalPadding
-import com.mochyy.mochymusic.ui.screens.search.rememberCollapseProgress
 
 /** One tile in the grid. */
 data class LibraryGridEntry(
@@ -84,7 +83,7 @@ fun LibraryGridScreen(
 ) {
     var query by remember { mutableStateOf(TextFieldValue()) }
     val listState = rememberLazyListState()
-    val collapse = rememberCollapseProgress(listState)
+    val collectionCover = entries.firstNotNullOfOrNull { it.thumbnailUrl }
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
     val visible = remember(entries, query.text) {
@@ -103,8 +102,8 @@ fun LibraryGridScreen(
         query = query,
         onQueryChange = { query = it },
         listState = listState,
-        collapseProvider = { collapse.value },
         pureBlack = pureBlack,
+        coverUrl = collectionCover,
         bottomInset = bottomInset,
         modifier = modifier,
     ) {

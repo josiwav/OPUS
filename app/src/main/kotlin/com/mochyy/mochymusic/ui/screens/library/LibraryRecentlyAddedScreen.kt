@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.models.displayArtists
 
 import android.content.res.Resources
@@ -73,7 +74,7 @@ private sealed interface AddedRow {
     class Heading(override val key: String, val text: String) : AddedRow
 
     @Immutable
-    class Track(val song: Song, val subtitle: String) : AddedRow {
+    class Track(val song: Song, val whenAdded: String?) : AddedRow {
         override val key = "s_${song.id}"
     }
 }
@@ -119,8 +120,7 @@ private fun addedRows(songs: List<Song>, query: String, resources: Resources): L
                 DateUtils.getRelativeTimeSpanString(millis, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE),
             )
         }
-        val subtitle = listOfNotNull(song.displayArtists.joinToString { it.name }.ifBlank { null }, whenAdded).joinToString(" • ")
-        rows += AddedRow.Track(song, subtitle)
+        rows += AddedRow.Track(song, whenAdded)
     }
     return rows
 }
@@ -205,7 +205,7 @@ fun LibraryRecentlyAddedScreen(
                         thumbnailUrl = row.song.song.thumbnailUrl,
                         songId = row.song.id,
                         title = row.song.song.title,
-                        subtitle = row.subtitle,
+                        subtitle = listOfNotNull(row.song.artistCreditText().ifBlank { null }, row.whenAdded).joinToString(" • "),
                         isActive = active,
                         isPlaying = active && isPlaying.value,
                         onClick = { if (active) playerConnection.togglePlayPause() else play(row.song, shuffle = false) },

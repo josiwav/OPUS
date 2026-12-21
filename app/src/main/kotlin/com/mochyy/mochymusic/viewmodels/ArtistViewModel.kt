@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.music.innertube.YouTube
 import com.music.innertube.models.AlbumItem
+import com.music.innertube.models.ReleaseKind
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.filterExplicit
 import com.music.innertube.models.filterVideoSongs
@@ -32,6 +33,7 @@ import com.mochyy.mochymusic.utils.dataStore
 import com.mochyy.mochymusic.utils.get
 import com.mochyy.mochymusic.utils.reportException
 import com.mochyy.mochymusic.ui.utils.resize
+import com.mochyy.mochymusic.ui.component.displayReleaseKind
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +47,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -165,6 +168,15 @@ class ArtistViewModel @Inject constructor(
 
     val release: StateFlow<ArtistRelease?> = combine(_page, _apple) { page, apple ->
         page?.let { pickRelease(it, apple) }
+    }.distinctUntilChanged().transformLatest { release ->
+        emit(release)
+        val album = release?.album ?: return@transformLatest
+        if (album.releaseKind != ReleaseKind.UNKNOWN) return@transformLatest
+        val saved = database.album(album.browseId).first()?.album?.displayReleaseKind()
+        val kind = saved?.takeUnless { it == ReleaseKind.UNKNOWN } ?: withTimeoutOrNull(5_000) {
+            YouTube.album(album.browseId, withSongs = false).getOrNull()?.album?.releaseKind
+        } ?: ReleaseKind.UNKNOWN
+        if (kind != ReleaseKind.UNKNOWN) emit(release.copy(album = album.copy(releaseKind = kind)))
     }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     /** whether the newest release is in the library, for the card's + button */
@@ -329,7 +341,8 @@ class ArtistViewModel @Inject constructor(
         val latest = apple?.latestRelease
         val matched = latest?.let { release ->
             val wanted = normalize(release.name)
-            candidates.firstOrNull { normalize(it.title) == wanted }
+            val year = release.releaseDate?.take(4)?.toIntOrNull()
+            candidates.firstOrNull { normalize(it.title) == wanted && (year == null || it.year == null || it.year == year) }
         }
         val pick = matched ?: candidates.withIndex().maxWithOrNull(
             compareBy<IndexedValue<AlbumItem>> { it.value.year ?: 0 }.thenByDescending { it.index },
@@ -349,7 +362,13 @@ class ArtistViewModel @Inject constructor(
             )
         }
 
-        val album = pick
+        val album = if (pick.releaseKind == ReleaseKind.UNKNOWN && matched != null) {
+            pick.copy(releaseKind = when {
+                latest?.isEp == true -> ReleaseKind.EP
+                latest?.isSingle == true -> ReleaseKind.SINGLE
+                else -> ReleaseKind.UNKNOWN
+            })
+        } else pick
         val date = if (matched != null) latest?.releaseDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } else null
         return ArtistRelease(
             title = album.title,

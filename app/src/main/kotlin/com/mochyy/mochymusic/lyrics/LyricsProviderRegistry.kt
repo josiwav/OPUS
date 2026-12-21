@@ -48,7 +48,10 @@ object LyricsProviderRegistry {
     // the order lyrics are really asked in: the saved one, or until someone sorts, the old single preferred pick first
     fun effectiveProviderOrder(orderString: String, preferred: PreferredLyricsProvider): List<String> {
         if (orderString.isNotBlank()) return deserializeProviderOrder(orderString)
-        val preferredName = getProviderNameForEnum(preferred)
+        // YouLyPlus was also the persisted default on earlier installs. An explicitly sorted
+        // list takes precedence above, and other legacy provider choices remain in effect.
+        val choice = if (preferred == PreferredLyricsProvider.YOULYPLUS) PreferredLyricsProvider.BETTER_LYRICS else preferred
+        val preferredName = getProviderNameForEnum(choice)
         return listOf(preferredName) + getDefaultProviderOrder().filter { it != preferredName }
     }
 

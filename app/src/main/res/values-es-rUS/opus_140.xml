@@ -17,4 +17,5 @@
     <string name="opus_end_of_release">FIN DE LA PUBLICACIÓN</string>
     <string name="opus_guide_shortcuts_help">Con Spectrum activo, da dos toques al centro. Gira la rueda para cambiar el atajo seleccionado y espera 3 segundos.</string>
     <string name="opus_guide_stickers_help">Elige y coloca una pegatina o usa una foto.</string>
+    <string name="item_kind_album">Álbum</string>
 </resources>

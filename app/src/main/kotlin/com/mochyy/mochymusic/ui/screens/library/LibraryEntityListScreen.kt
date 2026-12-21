@@ -22,7 +22,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
-import com.mochyy.mochymusic.ui.screens.search.rememberCollapseProgress
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** A flattened row: either a section header or an item. */
@@ -58,8 +57,8 @@ fun <T> LibraryEntityListScreen(
 ) {
     var query by remember { mutableStateOf(TextFieldValue()) }
     val listState = rememberLazyListState()
-    val collapse = rememberCollapseProgress(listState)
     val glide = rememberIndexGlide(listState)
+    val collectionCover = items.firstOrNull()?.let { thumbnailOf(it) }
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
     val playerConnection = LocalPlayerConnection.current
@@ -96,7 +95,7 @@ fun <T> LibraryEntityListScreen(
         buildMap {
             rows.forEachIndexed { index, row ->
                 // +1 for the leading rule item, so the rail scrolls to the right place.
-                if (row is IndexedRow.Header) put(row.section.key, index + 1)
+                if (row is IndexedRow.Header) put(row.section.key, index + 2)
             }
         }
     }
@@ -109,8 +108,8 @@ fun <T> LibraryEntityListScreen(
             query = query,
             onQueryChange = { query = it },
             listState = listState,
-            collapseProvider = { collapse.value },
             pureBlack = pureBlack,
+            coverUrl = collectionCover,
             bottomInset = bottomInset,
             trailing = trailing,
         ) {

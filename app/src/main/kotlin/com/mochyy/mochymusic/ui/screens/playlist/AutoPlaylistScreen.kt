@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.models.displayArtists
 
 import androidx.activity.compose.BackHandler
@@ -44,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -97,7 +97,7 @@ import com.mochyy.mochymusic.ui.component.detail.PlaylistEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSortControl
-import com.mochyy.mochymusic.ui.component.detail.PlaylistSearchBar
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistStatsStyle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackBones
 import com.mochyy.mochymusic.ui.component.detail.PlaylistModeBar
@@ -158,13 +158,7 @@ fun AutoPlaylistScreen(
 
     var isSearching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf(TextFieldValue()) }
-    val focusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(isSearching) {
-        if (isSearching) {
-            focusRequester.requestFocus()
-        }
-    }
 
     val (ytmSync) = rememberPreference(YtmSyncKey, true)
 
@@ -192,12 +186,7 @@ fun AutoPlaylistScreen(
     }
 
 
-    if (isSearching) {
-        BackHandler {
-            isSearching = false
-            query = TextFieldValue()
-        }
-    } else if (inSelectMode) {
+    if (!isSearching && inSelectMode) {
         BackHandler(onBack = onExitSelectionMode)
     }
 
@@ -276,10 +265,6 @@ fun AutoPlaylistScreen(
     val featuredArtists = rememberFeaturedArtists(songs, { songs.orEmpty().flatMap { it.artists } }, id = { it.id }, name = { it.name })
 
     val state = rememberLazyListState()
-    // each new search shows its matches from the first, not from wherever the last one was scrolled (#128)
-    LaunchedEffect(query.text) {
-        if (isSearching) state.scrollToItem(0)
-    }
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val pullRefreshState = rememberPullToRefreshState()
     val canRefresh = playlistType == PlaylistType.LIKE || playlistType == PlaylistType.UPLOADED
@@ -311,6 +296,7 @@ fun AutoPlaylistScreen(
 
     PlaylistDetailScaffold(
         sharedElementKey = "playlist-${viewModel.playlist}",
+        barTitle = playlist,
         coverUrl = coverUrl,
         // Liked songs has a cover of its own, the one its cards show, instead of its first song's
         cover = if (hasLikedCover) {
@@ -363,20 +349,10 @@ fun AutoPlaylistScreen(
                 )
             }
         },
-        topBarOverride = if (isSearching) {
-            {
-                PlaylistSearchBar(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = stringResource(R.string.search_in_playlist),
-                    focusRequester = focusRequester,
-                    onClose = {
-                        isSearching = false
-                        query = TextFieldValue()
-                    },
-                )
-            }
-        } else null,
+        topBarOverride = collectionSearchBar(isSearching, query, { query = it }, {
+            isSearching = false
+            query = TextFieldValue()
+        }, state, stringResource(R.string.search_in_playlist)),
         modeBar = if (inSelectMode && isLiked) {
             PlaylistModeBar.Select(
                 count = selection.size,
@@ -517,7 +493,7 @@ fun AutoPlaylistScreen(
                     thumbnailUrl = song.song.thumbnailUrl,
                     songId = song.id,
                     title = song.song.title,
-                    subtitle = "${song.displayArtists.joinToString { it.name }} • ${makeTimeString(song.song.duration * 1000L)}",
+                    subtitle = "${song.artistCreditText()} • ${makeTimeString(song.song.duration * 1000L)}",
                     isActive = active,
                     isPlaying = active && isPlaying,
                     modifier = Modifier.revealOnAppear(

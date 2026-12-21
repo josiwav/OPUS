@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.R
+import androidx.compose.ui.res.stringResource
+import com.mochyy.mochymusic.db.matchesCollectionQuery
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -60,6 +65,13 @@ fun ArtistAlbumsScreen(
     val artist by viewModel.artist.collectAsState()
     val albums by viewModel.albums.collectAsState()
     val lazyListState = rememberLazyListState()
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    val searchBar = collectionSearchBar(searching, query, { query = it }, {
+        searching = false
+        query = TextFieldValue()
+    }, lazyListState, stringResource(R.string.opus_search_collection))
+
     val glide = rememberIndexGlide(lazyListState, landing = indexLandingUnderBar())
     val revealSeen = rememberRevealSeenState()
     var isGrid by rememberSaveable { mutableStateOf(true) }
@@ -67,8 +79,12 @@ fun ArtistAlbumsScreen(
     val (cachedName, bannerUrl) = rememberArtistBanner(artist?.artist?.id)
     val name = artist?.artist?.name ?: cachedName.orEmpty()
 
-    val indexed = remember(albums, isGrid) { if (isGrid) null else indexSections(albums) { it.album.title } }
-    val rows = remember(indexed, albums) { indexed?.flatMap { it.second } ?: albums }
+    val title = if (name.isNotBlank()) "$name albums" else stringResource(R.string.item_kind_album)
+    val visible = remember(albums, query.text) {
+        albums.filter { matchesCollectionQuery(query.text.trim(), it.title, it.artists.asSequence().map { artist -> artist.name }) }
+    }
+    val indexed = remember(visible, isGrid) { if (isGrid) null else indexSections(visible) { it.album.title } }
+    val rows = remember(indexed, visible) { indexed?.flatMap { it.second } ?: visible }
     val sectionStarts = remember(indexed) {
         buildMap {
             var position = 0
@@ -90,10 +106,12 @@ fun ArtistAlbumsScreen(
         sharedElementKey = null,
         coverUrl = bannerUrl ?: albums.firstOrNull()?.album?.thumbnailUrl,
         lazyListState = lazyListState,
+        topBarOverride = searchBar,
+        barTitle = title,
         onBackClick = { navController.navigateUp() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
         overlay = {
-            if (indexed != null && rows.size >= 12) {
+            if (!searching && indexed != null && rows.size >= 12) {
                 LibraryIndexRail(
                     sections = indexed.map { it.first },
                     onSectionSelected = { key ->
@@ -104,12 +122,16 @@ fun ArtistAlbumsScreen(
             }
         },
     ) {
-        item(key = "header", contentType = "header") {
+        if (searching && query.text.isNotBlank() && visible.isEmpty()) {
+            item(key = "empty_search") { com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults(query.text) }
+        }
+        if (!searching) item(key = "header", contentType = "header") {
             ArtistSubpageHeader(
-                title = if (name.isNotBlank()) "$name albums" else "Albums",
+                title = title,
                 subtitle = "${albums.size} in your library",
                 isGrid = isGrid,
                 onGridChange = { isGrid = it },
+                onSearch = { searching = true },
             )
         }
 

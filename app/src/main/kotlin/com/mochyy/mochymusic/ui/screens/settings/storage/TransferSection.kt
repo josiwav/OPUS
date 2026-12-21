@@ -6,6 +6,16 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -71,21 +81,27 @@ internal fun TransferSection(
     val importTitle = stringResource(R.string.storage_import_title)
     val importMessage = stringResource(R.string.storage_import_message)
     val importAction = stringResource(R.string.storage_import_action)
-    Text(
-        stringResource(R.string.storage_transfer_title),
-        style = storageText(17f, FontWeight.SemiBold),
-        modifier = Modifier.padding(horizontal = 2.dp),
-    )
+    val introduction = stringResource(if (showProfileExplanation) R.string.opus_profile_transfer_heading else R.string.storage_transfer_title)
     if (showProfileExplanation) {
-        Text(
-            stringResource(R.string.opus_profile_transfer_description),
-            style = storageText(14f, FontWeight.Normal),
-            modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp),
-        )
+        val questionEnd = introduction.indexOfAny(charArrayOf('?', '？', '؟', ';'))
+        val question = if (questionEnd < 0) introduction else introduction.substring(0, questionEnd + 1)
+        val subtitle = if (questionEnd < 0) "" else introduction.substring(questionEnd + 1).trim()
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(painterResource(R.drawable.opus_profile_exchange), null, Modifier.size(94.dp, 40.dp), tint = Color.Unspecified)
+            Spacer(Modifier.height(12.dp))
+            Text(question, style = storageText(22f, FontWeight.Bold, OpusForeground), textAlign = TextAlign.Center)
+            if (subtitle.isNotBlank()) Text(subtitle, style = storageText(17f, FontWeight.SemiBold, OpusForeground),
+                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+            Text(stringResource(R.string.opus_profile_transfer_description), style = storageText(14f, FontWeight.Normal, StorageMuted),
+                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp, start = 6.dp, end = 6.dp))
+        }
+    } else {
+        Text(introduction, style = storageText(17f, FontWeight.SemiBold), modifier = Modifier.padding(horizontal = 2.dp))
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 14.dp)) {
         StorageActionButton(
             label = stringResource(R.string.storage_export_user_data),
+            icon = R.drawable.podium_share.takeIf { showProfileExplanation },
             // quiet until it's running, then it says how far along it is
             detail = when (val step = export) {
                 is TransferStep.Working -> step.progress?.let { stringResource(R.string.storage_transfer_exporting_percent, (it * 100).toInt()) }
@@ -99,6 +115,7 @@ internal fun TransferSection(
         )
         StorageActionButton(
             label = stringResource(R.string.storage_import_user_data),
+            icon = R.drawable.download.takeIf { showProfileExplanation },
             detail = when (val step = import) {
                 is TransferStep.Working -> step.progress?.let { stringResource(R.string.storage_transfer_importing_percent, (it * 100).toInt()) }
                     ?: stringResource(R.string.storage_transfer_importing)

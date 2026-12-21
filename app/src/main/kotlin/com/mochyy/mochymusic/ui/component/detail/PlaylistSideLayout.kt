@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import androidx.compose.foundation.layout.ime
+
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.BlendMode
@@ -84,6 +86,8 @@ internal fun PlaylistSideBySide(
     searchScroll: NestedScrollConnection,
     modeBar: PlaylistModeBar?,
     title: String?,
+    isAlbum: Boolean,
+    morph: () -> Float,
     shareText: String?,
     coverFillsViewport: Boolean,
     modifier: Modifier,
@@ -91,7 +95,7 @@ internal fun PlaylistSideBySide(
     content: LazyListScope.() -> Unit,
 ) {
     val surface = androidx.compose.material3.MaterialTheme.colorScheme.background
-    val albumHeaderInset = if (title != null && topBarOverride == null) collectionTopBarHeight() else 0.dp
+    val albumHeaderInset = if (isAlbum && topBarOverride == null) collectionTopBarHeight() else 0.dp
     val glassState = remember { GlassState() }
     val scope = rememberCoroutineScope()
     val direction = LocalLayoutDirection.current
@@ -99,6 +103,7 @@ internal fun PlaylistSideBySide(
     val statusTop = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
     val sides = WindowInsets.stableSystemBars.only(WindowInsetsSides.Horizontal).asPaddingValues()
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
+    val keyboardInset = if (topBarOverride != null) WindowInsets.ime.asPaddingValues().calculateBottomPadding() else 0.dp
     // the song search bar sits over the songs; they start under its measured height while it's up
     val overrideBarHeightPx = remember { mutableIntStateOf(0) }
     val selectionHeight = remember { mutableIntStateOf(0) }
@@ -125,7 +130,7 @@ internal fun PlaylistSideBySide(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .glassRoot(glassState, isActive = { modeBar != null }),
+                    .glassRoot(glassState, isActive = { modeBar != null || morph() > 0.01f }),
             ) {
                 if (fieldUrl != null) {
                     NowPlayingBackdrop(fieldUrl, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
@@ -145,7 +150,7 @@ internal fun PlaylistSideBySide(
                             else (statusTop + SideListTop - albumHeaderInset).coerceAtLeast(0.dp) +
                                 if (topBarOverride != null) overrideBarHeight else 0.dp,
                         end = contentPadding.calculateEndPadding(direction) + sides.calculateEndPadding(direction),
-                        bottom = contentPadding.calculateBottomPadding().coerceAtLeast(bottomInset),
+                        bottom = maxOf(contentPadding.calculateBottomPadding(), bottomInset, keyboardInset),
                     ),
                     modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds()
                         .nestedScroll(searchScroll)
@@ -167,8 +172,7 @@ internal fun PlaylistSideBySide(
             } else {
                 PlaylistTopBar(
                     glassState = glassState,
-                    // the cover never scrolls away on its side, so the bar stays open
-                    morph = { 0f },
+                    morph = morph,
                     coverUrl = coverUrl,
                     cover = cover,
                     background = background,
@@ -179,7 +183,7 @@ internal fun PlaylistSideBySide(
                     onSelectionHeightChanged = { selectionHeight.intValue = it },
                     title = title,
                     shareText = shareText,
-                    albumActions = title != null,
+                    albumActions = isAlbum,
                 )
             }
 

@@ -358,9 +358,11 @@ object YouTube {
             )
             return@runCatching AlbumPage(
                 album = albumItem,
-                songs = if (withSongs) albumSongs(
-                    playlistId, albumItem
-                ).getOrThrow() else emptyList(),
+                songs = if (withSongs) {
+                    val editionSongs = AlbumPage.getSongs(response, albumItem)
+                    if (editionSongs.isNotEmpty()) fillMissingAlbumCredits(editionSongs)
+                    else albumSongs(playlistId, albumItem).getOrThrow()
+                } else emptyList(),
                 otherVersions = response.contents.twoColumnBrowseResultsRenderer.secondaryContents?.sectionListRenderer?.contents
                     ?.find { it.musicCarouselShelfRenderer?.header?.musicCarouselShelfBasicHeaderRenderer?.title?.runs?.any { it.text.contains("versions", ignoreCase = true) } == true }
                     ?.musicCarouselShelfRenderer?.contents
@@ -412,8 +414,13 @@ object YouTube {
             }.orEmpty()
             continuation = response.continuationContents?.musicPlaylistShelfContinuation?.continuations?.getContinuation()
         }
+        check(continuation == null) { "Album track list is incomplete" }
+        fillMissingAlbumCredits(songs)
+    }
+
+    private suspend fun fillMissingAlbumCredits(songs: List<SongItem>): List<SongItem> {
         val withoutCredits = songs.filter { it.artists.isEmpty() }.map { it.id }
-        if (withoutCredits.isEmpty()) return@runCatching songs
+        if (withoutCredits.isEmpty()) return songs
 
         // Some album shelves hide their byline. A queue lookup provides the artists of the
         // exact track without assuming that the album's artists performed every song.
@@ -422,7 +429,7 @@ object YouTube {
                 queue(videoIds = ids).getOrNull().orEmpty()
             }.associateBy { it.id }
         }.orEmpty()
-        songs.map { song ->
+        return songs.map { song ->
             val exact = exactCredits[song.id]
             if (song.artists.isNotEmpty() || exact == null || exact.artists.isEmpty()) song
             else song.copy(

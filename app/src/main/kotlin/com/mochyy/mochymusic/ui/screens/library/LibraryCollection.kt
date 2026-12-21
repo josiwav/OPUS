@@ -86,7 +86,7 @@ import com.mochyy.mochymusic.ui.component.detail.TrackShape
 import com.mochyy.mochymusic.ui.component.detail.playlistCompactHeaderHeight
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedGroupHeader
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults
-import com.mochyy.mochymusic.ui.screens.playlist.GeneratedSearchCapsule
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.Dispatchers
@@ -217,23 +217,18 @@ fun <T> LibraryCollectionPage(
     val gridColumns = GridColumns.takeIf { savedGrid }
     val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     var searching by rememberSaveable { mutableStateOf(false) }
-    var query by remember { mutableStateOf(TextFieldValue()) }
-    val searchFocus = remember { FocusRequester() }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
+    val searchBar = collectionSearchBar(searching, query, { query = it }, {
+        searching = false
+        query = TextFieldValue()
+    }, listState, searchPlaceholder)
     // a letter picked on the rail glides in just under the collapsed bar instead of hiding behind it
     val glide = rememberIndexGlide(listState, landing = indexLandingUnderBar())
 
     val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, locale) {
         value = withContext(Dispatchers.Default) {
             layoutOf(items, toEntry, query.text, gridColumns, addedAt, locale, secondsOf)
-        }
-    }
-
-    if (searching) {
-        BackHandler {
-            searching = false
-            query = TextFieldValue()
         }
     }
 
@@ -255,10 +250,12 @@ fun <T> LibraryCollectionPage(
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
             .union(WindowInsets.ime).asPaddingValues(),
         showCover = false,
+        barTitle = title,
+        topBarOverride = searchBar,
         roundCapsule = true,
         headerHeight = playlistCompactHeaderHeight(),
         overlay = {
-            if (shown != null && shown.sections.size > 1 && query.text.isBlank()) {
+            if (shown != null && shown.sections.size > 1 && !searching) {
                 LibraryIndexRail(
                     sections = shown.sections,
                     onSectionSelected = { key ->
@@ -270,7 +267,7 @@ fun <T> LibraryCollectionPage(
             }
         },
     ) {
-        item(key = "collection_header", contentType = "header") {
+        if (!searching) item(key = "collection_header", contentType = "header") {
             PlaylistHeader(
                 title = title,
                 creators = emptyList(),
@@ -283,28 +280,10 @@ fun <T> LibraryCollectionPage(
                         CircleAction(
                             icon = R.drawable.podium_search,
                             contentDescription = stringResource(R.string.opus_search_collection),
-                            onClick = {
-                                searching = true
-                                scope.launch {
-                                    listState.animateScrollToItem(0)
-                                    runCatching { searchFocus.requestFocus() }
-                                }
-                            },
+                            onClick = { searching = true },
                         )
                         ViewSwitch(grid = savedGrid, onChange = setGrid)
                     }
-                },
-                below = if (searching) {
-                    {
-                        GeneratedSearchCapsule(
-                            query = query,
-                            onQueryChange = { query = it },
-                            placeholder = searchPlaceholder,
-                            focusRequester = searchFocus,
-                        )
-                    }
-                } else {
-                    null
                 },
             )
         }

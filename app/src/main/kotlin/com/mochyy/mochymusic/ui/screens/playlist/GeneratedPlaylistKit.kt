@@ -43,6 +43,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,16 +99,19 @@ fun GeneratedPlaylistPage(
     onMoreClick: (() -> Unit)? = null,
     sortControl: (@Composable () -> Unit)? = null,
     modeBar: PlaylistModeBar? = null,
-    searchOpen: Boolean = true,
+    searchOpen: Boolean? = null,
     onOpenSearch: (() -> Unit)? = null,
     onCloseSearch: (() -> Unit)? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
     rows: LazyListScope.() -> Unit,
 ) {
-    // the round search button beside shuffle jumps to the capsule under the buttons and opens the keyboard
-    val searchFocus = remember { FocusRequester() }
-    val scope = rememberCoroutineScope()
-    var focusOnOpen by remember { mutableStateOf(false) }
+    var internalSearchOpen by rememberSaveable { mutableStateOf(false) }
+    val searching = searchOpen ?: internalSearchOpen
+    val searchBar = collectionSearchBar(searching, query, onQueryChange, {
+        internalSearchOpen = false
+        onQueryChange(TextFieldValue())
+        onCloseSearch?.invoke()
+    }, lazyListState, searchPlaceholder)
     PlaylistDetailScaffold(
         sharedElementKey = null,
         coverUrl = coverUrl,
@@ -119,10 +124,12 @@ fun GeneratedPlaylistPage(
         roundCapsule = true,
         headerHeight = playlistCompactHeaderHeight(),
         contentPadding = contentPadding,
+        barTitle = title,
+        topBarOverride = searchBar,
         modeBar = modeBar,
         overlay = overlay,
     ) {
-        item(key = "generated_header", contentType = "header") {
+        if (!searching) item(key = "generated_header", contentType = "header") {
             PlaylistHeader(
                 title = title,
                 creators = listOfNotNull(creator?.takeIf { it.isNotBlank() }?.let { CreatorUi(name = it) }),
@@ -133,118 +140,15 @@ fun GeneratedPlaylistPage(
                 sortControl = sortControl,
                 compact = true,
                 onSearchClick = {
-                    if (!searchOpen && onOpenSearch != null) {
-                        focusOnOpen = true
-                        onOpenSearch()
-                    } else {
-                        scope.launch {
-                            lazyListState.animateScrollToItem(0)
-                            runCatching { searchFocus.requestFocus() }
-                        }
-                    }
+                    internalSearchOpen = true
+                    onOpenSearch?.invoke()
                 },
-                below = if (searchOpen) {
-                    {
-                        GeneratedSearchCapsule(
-                            query = query,
-                            onQueryChange = onQueryChange,
-                            placeholder = searchPlaceholder,
-                            focusRequester = searchFocus,
-                            onClose = onCloseSearch,
-                        )
-                        if (focusOnOpen) {
-                            LaunchedEffect(Unit) {
-                                focusOnOpen = false
-                                searchFocus.requestFocus()
-                            }
-                        }
-                    }
-                } else null,
             )
         }
         rows()
     }
 }
 
-/**
- * the Library's search capsule: 48dp, ends fully round. it's frosted white instead of the
- * Library's near-black, because these pages sit on a colour rather than on black.
- */
-@Composable
-fun GeneratedSearchCapsule(
-    query: TextFieldValue,
-    onQueryChange: (TextFieldValue) -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier,
-    focusRequester: FocusRequester = remember { FocusRequester() },
-    onClose: (() -> Unit)? = null,
-) {
-    val focusManager = LocalFocusManager.current
-    var focused by remember { mutableStateOf(false) }
-    val lightFill = if (focused) MaterialTheme.colorScheme.surfaceContainerHighest else OpusPanel
-    val fill = opusColor(Color.White.copy(alpha = if (focused) 0.16f else 0.1f), lightFill)
-    val ink = opusColor(OpusForeground, artworkForeground(lightFill))
-    val placeholderInk = opusColor(Color.White.copy(alpha = 0.5f), ink.copy(alpha = 0.72f))
-    val clearFill = opusColor(Color.White.copy(alpha = 0.16f), MaterialTheme.colorScheme.surfaceContainerHighest)
-    val clearInk = opusColor(OpusForeground, artworkForeground(clearFill))
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = PlaylistInset - 10.dp)
-            .height(SearchFieldHeight)
-            .clip(RoundedCornerShape(50))
-            .background(fill)
-            .padding(horizontal = 16.dp),
-    ) {
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (query.text.isEmpty()) {
-                Text(
-                    text = placeholder,
-                    style = TextStyle(fontSize = 15.sp),
-                    color = placeholderInk,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                singleLine = true,
-                textStyle = TextStyle(color = ink, fontSize = 15.sp),
-                cursorBrush = SolidColor(ink),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .onFocusChanged { focused = it.isFocused },
-            )
-        }
-        if (onClose != null || query.text.isNotEmpty()) {
-            Spacer(Modifier.width(8.dp))
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(clearFill)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus) {
-                        if (onClose != null) onClose() else onQueryChange(TextFieldValue())
-                    },
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.podium_close),
-                    contentDescription = stringResource(if (onClose == null) R.string.clear else R.string.close),
-                    tint = clearInk,
-                    modifier = Modifier.size(14.dp),
-                )
-            }
-        }
-    }
-}
-
-/** a day's header in History, or any other break in a generated list */
 @Composable
 fun GeneratedGroupHeader(text: String, modifier: Modifier = Modifier) {
     Text(

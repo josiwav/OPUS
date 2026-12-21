@@ -487,7 +487,7 @@ fun ArtistScreen(
                             onReleasePlay = {
                                 when {
                                     releasePlaying -> playerConnection.togglePlayPause()
-                                    releaseAlbum != null -> playerConnection.playQueue(YouTubeAlbumRadio(releaseAlbum.playlistId, collectionId = app.podium.opusAlbumPlaybackId(releaseAlbum.browseId)))
+                                    releaseAlbum != null -> playerConnection.playQueue(YouTubeAlbumRadio(releaseAlbum))
                                     releaseSong != null -> playSong(releaseSong)
                                 }
                             },

@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.models.artistCreditText
+import com.mochyy.mochymusic.db.matchesCollectionQuery
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
+import androidx.compose.ui.text.input.TextFieldValue
 import com.mochyy.mochymusic.utils.displayArtwork
 
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -134,14 +138,14 @@ fun ArtistItemsScreen(
     val pageTitle by viewModel.title.collectAsState()
     val itemsPage by viewModel.itemsPage.collectAsState()
     val loadFailed by viewModel.loadFailed.collectAsState()
-    val items = remember(itemsPage) { itemsPage?.items.orEmpty().distinctBy { it.id } }
-    val kind = remember(items) { kindOf(items) }
+    val allItems = remember(itemsPage) { itemsPage?.items.orEmpty().distinctBy { it.id } }
+    val kind = remember(allItems) { kindOf(allItems) }
 
     val (bannerName, bannerUrl) = rememberArtistBanner(viewModel.artistId)
     val artistName = bannerName.orEmpty()
     // the videos page wears a video's own frame instead of the artist's banner
     val coverUrl = if (kind == ItemsKind.Videos) {
-        items.firstOrNull()?.id?.let { "https://i.ytimg.com/vi/$it/hq720.jpg" }
+        allItems.firstOrNull()?.id?.let { "https://i.ytimg.com/vi/$it/hq720.jpg" }
     } else {
         bannerUrl
     }
@@ -158,6 +162,13 @@ fun ArtistItemsScreen(
     val gridMode = isGrid ?: (kind == ItemsKind.Albums || kind == ItemsKind.Playlists || kind == ItemsKind.Artists)
 
     val lazyListState = rememberLazyListState()
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    val searchBar = collectionSearchBar(searching, query, { query = it }, {
+        searching = false
+        query = TextFieldValue()
+    }, lazyListState, stringResource(R.string.opus_search_collection))
+
     val glide = rememberIndexGlide(lazyListState, landing = indexLandingUnderBar())
     val revealSeen = rememberRevealSeenState()
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
@@ -167,6 +178,15 @@ fun ArtistItemsScreen(
             .collect { if (it) viewModel.loadMore() }
     }
 
+    val items = remember(allItems, query.text) {
+        val text = query.text.trim()
+        allItems.filter { item ->
+            when (item) {
+                is SongItem -> matchesCollectionQuery(text, item.title, item.artists.asSequence().map { it.name }, item.album?.name)
+                else -> item.title.contains(text, ignoreCase = true) || cellSubtitle(item)?.contains(text, ignoreCase = true) == true
+            }
+        }
+    }
     val songs = remember(items) { items.filterIsInstance<SongItem>() }
     val isThisQueue = heading.isNotBlank() && queueTitle == heading
     var shuffleSelected by rememberPreference(ArtistPlaybackShuffleKey, false)
@@ -238,10 +258,12 @@ fun ArtistItemsScreen(
         coverUrl = coverUrl,
         fadeArtworkToSurface = true,
         lazyListState = lazyListState,
+        topBarOverride = searchBar,
+        barTitle = heading,
         onBackClick = { navController.navigateUp() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
         overlay = {
-            if (indexed != null && rows.size >= 12) {
+            if (!searching && indexed != null && rows.size >= 12) {
                 LibraryIndexRail(
                     sections = indexed.map { it.first },
                     onSectionSelected = { key ->
@@ -262,7 +284,7 @@ fun ArtistItemsScreen(
             return@PlaylistDetailScaffold
         }
 
-        item(key = "header", contentType = "header") {
+        if (!searching) item(key = "header", contentType = "header") {
             if (kind == ItemsKind.Songs) {
                 PlaylistHeader(
                     title = heading,
@@ -283,6 +305,7 @@ fun ArtistItemsScreen(
                     },
                     onShuffleClick = { shuffleSelected = !shuffleSelected },
                     shuffleSelected = shuffleSelected,
+                    onSearchClick = { searching = true },
                     onCreatorClick = { creator -> creator.artistId?.let { navController.navigate("artist/$it") } },
                 )
             } else {
@@ -292,6 +315,7 @@ fun ArtistItemsScreen(
                     // the artists' page is a grid of faces only
                     isGrid = if (kind == ItemsKind.Artists) null else gridMode,
                     onGridChange = { isGrid = it },
+                    onSearch = { searching = true },
                 )
             }
         }
@@ -310,7 +334,7 @@ fun ArtistItemsScreen(
                         songId = song.id,
                         title = song.title,
                         subtitle = listOfNotNull(
-                            song.album?.name ?: song.artists.joinToString { it.name },
+                            song.artistCreditText(),
                             song.duration?.let { makeTimeString(it * 1000L) },
                         ).joinToString(" • "),
                         isActive = active,

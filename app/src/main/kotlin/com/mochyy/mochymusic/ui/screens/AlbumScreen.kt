@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.models.displayArtists
 
 import com.mochyy.mochymusic.db.matchesCollectionQuery
@@ -44,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -65,7 +65,7 @@ import com.mochyy.mochymusic.ui.component.displayReleaseKind
 import com.mochyy.mochymusic.constants.HideExplicitKey
 import com.mochyy.mochymusic.constants.HideVideoSongsKey
 import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.extensions.toMediaItem
+import com.mochyy.mochymusic.extensions.toEditionMediaItem
 import com.mochyy.mochymusic.playback.queues.LocalAlbumRadio
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
 import com.mochyy.mochymusic.ui.component.HomeCardSpacing
@@ -81,7 +81,7 @@ import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSectionTitle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistStatsStyle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackBones
-import com.mochyy.mochymusic.ui.component.detail.PlaylistSearchBar
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackRow
 import com.mochyy.mochymusic.ui.component.detail.rememberFeaturedArtists
 import com.mochyy.mochymusic.ui.component.detail.playlistCoverHeight
@@ -139,7 +139,6 @@ fun AlbumScreen(
     // the album's own song search, from the round button beside shuffle
     var isSearching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
-    val focusRequester = remember { FocusRequester() }
     val albumTitle = albumWithSongs?.album?.title
     val shownSongs = remember(filteredSongs, albumTitle, isSearching, query.text) {
         val typed = query.text.trim()
@@ -151,16 +150,6 @@ fun AlbumScreen(
             }
         }
     }
-    val closeSearch = {
-        isSearching = false
-        query = TextFieldValue()
-    }
-    if (isSearching) {
-        BackHandler(onBack = closeSearch)
-    }
-
-
-
     val lazyListState = rememberLazyListState()
     val revealSeen = rememberRevealSeenState()
     val album = albumWithSongs
@@ -211,17 +200,10 @@ fun AlbumScreen(
                 }
             }
         },
-        topBarOverride = if (isSearching) {
-            {
-                PlaylistSearchBar(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = stringResource(R.string.search_in_album),
-                    focusRequester = focusRequester,
-                    onClose = closeSearch,
-                )
-            }
-        } else null,
+        topBarOverride = collectionSearchBar(isSearching, query, { query = it }, {
+            isSearching = false
+            query = TextFieldValue()
+        }, lazyListState, stringResource(R.string.search_in_album)),
     ) {
         if (album == null || album.songs.isEmpty()) {
             item(key = "loading_header") {
@@ -293,16 +275,16 @@ fun AlbumScreen(
             SongSwipeBox(
                 modifier = Modifier.animateItem(),
                 library = { librarySwipeAction(song.song) },
-                queue = { queueSwipeAction { song.toMediaItem() } },
+                queue = { queueSwipeAction { song.toEditionMediaItem(album.album) } },
             ) {
-                val active = song.id == mediaMetadata?.id
+                val active = song.id == mediaMetadata?.id && mediaMetadata?.album?.id == album.album.id
                 PlaylistTrackRow(
                     thumbnailUrl = null,
                     showCover = false,
                     songId = song.id,
                     title = song.song.title,
                     explicit = song.song.explicit,
-                    subtitle = "${song.displayArtists.joinToString { it.name }} • ${makeTimeString(song.song.duration * 1000L)}",
+                    subtitle = "${song.artistCreditText()} • ${makeTimeString(song.song.duration * 1000L)}",
                     isActive = active,
                     isPlaying = active && isPlaying,
                     modifier = Modifier.revealOnAppear(
@@ -311,7 +293,7 @@ fun AlbumScreen(
                         delayMillis = minOf(position, 8) * 28,
                     ),
                     onClick = {
-                        if (song.id == mediaMetadata?.id) {
+                        if (active) {
                             playerConnection.togglePlayPause()
                         } else {
                             // the index in the whole album, which hidden songs may have shifted

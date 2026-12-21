@@ -94,6 +94,7 @@ internal fun ArtistSubpageHeader(
     isGrid: Boolean?,
     onGridChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onSearch: (() -> Unit)? = null,
 ) {
     Box(
         contentAlignment = Alignment.BottomStart,
@@ -111,6 +112,11 @@ internal fun ArtistSubpageHeader(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+                if (onSearch != null) {
+                    Spacer(Modifier.width(10.dp))
+                    LayoutToggle(R.drawable.podium_search, false,
+                        androidx.compose.ui.res.stringResource(R.string.opus_search_collection), onSearch)
+                }
                 if (isGrid != null) {
                     Spacer(Modifier.width(10.dp))
                     LayoutToggle(icon = R.drawable.grid_view, selected = isGrid, description = "Grid") { onGridChange(true) }

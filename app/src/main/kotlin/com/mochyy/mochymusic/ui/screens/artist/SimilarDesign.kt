@@ -5,6 +5,23 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import kotlinx.coroutines.launch
+
+import com.mochyy.mochymusic.models.artistCreditText
+import com.mochyy.mochymusic.db.matchesCollectionQuery
+import com.mochyy.mochymusic.ui.component.detail.CircleAction
+import com.mochyy.mochymusic.ui.component.detail.clipBehindSelection
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
+import com.mochyy.mochymusic.ui.component.detail.PlaylistTopBar
+import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.GlassState
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import com.mochyy.mochymusic.ui.theme.DarkArtworkSystemBars
 import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
@@ -28,6 +45,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -174,6 +192,27 @@ internal fun SimilarPage(
     val bandHeight = (LocalConfiguration.current.screenHeightDp * 0.42f).dp
     val bandHeightPx = with(LocalDensity.current) { bandHeight.toPx().coerceAtLeast(1f) }
     val listState = rememberLazyListState()
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    val searchBar = collectionSearchBar(searching, query, { query = it }, {
+        searching = false
+        query = TextFieldValue()
+    }, listState, stringResource(R.string.opus_search_collection))
+    var searchBarHeight by remember { mutableIntStateOf(0) }
+    val searchPadding = with(LocalDensity.current) { searchBarHeight.toDp() }
+    val bottom = maxOf(LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding(),
+        WindowInsets.ime.asPaddingValues().calculateBottomPadding())
+    val visible = remember(groups, query.text) {
+        val text = query.text.trim()
+        if (text.isBlank()) groups else groups?.copy(
+            artists = groups.artists.filter { it.title.contains(text, true) },
+            playlists = groups.playlists.filter { it.title.contains(text, true) || it.author?.name?.contains(text, true) == true },
+            songs = groups.songs.filter { matchesCollectionQuery(text, it.title, it.artists.asSequence().map { artist -> artist.name }, it.album?.name) },
+            albums = groups.albums.filter { matchesCollectionQuery(text, it.title, it.artists.orEmpty().asSequence().map { artist -> artist.name }) },
+        )
+    }
+    val glassState = remember { GlassState() }
+
     val revealSeen = rememberRevealSeenState()
     val scrollProgress = remember(listState, bandHeightPx) {
         derivedStateOf {
@@ -232,6 +271,7 @@ internal fun SimilarPage(
 
     CompositionLocalProvider(LocalArtworkForeground provides ink) {
     Box(Modifier.fillMaxSize().background(surface)) {
+        Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { morph.value > 0.01f })) {
         if (hasArtwork) {
             NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value })
             ArtistBanner(
@@ -254,31 +294,31 @@ internal fun SimilarPage(
                 val screenWidth = maxWidth
                 LazyColumn(
                     state = listState,
-                    contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
-                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(top = if (searching) searchPadding else 0.dp, bottom = bottom),
+                    modifier = Modifier.fillMaxSize().clipBehindSelection(searching) { searchBarHeight },
                 ) {
-                    item(key = "band", contentType = "band") {
+                    if (!searching) item(key = "band", contentType = "band") {
                         SimilarTitleBand(
                             smallLine = smallLine,
                             bigLine = bigLine,
                             height = bandHeight,
                         )
                     }
-                    item(key = "start_of_line") {
+                    if (!searching) item(key = "start_of_line") {
                         StartOfTheLine(modifier = Modifier.padding(top = 6.dp))
                     }
 
-                    if (groups == null) {
+                    if (visible == null) {
                         item(key = "loading") {
                             Column(modifier = Modifier.padding(top = 20.dp)) { PlaylistTrackBones(rows = 6) }
                         }
                         return@LazyColumn
                     }
 
-                    if (groups.artists.isNotEmpty()) {
+                    if (visible.artists.isNotEmpty()) {
                         item(key = "artists") {
                             FeaturedArtistsRow(
-                                artists = groups.artists.map {
+                                artists = visible.artists.map {
                                     FeaturedArtistUi(id = it.id, name = it.title, thumbnailUrl = it.thumbnail?.resize(300, 300))
                                 },
                                 onArtistClick = { artist -> navController.navigate("artist/${artist.id}") },
@@ -291,7 +331,7 @@ internal fun SimilarPage(
                         }
                     }
 
-                    if (groups.playlists.isNotEmpty()) {
+                    if (visible.playlists.isNotEmpty()) {
                         item(key = "playlists_title") {
                             PlaylistSectionTitle(
                                 title = playlistsTitle,
@@ -305,7 +345,7 @@ internal fun SimilarPage(
                                 horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
                                 modifier = Modifier.revealOnAppear(key = "playlists", seenState = revealSeen),
                             ) {
-                                items(groups.playlists, key = { it.id }) { playlist ->
+                                items(visible.playlists, key = { it.id }) { playlist ->
                                     TallPlaylistCard(
                                         playlist = playlist,
                                         onClick = { open(playlist) },
@@ -316,7 +356,7 @@ internal fun SimilarPage(
                         }
                     }
 
-                    if (groups.songs.isNotEmpty() || deepLoading) {
+                    if (visible.songs.isNotEmpty() || deepLoading) {
                         item(key = "songs_title") {
                             PlaylistSectionTitle(
                                 title = songsTitle,
@@ -325,11 +365,11 @@ internal fun SimilarPage(
                             )
                         }
                         item(key = "songs") {
-                            if (groups.songs.isEmpty()) {
+                            if (visible.songs.isEmpty()) {
                                 PlaylistTrackBones(rows = 3)
                             } else {
                                 PagedSongGrid(
-                                    songs = groups.songs,
+                                    songs = visible.songs,
                                     screenWidth = screenWidth,
                                     activeId = mediaMetadata?.id,
                                     isPlaying = isPlaying,
@@ -341,7 +381,7 @@ internal fun SimilarPage(
                         }
                     }
 
-                    if (groups.albums.isNotEmpty()) {
+                    if (visible.albums.isNotEmpty()) {
                         item(key = "albums_title") {
                             PlaylistSectionTitle(
                                 title = albumsTitle,
@@ -355,7 +395,7 @@ internal fun SimilarPage(
                                 horizontalArrangement = Arrangement.spacedBy(HomeCardSpacing),
                                 modifier = Modifier.revealOnAppear(key = "albums", seenState = revealSeen),
                             ) {
-                                items(groups.albums, key = { it.id }) { album ->
+                                items(visible.albums, key = { it.id }) { album ->
                                     val active = album.id == mediaMetadata?.album?.id
                                     HomeCoverCard(
                                         title = album.title,
@@ -379,8 +419,8 @@ internal fun SimilarPage(
                         }
                     }
 
-                    if (!deepLoading && groups.artists.isEmpty() && groups.playlists.isEmpty() &&
-                        groups.songs.isEmpty() && groups.albums.isEmpty()
+                    if (!deepLoading && visible.artists.isEmpty() && visible.playlists.isEmpty() &&
+                        visible.songs.isEmpty() && visible.albums.isEmpty()
                     ) {
                         item(key = "empty") {
                             Text(
@@ -399,16 +439,23 @@ internal fun SimilarPage(
             }
         }
 
-        ArtistStatusScrim(!LocalOpusDarkTheme.current && hasArtwork, background) { scrollProgress.value }
-        ArtistTopBar(
-            morph = { morph.value },
-            title = bigLine,
-            background = background,
-            profileImage = profilePic.ifBlank { null },
-            onBackClick = { navController.navigateUp() },
-            onProfileClick = { navController.navigateToTab("settings") },
-            onSettingsClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
-        )
+        }
+        if (searchBar != null) {
+            Box(Modifier.fillMaxWidth().onSizeChanged { searchBarHeight = it.height }) { searchBar() }
+        } else {
+            PlaylistTopBar(
+                glassState = glassState, morph = { morph.value }, coverUrl = bandImageUrl, cover = null,
+                background = background, onBackClick = { navController.navigateUp() }, onMoreClick = null,
+                onMiniCoverClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
+                title = bigLine, artworkBehindBar = hasArtwork, pageSurface = surface,
+                artworkFade = { fade.value }, trailingWidth = 132.dp,
+                trailing = {
+                    CircleAction(R.drawable.podium_search, stringResource(R.string.opus_search_collection), onClick = { searching = true })
+                    com.mochyy.mochymusic.ui.screens.HomeProfileButton(profilePic.ifBlank { null }) { navController.navigateToTab("settings") }
+                    com.mochyy.mochymusic.ui.screens.HomeSettingsButton(onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) })
+                },
+            )
+        }
     }
     }
 }
@@ -588,7 +635,7 @@ internal fun PagedSongGrid(
                     thumbnailUrl = song.thumbnail,
                     songId = song.id,
                     title = song.title,
-                    subtitle = song.artists.joinToString { it.name },
+                    subtitle = song.artistCreditText(),
                     isActive = active,
                     isPlaying = active && isPlaying,
                     onClick = { onClick(song) },

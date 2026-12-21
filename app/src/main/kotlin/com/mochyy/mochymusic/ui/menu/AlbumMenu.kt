@@ -78,7 +78,7 @@ import com.mochyy.mochymusic.constants.ListThumbnailSize
 import com.mochyy.mochymusic.db.entities.Album
 import com.mochyy.mochymusic.db.entities.SpeedDialItem
 import com.mochyy.mochymusic.db.entities.Song
-import com.mochyy.mochymusic.extensions.toMediaItem
+import com.mochyy.mochymusic.extensions.toEditionMediaItem
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.ui.component.AlbumListItem
@@ -317,7 +317,7 @@ fun AlbumMenu(
                                     playerConnection.playQueue(
                                         ListQueue(
                                             title = album.album.title,
-                                            items = songs.map(Song::toMediaItem),
+                                            items = songs.map { it.toEditionMediaItem(album.album) },
                                             collectionId = app.podium.opusAlbumPlaybackId(album.album.id, album.album.isLocal),
                                         )
                                     )
@@ -343,7 +343,7 @@ fun AlbumMenu(
                                     playerConnection.playQueue(
                                         ListQueue(
                                             title = album.album.title,
-                                            items = songs.shuffled().map(Song::toMediaItem),
+                                            items = songs.shuffled().map { it.toEditionMediaItem(album.album) },
                                             collectionId = app.podium.opusAlbumPlaybackId(album.album.id, album.album.isLocal),
                                         )
                                     )
@@ -425,7 +425,7 @@ fun AlbumMenu(
                             },
                             onClick = {
                                 onDismiss()
-                                playerConnection.playNext(songs.map { it.toMediaItem() })
+                                playerConnection.playNext(songs.map { it.toEditionMediaItem(album.album) })
                             }
                         )
                     } else null,
@@ -441,7 +441,7 @@ fun AlbumMenu(
                             },
                             onClick = {
                                 onDismiss()
-                                playerConnection.addToQueue(songs.map { it.toMediaItem() })
+                                playerConnection.addToQueue(songs.map { it.toEditionMediaItem(album.album) })
                             }
                         )
                     } else null,

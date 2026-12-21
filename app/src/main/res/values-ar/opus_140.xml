@@ -16,4 +16,5 @@
     <string name="opus_end_of_ep">نهاية EP</string>
     <string name="opus_end_of_release">نهاية الإصدار</string>
     <string name="opus_vintage_sticker_controls">اختر ملصقًا أو استخدم صورة. اسحب لتحريكه. استخدم إصبعين لتدويره أو تغيير حجمه.</string>
+    <string name="item_kind_album">ألبوم</string>
 </resources>

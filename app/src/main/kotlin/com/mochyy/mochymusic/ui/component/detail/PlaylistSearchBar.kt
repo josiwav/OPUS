@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -31,6 +33,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -58,6 +61,31 @@ private val FieldTextCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
     TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.2).sp),
 )
 private val FieldText: TextStyle get() = FieldTextCache.current()
+
+@Composable
+internal fun collectionSearchBar(
+    open: Boolean,
+    query: TextFieldValue,
+    onQueryChange: (TextFieldValue) -> Unit,
+    onClose: () -> Unit,
+    listState: LazyListState,
+    placeholder: String,
+): (@Composable () -> Unit)? {
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val close = {
+        focusManager.clearFocus(force = true)
+        keyboard?.hide()
+        onClose()
+    }
+    BackHandler(enabled = open, onBack = close)
+    LaunchedEffect(open, query.text) {
+        if (open) listState.scrollToItem(0)
+    }
+    if (!open) return null
+    return { PlaylistSearchBar(query, onQueryChange, placeholder, close, focus) }
+}
 
 // the list's own song search across the top of a playlist or album: the field in a pill and a round close beside it, the cover softened behind
 @Composable

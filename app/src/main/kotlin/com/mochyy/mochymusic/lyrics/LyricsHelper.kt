@@ -38,16 +38,22 @@ constructor(
 
     private suspend fun resolveLyricsProviders(): List<LyricsProvider> {
         val preferences = context.dataStore.data.first()
-        val preferred = preferences[PreferredLyricsProviderKey].toEnum(PreferredLyricsProvider.YOULYPLUS)
+        val preferred = preferences[PreferredLyricsProviderKey].toEnum(PreferredLyricsProvider.BETTER_LYRICS)
         return LyricsProviderRegistry.effectiveProviderOrder(preferences[LyricsProviderOrderKey].orEmpty(), preferred)
             .mapNotNull { LyricsProviderRegistry.getProviderByName(it) }
     }
 
     // the app behaviour switch that lets the saved provider order beat the feature count
-    private suspend fun isOrderOverridden(): Boolean =
-        context.dataStore.data.first()[LyricsOrderOverrideKey] ?: false
+    private suspend fun isOrderOverridden(): Boolean {
+        val preferences = context.dataStore.data.first()
+        if (preferences[LyricsOrderOverrideKey] == true) return true
+        val preferred = preferences[PreferredLyricsProviderKey].toEnum(PreferredLyricsProvider.BETTER_LYRICS)
+        return preferences[LyricsProviderOrderKey].isNullOrBlank() &&
+            preferred in setOf(PreferredLyricsProvider.BETTER_LYRICS, PreferredLyricsProvider.YOULYPLUS)
+    }
 
-    private val cache = LruCache<String, List<LyricsResult>>(MAX_CACHE_SIZE)
+    private data class LyricsLookup(val mediaId: String, val album: String?, val duration: Int)
+    private val cache = LruCache<LyricsLookup, List<LyricsResult>>(MAX_CACHE_SIZE)
     private val bestCache = LruCache<String, LyricsWithProvider>(MAX_CACHE_SIZE)
     private var currentLyricsJob: Job? = null
 
@@ -490,7 +496,7 @@ constructor(
     ) {
         currentLyricsJob?.cancel()
 
-        val cacheKey = "$songArtists-$songTitle".replace(" ", "")
+        val cacheKey = LyricsLookup(mediaId, album, duration)
         cache.get(cacheKey)?.let { results ->
             results.forEach {
                 callback(it)

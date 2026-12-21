@@ -8,6 +8,7 @@ import com.music.innertube.YouTube
 import com.music.innertube.models.WatchEndpoint
 import com.mochyy.mochymusic.db.entities.AlbumWithSongs
 import com.mochyy.mochymusic.extensions.toMediaItem
+import com.mochyy.mochymusic.extensions.toEditionMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.withContext
@@ -33,7 +34,7 @@ class LocalAlbumRadio(
     override suspend fun getInitialStatus(): Queue.Status = withContext(IO) {
         Queue.Status(
             title = albumWithSongs.album.title,
-            items = albumWithSongs.songs.map { it.toMediaItem() },
+            items = albumWithSongs.songs.map { it.toEditionMediaItem(albumWithSongs.album) },
             mediaItemIndex = startIndex
         )
     }
@@ -42,12 +43,14 @@ class LocalAlbumRadio(
 
     override suspend fun nextPage(): List<MediaItem> = withContext(IO) {
         if (!firstTimeLoaded) {
-            playlistId = YouTube.album(albumWithSongs.album.id).getOrThrow().album.playlistId
+            playlistId = albumWithSongs.album.playlistId?.takeIf(String::isNotBlank)
+                ?: YouTube.album(albumWithSongs.album.id, withSongs = false).getOrThrow().album.playlistId
             val nextResult = YouTube.next(endpoint, continuation).getOrThrow()
             continuation = nextResult.continuation
             firstTimeLoaded = true
+            val existingIds = albumWithSongs.songs.mapTo(HashSet()) { it.id }
             return@withContext nextResult.items
-                .drop(albumWithSongs.songs.size)
+                .filterNot { it.id in existingIds }
                 .map { it.toMediaItem() }
         }
         val nextResult = YouTube.next(endpoint, continuation).getOrThrow()

@@ -443,9 +443,10 @@ fun SongListItem(
     backgroundColor: Color = Color.Unspecified,
     contentPadding: PaddingValues = DefaultListContentPadding,
 ) {
-    val subtitle = remember(song.id, song.song.duration, song.artists) {
+    val artistText = song.artistCreditText()
+    val subtitle = remember(song.song.duration, artistText) {
         joinByBullet(
-            song.displayArtists.joinToString { it.name },
+            artistText,
             makeTimeString(song.song.duration * 1000L)
         )
     }
@@ -525,9 +526,10 @@ fun SongGridItem(
         )
     },
     subtitle = {
-        val subtitle = remember(song.id, song.song.duration, song.artists) {
+        val artistText = song.artistCreditText()
+        val subtitle = remember(song.song.duration, artistText) {
             joinByBullet(
-                song.displayArtists.joinToString { it.name },
+                artistText,
                 makeTimeString(song.song.duration * 1000L)
             )
         }

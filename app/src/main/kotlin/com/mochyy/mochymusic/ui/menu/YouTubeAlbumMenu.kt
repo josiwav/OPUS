@@ -68,7 +68,7 @@ import com.mochyy.mochymusic.constants.ListItemHeight
 import com.mochyy.mochymusic.constants.ListThumbnailSize
 import com.mochyy.mochymusic.db.entities.SpeedDialItem
 import com.mochyy.mochymusic.db.entities.Song
-import com.mochyy.mochymusic.extensions.toMediaItem
+import com.mochyy.mochymusic.extensions.toEditionMediaItem
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.YouTubeAlbumRadio
 import com.mochyy.mochymusic.ui.component.ListDialog
@@ -292,7 +292,7 @@ fun YouTubeAlbumMenu(
                                 onDismiss()
                                 album?.songs?.let { songs ->
                                     if (songs.isNotEmpty()) {
-                                        playerConnection.playQueue(YouTubeAlbumRadio(albumItem.playlistId, collectionId = app.podium.opusAlbumPlaybackId(albumItem.browseId)))
+                                        playerConnection.playQueue(YouTubeAlbumRadio(albumItem))
                                     }
                                 }
                             }
@@ -311,7 +311,7 @@ fun YouTubeAlbumMenu(
                                 onDismiss()
                                 album?.songs?.let { songs ->
                                     if (songs.isNotEmpty()) {
-                                        playerConnection.playQueue(YouTubeAlbumRadio(albumItem.playlistId, collectionId = app.podium.opusAlbumPlaybackId(albumItem.browseId)))
+                                        playerConnection.playQueue(YouTubeAlbumRadio(albumItem))
                                     }
                                 }
                             }
@@ -388,8 +388,7 @@ fun YouTubeAlbumMenu(
                             },
                             onClick = {
                                 album
-                                    ?.songs
-                                    ?.map { it.toMediaItem() }
+                                    ?.let { edition -> edition.songs.map { it.toEditionMediaItem(edition.album) } }
                                     ?.let(playerConnection::playNext)
                                 onDismiss()
                             }
@@ -407,8 +406,7 @@ fun YouTubeAlbumMenu(
                             },
                             onClick = {
                                 album
-                                    ?.songs
-                                    ?.map { it.toMediaItem() }
+                                    ?.let { edition -> edition.songs.map { it.toEditionMediaItem(edition.album) } }
                                     ?.let(playerConnection::addToQueue)
                                 onDismiss()
                             }

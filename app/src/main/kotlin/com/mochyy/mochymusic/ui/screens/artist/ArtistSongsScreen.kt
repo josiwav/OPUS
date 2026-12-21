@@ -2,6 +2,12 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import com.mochyy.mochymusic.db.matchesCollectionQuery
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -69,12 +75,22 @@ fun ArtistSongsScreen(
     val artist by viewModel.artist.collectAsState()
     val songs by viewModel.songs.collectAsState()
     val lazyListState = rememberLazyListState()
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    val searchBar = collectionSearchBar(searching, query, { query = it }, {
+        searching = false
+        query = TextFieldValue()
+    }, lazyListState, stringResource(R.string.opus_search_collection))
+
     val revealSeen = rememberRevealSeenState()
 
     val artistId = artist?.artist?.id
     val (cachedName, bannerUrl) = rememberArtistBanner(artistId)
     val name = artist?.artist?.name ?: cachedName.orEmpty()
     val title = if (name.isNotBlank()) "$name in your library" else stringResource(R.string.songs)
+    val visible = remember(songs, query.text) {
+        songs.filter { matchesCollectionQuery(query.text.trim(), it.title, it.artists.asSequence().map { artist -> artist.name }, it.song.albumName) }
+    }
     val totalSeconds = remember(songs) { songs.sumOf { it.song.duration } }
     val isThisQueue = queueTitle == title
 
@@ -88,10 +104,15 @@ fun ArtistSongsScreen(
         sharedElementKey = null,
         coverUrl = bannerUrl ?: songs.firstOrNull()?.song?.thumbnailUrl,
         lazyListState = lazyListState,
+        topBarOverride = searchBar,
+        barTitle = title,
         onBackClick = { navController.navigateUp() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
     ) {
-        item(key = "header", contentType = "header") {
+        if (searching && query.text.isNotBlank() && visible.isEmpty()) {
+            item(key = "empty_search") { com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults(query.text) }
+        }
+        if (!searching) item(key = "header", contentType = "header") {
             PlaylistHeader(
                 title = title,
                 creators = listOfNotNull(
@@ -101,6 +122,7 @@ fun ArtistSongsScreen(
                 isPlaying = isThisQueue && isPlaying,
                 onPlayClick = { if (isThisQueue) playerConnection.togglePlayPause() else play() },
                 onShuffleClick = { play(shuffled = true) },
+                onSearchClick = { searching = true },
                 onCreatorClick = { creator -> creator.artistId?.let { navController.navigate("artist/$it") } },
                 sortControl = {
                     PlaylistSortControl(
@@ -123,7 +145,7 @@ fun ArtistSongsScreen(
             )
         }
 
-        itemsIndexed(songs, key = { _, song -> song.id }, contentType = { _, _ -> "track" }) { index, song ->
+        itemsIndexed(visible, key = { _, song -> song.id }, contentType = { _, _ -> "track" }) { index, song ->
             SongSwipeBox(
                 modifier = Modifier.animateItem(),
                 library = { librarySwipeAction(song.song) },
@@ -139,7 +161,7 @@ fun ArtistSongsScreen(
                     isPlaying = active && isPlaying,
                     modifier = Modifier.revealOnAppear(key = "song_${song.id}", seenState = revealSeen, delayMillis = minOf(index, 8) * 28),
                     onClick = {
-                        if (song.id == mediaMetadata?.id) playerConnection.togglePlayPause() else play(startIndex = index)
+                        if (song.id == mediaMetadata?.id) playerConnection.togglePlayPause() else play(startIndex = songs.indexOfFirst { it.id == song.id }.coerceAtLeast(0))
                     },
                     onLongClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -156,7 +178,7 @@ fun ArtistSongsScreen(
             }
         }
 
-        if (songs.isNotEmpty()) {
+        if (!searching && songs.isNotEmpty()) {
             item(key = "end_of_line") {
                 PlaylistEndOfLine(songCount = songs.size, totalSeconds = totalSeconds)
             }

@@ -49,6 +49,7 @@ data class AppleRelease(
     val artworkUrl: String?,
     val isSingle: Boolean,
     val trackCount: Int?,
+    val isEp: Boolean = false,
 )
 
 /** a sized url from an mzstatic {w}x{h} template, png or webp as format keeps transparency */
@@ -232,6 +233,7 @@ object AppleMusicArtistBackgroundProvider {
                     artworkUrl = release["artwork"]?.jsonObject?.get("url")?.jsonPrimitive?.contentOrNull,
                     isSingle = release["isSingle"]?.jsonPrimitive?.contentOrNull == "true",
                     trackCount = release["trackCount"]?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
+                    isEp = name.endsWith(" - EP", ignoreCase = true),
                 )
             }
 

@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.detail.collectionHeaderGradient
+
 import com.mochyy.mochymusic.ui.utils.collectionBackClick
 
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
@@ -625,7 +627,9 @@ private fun ReleaseCard(
                     Text(
                         text = release.album?.let { album ->
                             listOfNotNull(
-                                stringResource(com.mochyy.mochymusic.ui.component.releaseKindLabel(album.releaseKind)),
+                                album.releaseKind.takeUnless { it == com.music.innertube.models.ReleaseKind.UNKNOWN }?.let {
+                                    stringResource(com.mochyy.mochymusic.ui.component.releaseKindLabel(it))
+                                },
                                 release.trackCount?.let { count ->
                                     androidx.compose.ui.res.pluralStringResource(R.plurals.n_song, count, count)
                                 },
@@ -804,11 +808,7 @@ internal fun ArtistTopBar(
                 Modifier
                     .fillMaxWidth()
                     .height(statusBarTop + 96.dp)
-                    .drawWithCache {
-                        val base = background.value
-                        val backdrop = Brush.verticalGradient(0f to base, 0.62f to base, 1f to Color.Transparent)
-                        onDrawBehind { drawRect(backdrop, alpha = morph().coerceIn(0f, 1f)) }
-                    }
+                    .collectionHeaderGradient(background, morph)
             )
         }
         Row(

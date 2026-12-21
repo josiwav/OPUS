@@ -16,4 +16,5 @@
     <string name="opus_end_of_ep">EP समाप्त</string>
     <string name="opus_end_of_release">रिलीज़ समाप्त</string>
     <string name="opus_vintage_sticker_controls">कोई स्टिकर चुनें या फ़ोटो का उपयोग करें. इसे स्थानांतरित करने के लिए खींचें. इसे घुमाने या आकार बदलने के लिए दो उंगलियों का उपयोग करें।</string>
+    <string name="item_kind_album">एल्बम</string>
 </resources>

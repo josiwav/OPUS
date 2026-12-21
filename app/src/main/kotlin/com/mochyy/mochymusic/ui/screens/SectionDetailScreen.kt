@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.models.artistCreditText
+import com.mochyy.mochymusic.models.displayArtists
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -240,7 +242,12 @@ fun SectionDetailScreen(
             key = { index, item -> "${rowKey(item)}_$index" },
             contentType = { _, item -> if (item is Song || item is SongItem) "track" else "entity" },
         ) { position, item ->
-            val (name, sub) = rowText(item)
+            val (name, storedSubtitle) = rowText(item)
+            val sub = when (item) {
+                is Song -> listOf(item.artistCreditText(), makeTimeString(item.song.duration * 1000L)).joinToString(" • ")
+                is SongItem -> listOfNotNull(item.artistCreditText().ifBlank { null }, item.duration?.let { makeTimeString(it * 1000L) }).joinToString(" • ")
+                else -> storedSubtitle
+            }
             val id = rowKey(item)
             val row: @Composable () -> Unit = {
                 val active = id == mediaMetadata?.id || (item is AlbumItem && item.id == mediaMetadata?.album?.id)
@@ -339,7 +346,7 @@ private fun rowThumbnail(item: Any): String? = when (item) {
 
 /** title and the line under it */
 private fun rowText(item: Any): Pair<String, String> = when (item) {
-    is Song -> item.song.title to "${item.artists.joinToString { it.name }} • ${makeTimeString(item.song.duration * 1000L)}"
+    is Song -> item.song.title to "${item.displayArtists.joinToString { it.name }} • ${makeTimeString(item.song.duration * 1000L)}"
     is SongItem -> item.title to listOfNotNull(
         item.artists.joinToString { it.name }.ifBlank { null },
         item.duration?.let { makeTimeString(it * 1000L) },

@@ -80,6 +80,11 @@ object BetterLyrics {
         if (parsedLines.isEmpty()) {
             throw IllegalStateException("Failed to parse lyrics")
         }
+        // The lookup returns lyrics for similar catalogue entries when there is no exact match.
+        // Reject lines beyond the recording's end, allowing a short difference in provider timing.
+        if (duration > 0 && parsedLines.any { it.startTime > duration + 3.0 }) {
+            throw IllegalStateException("Lyrics do not match the recording duration")
+        }
 
         TTMLParser.toLRC(parsedLines)
     }

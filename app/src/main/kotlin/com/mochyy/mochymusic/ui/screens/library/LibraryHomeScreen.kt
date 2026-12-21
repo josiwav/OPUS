@@ -68,7 +68,6 @@ import com.mochyy.mochymusic.ui.component.navigateToTab
 import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.screens.search.SearchAvatar
 import com.mochyy.mochymusic.ui.screens.search.SearchHorizontalPadding
-import com.mochyy.mochymusic.ui.screens.search.rememberCollapseProgress
 import com.mochyy.mochymusic.ui.screens.settings.importsync.ImportProgressRoute
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.HistoryViewModel
@@ -145,7 +144,7 @@ fun LibraryHomeScreen(
     }
 
     val listState = rememberLazyListState()
-    val collapse = rememberCollapseProgress(listState)
+    val collectionCover = (shelfData?.songs ?: songs).firstNotNullOfOrNull { it.song.thumbnailUrl }
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
     val openImportSheet = { menuState.showLibraryImportSheet() }
@@ -165,8 +164,8 @@ fun LibraryHomeScreen(
             query = query,
             onQueryChange = { query = it },
             listState = listState,
-            collapseProvider = { collapse.value },
             pureBlack = pureBlack,
+            coverUrl = collectionCover,
             trailingWidth = 132.dp,
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_vintage_description">Vintage lleva a OPUS la experiencia de un reproductor clásico. La rueda y la pantalla compacta ofrecen un espacio dedicado a tu música.</string>
+    <string name="opus_vintage_playback_description">La rueda, el botón central y Menú conectan la biblioteca, el reproductor y la cola. Los controles y atajos están disponibles mientras escuchas música y Spectrum reacciona a la reproducción.</string>
+    <string name="opus_vintage_appearance_description">Puedes personalizar la carcasa, la pantalla y el diseño del reproductor. Vintage conserva tu biblioteca y la reproducción al cambiar de interfaz.</string>
+    <string name="opus_vintage_space_description">Espacio muestra la carcasa completa del reproductor. Ahí puedes distribuir las pegatinas y darle un aspecto propio.</string>
+    <string name="opus_vintage_devices_description">Vintage incluye controles de volumen y salida de audio. La pantalla puede apagarse mientras la música sigue sonando y puedes volver a Moderno cuando cambies de modo.</string>
+</resources>

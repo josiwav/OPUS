@@ -20,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
@@ -347,6 +348,12 @@ fun PlaylistDetailScaffold(
     // Fade the artwork field with the same header travel used by Liked Songs.
     fadeArtworkToSurface: Boolean = false,
     interpolateLikedForeground: Boolean = false,
+    barTitle: String? = collectionTitle,
+    pageColor: Color? = null,
+    showBackAction: Boolean = true,
+    sideBySide: Boolean = true,
+    topBarTrailing: (@Composable () -> Unit)? = null,
+    topBarTrailingWidth: Dp = 0.dp,
     content: LazyListScope.() -> Unit,
 ) {
     // A bar that replaces the top bar (the list's own song search) sits over the list rather than
@@ -358,12 +365,13 @@ fun PlaylistDetailScaffold(
     val searchBarUp = topBarOverride != null
     val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
     val overrideBarHeight = with(LocalDensity.current) { overrideBarHeightPx.intValue.toDp() }
+    val keyboardPadding = if (searchBarUp) WindowInsets.ime.asPaddingValues().calculateBottomPadding() else 0.dp
     val listPadding = if (searchBarUp) {
         PaddingValues(
             start = contentPadding.calculateStartPadding(layoutDirection),
             top = contentPadding.calculateTopPadding() + overrideBarHeight,
             end = contentPadding.calculateEndPadding(layoutDirection),
-            bottom = contentPadding.calculateBottomPadding(),
+            bottom = maxOf(contentPadding.calculateBottomPadding(), keyboardPadding),
         )
     } else {
         contentPadding
@@ -403,7 +411,7 @@ fun PlaylistDetailScaffold(
     }
 
     val darkTheme = LocalOpusDarkTheme.current
-    val pageSurface = MaterialTheme.colorScheme.background
+    val pageSurface = pageColor ?: MaterialTheme.colorScheme.background
     // Liked collections already supply their own palette and drawing rules.
     val fieldUrl = coverUrl.takeUnless { coverPalette != null }
     val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).top else null
@@ -516,7 +524,7 @@ fun PlaylistDetailScaffold(
     val selectionHeight = remember { mutableIntStateOf(0) }
 
     // on its side the cover stays at the left, and the title and the songs take the right
-    if (com.mochyy.mochymusic.ui.utils.isLandscapeLayout()) {
+    if (sideBySide && com.mochyy.mochymusic.ui.utils.isLandscapeLayout()) {
         PlaylistSideBySide(
             sharedElementKey = sharedElementKey,
             coverUrl = coverUrl,
@@ -536,7 +544,9 @@ fun PlaylistDetailScaffold(
             topBarOverride = topBarOverride,
             searchScroll = searchScroll,
             modeBar = modeBar,
-            title = collectionTitle.takeIf { isAlbum },
+            title = barTitle,
+            isAlbum = isAlbum,
+            morph = { morph.value },
             shareText = shareText.takeIf { isAlbum },
             coverFillsViewport = coverFillsViewport,
             modifier = modifier,
@@ -577,7 +587,7 @@ fun PlaylistDetailScaffold(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .glassRoot(glassState, isActive = { pillNeedsGlass.value })
+                .glassRoot(glassState, isActive = { pillNeedsGlass.value || morph.value > 0.01f })
         ) {
             if (fieldUrl != null) {
                 NowPlayingBackdrop(fieldUrl, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
@@ -641,9 +651,12 @@ fun PlaylistDetailScaffold(
                 roundCapsule = effectiveRoundCapsule,
                 mode = modeBar,
                 onSelectionHeightChanged = { selectionHeight.intValue = it },
-                title = collectionTitle.takeIf { !isAlbum || showAlbumBarTitle },
+                title = barTitle.takeIf { !isAlbum || showAlbumBarTitle },
                 shareText = shareText,
                 albumActions = isAlbum,
+                showBackAction = showBackAction,
+                trailing = topBarTrailing,
+                trailingWidth = topBarTrailingWidth,
             )
         }
 
@@ -665,6 +678,12 @@ private val LocalAlbumTitlePosition = staticCompositionLocalOf<(Float) -> Unit> 
 @Composable
 internal fun collectionTopBarHeight(): Dp =
     WindowInsets.stableStatusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding() + 53.dp
+
+internal fun Modifier.collectionHeaderGradient(background: State<Color>, progress: () -> Float): Modifier = drawWithCache {
+    val base = background.value
+    val backdrop = Brush.verticalGradient(0f to base, 0.62f to base, 1f to Color.Transparent)
+    onDrawBehind { drawRect(backdrop, alpha = progress().coerceIn(0f, 1f)) }
+}
 
 internal fun Modifier.collectionArtworkBackdrop(artwork: State<Color>, surface: Color): Modifier = drawWithCache {
     val top = artwork.value
@@ -838,6 +857,9 @@ internal fun PlaylistTopBar(
     artworkFade: () -> Float = { 0f },
     pageSurface: Color = Color.Unspecified,
     onSelectionHeightChanged: (Int) -> Unit = {},
+    showBackAction: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
+    trailingWidth: Dp = 0.dp,
 ) {
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
     val safeInsets = WindowInsets.stableStatusBars.union(WindowInsets.displayCutout)
@@ -868,6 +890,9 @@ internal fun PlaylistTopBar(
                     .fillMaxWidth()
                     .height(statusBarTop + 96.dp)
                     .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
+            )
+            Box(
+                Modifier.fillMaxWidth().height(statusBarTop + 96.dp).collectionHeaderGradient(background, morph)
             )
         }
 
@@ -912,6 +937,9 @@ internal fun PlaylistTopBar(
                     title = title,
                     shareText = shareText,
                     albumActions = albumActions,
+                    showBackAction = showBackAction,
+                    trailing = trailing,
+                    trailingWidth = trailingWidth,
                 )
             }
         }
@@ -934,10 +962,17 @@ private fun PlaylistNormalBarRow(
     title: String?,
     shareText: String?,
     albumActions: Boolean,
+    showBackAction: Boolean,
+    trailing: (@Composable () -> Unit)?,
+    trailingWidth: Dp,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val leftWidth = if (showBackAction) 114.dp else 0.dp
+    val rightWidth = trailingWidth + (if (shareText.isNullOrBlank()) 0.dp else 48.dp) +
+        (if (onMoreClick == null) 0.dp else 48.dp)
+    val titleInset = maxOf(leftWidth, rightWidth) + 4.dp
     Box(modifier = modifier) {
-        Box(Modifier.align(Alignment.CenterStart)) {
+        if (showBackAction) Box(Modifier.align(Alignment.CenterStart)) {
             BackPill(
                 morph = morph,
                 glassState = glassState,
@@ -958,7 +993,8 @@ private fun PlaylistNormalBarRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 110.dp),
+                modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = titleInset)
+                    .graphicsLayer { alpha = morph().coerceIn(0f, 1f) },
             )
         }
         val isDark = LocalOpusDarkTheme.current
@@ -966,6 +1002,7 @@ private fun PlaylistNormalBarRow(
         val shareFill = opusColor(Color.White.copy(alpha = 0.16f), OpusPanel)
         val actionTint = opusColor(Color.White, Color(0xFF0B0F1A))
         Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+            trailing?.invoke()
             if (!shareText.isNullOrBlank()) {
                 androidx.compose.material3.IconButton(onClick = {
                     val intent = Intent(Intent.ACTION_SEND).apply {

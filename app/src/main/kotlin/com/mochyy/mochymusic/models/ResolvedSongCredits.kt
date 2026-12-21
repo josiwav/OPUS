@@ -54,22 +54,31 @@ internal object ResolvedSongCredits {
 }
 
 @Composable
-internal fun SongItem.artistCreditText(): String {
+private fun artistCreditText(id: String, fallback: List<Artist>, isProvider: Boolean): String {
+    if (!isProvider) return fallback.joinToString { it.name }
     val credits by remember(id) { ResolvedSongCredits.follow(id) }
         .collectAsStateWithLifecycle(initialValue = ResolvedSongCredits.get(id))
     val edited by remember(id) { SongEdits.all.map { it[id]?.artistList }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(initialValue = SongEdits.of(id)?.artistList)
-    return edited?.joinToString { it.name } ?: orderRecordingCredits(id, credits, artists).joinToString { it.name }
+    return (edited?.map { Artist(it.name, it.id) } ?: orderRecordingCredits(id, credits, fallback)).joinToString { it.name }
 }
+
+@Composable
+internal fun SongItem.artistCreditText(): String = artistCreditText(id, artists, isProviderRecording(id, null))
+
+@Composable
+internal fun Song.artistCreditText(): String = artistCreditText(
+    id, artists.map { Artist(it.name, it.id) }, !song.isLocal && isProviderRecording(id, song.localUri),
+)
 
 /** Project saved provider credits without changing local or manually edited artists. */
 internal val Song.displayArtists: List<ArtistEntity>
     get() {
-        if (!isProviderRecording(id, song.localUri) || SongEdits.of(id)?.artistList != null) return artists
-        return orderRecordingCredits(id, artists.map { Artist(it.name, it.id) }).mapNotNull { credit ->
+        if (song.isLocal || !isProviderRecording(id, song.localUri) || SongEdits.of(id)?.artistList != null) return artists
+        return orderRecordingCredits(id, ResolvedSongCredits.get(id), artists.map { Artist(it.name, it.id) }).mapNotNull { credit ->
             val stored = if (credit.id != null) artists.firstOrNull { it.id == credit.id }
             else artists.firstOrNull { it.name.artistCreditKey() == credit.name.artistCreditKey() }
-            stored?.copy(name = credit.name)
+            stored?.copy(name = credit.name) ?: credit.id?.let { ArtistEntity(id = it, name = credit.name) }
         }
     }
 

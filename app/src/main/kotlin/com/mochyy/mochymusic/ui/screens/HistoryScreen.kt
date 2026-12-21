@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.models.artistCreditText
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -145,7 +146,7 @@ fun HistoryScreen(
                         thumbnailUrl = song.song.thumbnailUrl,
                         songId = song.id,
                         title = song.song.title,
-                        subtitle = "${song.artists.joinToString { it.name }} • ${makeTimeString(song.song.duration * 1000L)}",
+                        subtitle = "${song.artistCreditText()} • ${makeTimeString(song.song.duration * 1000L)}",
                         isActive = active,
                         isPlaying = active && isPlaying,
                         modifier = Modifier.revealOnAppear(key = "event_${eventWithSong.event.id}", seenState = revealSeen),

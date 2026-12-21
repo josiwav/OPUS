@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.models.displayArtists
 
 import com.mochyy.mochymusic.db.matchesCollectionQuery
@@ -66,7 +67,6 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -139,7 +139,7 @@ import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
-import com.mochyy.mochymusic.ui.component.detail.PlaylistSearchBar
+import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistModeBar
 import com.mochyy.mochymusic.ui.component.detail.CollectionMarks
 import com.mochyy.mochymusic.ui.component.detail.collectionMarksSaver
@@ -247,10 +247,6 @@ fun LocalPlaylistScreen(
         }
     }
 
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(isSearching) {
-        if (isSearching) focusRequester.requestFocus()
-    }
 
     var inSelectMode by rememberSaveable(viewModel.playlistId) { mutableStateOf(false) }
     var marks by rememberSaveable(viewModel.playlistId, stateSaver = collectionMarksSaver<Int>()) {
@@ -288,12 +284,7 @@ fun LocalPlaylistScreen(
         isMixItMode = true
     }
 
-    if (isSearching) {
-        BackHandler {
-            isSearching = false
-            query = TextFieldValue()
-        }
-    } else if (inSelectMode) {
+    if (!isSearching && inSelectMode) {
         BackHandler(onBack = onExitSelectionMode)
     } else if (isMixItMode) {
         BackHandler { isMixItMode = false }
@@ -384,10 +375,6 @@ fun LocalPlaylistScreen(
     // the header is the only item above the songs, and only while not searching
     val headerItems by rememberUpdatedState(if (isSearching) 0 else 1)
     val lazyListState = rememberLazyListState()
-    // each new search shows its matches from the first, not from wherever the last one was scrolled (#128)
-    LaunchedEffect(query.text) {
-        if (isSearching) lazyListState.scrollToItem(0)
-    }
     var dragInfo by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val reorderableState = rememberReorderableLazyListState(
         lazyListState = lazyListState,
@@ -581,20 +568,10 @@ fun LocalPlaylistScreen(
             current.playlist.browseId?.let { "https://music.youtube.com/playlist?list=$it" }
                 ?: songs.joinToString("\n") { it.song.song.title }
         },
-        topBarOverride = if (isSearching) {
-            {
-                PlaylistSearchBar(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = stringResource(R.string.search_in_playlist),
-                    focusRequester = focusRequester,
-                    onClose = {
-                        isSearching = false
-                        query = TextFieldValue()
-                    },
-                )
-            }
-        } else null,
+        topBarOverride = collectionSearchBar(isSearching, query, { query = it }, {
+            isSearching = false
+            query = TextFieldValue()
+        }, lazyListState, stringResource(R.string.search_in_playlist)),
         modeBar = when {
             inSelectMode && owned -> PlaylistModeBar.Select(
                 count = selection.size,
@@ -805,8 +782,9 @@ fun LocalPlaylistScreen(
                 }
                 val content: @Composable () -> Unit = {
                     val active = song.song.id == mediaMetadata?.id
-                    val baseSubtitle = remember(song.song.artists, song.song.song.duration) {
-                        "${song.song.displayArtists.joinToString { it.name }} • ${makeTimeString(song.song.song.duration * 1000L)}"
+                    val artistText = song.song.artistCreditText()
+                    val baseSubtitle = remember(artistText, song.song.song.duration) {
+                        "$artistText • ${makeTimeString(song.song.song.duration * 1000L)}"
                     }
                     val bpmSuffix = if (isMixItMode && cachedBpm != null) " • $cachedBpm BPM" else ""
                     PlaylistTrackRow(

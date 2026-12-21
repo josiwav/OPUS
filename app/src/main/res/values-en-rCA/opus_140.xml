@@ -17,4 +17,5 @@
     <string name="opus_end_of_release">END OF RELEASE</string>
     <string name="opus_guide_shortcuts_help">With Spectrum active, double-tap the center. Turn the wheel to change the selected shortcut, then wait 3 seconds.</string>
     <string name="opus_guide_stickers_help">Choose and place a sticker, or use a photo.</string>
+    <string name="item_kind_album">Album</string>
 </resources>

@@ -16,4 +16,5 @@
     <string name="opus_end_of_ep">EP முடிந்தது</string>
     <string name="opus_end_of_release">வெளியீடு முடிந்தது</string>
     <string name="opus_vintage_sticker_controls">ஒரு ஸ்டிக்கரைத் தேர்ந்தெடுக்கவும் அல்லது புகைப்படத்தைப் பயன்படுத்தவும். அதை நகர்த்த இழுக்கவும். அதை சுழற்ற அல்லது அளவை மாற்ற இரண்டு விரல்களைப் பயன்படுத்தவும்.</string>
+    <string name="item_kind_album">ஆல்பம்</string>
 </resources>

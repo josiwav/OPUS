@@ -848,7 +848,7 @@ fun HomeScreen(
         HomeCoverCard(
             title = localItem.title,
             subtitle = when (localItem) {
-                is Song -> localItem.displayArtists.joinToString(", ") { it.name }
+                is Song -> localItem.artistCreditText()
                 is Album -> localItem.artists.joinToString(", ") { it.name }
                 is Playlist -> pluralStringResource(R.plurals.n_song, localItem.songCount, localItem.songCount)
                 is Artist -> null
@@ -1100,7 +1100,7 @@ fun HomeScreen(
             thumbnailUrl = song.song.thumbnailUrl,
             songId = song.id,
             title = song.song.title,
-            subtitle = song.displayArtists.joinToString(", ") { it.name },
+            subtitle = song.artistCreditText(),
             isActive = song.id == mediaMetadataState?.value?.id,
             isPlaying = isPlayingNow,
             rank = index + 1,
@@ -1115,7 +1115,7 @@ fun HomeScreen(
             thumbnailUrl = song.song.thumbnailUrl,
             songId = song.id,
             title = song.song.title,
-            subtitle = song.displayArtists.joinToString(", ") { it.name },
+            subtitle = song.artistCreditText(),
             isActive = song.id == mediaMetadataState?.value?.id,
             isPlaying = isPlayingNow,
             onClick = { playSong(song) },
@@ -1247,7 +1247,7 @@ fun HomeScreen(
                 HomeHopInCard(
                     title = localItem.title,
                     subtitle = when (localItem) {
-                        is Song -> localItem.displayArtists.joinToString(", ") { it.name }
+                        is Song -> localItem.artistCreditText()
                         is Album -> localItem.artists.joinToString(", ") { it.name }
                         is Playlist -> pluralStringResource(R.plurals.n_song, localItem.songCount, localItem.songCount)
                         is Artist -> null

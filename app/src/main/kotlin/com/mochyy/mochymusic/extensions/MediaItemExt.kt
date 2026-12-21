@@ -6,9 +6,11 @@ import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata.MEDIA_TYPE_MUSIC
 import com.music.innertube.models.Artist
+import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.SongItem
-import com.music.innertube.pages.mergeSongCredits
+import com.music.innertube.pages.orderRecordingCredits
 import com.mochyy.mochymusic.db.entities.Song
+import com.mochyy.mochymusic.db.entities.AlbumEntity
 import com.mochyy.mochymusic.importer.LocalArtwork
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
@@ -49,6 +51,17 @@ fun Song.toMediaItem(): MediaItem {
 // built through the metadata so a youtube result picks up the song's hand edits too
 fun SongItem.toMediaItem() = toMediaMetadata().toMediaItem().withCreditsBrowseId(creditsBrowseId)
 
+internal fun Song.toEditionMediaItem(edition: AlbumEntity): MediaItem =
+    if (edition.isLocal || song.isLocal) toMediaItem() else toMediaMetadata().copy(
+        album = MediaMetadata.Album(edition.id, edition.title),
+        thumbnailUrl = edition.thumbnailUrl?.takeIf(String::isNotBlank) ?: song.thumbnailUrl,
+    ).toMediaItem()
+
+internal fun SongItem.toEditionMediaItem(edition: AlbumItem): MediaItem = toMediaMetadata().copy(
+    album = MediaMetadata.Album(edition.browseId, edition.title),
+    thumbnailUrl = edition.thumbnail.takeIf(String::isNotBlank) ?: thumbnail,
+).toMediaItem().withCreditsBrowseId(creditsBrowseId)
+
 // the hand edits from the song edit sheet go on here, so the notification, the lock screen and the queue show them
 fun MediaMetadata.toMediaItem(): MediaItem = SongEdits.applyTo(this).buildMediaItem()
 
@@ -88,8 +101,8 @@ fun MediaItem.withProviderCredits(
     ) return this
     val storedCredits = current.artists.map { Artist(name = it.name, id = it.id) }
     val detailCredits = detail.artists.map { Artist(name = it.name, id = it.id) }
-    val artists = if (canonical) mergeSongCredits(detailCredits, storedCredits)
-        else mergeSongCredits(storedCredits, detailCredits)
+    val artists = if (canonical) orderRecordingCredits(current.id, detailCredits, storedCredits)
+        else orderRecordingCredits(current.id, storedCredits, detailCredits)
     val mapped = artists.map { MediaMetadata.Artist(id = it.id, name = it.name) }
     val endpoint = browseId ?: creditsBrowseId
     if (mapped == current.artists) return withCreditsBrowseId(endpoint)

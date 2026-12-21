@@ -9,6 +9,7 @@ import com.music.innertube.models.MusicResponsiveHeaderRenderer
 import com.music.innertube.models.MusicResponsiveListItemRenderer
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.getItems
+import com.music.innertube.models.getContinuation
 import com.music.innertube.models.response.BrowseResponse
 import com.music.innertube.models.splitBySeparator
 import com.music.innertube.utils.parseTime
@@ -69,13 +70,14 @@ data class AlbumPage(
 
         fun getSongs(response: BrowseResponse, album: AlbumItem): List<SongItem> {
             val tabs = response.contents?.singleColumnBrowseResultsRenderer?.tabs ?: response.contents?.twoColumnBrowseResultsRenderer?.tabs
-            val shelfRenderer = tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.musicShelfRenderer ?:
-                response.contents?.twoColumnBrowseResultsRenderer?.secondaryContents?.sectionListRenderer?.contents?.firstOrNull()?.musicShelfRenderer
+            val shelfRenderer = response.contents?.twoColumnBrowseResultsRenderer?.secondaryContents?.sectionListRenderer?.contents
+                ?.firstNotNullOfOrNull { it.musicShelfRenderer }
+                ?: tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents
+                    ?.firstNotNullOfOrNull { it.musicShelfRenderer }
 
-            val songs = shelfRenderer?.contents?.getItems()?.mapNotNull {
-                getSong(it, album)
-            }
-            return songs ?: emptyList()
+            val contents = shelfRenderer?.contents ?: return emptyList()
+            if (contents.getContinuation() != null || shelfRenderer.continuations?.getContinuation() != null) return emptyList()
+            return contents.getItems().mapNotNull { getSong(it, album) }
         }
 
         fun getSong(renderer: MusicResponsiveListItemRenderer, album: AlbumItem? = null): SongItem? {
