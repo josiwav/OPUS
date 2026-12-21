@@ -320,8 +320,15 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$sign_run/artifacts" |
               jq -e 'any(.artifacts[]; .id == 17484468768 and .name == "opus-signed-release"
                 and (.expired | not) and .digest == "sha256:d672016b1a96e11b2894f85c05f79e3aee83ac0e9a8edb3e7c376c5d02e024dc")'
+            archive="$RUNNER_TEMP/opus-signed-1020.zip"
+            curl --fail --silent --show-error --location --retry 1 --retry-all-errors --retry-delay 2 \
+              --connect-timeout 15 --max-time 75 --header "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/17484468768/zip" --output "$archive"
+            printf '%s  %s\n' d672016b1a96e11b2894f85c05f79e3aee83ac0e9a8edb3e7c376c5d02e024dc "$archive" | sha256sum --check --strict
+            unzip -q "$archive" -d release
+          else
+            timeout 135 gh run download "$sign_run" --repo "$GITHUB_REPOSITORY" --name opus-signed-release --dir release
           fi
           printf 'OPUS_SIGNED_SHA=%s\n' "$signed_sha" >> "$GITHUB_ENV"
-          timeout 135 gh run download "$sign_run" --repo "$GITHUB_REPOSITORY" --name opus-signed-release --dir release
       - name: Replace the verified artifacts without editing the published release
         run: python3 scripts/release/replace_opus_140_public.py --replace release
