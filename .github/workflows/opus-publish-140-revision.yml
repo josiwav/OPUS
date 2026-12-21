@@ -1,0 +1,44 @@
+name: Publish the verified OPUS 1.4.0 revision
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opus-official-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: opus-release-draft
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SIGN_RUN: '50822234243'
+      RELEASE_SHA: f12bd8cd4978710ec95f79ec87ff9bd855d509df
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify signing workflow and download its exact artifact
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGN_RUN" |
+            jq -e --arg commit "$RELEASE_SHA" '.conclusion == "success" and .head_sha == $commit
+              and .head_branch == "main" and .path == ".github/workflows/opus-official-release.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGN_RUN/artifacts" |
+            jq -e 'any(.artifacts[]; .id == 17449660753 and .name == "opus-signed-release"
+              and (.expired | not)
+              and .digest == "sha256:65f5154b17d08206b54e1b931c73f5098d0210a44d2f52261cc07246ed03dc7b")'
+          timeout 135 gh run download "$SIGN_RUN" --repo "$GITHUB_REPOSITORY" \
+            --name opus-signed-release --dir "$RUNNER_TEMP/opus-140-signed"
+      - name: Replace the four assets and publish draft 490674390 as Latest
+        run: python3 scripts/release/publish_opus_140_revision.py "$RUNNER_TEMP/opus-140-signed"
