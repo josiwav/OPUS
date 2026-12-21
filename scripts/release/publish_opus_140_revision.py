@@ -15,6 +15,7 @@ from replace_opus_130_draft import api, assets, delete, rename, require, verify_
 REPO = "josiwav/OPUS"
 RELEASE = f"repos/{REPO}/releases/490674390"
 TAG = "opus-v1.4.0"
+DRAFT_PLACEHOLDER = "untagged-8f9ef572e7b84e68f300"
 BASE = "e4a2e1a798ea2108b7ae97c99df7dffca5074639"
 TARGET = "f12bd8cd4978710ec95f79ec87ff9bd855d509df"
 BASE_NOTES = "c659962190cf7955f59a7f70cc77282a4ebe71d98a7f36a54b24ad5d1f9dfc22"
@@ -40,8 +41,11 @@ FINGERPRINT = "f8372032cc26672be4e826708cecc1b3d9a07463bcbb06b6ec386f391bc9b377"
 
 def read_draft():
     release = api(RELEASE)
+    tag_matches = release["tag_name"] == TAG or (
+        release["tag_name"] == DRAFT_PLACEHOLDER and release["target_commitish"] == TARGET
+    )
     require(release["id"] == 490674390 and release["draft"] and release["published_at"] is None
-            and not release["prerelease"] and release["tag_name"] == TAG
+            and not release["prerelease"] and tag_matches
             and release["name"] == "OPUS 1.4.0", "The original 1.4.0 draft changed")
     return release
 
@@ -129,7 +133,7 @@ def promote(directory, notes):
         before_update = read_draft()
         require(before_update["target_commitish"] == BASE and before_update["body"] == original["body"],
                 "Draft metadata changed while promoting the verified files")
-        api(RELEASE, "PATCH", {"target_commitish": TARGET, "body": notes, "draft": True})
+        api(RELEASE, "PATCH", {"tag_name": TAG, "target_commitish": TARGET, "body": notes, "draft": True})
         check_candidate(read_draft(), notes, backups.values())
     except Exception:
         # A request may have taken effect before its response reached the runner.
@@ -145,7 +149,7 @@ def promote(directory, notes):
                 require(remote[temporary]["id"] == BASELINE[name][0], "Unexpected backup asset")
                 rename(remote[temporary]["id"], name)
         if current["target_commitish"] == TARGET:
-            api(RELEASE, "PATCH", {"target_commitish": BASE, "body": original["body"], "draft": True})
+            api(RELEASE, "PATCH", {"tag_name": TAG, "target_commitish": BASE, "body": original["body"], "draft": True})
         check_original(read_draft())
         raise
 
@@ -173,8 +177,11 @@ def publish(directory):
         delete(asset_id)
     check_candidate(read_draft(), notes)
     verify_sequence()
-    final = api(RELEASE, "PATCH", {"draft": False, "prerelease": False, "make_latest": "true"})
-    require(final["id"] == 490674390 and not final["draft"] and not final["prerelease"], "Expected a published stable release")
+    final = api(RELEASE, "PATCH", {
+        "tag_name": TAG, "target_commitish": TARGET, "draft": False, "prerelease": False, "make_latest": "true",
+    })
+    require(final["id"] == 490674390 and final["tag_name"] == TAG and not final["draft"]
+            and not final["prerelease"], "Expected a published stable release with the official tag")
     check_candidate(final, notes)
     require(api(f"repos/{REPO}/releases/latest")["id"] == 490674390, "Published release is not Latest")
     print(final["html_url"])
