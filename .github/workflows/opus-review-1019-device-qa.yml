@@ -20,8 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - variant: arm64
-            prior: '1017'
+          - variant: universal
+            prior: '1018'
     steps:
       - uses: actions/checkout@v5
         with:

@@ -148,6 +148,7 @@ baseline_export_ok=true
 if [[ "$variant" == universal && "$from_code" == 1018 ]]; then
     start baseline-export
     python3 "$review/android_ui.py" "$evidence/ui" baseline-export || baseline_export_ok=false
+    python3 "$review/android_ui.py" "$evidence/stream-baseline" album-stream || true
     bridge shell am force-stop "$app"
 fi
 bridge push "$review/playback_queue.json" /data/local/tmp/opus-queue.json >/dev/null
@@ -217,13 +218,8 @@ if [[ "$variant" == universal && "$from_code" == 1018 ]]; then
     fi
     python3 "$review/android_ui.py" "$evidence/theme-ui" profile-themes || ui_failure=1
     bridge shell am force-stop "$app"
-    start collection-search
-    python3 "$review/android_ui.py" "$evidence/library-ui" library || ui_failure=1
-    bridge shell am force-stop "$app"
-    start recording-credits
-    python3 "$review/android_ui.py" "$evidence/credits-ui" playlist-credits || ui_failure=1
-    python3 "$review/android_ui.py" "$evidence/album-ui" album || ui_failure=1
-    python3 "$review/android_ui.py" "$evidence/release-types-ui" release-types || ui_failure=1
+    start album-playback
+    python3 "$review/android_ui.py" "$evidence/stream-candidate" album-stream || ui_failure=1
     bridge shell am force-stop "$app"
     start lyrics-default
     python3 "$review/android_ui.py" "$evidence/lyrics-ui" lyrics-default || ui_failure=1

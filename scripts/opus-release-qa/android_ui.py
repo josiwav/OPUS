@@ -3,6 +3,7 @@ import re
 import json
 import io
 import hashlib
+import tempfile
 import zipfile
 import subprocess
 import sys
@@ -40,12 +41,15 @@ def wait_for(*words, swipe=False):
         try:
             tree = layout()
             choices = matched(tree, words)
+            if swipe:
+                choices = [node for node in choices if node.get("package") != "app.opus.music" or
+                           (bounds(node)[1] + bounds(node)[3]) // 2 < 1315]
             if choices:
                 return tree, min(choices, key=lambda node: bounds(node)[1])
         except (subprocess.SubprocessError, ET.ParseError):
             pass
         if swipe:
-            adb("shell", "input", "swipe", "360", "1160", "360", "500", "350")
+            adb("shell", "input", "swipe", "360", "1110", "360", "480", "350")
         time.sleep(1)
     raise AssertionError(f"Android control not found: {words}")
 
@@ -93,7 +97,10 @@ def export_archive(label):
         new = archives() - prior
         if len(new) == 1:
             source = new.pop()
-            data = adb("exec-out", "cat", "'" + source + "'", timeout=45)
+            with tempfile.TemporaryDirectory() as directory:
+                local_file = Path(directory) / "export.zip"
+                adb("pull", source, str(local_file), timeout=45)
+                data = local_file.read_bytes()
             try:
                 with zipfile.ZipFile(io.BytesIO(data)) as archive:
                     assert archive.testzip() is None
@@ -163,7 +170,7 @@ def exercise_profile_themes():
             tap("Vintage mode", "Vintage Mode", swipe=True)
             wait_for("Playback and navigation", swipe=True)
             capture(f"vintage-{mode}")
-            back()
+            tap("Back")
             tap("Import and export profile", swipe=True)
             wait_for("Moving to a new phone?")
             capture(f"transfer-{mode}")
@@ -242,6 +249,22 @@ def exercise_album():
     assert "PIToRRO DE COCO" in session and "state=PLAYING(3)" in session
 
 
+def exercise_album_stream():
+    open_catalogue("browse", "MPREb_tZC7e1H5mfm")
+    wait_for("DeBÍ TiRAR MáS FOToS")
+    tap("PIToRRO DE COCO", swipe=True)
+    for _ in range(8):
+        dump = adb("shell", "dumpsys", "media_session").decode()
+        session = re.search(r"package=app\.opus\.music\b(?:(?!\n\s*package=).)*", dump, re.S)
+        evidence = session[0] if session else dump
+        (EVIDENCE / "album-stream-session.txt").write_text(evidence)
+        if "PIToRRO DE COCO" in evidence and "state=PLAYING(3)" in evidence:
+            capture("album-stream-playing")
+            return
+        time.sleep(2)
+    raise AssertionError("Android did not confirm playback of this recording in the album")
+
+
 def main():
     if MODE == "notification-permission":
         capture("android-notification-permission")
@@ -264,6 +287,9 @@ def main():
         return
     if MODE == "album":
         exercise_album()
+        return
+    if MODE == "album-stream":
+        exercise_album_stream()
         return
     if MODE in {"restore-baseline", "restore-candidate"}:
         label = MODE.removeprefix("restore-")
@@ -290,7 +316,7 @@ def main():
     tap("Playback and navigation")
     after = layout()
     assert not any("connect the library" in node.get("text", "").lower() for node in after.iter("node"))
-    back()
+    tap("Back")
     tap("Import and export profile", swipe=True)
     wait_for("Moving to a new phone?")
     wait_for("Take everything with you")
