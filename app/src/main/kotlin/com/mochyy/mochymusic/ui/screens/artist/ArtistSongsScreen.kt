@@ -39,6 +39,7 @@ import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.SongSwipeBox
 import com.mochyy.mochymusic.ui.component.detail.CreatorUi
+import com.mochyy.mochymusic.ui.component.detail.CollectionBackStyle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.PlaylistEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
@@ -101,6 +102,7 @@ fun ArtistSongsScreen(
     }
 
     PlaylistDetailScaffold(
+        headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
         coverUrl = bannerUrl ?: songs.firstOrNull()?.song?.thumbnailUrl,
         lazyListState = lazyListState,

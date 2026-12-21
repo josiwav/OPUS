@@ -3374,13 +3374,14 @@ class MusicService :
     private fun applyProviderCredits(detail: MediaMetadata, browseId: String?, canonical: Boolean = false) {
         val current = player.currentMediaItem ?: return
         val updated = current.withProviderCredits(detail, browseId, canonical)
-        if (updated === current) return
-        player.replaceMediaItem(player.currentMediaItemIndex, updated)
+        if (updated !== current) player.replaceMediaItem(player.currentMediaItemIndex, updated)
         val resolved = updated.metadata ?: return
-        if (resolved.artists != current.metadata?.artists) {
+        if (canonical || resolved.artists != current.metadata?.artists) {
             ResolvedSongCredits.record(resolved)
             database.query {
-                if (getSongByIdBlocking(resolved.id) != null) insert(resolved)
+                if (canonical) applyVerifiedRecordingCredits(mapOf(resolved.id to resolved.artists.map {
+                    Artist(it.name, it.id)
+                })) else if (getSongByIdBlocking(resolved.id) != null) insert(resolved)
             }
         }
     }
@@ -3402,7 +3403,7 @@ class MusicService :
                 val matching = withTimeoutOrNull(4_000L) {
                     YouTube.queue(videoIds = listOf(key.first)).getOrNull()?.firstOrNull { it.id == key.first }
                 }
-                val albumId = (matching?.album?.id ?: metadata?.album?.id)?.takeIf { it.startsWith("MPRE") }
+                val albumId = (metadata?.album?.id ?: matching?.album?.id)?.takeIf { it.startsWith("MPRE") }
                 val album = albumId?.let { id ->
                     creditAlbums.get(id) ?: withTimeoutOrNull(4_000L) { YouTube.album(id).getOrNull() }
                         ?.also { creditAlbums.put(id, it) }
@@ -3886,6 +3887,13 @@ class MusicService :
         }
 
         lastPlaybackError = error
+        if (generateSequence<Throwable>(error) { it.cause }.any { it is AlbumAudioUnavailable }) {
+            player.pause()
+            val message = getString(R.string.error_stream_unavailable_title)
+            showBanner(message)
+            notifyPlaybackError(message, player.currentMediaItem?.metadata?.title.orEmpty())
+            return
+        }
         // every provider that's on was already asked: retrying would only ask them all again, so
         // straight on with the reason. Without a connection it waits for one like any other song.
         if (isNetworkConnected.value &&
@@ -4462,11 +4470,14 @@ class MusicService :
             // a stream a source module or backend resolved to a real URL (an HLS playlist, given
             // as a data: URI when the module rewrote it, and its segments) carries no media id:
             // it's fetched as it is
-            val mediaId = dataSpec.key ?: run {
+            val cacheKey = dataSpec.key ?: run {
                 val scheme = dataSpec.uri.scheme
                 if (scheme == "https" || scheme == "http" || scheme == "data") return@Factory dataSpec
                 error("No media id")
             }
+
+            val exactAlbum = cacheKey.startsWith(AlbumAudioCachePrefix)
+            val mediaId = cacheKey.removePrefix(AlbumAudioCachePrefix)
 
             // A DASH stream's init and media segments (a source module's Tidal stream) are keyed by
             // their own URL, not the song's: Media3 drops the MediaItem's custom cache key for
@@ -4502,7 +4513,7 @@ class MusicService :
             }
 
             if (!shouldBypassCache) {
-                if (holdsWhole(downloadCache, mediaId, dataSpec) || holdsWhole(playerCache, mediaId, dataSpec)) {
+                if (holdsWhole(downloadCache, cacheKey, dataSpec) || holdsWhole(playerCache, cacheKey, dataSpec)) {
                     scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
                     return@Factory dataSpec
                 }
@@ -4511,13 +4522,13 @@ class MusicService :
                 // already in hand. onPlayerError moves on to the next song that is.
                 if (com.mochyy.mochymusic.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
 
-                songUrlCache[mediaId]?.takeIf { it.second > System.currentTimeMillis() }?.let { cached ->
+                songUrlCache[cacheKey]?.takeIf { it.second > System.currentTimeMillis() }?.let { cached ->
                     scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
                     // keep each open capped to a chunk so seeks and background decoders never pull the whole file at once
                     return@Factory dataSpec
                         .withUri(cached.first.toUri())
                         .subrange(dataSpec.uriPositionOffset, CHUNK_LENGTH)
-                        .withRequestHeaders(dataSpec.httpRequestHeaders + songStreamHeaders[mediaId].orEmpty())
+                        .withRequestHeaders(dataSpec.httpRequestHeaders + songStreamHeaders[cacheKey].orEmpty())
                 }
             } else {
                 Timber.tag("MusicService").i("BYPASSING CACHE for $mediaId due to quality change")
@@ -4532,8 +4543,10 @@ class MusicService :
                     audioQuality = audioQuality,
                     connectivityManager = connectivityManager,
                     preferStudio = studioForVideos,
+                    exactAlbumAudio = exactAlbum,
                 )
             }.getOrElse { throwable ->
+                if (exactAlbum) throw AlbumAudioUnavailable(throwable)
                 when (throwable) {
                     is PlaybackException -> throw throwable
 
@@ -4583,7 +4596,7 @@ class MusicService :
                 }
 
                 // before the row below forgets which file the cached bytes came from
-                dropStaleCachedBytes(mediaId, format.itag, format.contentLength)
+                dropStaleCachedBytes(cacheKey, format.itag, format.contentLength)
                 database.query {
                     upsert(
                         FormatEntity(
@@ -4609,9 +4622,9 @@ class MusicService :
 
                 val streamUrl = nonNullPlayback.streamUrl
 
-                songUrlCache[mediaId] =
+                songUrlCache[cacheKey] =
                     streamUrl to System.currentTimeMillis() + (nonNullPlayback.streamExpiresInSeconds * 1000L)
-                songStreamHeaders[mediaId] = nonNullPlayback.streamHeaders
+                songStreamHeaders[cacheKey] = nonNullPlayback.streamHeaders
                 if (nonNullPlayback.fromStudio) {
                     Handler(Looper.getMainLooper()).post {
                         if (player.currentMediaItem?.mediaId == mediaId) showBanner(getString(R.string.playing_studio_version))
@@ -4727,8 +4740,17 @@ class MusicService :
                         factory
                     },
                     fetcherAction = { mediaId ->
-                        val forced = forcedRoutes.containsKey(mediaId)
-                        ((if (forced) null else deviceStream(mediaItem)) ?: routeStream(mediaId)).also { stream ->
+                        val metadata = mediaItem.metadata
+                        val exact = metadata?.exactAlbumAudio == true
+                        val forced = !exact && forcedRoutes.containsKey(mediaId)
+                        val device = if (forced) null else deviceStream(mediaItem)
+                        if (exact && device == null) {
+                            if (metadata?.isVideoSong == true ||
+                                !sourceModules.isEnabled(com.mochyy.mochymusic.modules.SourceModules.YouTubeId)
+                            ) throw AlbumAudioUnavailable()
+                            youTubeRoute(mediaId)
+                        }
+                        (device ?: if (exact) null else routeStream(mediaId)).also { stream ->
                             if (stream != null) playingStreams[mediaId] = stream else playingStreams.remove(mediaId)
                         }
                     },
@@ -5231,12 +5253,16 @@ class MusicService :
     }
 
     suspend fun getStreamUrl(mediaId: String): String? {
+        val exact = withContext(Dispatchers.Main.immediate) {
+            player.currentMediaItem?.metadata?.let { it.id == mediaId && it.exactAlbumAudio } == true
+        }
         return withContext(Dispatchers.IO) {
             try {
                 val playbackData = YTPlayerUtils.playerResponseForPlayback(
                     videoId = mediaId,
                     audioQuality = audioQuality,
                     connectivityManager = connectivityManager,
+                    exactAlbumAudio = exact,
                 ).getOrNull()
                 playbackData?.streamUrl
             } catch (e: Exception) {
@@ -5256,25 +5282,31 @@ class MusicService :
     )
 
     // receivers (especially samsung and other dlna tvs) reject opus/webm, so cast asks for stereo aac in mp4 first
-    suspend fun getCastStream(mediaId: String, preferMp4: Boolean = true): CastStream? = withContext(Dispatchers.IO) {
-        try {
-            YTPlayerUtils.playerResponseForPlayback(
-                videoId = mediaId,
-                audioQuality = audioQuality,
-                connectivityManager = connectivityManager,
-                preferMp4 = preferMp4,
-            ).getOrNull()?.let { data ->
-                CastStream(
-                    url = data.streamUrl,
-                    mimeType = data.format.mimeType.substringBefore(';').trim().ifBlank { "audio/mp4" },
-                    headers = data.streamHeaders,
-                    contentLength = data.format.contentLength ?: -1L,
-                    client = data.streamClient,
-                )
+    suspend fun getCastStream(mediaId: String, preferMp4: Boolean = true): CastStream? {
+        val exact = withContext(Dispatchers.Main.immediate) {
+            player.currentMediaItem?.metadata?.let { it.id == mediaId && it.exactAlbumAudio } == true
+        }
+        return withContext(Dispatchers.IO) {
+            try {
+                YTPlayerUtils.playerResponseForPlayback(
+                    videoId = mediaId,
+                    audioQuality = audioQuality,
+                    connectivityManager = connectivityManager,
+                    preferMp4 = preferMp4,
+                    exactAlbumAudio = exact,
+                ).getOrNull()?.let { data ->
+                    CastStream(
+                        url = data.streamUrl,
+                        mimeType = data.format.mimeType.substringBefore(';').trim().ifBlank { "audio/mp4" },
+                        headers = data.streamHeaders,
+                        contentLength = data.format.contentLength ?: -1L,
+                        client = data.streamClient,
+                    )
+                }
+            } catch (e: Exception) {
+                timber.log.Timber.e(e, "Failed to get a stream for casting")
+                null
             }
-        } catch (e: Exception) {
-            timber.log.Timber.e(e, "Failed to get a stream for casting")
-            null
         }
     }
 
@@ -5802,15 +5834,20 @@ class MusicService :
             // announced as "Playing from this device"
             return com.mochyy.mochymusic.playback.custom.CustomStreamResult(streamUrl = file, source = "this device")
         }
-        if (isFullyDownloaded(mediaId)) {
+        val exact = mediaItem.metadata?.exactAlbumAudio == true
+        val downloadKey = albumAudioCacheKey(mediaId).takeIf(::isFullyDownloaded)
+            ?: mediaId.takeIf { !exact && isFullyDownloaded(it) }
+        if (downloadKey != null) {
             forgetModuleFacts(mediaId)
             notePlayingFrom(mediaId, PlayingFrom(PlayingFrom.Downloads, "Your downloads"))
             // the same item: the data source finds the download under its media id
             return com.mochyy.mochymusic.playback.custom.CustomStreamResult(
                 streamUrl = uri?.toString() ?: mediaId,
                 source = "your downloads",
+                cacheKey = downloadKey,
             )
         }
+        if (exact) return null
         // on a tv, the linked phone's downloads and song files stream from the phone over the wi-fi
         com.mochyy.mochymusic.link.PhoneFiles.streamUrl(mediaId)?.let { url ->
             forgetModuleFacts(mediaId)
@@ -5999,8 +6036,10 @@ class MusicService :
     /** An imported file, a download, or a song the player has cached whole. */
     private fun playsOffline(item: androidx.media3.common.MediaItem): Boolean {
         val scheme = item.localConfiguration?.uri?.scheme
+        val exactKey = albumAudioCacheKey(item.mediaId)
         return scheme == "content" || scheme == "file" || item.mediaId.startsWith("LOCAL_") ||
-            isFullyDownloaded(item.mediaId) || isFullyCached(item.mediaId)
+            isFullyDownloaded(exactKey) || isFullyCached(exactKey) ||
+            (item.metadata?.exactAlbumAudio != true && (isFullyDownloaded(item.mediaId) || isFullyCached(item.mediaId)))
     }
 
     /** every byte of the song is in the player's own cache, from having played it */

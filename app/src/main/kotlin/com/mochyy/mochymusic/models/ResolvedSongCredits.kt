@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.db.entities.ArtistEntity
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.songedit.SongEdits
@@ -16,6 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+
+internal const val RecordingCreditRepairPreferences = "opus_recording_credit_repair_1020"
 
 /** Recent same-recording updates also label online rows that are still open. Saved songs use Room. */
 internal object ResolvedSongCredits {
@@ -54,17 +57,30 @@ internal object ResolvedSongCredits {
 }
 
 @Composable
-private fun artistCreditText(id: String, fallback: List<Artist>, isProvider: Boolean): String {
+private fun artistCreditText(id: String, fallback: List<Artist>, isProvider: Boolean, readSaved: Boolean = false): String {
     if (!isProvider) return fallback.joinToString { it.name }
     val credits by remember(id) { ResolvedSongCredits.follow(id) }
         .collectAsStateWithLifecycle(initialValue = ResolvedSongCredits.get(id))
     val edited by remember(id) { SongEdits.all.map { it[id]?.artistList }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(initialValue = SongEdits.of(id)?.artistList)
-    return (edited?.map { Artist(it.name, it.id) } ?: orderRecordingCredits(id, credits, fallback)).joinToString { it.name }
+    val saved = if (readSaved) {
+        val database = LocalDatabase.current
+        val savedCredits by remember(database, id) { database.observeRecordingCredits(id) }
+            .collectAsStateWithLifecycle(initialValue = emptyList())
+        savedCredits.map { Artist(it.name, it.id) }
+    } else emptyList()
+    val known = credits.ifEmpty { saved }
+    return (edited?.map { Artist(it.name, it.id) }
+        ?: orderRecordingCredits(id, known, fallback)).joinToString { it.name }
 }
 
 @Composable
-internal fun SongItem.artistCreditText(): String = artistCreditText(id, artists, isProviderRecording(id, null))
+internal fun SongItem.artistCreditText(): String = artistCreditText(id, artists, isProviderRecording(id, null), readSaved = true)
+
+@Composable
+internal fun MediaMetadata.artistCreditText(): String = artistCreditText(
+    id, artists.map { Artist(it.name, it.id) }, isProviderRecording(id, localUri),
+)
 
 @Composable
 internal fun Song.artistCreditText(): String = artistCreditText(

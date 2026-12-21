@@ -2,6 +2,15 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.navigation.NavController
+import com.mochyy.mochymusic.ui.component.LocalMenuState
+import com.mochyy.mochymusic.db.entities.ArtistEntity
+import com.mochyy.mochymusic.db.entities.Song
+import com.mochyy.mochymusic.extensions.metadata
+import com.mochyy.mochymusic.ui.menu.SongMenu
+import com.mochyy.mochymusic.ui.player.menu.MenuRow
+
 import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
 import androidx.compose.runtime.CompositionLocalProvider
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -104,6 +113,8 @@ private const val RowArtPx = 144
 /** If the player never reports a committed move back (the song vanished meanwhile), stop waiting. */
 private const val CommitWaitMs = 1_000L
 
+internal val LocalQueueMenuNavigation = staticCompositionLocalOf<NavController?> { null }
+
 /**
  * The queue page, opened from the player like the lyrics and laid out the same way: the cover and
  * title morph into the header (drawn by the player, not here), the controls stay below. Unlike
@@ -144,6 +155,8 @@ fun QueueScreen(
     onAutoplay: (() -> Unit)? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
+    val navController = LocalQueueMenuNavigation.current
+    val menuState = LocalMenuState.current
     // One value for list + current index + title, so the sections are never split against a
     // stale index.
     val snapshot by playerConnection.queueSnapshot.collectAsState()
@@ -459,6 +472,30 @@ fun QueueScreen(
                                             if (onOptions != null) {
                                                 OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), onOptions)
                                             }
+                                        }
+                                    } else if (!nowPlaying && navController != null) {
+                                        {
+                                            OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), onClick = {
+                                                val item = playerConnection.queuedMediaItem(uid) ?: return@OpusPlayerAction
+                                                val metadata = item.metadata ?: return@OpusPlayerAction
+                                                val artists = metadata.artists.mapNotNull { artist ->
+                                                    artist.id?.let { ArtistEntity(id = it, name = artist.name) }
+                                                }
+                                                menuState.show {
+                                                    SongMenu(
+                                                        originalSong = Song(metadata.toSongEntity(), artists),
+                                                        navController = navController,
+                                                        onDismiss = menuState::dismiss,
+                                                        queueItem = item,
+                                                        collectionOptions = {
+                                                            MenuRow(R.drawable.remove, stringResource(R.string.remove_from_queue), onClick = {
+                                                                playerConnection.removeQueueItems(listOf(uid))
+                                                                menuState.dismiss()
+                                                            })
+                                                        },
+                                                    )
+                                                }
+                                            })
                                         }
                                     } else null,
                                     onClick = {

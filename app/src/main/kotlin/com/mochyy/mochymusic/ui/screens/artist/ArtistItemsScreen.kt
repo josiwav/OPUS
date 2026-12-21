@@ -68,6 +68,7 @@ import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.SongSwipeBox
 import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.component.detail.CreatorUi
+import com.mochyy.mochymusic.ui.component.detail.CollectionBackStyle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
@@ -143,6 +144,15 @@ fun ArtistItemsScreen(
 
     val (bannerName, bannerUrl) = rememberArtistBanner(viewModel.artistId)
     val artistName = bannerName.orEmpty()
+    val portraitUrl = if (kind == ItemsKind.Songs) {
+        val database = com.mochyy.mochymusic.LocalDatabase.current
+        val artistId = viewModel.artistId
+        val stored by remember(database, artistId) {
+            artistId?.let { database.artist(it) } ?: kotlinx.coroutines.flow.flowOf(null)
+        }.collectAsState(initial = null)
+        artistId?.let { com.mochyy.mochymusic.utils.ArtistPageCache.header(it)?.avatarUrl }
+            ?: stored?.artist?.thumbnailUrl
+    } else null
     // the videos page wears a video's own frame instead of the artist's banner
     val coverUrl = if (kind == ItemsKind.Videos) {
         allItems.firstOrNull()?.id?.let { "https://i.ytimg.com/vi/$it/hq720.jpg" }
@@ -254,6 +264,8 @@ fun ArtistItemsScreen(
     }
 
     PlaylistDetailScaffold(
+        headerBackStyle = if (kind == ItemsKind.Songs) CollectionBackStyle.ArtistTopSongs else CollectionBackStyle.Cover,
+        headerPortraitUrl = portraitUrl,
         sharedElementKey = null,
         coverUrl = coverUrl,
         fadeArtworkToSurface = true,

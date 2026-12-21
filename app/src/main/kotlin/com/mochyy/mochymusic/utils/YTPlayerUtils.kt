@@ -286,7 +286,19 @@ object YTPlayerUtils {
         preferStudio: Boolean = false,
         // cast receivers (especially samsung / dlna tvs) play aac in mp4 universally and reject opus/webm
         preferMp4: Boolean = false,
+        exactAlbumAudio: Boolean = false,
     ): Result<PlaybackData> {
+        if (exactAlbumAudio) {
+            return resolvePlaybackData(videoId, playlistId, audioQuality, connectivityManager, preferMp4)
+                .unwrapRefusal().mapCatching { audio ->
+                    val details = audio.videoDetails
+                    if (details != null && (details.videoId != videoId ||
+                            details.musicVideoType in setOf("MUSIC_VIDEO_TYPE_OMV", "MUSIC_VIDEO_TYPE_UGC"))) {
+                        throw com.mochyy.mochymusic.playback.AlbumAudioUnavailable()
+                    }
+                    audio
+                }
+        }
         val firstAttempt = resolvePlaybackData(videoId, playlistId, audioQuality, connectivityManager, preferMp4)
             .orStandIn(videoId, audioQuality, connectivityManager, preferMp4)
         if (preferStudio) {

@@ -474,7 +474,8 @@ fun MorphingCover(
     // video here on its own; songs only get one when the video background setting asks for it
     val songIsVideo = currentMetadata?.id == trackInfo.mediaId && currentMetadata?.isVideoSong == true
     val trackIsVideo = !disableVideoAutoplay && songIsVideo
-    val playVideoBackground = if (alternateStyle) miniVideo else forceVideoBackground || playVideoPref || trackIsVideo
+    val exactAlbum = currentMetadata?.id == trackInfo.mediaId && currentMetadata?.exactAlbumAudio == true
+    val playVideoBackground = !exactAlbum && (if (alternateStyle) miniVideo else forceVideoBackground || playVideoPref || trackIsVideo)
     // the audio of a track that is a video is that very video, so its own stream lines up exactly and needs no search;
     // the full video mode asked for the video itself, so it plays its own even with autoplay off, as the mode does
     val videoInfo = rememberSongVideo(

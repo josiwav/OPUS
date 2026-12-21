@@ -47,7 +47,12 @@ internal data class SavedPlaybackQueue(
 ) {
     val origin get() = collectionId?.let(::CollectionPlaybackId)
 
-    fun readItems() = entries.map(SavedQueueTrack::toMediaItem)
+    fun readItems() = entries.map { entry ->
+        val albumId = entry.album?.id
+        val fromAlbum = entry.localUri == null && albumId?.startsWith("MPRE") == true &&
+            origin == app.podium.opusAlbumPlaybackId(albumId)
+        (if (fromAlbum) entry.copy(exactAlbumAudio = true) else entry).toMediaItem()
+    }
 
     fun withCreditOrder(
         recordingArtists: Map<String, List<Artist>>,
@@ -103,6 +108,7 @@ internal data class SavedQueueTrack(
     val manual: Boolean = false,
     val autoplay: Boolean = false,
     val creditsBrowseId: String? = null,
+    val exactAlbumAudio: Boolean = false,
 ) {
     @Serializable data class SavedArtist(val id: String?, val name: String)
     @Serializable data class SavedAlbum(val id: String, val title: String)
@@ -111,7 +117,7 @@ internal data class SavedQueueTrack(
         id, title, artists.map { MediaMetadata.Artist(it.id, it.name) }, duration, thumbnail,
         album?.let { MediaMetadata.Album(it.id, it.title) }, videoSetId, videoType, explicit, liked,
         likedAt?.let(LocalDateTime::parse), addedAt?.let(LocalDateTime::parse),
-        libraryAddToken, libraryRemoveToken, suggestedBy, localUri,
+        libraryAddToken, libraryRemoveToken, suggestedBy, localUri, exactAlbumAudio,
     ).let { it.copy(artists = it.displayCredits) }.toMediaItem().withManualQueued(manual).withAutoplay(autoplay).withCreditsBrowseId(creditsBrowseId)
 
     companion object {
@@ -132,7 +138,7 @@ internal data class SavedQueueTrack(
             metadata.thumbnailUrl, metadata.album?.let { SavedAlbum(it.id, it.title) }, metadata.setVideoId,
             metadata.musicVideoType, metadata.explicit, metadata.liked, metadata.likedDate?.toString(),
             metadata.inLibrary?.toString(), metadata.libraryAddToken, metadata.libraryRemoveToken, metadata.suggestedBy,
-            metadata.localUri, manual, autoplay,
+            metadata.localUri, manual, autoplay, exactAlbumAudio = metadata.exactAlbumAudio,
         )
     }
 }

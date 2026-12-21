@@ -57,10 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.media3.exoplayer.offline.DownloadRequest
-import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
@@ -81,19 +78,16 @@ import com.mochyy.mochymusic.db.entities.SpeedDialItem
 import com.mochyy.mochymusic.db.entities.PlaylistSong
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.toMediaItem
+import com.mochyy.mochymusic.extensions.metadata
+import com.mochyy.mochymusic.extensions.metadata
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.ui.component.ListDialog
 import com.mochyy.mochymusic.ui.component.LocalBottomSheetPageState
-import com.mochyy.mochymusic.ui.component.Material3MenuGroup
 import com.mochyy.mochymusic.ui.component.Material3MenuItemData
 import com.mochyy.mochymusic.ui.component.NewAction
 import com.mochyy.mochymusic.ui.component.NewActionGrid
-import com.mochyy.mochymusic.ui.component.SheetActionCard
-import com.mochyy.mochymusic.ui.component.SheetActionCardRow
-import com.mochyy.mochymusic.ui.component.SheetDownloadCard
 import com.mochyy.mochymusic.ui.component.SheetHeader
 import com.mochyy.mochymusic.ui.component.SongListItem
 import com.mochyy.mochymusic.ui.menu.songedit.SongEditSheet
@@ -116,13 +110,23 @@ fun SongMenu(
     isFromCache: Boolean = false,
     onAddToPlaylist: (() -> Unit)? = null,
     collectionOptions: (@Composable () -> Unit)? = null,
+    albumEdition: com.mochyy.mochymusic.db.entities.AlbumEntity? = null,
+    queueItem: androidx.media3.common.MediaItem? = null,
 ) {
     val context = LocalContext.current
     val database = LocalDatabase.current
     val playerConnection = LocalPlayerConnection.current ?: return
     val songState = remember(database, originalSong.id) { database.song(originalSong.id) }.collectAsState(initial = originalSong)
     val song = songState.value ?: originalSong
-    val headerMetadata = remember(song) { song.toMediaMetadata() }
+    val headerMetadata = remember(song, albumEdition, queueItem) {
+        val metadata = queueItem?.metadata ?: song.toMediaMetadata()
+        if (albumEdition == null || albumEdition.isLocal || song.song.isLocal) metadata else metadata.copy(
+            album = com.mochyy.mochymusic.models.MediaMetadata.Album(albumEdition.id, albumEdition.title),
+            thumbnailUrl = albumEdition.thumbnailUrl ?: metadata.thumbnailUrl,
+            exactAlbumAudio = true,
+        )
+    }
+    val selectedItem = remember(headerMetadata, queueItem) { queueItem ?: headerMetadata.toMediaItem() }
     val downloadUtil = LocalDownloadUtil.current
 
     val download by remember(downloadUtil, originalSong.id) {
@@ -179,7 +183,12 @@ fun SongMenu(
 
     AddToPlaylistDialog(
         isVisible = showChoosePlaylistDialog,
-        onGetSong = { listOf(song.id) },
+        onGetSong = {
+            database.withTransaction {
+                if (getSongByIdBlocking(song.id) == null) insert(headerMetadata)
+            }
+            listOf(song.id)
+        },
         onDismiss = {
             showChoosePlaylistDialog = false
         },
@@ -283,73 +292,29 @@ fun SongMenu(
         ),
     ) {
         item {
-            SongOptionsHeader(headerMetadata, liked = song.song.liked, onLike = {
-                val s = song.song.toggleLike()
-                database.query {
-                    update(s)
-                }
-                syncUtils.likeSong(s)
-            })
-            Spacer(Modifier.height(12.dp))
+            SongOptionsHeader(headerMetadata)
+            Spacer(Modifier.height(10.dp))
+            SongMenuQuickActions(
+                metadata = headerMetadata,
+                liked = song.song.liked,
+                download = download,
+                onLike = {
+                    val s = song.song.toggleLike()
+                    database.query {
+                        if (getSongByIdBlocking(s.id) == null) {
+                            insert(headerMetadata) { it.copy(liked = s.liked, likedDate = s.likedDate) }
+                        } else update(s)
+                    }
+                    syncUtils.likeSong(s)
+                },
+                onAddToPlaylist = onAddToPlaylist ?: { showChoosePlaylistDialog = true },
+            )
         }
-        item {
-            // Download and Play next are what people open a song's menu for, so they get the two
-            // big cards. Then the song-menu mock's four rows - add to playlist, share, album,
-            // artist - and the rest.
-            SheetActionCardRow {
-                // a song imported from the phone is already a file here; downloading it only looked it up online by name
-                if (!song.song.isLocal) SheetDownloadCard(
-                    downloadState = download?.state,
-                    onDownload = {
-                        val downloadRequest = DownloadRequest
-                            .Builder(song.id, song.id.toUri())
-                            .setCustomCacheKey(song.id)
-                            .setData(song.song.title.toByteArray())
-                            .build()
-                        DownloadService.sendAddDownload(
-                            context,
-                            ExoDownloadService::class.java,
-                            downloadRequest,
-                            false,
-                        )
-                    },
-                    onRemove = {
-                        DownloadService.sendRemoveDownload(
-                            context,
-                            ExoDownloadService::class.java,
-                            song.id,
-                            false,
-                        )
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-                SheetActionCard(
-                    icon = R.drawable.podium_fast_forward,
-                    title = stringResource(R.string.play_next),
-                    onClick = {
-                        onDismiss()
-                        playerConnection.playNext(song.toMediaItem())
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-
         item { Spacer(modifier = Modifier.height(10.dp)) }
 
         item {
-            Material3MenuGroup(
+            SongMenuGroup(
                 items = listOfNotNull(
-                    Material3MenuItemData(
-                        title = { Text(text = stringResource(R.string.add_to_an_playlist)) },
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.playlist_add),
-                                contentDescription = null,
-                            )
-                        },
-                        onClick = onAddToPlaylist ?: { showChoosePlaylistDialog = true }
-                    ),
                     Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.share)) },
                         icon = {
@@ -360,13 +325,13 @@ fun SongMenu(
                         },
                         onClick = {
                             onDismiss()
-                            com.mochyy.mochymusic.ui.player.share.song.SongShare.open(song.toMediaMetadata())
+                            com.mochyy.mochymusic.ui.player.share.song.SongShare.open(headerMetadata)
                         }
                     ),
-                    song.song.albumId?.let { albumId ->
+                    headerMetadata.album?.id?.let { albumId ->
                         Material3MenuItemData(
                             title = {
-                                val release by rememberDetailsRelease(albumId, song.song.albumName.orEmpty())
+                                val release by rememberDetailsRelease(albumId, headerMetadata.album?.title.orEmpty())
                                 Text(stringResource(viewReleaseLabel(release.kind)))
                             },
                             icon = {
@@ -402,6 +367,24 @@ fun SongMenu(
             )
         }
 
+        item {
+            Spacer(Modifier.height(8.dp))
+            SongMenuGroup(listOf(Material3MenuItemData(
+                title = { Text(stringResource(R.string.play_next)) },
+                icon = { Icon(painterResource(R.drawable.podium_fast_forward), contentDescription = null) },
+                onClick = {
+                    playerConnection.playNext(selectedItem)
+                    onDismiss()
+                },
+            )))
+            Spacer(Modifier.height(8.dp))
+            com.mochyy.mochymusic.ui.player.menu.PlayerMenuGroup {
+                SongMenuVideoRow(selectedItem, onDismiss)
+            }
+            Spacer(Modifier.height(8.dp))
+            SongMenuPlaybackControls(onDismiss) { navController.navigate("equalizer") }
+        }
+
         if (collectionOptions != null) {
             item {
                 Spacer(Modifier.height(12.dp))
@@ -412,7 +395,7 @@ fun SongMenu(
         item { Spacer(modifier = Modifier.height(12.dp)) }
 
         item {
-            Material3MenuGroup(
+            SongMenuGroup(
                 items = listOf(
                     Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.edit)) },
@@ -434,11 +417,11 @@ fun SongMenu(
                         },
                         onClick = {
                             onDismiss()
-                            if (song.song.isLocal) {
+                            if (song.song.isLocal || headerMetadata.exactAlbumAudio) {
                                 playerConnection.playQueue(
                                     ListQueue(
                                         title = song.song.title,
-                                        items = listOf(song.toMediaItem()),
+                                        items = listOf(selectedItem),
                                     )
                                 )
                             } else {
@@ -453,10 +436,10 @@ fun SongMenu(
         item { Spacer(modifier = Modifier.height(12.dp)) }
 
         item {
-            Material3MenuGroup(
+            SongMenuGroup(
                 items = listOfNotNull(
 
-                    if (true) {
+                    if (!song.song.isLocal) {
                         Material3MenuItemData(
                             title = { Text(text = stringResource(R.string.start_radio)) },
                             description = { Text(text = stringResource(R.string.start_radio_desc)) },
@@ -488,7 +471,7 @@ fun SongMenu(
                             },
                             onClick = {
                                 onDismiss()
-                                playerConnection.addToQueue(song.toMediaItem())
+                                playerConnection.addToQueue(selectedItem)
                             }
                         )
                     } else null
@@ -499,7 +482,7 @@ fun SongMenu(
         item { Spacer(modifier = Modifier.height(12.dp)) }
 
         item {
-            Material3MenuGroup(
+            SongMenuGroup(
                 items = buildList {
                     add(
                         Material3MenuItemData(
@@ -568,7 +551,8 @@ fun SongMenu(
                                 }
 
                                 database.query {
-                                    update(song.song.toggleLibrary())
+                                    if (getSongByIdBlocking(song.id) == null) insert(headerMetadata) { it.toggleLibrary() }
+                                    else update(song.song.toggleLibrary())
                                 }
                             }
                         )
@@ -651,7 +635,7 @@ fun SongMenu(
         item { Spacer(modifier = Modifier.height(12.dp)) }
 
         item {
-            Material3MenuGroup(
+            SongMenuGroup(
                 items = buildList {
                     importMatch?.let { match ->
                         add(

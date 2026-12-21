@@ -250,7 +250,10 @@ fun BottomSheetPlayer(
     // one row of songs for every part of the player (cover, record, title, background), so they
     // all slide together whichever style is showing
     val songCarousel = rememberSongCarousel(playerConnection)
-    androidx.compose.runtime.CompositionLocalProvider(LocalSongCarousel provides songCarousel) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalSongCarousel provides songCarousel,
+        LocalQueueMenuNavigation provides navController,
+    ) {
         PlayerSheet(
             state = state,
             navController = navController,
@@ -515,6 +518,22 @@ private fun PlayerSheet(
         showActionMenu = false
         showExpandMenu = false
         onPlayerStyleChange(PlayerStyle.VIDEO)
+    }
+    val enterExplicitVideoMode by androidx.compose.runtime.rememberUpdatedState(enterVideoMode)
+    LaunchedEffect(playerConnection, state) {
+        com.mochyy.mochymusic.ui.menu.explicitSongVideoRequests.collect { item ->
+            val selected = item.localConfiguration?.tag as? com.mochyy.mochymusic.models.MediaMetadata
+            val current = playerConnection.mediaMetadata.value
+            if (current?.id != item.mediaId || current.album?.id != selected?.album?.id) {
+                playerConnection.playQueue(com.mochyy.mochymusic.playback.queues.ListQueue(
+                    title = selected?.album?.title ?: selected?.title,
+                    items = listOf(item),
+                    finiteCollection = true,
+                ))
+            }
+            state.expandSoft()
+            enterExplicitVideoMode()
+        }
     }
     val exitVideoMode = androidx.compose.runtime.rememberUpdatedState {
         val back = PlayerStyle.fromStored(videoModeReturn)?.modernStyle?.takeUnless { it == PlayerStyle.VIDEO }

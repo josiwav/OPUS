@@ -30,6 +30,7 @@ data class MediaMetadata(
     val libraryRemoveToken: String? = null,
     val suggestedBy: String? = null,
     val localUri: String? = null,
+    val exactAlbumAudio: Boolean = false,
 ) : Serializable {
     val isVideoSong: Boolean
         get() = musicVideoType != null && musicVideoType != MUSIC_VIDEO_TYPE_ATV

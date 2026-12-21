@@ -88,6 +88,10 @@ import com.mochyy.mochymusic.ui.component.SheetActionCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
 import com.mochyy.mochymusic.ui.component.SheetIcon
 import com.mochyy.mochymusic.ui.menu.AddToPlaylistDialog
+import com.mochyy.mochymusic.ui.menu.SongMenuPlaybackControls
+import com.mochyy.mochymusic.ui.menu.SongMenuQuickActions
+import com.mochyy.mochymusic.ui.menu.SongOptionsHeader
+import com.mochyy.mochymusic.ui.player.rememberConfirmedSongVideo
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -126,13 +130,10 @@ fun PlayerActionMenu(
     val database = LocalDatabase.current
     val downloadUtil = LocalDownloadUtil.current
 
-    val artworkRequest = remember(context, trackInfo.thumbnailUrl) {
-        ImageRequest.Builder(context).data(trackInfo.thumbnailUrl?.resize(240, 240)).build()
-    }
-
     // The song playing right now - what add to playlist, library and download act on.
     val currentMetadata by playerConnection.mediaMetadata.collectAsState()
     val songId = currentMetadata?.id
+    val confirmedVideo = rememberConfirmedSongVideo(currentMetadata)
     val download by remember(downloadUtil, songId) {
         if (songId != null) downloadUtil.getDownload(songId) else flowOf(null)
     }.collectAsState(initial = null)
@@ -142,9 +143,6 @@ fun PlayerActionMenu(
     val isAutoplaySong = queue.items.getOrNull(queue.currentIndex)?.isAutoplay == true
 
     var showChoosePlaylistDialog by remember { mutableStateOf(false) }
-    var showSleepTimer by remember { mutableStateOf(false) }
-    var showAudioDevices by remember { mutableStateOf(false) }
-    var showPlaybackSpeed by remember { mutableStateOf(false) }
     var showLyricsEditor by remember { mutableStateOf(false) }
     var showLyricsProvider by remember { mutableStateOf(false) }
     var showLyricsTranslation by remember { mutableStateOf(false) }
@@ -178,47 +176,7 @@ fun PlayerActionMenu(
                     .padding(top = 8.dp, bottom = 24.dp)
             ) {
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    AsyncImage(
-                        model = artworkRequest,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(52.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(OpusForeground.copy(alpha = 0.08f)),
-                    )
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = trackInfo.title,
-                            color = OpusForeground,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = trackInfo.artist.ifBlank { stringResource(R.string.ps_menu_unknown) },
-                            color = OpusSecondaryForeground,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (trackInfo.album.isNotBlank()) {
-                            Text(
-                                text = trackInfo.album,
-                                color = OpusSecondaryForeground,
-                                fontSize = 11.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
+                currentMetadata?.let { SongOptionsHeader(it) }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -274,32 +232,13 @@ fun PlayerActionMenu(
                     Spacer(modifier = Modifier.height(SectionGap))
                 }
 
-                SheetActionCardRow {
-                    PlayerQuickAction(
-                        icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                        title = stringResource(if (trackInfo.liked) R.string.menu_remove_from_liked else R.string.menu_add_to_liked),
-                        enabled = currentMetadata != null,
-                        onClick = { playerConnection.toggleLike() },
-                        modifier = Modifier.weight(1f),
-                    )
-                    PlayerQuickAction(
-                        icon = R.drawable.playlist_add,
-                        title = stringResource(R.string.add_to_playlist),
-                        enabled = currentMetadata != null,
-                        onClick = { showChoosePlaylistDialog = true },
-                        modifier = Modifier.weight(1f),
-                    )
-                    PlayerQuickAction(
-                        icon = R.drawable.podium_radio,
-                        title = stringResource(R.string.start_radio),
-                        enabled = currentMetadata != null && currentMetadata?.localUri == null,
-                        onClick = {
-                            playerConnection.startRadioSeamlessly()
-                            onDismiss()
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                SongMenuQuickActions(
+                    metadata = currentMetadata,
+                    liked = trackInfo.liked,
+                    download = download,
+                    onLike = { playerConnection.toggleLike() },
+                    onAddToPlaylist = { showChoosePlaylistDialog = true },
+                )
                 Spacer(Modifier.height(8.dp))
                 PlayerMenuGroup {
                     MenuRow(
@@ -324,89 +263,56 @@ fun PlayerActionMenu(
                 }
                 Spacer(Modifier.height(8.dp))
                 PlayerMenuGroup {
-                    DeviceVolumeRow()
+                    MenuRow(R.drawable.podium_radio, stringResource(R.string.start_radio),
+                        enabled = currentMetadata != null && currentMetadata?.localUri == null,
+                        onClick = {
+                            playerConnection.startRadioSeamlessly()
+                            onDismiss()
+                        })
                     PlayerMenuDivider()
-                    MenuRow(
-                        icon = R.drawable.cast,
-                        title = stringResource(R.string.menu_change_output),
-                        onClick = { showAudioDevices = true },
-                    )
+                    MenuRow(R.drawable.podium_fast_forward, stringResource(R.string.play_next),
+                        enabled = currentMetadata != null, onClick = {
+                            playerConnection.player.currentMediaItem?.let { playerConnection.playNext(it) }
+                            onDismiss()
+                        })
+                    PlayerMenuDivider()
+                    MenuRow(R.drawable.podium_queue, stringResource(R.string.add_to_queue),
+                        enabled = currentMetadata != null, onClick = {
+                            playerConnection.player.currentMediaItem?.let { playerConnection.addToQueue(it) }
+                            onDismiss()
+                        })
+                    val albumId = currentMetadata?.album?.id
+                    if (albumId != null && onOpenRoute != null) {
+                        PlayerMenuDivider()
+                        MenuRow(R.drawable.podium_album, stringResource(R.string.view_album), onClick = {
+                            onDismiss()
+                            onOpenRoute("album/$albumId")
+                        })
+                    }
+                    val artistId = currentMetadata?.artists?.firstOrNull()?.id
+                    if (artistId != null && onOpenRoute != null) {
+                        PlayerMenuDivider()
+                        MenuRow(R.drawable.podium_person, stringResource(R.string.view_artist), onClick = {
+                            onDismiss()
+                            onOpenRoute("artist/$artistId")
+                        })
+                    }
                 }
-                DeviceMenuRows(onDismiss = onDismiss)
+                Spacer(Modifier.height(8.dp))
+                SongMenuPlaybackControls(onDismiss, onEqualizer)
 
                 Spacer(Modifier.height(8.dp))
                 PlayerMenuGroup {
-                    SleepTimerRow(onClick = { showSleepTimer = true })
-                    if (onEqualizer != null) {
-                        PlayerMenuDivider()
-                        MenuRow(
-                            icon = R.drawable.podium_equalizer,
-                            title = stringResource(R.string.player_menu_equalizer),
-                            onClick = {
-                                onDismiss()
-                                onEqualizer()
-                            },
-                        )
-                    }
-                    PlayerMenuDivider()
                     MenuRow(
-                        icon = R.drawable.speed,
-                        title = stringResource(R.string.video_mode_speed),
-                        onClick = { showPlaybackSpeed = true },
+                        icon = R.drawable.fullscreen,
+                        title = stringResource(R.string.video_mode),
+                        enabled = onFullVideo != null && confirmedVideo.video != null,
+                        onClick = {
+                            onDismiss()
+                            onFullVideo?.invoke()
+                        },
                     )
-                }
-
-                Spacer(Modifier.height(8.dp))
-                PlayerMenuGroup {
-                    if (currentMetadata?.id?.startsWith("LOCAL_") != true) {
-                        val state = download?.state
-                        val downloading = state == Download.STATE_QUEUED || state == Download.STATE_DOWNLOADING
-                        val saved = download?.state == Download.STATE_COMPLETED
-                        MenuRow(
-                            icon = if (saved) R.drawable.offline else R.drawable.download,
-                            title = stringResource(when {
-                                downloading -> R.string.downloading
-                                saved -> R.string.remove_download
-                                else -> R.string.action_download
-                            }),
-                            enabled = currentMetadata != null,
-                            onClick = {
-                                currentMetadata?.let { metadata ->
-                                    if (downloading || saved) {
-                                        DownloadService.sendRemoveDownload(context, ExoDownloadService::class.java, metadata.id, false)
-                                    } else {
-                                        database.transaction { insert(metadata) }
-                                        val request = DownloadRequest.Builder(metadata.id, metadata.id.toUri())
-                                            .setCustomCacheKey(metadata.id)
-                                            .setData(metadata.title.toByteArray())
-                                            .build()
-                                        DownloadService.sendAddDownload(context, ExoDownloadService::class.java, request, false)
-                                    }
-                                }
-                            },
-                            leading = if (downloading) {
-                                {
-                                    CircularProgressIndicator(
-                                        color = LocalContentColor.current,
-                                        strokeWidth = 2.dp,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                            } else null,
-                        )
-                        PlayerMenuDivider()
-                    }
-                    if (onFullVideo != null) {
-                        MenuRow(
-                            icon = R.drawable.fullscreen,
-                            title = stringResource(R.string.video_mode),
-                            onClick = {
-                                onDismiss()
-                                onFullVideo()
-                            },
-                        )
-                        PlayerMenuDivider()
-                    }
+                    PlayerMenuDivider()
                     FloatingLyricsRow()
                     PlayerMenuDivider()
                     KeepScreenOnRow()
@@ -497,15 +403,6 @@ fun PlayerActionMenu(
             topSongArtworkUrl = metadata.thumbnailUrl,
         )
     }
-    if (showSleepTimer) {
-        SleepTimerSheet(onDismiss = { showSleepTimer = false })
-    }
-    if (showAudioDevices) {
-        DeviceOutputSheet(onDismiss = { showAudioDevices = false })
-    }
-    if (showPlaybackSpeed) {
-        PlaybackSpeedSheet(onDismiss = { showPlaybackSpeed = false })
-    }
     if (showLyricsEditor) {
         LyricsEditorSheet(onDismiss = { showLyricsEditor = false })
     }
@@ -544,7 +441,7 @@ fun PlayerActionMenu(
 private val LocalPlayerMenuGroup = compositionLocalOf { false }
 
 @Composable
-private fun PlayerMenuGroup(content: @Composable () -> Unit) {
+internal fun PlayerMenuGroup(content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
@@ -555,12 +452,12 @@ private fun PlayerMenuGroup(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun PlayerMenuDivider() {
+internal fun PlayerMenuDivider() {
     HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = OpusDivider)
 }
 
 @Composable
-private fun PlayerQuickAction(icon: Int, title: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) {
+internal fun PlayerQuickAction(icon: Int, title: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) {
     val ink = if (enabled) OpusForeground else OpusSecondaryForeground.copy(alpha = 0.65f)
     Column(
         modifier = modifier.fillMaxHeight().heightIn(min = 78.dp)
@@ -649,7 +546,7 @@ private fun FloatingLyricsRow() {
 }
 
 @Composable
-private fun SleepTimerRow(onClick: () -> Unit) {
+internal fun SleepTimerRow(onClick: () -> Unit) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val sleepTimer = playerConnection.service.sleepTimer
 
@@ -708,7 +605,7 @@ internal fun formatRemaining(millis: Long): String {
 }
 
 @Composable
-private fun DeviceVolumeRow() {
+internal fun DeviceVolumeRow() {
     val context = LocalContext.current
     val service = LocalPlayerConnection.current?.service
     val outputs = service?.audioOutputs

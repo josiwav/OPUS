@@ -142,15 +142,17 @@ constructor(
                 ),
             ),
         ) { dataSpec ->
-            val mediaId = dataSpec.key ?: error("No media id")
+            val cacheKey = dataSpec.key ?: error("No media id")
+            val exactAlbum = cacheKey.startsWith(AlbumAudioCachePrefix)
+            val mediaId = cacheKey.removePrefix(AlbumAudioCachePrefix)
 
             // an imported file has no online copy: looking it up by name downloaded some other recording under its id
             if (mediaId.startsWith("LOCAL_")) throw java.io.IOException("$mediaId is a file on this phone, there's nothing to download")
 
             // a tv copying a song its linked phone already has takes the phone's file, the very same song and much quicker
-            com.mochyy.mochymusic.link.PhoneFiles.streamUrl(mediaId)?.let { return@Factory dataSpec.withUri(it.toUri()) }
+            if (!exactAlbum) com.mochyy.mochymusic.link.PhoneFiles.streamUrl(mediaId)?.let { return@Factory dataSpec.withUri(it.toUri()) }
 
-            moduleDownload(mediaId)?.let { found ->
+            if (!exactAlbum) moduleDownload(mediaId)?.let { found ->
                 return@Factory dataSpec.buildUpon()
                     .setUri(found.url.toUri())
                     .setHttpRequestHeaders(dataSpec.httpRequestHeaders + found.headers)
@@ -159,10 +161,10 @@ constructor(
 
             // only while it still works. This used to keep the url's lifetime instead of when it ends,
             // and compare the wrong way round, so a dead url was reused for every retry of a download
-            songUrlCache[mediaId]?.takeIf { it.second > System.currentTimeMillis() }?.let {
+            songUrlCache[cacheKey]?.takeIf { it.second > System.currentTimeMillis() }?.let {
                 return@Factory dataSpec
                     .withUri(it.first.toUri())
-                    .withRequestHeaders(dataSpec.httpRequestHeaders + songStreamHeaders[mediaId].orEmpty())
+                    .withRequestHeaders(dataSpec.httpRequestHeaders + songStreamHeaders[cacheKey].orEmpty())
             }
 
             val playbackData = runBlocking(Dispatchers.IO) {
@@ -170,6 +172,7 @@ constructor(
                     mediaId,
                     audioQuality = downloadQuality.youTubeQuality,
                     connectivityManager = connectivityManager,
+                    exactAlbumAudio = exactAlbum,
                 )
             }.getOrThrow()
             val format = playbackData.format
@@ -177,7 +180,7 @@ constructor(
             // Picking up part way with a fresh url that gives another format would glue two files
             // together. Fail instead: the failed download is wiped (see forgetStream), so trying
             // again starts the whole song over in one format.
-            val startedItag = downloadItags.put(mediaId, format.itag)
+            val startedItag = downloadItags.put(cacheKey, format.itag)
             if (dataSpec.position > 0 && startedItag != null && startedItag != format.itag) {
                 throw java.io.IOException("Stream format changed part way through the download of $mediaId")
             }
@@ -236,8 +239,8 @@ constructor(
                 "${it}&range=0-${format.contentLength ?: 10000000}"
             }
 
-            songUrlCache[mediaId] = streamUrl to System.currentTimeMillis() + playbackData.streamExpiresInSeconds * 1000L
-            songStreamHeaders[mediaId] = playbackData.streamHeaders
+            songUrlCache[cacheKey] = streamUrl to System.currentTimeMillis() + playbackData.streamExpiresInSeconds * 1000L
+            songStreamHeaders[cacheKey] = playbackData.streamHeaders
             dataSpec
                 .withUri(streamUrl.toUri())
                 .withRequestHeaders(dataSpec.httpRequestHeaders + playbackData.streamHeaders)
@@ -276,12 +279,12 @@ constructor(
                                     recordDownloadedLength(download)
                                     moduleDownloads.remove(download.request.id)
                                     failedProviders.remove(download.request.id)
-                                    downloadItags.remove(download.request.id)
+                                    downloadItags.remove(download.request.customCacheKey ?: download.request.id)
                                     saveLyrics(download.request.id)
                                 }
                                 Download.STATE_FAILED -> {
                                     database.updateDownloadedInfo(download.request.id, false, null)
-                                    forgetStream(download.request.id)
+                                    forgetStream(download.request.id, download.request.customCacheKey ?: download.request.id)
                                     // kept by R8 in release builds, unlike Timber: the reason is the only clue
                                     android.util.Log.w(LOG_TAG, "Download of ${download.request.id} failed", finalException)
                                 }
@@ -345,12 +348,14 @@ constructor(
     }
 
     // a failed download retries with a fresh stream from the next provider down, and drops its bytes so two formats never get glued together
-    private fun forgetStream(mediaId: String) {
-        songUrlCache.remove(mediaId)
-        songStreamHeaders.remove(mediaId)
-        downloadItags.remove(mediaId)
-        moduleDownloads.remove(mediaId)?.let { failed -> failedProviders.merge(mediaId, setOf(failed.providerId)) { a, b -> a + b } }
-        runCatching { downloadCache.removeResource(mediaId) }
+    private fun forgetStream(mediaId: String, cacheKey: String = mediaId) {
+        songUrlCache.remove(cacheKey)
+        songStreamHeaders.remove(cacheKey)
+        downloadItags.remove(cacheKey)
+        if (cacheKey == mediaId) moduleDownloads.remove(mediaId)?.let { failed ->
+            failedProviders.merge(mediaId, setOf(failed.providerId)) { a, b -> a + b }
+        }
+        runCatching { downloadCache.removeResource(cacheKey) }
     }
 
     /** the first module in the download order with a whole file of [mediaId]; null when youtube comes first or nothing else has it */

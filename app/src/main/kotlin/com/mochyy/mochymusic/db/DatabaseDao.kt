@@ -1671,6 +1671,13 @@ interface DatabaseDao {
     """)
     fun savedQueueRecordingCredits(songIds: List<String>): List<RecordingCreditRow>
 
+    @Query("""
+        SELECT m.songId, a.id, a.name FROM song_artist_map m
+        JOIN artist a ON a.id = m.artistId
+        WHERE m.songId = :songId ORDER BY m.position
+    """)
+    fun observeRecordingCredits(songId: String): Flow<List<RecordingCreditRow>>
+
     @Query("SELECT songId FROM song_edit WHERE songId IN (:songIds) AND artists IS NOT NULL")
     fun songsWithEditedCredits(songIds: List<String>): List<String>
 

@@ -1752,13 +1752,15 @@ class MainActivity : ComponentActivity() {
             "playlist" -> safeRouteId(uri.getQueryParameter("list"))?.let { playlistId ->
                 if (playlistId.startsWith("OLAK5uy_")) {
                     coroutineScope.launch(Dispatchers.IO) {
-                        YouTube.albumSongs(playlistId).onSuccess { songs ->
-                            safeRouteId(songs.firstOrNull()?.album?.id)?.let { browseId ->
-                                withContext(Dispatchers.Main) {
-                                    navController.navigate("album/${android.net.Uri.encode(browseId)}")
-                                }
-                            }
-                        }.onFailure { reportException(it) }
+                        val possible = YouTube.albumSongs(playlistId).getOrNull().orEmpty()
+                            .mapNotNull { safeRouteId(it.album?.id) }.distinct().take(4)
+                        val exactEdition = possible.firstOrNull { id ->
+                            YouTube.album(id, withSongs = false).getOrNull()?.album?.playlistId == playlistId
+                        }
+                        withContext(Dispatchers.Main) {
+                            if (exactEdition != null) navController.navigate("album/${android.net.Uri.encode(exactEdition)}")
+                            else com.mochyy.mochymusic.ui.component.TopToaster.error(getString(R.string.playlist_not_found_desc))
+                        }
                     }
                 } else {
                     navController.navigate("online_playlist/${android.net.Uri.encode(playlistId)}")

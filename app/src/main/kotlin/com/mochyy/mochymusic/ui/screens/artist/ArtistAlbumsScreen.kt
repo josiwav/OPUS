@@ -37,6 +37,7 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.db.entities.Album
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.containerTransformSource
+import com.mochyy.mochymusic.ui.component.detail.CollectionBackStyle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackRow
 import com.mochyy.mochymusic.ui.component.rememberRevealSeenState
@@ -103,6 +104,7 @@ fun ArtistAlbumsScreen(
     }
 
     PlaylistDetailScaffold(
+        headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
         coverUrl = bannerUrl ?: albums.firstOrNull()?.album?.thumbnailUrl,
         lazyListState = lazyListState,

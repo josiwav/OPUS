@@ -81,6 +81,7 @@ internal fun MenuItemRow(
     enabled: Boolean,
     onClick: () -> Unit,
     trailing: (@Composable () -> Unit)? = null,
+    grouped: Boolean = false,
     title: @Composable () -> Unit,
 ) {
     val contentAlpha = if (enabled) 1f else 0.35f
@@ -90,15 +91,14 @@ internal fun MenuItemRow(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MenuRowSurface)
+            .then(if (grouped) Modifier else Modifier.clip(RoundedCornerShape(16.dp)).background(MenuRowSurface))
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = if (grouped) 12.dp else 14.dp),
     ) {
         if (icon != null) {
             // Menus pass a bare Icon with no tint, which picks up LocalContentColor, so white here

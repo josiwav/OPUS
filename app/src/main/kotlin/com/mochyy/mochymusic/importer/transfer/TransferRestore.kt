@@ -103,7 +103,12 @@ object TransferRestore {
             val json = JSONObject(settings.readText())
             runBlocking { context.dataStore.edit { TransferArchive.jsonIntoPreferences(json, it) } }
         }
-        replaceDatabase(context.getDatabasePath(InternalDatabase.DB_NAME), File(staging, TransferArchive.LibraryEntry))
+        val library = File(staging, TransferArchive.LibraryEntry)
+        if (library.exists()) {
+            val repairState = com.mochyy.mochymusic.models.RecordingCreditRepairPreferences
+            check(context.getSharedPreferences(repairState, Context.MODE_PRIVATE).edit().clear().commit())
+            replaceDatabase(context.getDatabasePath(InternalDatabase.DB_NAME), library)
+        }
         markOnboardedOnThisInstall(context)
         File(context.noBackupFilesDir, NoteName).writeText(ready.toString())
     }

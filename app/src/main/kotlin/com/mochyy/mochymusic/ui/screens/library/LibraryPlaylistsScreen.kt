@@ -47,6 +47,7 @@ fun LibraryPlaylistsScreen(
     val resources = LocalContext.current.resources
 
     LibraryEntityListScreen(
+        onBackClick = { navController.navigateUp() },
         title = stringResource(R.string.lib_playlist),
         subtitle = when {
             source != null -> stringResource(R.string.lib_playlists_imported_subtitle, source.label)

@@ -29,6 +29,7 @@ import com.mochyy.mochymusic.db.entities.Artist
 import com.mochyy.mochymusic.db.entities.Playlist
 import com.mochyy.mochymusic.db.entities.PlaylistEntity
 import com.mochyy.mochymusic.db.entities.PlaylistSongMap
+import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.PlayerConnection
 import com.mochyy.mochymusic.utils.SyncUtils
@@ -68,11 +69,19 @@ internal class OpusLocalLibrary(
 
     override fun album(id: AlbumId) = id.value.substringAfter('|').let { key ->
         combine(database.albumWithSongs(key), database.librarySongsWithAlbum(key)) { details, related ->
-            val tracks = (details?.songs.orEmpty() + related).distinctBy { it.id }
-                .map { index.remember(it.toMediaMetadata()) }
             if (details == null) {
-                LibraryIndex.album(tracks, id)
+                LibraryIndex.album(related.map { index.remember(it.toMediaMetadata()) }, id)
             } else {
+                val exactEdition = !details.album.isLocal && details.album.id.startsWith("MPRE")
+                val songs = if (exactEdition) details.songs else (details.songs + related).distinctBy { it.id }
+                val tracks = index.rememberAlbum(id, songs.map { song ->
+                    val metadata = song.toMediaMetadata()
+                    if (exactEdition) metadata.copy(
+                        album = MediaMetadata.Album(details.album.id, details.album.title),
+                        thumbnailUrl = details.album.thumbnailUrl ?: metadata.thumbnailUrl,
+                        exactAlbumAudio = true,
+                    ) else metadata
+                })
                 AlbumDetail(Album(details.album, details.artists).toVintageAlbum().copy(id = id), tracks)
             }
         }.flowOn(Dispatchers.Default)

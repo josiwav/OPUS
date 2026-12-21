@@ -41,6 +41,7 @@ fun LibraryArtistsScreen(
     val resources = LocalContext.current.resources
 
     LibraryEntityListScreen(
+        onBackClick = { navController.navigateUp() },
         title = stringResource(R.string.lib_artist),
         subtitle = stringResource(
             when (shelf) {

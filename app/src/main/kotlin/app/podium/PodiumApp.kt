@@ -1936,6 +1936,22 @@ internal fun rememberOnlineActions(graph: AppGraph, navigator: Navigator): Onlin
                 navigator.showNowPlaying()
             }
 
+            override fun playCollection(
+                tracks: List<Track>, index: Int, label: String, collection: app.podium.core.model.PlaylistId, shuffle: Boolean,
+            ) {
+                val key = collection.value.substringAfter('|')
+                if (!key.startsWith("MPRE")) {
+                    if (shuffle) shuffle(tracks, label) else play(tracks, index, label)
+                    return
+                }
+                if (tracks.isEmpty()) return
+                val id = AlbumId.of(app.podium.opus.OpusCatalogueSource, key)
+                controller.playIdentifiedCollection(tracks.map { it.id },
+                    if (shuffle) tracks.indices.random() else index.coerceIn(0, tracks.lastIndex),
+                    label, albumQueuePlaybackId(id), shuffle, origin = null, likedCollection = false)
+                navigator.showNowPlaying()
+            }
+
             override fun playNext(track: Track) {
                 graph.catalog.remember(listOf(track))
                 controller.playNext(listOf(track.id))

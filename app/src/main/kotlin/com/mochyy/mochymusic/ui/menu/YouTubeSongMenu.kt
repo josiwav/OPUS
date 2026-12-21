@@ -6,9 +6,6 @@ import com.mochyy.mochymusic.ui.component.viewReleaseLabel
 import com.mochyy.mochymusic.ui.player.menu.rememberDetailsRelease
 import com.music.innertube.pages.mergeSongCredits
 
-import com.mochyy.mochymusic.ui.component.SheetActionCard
-import com.mochyy.mochymusic.ui.component.SheetActionCardRow
-import com.mochyy.mochymusic.ui.component.SheetDownloadCard
 import com.mochyy.mochymusic.ui.component.SheetHeader
 import android.annotation.SuppressLint
 import android.content.res.Configuration
@@ -52,9 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
-import androidx.media3.exoplayer.offline.DownloadRequest
-import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
@@ -70,13 +64,12 @@ import com.mochyy.mochymusic.constants.ThumbnailCornerRadius
 import com.mochyy.mochymusic.db.entities.SpeedDialItem
 import com.mochyy.mochymusic.db.entities.SongEntity
 import com.mochyy.mochymusic.extensions.toMediaItem
+import com.mochyy.mochymusic.extensions.metadata
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.ui.component.ListDialog
 import com.mochyy.mochymusic.ui.component.LocalBottomSheetPageState
-import com.mochyy.mochymusic.ui.component.Material3MenuGroup
 import com.mochyy.mochymusic.ui.component.Material3MenuItemData
 import com.mochyy.mochymusic.ui.utils.ShowMediaInfo
 import com.mochyy.mochymusic.ui.utils.resize
@@ -179,7 +172,12 @@ fun YouTubeSongMenu(
     val configuration = LocalConfiguration.current
     val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
     val headerMetadata = remember(song) { song.toMediaMetadata() }
+    val selectedItem = remember(song) { song.toMediaItem() }
 
+    var editingSong by remember { mutableStateOf(false) }
+    if (editingSong) {
+        com.mochyy.mochymusic.ui.menu.songedit.SongEditSheet(metadata = headerMetadata, onDismiss = { editingSong = false })
+    }
     com.mochyy.mochymusic.ui.component.UseSongOptionsDetents()
     LazyColumn(
         contentPadding = PaddingValues(
@@ -190,84 +188,35 @@ fun YouTubeSongMenu(
         ),
     ) {
         item {
-            SongOptionsHeader(headerMetadata, liked = librarySong?.song?.liked == true, onLike = {
-                database.transaction {
-                    librarySong.let { librarySong ->
-                        val s: SongEntity
-                        if (librarySong == null) {
-                            insert(song.toMediaMetadata(), SongEntity::toggleLike)
-                            s = song.toMediaMetadata().toSongEntity().let(SongEntity::toggleLike)
-                        } else {
-                            s = librarySong.song.toggleLike()
-                            update(s)
+            SongOptionsHeader(headerMetadata)
+            Spacer(Modifier.height(10.dp))
+            SongMenuQuickActions(
+                metadata = headerMetadata,
+                liked = librarySong?.song?.liked == true,
+                download = download,
+                onLike = {
+                    database.transaction {
+                        librarySong.let { librarySong ->
+                            val s: SongEntity
+                            if (librarySong == null) {
+                                insert(song.toMediaMetadata(), SongEntity::toggleLike)
+                                s = song.toMediaMetadata().toSongEntity().let(SongEntity::toggleLike)
+                            } else {
+                                s = librarySong.song.toggleLike()
+                                update(s)
+                            }
+                            syncUtils.likeSong(s)
                         }
-                        syncUtils.likeSong(s)
                     }
-                }
-            })
-            Spacer(Modifier.height(12.dp))
+                },
+                onAddToPlaylist = { showChoosePlaylistDialog = true },
+            )
         }
-        item {
-            // Download and Play next are what people open a song's menu for, so they get the two
-            // big cards. Then the song-menu mock's four rows - add to playlist, share, album, artist.
-            SheetActionCardRow {
-                SheetDownloadCard(
-                    downloadState = download?.state,
-                    onDownload = {
-                        database.transaction {
-                            insert(song.toMediaMetadata())
-                        }
-                        val downloadRequest = DownloadRequest
-                            .Builder(song.id, song.id.toUri())
-                            .setCustomCacheKey(song.id)
-                            .setData(song.title.toByteArray())
-                            .build()
-                        DownloadService.sendAddDownload(
-                            context,
-                            ExoDownloadService::class.java,
-                            downloadRequest,
-                            false,
-                        )
-                    },
-                    onRemove = {
-                        DownloadService.sendRemoveDownload(
-                            context,
-                            ExoDownloadService::class.java,
-                            song.id,
-                            false,
-                        )
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-                SheetActionCard(
-                    icon = R.drawable.podium_fast_forward,
-                    title = stringResource(R.string.play_next),
-                    onClick = {
-                        playerConnection.playNext(song.copy(thumbnail = song.thumbnail.resize(1200, 1200)).toMediaItem())
-                        onDismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-
         item { Spacer(modifier = Modifier.height(10.dp)) }
 
         item {
-            Material3MenuGroup(
+            SongMenuGroup(
                 items = listOfNotNull(
-                    Material3MenuItemData(
-                        title = { Text(text = stringResource(R.string.add_to_an_playlist)) },
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.playlist_add),
-                                contentDescription = null,
-                            )
-                        },
-                        onClick = {
-                            showChoosePlaylistDialog = true
-                        }
-                    ),
                     Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.share)) },
                         icon = {
@@ -322,12 +271,35 @@ fun YouTubeSongMenu(
             )
         }
 
+        item {
+            Spacer(Modifier.height(8.dp))
+            SongMenuGroup(listOf(Material3MenuItemData(
+                title = { Text(stringResource(R.string.play_next)) },
+                icon = { Icon(painterResource(R.drawable.podium_fast_forward), contentDescription = null) },
+                onClick = {
+                    playerConnection.playNext(selectedItem)
+                    onDismiss()
+                },
+            )))
+            Spacer(Modifier.height(8.dp))
+            com.mochyy.mochymusic.ui.player.menu.PlayerMenuGroup {
+                SongMenuVideoRow(selectedItem, onDismiss)
+            }
+            Spacer(Modifier.height(8.dp))
+            SongMenuPlaybackControls(onDismiss) { navController.navigate("equalizer") }
+        }
+
         item { Spacer(modifier = Modifier.height(12.dp)) }
 
         item {
-            Material3MenuGroup(
+            SongMenuGroup(
                 items = listOfNotNull(
 
+                    Material3MenuItemData(
+                        title = { Text(stringResource(R.string.song_edit_menu)) },
+                        icon = { Icon(painterResource(R.drawable.edit), contentDescription = null) },
+                        onClick = { editingSong = true },
+                    ),
                     if (true) {
                         Material3MenuItemData(
                             title = { Text(text = stringResource(R.string.start_radio)) },
@@ -359,7 +331,7 @@ fun YouTubeSongMenu(
                                 )
                             },
                             onClick = {
-                                playerConnection.addToQueue(song.toMediaItem())
+                                playerConnection.addToQueue(selectedItem)
                                 onDismiss()
                             }
                         )
@@ -371,7 +343,7 @@ fun YouTubeSongMenu(
         item { Spacer(modifier = Modifier.height(12.dp)) }
 
         item {
-            Material3MenuGroup(
+            SongMenuGroup(
                 items = buildList {
                     if (song.historyRemoveToken != null) {
                         add(
@@ -463,7 +435,7 @@ fun YouTubeSongMenu(
         item { Spacer(modifier = Modifier.height(12.dp)) }
 
         item {
-            Material3MenuGroup(
+            SongMenuGroup(
                 items = buildList {
                     add(
                         Material3MenuItemData(

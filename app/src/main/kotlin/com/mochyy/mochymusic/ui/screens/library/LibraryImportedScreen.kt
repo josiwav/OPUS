@@ -48,6 +48,7 @@ fun LibraryImportedScreen(
     }
 
     LibraryEntityListScreen(
+        onBackClick = { navController.navigateUp() },
         title = source?.label ?: stringResource(R.string.library_tab_imported),
         subtitle = pluralStringResource(R.plurals.lib_imported_songs_subtitle, songs.size, songs.size, label),
         searchPlaceholder = stringResource(R.string.lib_imported_search, label),

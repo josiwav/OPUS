@@ -14,6 +14,7 @@ import com.mochyy.mochymusic.db.entities.AlbumEntity
 import com.mochyy.mochymusic.importer.LocalArtwork
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
+import com.mochyy.mochymusic.playback.albumAudioCacheKey
 import com.mochyy.mochymusic.songedit.SongEdits
 
 val MediaItem.metadata: MediaMetadata?
@@ -55,20 +56,25 @@ internal fun Song.toEditionMediaItem(edition: AlbumEntity): MediaItem =
     if (edition.isLocal || song.isLocal) toMediaItem() else toMediaMetadata().copy(
         album = MediaMetadata.Album(edition.id, edition.title),
         thumbnailUrl = edition.thumbnailUrl?.takeIf(String::isNotBlank) ?: song.thumbnailUrl,
+        exactAlbumAudio = true,
     ).toMediaItem()
 
 internal fun SongItem.toEditionMediaItem(edition: AlbumItem): MediaItem = toMediaMetadata().copy(
     album = MediaMetadata.Album(edition.browseId, edition.title),
     thumbnailUrl = edition.thumbnail.takeIf(String::isNotBlank) ?: thumbnail,
+    exactAlbumAudio = true,
 ).toMediaItem().withCreditsBrowseId(creditsBrowseId)
 
 // the hand edits from the song edit sheet go on here, so the notification, the lock screen and the queue show them
-fun MediaMetadata.toMediaItem(): MediaItem = SongEdits.applyTo(this).buildMediaItem()
+fun MediaMetadata.toMediaItem(): MediaItem {
+    val edited = SongEdits.applyTo(this)
+    return (if (exactAlbumAudio) edited.copy(album = album, thumbnailUrl = thumbnailUrl) else edited).buildMediaItem()
+}
 
 private fun MediaMetadata.buildMediaItem() = MediaItem.Builder()
     .setMediaId(id)
     .setUri(localUri ?: id)
-    .setCustomCacheKey(id)
+    .setCustomCacheKey(if (exactAlbumAudio) albumAudioCacheKey(id) else id)
     .setTag(this)
     .setMediaMetadata(
         androidx.media3.common.MediaMetadata.Builder()

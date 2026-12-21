@@ -71,7 +71,7 @@ import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.ui.player.PlaybackClock
 import com.mochyy.mochymusic.ui.player.SongVideo
 import com.mochyy.mochymusic.ui.player.models.TrackInfo
-import com.mochyy.mochymusic.ui.player.rememberSongVideoLookup
+import com.mochyy.mochymusic.ui.player.rememberConfirmedSongVideo
 import com.mochyy.mochymusic.ui.menu.songedit.VideoPickerSheet
 import com.mochyy.mochymusic.ui.player.styles.StyleActions
 import com.mochyy.mochymusic.ui.player.styles.quarterTurn
@@ -128,14 +128,7 @@ private fun VideoModeScreen(actions: StyleActions, modifier: Modifier) {
     val track by connection.uiState.trackInfo.collectAsState()
     val transport by connection.uiState.transportState.collectAsState()
     val metadata by connection.mediaMetadata.collectAsState()
-    val isVideoSong = metadata?.id == track.mediaId && metadata?.isVideoSong == true
-    val lookup = rememberSongVideoLookup(
-        mediaId = track.mediaId,
-        title = track.title,
-        artist = track.artist,
-        isVideoSong = isVideoSong,
-        enabled = track.mediaId.isNotBlank(),
-    )
+    val lookup = rememberConfirmedSongVideo(metadata?.takeIf { it.id == track.mediaId })
     val scope = rememberCoroutineScope()
     val state = remember(scope) { VideoModeState(scope) }
     if (com.mochyy.mochymusic.ui.utils.isTvLayout()) {

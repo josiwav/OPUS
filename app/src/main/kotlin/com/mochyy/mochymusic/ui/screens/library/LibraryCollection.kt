@@ -78,6 +78,7 @@ import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.ui.component.BoneColor
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
 import com.mochyy.mochymusic.ui.component.containerTransformSource
+import com.mochyy.mochymusic.ui.component.detail.CollectionBackStyle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackBones
@@ -243,6 +244,7 @@ fun <T> LibraryCollectionPage(
     }.orEmpty()
 
     PlaylistDetailScaffold(
+        headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
         coverUrl = shown?.coverUrl,
         lazyListState = listState,

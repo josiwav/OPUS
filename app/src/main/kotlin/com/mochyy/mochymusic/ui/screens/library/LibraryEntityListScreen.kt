@@ -42,6 +42,7 @@ fun <T> LibraryEntityListScreen(
     thumbnailOf: @Composable (T) -> String?,
     onClick: (T) -> Unit,
     onLongClick: (T) -> Unit,
+    onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     pureBlack: Boolean = false,
     // the id of the playing song, for lists of songs: its row shows the playing indicator
@@ -103,6 +104,7 @@ fun <T> LibraryEntityListScreen(
     androidx.compose.foundation.layout.Box(modifier = modifier.fillMaxSize()) {
         LibraryScaffold(
             title = title,
+            onBackClick = onBackClick,
             subtitle = subtitle,
             searchPlaceholder = searchPlaceholder,
             query = query,

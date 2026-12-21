@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.detail.CreatorUi
+import com.mochyy.mochymusic.ui.component.detail.CollectionBackStyle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
@@ -113,6 +114,7 @@ fun GeneratedPlaylistPage(
         onCloseSearch?.invoke()
     }, lazyListState, searchPlaceholder)
     PlaylistDetailScaffold(
+        headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
         coverUrl = coverUrl,
         lazyListState = lazyListState,

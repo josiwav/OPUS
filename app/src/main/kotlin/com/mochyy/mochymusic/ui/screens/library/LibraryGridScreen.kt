@@ -78,6 +78,7 @@ fun LibraryGridScreen(
     onOpen: (LibraryGridEntry) -> Unit,
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
+    onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     pureBlack: Boolean = false,
 ) {
@@ -97,6 +98,7 @@ fun LibraryGridScreen(
 
     LibraryScaffold(
         title = title,
+            onBackClick = onBackClick,
         subtitle = subtitle,
         searchPlaceholder = searchPlaceholder,
         query = query,

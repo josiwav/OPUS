@@ -58,6 +58,7 @@ private fun ImportedAlbumsScreen(
     val entries = remember(albums) { albums.toGridEntries() }
 
     LibraryGridScreen(
+        onBackClick = { navController.navigateUp() },
         title = stringResource(R.string.albums),
         subtitle = stringResource(R.string.library_imported_albums_subtitle, source.label),
         searchPlaceholder = stringResource(R.string.library_albums_search),
@@ -113,6 +114,7 @@ private fun ShelfAlbumsScreen(
     }
 
     LibraryGridScreen(
+        onBackClick = { navController.navigateUp() },
         title = stringResource(R.string.albums),
         subtitle = stringResource(
             when (shelf) {

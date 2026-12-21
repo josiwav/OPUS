@@ -31,6 +31,7 @@ import app.podium.player.api.RepeatMode
 import app.podium.sources.api.RemoteContext
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
+import com.mochyy.mochymusic.models.displayCredits
 import com.mochyy.mochymusic.playback.PlayerConnection
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
@@ -57,7 +58,7 @@ internal fun MediaMetadata.toVintageTrack(): Track {
         id = TrackId.of(source, id),
         source = SourceRef(source, id),
         title = title,
-        artists = artists.map { ArtistCredit(it.name, id = it.id?.let { key -> ArtistId.of(source, key) }) },
+        artists = displayCredits.map { ArtistCredit(it.name, id = it.id?.let { key -> ArtistId.of(source, key) }) },
         album = album?.let { AlbumRef(it.title, AlbumId.of(source, it.id)) },
         durationMs = duration.takeIf { it >= 0 }?.times(1000L),
         artwork = thumbnailUrl?.let { ArtworkRef(source, it) },
@@ -70,6 +71,13 @@ internal fun MediaMetadata.toVintageTrack(): Track {
 internal class OpusTrackIndex {
     private val tracks = java.util.concurrent.ConcurrentHashMap<TrackId, Track>()
     private val original = java.util.concurrent.ConcurrentHashMap<String, MediaMetadata>()
+    private val albumEditions = android.util.LruCache<CollectionPlaybackId, Map<String, MediaMetadata>>(12)
+
+    fun rememberAlbum(id: AlbumId, recordings: List<MediaMetadata>): List<Track> {
+        val collection = app.podium.albumQueuePlaybackId(id)
+        albumEditions.put(collection, recordings.associateBy { it.id })
+        return recordings.map(::remember)
+    }
 
     fun remember(media: MediaMetadata): Track = media.toVintageTrack().also {
         original[media.id] = media
@@ -81,7 +89,10 @@ internal class OpusTrackIndex {
     }
 
     fun cached(id: TrackId): Track? = tracks[id]
-    fun metadata(id: TrackId): MediaMetadata? = original[id.opusId]
+    fun metadata(id: TrackId, collection: CollectionPlaybackId? = null): MediaMetadata? =
+        if (collection?.isKind("local-album") == true && id.sourceId == OpusCatalogueSource) {
+            albumEditions.get(collection)?.get(id.opusId)
+        } else original[id.opusId]
     fun key(id: String): TrackId = TrackId.of(sourceFor(id, original[id]?.localUri != null), id)
 }
 
@@ -208,7 +219,7 @@ internal class OpusVintagePlayback(
         likedCollection: Boolean = false, collectionId: CollectionPlaybackId? = null,
     ) {
         if (startIndex !in tracks.indices) return
-        val items = tracks.map { id -> index.metadata(id)?.toMediaItem() ?: return }
+        val items = tracks.map { id -> index.metadata(id, collectionId)?.toMediaItem() ?: return }
         connection.playQueue(ListQueue(label, items, startIndex, initialShuffle = shuffle, likedCollection = likedCollection, collectionId = collectionId))
     }
 

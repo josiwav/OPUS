@@ -17,6 +17,8 @@ import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_OMV
 import com.mochyy.mochymusic.LocalPlayerConnection
+import com.mochyy.mochymusic.models.MediaMetadata
+import com.music.innertube.pages.isYouTubeArtistProfileId
 import com.mochyy.mochymusic.constants.YtVideoBackgroundLyricsSyncKey
 import com.mochyy.mochymusic.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
 import com.mochyy.mochymusic.songedit.SongEdits
@@ -135,6 +137,51 @@ private object OfficialVideoIdCache {
 // a song's video once found, and whether it's still being looked for
 @Immutable
 class SongVideoLookup(val video: SongVideo?, val searching: Boolean)
+
+/** An explicit video option requires a verified upload or a video chosen by the listener. */
+@Composable
+internal fun rememberConfirmedSongVideo(recording: MediaMetadata?): SongVideoLookup {
+    val edits by SongEdits.all.collectAsState()
+    val edit = recording?.let { edits[it.id] }
+    val picked = edit?.videoId
+    val mediaId = recording?.id.orEmpty()
+    val cacheKey = "confirmed:$mediaId:${picked.orEmpty()}"
+    val disabled = recording == null || recording.localUri != null || edit?.noVideo == true
+    var video by remember(cacheKey, disabled) {
+        mutableStateOf(if (!disabled && YouTubeVideoUrlCache.contains(cacheKey)) YouTubeVideoUrlCache.get(cacheKey) else null)
+    }
+    var searching by remember(cacheKey, disabled) { mutableStateOf(!disabled && video == null) }
+    LaunchedEffect(recording, picked, disabled) {
+        if (disabled || recording == null || video != null) return@LaunchedEffect
+        searching = true
+        try {
+            video = when {
+                picked != null -> ownMusicVideo(picked)
+                recording.isVideoSong -> ownMusicVideo(recording.id)
+                else -> findConfirmedVideo(recording)
+            }?.also { YouTubeVideoUrlCache.put(cacheKey, it) }
+        } finally {
+            searching = false
+        }
+    }
+    val found = video
+    val positionAt = found?.let { rememberVideoTimeline(mediaId, it.videoId) }
+    return SongVideoLookup(found?.let { SongVideo(it.videoId, it.streams, positionAt) }, searching)
+}
+
+private suspend fun findConfirmedVideo(recording: MediaMetadata): OfficialMusicVideo? {
+    val lead = recording.artists.firstOrNull() ?: return null
+    val leadId = lead.id?.takeIf { it.isYouTubeArtistProfileId() } ?: return null
+    val title = normalizeCanvasSongTitle(recording.title).takeIf(String::isNotBlank) ?: return null
+    val videos = YouTube.search("${recording.title} ${lead.name}", YouTube.SearchFilter.FILTER_VIDEO)
+        .getOrNull()?.items.orEmpty().filterIsInstance<SongItem>()
+    val match = videos.filter { it.musicVideoType == MUSIC_VIDEO_TYPE_OMV &&
+        normalizeCanvasSongTitle(it.title).equals(title, ignoreCase = true) &&
+        it.artists.any { artist -> artist.id == leadId } &&
+        (it.duration?.let { duration -> recording.duration > 0 && kotlin.math.abs(duration - recording.duration) <= 45 } == true)
+    }.distinctBy { it.id }.singleOrNull() ?: return null
+    return ownMusicVideo(match.id)
+}
 
 // finds the video for a song (its own when it is a video, the official one otherwise) and lines the two up; null while looking or when there is none
 @Composable

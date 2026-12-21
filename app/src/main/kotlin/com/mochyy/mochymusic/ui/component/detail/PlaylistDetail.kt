@@ -54,6 +54,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -351,6 +352,8 @@ fun PlaylistDetailScaffold(
     barTitle: String? = collectionTitle,
     pageColor: Color? = null,
     showBackAction: Boolean = true,
+    headerBackStyle: CollectionBackStyle = CollectionBackStyle.Cover,
+    headerPortraitUrl: String? = null,
     sideBySide: Boolean = true,
     topBarTrailing: (@Composable () -> Unit)? = null,
     topBarTrailingWidth: Dp = 0.dp,
@@ -545,6 +548,8 @@ fun PlaylistDetailScaffold(
             searchScroll = searchScroll,
             modeBar = modeBar,
             title = barTitle,
+            headerBackStyle = headerBackStyle,
+            headerPortraitUrl = headerPortraitUrl,
             isAlbum = isAlbum,
             morph = { morph.value },
             shareText = shareText.takeIf { isAlbum },
@@ -655,6 +660,8 @@ fun PlaylistDetailScaffold(
                 shareText = shareText,
                 albumActions = isAlbum,
                 showBackAction = showBackAction,
+                headerBackStyle = headerBackStyle,
+                headerPortraitUrl = headerPortraitUrl,
                 trailing = topBarTrailing,
                 trailingWidth = topBarTrailingWidth,
             )
@@ -858,6 +865,8 @@ internal fun PlaylistTopBar(
     pageSurface: Color = Color.Unspecified,
     onSelectionHeightChanged: (Int) -> Unit = {},
     showBackAction: Boolean = true,
+    headerBackStyle: CollectionBackStyle = CollectionBackStyle.Cover,
+    headerPortraitUrl: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     trailingWidth: Dp = 0.dp,
 ) {
@@ -938,6 +947,8 @@ internal fun PlaylistTopBar(
                     shareText = shareText,
                     albumActions = albumActions,
                     showBackAction = showBackAction,
+                    headerBackStyle = headerBackStyle,
+                    headerPortraitUrl = headerPortraitUrl,
                     trailing = trailing,
                     trailingWidth = trailingWidth,
                 )
@@ -946,7 +957,10 @@ internal fun PlaylistTopBar(
     }
 }
 
-/** back (with the mini cover once collapsed) on the left, the dots on the right */
+enum class CollectionBackStyle { Cover, Plain, ArtistTopSongs }
+
+/** back (with the mini cover once collapsed where applicable) on the left, the dots on the right */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PlaylistNormalBarRow(
     modifier: Modifier,
@@ -963,25 +977,29 @@ private fun PlaylistNormalBarRow(
     shareText: String?,
     albumActions: Boolean,
     showBackAction: Boolean,
+    headerBackStyle: CollectionBackStyle,
+    headerPortraitUrl: String?,
     trailing: (@Composable () -> Unit)?,
     trailingWidth: Dp,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val leftWidth = if (showBackAction) 114.dp else 0.dp
+    val artistTopSongs = headerBackStyle == CollectionBackStyle.ArtistTopSongs
+    val plainBack = headerBackStyle == CollectionBackStyle.Plain
+    val leftWidth = if (!showBackAction) 0.dp else if (plainBack) 40.dp else 114.dp
     val rightWidth = trailingWidth + (if (shareText.isNullOrBlank()) 0.dp else 48.dp) +
         (if (onMoreClick == null) 0.dp else 48.dp)
     val titleInset = maxOf(leftWidth, rightWidth) + 4.dp
     Box(modifier = modifier) {
         if (showBackAction) Box(Modifier.align(Alignment.CenterStart)) {
             BackPill(
-                morph = morph,
+                morph = if (plainBack) ({ 0f }) else morph,
                 glassState = glassState,
-                coverUrl = coverUrl,
-                cover = cover,
+                coverUrl = if (artistTopSongs) headerPortraitUrl else coverUrl,
+                cover = cover.takeUnless { plainBack || artistTopSongs },
                 tint = background,
                 onBackClick = onBackClick,
                 onMiniCoverClick = onMiniCoverClick,
-                round = roundCapsule,
+                round = roundCapsule || artistTopSongs,
                 albumActions = albumActions,
             )
         }
@@ -990,10 +1008,12 @@ private fun PlaylistNormalBarRow(
                 text = title,
                 color = OpusForeground,
                 style = TrackTitleStyle,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = titleInset)
+                maxLines = if (artistTopSongs) 1 else 2,
+                overflow = if (artistTopSongs) TextOverflow.Clip else TextOverflow.Ellipsis,
+                textAlign = if (artistTopSongs) TextAlign.Start else TextAlign.Center,
+                modifier = Modifier.align(Alignment.Center).fillMaxWidth()
+                    .then(if (artistTopSongs) Modifier.padding(start = leftWidth + 4.dp, end = rightWidth + 4.dp)
+                        .basicMarquee(iterations = Int.MAX_VALUE) else Modifier.padding(horizontal = titleInset))
                     .graphicsLayer { alpha = morph().coerceIn(0f, 1f) },
             )
         }

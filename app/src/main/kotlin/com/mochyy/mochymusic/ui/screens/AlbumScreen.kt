@@ -269,7 +269,7 @@ fun AlbumScreen(
         ) { position, song ->
             val openSongMenu: () -> Unit = {
                 menuState.show {
-                    SongMenu(originalSong = song, navController = navController, onDismiss = menuState::dismiss)
+                    SongMenu(originalSong = song, navController = navController, onDismiss = menuState::dismiss, albumEdition = album.album)
                 }
             }
             SongSwipeBox(

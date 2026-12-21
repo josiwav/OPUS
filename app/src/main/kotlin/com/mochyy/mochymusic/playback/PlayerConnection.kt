@@ -599,6 +599,9 @@ class PlayerConnection(
     // (QueueItemData.uid) and looked up again at call time, so a timeline change between the
     // tap and the call can't land the action on the wrong song.
 
+    internal fun queuedMediaItem(uid: Int): MediaItem? =
+        mediaIndexOf(uid).takeIf { it in 0 until player.mediaItemCount }?.let(player::getMediaItemAt)
+
     private fun mediaIndexOf(uid: Int): Int {
         val timeline = player.currentTimeline
         val window = Timeline.Window()

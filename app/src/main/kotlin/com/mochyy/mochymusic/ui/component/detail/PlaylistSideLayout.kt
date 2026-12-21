@@ -86,6 +86,8 @@ internal fun PlaylistSideBySide(
     searchScroll: NestedScrollConnection,
     modeBar: PlaylistModeBar?,
     title: String?,
+    headerBackStyle: CollectionBackStyle,
+    headerPortraitUrl: String?,
     isAlbum: Boolean,
     morph: () -> Float,
     shareText: String?,
@@ -182,6 +184,8 @@ internal fun PlaylistSideBySide(
                     mode = modeBar,
                     onSelectionHeightChanged = { selectionHeight.intValue = it },
                     title = title,
+                    headerBackStyle = headerBackStyle,
+                    headerPortraitUrl = headerPortraitUrl,
                     shareText = shareText,
                     albumActions = isAlbum,
                 )

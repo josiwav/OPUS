@@ -189,7 +189,16 @@ internal class OpusOnline(
         val key = id.providerKey
         if (key.startsWith("MPRE")) {
             val album = YouTube.album(key).getOrThrow()
-            PlaylistDetail(requireNotNull(album.album.collection()), filtered(album.songs).tracks())
+            val edition = album.album
+            val tracks = catalog.rememberAlbum(AlbumId.of(OpusCatalogueSource, edition.browseId), filtered(album.songs).map {
+                val metadata = it.toMediaMetadata()
+                metadata.copy(
+                    album = com.mochyy.mochymusic.models.MediaMetadata.Album(edition.browseId, edition.title),
+                    thumbnailUrl = edition.thumbnail.takeIf(String::isNotBlank) ?: metadata.thumbnailUrl,
+                    exactAlbumAudio = true,
+                )
+            })
+            PlaylistDetail(requireNotNull(edition.collection()), tracks)
         } else {
             val playlist = YouTube.playlist(key.removePrefix("VL")).getOrThrow()
             PlaylistDetail(playlist.playlist.summary(), filtered(playlist.songs).tracks())

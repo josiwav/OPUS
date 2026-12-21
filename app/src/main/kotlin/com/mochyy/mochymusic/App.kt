@@ -28,6 +28,7 @@ import com.mochyy.mochymusic.constants.*
 import com.mochyy.mochymusic.di.ApplicationScope
 import com.mochyy.mochymusic.i18n.AppLanguage
 import com.mochyy.mochymusic.extensions.toEnum
+import com.mochyy.mochymusic.models.RecordingCreditRepairPreferences
 import com.mochyy.mochymusic.models.ResolvedSongCredits
 import com.mochyy.mochymusic.ui.theme.AppFonts
 import com.mochyy.mochymusic.utils.CrashHandler
@@ -111,7 +112,7 @@ class App : Application(), SingletonImageLoader.Factory {
         }
 
         if (isMainProcess(this)) applicationScope.launch(Dispatchers.IO) {
-            val repair = getSharedPreferences("opus_recording_credit_repair_1019", MODE_PRIVATE)
+            val repair = getSharedPreferences(RecordingCreditRepairPreferences, MODE_PRIVATE)
             if (!repair.getBoolean("completed", false)) {
                 try {
                     var cursor = repair.getString("cursor", "").orEmpty()
@@ -134,7 +135,7 @@ class App : Application(), SingletonImageLoader.Factory {
         }
 
         if (isMainProcess(this)) applicationScope.launch(Dispatchers.IO) {
-            val repair = getSharedPreferences("opus_recording_credit_repair_1019", MODE_PRIVATE)
+            val repair = getSharedPreferences(RecordingCreditRepairPreferences, MODE_PRIVATE)
             if (repair.getBoolean("catalog_completed", false)) return@launch
             try {
                 kotlinx.coroutines.delay(2_000)

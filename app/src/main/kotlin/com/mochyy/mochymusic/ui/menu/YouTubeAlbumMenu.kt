@@ -519,7 +519,7 @@ fun YouTubeAlbumMenu(
                                         val downloadRequest =
                                             DownloadRequest
                                                 .Builder(song.id, song.id.toUri())
-                                                .setCustomCacheKey(song.id)
+                                                .setCustomCacheKey(com.mochyy.mochymusic.playback.albumAudioCacheKey(song.id))
                                                 .setData(song.song.title.toByteArray())
                                                 .build()
                                         DownloadService.sendAddDownload(

@@ -84,6 +84,7 @@ internal fun SkinCoverMedia(
     val songIsVideo = songMetadata?.isVideoSong == true
     val dataSaving = rememberDataSaverActive()
     val kinds = rememberMediaKinds(media, songIsVideo, dataSaving)
+        .filterNot { it == CoverMedia.Video && songMetadata?.exactAlbumAudio == true }
     val video = rememberSongVideoLookup(track.mediaId, track.title, track.artist, isVideoSong = songIsVideo, enabled = CoverMedia.Video in kinds)
     val durationSec = songMetadata?.duration?.takeIf { it > 0 }
     val animated = rememberAnimatedCover(track.mediaId, track.title, track.artist, durationSec, enabled = CoverMedia.Animated in kinds)

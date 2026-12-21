@@ -28,6 +28,10 @@ on:
         description: 'Sign OPUS 1.4.0 revision 1019 for QA against existing draft 490674390'
         type: boolean
         default: false
+      replace_140_public:
+        description: 'Sign 1.4.0 code 1020 and replace the four files in existing public release 490674390'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -90,6 +94,7 @@ jobs:
     needs: [validate-replacement, validate-140-draft]
     if: >-
       ${{ !cancelled() && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main' &&
+      (!inputs.replace_140_public || (!inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft)) &&
       ((!inputs.replace_130_draft && !inputs.rebuild_140_draft && needs.validate-replacement.result == 'skipped' && needs.validate-140-draft.result == 'skipped') ||
        (inputs.replace_130_draft && !inputs.create_draft && !inputs.rebuild_140_draft && needs.validate-replacement.result == 'success') ||
        (inputs.rebuild_140_draft && !inputs.create_draft && !inputs.replace_130_draft && needs.validate-140-draft.result == 'success')) }}
@@ -102,6 +107,7 @@ jobs:
       OPUS_NOTES: ${{ inputs.notes }}
       OPUS_REPLACE_130_DRAFT: ${{ inputs.replace_130_draft }}
       OPUS_REBUILD_140_DRAFT: ${{ inputs.rebuild_140_draft }}
+      OPUS_REPLACE_140_PUBLIC: ${{ inputs.replace_140_public }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -117,8 +123,12 @@ jobs:
           [[ "$OPUS_CODE" =~ ^[1-9][0-9]{0,9}$ && "$OPUS_CODE" -le 2100000000 ]]
           [[ "$LEGACY_VERSION_FLOOR" =~ ^(0|[1-9][0-9]{0,9})$ && "$OPUS_CODE" -gt "$LEGACY_VERSION_FLOOR" ]]
           [[ -n "$OPUS_NOTES" && "$OPUS_NOTES" != *"opus-version-code:"* ]]
-          tags="$(git ls-remote --tags origin "refs/tags/opus-v$OPUS_VERSION")"
-          test -z "$tags"
+          if [[ "$OPUS_REPLACE_140_PUBLIC" == true ]]; then
+            python3 scripts/release/replace_opus_140_public.py
+          else
+            tags="$(git ls-remote --tags origin "refs/tags/opus-v$OPUS_VERSION")"
+            test -z "$tags"
+          fi
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/opus-releases.jsons"
           python3 - "$RUNNER_TEMP/opus-releases.jsons" <<'PY'
           import json
@@ -126,6 +136,9 @@ jobs:
           import re
           import sys
           from pathlib import Path
+
+          sys.path.insert(0, str(Path("scripts/release").resolve()))
+          from replace_opus_140_public import published_version_code
 
           remaining = Path(sys.argv[1]).read_text().lstrip()
           while remaining:
@@ -141,6 +154,12 @@ jobs:
                   if (os.environ["OPUS_REBUILD_140_DRAFT"] == "true" and release["id"] == 490674390
                           and release["draft"] and tag == "opus-v1.4.0" and match and match[1] == "1018"):
                       continue
+                  if release["id"] == 490674390 and not release["draft"] and tag == "opus-v1.4.0":
+                      code = published_version_code(release)
+                      if not match or max(code, int(match[1])) >= int(os.environ["OPUS_CODE"]):
+                          sys.exit(f"Conflicting version code against the published manifest: {tag}")
+                      if os.environ["OPUS_REPLACE_140_PUBLIC"] == "true":
+                          continue
                   if (tag == f'opus-v{os.environ["OPUS_VERSION"]}' or not match
                           or int(match[1]) >= int(os.environ["OPUS_CODE"])):
                       sys.exit(f"Conflicting release, or missing version ledger marker: {tag}")
@@ -195,9 +214,11 @@ jobs:
           done
           python3 scripts/release/opus_release_manifest.py --version "$OPUS_VERSION" --code "$OPUS_CODE" \
             --commit "$GITHUB_SHA" --fingerprint "$CERTIFICATE" --tools "$ANDROID_HOME/build-tools/37.0.0" --output release
-          printf '%s\n\n%s\n\n<!-- opus-version-code: %s -->\n' "$OPUS_NOTES" \
-            'OPUS deriva de [Mochy Music, de realidkroo](https://github.com/realidkroo/mochy-music), bajo GPL-3.0.' \
-            "$OPUS_CODE" > release/NOTES.md
+          if [[ "$OPUS_REPLACE_140_PUBLIC" != true ]]; then
+            printf '%s\n\n%s\n\n<!-- opus-version-code: %s -->\n' "$OPUS_NOTES" \
+              'OPUS deriva de [Mochy Music, de realidkroo](https://github.com/realidkroo/mochy-music), bajo GPL-3.0.' \
+              "$OPUS_CODE" > release/NOTES.md
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: opus-signed-release
@@ -256,3 +277,26 @@ jobs:
           OPUS_CODE: ${{ inputs.version_code }}
           CERTIFICATE: f8372032cc26672be4e826708cecc1b3d9a07463bcbb06b6ec386f391bc9b377
         run: python3 scripts/release/replace_opus_130_draft.py --replace release
+
+  replace-140-public:
+    if: inputs.replace_140_public && !inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: opus-release-draft
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPUS_VERSION: ${{ inputs.version }}
+      OPUS_CODE: ${{ inputs.version_code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Retrieve the four verified files from this signing run
+        run: timeout 135 gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name opus-signed-release --dir release
+      - name: Replace the verified artifacts without editing the published release
+        run: python3 scripts/release/replace_opus_140_public.py --replace release

@@ -68,6 +68,7 @@ import com.mochyy.mochymusic.ui.component.navigateToTab
 import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.screens.search.SearchAvatar
 import com.mochyy.mochymusic.ui.screens.search.SearchHorizontalPadding
+import com.mochyy.mochymusic.ui.screens.search.rememberCollapseProgress
 import com.mochyy.mochymusic.ui.screens.settings.importsync.ImportProgressRoute
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.HistoryViewModel
@@ -144,7 +145,7 @@ fun LibraryHomeScreen(
     }
 
     val listState = rememberLazyListState()
-    val collectionCover = (shelfData?.songs ?: songs).firstNotNullOfOrNull { it.song.thumbnailUrl }
+    val collapse = rememberCollapseProgress(listState)
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
     val openImportSheet = { menuState.showLibraryImportSheet() }
@@ -153,7 +154,7 @@ fun LibraryHomeScreen(
     val openTransfer = { kind: TransferKind -> menuState.showTransferSheet(kind, importViewModel) }
 
     Box(modifier = modifier.fillMaxSize()) {
-        LibraryScaffold(
+        LibraryRootScaffold(
             title = stringResource(R.string.filter_library),
             subtitle = null,
             searchPlaceholder = when (tab) {
@@ -164,8 +165,8 @@ fun LibraryHomeScreen(
             query = query,
             onQueryChange = { query = it },
             listState = listState,
+            collapseProvider = { collapse.value },
             pureBlack = pureBlack,
-            coverUrl = collectionCover,
             trailingWidth = 132.dp,
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -211,7 +212,7 @@ fun LibraryHomeScreen(
                         }
                     },
                 )
-                return@LibraryScaffold
+                return@LibraryRootScaffold
             }
 
             when (tab) {
@@ -269,7 +270,7 @@ fun LibraryHomeScreen(
                 }
 
                 LibraryTab.Local -> {
-                    val local = shelfData ?: return@LibraryScaffold
+                    val local = shelfData ?: return@LibraryRootScaffold
                     libraryProgressCards(downloads, localImports, openTransfer)
                     libraryLocalTab(
                         data = local,
@@ -289,7 +290,7 @@ fun LibraryHomeScreen(
                 }
 
                 LibraryTab.Cached -> {
-                    val cached = shelfData ?: return@LibraryScaffold
+                    val cached = shelfData ?: return@LibraryRootScaffold
                     libraryCachedTab(
                         data = cached,
                         nowPlayingId = { nowPlaying?.value?.id },
