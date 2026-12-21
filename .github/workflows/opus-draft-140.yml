@@ -1,0 +1,65 @@
+name: Prepare OPUS 1.4.0 draft from signed APKs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opus-official-release
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: opus-release-draft
+    permissions:
+      actions: read
+      contents: write
+    env:
+      SIGN_RUN: '50718805973'
+      RELEASE_SHA: e4a2e1a798ea2108b7ae97c99df7dffca5074639
+    steps:
+      - name: Verify official artifact provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGN_RUN" |
+            jq -e --arg commit "$RELEASE_SHA" '
+              .conclusion == "success" and .head_sha == $commit and .head_branch == "main"
+              and .path == ".github/workflows/opus-official-release.yml"
+            '
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGN_RUN/artifacts" |
+            jq -e 'any(.artifacts[]; .id == 17405665501 and .name == "opus-signed-release"
+              and (.expired | not)
+              and .digest == "sha256:d75c3344307fe18f57e427cab51b2966ca8a23043348a2114e02b3149501ea5a")'
+      - uses: actions/download-artifact@v4
+        with:
+          name: opus-signed-release
+          path: release
+          run-id: ${{ env.SIGN_RUN }}
+          github-token: ${{ github.token }}
+      - name: Verify and attach the four official files to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum --check <<'HASHES'
+          99e872e53e5628c1405527d9848dca94ae9398e8a1770ee546c1a0e79c7e9594  SHA256SUMS
+          c659962190cf7955f59a7f70cc77282a4ebe71d98a7f36a54b24ad5d1f9dfc22  NOTES.md
+          HASHES
+          sha256sum --check --strict SHA256SUMS
+          jq -e --arg commit "$RELEASE_SHA" '
+            .version == "1.4.0" and .versionCode == 1018 and .tag == "opus-v1.4.0"
+            and .commit == $commit and .channel == "stable"
+          ' opus-update.json
+          test -z "$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git" refs/tags/opus-v1.4.0)"
+          gh release create opus-v1.4.0 \
+            OPUS-1.4.0-arm64-foss.apk OPUS-1.4.0-universal-foss.apk opus-update.json SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --draft --target "$RELEASE_SHA" \
+            --title 'OPUS 1.4.0' --notes-file NOTES.md
