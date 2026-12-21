@@ -110,7 +110,7 @@ def verify_candidate(folder, commit):
 
 def replace(folder):
     current = read_release()
-    identities = verify_candidate(folder, os.environ["GITHUB_SHA"])
+    identities = verify_candidate(folder, os.environ.get("OPUS_SIGNED_SHA", os.environ["GITHUB_SHA"]))
     validate_sequence_tag()
     check_original(current)
     require(published_version_code(current) == BASE_CODE, "The installed update code has changed")

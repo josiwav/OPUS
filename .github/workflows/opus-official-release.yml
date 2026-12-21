@@ -32,6 +32,10 @@ on:
         description: 'Sign 1.4.0 code 1020 and replace the four files in existing public release 490674390'
         type: boolean
         default: false
+      reuse_140_public_signing:
+        description: 'Use the verified 1020 signing artifact from run 50903789247'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -93,7 +97,7 @@ jobs:
   sign:
     needs: [validate-replacement, validate-140-draft]
     if: >-
-      ${{ !cancelled() && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main' &&
+      ${{ !cancelled() && !inputs.reuse_140_public_signing && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main' &&
       (!inputs.replace_140_public || (!inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft)) &&
       ((!inputs.replace_130_draft && !inputs.rebuild_140_draft && needs.validate-replacement.result == 'skipped' && needs.validate-140-draft.result == 'skipped') ||
        (inputs.replace_130_draft && !inputs.create_draft && !inputs.rebuild_140_draft && needs.validate-replacement.result == 'success') ||
@@ -279,7 +283,11 @@ jobs:
         run: python3 scripts/release/replace_opus_130_draft.py --replace release
 
   replace-140-public:
-    if: inputs.replace_140_public && !inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft
+    if: >-
+      ${{ !cancelled() && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main' &&
+      inputs.replace_140_public && !inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft &&
+      ((!inputs.reuse_140_public_signing && needs.sign.result == 'success') ||
+      (inputs.reuse_140_public_signing && needs.sign.result == 'skipped')) }}
     needs: sign
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -291,12 +299,29 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       OPUS_VERSION: ${{ inputs.version }}
       OPUS_CODE: ${{ inputs.version_code }}
+      OPUS_REUSE_140_SIGNED: ${{ inputs.reuse_140_public_signing }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Retrieve the four verified files from this signing run
-        run: timeout 135 gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name opus-signed-release --dir release
+      - name: Retrieve the four verified files from the official signing run
+        run: |
+          set -euo pipefail
+          sign_run="$GITHUB_RUN_ID"
+          signed_sha="$GITHUB_SHA"
+          if [[ "$OPUS_REUSE_140_SIGNED" == true ]]; then
+            test "$OPUS_VERSION" = 1.4.0 && test "$OPUS_CODE" = 1020
+            sign_run=50903789247
+            signed_sha=9b9e360ff5f6c0ea5a9543b912ec0767bc27977f
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$sign_run" |
+              jq -e --arg sha "$signed_sha" '.conclusion == "success" and .head_sha == $sha
+                and .head_branch == "main" and .path == ".github/workflows/opus-official-release.yml"'
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$sign_run/artifacts" |
+              jq -e 'any(.artifacts[]; .id == 17484468768 and .name == "opus-signed-release"
+                and (.expired | not) and .digest == "sha256:d672016b1a96e11b2894f85c05f79e3aee83ac0e9a8edb3e7c376c5d02e024dc")'
+          fi
+          printf 'OPUS_SIGNED_SHA=%s\n' "$signed_sha" >> "$GITHUB_ENV"
+          timeout 135 gh run download "$sign_run" --repo "$GITHUB_REPOSITORY" --name opus-signed-release --dir release
       - name: Replace the verified artifacts without editing the published release
         run: python3 scripts/release/replace_opus_140_public.py --replace release
