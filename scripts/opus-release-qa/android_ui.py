@@ -148,6 +148,26 @@ def exercise_playlist_credits():
     capture("playlist-recording-credits")
 
 
+def exercise_profile_themes():
+    try:
+        for mode in ("yes", "no"):
+            adb("shell", "cmd", "uimode", "night", mode)
+            time.sleep(1)
+            adb("shell", "am", "force-stop", "app.opus.music")
+            adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-n",
+                "app.opus.music/com.mochyy.mochymusic.IconDefault")
+            tap("Profile")
+            tap("Vintage mode", "Vintage Mode", swipe=True)
+            wait_for("Playback and navigation", swipe=True)
+            capture(f"vintage-{mode}")
+            back()
+            tap("Import and export profile", swipe=True)
+            wait_for("Moving to a new phone?")
+            capture(f"transfer-{mode}")
+    finally:
+        adb("shell", "cmd", "uimode", "night", "auto")
+
+
 def open_catalogue(kind, identifier):
     adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d",
         f"https://music.youtube.com/{kind}/{identifier}", "-n", "app.opus.music/com.mochyy.mochymusic.IconDefault")
@@ -227,6 +247,9 @@ def main():
         return
     if MODE == "playlist-credits":
         exercise_playlist_credits()
+        return
+    if MODE == "profile-themes":
+        exercise_profile_themes()
         return
     if MODE == "album":
         exercise_album()

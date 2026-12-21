@@ -209,6 +209,7 @@ if [[ "$variant" == universal && "$from_code" == 1018 ]]; then
     else
         ui_failure=1
     fi
+    python3 "$review/android_ui.py" "$evidence/theme-ui" profile-themes || ui_failure=1
     bridge shell am force-stop "$app"
     start collection-search
     python3 "$review/android_ui.py" "$evidence/library-ui" library || ui_failure=1
