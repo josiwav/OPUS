@@ -75,12 +75,21 @@ internal val SubpageGridGap = 14.dp
 @Composable
 internal fun rememberArtistBanner(artistId: String?): Pair<String?, String?> {
     val cached = artistId?.let { ArtistPageCache.header(it) }
-    if (cached != null) return cached.name to (cached.bannerUrl ?: cached.avatarUrl)
     val database = LocalDatabase.current
     val stored by remember(artistId) {
         artistId?.let { database.artist(it) } ?: kotlinx.coroutines.flow.flowOf(null)
     }.collectAsState(initial = null)
-    return stored?.artist?.name to stored?.artist?.thumbnailUrl?.resize(1200, 1200)
+    val name = cached?.name ?: stored?.artist?.name
+    val portrait = com.mochyy.mochymusic.utils.rememberArtistPortrait(
+        artistId,
+        name.orEmpty(),
+        stored?.artist?.thumbnailUrl,
+        artistId?.let(ArtistPageCache::page),
+    )
+    val editorialBanner = cached?.bannerUrl?.takeUnless {
+        it == cached.avatarUrl?.resize(1200, 1200)
+    }
+    return name to (editorialBanner ?: portrait?.resize(1200, 1200))
 }
 
 /**

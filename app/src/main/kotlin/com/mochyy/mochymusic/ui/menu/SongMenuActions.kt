@@ -91,7 +91,7 @@ internal fun SongMenuQuickActions(
                     } else {
                         database.transaction { insert(metadata) }
                         val request = DownloadRequest.Builder(metadata.id, metadata.id.toUri())
-                            .setCustomCacheKey(if (metadata.exactAlbumAudio) albumAudioCacheKey(metadata.id) else metadata.id)
+                            .setCustomCacheKey(if (metadata.exactAlbumAudio) albumAudioCacheKey(metadata.id, metadata.album?.id) else metadata.id)
                             .setData(metadata.title.toByteArray())
                             .build()
                         DownloadService.sendAddDownload(context, ExoDownloadService::class.java, request, false)

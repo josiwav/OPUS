@@ -143,8 +143,9 @@ constructor(
             ),
         ) { dataSpec ->
             val cacheKey = dataSpec.key ?: error("No media id")
-            val exactAlbum = cacheKey.startsWith(AlbumAudioCachePrefix)
-            val mediaId = cacheKey.removePrefix(AlbumAudioCachePrefix)
+            val albumAudio = AlbumAudioRequest.fromCacheKey(cacheKey)
+            val exactAlbum = albumAudio != null
+            val mediaId = albumAudio?.recordingId ?: cacheKey
 
             // an imported file has no online copy: looking it up by name downloaded some other recording under its id
             if (mediaId.startsWith("LOCAL_")) throw java.io.IOException("$mediaId is a file on this phone, there's nothing to download")
@@ -168,13 +169,13 @@ constructor(
             }
 
             val playbackData = runBlocking(Dispatchers.IO) {
-                YTPlayerUtils.playerResponseForPlayback(
+                if (albumAudio != null) AlbumAudio.resolve(albumAudio, downloadQuality.youTubeQuality, connectivityManager)
+                else YTPlayerUtils.playerResponseForPlayback(
                     mediaId,
                     audioQuality = downloadQuality.youTubeQuality,
                     connectivityManager = connectivityManager,
-                    exactAlbumAudio = exactAlbum,
-                )
-            }.getOrThrow()
+                ).getOrThrow()
+            }
             val format = playbackData.format
 
             // Picking up part way with a fresh url that gives another format would glue two files

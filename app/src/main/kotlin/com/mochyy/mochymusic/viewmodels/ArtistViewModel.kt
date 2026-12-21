@@ -146,7 +146,7 @@ class ArtistViewModel @Inject constructor(
                     emit(ArtistImageResolver.resolve(artistId, name, fallback, page).url)
                 }
             }
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, ArtistImageResolver.rememberedApplePhoto(artistId))
 
     val header: StateFlow<ArtistHeader?> = combine(_page, libraryArtist, _apple, _canvasMotion, portrait) { page, library, apple, canvas, photo ->
         val name = page?.artist?.title ?: library?.artist?.name ?: return@combine null

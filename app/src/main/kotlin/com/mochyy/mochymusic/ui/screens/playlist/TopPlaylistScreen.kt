@@ -131,6 +131,7 @@ fun TopPlaylistScreen(
     }
 
     GeneratedPlaylistPage(
+        useLibraryHeaderBackdrop = true,
         title = name,
         coverUrl = all.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,
         stats = generatedStats(all.size, totalSeconds),

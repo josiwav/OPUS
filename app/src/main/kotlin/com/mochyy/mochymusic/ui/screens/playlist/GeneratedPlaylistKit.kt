@@ -104,6 +104,7 @@ fun GeneratedPlaylistPage(
     onOpenSearch: (() -> Unit)? = null,
     onCloseSearch: (() -> Unit)? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
+    useLibraryHeaderBackdrop: Boolean = false,
     rows: LazyListScope.() -> Unit,
 ) {
     var internalSearchOpen by rememberSaveable { mutableStateOf(false) }
@@ -114,6 +115,7 @@ fun GeneratedPlaylistPage(
         onCloseSearch?.invoke()
     }, lazyListState, searchPlaceholder)
     PlaylistDetailScaffold(
+        useLibraryHeaderBackdrop = useLibraryHeaderBackdrop,
         headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
         coverUrl = coverUrl,

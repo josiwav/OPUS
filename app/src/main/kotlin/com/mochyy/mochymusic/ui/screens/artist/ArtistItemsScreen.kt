@@ -150,8 +150,12 @@ fun ArtistItemsScreen(
         val stored by remember(database, artistId) {
             artistId?.let { database.artist(it) } ?: kotlinx.coroutines.flow.flowOf(null)
         }.collectAsState(initial = null)
-        artistId?.let { com.mochyy.mochymusic.utils.ArtistPageCache.header(it)?.avatarUrl }
-            ?: stored?.artist?.thumbnailUrl
+        com.mochyy.mochymusic.utils.rememberArtistPortrait(
+            artistId,
+            artistName.ifBlank { stored?.artist?.name.orEmpty() },
+            stored?.artist?.thumbnailUrl,
+            artistId?.let(com.mochyy.mochymusic.utils.ArtistPageCache::page),
+        )
     } else null
     // the videos page wears a video's own frame instead of the artist's banner
     val coverUrl = if (kind == ItemsKind.Videos) {

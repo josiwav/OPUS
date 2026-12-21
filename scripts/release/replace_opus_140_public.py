@@ -18,17 +18,17 @@ RELEASE = f"repos/{REPO}/releases/{RELEASE_ID}"
 TAG = "opus-v1.4.0"
 TAG_SHA = "f12bd8cd4978710ec95f79ec87ff9bd855d509df"
 NOTES_SHA = "dfc823c23036ee172f09c1a62f1a43a9aa8dcae558c06667cff2cba9a00831ba"
-BASE_CODE = 1019
-NEXT_CODE = 1020
+BASE_CODE = 1020
+NEXT_CODE = 1021
 MANIFEST = "opus-update.json"
 SUMS = "SHA256SUMS"
 ARM = "OPUS-1.4.0-arm64-foss.apk"
 UNIVERSAL = "OPUS-1.4.0-universal-foss.apk"
 ORIGINAL = {
-    MANIFEST: (916537850, "10acc77542e79d658cdfbf23ac48f4603e674f625dc95f648258206b792bd6bc"),
-    ARM: (916537454, "4ab33d77ca86173712dd32d3190592fa3a313d73a0446d36b9279668db053290"),
-    UNIVERSAL: (916537631, "920ac4d862c7a4f2e625c9fc0b921daddd1f5e46855ac0e61c21484a39583d5e"),
-    SUMS: (916537998, "249fd96052e7d650c68a2b33653ededddbada4e157fc9dedb786dcbaeaf0441d"),
+    MANIFEST: (918145365, "eb49271dde75d561da71c483ede36fd41645b1c3daa0b639465e4db4265378b6"),
+    ARM: (918145435, "f221c3009b9c8ba7682ffbeb324236853b7dca7e64d3dbb084893adb3285faac"),
+    UNIVERSAL: (918145660, "68596ff68fb5b1e09cd8c2a66dd23b35fbd23a0a6380cf3add2969f9490bf70f"),
+    SUMS: (918145915, "b27768d4730bc89e890c654355ba69fb0247ea44c42f65ba8dcca9944150748e"),
 }
 PROMOTION_ORDER = (ARM, UNIVERSAL, SUMS, MANIFEST)
 FINGERPRINT = "f8372032cc26672be4e826708cecc1b3d9a07463bcbb06b6ec386f391bc9b377"
@@ -159,7 +159,7 @@ def replace(folder):
         delete(asset_id)
     final = read_release()
     require(set(assets(final)) == set(ORIGINAL), "Four verified files are live; backup cleanup is incomplete")
-    require(published_version_code(final) == NEXT_CODE, "The public manifest does not advertise code 1020")
+    require(published_version_code(final) == NEXT_CODE, f"The public manifest does not advertise code {NEXT_CODE}")
     validate_sequence_tag()
     print(final["html_url"])
 
@@ -170,11 +170,11 @@ if __name__ == "__main__":
     arguments = parser.parse_args()
     require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main"
             and os.environ["OPUS_VERSION"] == "1.4.0" and os.environ["OPUS_CODE"] == str(NEXT_CODE),
-            "Only OPUS 1.4.0 code 1020 may replace these four assets")
+            f"Only OPUS 1.4.0 code {NEXT_CODE} may replace these four assets")
     if arguments.replace:
         replace(arguments.replace)
     else:
         validate_sequence_tag()
         current = read_release()
         check_original(current)
-        require(published_version_code(current) == BASE_CODE, "The current manifest must advertise 1019")
+        require(published_version_code(current) == BASE_CODE, f"The current manifest must advertise {BASE_CODE}")

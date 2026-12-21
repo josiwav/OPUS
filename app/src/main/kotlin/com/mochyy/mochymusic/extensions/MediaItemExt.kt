@@ -74,7 +74,7 @@ fun MediaMetadata.toMediaItem(): MediaItem {
 private fun MediaMetadata.buildMediaItem() = MediaItem.Builder()
     .setMediaId(id)
     .setUri(localUri ?: id)
-    .setCustomCacheKey(if (exactAlbumAudio) albumAudioCacheKey(id) else id)
+    .setCustomCacheKey(if (exactAlbumAudio) albumAudioCacheKey(id, album?.id) else id)
     .setTag(this)
     .setMediaMetadata(
         androidx.media3.common.MediaMetadata.Builder()

@@ -82,6 +82,7 @@ fun LibraryGenreScreen(navController: NavController) {
     }
 
     GeneratedPlaylistPage(
+        useLibraryHeaderBackdrop = true,
         title = title,
         coverUrl = songs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,
         stats = stringResource(

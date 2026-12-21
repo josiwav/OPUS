@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import app.podium.NowPlayingBackdrop
+import app.podium.rememberPlaybackBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,10 +28,13 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -43,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntSize
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
@@ -76,6 +81,7 @@ internal fun PlaylistSideBySide(
     fieldUrl: String?,
     fade: State<Float>,
     fieldShade: Float,
+    useLibraryHeaderBackdrop: Boolean,
     artworkText: Color?,
     interpolateForeground: Boolean,
     lazyListState: LazyListState,
@@ -97,6 +103,8 @@ internal fun PlaylistSideBySide(
     content: LazyListScope.() -> Unit,
 ) {
     val surface = androidx.compose.material3.MaterialTheme.colorScheme.background
+    val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
+    var viewport by remember { mutableStateOf(IntSize.Zero) }
     val albumHeaderInset = if (isAlbum && topBarOverride == null) collectionTopBarHeight() else 0.dp
     val glassState = remember { GlassState() }
     val scope = rememberCoroutineScope()
@@ -120,6 +128,7 @@ internal fun PlaylistSideBySide(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
+                .then(if (useLibraryHeaderBackdrop) Modifier.onSizeChanged { viewport = it } else Modifier)
                 .containerTransformTarget(sharedElementKey)
                 .then(
                     if (fieldUrl == null) {
@@ -134,8 +143,8 @@ internal fun PlaylistSideBySide(
                     .fillMaxSize()
                     .glassRoot(glassState, isActive = { modeBar != null || morph() > 0.01f }),
             ) {
-                if (fieldUrl != null) {
-                    NowPlayingBackdrop(fieldUrl, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
+                if (field != null) {
+                    NowPlayingBackdrop(field, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
                 }
                 if (coverFillsViewport && cover != null) {
                     cover(Modifier.matchParentSize())
@@ -178,6 +187,9 @@ internal fun PlaylistSideBySide(
                     coverUrl = coverUrl,
                     cover = cover,
                     background = background,
+                    libraryHeaderBackdrop = if (useLibraryHeaderBackdrop && field != null) { modifier ->
+                        LibraryHeaderBackdrop(field, viewport, surface, { 1f - fade.value * fieldShade }, modifier)
+                    } else null,
                     onBackClick = onBackClick,
                     onMoreClick = onMoreClick,
                     onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },

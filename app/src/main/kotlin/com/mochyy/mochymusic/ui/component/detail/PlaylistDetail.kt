@@ -14,6 +14,9 @@ import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.podiumInspiredArtworkTone
 import app.podium.NowPlayingBackdrop
+import app.podium.PlaybackBackdropFrame
+import app.podium.playbackBackdrop
+import app.podium.rememberPlaybackBackdrop
 import app.podium.rememberModernPalette
 import com.mochyy.mochymusic.LocalPlayerConnection
 import androidx.compose.runtime.collectAsState
@@ -121,6 +124,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -355,6 +360,7 @@ fun PlaylistDetailScaffold(
     headerBackStyle: CollectionBackStyle = CollectionBackStyle.Cover,
     headerPortraitUrl: String? = null,
     sideBySide: Boolean = true,
+    useLibraryHeaderBackdrop: Boolean = false,
     topBarTrailing: (@Composable () -> Unit)? = null,
     topBarTrailingWidth: Dp = 0.dp,
     content: LazyListScope.() -> Unit,
@@ -538,6 +544,7 @@ fun PlaylistDetailScaffold(
             fieldUrl = fieldUrl,
             fade = fade,
             fieldShade = fieldShade,
+            useLibraryHeaderBackdrop = useLibraryHeaderBackdrop && fieldUrl != null,
             artworkText = artworkText,
             interpolateForeground = interpolateForeground,
             lazyListState = lazyListState,
@@ -562,6 +569,8 @@ fun PlaylistDetailScaffold(
     }
 
     val surfaceColor = pageSurface
+    val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
+    var viewport by remember { mutableStateOf(IntSize.Zero) }
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistFramedCover provides framedCover,
@@ -575,6 +584,7 @@ fun PlaylistDetailScaffold(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .then(if (useLibraryHeaderBackdrop && field != null) Modifier.onSizeChanged { viewport = it } else Modifier)
             .containerTransformTarget(sharedElementKey)
             .then(
                 if (coverFillsViewport) {
@@ -594,8 +604,8 @@ fun PlaylistDetailScaffold(
                 .fillMaxSize()
                 .glassRoot(glassState, isActive = { pillNeedsGlass.value || morph.value > 0.01f })
         ) {
-            if (fieldUrl != null) {
-                NowPlayingBackdrop(fieldUrl, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
+            if (field != null) {
+                NowPlayingBackdrop(field, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
             }
             if (coverFillsViewport && cover != null) {
                 cover(Modifier.matchParentSize())
@@ -648,6 +658,9 @@ fun PlaylistDetailScaffold(
                 cover = cover,
                 background = background,
                 artworkBehindBar = hasArtworkBackground,
+                libraryHeaderBackdrop = if (useLibraryHeaderBackdrop && field != null) { modifier ->
+                    LibraryHeaderBackdrop(field, viewport, pageSurface, { 1f - fade.value * fieldShade }, modifier)
+                } else null,
                 artworkFade = { fade.value },
                 pageSurface = pageSurface,
                 onBackClick = onBackClick,
@@ -690,6 +703,34 @@ internal fun Modifier.collectionHeaderGradient(background: State<Color>, progres
     val base = background.value
     val backdrop = Brush.verticalGradient(0f to base, 0.62f to base, 1f to Color.Transparent)
     onDrawBehind { drawRect(backdrop, alpha = progress().coerceIn(0f, 1f)) }
+}
+
+@Composable
+internal fun LibraryHeaderBackdrop(
+    field: PlaybackBackdropFrame,
+    viewport: IntSize,
+    surface: Color,
+    artworkAlpha: () -> Float,
+    modifier: Modifier,
+) {
+    if (viewport.width <= 0 || viewport.height <= 0) return
+    Box(
+        modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithCache {
+                val mask = Brush.verticalGradient(0f to Color.Black, 0.62f to Color.Black, 1f to Color.Transparent)
+                onDrawWithContent {
+                    drawContent()
+                    drawRect(mask, blendMode = BlendMode.DstIn)
+                }
+            }
+            .background(surface),
+    ) {
+        Spacer(
+            Modifier.matchParentSize()
+                .graphicsLayer { alpha = artworkAlpha() }
+                .playbackBackdrop(field, viewport = viewport),
+        )
+    }
 }
 
 internal fun Modifier.collectionArtworkBackdrop(artwork: State<Color>, surface: Color): Modifier = drawWithCache {
@@ -861,6 +902,7 @@ internal fun PlaylistTopBar(
     shareText: String? = null,
     albumActions: Boolean = false,
     artworkBehindBar: Boolean = false,
+    libraryHeaderBackdrop: (@Composable (Modifier) -> Unit)? = null,
     artworkFade: () -> Float = { 0f },
     pageSurface: Color = Color.Unspecified,
     onSelectionHeightChanged: (Int) -> Unit = {},
@@ -889,10 +931,13 @@ internal fun PlaylistTopBar(
             ProgressiveGlassBackground(
                 state = glassState,
                 maxBlurRadius = { 34f * morph().coerceIn(0f, 1f) },
-                tint = if (artworkBehindBar) pageSurface.copy(alpha = 0.4f * artworkFade())
-                    else background.value.copy(alpha = 0.4f),
+                tint = when {
+                    libraryHeaderBackdrop != null -> Color.Transparent
+                    artworkBehindBar -> pageSurface.copy(alpha = 0.4f * artworkFade())
+                    else -> background.value.copy(alpha = 0.4f)
+                },
                 // The captured collection already contains the artwork field and its scroll fade.
-                foundationColor = if (artworkBehindBar) null else background.value,
+                foundationColor = if (artworkBehindBar || libraryHeaderBackdrop != null) null else background.value,
                 direction = BlurDirection.BottomToTop,
                 steps = 3,
                 modifier = Modifier
@@ -900,9 +945,16 @@ internal fun PlaylistTopBar(
                     .height(statusBarTop + 96.dp)
                     .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
             )
-            Box(
-                Modifier.fillMaxWidth().height(statusBarTop + 96.dp).collectionHeaderGradient(background, morph)
-            )
+            if (libraryHeaderBackdrop != null) {
+                libraryHeaderBackdrop(
+                    Modifier.fillMaxWidth().height(statusBarTop + 96.dp)
+                        .graphicsLayer { alpha = morph().coerceIn(0f, 1f) },
+                )
+            } else {
+                Box(
+                    Modifier.fillMaxWidth().height(statusBarTop + 96.dp).collectionHeaderGradient(background, morph)
+                )
+            }
         }
 
         // keyed on the kind of mode only: a new count or a new lambda updates the bar in place,
@@ -1001,6 +1053,7 @@ private fun PlaylistNormalBarRow(
                 onMiniCoverClick = onMiniCoverClick,
                 round = roundCapsule || artistTopSongs,
                 albumActions = albumActions,
+                solidCapsule = artistTopSongs,
             )
         }
         if (title != null) {
@@ -1095,6 +1148,7 @@ private fun BackPill(
     onMiniCoverClick: () -> Unit,
     round: Boolean = false,
     albumActions: Boolean = false,
+    solidCapsule: Boolean = false,
 ) {
     val lightActions = !LocalOpusDarkTheme.current
     val actionFill = OpusPanel
@@ -1125,7 +1179,7 @@ private fun BackPill(
         ) {
             // fully clear at morph 0, so the glass isn't composed (or recomposed by the theme colour tween) until the bar collapses
             val showPill by remember { derivedStateOf { morph() > 0f } }
-            if (showPill) BackPillGlass(glassState = glassState, tint = tint, shape = pillShape)
+            if (showPill) BackPillGlass(glassState = glassState, tint = tint, shape = pillShape, solid = solidCapsule)
         }
 
         Box(
@@ -1184,12 +1238,13 @@ private fun BackPill(
 
 /** the frosted fill and hairline of the collapsed back pill; the theme colour is read here so only this recomposes */
 @Composable
-private fun BoxScope.BackPillGlass(glassState: GlassState, tint: State<Color>, shape: Shape) {
+private fun BoxScope.BackPillGlass(glassState: GlassState, tint: State<Color>, shape: Shape, solid: Boolean) {
     GlassPillBackground(
         state = glassState,
-        blurRadius = { 28f },
+        blurRadius = { if (solid) 0f else 28f },
         tint = OpusForeground.copy(alpha = 0.12f),
         foundationColor = tint.value,
+        missingBackdropColor = tint.value.takeIf { solid },
         shape = shape,
         modifier = Modifier.matchParentSize()
     )

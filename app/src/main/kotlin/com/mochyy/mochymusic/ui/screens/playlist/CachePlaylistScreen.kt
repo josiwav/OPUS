@@ -118,6 +118,7 @@ fun CachePlaylistScreen(
     }
 
     GeneratedPlaylistPage(
+        useLibraryHeaderBackdrop = true,
         title = title,
         coverUrl = sortedSongs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,
         stats = generatedStats(sortedSongs.size, totalSeconds),

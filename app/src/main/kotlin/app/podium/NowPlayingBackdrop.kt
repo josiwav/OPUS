@@ -11,6 +11,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -70,7 +71,11 @@ internal fun NowPlayingBackdrop(frame: PlaybackBackdropFrame, modifier: Modifier
 }
 
 @Composable
-internal fun Modifier.playbackBackdrop(frame: PlaybackBackdropFrame, lyrics: Boolean = false): Modifier {
+internal fun Modifier.playbackBackdrop(
+    frame: PlaybackBackdropFrame,
+    lyrics: Boolean = false,
+    viewport: IntSize? = null,
+): Modifier {
     val field = frame.image
     val strength = frame.opacity
     val shade = animateFloatAsState(
@@ -79,15 +84,16 @@ internal fun Modifier.playbackBackdrop(frame: PlaybackBackdropFrame, lyrics: Boo
     return drawWithCache {
         if (size.width <= 0f || size.height <= 0f) return@drawWithCache onDrawBehind { }
 
+        val fieldSize = viewport?.let { Size(it.width.toFloat(), it.height.toFloat()) } ?: size
         val neutral = ModernPalette.Neutral
-        val fallback = Brush.linearGradient(listOf(neutral.top, neutral.side, neutral.bottom), Offset.Zero, Offset(size.width * .8f, size.height))
+        val fallback = Brush.linearGradient(listOf(neutral.top, neutral.side, neutral.bottom), Offset.Zero, Offset(fieldSize.width * .8f, fieldSize.height))
         val lower = Brush.radialGradient(
             listOf(neutral.bottom.copy(alpha = .66f), Color.Transparent),
-            Offset(size.width, size.height * .82f), size.height * .9f,
+            Offset(fieldSize.width, fieldSize.height * .82f), fieldSize.height * .9f,
         )
         val upper = Brush.radialGradient(
             listOf(neutral.top.copy(alpha = .60f), Color.Transparent),
-            Offset(0f, size.height * .05f), size.height * .85f,
+            Offset(0f, fieldSize.height * .05f), fieldSize.height * .85f,
         )
         // A transparent first stop and a gentle lead-in leave the upper field intact.
         val shading = Brush.verticalGradient(
@@ -96,12 +102,12 @@ internal fun Modifier.playbackBackdrop(frame: PlaybackBackdropFrame, lyrics: Boo
             .82f to Color.Black.copy(alpha = .15f),
             1f to Color.Black.copy(alpha = .28f),
         )
-        val extent = IntSize(size.width.roundToInt(), size.height.roundToInt())
+        val extent = IntSize(fieldSize.width.roundToInt(), fieldSize.height.roundToInt())
         onDrawBehind {
             if (strength < 1f) {
-                drawRect(fallback)
-                drawRect(lower)
-                drawRect(upper)
+                drawRect(fallback, size = fieldSize)
+                drawRect(lower, size = fieldSize)
+                drawRect(upper, size = fieldSize)
             }
             if (field != null && extent.width > 0 && extent.height > 0) {
                 drawImage(field, dstSize = extent, alpha = strength, filterQuality = FilterQuality.Low)

@@ -244,6 +244,7 @@ fun <T> LibraryCollectionPage(
     }.orEmpty()
 
     PlaylistDetailScaffold(
+        useLibraryHeaderBackdrop = true,
         headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
         coverUrl = shown?.coverUrl,

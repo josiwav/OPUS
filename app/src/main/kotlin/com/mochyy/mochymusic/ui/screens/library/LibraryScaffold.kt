@@ -157,6 +157,7 @@ fun LibraryScaffold(
         onQueryChange(TextFieldValue())
     }, listState, searchPlaceholder)
     PlaylistDetailScaffold(
+        useLibraryHeaderBackdrop = true,
         headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
         coverUrl = coverUrl,

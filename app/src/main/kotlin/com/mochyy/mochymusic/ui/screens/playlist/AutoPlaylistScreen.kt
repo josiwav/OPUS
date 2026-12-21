@@ -295,6 +295,7 @@ fun AutoPlaylistScreen(
     val emptyLiked = hasLikedCover && songs?.isEmpty() == true
 
     PlaylistDetailScaffold(
+        useLibraryHeaderBackdrop = true,
         sharedElementKey = "playlist-${viewModel.playlist}",
         barTitle = playlist,
         coverUrl = coverUrl,

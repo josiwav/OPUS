@@ -566,7 +566,7 @@ fun AlbumMenu(
                                         val downloadRequest =
                                             DownloadRequest
                                                 .Builder(song.id, song.id.toUri())
-                                                .setCustomCacheKey(com.mochyy.mochymusic.playback.albumAudioCacheKey(song.id))
+                                                .setCustomCacheKey(com.mochyy.mochymusic.playback.albumAudioCacheKey(song.id, album.id))
                                                 .setData(song.song.title.toByteArray())
                                                 .build()
                                         DownloadService.sendAddDownload(

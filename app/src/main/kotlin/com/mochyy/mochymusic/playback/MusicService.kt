@@ -365,6 +365,9 @@ class MusicService :
     lateinit var sourceModules: com.mochyy.mochymusic.modules.SourceModules
 
     @Inject
+    lateinit var downloadUtil: DownloadUtil
+
+    @Inject
     lateinit var widgetManager: MochyWidgetManager
 
     private lateinit var audioManager: AudioManager
@@ -3887,9 +3890,20 @@ class MusicService :
         }
 
         lastPlaybackError = error
-        if (generateSequence<Throwable>(error) { it.cause }.any { it is AlbumAudioUnavailable }) {
+        val albumAudioError = generateSequence<Throwable>(error) { it.cause }
+            .filterIsInstance<AlbumAudioUnavailable>().firstOrNull()
+        if (albumAudioError != null) {
             player.pause()
-            val message = getString(R.string.error_stream_unavailable_title)
+            val message = getString(when {
+                generateSequence(albumAudioError.cause) { it.cause }.any {
+                    it is java.net.UnknownHostException || it is java.net.ConnectException
+                } -> R.string.error_no_internet
+                generateSequence(albumAudioError.cause) { it.cause }.any {
+                    it is java.net.SocketTimeoutException
+                } -> R.string.error_timeout
+                else -> R.string.error_no_stream
+            })
+            Timber.tag("AlbumAudio").i("Playback stopped: %s", albumAudioError.reason)
             showBanner(message)
             notifyPlaybackError(message, player.currentMediaItem?.metadata?.title.orEmpty())
             return
@@ -4476,8 +4490,8 @@ class MusicService :
                 error("No media id")
             }
 
-            val exactAlbum = cacheKey.startsWith(AlbumAudioCachePrefix)
-            val mediaId = cacheKey.removePrefix(AlbumAudioCachePrefix)
+            val albumAudio = AlbumAudioRequest.fromCacheKey(cacheKey)
+            val mediaId = albumAudio?.recordingId ?: cacheKey
 
             // A DASH stream's init and media segments (a source module's Tidal stream) are keyed by
             // their own URL, not the song's: Media3 drops the MediaItem's custom cache key for
@@ -4538,15 +4552,15 @@ class MusicService :
 
             Timber.tag("MusicService").i("FETCHING STREAM: $mediaId | quality=$audioQuality")
             val playbackData = runBlocking(Dispatchers.IO) {
-                YTPlayerUtils.playerResponseForPlayback(
+                if (albumAudio != null) Result.success(
+                    AlbumAudio.resolve(albumAudio, audioQuality, connectivityManager),
+                ) else YTPlayerUtils.playerResponseForPlayback(
                     mediaId,
                     audioQuality = audioQuality,
                     connectivityManager = connectivityManager,
                     preferStudio = studioForVideos,
-                    exactAlbumAudio = exactAlbum,
                 )
             }.getOrElse { throwable ->
-                if (exactAlbum) throw AlbumAudioUnavailable(throwable)
                 when (throwable) {
                     is PlaybackException -> throw throwable
 
@@ -4745,9 +4759,9 @@ class MusicService :
                         val forced = !exact && forcedRoutes.containsKey(mediaId)
                         val device = if (forced) null else deviceStream(mediaItem)
                         if (exact && device == null) {
-                            if (metadata?.isVideoSong == true ||
+                            if (!isFullyCached(mediaItem.localConfiguration?.customCacheKey.orEmpty()) &&
                                 !sourceModules.isEnabled(com.mochyy.mochymusic.modules.SourceModules.YouTubeId)
-                            ) throw AlbumAudioUnavailable()
+                            ) throw AlbumAudioUnavailable(reason = AlbumAudioUnavailable.Reason.SourceDisabled)
                             youTubeRoute(mediaId)
                         }
                         (device ?: if (exact) null else routeStream(mediaId)).also { stream ->
@@ -5253,16 +5267,18 @@ class MusicService :
     }
 
     suspend fun getStreamUrl(mediaId: String): String? {
-        val exact = withContext(Dispatchers.Main.immediate) {
-            player.currentMediaItem?.metadata?.let { it.id == mediaId && it.exactAlbumAudio } == true
+        val albumAudio = withContext(Dispatchers.Main.immediate) {
+            player.currentMediaItem?.takeIf { it.mediaId == mediaId }
+                ?.localConfiguration?.customCacheKey?.let(AlbumAudioRequest::fromCacheKey)
         }
         return withContext(Dispatchers.IO) {
             try {
-                val playbackData = YTPlayerUtils.playerResponseForPlayback(
+                val playbackData = if (albumAudio != null) AlbumAudio.resolve(
+                    albumAudio, audioQuality, connectivityManager,
+                ) else YTPlayerUtils.playerResponseForPlayback(
                     videoId = mediaId,
                     audioQuality = audioQuality,
                     connectivityManager = connectivityManager,
-                    exactAlbumAudio = exact,
                 ).getOrNull()
                 playbackData?.streamUrl
             } catch (e: Exception) {
@@ -5283,18 +5299,21 @@ class MusicService :
 
     // receivers (especially samsung and other dlna tvs) reject opus/webm, so cast asks for stereo aac in mp4 first
     suspend fun getCastStream(mediaId: String, preferMp4: Boolean = true): CastStream? {
-        val exact = withContext(Dispatchers.Main.immediate) {
-            player.currentMediaItem?.metadata?.let { it.id == mediaId && it.exactAlbumAudio } == true
+        val albumAudio = withContext(Dispatchers.Main.immediate) {
+            player.currentMediaItem?.takeIf { it.mediaId == mediaId }
+                ?.localConfiguration?.customCacheKey?.let(AlbumAudioRequest::fromCacheKey)
         }
         return withContext(Dispatchers.IO) {
             try {
-                YTPlayerUtils.playerResponseForPlayback(
+                val playbackData = if (albumAudio != null) AlbumAudio.resolve(
+                    albumAudio, audioQuality, connectivityManager, preferMp4,
+                ) else YTPlayerUtils.playerResponseForPlayback(
                     videoId = mediaId,
                     audioQuality = audioQuality,
                     connectivityManager = connectivityManager,
                     preferMp4 = preferMp4,
-                    exactAlbumAudio = exact,
-                ).getOrNull()?.let { data ->
+                ).getOrNull()
+                playbackData?.let { data ->
                     CastStream(
                         url = data.streamUrl,
                         mimeType = data.format.mimeType.substringBefore(';').trim().ifBlank { "audio/mp4" },
@@ -5835,8 +5854,7 @@ class MusicService :
             return com.mochyy.mochymusic.playback.custom.CustomStreamResult(streamUrl = file, source = "this device")
         }
         val exact = mediaItem.metadata?.exactAlbumAudio == true
-        val downloadKey = albumAudioCacheKey(mediaId).takeIf(::isFullyDownloaded)
-            ?: mediaId.takeIf { !exact && isFullyDownloaded(it) }
+        val downloadKey = completedDownloadKey(mediaItem)
         if (downloadKey != null) {
             forgetModuleFacts(mediaId)
             notePlayingFrom(mediaId, PlayingFrom(PlayingFrom.Downloads, "Your downloads"))
@@ -6036,10 +6054,21 @@ class MusicService :
     /** An imported file, a download, or a song the player has cached whole. */
     private fun playsOffline(item: androidx.media3.common.MediaItem): Boolean {
         val scheme = item.localConfiguration?.uri?.scheme
-        val exactKey = albumAudioCacheKey(item.mediaId)
+        val cacheKey = item.localConfiguration?.customCacheKey ?: item.mediaId
         return scheme == "content" || scheme == "file" || item.mediaId.startsWith("LOCAL_") ||
-            isFullyDownloaded(exactKey) || isFullyCached(exactKey) ||
-            (item.metadata?.exactAlbumAudio != true && (isFullyDownloaded(item.mediaId) || isFullyCached(item.mediaId)))
+            completedDownloadKey(item) != null || isFullyCached(cacheKey)
+    }
+
+    private fun completedDownloadKey(item: androidx.media3.common.MediaItem): String? {
+        val id = item.mediaId
+        return if (item.metadata?.exactAlbumAudio == true) {
+            item.localConfiguration?.customCacheKey?.takeIf(::isFullyDownloaded)
+                ?: albumAudioCacheKey(id).takeIf(::isFullyDownloaded)
+        } else {
+            downloadUtil.downloads.value[id]?.request?.customCacheKey?.takeIf(::isFullyDownloaded)
+                ?: albumAudioCacheKey(id).takeIf(::isFullyDownloaded)
+                ?: id.takeIf(::isFullyDownloaded)
+        }
     }
 
     /** every byte of the song is in the player's own cache, from having played it */

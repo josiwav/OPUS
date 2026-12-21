@@ -33,7 +33,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
-import timber.log.Timber
+import android.util.Log
 import java.io.IOException
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
@@ -47,6 +47,7 @@ object ArtistImageResolver {
 
     private data class Profile(val id: String, val url: String?, val albums: Set<String>)
     private data class Decision(val portrait: Portrait, val expires: Long, val evaluatedCatalogue: Boolean)
+    private data class VerifiedPhoto(val portrait: Portrait, val refreshAfter: Long)
     private class UnexpectedProfile : IOException()
     private const val RETRY_MS = 30_000L
     private val client by lazy {
@@ -66,6 +67,10 @@ object ArtistImageResolver {
 
     suspend fun resolveThumbnail(artist: ArtistEntity): String? =
         resolve(artist.id, artist.name, artist.thumbnailUrl).url
+
+    fun rememberedApplePhoto(id: String?): String? =
+        id?.takeIf { ::verified.isInitialized && it.isYouTubeArtistProfileId() }
+            ?.let(::readVerified)?.portrait?.url
 
     suspend fun resolve(
         id: String,
@@ -90,20 +95,29 @@ object ArtistImageResolver {
 
             permits.withPermit {
                 var knownPage = page?.takeIf { it.artist.id == id } ?: ArtistPageCache.page(id)
-                val saved = readVerified(id, now)
-                var apple = saved ?: if (OfflineMode.isOn) Portrait(null, Source.None, Reason.Offline) else {
+                val saved = readVerified(id)
+                var apple = if (OfflineMode.isOn) Portrait(null, Source.None, Reason.Offline) else {
                     try {
-                        val matches = withContext(Dispatchers.IO) { search(name) }
-                        if (matches.isEmpty()) Portrait(null, Source.None, Reason.NoProfile) else {
-                            if (knownPage == null) {
-                                val result = YouTube.artist(id)
-                                knownPage = result.getOrNull()
-                                if (knownPage == null) throw IOException("Artist catalogue unavailable")
+                        if (saved != null) {
+                            if (saved.refreshAfter > now) saved.portrait
+                            else {
+                                val appleId = requireNotNull(saved.portrait.appleId)
+                                withContext(Dispatchers.IO) {
+                                    loadProfile(appleId, "https://music.apple.com/us/artist/$appleId").portrait()
+                                }
                             }
-                            val albums = knownPage!!.sections.flatMap { it.items }.filterIsInstance<AlbumItem>()
-                                .filter { album -> album.artists.orEmpty().let { it.isEmpty() || it.any { credit -> credit.id == id } } }
-                                .map { albumKey(it.title) }.filter(String::isNotBlank).toSet()
-                            selectProfile(matches, albums)
+                        } else {
+                            val matches = withContext(Dispatchers.IO) { search(name) }
+                            if (matches.isEmpty()) Portrait(null, Source.None, Reason.NoProfile) else {
+                                if (knownPage == null) {
+                                    knownPage = YouTube.artist(id).getOrNull()
+                                    if (knownPage == null) throw IOException("Artist catalogue unavailable")
+                                }
+                                val albums = knownPage.sections.flatMap { it.items }.filterIsInstance<AlbumItem>()
+                                    .filter { album -> album.artists.orEmpty().any { credit -> credit.id == id } }
+                                    .map { albumKey(it.title) }.filter(String::isNotBlank).toSet()
+                                selectProfile(matches, albums)
+                            }
                         }
                     } catch (e: CancellationException) {
                         throw e
@@ -115,16 +129,16 @@ object ArtistImageResolver {
                         Portrait(null, Source.None, Reason.Network)
                     }
                 }
-                if (apple.url != null) {
+                if (apple.url != null && (saved == null || saved.refreshAfter <= now)) {
                     val request = ImageRequest.Builder(context).data(apple.url).size(192).build()
                     if (context.imageLoader.execute(request) is SuccessResult) {
-                        if (saved == null) writeVerified(id, apple, now)
+                        writeVerified(id, apple, now)
                     } else {
-                        // A stale or corrupt rendition is retried on a later visit.
-                        verified.edit().remove(id).apply()
                         apple = Portrait(null, Source.None, Reason.Decode)
                     }
                 }
+                if (apple.reason == Reason.NoPortrait && saved != null) verified.edit().remove(id).apply()
+                if (apple.transient && saved != null) apple = saved.portrait.copy(reason = apple.reason)
                 if (apple.url == null && knownPage == null && !OfflineMode.isOn &&
                     (fallback == null || !isYouTubePortrait(fallback))
                 ) {
@@ -136,7 +150,7 @@ object ArtistImageResolver {
                     Portrait(youtube, if (youtube == null) Source.None else Source.YouTube, apple.reason)
                 val ttl = when {
                     result.transient -> RETRY_MS
-                    result.source == Source.Apple -> TimeUnit.HOURS.toMillis(12)
+                    result.source == Source.Apple -> (readVerified(id)?.refreshAfter ?: now) - now
                     else -> TimeUnit.MINUTES.toMillis(15)
                 }
                 cache.put(id, Decision(result, now + ttl, knownPage != null))
@@ -146,10 +160,11 @@ object ArtistImageResolver {
         }
     }
 
-    private fun readVerified(id: String, now: Long): Portrait? =
+    private fun readVerified(id: String): VerifiedPhoto? =
         verified.getString(id, null)?.split('|', limit = 3)?.takeIf {
-            it.size == 3 && (it[0].toLongOrNull() ?: 0) > now && it[1].all(Char::isDigit) && isApplePortrait(it[2])
-        }?.let { Portrait(it[2], Source.Apple, Reason.Verified, it[1]) }
+            it.size == 3 && it[0].toLongOrNull() != null && it[1].isNotEmpty() &&
+                it[1].all(Char::isDigit) && isApplePortrait(it[2])
+        }?.let { VerifiedPhoto(Portrait(it[2], Source.Apple, Reason.Verified, it[1]), it[0].toLong()) }
 
     private fun writeVerified(id: String, portrait: Portrait, now: Long) {
         val expires = now + TimeUnit.HOURS.toMillis(12)
@@ -157,7 +172,9 @@ object ArtistImageResolver {
     }
 
     private fun log(id: String, portrait: Portrait, cache: String) {
-        Timber.tag("ArtistPortrait").d("artist=%s source=%s reason=%s cache=%s", id, portrait.source, portrait.reason, cache)
+        if (Log.isLoggable("ArtistPortrait", Log.DEBUG)) {
+            Log.d("ArtistPortrait", "artist=$id source=${portrait.source} reason=${portrait.reason} cache=$cache")
+        }
     }
 
     private fun search(name: String): Map<String, String> {
@@ -183,9 +200,7 @@ object ArtistImageResolver {
         val profiles = candidates.entries.chunked(3).flatMap { batch ->
             coroutineScope {
                 batch.map { (id, url) ->
-                    async(Dispatchers.IO) {
-                        parseProfile(read(Request.Builder().url(url).header("User-Agent", "Mozilla/5.0").build()), id)
-                    }
+                    async(Dispatchers.IO) { loadProfile(id, url) }
                 }.awaitAll()
             }
         }
@@ -194,9 +209,14 @@ object ArtistImageResolver {
         }
         val profile = matches.singleOrNull()
             ?: return Portrait(null, Source.None, if (matches.size > 1) Reason.Ambiguous else Reason.Unconfirmed)
-        return if (profile.url == null) Portrait(null, Source.None, Reason.NoPortrait, profile.id)
-        else Portrait(profile.url, Source.Apple, Reason.Verified, profile.id)
+        return profile.portrait()
     }
+
+    private fun Profile.portrait() = if (url == null) Portrait(null, Source.None, Reason.NoPortrait, id)
+        else Portrait(url, Source.Apple, Reason.Verified, id)
+
+    private fun loadProfile(id: String, url: String) =
+        parseProfile(read(Request.Builder().url(url).header("User-Agent", "Mozilla/5.0").build()), id)
 
     private fun read(request: Request): String = client.newCall(request).execute().use { response ->
         if (!response.isSuccessful) throw IOException("Apple HTTP ${response.code}")
@@ -262,7 +282,7 @@ object ArtistImageResolver {
 fun rememberArtistPortrait(id: String?, name: String, fallback: String?, page: ArtistPage? = null): String? {
     val context = LocalContext.current
     return key(id, name) {
-        val state = produceState<String?>(null, context, page, fallback) {
+        val state = produceState(ArtistImageResolver.rememberedApplePhoto(id), context, page, fallback) {
             if (id.isNullOrBlank() || name.isBlank()) return@produceState
             var result = ArtistImageResolver.resolve(id, name, fallback, page)
             value = result.url

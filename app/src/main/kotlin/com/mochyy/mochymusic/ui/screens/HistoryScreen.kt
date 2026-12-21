@@ -111,6 +111,7 @@ fun HistoryScreen(
     }
 
     GeneratedPlaylistPage(
+        useLibraryHeaderBackdrop = true,
         title = title,
         coverUrl = allSongs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,
         stats = generatedStats(allSongs.size, totalSeconds),
