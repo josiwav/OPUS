@@ -131,7 +131,7 @@ fun SongDetailsSheet(
             SheetColumn {
                 SongHeader(song)
                 Spacer(modifier = Modifier.height(18.dp))
-                AboutPreviewCard(about, onOpen = { showAbout = true })
+                key(song.id) { AboutPreviewCard(about, onOpen = { showAbout = true }) }
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

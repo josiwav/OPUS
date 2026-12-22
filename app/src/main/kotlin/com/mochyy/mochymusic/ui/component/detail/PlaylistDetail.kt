@@ -491,7 +491,7 @@ fun PlaylistDetailScaffold(
         derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) }
     }
     val fieldShade = if (fadeArtworkToSurface) 1f else 0f
-    val matchHeaderToArtwork = useLibraryHeaderBackdrop && !isAlbum && fieldUrl != null
+    val useUntintedGlass = useLibraryHeaderBackdrop && !isAlbum && fieldUrl != null
     val background = remember(artworkBase, fade, pageSurface, vintageChrome, fieldShade) {
         derivedStateOf {
             if (vintageChrome != null) androidx.compose.ui.graphics.lerp(vintageChrome, pageSurface, fade.value * fieldShade)
@@ -545,7 +545,7 @@ fun PlaylistDetailScaffold(
             fieldUrl = fieldUrl,
             fade = fade,
             fieldShade = fieldShade,
-            useLibraryHeaderBackdrop = matchHeaderToArtwork,
+            useLibraryHeaderBackdrop = useUntintedGlass,
             artworkText = artworkText,
             interpolateForeground = interpolateForeground,
             lazyListState = lazyListState,
@@ -571,7 +571,11 @@ fun PlaylistDetailScaffold(
 
     val surfaceColor = pageSurface
     val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
+    val useAmbientBackdrop = coverPalette != null && !coverFillsViewport
     var viewport by remember { mutableStateOf(IntSize.Zero) }
+    val headerArtwork = collectionHeaderArtwork(
+        field, useAmbientBackdrop, viewport, surfaceColor, artworkBase, ambientColors, fade, fieldShade,
+    )
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistFramedCover provides framedCover,
@@ -585,7 +589,7 @@ fun PlaylistDetailScaffold(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .then(if (matchHeaderToArtwork) Modifier.onSizeChanged { viewport = it } else Modifier)
+            .then(if (field != null || useAmbientBackdrop) Modifier.onSizeChanged { viewport = it } else Modifier)
             .containerTransformTarget(sharedElementKey)
             .then(
                 if (coverFillsViewport) {
@@ -664,9 +668,8 @@ fun PlaylistDetailScaffold(
                 cover = cover,
                 background = background,
                 artworkBehindBar = hasArtworkBackground,
-                libraryHeaderBackdrop = if (matchHeaderToArtwork && field != null) { modifier ->
-                    LibraryHeaderBackdrop(field, viewport, pageSurface, { 1f - fade.value * fieldShade }, modifier)
-                } else null,
+                headerArtwork = headerArtwork,
+                untintedGlass = useUntintedGlass,
                 artworkFade = { fade.value },
                 pageSurface = pageSurface,
                 onBackClick = onBackClick,
@@ -713,38 +716,49 @@ internal fun Modifier.collectionHeaderGradient(background: State<Color>, progres
 
 private fun Modifier.albumHeaderGradient(background: State<Color>, progress: () -> Float): Modifier = drawWithCache {
     val base = background.value
-    val fadeLength = 22.dp.toPx().coerceAtMost(size.height)
-    val stops = Array(9) { index ->
-        val t = index / 8f
-        t to base.copy(alpha = base.alpha * (1f - smoothstep(0f, 1f, t)))
-    }
-    val brush = Brush.verticalGradient(*stops, startY = size.height - fadeLength, endY = size.height)
+    val brush = albumHeaderBrush(base, size.height, 22.dp.toPx())
     onDrawBehind { drawRect(brush, alpha = progress().coerceIn(0f, 1f)) }
 }
 
-@Composable
-internal fun LibraryHeaderBackdrop(
-    field: PlaybackBackdropFrame,
+private fun albumHeaderBrush(color: Color, height: Float, length: Float): Brush {
+    val stops = Array(9) { index ->
+        val t = index / 8f
+        t to color.copy(alpha = color.alpha * (1f - smoothstep(0f, 1f, t)))
+    }
+    return Brush.verticalGradient(*stops, startY = height - length.coerceAtMost(height), endY = height)
+}
+
+/** Paint the page's own colour field at the same scale, without its covers or rows. */
+internal fun collectionHeaderArtwork(
+    field: PlaybackBackdropFrame?,
+    hasAmbientBackdrop: Boolean,
     viewport: IntSize,
     surface: Color,
-    artworkAlpha: () -> Float,
-    modifier: Modifier,
-) {
-    if (viewport.width <= 0 || viewport.height <= 0) return
-    Box(
-        modifier.fadeCollectionHeaderBottom().background(surface),
-    ) {
-        Spacer(
-            Modifier.matchParentSize()
-                .graphicsLayer { alpha = artworkAlpha() }
-                .playbackBackdrop(field, viewport = viewport),
-        )
+    base: State<Color>,
+    palette: State<List<Color>>,
+    fade: State<Float>,
+    fieldShade: Float,
+): (@Composable (Modifier) -> Unit)? {
+    if (viewport.width <= 0 || viewport.height <= 0 || (field == null && !hasAmbientBackdrop)) return null
+    return { modifier ->
+        if (field != null) {
+            Box(modifier.background(surface)) {
+                Spacer(
+                    Modifier.matchParentSize()
+                        .graphicsLayer { alpha = 1f - fade.value * fieldShade }
+                        .playbackBackdrop(field, viewport = viewport),
+                )
+            }
+        } else {
+            Spacer(modifier.ambientArtworkBackdrop(base, palette, surface, viewport, strength = { 1f - fade.value }))
+        }
     }
 }
 
-private fun Modifier.fadeCollectionHeaderBottom(): Modifier =
+private fun Modifier.fadeCollectionHeaderBottom(album: Boolean): Modifier =
     graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
-        val mask = Brush.verticalGradient(0f to Color.Black, 0.62f to Color.Black, 1f to Color.Transparent)
+        val mask = if (album) albumHeaderBrush(Color.Black, size.height, 22.dp.toPx())
+        else Brush.verticalGradient(0f to Color.Black, 0.62f to Color.Black, 1f to Color.Transparent)
         onDrawWithContent {
             drawContent()
             drawRect(mask, blendMode = BlendMode.DstIn)
@@ -920,7 +934,8 @@ internal fun PlaylistTopBar(
     shareText: String? = null,
     albumActions: Boolean = false,
     artworkBehindBar: Boolean = false,
-    libraryHeaderBackdrop: (@Composable (Modifier) -> Unit)? = null,
+    headerArtwork: (@Composable (Modifier) -> Unit)? = null,
+    untintedGlass: Boolean = false,
     artworkFade: () -> Float = { 0f },
     pageSurface: Color = Color.Unspecified,
     onSelectionHeightChanged: (Int) -> Unit = {},
@@ -945,19 +960,24 @@ internal fun PlaylistTopBar(
 
     Box(modifier = Modifier.fillMaxWidth()) {
         if (mode !is PlaylistModeBar.Select && albumActions) {
-            Box(Modifier.fillMaxWidth().height(statusBarTop + 69.dp).albumHeaderGradient(background, morph))
+            val layer = Modifier.fillMaxWidth().height(statusBarTop + 69.dp)
+            if (headerArtwork != null) {
+                headerArtwork(layer.graphicsLayer { alpha = morph().coerceIn(0f, 1f) }.fadeCollectionHeaderBottom(album = true))
+            } else {
+                Box(layer.albumHeaderGradient(background, morph))
+            }
         } else if (showChrome && mode !is PlaylistModeBar.Select) {
             // the theme colour underneath keeps the sharp rows from showing through the frost
             ProgressiveGlassBackground(
                 state = glassState,
                 maxBlurRadius = { 34f * morph().coerceIn(0f, 1f) },
                 tint = when {
-                    libraryHeaderBackdrop != null -> Color.Transparent
+                    untintedGlass -> Color.Transparent
                     artworkBehindBar -> pageSurface.copy(alpha = 0.4f * artworkFade())
                     else -> background.value.copy(alpha = 0.4f)
                 },
                 // The captured collection already contains the artwork field and its scroll fade.
-                foundationColor = if (artworkBehindBar || libraryHeaderBackdrop != null) null else background.value,
+                foundationColor = if (artworkBehindBar || untintedGlass) null else background.value,
                 direction = BlurDirection.BottomToTop,
                 steps = 3,
                 modifier = Modifier
@@ -965,10 +985,11 @@ internal fun PlaylistTopBar(
                     .height(statusBarTop + 96.dp)
                     .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
             )
-            if (libraryHeaderBackdrop != null) {
-                libraryHeaderBackdrop(
+            if (headerArtwork != null) {
+                headerArtwork(
                     Modifier.fillMaxWidth().height(statusBarTop + 96.dp)
-                        .graphicsLayer { alpha = morph().coerceIn(0f, 1f) },
+                        .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
+                        .fadeCollectionHeaderBottom(album = false),
                 )
             } else {
                 Box(
@@ -2168,8 +2189,10 @@ internal fun Modifier.ambientArtworkBackdrop(
     base: State<Color>,
     palette: State<List<Color>>,
     surface: Color,
+    viewport: IntSize? = null,
     strength: () -> Float = { 1f },
 ): Modifier = drawWithCache {
+    val fieldSize = viewport?.let { Size(it.width.toFloat(), it.height.toFloat()) } ?: size
     val root = base.value
     val colors = palette.value
     val foreground = com.mochyy.mochymusic.ui.theme.artworkForeground(root)
@@ -2183,16 +2206,16 @@ internal fun Modifier.ambientArtworkBackdrop(
     val c = tone(2, b)
     val d = tone(3, c)
     val e = tone(4, d)
-    val vertical = Brush.verticalGradient(0f to root, 0.24f to a, 0.54f to b, 0.79f to c, 1f to d)
-    val radius = maxOf(size.width, size.height) * 0.82f
+    val vertical = Brush.verticalGradient(0f to root, 0.24f to a, 0.54f to b, 0.79f to c, 1f to d, endY = fieldSize.height)
+    val radius = maxOf(fieldSize.width, fieldSize.height) * 0.82f
     val left = Brush.radialGradient(
         colors = listOf(d.copy(alpha = 0.68f), d.copy(alpha = 0f)),
-        center = Offset(size.width * 0.10f, size.height * 0.36f),
+        center = Offset(fieldSize.width * 0.10f, fieldSize.height * 0.36f),
         radius = radius.coerceAtLeast(1f),
     )
     val right = Brush.radialGradient(
         colors = listOf(e.copy(alpha = 0.60f), e.copy(alpha = 0f)),
-        center = Offset(size.width * 0.95f, size.height * 0.57f),
+        center = Offset(fieldSize.width * 0.95f, fieldSize.height * 0.57f),
         radius = radius.coerceAtLeast(1f),
     )
     onDrawBehind {

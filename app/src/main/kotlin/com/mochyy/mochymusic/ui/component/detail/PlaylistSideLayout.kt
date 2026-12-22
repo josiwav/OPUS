@@ -104,7 +104,11 @@ internal fun PlaylistSideBySide(
 ) {
     val surface = androidx.compose.material3.MaterialTheme.colorScheme.background
     val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
+    val useAmbientBackdrop = fieldUrl == null && !coverFillsViewport
     var viewport by remember { mutableStateOf(IntSize.Zero) }
+    val headerArtwork = collectionHeaderArtwork(
+        field, useAmbientBackdrop, viewport, surface, artworkBase, ambientColors, fade, fieldShade,
+    )
     val albumHeaderInset = if (isAlbum && topBarOverride == null) collectionTopBarHeight() else 0.dp
     val glassState = remember { GlassState() }
     val scope = rememberCoroutineScope()
@@ -128,7 +132,7 @@ internal fun PlaylistSideBySide(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (useLibraryHeaderBackdrop) Modifier.onSizeChanged { viewport = it } else Modifier)
+                .then(if (field != null || useAmbientBackdrop) Modifier.onSizeChanged { viewport = it } else Modifier)
                 .containerTransformTarget(sharedElementKey)
                 .then(
                     if (fieldUrl == null) {
@@ -187,9 +191,8 @@ internal fun PlaylistSideBySide(
                     coverUrl = coverUrl,
                     cover = cover,
                     background = background,
-                    libraryHeaderBackdrop = if (useLibraryHeaderBackdrop && field != null) { modifier ->
-                        LibraryHeaderBackdrop(field, viewport, surface, { 1f - fade.value * fieldShade }, modifier)
-                    } else null,
+                    headerArtwork = headerArtwork,
+                    untintedGlass = useLibraryHeaderBackdrop && field != null,
                     onBackClick = onBackClick,
                     onMoreClick = onMoreClick,
                     onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },

@@ -67,7 +67,7 @@ object Wikipedia {
     }
 
     private fun lookUp(title: String, artist: String, language: String): Lookup? {
-        val leadArtist = artist.substringBefore(",").substringBefore("&").trim()
+        val leadArtist = artist.trim()
         val languages = languagesFor(title, language)
         val id = findItem(title, leadArtist, languages) ?: return Lookup.Missing
         val entity = get("$Wikidata?action=wbgetentities&ids=$id&props=claims|sitelinks&format=json")
@@ -81,7 +81,7 @@ object Wikipedia {
         val labels = labelsOf((genreIds + writerIds + producerIds + labelIds).distinct(), languages)
 
         val (article, articleLanguage) = articleFor(entity.obj("sitelinks"), languages)
-        val about = article?.let { extract(it, articleLanguage!!) }
+        val about = article?.let { extract(it, articleLanguage!!, id) }
         return Lookup.Found(
             WikiSong(
                 about = about,
@@ -110,14 +110,14 @@ object Wikipedia {
     // an item whose description names the artist ("2014 single by sia"), or a song-like one whose performer is them
     private fun findItem(title: String, artist: String, languages: List<String>): String? {
         val wantedArtist = normalize(artist)
+        val wantedTitle = normalize(title)
+        if (wantedTitle.isEmpty() || wantedArtist.isEmpty()) return null
         val candidates = languages.flatMap { language ->
             val url = "$Wikidata?action=wbsearchentities&type=item&limit=10&format=json" +
                 "&language=$language&uselang=$language&search=${URLEncoder.encode(title, "UTF-8")}"
             (get(url)?.get("search") as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
-        }.distinctBy { it.string("id") }
-        if (wantedArtist.isEmpty()) return null
-        candidates.firstOrNull { hasWords(normalize(it.string("description").orEmpty()), wantedArtist) }
-            ?.string("id")?.let { return it }
+        }.filter { item -> item.string("label")?.let(::normalize) == wantedTitle }
+            .distinctBy { it.string("id") }
 
         val unsure = candidates.mapNotNull { it.string("id") }.take(8)
         if (unsure.isEmpty()) return null
@@ -127,8 +127,14 @@ object Wikipedia {
             .filter { (_, claims) -> ids(claims, "P31").any { it in SongKinds } }
         if (songLike.isEmpty()) return null
         val performers = labelsOf(songLike.flatMap { ids(it.second, "P175") }.distinct(), languages + "en")
-        return songLike.firstOrNull { (_, claims) ->
-            ids(claims, "P175").any { performer -> hasWords(normalize(performers[performer].orEmpty()), wantedArtist) }
+        return songLike.firstOrNull { (id, claims) ->
+            val credited = ids(claims, "P175")
+            if (credited.isEmpty()) {
+                val description = candidates.firstOrNull { it.string("id") == id }?.string("description").orEmpty()
+                hasWords(normalize(description), wantedArtist)
+            } else {
+                credited.any { performer -> normalize(performers[performer].orEmpty()) == wantedArtist }
+            }
         }?.first
     }
 
@@ -141,11 +147,13 @@ object Wikipedia {
     }
 
     // the article's opening paragraphs as plain text
-    private fun extract(title: String, language: String): String? {
-        val url = "https://$language.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1" +
+    private fun extract(title: String, language: String, itemId: String): String? {
+        val url = "https://$language.wikipedia.org/w/api.php?action=query&prop=extracts|pageprops&ppprop=wikibase_item&exintro=1&explaintext=1" +
             "&redirects=1&format=json&titles=${URLEncoder.encode(title, "UTF-8")}"
         val pages = get(url)?.obj("query")?.obj("pages") ?: return null
-        return pages.values.firstNotNullOfOrNull { (it as? JsonObject)?.string("extract") }
+        return pages.values.mapNotNull { it as? JsonObject }
+            .firstOrNull { it.obj("pageprops")?.string("wikibase_item") == itemId }
+            ?.string("extract")
             ?.replace(Regex("\n{3,}"), "\n\n")
             ?.trim()
             ?.takeIf { it.isNotEmpty() }

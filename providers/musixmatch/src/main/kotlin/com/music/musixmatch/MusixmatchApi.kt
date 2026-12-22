@@ -41,11 +41,10 @@ internal object MusixmatchApi {
         for (variant in titles) {
             found += tracks(client, context, "q_track" to variant, "q_artist" to artist) ?: return Search.Failed
             // the same title with its analysis is as good as it gets, so the other ways of writing it aren't asked for
-            val best = rank(found, titles, artist, durationSeconds).firstOrNull()
-            if (best != null && best.exactTitle && best.analysed) break
+            if (rank(found, titles, artist, durationSeconds).firstOrNull()?.analysed == true) break
         }
         var ranked = rank(found, titles, artist, durationSeconds)
-        // a title written another way can still only turn up in the loose search, where only its length gives it away
+        // A less restrictive query can find more candidates. The identity checks stay the same.
         for (variant in titles) {
             if (ranked.isNotEmpty()) break
             val loose = tracks(client, context, "q" to "$artist $variant") ?: return Search.Failed
@@ -53,7 +52,7 @@ internal object MusixmatchApi {
         }
         val best = ranked.firstOrNull() ?: return Search.Missing
         // copies with the very same title by the same artist are kept in case the best one's page has nothing on the song
-        val duplicates = ranked.drop(1).filter { it.exactTitle }.map { it.track }
+        val duplicates = ranked.drop(1).map { it.track }
         return Search.Hit(best.track, duplicates)
     }
 
@@ -85,40 +84,32 @@ internal object MusixmatchApi {
     private fun pageOf(track: JsonObject): String? = track.string("track_share_url")?.substringBefore('?')?.let(::decodeUrl)
         ?: track.string("commontrack_vanity_id")?.let { "https://www.musixmatch.com/lyrics/$it" }
 
-    internal class Candidate(val track: JsonObject, val score: Int, val exactTitle: Boolean, val analysed: Boolean)
+    internal class Candidate(val track: JsonObject, val score: Int, val analysed: Boolean)
 
-    // musixmatch keeps copies of popular songs under a numbered or tribute artist ("NewJeans-5/DITTO", "Tonight i'm Adele"): the artist's own copy with the song's analysis comes first
     internal fun rank(tracks: List<JsonObject>, titles: List<String>, artist: String, durationSeconds: Int?): List<Candidate> {
         val wantedArtist = normalize(artist)
-        val wantedTitles = titles.map(::normalize)
+        val wantedTitles = titles.map(::titleKey).filter(String::isNotEmpty).toSet()
+        if (wantedArtist.isEmpty() || wantedTitles.isEmpty()) return emptyList()
         return tracks
-            .distinctBy { it.string("track_share_url") ?: it.int("track_id") }
-            .filter { sameWords(normalize(it.string("artist_name").orEmpty()), wantedArtist) }
+            .distinctBy { it.string("track_share_url") ?: it.int("track_id") ?: it }
+            .filter { normalize(it.string("artist_name").orEmpty()) == wantedArtist }
             .mapNotNull { track ->
-                val name = normalize(track.string("track_name").orEmpty())
+                val name = titleKey(track.string("track_name").orEmpty())
+                if (name !in wantedTitles) return@mapNotNull null
                 val sameLength = durationSeconds != null &&
                     track.int("track_length")?.let { abs(it - durationSeconds) <= LengthSlackSeconds } == true
-                val exact = name in wantedTitles
-                val titleScore = when {
-                    exact -> 3
-                    wantedTitles.any { sameWords(name, it) } -> 2
-                    sameLength -> 1
-                    else -> return@mapNotNull null
-                }
                 val analysed = track.int("has_lyrics_analysis") == 1
-                // "adele" is adele; "tonight i'm adele" only has her name in it, and that matters more than a few seconds of length
-                val ownArtist = normalize(track.string("artist_name").orEmpty()) == wantedArtist
-                // an address like "/track-1" is a page made before the song had its name, often left empty
-                val namedPage = track.string("track_share_url")?.let { url -> wantedTitles.any { sameWords(normalize(slugOf(url)), it) } } == true
-                val score = titleScore * 4 + (if (ownArtist) 2 else 0) + (if (analysed) 2 else 0) + (if (sameLength) 1 else 0) + (if (namedPage) 2 else 0)
-                Candidate(track, score, exact, analysed)
+                val namedPage = track.string("track_share_url")?.let { titleKey(slugOf(it)) in wantedTitles } == true
+                val score = (if (analysed) 2 else 0) + (if (sameLength) 1 else 0) + (if (namedPage) 2 else 0)
+                Candidate(track, score, analysed)
             }
             // sortedBy is stable, so ties keep musixmatch's own order, which is by rating
             .sortedByDescending { it.score }
     }
 
     // the song part of a page address, "/lyrics/eill-3/Finale" gives "Finale"
-    private fun slugOf(url: String): String = decodeUrl(url.substringBefore('?').substringAfterLast('/')).replace('-', ' ')
+    private fun slugOf(url: String): String =
+        decodeUrl(url.substringBefore('?').substringAfterLast('/')).replace(Regex("-\\d+$"), "").replace('-', ' ')
 
     /** the search's tracks, best rated first; null when musixmatch couldn't be asked */
     private fun tracks(client: OkHttpClient, context: Context?, vararg query: Pair<String, String>): List<JsonObject>? {

@@ -857,7 +857,9 @@ class InnerTube {
                             it.height == 48
                         }?.url
                         ?.replace("s48", "s960"),
-                description = baseForInfo?.attributedDescription?.content,
+                description = baseForInfo?.attributedDescription?.content?.takeUnless {
+                    response.currentVideoEndpoint?.watchEndpoint?.videoId?.let { it != videoId } == true
+                },
                 subscribers =
                     baseForInfo
                         ?.owner

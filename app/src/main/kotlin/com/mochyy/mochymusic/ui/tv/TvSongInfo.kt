@@ -71,8 +71,11 @@ internal fun TvSongInfoPanel(
     val current = song ?: return
     val database = LocalDatabase.current
     val context = LocalContext.current
-    val about by remember(current.id) { SongAboutLoader.load(current, database, context.applicationContext) }
-        .collectAsState(initial = SongAbout(artist = current.artists.joinToString { it.name }))
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val about = androidx.compose.runtime.key(current.id, locale) {
+        remember(current.id, locale) { SongAboutLoader.load(current, database, context.applicationContext, locale) }
+            .collectAsState(initial = SongAbout(artist = current.artists.joinToString { it.name })).value
+    }
     val playingFrom by player.service.playingFrom.collectAsState()
     val facts by remember(current.id) { player.streamFacts(current.id) }.collectAsState(initial = null)
     val format by remember(player) { player.currentFormat }.collectAsState(initial = null)

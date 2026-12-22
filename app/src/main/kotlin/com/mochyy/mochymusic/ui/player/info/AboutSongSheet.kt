@@ -113,7 +113,9 @@ fun AboutSongSheet(
                         SourceChip(source) { showSources = true }
                     }
                     Spacer(Modifier.height(12.dp))
-                    AboutCard(song.id, about, source, onSwitch = { setSourceId(it.id) })
+                    androidx.compose.runtime.key(song.id) {
+                        AboutCard(song.id, about, source, onSwitch = { setSourceId(it.id) })
+                    }
                     if (about.artists.isNotEmpty()) {
                         InfoDivider()
                         InfoSectionTitle(stringResource(R.string.pc_about_by))

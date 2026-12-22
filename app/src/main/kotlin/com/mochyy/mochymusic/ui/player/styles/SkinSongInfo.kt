@@ -61,12 +61,11 @@ internal fun rememberSkinSongInfo(needed: Boolean, preview: Boolean): SkinSongIn
     val connection = LocalPlayerConnection.current ?: return null
     val database = LocalDatabase.current
     val app = LocalContext.current.applicationContext
-    val info = remember { SkinSongInfo() }
     val song by connection.mediaMetadata.collectAsState()
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val currentId = song?.id
+    val info = remember(currentId, locale) { SkinSongInfo() }
     LaunchedEffect(currentId, locale) {
-        info.about = null
         val now = song ?: return@LaunchedEffect
         SongAboutLoader.load(now, database, app, locale).collect { info.about = it }
     }
