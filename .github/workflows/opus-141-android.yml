@@ -15,6 +15,10 @@ on:
         description: Test revision 1023 over the original 1.4.1 (1022)
         type: boolean
         default: false
+      revision_details:
+        description: Recheck only song details and row identity on the signed revision
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -65,6 +69,7 @@ jobs:
           CERTIFICATE: f8372032cc26672be4e826708cecc1b3d9a07463bcbb06b6ec386f391bc9b377
           QA_VARIANT: ${{ matrix.variant }}
           QA_REVISION: ${{ inputs.revision }}
+          QA_REVISION_DETAILS: ${{ inputs.revision_details }}
           QA_REMAINING: ${{ inputs.remaining }}
         run: |
           set -euo pipefail
@@ -72,6 +77,9 @@ jobs:
           base_code=1021
           candidate_code=1022
           base_sha=b5a26ce3c1b8c58341e090b0d3834df632c1f6e1
+          if [[ "$QA_REVISION_DETAILS" == true ]]; then
+            test "$QA_REVISION" = true
+          fi
           if [[ "$QA_REVISION" == true ]]; then
             test "$QA_REMAINING" = false
             base_version=1.4.1
@@ -118,6 +126,7 @@ jobs:
           QA_RELEASE: ${{ inputs.revision && '1.4.1-1023' || '1.4.1' }}
           QA_VARIANT: ${{ matrix.variant }}
           QA_REMAINING: ${{ inputs.remaining }}
+          QA_REVISION_DETAILS: ${{ inputs.revision_details }}
         run: bash scripts/release/verify_opus_140_android.sh
       - uses: actions/upload-artifact@v4
         if: always()

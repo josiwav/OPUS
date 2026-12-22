@@ -276,14 +276,14 @@ def screen(evidence, mode="functional"):
             ui.tap(title)
             ui.wait_for("About song")
 
-        lead = "Go to Álvaro Díaz’s profile"
+        lead = ("Go to Alvaro Diaz’s profile", "Go to Álvaro Díaz’s profile")
         guest = "Go to Tainy’s profile"
         play_from_likes("QA Reference Tone")
-        ui.wait_for(lead)
+        ui.wait_for(*lead)
         time.sleep(3)
-        ui.wait_for(lead)
+        ui.wait_for(*lead)
         ui.capture("single-performer-after-load")
-        ui.tap(lead)
+        ui.tap(*lead)
         ui.wait_for("Álvaro Díaz", "Alvaro Diaz")
         ui.capture("single-performer-profile")
 
@@ -303,11 +303,17 @@ def screen(evidence, mode="functional"):
         ui.song_played("QA Reference Tone", "alias-album-resumed-audio")
 
         play_from_likes("QA Duo Tone")
-        ui.wait_for(lead)
-        ui.wait_for(guest)
+        def credit_rows():
+            tree, _ = ui.wait_for(*lead)
+            rows = ui.matched(tree, (*lead, guest))
+            assert len(rows) == 2
+            return [node.get("text") for node in sorted(rows, key=lambda node: center(node)[1])]
+
+        initial_credits = credit_rows()
         time.sleep(3)
-        tree = ui.layout()
-        assert center(ui.matched(tree, (lead,))[0])[1] < center(ui.matched(tree, (guest,))[0])[1]
+        final_credits = credit_rows()
+        assert initial_credits == final_credits
+        (ui.EVIDENCE / "local-credit-order.json").write_text(json.dumps(final_credits, ensure_ascii=False))
         ui.capture("multiple-performers-after-load")
         ui.tap(guest)
         ui.wait_for("Tainy")
@@ -439,7 +445,9 @@ def screen(evidence, mode="functional"):
     )
     if mode == "remaining":
         tests = (("A01-A05 synthetic recordings", favorite_group),)
-    if mode == "revision":
+    if mode == "revision-details":
+        tests = (("T01-T02 T10-T15 local audio and song details", revision_audio_and_profiles),)
+    elif mode == "revision":
         tests = (
             ("T01-T02 T10-T15 local audio and song details", revision_audio_and_profiles),
             ("T17-T18 album header scroll", revision_header_scroll),

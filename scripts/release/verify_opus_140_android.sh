@@ -105,6 +105,13 @@ restore_fixture_database() {
       chown \"\$uid:\$uid\" '$appdata/databases/mochy.db' && restorecon '$appdata/databases/mochy.db'"
 }
 
+restore_fixture_audio() {
+    bridge push "$fixture/opus-revision-tone.wav" /data/local/tmp/opus-revision-tone.wav >/dev/null
+    bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
+      cp /data/local/tmp/opus-revision-tone.wav '$appdata/files/opus-revision-tone.wav' && \
+      chown \"\$uid:\$uid\" '$appdata/files/opus-revision-tone.wav' && restorecon '$appdata/files/opus-revision-tone.wav'"
+}
+
 restore_fixture_preferences() {
     local file
     bridge shell mkdir -p /data/local/tmp/opus-fixture
@@ -129,6 +136,23 @@ start() {
 }
 
 test_result=0
+if [[ "$to_code" == 1023 && "${QA_REVISION_DETAILS:-false}" == true ]]; then
+    install "$candidate" "$to_code"
+    bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
+    python3 "$review/seed_preferences.py" "$fixture"
+    restore_fixture_preferences "$fixture"
+    start details-fixture
+    details_db="$RUNNER_TEMP/details-db"
+    snapshot "$details_db"
+    python3 "$review/check_database.py" seed "$details_db/mochy.db" "$review/seed.sql"
+    python3 scripts/release/opus_141_android.py fixture "$details_db/mochy.db" baseline
+    python3 scripts/release/opus_141_android.py fixture "$details_db/mochy.db" linked
+    python3 scripts/release/opus_141_android.py revision-audio "$details_db/mochy.db" "$fixture/opus-revision-tone.wav"
+    restore_fixture_database "$details_db/mochy.db"
+    restore_fixture_audio
+    python3 scripts/release/opus_141_android.py screen "$evidence/functional" revision-details
+    exit
+fi
 if [[ "$to_code" == 1022 && "${QA_REMAINING:-false}" == true ]]; then
     install "$candidate" "$to_code"
     bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
@@ -181,10 +205,7 @@ if [[ "$to_code" == 1023 ]]; then
     python3 scripts/release/opus_141_android.py fixture "$base_db/mochy.db" linked
     python3 scripts/release/opus_141_android.py revision-audio "$base_db/mochy.db" "$fixture/opus-revision-tone.wav"
     python3 scripts/release/opus_141_android.py revision-inventory "$base_db/mochy.db" > "$evidence/identity-before.json"
-    bridge push "$fixture/opus-revision-tone.wav" /data/local/tmp/opus-revision-tone.wav >/dev/null
-    bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
-      cp /data/local/tmp/opus-revision-tone.wav '$appdata/files/opus-revision-tone.wav' && \
-      chown \"\$uid:\$uid\" '$appdata/files/opus-revision-tone.wav' && restorecon '$appdata/files/opus-revision-tone.wav'"
+    restore_fixture_audio
     queue_fixture="$fixture/playback_queue.json"
     jq '.title = "OPUS Revision QA Album" | del(.playlistId)
        | .entries[0].id = "QaToneAa001" | .entries[0].title = "QA Reference Tone"
