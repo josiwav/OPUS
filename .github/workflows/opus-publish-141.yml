@@ -1,0 +1,75 @@
+name: Publish signed OPUS 1.4.1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: opus-official-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: opus-release-draft
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPUS_TAG: opus-v1.4.1
+      OPUS_SOURCE: 97527b8e734c92904c8a5946a2883019b57981f1
+      OPUS_SIGNING_RUN: '50966896345'
+      OPUS_ARTIFACT: '17508924607'
+    steps:
+      - name: Verify the source of the signed bundle and the release sequence
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$OPUS_SIGNING_RUN" | jq -e --arg sha "$OPUS_SOURCE" '
+            .conclusion == "success" and .workflow_id == 444857499 and .head_branch == "main"
+            and .head_repository.full_name == "josiwav/OPUS" and .head_sha == $sha'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$OPUS_ARTIFACT" | jq -e --arg run "$OPUS_SIGNING_RUN" '
+            .name == "opus-signed-release" and (.expired | not) and .workflow_run.id == ($run | tonumber)'
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name' | grep -Fx 'opus-v1.4.0'
+          [[ -z "$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$OPUS_TAG")" ]]
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -es --arg tag "$OPUS_TAG" 'add | all(.[]; .tag_name != $tag)'
+      - uses: actions/download-artifact@v4
+        with:
+          name: opus-signed-release
+          path: release
+          run-id: ${{ env.OPUS_SIGNING_RUN }}
+          github-token: ${{ github.token }}
+      - name: Create and verify the new release before making it public
+        run: |
+          set -euo pipefail
+          (cd release && sha256sum --check --strict SHA256SUMS)
+          jq -e --arg sha "$OPUS_SOURCE" --arg tag "$OPUS_TAG" '
+            .version == "1.4.1" and .versionCode == 1022 and .channel == "stable" and .commit == $sha and .tag == $tag
+            and ([.apks[].name] | sort) == ["OPUS-1.4.1-arm64-foss.apk", "OPUS-1.4.1-universal-foss.apk"]
+            and all(.apks[]; .applicationId == "app.opus.music"
+              and .certificateSha256 == "f8372032cc26672be4e826708cecc1b3d9a07463bcbb06b6ec386f391bc9b377")
+          ' release/opus-update.json
+          grep -Fx '<!-- opus-version-code: 1022 -->' release/NOTES.md
+          files=(OPUS-1.4.1-arm64-foss.apk OPUS-1.4.1-universal-foss.apk opus-update.json SHA256SUMS)
+          expected="$(cd release && sha256sum "${files[@]}" | jq -Rn '[inputs | split("  ") | {(.[1]): ("sha256:" + .[0])}] | add')"
+          gh release create "$OPUS_TAG" "${files[@]/#/release/}" --repo "$GITHUB_REPOSITORY" --target "$OPUS_SOURCE"             --title "OPUS 1.4.1" --draft --notes-file release/NOTES.md
+          release_id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -esr --arg tag "$OPUS_TAG" --arg sha "$OPUS_SOURCE" '
+              add | map(select(.tag_name == $tag and .draft and (.prerelease | not) and .target_commitish == $sha))
+              | select(length == 1) | .[0].id
+            ')"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" | jq -e --argjson hashes "$expected" '
+            .draft and (reduce .assets[] as $asset ({}; .[$asset.name] = $asset.digest)) == $hashes
+            and all(.assets[]; .state == "uploaded")
+          '
+          gh release edit "$OPUS_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" | jq -e --arg tag "$OPUS_TAG" --argjson hashes "$expected" '
+            .tag_name == $tag and (.draft | not) and (.prerelease | not)
+            and (reduce .assets[] as $asset ({}; .[$asset.name] = $asset.digest)) == $hashes
+          '
