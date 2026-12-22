@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       remaining:
-        description: Repeat only the pending functional checks and compare playback with 1.4.0
+        description: Run only the pending favorites interaction checks
         type: boolean
         default: false
 

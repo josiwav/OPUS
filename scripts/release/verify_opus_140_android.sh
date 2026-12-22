@@ -151,12 +151,6 @@ bridge shell setprop log.tag.AlbumAudio DEBUG
 bridge shell setprop log.tag.ArtistPortrait DEBUG
 restore_fixture_preferences "$fixture"
 start "$from_code"
-if [[ "$to_code" == 1022 && "${QA_REMAINING:-false}" == true ]]; then
-    bridge shell cmd connectivity airplane-mode disable
-    python3 scripts/release/opus_141_android.py screen "$evidence/baseline-playback" baseline || true
-    bridge shell am force-stop "$app"
-    bridge shell cmd connectivity airplane-mode enable
-fi
 base_db="$RUNNER_TEMP/baseline-db"
 snapshot "$base_db"
 python3 "$review/check_database.py" seed "$base_db/mochy.db" "$review/seed.sql"

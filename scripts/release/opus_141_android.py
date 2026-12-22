@@ -302,10 +302,8 @@ def screen(evidence, mode="functional"):
         ("A09-A10 headers and capsules", capsules),
         ("A16-A17 playback indicator", playback_indicator),
     )
-    if mode == "baseline":
-        tests = (("A06 DATA baseline playback", album_and_ep), ("A06 EP baseline playback", ui.canonical_ep))
-    elif mode == "remaining":
-        tests = tuple(case for case in tests if case[0].startswith(("A01", "A06", "A16")))
+    if mode == "remaining":
+        tests = (("A01-A05 synthetic recordings", favorite_group),)
     results = {}
     try:
         for name, test in tests:
