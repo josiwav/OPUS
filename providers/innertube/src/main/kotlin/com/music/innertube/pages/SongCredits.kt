@@ -86,8 +86,20 @@ fun preferredRecordingCredits(
     performers: List<Artist>,
 ): List<Artist> {
     val official = mergeSongCredits(performers, emptyList())
-    if (official.isNotEmpty()) return official
+    if (official.isNotEmpty()) return linkPerformerProfiles(official, exactQueueByline + byline)
     return orderRecordingCredits(recordingId, exactQueueByline, byline)
+}
+
+/** A performer credit may omit its link. Only recover an unambiguous ID from the same recording. */
+fun linkPerformerProfiles(performers: List<Artist>, sameRecordingCredits: List<Artist>): List<Artist> {
+    val profileIds = sameRecordingCredits.filter { it.id?.isYouTubeArtistProfileId() == true ||
+        it.id?.isPrivateLibraryArtistId() == true
+    }.groupBy { it.name.artistAliasKey() }
+    return mergeSongCredits(performers.map { performer ->
+        if (performer.id != null) performer else performer.copy(
+            id = profileIds[performer.name.artistAliasKey()].orEmpty().mapNotNull { it.id }.distinct().singleOrNull(),
+        )
+    }, emptyList())
 }
 
 private val artistProfileId = Regex("UC[A-Za-z0-9_-]{22}")

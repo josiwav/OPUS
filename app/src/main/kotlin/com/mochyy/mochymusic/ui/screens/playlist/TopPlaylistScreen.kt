@@ -75,7 +75,7 @@ fun TopPlaylistScreen(
     val haptic = LocalHapticFeedback.current
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
     val queueTitle by playerConnection.queueTitle.collectAsState()
 
     val songs by viewModel.topSongs.collectAsState(null)
@@ -201,7 +201,7 @@ fun TopPlaylistScreen(
                 library = { librarySwipeAction(song.song) },
                 queue = { queueSwipeAction { song.toMediaItem() } },
             ) {
-                val active = song.id == mediaMetadata?.id
+                val active = song.id in activeRecordingIds
                 PlaylistTrackRow(
                     thumbnailUrl = song.song.thumbnailUrl,
                     songId = song.id,
@@ -215,7 +215,7 @@ fun TopPlaylistScreen(
                         delayMillis = minOf(position, 8) * 28,
                     ),
                     onClick = {
-                        if (song.id == mediaMetadata?.id) {
+                        if (song.id in activeRecordingIds) {
                             playerConnection.togglePlayPause()
                         } else {
                             play(startIndex = all.indexOfFirst { it.id == song.id }.coerceAtLeast(0))

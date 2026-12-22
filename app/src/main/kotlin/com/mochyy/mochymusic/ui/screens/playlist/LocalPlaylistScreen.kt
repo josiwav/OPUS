@@ -184,6 +184,7 @@ fun LocalPlaylistScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
     val queue by playerConnection.queueSnapshot.collectAsState()
     val activePlaylistId by playerConnection.activePlaylistId.collectAsState()
 
@@ -781,7 +782,7 @@ fun LocalPlaylistScreen(
                     }
                 }
                 val content: @Composable () -> Unit = {
-                    val active = song.song.id == mediaMetadata?.id
+                    val active = song.song.id in activeRecordingIds
                     val artistText = song.song.artistCreditText()
                     val baseSubtitle = remember(artistText, song.song.song.duration) {
                         "$artistText • ${makeTimeString(song.song.song.duration * 1000L)}"

@@ -118,7 +118,7 @@ fun SongMenu(
     val playerConnection = LocalPlayerConnection.current ?: return
     val songState = remember(database, originalSong.id) { database.song(originalSong.id) }.collectAsState(initial = originalSong)
     val song = songState.value ?: originalSong
-    val headerMetadata = remember(song, albumEdition, queueItem) {
+    val baseMetadata = remember(song, albumEdition, queueItem) {
         val metadata = queueItem?.metadata ?: song.toMediaMetadata()
         if (albumEdition == null || albumEdition.isLocal || song.song.isLocal) metadata else metadata.copy(
             album = com.mochyy.mochymusic.models.MediaMetadata.Album(albumEdition.id, albumEdition.title),
@@ -126,6 +126,7 @@ fun SongMenu(
             exactAlbumAudio = true,
         )
     }
+    val headerMetadata = com.mochyy.mochymusic.models.rememberRecordingPresentation(baseMetadata)
     val selectedItem = remember(headerMetadata, queueItem) { queueItem ?: headerMetadata.toMediaItem() }
     val downloadUtil = LocalDownloadUtil.current
 

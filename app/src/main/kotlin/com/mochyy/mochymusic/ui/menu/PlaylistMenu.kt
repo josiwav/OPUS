@@ -118,7 +118,7 @@ fun PlaylistMenu(
 
     LaunchedEffect(songs) {
         if (songs.isEmpty()) return@LaunchedEffect
-        downloadUtil.downloads.collect { downloads ->
+        downloadUtil.downloadsForRecordings(songs.map { it.id }).collect { downloads ->
             downloadState =
                 if (songs.all { downloads[it.id]?.state == Download.STATE_COMPLETED }) {
                     Download.STATE_COMPLETED
@@ -170,7 +170,7 @@ fun PlaylistMenu(
                             DownloadService.sendRemoveDownload(
                                 context,
                                 ExoDownloadService::class.java,
-                                song.id,
+                                downloadUtil.currentDownload(song.id)?.request?.id ?: song.id,
                                 false,
                             )
                         }

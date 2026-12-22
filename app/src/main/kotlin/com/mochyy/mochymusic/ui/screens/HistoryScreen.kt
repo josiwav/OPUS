@@ -72,7 +72,7 @@ fun HistoryScreen(
     val menuState = LocalMenuState.current
     val haptic = LocalHapticFeedback.current
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
     val queueTitle by playerConnection.queueTitle.collectAsState()
 
     val title = stringResource(R.string.history)
@@ -142,7 +142,7 @@ fun HistoryScreen(
                     library = { librarySwipeAction(song.song) },
                     queue = { queueSwipeAction { song.toMediaItem() } },
                 ) {
-                    val active = song.id == mediaMetadata?.id
+                    val active = song.id in activeRecordingIds
                     PlaylistTrackRow(
                         thumbnailUrl = song.song.thumbnailUrl,
                         songId = song.id,
@@ -152,7 +152,7 @@ fun HistoryScreen(
                         isPlaying = active && isPlaying,
                         modifier = Modifier.revealOnAppear(key = "event_${eventWithSong.event.id}", seenState = revealSeen),
                         onClick = {
-                            if (song.id == mediaMetadata?.id) playerConnection.togglePlayPause() else playFrom(song)
+                            if (song.id in activeRecordingIds) playerConnection.togglePlayPause() else playFrom(song)
                         },
                         onLongClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)

@@ -103,6 +103,7 @@ fun OnlineSearchScreen(
     val haptic = LocalHapticFeedback.current
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
 
     val coroutineScope = rememberCoroutineScope()
     val viewState by viewModel.viewState.collectAsState()
@@ -249,7 +250,7 @@ fun OnlineSearchScreen(
 
         itemsIndexed(viewState.items, key = { _, it -> "item_${it.id}" }) { index, item ->
             val active = when (item) {
-                is SongItem -> mediaMetadata?.id == item.id
+                is SongItem -> item.id in activeRecordingIds
                 is AlbumItem -> mediaMetadata?.album?.id == item.id
                 else -> false
             }
@@ -313,7 +314,7 @@ fun OnlineSearchScreen(
                             RecentSearches.add(context, item)
                             when (item) {
                                 is SongItem -> {
-                                    if (item.id == mediaMetadata?.id) {
+                                    if (item.id in activeRecordingIds) {
                                         playerConnection.togglePlayPause()
                                     } else {
                                         playerConnection.playQueue(

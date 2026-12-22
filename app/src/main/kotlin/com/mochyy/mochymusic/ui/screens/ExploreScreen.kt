@@ -90,6 +90,7 @@ fun ExploreScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
 
     val explorePage by exploreViewModel.explorePage.collectAsState()
     val chartsPage by chartsViewModel.chartsPage.collectAsState()
@@ -256,7 +257,7 @@ fun ExploreScreen(
                                 items = sectionSongs,
                                 key = { _, it -> it.id },
                             ) { index, song ->
-                                val active = song.id == mediaMetadata?.id
+                                val active = song.id in activeRecordingIds
                                 YouTubeListItem(
                                     item = song,
                                     isActive = active,
@@ -285,7 +286,7 @@ fun ExploreScreen(
                                         .width(horizontalLazyGridItemWidth)
                                         .combinedClickable(
                                             onClick = {
-                                                if (song.id == mediaMetadata?.id) {
+                                                if (song.id in activeRecordingIds) {
                                                     playerConnection.togglePlayPause()
                                                 } else {
                                                     playerConnection.playQueue(

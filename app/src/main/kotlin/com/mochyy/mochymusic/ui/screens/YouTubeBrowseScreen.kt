@@ -59,6 +59,7 @@ fun YouTubeBrowseScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
 
     val browseResult by viewModel.result.collectAsState()
 
@@ -87,7 +88,7 @@ fun YouTubeBrowseScreen(
             contentType = { it::class }
         ) { item ->
             val active = when (item) {
-                is SongItem -> mediaMetadata?.id == item.id
+                is SongItem -> item.id in activeRecordingIds
                 is AlbumItem -> mediaMetadata?.album?.id == item.id
                 else -> false
             }
@@ -102,7 +103,7 @@ fun YouTubeBrowseScreen(
                         onClick = {
                             when (item) {
                                 is SongItem -> {
-                                    if (item.id == mediaMetadata?.id) {
+                                    if (item.id in activeRecordingIds) {
                                         playerConnection.togglePlayPause()
                                     } else {
                                         playerConnection.playQueue(

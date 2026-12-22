@@ -27,7 +27,7 @@ fun Song.toMediaItem(): MediaItem {
     return MediaItem.Builder()
         .setMediaId(song.id)
         .setUri(if (song.isLocal && song.localUri != null) song.localUri else song.id)
-        .setCustomCacheKey(song.id)
+        .setCustomCacheKey(if (metadata.exactAlbumAudio) albumAudioCacheKey(song.id, metadata.album?.id) else song.id)
         .setTag(metadata)
         .setMediaMetadata(
             androidx.media3.common.MediaMetadata.Builder()
@@ -35,7 +35,7 @@ fun Song.toMediaItem(): MediaItem {
                 .setSubtitle(display)
                 .setArtist(display)
                 // a local cover goes out as a link android auto and widgets can open, not a file inside mochy's own folder
-                .setArtworkUri(LocalArtwork.shareableUri(song.thumbnailUrl))
+                .setArtworkUri(LocalArtwork.shareableUri(metadata.thumbnailUrl))
                 .setAlbumTitle(song.albumName)
                 .setAlbumArtist(metadata.artists.firstOrNull()?.name)
                 .setDisplayTitle(song.title)
@@ -43,7 +43,7 @@ fun Song.toMediaItem(): MediaItem {
                 .setIsBrowsable(false)
                 .setIsPlayable(true)
                 .setExtras(Bundle().apply {
-                    putString("artwork_uri", song.thumbnailUrl)
+                    putString("artwork_uri", metadata.thumbnailUrl)
                 })
                 .build()
         )
@@ -51,7 +51,9 @@ fun Song.toMediaItem(): MediaItem {
 }
 
 // built through the metadata so a youtube result picks up the song's hand edits too
-fun SongItem.toMediaItem() = toMediaMetadata().toMediaItem().withCreditsBrowseId(creditsBrowseId)
+fun SongItem.toMediaItem() = toMediaMetadata().copy(
+    exactAlbumAudio = album?.id?.startsWith("MPRE") == true && catalogueAudioId?.let { it != id } == true,
+).toMediaItem().withCreditsBrowseId(creditsBrowseId)
 
 internal fun Song.toEditionMediaItem(edition: AlbumEntity): MediaItem =
     if (edition.isLocal || song.isLocal) toMediaItem() else toMediaMetadata().copy(

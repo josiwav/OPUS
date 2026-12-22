@@ -67,7 +67,7 @@ fun ArtistSongsScreen(
     val haptic = LocalHapticFeedback.current
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
     val queueTitle by playerConnection.queueTitle.collectAsState()
 
     val (sortType, onSortTypeChange) = rememberEnumPreference(ArtistSongSortTypeKey, ArtistSongSortType.CREATE_DATE)
@@ -153,7 +153,7 @@ fun ArtistSongsScreen(
                 library = { librarySwipeAction(song.song) },
                 queue = { queueSwipeAction { song.toMediaItem() } },
             ) {
-                val active = song.id == mediaMetadata?.id
+                val active = song.id in activeRecordingIds
                 PlaylistTrackRow(
                     thumbnailUrl = song.song.thumbnailUrl,
                     songId = song.id,
@@ -163,7 +163,7 @@ fun ArtistSongsScreen(
                     isPlaying = active && isPlaying,
                     modifier = Modifier.revealOnAppear(key = "song_${song.id}", seenState = revealSeen, delayMillis = minOf(index, 8) * 28),
                     onClick = {
-                        if (song.id == mediaMetadata?.id) playerConnection.togglePlayPause() else play(startIndex = songs.indexOfFirst { it.id == song.id }.coerceAtLeast(0))
+                        if (song.id in activeRecordingIds) playerConnection.togglePlayPause() else play(startIndex = songs.indexOfFirst { it.id == song.id }.coerceAtLeast(0))
                     },
                     onLongClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)

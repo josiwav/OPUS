@@ -75,7 +75,7 @@ fun CachePlaylistScreen(
     val haptic = LocalHapticFeedback.current
 
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
     val queueTitle by playerConnection.queueTitle.collectAsState()
     val cachedSongs by viewModel.cachedSongs.collectAsState()
 
@@ -187,7 +187,7 @@ fun CachePlaylistScreen(
                 library = { librarySwipeAction(song.song) },
                 queue = { queueSwipeAction { song.toMediaItem() } },
             ) {
-                val active = song.id == mediaMetadata?.id
+                val active = song.id in activeRecordingIds
                 PlaylistTrackRow(
                     thumbnailUrl = song.song.thumbnailUrl,
                     songId = song.id,
@@ -201,7 +201,7 @@ fun CachePlaylistScreen(
                         delayMillis = minOf(position, 8) * 28,
                     ),
                     onClick = {
-                        if (song.id == mediaMetadata?.id) {
+                        if (song.id in activeRecordingIds) {
                             playerConnection.togglePlayPause()
                         } else {
                             play(startIndex = sortedSongs.indexOfFirst { it.id == song.id }.coerceAtLeast(0))

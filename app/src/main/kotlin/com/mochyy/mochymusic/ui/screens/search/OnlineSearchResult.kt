@@ -141,7 +141,7 @@ fun OnlineSearchResult(
     val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
 
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
 
     val searchFilter by viewModel.filter.collectAsState()
     val summary = viewModel.summaryPage
@@ -200,7 +200,7 @@ fun OnlineSearchResult(
         RecentSearches.add(recentContext, item)
         when (item) {
             is SongItem -> {
-                if (item.id == mediaMetadata?.id) {
+                if (item.id in activeRecordingIds) {
                     playerConnection.player.togglePlayPause()
                 } else {
                     playerConnection.playQueue(YouTubeQueue.radio(item.toMediaMetadata()))
@@ -276,7 +276,7 @@ fun OnlineSearchResult(
                                 SearchSectionHeader(title = stringResource(R.string.search_top_results), ruleAbove = false)
                             }
                             item(key = "top_card") {
-                                val active = mediaMetadata?.id == top.id
+                                val active = top.id in activeRecordingIds
                                 TopResultCard(
                                     item = top,
                                     isActive = active,
@@ -310,7 +310,7 @@ fun OnlineSearchResult(
                                     ResultRowChunk(
                                         items = rowItems,
                                         columns = columns,
-                                        mediaMetadataId = mediaMetadata?.id,
+                                        activeRecordingIds = activeRecordingIds,
                                         onItemClick = onItemClick,
                                         onItemLongClick = onItemLongClick,
                                     )
@@ -355,7 +355,7 @@ fun OnlineSearchResult(
                             ResultRowChunk(
                                 items = rowItems,
                                 columns = columns,
-                                mediaMetadataId = mediaMetadata?.id,
+                                activeRecordingIds = activeRecordingIds,
                                 onItemClick = onItemClick,
                                 onItemLongClick = onItemLongClick,
                             )
@@ -614,7 +614,7 @@ private fun TopResultCard(
 private fun ResultRowChunk(
     items: List<YTItem>,
     columns: Int,
-    mediaMetadataId: String?,
+    activeRecordingIds: Set<String>,
     onItemClick: (YTItem) -> Unit,
     onItemLongClick: (YTItem) -> Unit,
 ) {
@@ -628,7 +628,7 @@ private fun ResultRowChunk(
             items.forEach { item ->
                 ResultRow(
                     item = item,
-                    isActive = mediaMetadataId == item.id,
+                    isActive = item.id in activeRecordingIds,
                     onClick = { onItemClick(item) },
                     onLongClick = { onItemLongClick(item) },
                     onMenu = { onItemLongClick(item) },
@@ -644,7 +644,7 @@ private fun ResultRowChunk(
         val item = items.first()
         ResultRow(
             item = item,
-            isActive = mediaMetadataId == item.id,
+            isActive = item.id in activeRecordingIds,
             onClick = { onItemClick(item) },
             onLongClick = { onItemLongClick(item) },
             onMenu = { onItemLongClick(item) },

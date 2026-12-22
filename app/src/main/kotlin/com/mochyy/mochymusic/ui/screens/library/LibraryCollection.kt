@@ -74,7 +74,6 @@ import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.ui.component.BoneColor
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
 import com.mochyy.mochymusic.ui.component.containerTransformSource
@@ -210,9 +209,9 @@ fun <T> LibraryCollectionPage(
     rowWrapper: @Composable (item: T, row: @Composable () -> Unit) -> Unit = { _, row -> row() },
 ) {
     val playerConnection = LocalPlayerConnection.current
-    val idle = remember { MutableStateFlow<MediaMetadata?>(null) }
+    val idle = remember { MutableStateFlow(emptySet<String>()) }
     // states, read inside the rows and the header only, so a play or pause never recomposes the page
-    val nowPlaying = (playerConnection?.mediaMetadata ?: idle).collectAsState()
+    val activeRecordings = (playerConnection?.activeRecordingIds ?: idle).collectAsState()
     val isPlaying = (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsState()
     val (savedGrid, setGrid) = rememberPreference(booleanPreferencesKey("libraryGrid_$pageKey"), defaultValue = initiallyGrid)
     val gridColumns = GridColumns.takeIf { savedGrid }
@@ -320,7 +319,7 @@ fun <T> LibraryCollectionPage(
                 is CollectionRow.Letter -> GeneratedGroupHeader(row.section.label)
                 is CollectionRow.Single -> rowWrapper(row.item) {
                     val entry = row.entry
-                    val active = entry.songId != null && entry.songId == nowPlaying.value?.id
+                    val active = entry.songId != null && entry.songId in activeRecordings.value
                     PlaylistTrackRow(
                         thumbnailUrl = if (roundCovers) rememberArtistPortrait(entry.id, entry.title, entry.thumbnailUrl) else entry.thumbnailUrl,
                         title = entry.title,

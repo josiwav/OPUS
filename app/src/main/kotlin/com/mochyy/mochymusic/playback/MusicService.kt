@@ -218,6 +218,7 @@ import com.mochyy.mochymusic.lyrics.LyricsHelper
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.ResolvedSongCredits
 import com.mochyy.mochymusic.models.isProviderRecording
+import com.mochyy.mochymusic.models.storeAlbumRecordingMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.songedit.SongEdits
 import com.mochyy.mochymusic.utils.OfflineMode
@@ -3412,7 +3413,13 @@ class MusicService :
                         ?.also { creditAlbums.put(id, it) }
                 }
                 val albumTrack = album?.songs?.firstOrNull { it.id == key.first }
-                if (albumTrack != null && album != null) ResolvedSongCredits.recordAlbum(album)
+                if (albumTrack != null && album != null) {
+                    ResolvedSongCredits.recordAlbum(album)
+                    database.query {
+                        if (getSongByIdBlocking(albumTrack.id) == null) insert(albumTrack.toMediaMetadata())
+                        storeAlbumRecordingMetadata(album, listOf(albumTrack.id))
+                    }
+                }
                 val byline = albumTrack?.artists?.takeIf { it.isNotEmpty() } ?: matching?.artists.orEmpty()
                 val endpoint = matching?.creditsBrowseId ?: key.second
                 val performers = endpoint?.let {

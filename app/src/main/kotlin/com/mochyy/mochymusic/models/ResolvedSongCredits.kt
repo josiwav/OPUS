@@ -12,6 +12,7 @@ import com.mochyy.mochymusic.songedit.SongEdits
 import com.music.innertube.YouTube
 import com.music.innertube.models.Artist
 import com.music.innertube.pages.AlbumPage
+import com.music.innertube.pages.linkPerformerProfiles
 import com.music.innertube.models.SongItem
 import com.music.innertube.pages.artistCreditKey
 import com.music.innertube.pages.orderRecordingCredits
@@ -46,7 +47,7 @@ internal object ResolvedSongCredits {
                     if (artists.isEmpty()) continue
                     val old = this[id]
                     if (old?.authoritative == true && !authoritative) continue
-                    val resolved = if (authoritative) artists
+                    val resolved = if (authoritative) linkPerformerProfiles(artists, old?.artists.orEmpty())
                         else orderRecordingCredits(id, artists, old?.artists.orEmpty())
                     remove(id)
                     put(id, Credits(resolved, authoritative))
@@ -98,7 +99,7 @@ internal suspend fun resolveOfficialPerformers(database: MusicDatabase, songs: L
                     val artists = withTimeoutOrNull(2_500L) {
                         YouTube.songPerformerCredits(requireNotNull(song.creditsBrowseId)).getOrNull()
                     }.orEmpty()
-                    (song.id to artists).takeIf { artists.isNotEmpty() }
+                    (song.id to linkPerformerProfiles(artists, song.artists)).takeIf { artists.isNotEmpty() }
                 }
             }.awaitAll().filterNotNull().toMap()
         }

@@ -19,6 +19,7 @@ import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import com.mochyy.mochymusic.db.MusicDatabase
+import com.mochyy.mochymusic.db.entities.AlbumEntity
 import com.mochyy.mochymusic.extensions.currentMetadata
 import com.mochyy.mochymusic.lyrics.LyricsUtils
 import com.mochyy.mochymusic.lyrics.VideoLyricsSync
@@ -29,6 +30,7 @@ import com.mochyy.mochymusic.extensions.isManualQueued
 import com.mochyy.mochymusic.extensions.withAutoplay
 import com.mochyy.mochymusic.extensions.metadata
 import com.mochyy.mochymusic.models.MediaMetadata
+import com.mochyy.mochymusic.models.withRecordingRelease
 import com.mochyy.mochymusic.songedit.SongEdits
 import com.mochyy.mochymusic.playback.MusicService.MusicBinder
 import com.mochyy.mochymusic.link.isTelevision
@@ -49,11 +51,13 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import timber.log.Timber
 
 @Stable
@@ -203,15 +207,38 @@ class PlayerConnection(
     // the queue's own copy of the playing song, before the hand edits from its edit sheet go over it
     @Volatile private var queueMetadata: MediaMetadata? = player.currentMetadata
     val mediaMetadata = MutableStateFlow(queueMetadata?.let(SongEdits::applyTo))
+    private var recordingReleases: List<AlbumEntity> = emptyList()
+
+    /** The queue keeps its own ID. Collection rows also recognize catalogue-proven equivalents. */
+    internal val activeRecordingIds = mediaMetadata.map { it?.id }.distinctUntilChanged().flatMapLatest { id ->
+        if (id == null) flowOf(emptySet()) else
+            database.observeEquivalentRecordingIds(id).map { it.toSet() + id }.onStart { emit(setOf(id)) }
+    }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), setOfNotNull(queueMetadata?.id))
 
     init {
         // a song edited while it's already in the queue shows the edit straight away
-        scope.launch { SongEdits.all.collect { mediaMetadata.value = queueMetadata?.let(SongEdits::applyTo) } }
+        scope.launch { SongEdits.all.collect { publishRecordingMetadata() } }
+        scope.launch {
+            mediaMetadata.map { it?.id }.distinctUntilChanged().collectLatest { id ->
+                if (id == null) return@collectLatest
+                database.recordingReleases(id).collect { releases ->
+                    if (queueMetadata?.id == id) {
+                        recordingReleases = releases
+                        publishRecordingMetadata()
+                    }
+                }
+            }
+        }
     }
 
     private fun showMetadata(metadata: MediaMetadata?) {
+        if (queueMetadata?.id != metadata?.id) recordingReleases = emptyList()
         queueMetadata = metadata
-        mediaMetadata.value = metadata?.let(SongEdits::applyTo)
+        publishRecordingMetadata()
+    }
+
+    private fun publishRecordingMetadata() {
+        mediaMetadata.value = queueMetadata?.withRecordingRelease(recordingReleases)?.let(SongEdits::applyTo)
     }
 
     val currentSong =

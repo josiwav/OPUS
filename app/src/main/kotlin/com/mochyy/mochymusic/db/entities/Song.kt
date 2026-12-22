@@ -42,6 +42,9 @@ constructor(
         entityColumn = "id"
     )
     val format: FormatEntity? = null,
+
+    @Relation(parentColumn = "id", entityColumn = "songId")
+    val recordingAlias: RecordingAlias? = null,
 ) : LocalItem() {
     override val id: String
         get() = song.id

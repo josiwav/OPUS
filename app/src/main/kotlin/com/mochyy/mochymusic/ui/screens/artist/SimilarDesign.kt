@@ -183,6 +183,7 @@ internal fun SimilarPage(
     val coroutineScope = rememberCoroutineScope()
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
     val profilePic by rememberPreference(ProfilePicUriKey, defaultValue = "")
 
     val surface = MaterialTheme.colorScheme.background
@@ -241,7 +242,7 @@ internal fun SimilarPage(
 
     fun open(item: YTItem) {
         when (item) {
-            is SongItem -> if (item.id == mediaMetadata?.id) {
+            is SongItem -> if (item.id in activeRecordingIds) {
                 playerConnection.togglePlayPause()
             } else {
                 playerConnection.playQueue(YouTubeQueue(item.endpoint ?: WatchEndpoint(videoId = item.id), item.toMediaMetadata()))
@@ -371,7 +372,7 @@ internal fun SimilarPage(
                                 PagedSongGrid(
                                     songs = visible.songs,
                                     screenWidth = screenWidth,
-                                    activeId = mediaMetadata?.id,
+                                    activeIds = activeRecordingIds,
                                     isPlaying = isPlaying,
                                     onClick = ::open,
                                     onMenu = ::showMenu,
@@ -605,7 +606,7 @@ private fun TallPlaylistCard(
 internal fun PagedSongGrid(
     songs: List<SongItem>,
     screenWidth: Dp,
-    activeId: String?,
+    activeIds: Set<String>,
     isPlaying: Boolean,
     onClick: (SongItem) -> Unit,
     onMenu: (SongItem) -> Unit,
@@ -630,7 +631,7 @@ internal fun PagedSongGrid(
     ) {
         items(items = songs, key = { it.id }) { song ->
             Box(modifier = Modifier.width(columnWidth)) {
-                val active = song.id == activeId
+                val active = song.id in activeIds
                 HomeTrackRow(
                     thumbnailUrl = song.thumbnail,
                     songId = song.id,

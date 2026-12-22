@@ -6,6 +6,7 @@ import android.util.Log
 import android.util.LruCache
 import app.podium.core.model.AlbumIdentityTrace
 import com.mochyy.mochymusic.constants.AudioQuality
+import com.mochyy.mochymusic.models.confirmedAlbumRecordingAliases
 import com.mochyy.mochymusic.utils.YTPlayerUtils
 import com.music.innertube.YouTube
 import com.music.innertube.models.AlbumItem
@@ -98,7 +99,9 @@ internal object AlbumAudio {
             Edition(
                 page.album,
                 page.songs,
-                canonical?.let { canonicalAlbumAudio(page.album, page.songs, it) }.orEmpty(),
+                canonical?.let {
+                    canonicalAlbumAudio(page.album, page.songs, it) + confirmedAlbumRecordingAliases(page, it)
+                }.orEmpty(),
                 now + 300_000L,
                 canonicalAvailable = canonical != null,
             ).also { if (it.canonicalAvailable) editions.put(id, it) }
@@ -130,6 +133,7 @@ internal object AlbumAudio {
         val verifiedId = edition?.rows?.firstOrNull {
             it.id == request.recordingId && it.musicVideoType == MUSIC_VIDEO_TYPE_ATV
         }?.id ?: edition?.canonicalAudio?.get(request.recordingId)
+            ?: request.recordingId.takeIf { edition?.canonicalAudio?.containsValue(it) == true }
 
         if (verifiedId != null) {
             val directAudio = direct.getOrNull()

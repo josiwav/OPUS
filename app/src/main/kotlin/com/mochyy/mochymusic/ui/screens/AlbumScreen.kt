@@ -112,6 +112,7 @@ fun AlbumScreen(
 
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
 
     val playlistId by viewModel.playlistId.collectAsState()
     val albumWithSongs by viewModel.albumWithSongs.collectAsState()
@@ -154,6 +155,9 @@ fun AlbumScreen(
     val revealSeen = rememberRevealSeenState()
     val album = albumWithSongs
     val totalSeconds = remember(filteredSongs) { filteredSongs.sumOf { it.song.duration } }
+    val albumTrackIds = remember(album?.songs) { album?.songs.orEmpty().map { it.id } }
+    val activeAlbumTrack = mediaMetadata?.id?.takeIf { it in albumTrackIds }
+        ?: albumTrackIds.firstOrNull { it in activeRecordingIds }
     val albumArtistIds = remember(album?.artists) { album?.artists.orEmpty().mapTo(mutableSetOf()) { it.id } }
     val featuredArtists = rememberFeaturedArtists(
         filteredSongs, { filteredSongs.flatMap { it.artists } }, id = { it.id }, name = { it.name },
@@ -277,7 +281,7 @@ fun AlbumScreen(
                 library = { librarySwipeAction(song.song) },
                 queue = { queueSwipeAction { song.toEditionMediaItem(album.album) } },
             ) {
-                val active = song.id == mediaMetadata?.id && mediaMetadata?.album?.id == album.album.id
+                val active = song.id == activeAlbumTrack
                 PlaylistTrackRow(
                     thumbnailUrl = null,
                     showCover = false,

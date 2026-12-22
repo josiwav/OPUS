@@ -157,13 +157,13 @@ internal fun PlaylistSideBySide(
                     state = lazyListState,
                     contentPadding = PaddingValues(
                         start = if (coverFillsViewport) 0.dp else coverWidth,
-                        top = contentPadding.calculateTopPadding() + if (coverFillsViewport) 0.dp
+                        top = contentPadding.calculateTopPadding() + albumHeaderInset + if (coverFillsViewport) 0.dp
                             else (statusTop + SideListTop - albumHeaderInset).coerceAtLeast(0.dp) +
                                 if (topBarOverride != null) overrideBarHeight else 0.dp,
                         end = contentPadding.calculateEndPadding(direction) + sides.calculateEndPadding(direction),
                         bottom = maxOf(contentPadding.calculateBottomPadding(), bottomInset, keyboardInset),
                     ),
-                    modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds()
+                    modifier = Modifier.fillMaxSize().clipToBounds()
                         .nestedScroll(searchScroll)
                         .clipBehindSelection(topBarOverride != null || modeBar is PlaylistModeBar.Select) {
                             if (topBarOverride != null) overrideBarHeightPx.intValue else selectionHeight.intValue
@@ -188,7 +188,7 @@ internal fun PlaylistSideBySide(
                     cover = cover,
                     background = background,
                     libraryHeaderBackdrop = if (useLibraryHeaderBackdrop && field != null) { modifier ->
-                        LibraryHeaderBackdrop(field, viewport, surface, { 1f - fade.value * fieldShade }, modifier, smoothBottom = isAlbum)
+                        LibraryHeaderBackdrop(field, viewport, surface, { 1f - fade.value * fieldShade }, modifier)
                     } else null,
                     onBackClick = onBackClick,
                     onMoreClick = onMoreClick,

@@ -491,7 +491,7 @@ fun PlaylistDetailScaffold(
         derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) }
     }
     val fieldShade = if (fadeArtworkToSurface) 1f else 0f
-    val matchHeaderToArtwork = (useLibraryHeaderBackdrop || isAlbum) && fieldUrl != null
+    val matchHeaderToArtwork = useLibraryHeaderBackdrop && !isAlbum && fieldUrl != null
     val background = remember(artworkBase, fade, pageSurface, vintageChrome, fieldShade) {
         derivedStateOf {
             if (vintageChrome != null) androidx.compose.ui.graphics.lerp(vintageChrome, pageSurface, fade.value * fieldShade)
@@ -633,8 +633,13 @@ fun PlaylistDetailScaffold(
 
             LazyColumn(
                 state = lazyListState,
-                contentPadding = listPadding,
-                modifier = Modifier.fillMaxSize().padding(top = albumHeaderInset).clipToBounds()
+                contentPadding = if (albumHeaderInset == 0.dp) listPadding else PaddingValues(
+                    start = listPadding.calculateStartPadding(layoutDirection),
+                    top = listPadding.calculateTopPadding() + albumHeaderInset,
+                    end = listPadding.calculateEndPadding(layoutDirection),
+                    bottom = listPadding.calculateBottomPadding(),
+                ),
+                modifier = Modifier.fillMaxSize().clipToBounds()
                     .nestedScroll(searchScroll)
                     .clipBehindSelection(searchBarUp || modeBar is PlaylistModeBar.Select) {
                         if (searchBarUp) overrideBarHeightPx.intValue else selectionHeight.intValue
@@ -660,7 +665,7 @@ fun PlaylistDetailScaffold(
                 background = background,
                 artworkBehindBar = hasArtworkBackground,
                 libraryHeaderBackdrop = if (matchHeaderToArtwork && field != null) { modifier ->
-                    LibraryHeaderBackdrop(field, viewport, pageSurface, { 1f - fade.value * fieldShade }, modifier, smoothBottom = isAlbum)
+                    LibraryHeaderBackdrop(field, viewport, pageSurface, { 1f - fade.value * fieldShade }, modifier)
                 } else null,
                 artworkFade = { fade.value },
                 pageSurface = pageSurface,
@@ -706,6 +711,17 @@ internal fun Modifier.collectionHeaderGradient(background: State<Color>, progres
     onDrawBehind { drawRect(backdrop, alpha = progress().coerceIn(0f, 1f)) }
 }
 
+private fun Modifier.albumHeaderGradient(background: State<Color>, progress: () -> Float): Modifier = drawWithCache {
+    val base = background.value
+    val fadeLength = 22.dp.toPx().coerceAtMost(size.height)
+    val stops = Array(9) { index ->
+        val t = index / 8f
+        t to base.copy(alpha = base.alpha * (1f - smoothstep(0f, 1f, t)))
+    }
+    val brush = Brush.verticalGradient(*stops, startY = size.height - fadeLength, endY = size.height)
+    onDrawBehind { drawRect(brush, alpha = progress().coerceIn(0f, 1f)) }
+}
+
 @Composable
 internal fun LibraryHeaderBackdrop(
     field: PlaybackBackdropFrame,
@@ -713,11 +729,10 @@ internal fun LibraryHeaderBackdrop(
     surface: Color,
     artworkAlpha: () -> Float,
     modifier: Modifier,
-    smoothBottom: Boolean = false,
 ) {
     if (viewport.width <= 0 || viewport.height <= 0) return
     Box(
-        modifier.fadeCollectionHeaderBottom(smoothBottom).background(surface),
+        modifier.fadeCollectionHeaderBottom().background(surface),
     ) {
         Spacer(
             Modifier.matchParentSize()
@@ -727,19 +742,9 @@ internal fun LibraryHeaderBackdrop(
     }
 }
 
-private fun Modifier.fadeCollectionHeaderBottom(smooth: Boolean): Modifier =
+private fun Modifier.fadeCollectionHeaderBottom(): Modifier =
     graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
-        val mask = if (smooth) {
-            Brush.verticalGradient(
-                0f to Color.Black,
-                0.48f to Color.Black,
-                0.61f to Color.Black.copy(alpha = 0.84f),
-                0.74f to Color.Black.copy(alpha = 0.50f),
-                0.87f to Color.Black.copy(alpha = 0.16f),
-                0.99f to Color.Transparent,
-                1f to Color.Transparent,
-            )
-        } else Brush.verticalGradient(0f to Color.Black, 0.62f to Color.Black, 1f to Color.Transparent)
+        val mask = Brush.verticalGradient(0f to Color.Black, 0.62f to Color.Black, 1f to Color.Transparent)
         onDrawWithContent {
             drawContent()
             drawRect(mask, blendMode = BlendMode.DstIn)
@@ -939,7 +944,9 @@ internal fun PlaylistTopBar(
         .padding(horizontal = 12.dp + safeSide)
 
     Box(modifier = Modifier.fillMaxWidth()) {
-        if (showChrome && mode !is PlaylistModeBar.Select) {
+        if (mode !is PlaylistModeBar.Select && albumActions) {
+            Box(Modifier.fillMaxWidth().height(statusBarTop + 69.dp).albumHeaderGradient(background, morph))
+        } else if (showChrome && mode !is PlaylistModeBar.Select) {
             // the theme colour underneath keeps the sharp rows from showing through the frost
             ProgressiveGlassBackground(
                 state = glassState,
@@ -957,7 +964,6 @@ internal fun PlaylistTopBar(
                     .fillMaxWidth()
                     .height(statusBarTop + 96.dp)
                     .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
-                    .then(if (albumActions) Modifier.fadeCollectionHeaderBottom(smooth = true) else Modifier)
             )
             if (libraryHeaderBackdrop != null) {
                 libraryHeaderBackdrop(
@@ -1853,7 +1859,9 @@ fun PlaylistTrackRow(
                 .background(BoneColor, coverShape)
         ) {
             ItemThumbnail(
-                thumbnailUrl = thumbnailUrl,
+                thumbnailUrl = songId?.let {
+                    com.mochyy.mochymusic.models.rememberRecordingArtwork(it, null, thumbnailUrl)
+                } ?: thumbnailUrl,
                 isActive = isActive,
                 isPlaying = isPlaying,
                 shape = coverShape,

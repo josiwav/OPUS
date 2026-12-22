@@ -137,6 +137,7 @@ fun AutoPlaylistScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
     val queueTitle by playerConnection.queueTitle.collectAsState()
     val playingLikedCollection by playerConnection.service.playingLikedCollection.collectAsState()
     val playlist = when (viewModel.playlist) {
@@ -489,7 +490,7 @@ fun AutoPlaylistScreen(
                 library = { librarySwipeAction(song.song) },
                 queue = { queueSwipeAction { song.toMediaItem() } },
             ) {
-                val active = song.song.id == mediaMetadata?.id
+                val active = song.song.id in activeRecordingIds
                 PlaylistTrackRow(
                     thumbnailUrl = song.song.thumbnailUrl,
                     songId = song.id,

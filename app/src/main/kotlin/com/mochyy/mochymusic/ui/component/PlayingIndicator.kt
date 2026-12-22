@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
+import androidx.media3.common.Player
 import kotlin.math.exp
 import kotlin.math.sin
 
@@ -64,6 +66,8 @@ fun PlayingIndicator(
     animate: Boolean = true,
 ) {
     val connection = LocalPlayerConnection.current
+    val playbackState = connection?.effectivePlaybackState?.collectAsState()?.value
+    val moving = animate && (playbackState == null || playbackState == Player.STATE_READY)
     val levels = remember(bars) { FloatArray(bars) { 0.35f } }
     val target = remember(bars) { FloatArray(bars) }
     var frame by remember { mutableLongStateOf(0L) }
@@ -75,8 +79,8 @@ fun PlayingIndicator(
         }
     }
 
-    LaunchedEffect(connection, levels, animate) {
-        if (!animate) return@LaunchedEffect
+    LaunchedEffect(connection, levels, moving) {
+        if (!moving) return@LaunchedEffect
         var phase = 0f
         var last = 0L
         while (true) {

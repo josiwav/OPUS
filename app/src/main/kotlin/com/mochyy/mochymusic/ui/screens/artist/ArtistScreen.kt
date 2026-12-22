@@ -180,7 +180,8 @@ fun ArtistScreen(
     val mediaMetadataState = playerConnection.mediaMetadata.collectAsState()
     val queueTitleState = playerConnection.queueTitle.collectAsState()
     val isPlayingNow: () -> Boolean = remember(isPlayingState) { { isPlayingState.value } }
-    val playingSongId: () -> String? = remember(mediaMetadataState) { { mediaMetadataState.value?.id } }
+    val activeRecordingIds = playerConnection.activeRecordingIds.collectAsState()
+    val containsActiveSong: (String) -> Boolean = remember(activeRecordingIds) { { it in activeRecordingIds.value } }
     val playingAlbumId: () -> String? = remember(mediaMetadataState) { { mediaMetadataState.value?.album?.id } }
 
     val page by viewModel.page.collectAsState()
@@ -342,7 +343,7 @@ fun ArtistScreen(
     }
 
     fun playSong(song: SongItem) {
-        if (song.id == mediaMetadataState.value?.id) {
+        if (containsActiveSong(song.id)) {
             playerConnection.togglePlayPause()
         } else {
             playerConnection.playQueue(
@@ -470,7 +471,7 @@ fun ArtistScreen(
                         val nowPlaying = mediaMetadataState.value
                         val releasePlaying = isPlayingState.value && (
                             (releaseAlbum != null && nowPlaying?.album?.id == releaseAlbum.browseId) ||
-                                (releaseSong != null && nowPlaying?.id == releaseSong.id)
+                                (releaseSong != null && containsActiveSong(releaseSong.id))
                             )
                         ArtistReleasePager(
                             release = release,
@@ -521,7 +522,7 @@ fun ArtistScreen(
                             shelfTitles = shelfTitles,
                             screenWidth = screenWidth,
                             artistId = viewModel.artistId,
-                            mediaMetadataId = playingSongId,
+                            containsActiveSong = containsActiveSong,
                             mediaAlbumId = playingAlbumId,
                             isPlaying = isPlayingNow,
                             artistName = name,
@@ -564,13 +565,13 @@ fun ArtistScreen(
                             songs = savedSongs,
                             albums = libraryAlbums,
                             artistName = name,
-                            mediaMetadataId = playingSongId,
+                            containsActiveSong = containsActiveSong,
                             isPlaying = isPlayingNow,
                             onSongsTitle = { navController.navigate("artist/${viewModel.artistId}/songs") },
                             onAlbumsTitle = { navController.navigate("artist/${viewModel.artistId}/albums") },
                             onPlay = { index ->
                                 val song = savedSongs[index]
-                                if (song.id == mediaMetadataState.value?.id) {
+                                if (containsActiveSong(song.id)) {
                                     playerConnection.togglePlayPause()
                                 } else {
                                     playerConnection.playQueue(
@@ -636,7 +637,7 @@ private fun LazyListScope.artistShelves(
     shelfTitles: ArtistShelfTitles,
     screenWidth: Dp,
     artistId: String,
-    mediaMetadataId: () -> String?,
+    containsActiveSong: (String) -> Boolean,
     mediaAlbumId: () -> String?,
     isPlaying: () -> Boolean,
     artistName: String,
@@ -682,7 +683,7 @@ private fun LazyListScope.artistShelves(
                     songId = song.id,
                     title = song.title,
                     subtitle = song.album?.name ?: song.artists.joinToString { it.name },
-                    isActive = song.id == mediaMetadataId(),
+                    isActive = containsActiveSong(song.id),
                     isPlaying = isPlaying,
                     onClick = { onPlaySong(song) },
                     onLongClick = { onMenu(song) },
@@ -720,7 +721,7 @@ private fun LazyListScope.artistShelves(
         screenWidth = screenWidth,
         artistName = artistName,
         revealSeen = revealSeen,
-        mediaMetadataId = mediaMetadataId,
+        containsActiveSong = containsActiveSong,
         isPlaying = isPlaying,
         onOpenMore = onOpenMore,
         onPlay = onPlaySong,
@@ -735,7 +736,7 @@ private fun LazyListScope.artistShelves(
         screenWidth = screenWidth,
         artistName = artistName,
         revealSeen = revealSeen,
-        mediaMetadataId = mediaMetadataId,
+        containsActiveSong = containsActiveSong,
         isPlaying = isPlaying,
         onOpenMore = onOpenMore,
         onPlay = onPlaySong,
@@ -855,7 +856,7 @@ private fun LazyListScope.videoShelf(
     screenWidth: Dp,
     artistName: String,
     revealSeen: com.mochyy.mochymusic.ui.component.RevealSeenState,
-    mediaMetadataId: () -> String?,
+    containsActiveSong: (String) -> Boolean,
     isPlaying: () -> Boolean,
     onOpenMore: (BrowseEndpoint?) -> Unit,
     onPlay: (SongItem) -> Unit,
@@ -887,7 +888,7 @@ private fun LazyListScope.videoShelf(
                     videoId = video.id,
                     fallbackThumbnailUrl = video.thumbnail,
                     width = cardWidth,
-                    isActive = video.id == mediaMetadataId(),
+                    isActive = containsActiveSong(video.id),
                     isPlaying = isPlaying,
                     modifier = Modifier.combinedClickable(
                         interactionSource = null,
@@ -905,7 +906,7 @@ private fun LazyListScope.librarySection(
     songs: List<Song>,
     albums: List<Album>,
     artistName: String,
-    mediaMetadataId: () -> String?,
+    containsActiveSong: (String) -> Boolean,
     isPlaying: () -> Boolean,
     onSongsTitle: () -> Unit,
     onAlbumsTitle: () -> Unit,
@@ -930,9 +931,9 @@ private fun LazyListScope.librarySection(
                 song.album?.title,
                 makeTimeString(song.song.duration * 1000L),
             ).joinToString(" · "),
-            isActive = song.id == mediaMetadataId(),
+            isActive = containsActiveSong(song.id),
             // folded, so a play or pause only touches the row that's playing
-            isPlaying = song.id == mediaMetadataId() && isPlaying(),
+            isPlaying = containsActiveSong(song.id) && isPlaying(),
             onClick = { onPlay(index) },
             onLongClick = { onSongMenu(song) },
             onMenuClick = { onSongMenu(song) },

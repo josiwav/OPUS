@@ -1623,6 +1623,39 @@ interface DatabaseDao {
     """)
     fun equivalentRecordingIds(songId: String): List<String>
 
+    @Query("""
+        SELECT songId FROM song_recording_alias WHERE recordingId =
+            (SELECT recordingId FROM song_recording_alias WHERE songId = :songId)
+    """)
+    fun observeEquivalentRecordingIds(songId: String): Flow<List<String>>
+
+    @Query("""
+        WITH recordingSongs(id) AS (
+            SELECT :songId UNION SELECT songId FROM song_recording_alias WHERE recordingId =
+                (SELECT recordingId FROM song_recording_alias WHERE songId = :songId)
+        )
+        SELECT * FROM album WHERE id IN (
+            SELECT albumId FROM song JOIN recordingSongs USING (id)
+            UNION
+            SELECT albumId FROM song_album_map JOIN recordingSongs ON songId = recordingSongs.id
+        )
+    """)
+    fun recordingReleases(songId: String): Flow<List<AlbumEntity>>
+
+    @Query("SELECT * FROM album WHERE id = :albumId")
+    fun getAlbumEntity(albumId: String): AlbumEntity?
+
+    @Query("""
+        UPDATE song SET albumId = :albumId, albumName = COALESCE(
+            (SELECT album FROM song_edit WHERE songId = :songId), :title
+        ), thumbnailUrl = CASE
+            WHEN (SELECT cover FROM song_edit WHERE songId = :songId) IS NOT NULL THEN thumbnailUrl
+            ELSE COALESCE(:cover, thumbnailUrl)
+        END
+        WHERE id = :songId AND NOT isLocal AND (albumId IS NULL OR albumId = :albumId)
+    """)
+    fun storeVerifiedRecordingRelease(songId: String, albumId: String, title: String, cover: String?)
+
     @Query("SELECT * FROM song_recording_alias")
     fun recordingAliases(): Flow<List<RecordingAlias>>
 
@@ -1631,6 +1664,9 @@ interface DatabaseDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertRecordingAlias(alias: RecordingAlias)
+
+    @Query("UPDATE song_recording_alias SET recordingId = :into WHERE recordingId = :from")
+    fun joinRecordingGroups(from: String, into: String)
 
     @Query("SELECT likedDate FROM song WHERE liked AND id IN (:ids) ORDER BY likedDate IS NULL, likedDate LIMIT 1")
     fun firstRecordingLikeDate(ids: List<String>): LocalDateTime?
@@ -1661,8 +1697,10 @@ interface DatabaseDao {
             ) continue
             val editionGroup = recordingGroup(editionId)
             val canonicalGroup = recordingGroup(canonicalId)
-            if (editionGroup != null && canonicalGroup != null && editionGroup != canonicalGroup) continue
             val preferred = canonicalGroup ?: editionGroup ?: canonicalId
+            if (editionGroup != null && canonicalGroup != null && editionGroup != canonicalGroup) {
+                joinRecordingGroups(editionGroup, canonicalGroup)
+            }
             insertRecordingAlias(RecordingAlias(canonicalId, preferred))
             insertRecordingAlias(RecordingAlias(editionId, preferred))
             reconcileRecordingLikes(editionId)
@@ -1905,13 +1943,17 @@ interface DatabaseDao {
         // whatever was edited by hand stays, a refetch only freshens the rest
         val edit = songEditBlocking(song.id)
         val mediaMetadata = edit?.applyTo(fetched) ?: fetched
+        val release = mediaMetadata.album
+        val keepsStoredRelease = release == null || release.id == song.song.albumId
+        val albumCover = if (keepsStoredRelease) song.song.albumId?.let(::getAlbumEntity)?.thumbnailUrl else null
         update(
             song.song.copy(
                 title = mediaMetadata.title,
                 duration = mediaMetadata.duration,
-                thumbnailUrl = mediaMetadata.thumbnailUrl,
-                albumId = mediaMetadata.album?.id,
-                albumName = edit?.album ?: mediaMetadata.album?.title,
+                thumbnailUrl = edit?.cover ?: albumCover?.takeIf(String::isNotBlank)
+                    ?: mediaMetadata.thumbnailUrl ?: song.song.thumbnailUrl,
+                albumId = release?.id ?: song.song.albumId,
+                albumName = edit?.album ?: release?.title ?: song.song.albumName,
                 libraryAddToken = mediaMetadata.libraryAddToken,
                 libraryRemoveToken = mediaMetadata.libraryRemoveToken
             ),

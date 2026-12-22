@@ -93,6 +93,7 @@ fun SectionDetailScreen(
     val coroutineScope = rememberCoroutineScope()
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
     val queueTitle by playerConnection.queueTitle.collectAsState()
 
     val title = when (sectionId) {
@@ -185,7 +186,7 @@ fun SectionDetailScreen(
         when (item) {
             is Song, is SongItem -> {
                 val id = if (item is Song) item.id else (item as SongItem).id
-                if (id == mediaMetadata?.id) playerConnection.togglePlayPause() else playAll(item)
+                if (id in activeRecordingIds) playerConnection.togglePlayPause() else playAll(item)
             }
             is Album -> navController.navigate("album/${item.id}")
             is Artist -> navController.navigate("artist/${item.id}")
@@ -250,7 +251,7 @@ fun SectionDetailScreen(
             }
             val id = rowKey(item)
             val row: @Composable () -> Unit = {
-                val active = id == mediaMetadata?.id || (item is AlbumItem && item.id == mediaMetadata?.album?.id)
+                val active = id in activeRecordingIds || (item is AlbumItem && item.id == mediaMetadata?.album?.id)
                 PlaylistTrackRow(
                     thumbnailUrl = rowThumbnail(item),
                     songId = id.takeIf { item is Song || item is SongItem },

@@ -298,4 +298,9 @@ fun rememberArtistPortrait(id: String?, name: String, fallback: String?, page: A
 
 @Composable
 fun YTItem.displayArtwork(): String? =
-    if (this is ArtistItem) rememberArtistPortrait(id, title, thumbnail) else thumbnail
+    when (this) {
+        is ArtistItem -> rememberArtistPortrait(id, title, thumbnail)
+        is com.music.innertube.models.SongItem ->
+            com.mochyy.mochymusic.models.rememberRecordingArtwork(id, album?.id, thumbnail)
+        else -> thumbnail
+    }

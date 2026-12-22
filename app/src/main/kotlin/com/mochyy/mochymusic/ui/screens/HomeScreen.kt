@@ -538,6 +538,7 @@ fun HomeScreen(
     // which landed as a hitch whenever the track changed mid-scroll
     val isPlayingState = playerConnection?.isEffectivelyPlaying?.collectAsState()
     val mediaMetadataState = playerConnection?.mediaMetadata?.collectAsState()
+    val activeRecordingIds = playerConnection?.activeRecordingIds?.collectAsState()
     // handed to the cards as a lambda so only the active cover's indicator reads it
     val isPlayingNow: () -> Boolean = remember(isPlayingState) { { isPlayingState?.value == true } }
 
@@ -797,7 +798,7 @@ fun HomeScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onListeningBreak() }
 
     val playSong: (Song) -> Unit = { song ->
-        if (song.id == mediaMetadataState?.value?.id) {
+        if (song.id in activeRecordingIds?.value.orEmpty()) {
             playerConnection?.togglePlayPause()
         } else {
             playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
@@ -857,7 +858,7 @@ fun HomeScreen(
             thumbnailUrl = playlist?.thumbnails?.firstOrNull() ?: localItem.thumbnailUrl,
             circular = localItem is Artist,
             isActive = when (localItem) {
-                is Song -> localItem.id == mediaMetadataState?.value?.id
+                is Song -> localItem.id in activeRecordingIds?.value.orEmpty()
                 is Album -> localItem.id == mediaMetadataState?.value?.album?.id
                 else -> false
             },
@@ -973,7 +974,7 @@ fun HomeScreen(
             },
             thumbnailUrl = item.displayArtwork(),
             circular = item is ArtistItem,
-            isActive = item.id in listOf(mediaMetadataState?.value?.album?.id, mediaMetadataState?.value?.id),
+            isActive = item.id == mediaMetadataState?.value?.album?.id || item.id in activeRecordingIds?.value.orEmpty(),
             isPlaying = isPlayingNow,
             sharedElementKey = when (item) {
                 is AlbumItem -> "album-${item.id}"
@@ -1101,7 +1102,7 @@ fun HomeScreen(
             songId = song.id,
             title = song.song.title,
             subtitle = song.artistCreditText(),
-            isActive = song.id == mediaMetadataState?.value?.id,
+            isActive = song.id in activeRecordingIds?.value.orEmpty(),
             isPlaying = isPlayingNow,
             rank = index + 1,
             onClick = { playSong(song) },
@@ -1116,7 +1117,7 @@ fun HomeScreen(
             songId = song.id,
             title = song.song.title,
             subtitle = song.artistCreditText(),
-            isActive = song.id == mediaMetadataState?.value?.id,
+            isActive = song.id in activeRecordingIds?.value.orEmpty(),
             isPlaying = isPlayingNow,
             onClick = { playSong(song) },
             onLongClick = { showSongMenu(song) },
@@ -1254,7 +1255,7 @@ fun HomeScreen(
                     },
                     thumbnailUrl = playlist?.thumbnails?.firstOrNull() ?: localItem.thumbnailUrl,
                     isActive = when (localItem) {
-                        is Song -> localItem.id == mediaMetadataState?.value?.id
+                        is Song -> localItem.id in activeRecordingIds?.value.orEmpty()
                         is Album -> localItem.id == mediaMetadataState?.value?.album?.id
                         else -> false
                     },

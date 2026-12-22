@@ -121,7 +121,7 @@ fun YouTubeAlbumMenu(
 
     LaunchedEffect(album) {
         val songs = album?.songs?.map { it.id } ?: return@LaunchedEffect
-        downloadUtil.downloads.collect { downloads ->
+        downloadUtil.downloadsForRecordings(songs).collect { downloads ->
             downloadState =
                 if (songs.all { downloads[it]?.state == Download.STATE_COMPLETED }) {
                     Download.STATE_COMPLETED
@@ -476,7 +476,7 @@ fun YouTubeAlbumMenu(
                                         DownloadService.sendRemoveDownload(
                                             context,
                                             ExoDownloadService::class.java,
-                                            song.id,
+                                            downloadUtil.currentDownload(song.id)?.request?.id ?: song.id,
                                             false,
                                         )
                                     }
@@ -497,7 +497,7 @@ fun YouTubeAlbumMenu(
                                         DownloadService.sendRemoveDownload(
                                             context,
                                             ExoDownloadService::class.java,
-                                            song.id,
+                                            downloadUtil.currentDownload(song.id)?.request?.id ?: song.id,
                                             false,
                                         )
                                     }

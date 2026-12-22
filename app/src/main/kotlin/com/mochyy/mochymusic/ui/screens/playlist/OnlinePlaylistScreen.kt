@@ -111,6 +111,7 @@ fun OnlinePlaylistScreen(
 
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
     val queue by playerConnection.queueSnapshot.collectAsState()
     val collectionId = app.podium.player.api.CollectionPlaybackId.of("online-playlist", viewModel.playlistId)
 
@@ -251,7 +252,7 @@ fun OnlinePlaylistScreen(
                 library = { librarySwipeAction(songItem) },
                 queue = { queueSwipeAction { songItem.toMediaItem() } },
             ) {
-                val active = mediaMetadata?.id == songItem.id
+                val active = songItem.id in activeRecordingIds
                 PlaylistTrackRow(
                     thumbnailUrl = songItem.thumbnail,
                     songId = songItem.id,

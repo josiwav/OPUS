@@ -116,7 +116,8 @@ constructor(
         aliases.associate { it.songId to groups.getValue(it.recordingId) }
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
-    internal fun currentDownload(id: String): Download? = downloads.value[id] ?: verifiedRecordingDownload(id)
+    internal fun currentDownload(id: String): Download? =
+        recordingDownload(id, downloads.value, recordingGroups.value)
 
     internal fun verifiedRecordingDownload(id: String): Download? =
         recordingGroups.value[id].orEmpty().asSequence().filter { it != id }
@@ -128,6 +129,12 @@ constructor(
                 it.recordingId == download.request.id && it.editionId != null
             } == true
 
+    private fun recordingDownload(id: String, saved: Map<String, Download>, groups: Map<String, List<String>>): Download? {
+        val direct = saved[id]
+        return direct?.takeIf { it.state == Download.STATE_COMPLETED }
+            ?: groups[id].orEmpty().asSequence().mapNotNull(saved::get).firstOrNull(::isVerifiedRecordingDownload)
+            ?: direct
+    }
 
     private val _batch = MutableStateFlow(TransferBatch())
 
@@ -555,8 +562,14 @@ constructor(
 
     fun getDownload(songId: String): Flow<Download?> =
         combine(downloads, recordingGroups) { saved, groups ->
-            saved[songId] ?: groups[songId].orEmpty().asSequence().mapNotNull(saved::get)
-                .firstOrNull(::isVerifiedRecordingDownload)
+            recordingDownload(songId, saved, groups)
+        }.distinctUntilChanged()
+
+    internal fun downloadsForRecordings(ids: Collection<String>): Flow<Map<String, Download>> =
+        combine(downloads, recordingGroups) { saved, groups ->
+            buildMap {
+                for (id in ids) recordingDownload(id, saved, groups)?.let { put(id, it) }
+            }
         }.distinctUntilChanged()
 
     fun release() {

@@ -131,7 +131,8 @@ fun PlayerActionMenu(
     val downloadUtil = LocalDownloadUtil.current
 
     // The song playing right now - what add to playlist, library and download act on.
-    val currentMetadata by playerConnection.mediaMetadata.collectAsState()
+    val playingMetadata by playerConnection.mediaMetadata.collectAsState()
+    val currentMetadata = playingMetadata?.let { com.mochyy.mochymusic.models.rememberRecordingPresentation(it) }
     val songId = currentMetadata?.id
     val confirmedVideo = rememberConfirmedSongVideo(currentMetadata)
     val download by remember(downloadUtil, songId) {

@@ -85,6 +85,16 @@ data class AlbumPage(
             val libraryTokens = PageHelper.extractLibraryTokensFromMenuItems(renderer.menu?.menuRenderer?.items)
 
             val recordingId = renderer.playlistItemData?.videoId ?: return null
+            val play = renderer.overlay?.musicItemThumbnailOverlayRenderer?.content
+                ?.musicPlayButtonRenderer?.playNavigationEndpoint
+            val audioId = play?.anyWatchEndpoint?.videoId?.takeIf {
+                album != null && play.musicVideoType == "MUSIC_VIDEO_TYPE_ATV"
+            }
+            val listedAlbum = renderer.flexColumns.getOrNull(2)?.musicResponsiveListItemFlexColumnRenderer
+                ?.text?.runs?.firstNotNullOfOrNull { run ->
+                    run.navigationEndpoint?.browseEndpoint?.takeIf { it.isAlbumEndpoint }
+                        ?.let { Album(run.text, it.browseId) }
+                }
             return SongItem(
                 id = recordingId,
                 title = PageHelper.extractRuns(renderer.flexColumns, "MUSIC_VIDEO").firstOrNull()?.text ?: return null,
@@ -95,23 +105,19 @@ data class AlbumPage(
                 ),
                 album = album?.let {
                     Album(it.title, it.browseId)
-                } ?: renderer.flexColumns.getOrNull(2)?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()?.let {
-                    Album(
-                        name = it.text,
-                        id = it.navigationEndpoint?.browseEndpoint?.browseId!!
-                    )
-                }!!,
+                } ?: listedAlbum,
                 duration = renderer.fixedColumns?.firstOrNull()
                     ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()
                     ?.text?.parseTime(),
                 musicVideoType = renderer.musicVideoType,
-                thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: album?.thumbnail!!,
+                thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: album?.thumbnail.orEmpty(),
                 explicit = renderer.badges?.find {
                     it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
                 } != null,
                 libraryAddToken = libraryTokens.addToken,
                 libraryRemoveToken = libraryTokens.removeToken,
                 creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
+                catalogueAudioId = audioId,
             )
         }
     }

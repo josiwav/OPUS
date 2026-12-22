@@ -75,9 +75,10 @@ fun Song.toMediaMetadata() =
             )
         },
         duration = song.duration,
-        thumbnailUrl = song.thumbnailUrl,
+        thumbnailUrl = album?.takeIf { !song.isLocal && it.id == song.albumId }
+            ?.thumbnailUrl?.takeIf(String::isNotBlank) ?: song.thumbnailUrl,
         album =
-        album?.let {
+        album?.takeIf { song.albumId == null || it.id == song.albumId }?.let {
             MediaMetadata.Album(
                 id = it.id,
                 title = it.title,
@@ -93,6 +94,8 @@ fun Song.toMediaMetadata() =
         musicVideoType = if (song.isVideo) "MUSIC_VIDEO_TYPE_OMV" else null,
         suggestedBy = null,
         localUri = song.localUri,
+        exactAlbumAudio = !song.isLocal && song.albumId?.startsWith("MPRE") == true &&
+            recordingAlias?.let { it.songId != it.recordingId } == true,
     ).let { it.copy(artists = it.displayCredits) }
 
 fun SongItem.toMediaMetadata() =

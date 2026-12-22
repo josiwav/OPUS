@@ -93,6 +93,7 @@ fun YouTubeSongMenu(
     val database = LocalDatabase.current
     val playerConnection = LocalPlayerConnection.current ?: return
     val librarySong by remember(database, song.id) { database.song(song.id) }.collectAsState(initial = null)
+    val recording = com.mochyy.mochymusic.models.rememberRecordingPresentation(song.toMediaMetadata())
     val downloadUtil = LocalDownloadUtil.current
 
     val download by remember(downloadUtil, song.id) {
@@ -230,10 +231,10 @@ fun YouTubeSongMenu(
                             com.mochyy.mochymusic.ui.player.share.song.SongShare.open(song.toMediaMetadata())
                         }
                     ),
-                    song.album?.let { album ->
+                    recording.album?.let { album ->
                         Material3MenuItemData(
                             title = {
-                                val release by rememberDetailsRelease(album.id, album.name)
+                                val release by rememberDetailsRelease(album.id, album.title)
                                 Text(stringResource(viewReleaseLabel(release.kind)))
                             },
                             icon = {

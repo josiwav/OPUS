@@ -57,13 +57,20 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.displayReleaseKind
 import com.mochyy.mochymusic.models.MediaMetadata
+import com.mochyy.mochymusic.models.ResolvedSongCredits
+import com.mochyy.mochymusic.models.isProviderRecording
+import com.mochyy.mochymusic.models.rememberRecordingPresentation
+import com.mochyy.mochymusic.songedit.SongEdits
 import com.mochyy.mochymusic.ui.player.info.AboutPreviewCard
 import com.mochyy.mochymusic.ui.player.info.SongAbout
 import com.mochyy.mochymusic.ui.player.info.SongAboutLoader
 import com.mochyy.mochymusic.ui.utils.resize
 import com.music.innertube.YouTube
 import com.music.innertube.models.ReleaseKind
+import com.music.innertube.models.Artist
 import com.music.innertube.models.releaseKindFor
+import com.music.innertube.pages.isYouTubeArtistProfileId
+import com.music.innertube.pages.linkPerformerProfiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -82,20 +89,38 @@ fun SongDetailsSheet(
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val metadata by playerConnection.mediaMetadata.collectAsState()
-    val song = metadata ?: return
+    val track = rememberRecordingPresentation(metadata ?: return)
+    val database = LocalDatabase.current
+    val resolved = key(track.id) {
+        remember(track.id) { ResolvedSongCredits.follow(track.id) }.collectAsState(initial = null).value
+    }
+    val stored by remember(database, track.id) { database.song(track.id) }.collectAsState(initial = null)
+    val credits = when {
+        SongEdits.of(track.id)?.artistList != null || !isProviderRecording(track.id, track.localUri) -> track.artists
+        else -> {
+            val current = track.displayCredits.map { Artist(it.name, it.id) }
+            val saved = stored?.takeIf { it.id == track.id }?.artists.orEmpty().map { Artist(it.name, it.id) }
+            // A later performer response may supply names without browse IDs. Keep the exact
+            // recording's known profile links and keep an unlinked credit visible.
+            linkPerformerProfiles(resolved?.artists.orEmpty().ifEmpty { current }.ifEmpty { saved }, current + saved)
+                .map { MediaMetadata.Artist(it.id, it.name) }
+        }
+    }
+    val song = track.copy(artists = credits)
     // stream info is about the song really playing: until a stream is found for it there's nothing to show
     val streaming by remember(song.id) {
         playerConnection.service.playingFrom.map { it.containsKey(song.id) }.distinctUntilChanged()
     }.collectAsState(initial = false)
-    val database = LocalDatabase.current
     val context = LocalContext.current
     // loaded here, so the card under the song and the about sheet share one lookup and the sheet opens already filled
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    val about by remember(song.id, locale) { SongAboutLoader.load(song, database, context.applicationContext, locale) }
-        .collectAsState(initial = SongAbout(artist = song.artists.joinToString(", ") { it.name }))
+    val about = key(song.id, locale) {
+        remember(song.id, locale) { SongAboutLoader.load(song, database, context.applicationContext, locale) }
+            .collectAsState(initial = SongAbout(artist = song.artists.joinToString(", ") { it.name })).value
+    }
 
-    var showAbout by remember { mutableStateOf(false) }
-    var showStream by remember { mutableStateOf(false) }
+    var showAbout by remember(song.id) { mutableStateOf(false) }
+    var showStream by remember(song.id) { mutableStateOf(false) }
     // Shared by this sheet and the about sheet, so the about sheet stacks on this one (it shrinks
     // back and peeks its handle above) instead of opening over it as a second dimmed sheet.
     val stack = rememberMenuSheetStack()
@@ -110,20 +135,20 @@ fun SongDetailsSheet(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Every artist credited, each its own row: a duet or a feature lists two or
-                    // three. One with no id (a local file) has no page to open, so it isn't offered.
-                    song.displayCredits.filter { !it.id.isNullOrBlank() }.forEach { artist ->
-                        val artistId = artist.id!!
-                        val avatar = rememberArtistAvatar(artistId, artist.name)
-                        DetailRow(
-                            title = stringResource(R.string.opus_go_artist_profile, artist.name),
-                            onClick = { onOpenArtist(artistId) },
-                        ) {
-                            DetailImage(
-                                url = avatar,
-                                shape = CircleShape,
-                                placeholder = R.drawable.podium_person,
-                            )
+                    song.artists.forEach { artist ->
+                        val artistId = artist.id?.takeIf { id ->
+                            id.isNotBlank() && (!isProviderRecording(song.id, song.localUri) ||
+                                id.isYouTubeArtistProfileId() || id.startsWith("FEmusic_library_privately_owned_artist"))
+                        }
+                        key(artistId, artist.name) {
+                            val avatar = artistId?.let { rememberArtistAvatar(it, artist.name) }
+                            DetailRow(
+                                title = if (artistId == null) artist.name else stringResource(R.string.opus_go_artist_profile, artist.name),
+                                enabled = artistId != null,
+                                onClick = { artistId?.let(onOpenArtist) },
+                            ) {
+                                DetailImage(url = avatar, shape = CircleShape, placeholder = R.drawable.podium_person)
+                            }
                         }
                     }
                     song.album?.let { album ->

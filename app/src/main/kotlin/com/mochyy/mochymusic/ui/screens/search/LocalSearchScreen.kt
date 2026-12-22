@@ -85,6 +85,7 @@ fun LocalSearchScreen(
 
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
 
     val searchFilter by viewModel.filter.collectAsState()
     val result by viewModel.result.collectAsState()
@@ -189,8 +190,8 @@ fun LocalSearchScreen(
                     is Song -> SongListItem(
                         song = item,
                         showInLibraryIcon = true,
-                        isActive = item.id == mediaMetadata?.id,
-                        isPlaying = isPlaying && item.id == mediaMetadata?.id,
+                        isActive = item.id in activeRecordingIds,
+                        isPlaying = isPlaying && item.id in activeRecordingIds,
                         shape = listItemShape(index, items.size),
                         trailingContent = {
                             IconButton(
@@ -217,7 +218,7 @@ fun LocalSearchScreen(
                         modifier = Modifier
                             .combinedClickable(
                                 onClick = {
-                                    if (item.id == mediaMetadata?.id) {
+                                    if (item.id in activeRecordingIds) {
                                         playerConnection.togglePlayPause()
                                     } else {
                                         val songs = result.map

@@ -133,6 +133,7 @@ fun ArtistItemsScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
     val queueTitle by playerConnection.queueTitle.collectAsState()
     val coroutineScope = rememberCoroutineScope()
 
@@ -238,7 +239,7 @@ fun ArtistItemsScreen(
 
     fun open(item: YTItem) {
         when (item) {
-            is SongItem -> if (item.id == mediaMetadata?.id) {
+            is SongItem -> if (item.id in activeRecordingIds) {
                 playerConnection.togglePlayPause()
             } else if (kind == ItemsKind.Songs) {
                 playSongs(start = item)
@@ -344,7 +345,7 @@ fun ArtistItemsScreen(
                     library = { librarySwipeAction(song) },
                     queue = { queueSwipeAction { song.toMediaItem() } },
                 ) {
-                    val active = song.id == mediaMetadata?.id
+                    val active = song.id in activeRecordingIds
                     PlaylistTrackRow(
                         thumbnailUrl = song.thumbnail,
                         songId = song.id,
@@ -402,7 +403,7 @@ fun ArtistItemsScreen(
                     when (item) {
                         is SongItem -> {
                             val tidy = remember(item.id, artistName) { ArtistVideos.homeVideo(item, artistName) }
-                            val active = item.id == mediaMetadata?.id
+                            val active = item.id in activeRecordingIds
                             SubpageVideoCell(
                                 title = tidy.title,
                                 subtitle = item.duration?.let { makeTimeString(it * 1000L) },
