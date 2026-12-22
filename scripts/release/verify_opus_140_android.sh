@@ -125,7 +125,22 @@ start() {
 }
 
 test_result=0
-if [[ "$to_code" == 1022 && "${QA_REMAINING:-false}" != true ]]; then
+if [[ "$to_code" == 1022 && "${QA_REMAINING:-false}" == true ]]; then
+    install "$candidate" "$to_code"
+    bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
+    python3 "$review/seed_preferences.py" "$fixture"
+    restore_fixture_preferences "$fixture"
+    start favorites-fixture
+    favorite_db="$RUNNER_TEMP/favorites-db"
+    snapshot "$favorite_db"
+    python3 scripts/release/opus_141_android.py fixture "$favorite_db/mochy.db" baseline
+    python3 scripts/release/opus_141_android.py fixture "$favorite_db/mochy.db" linked
+    restore_fixture_database "$favorite_db/mochy.db"
+    start favorites-test
+    python3 scripts/release/opus_141_android.py screen "$evidence/functional" remaining
+    exit
+fi
+if [[ "$to_code" == 1022 ]]; then
     install "$candidate" "$to_code"
     cp "$evidence/installed-$to_code.txt" "$evidence/installed-clean.txt"
     bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
@@ -207,11 +222,7 @@ if [[ "$to_code" == 1022 ]]; then
     restore_fixture_database "$RUNNER_TEMP/candidate-db/mochy.db"
     bridge shell cmd connectivity airplane-mode disable
     start functional-tests
-    screen_mode=functional
-    if [[ "${QA_REMAINING:-false}" == true ]]; then
-        screen_mode=remaining
-    fi
-    python3 scripts/release/opus_141_android.py screen "$evidence/functional" "$screen_mode" || test_result=$?
+    python3 scripts/release/opus_141_android.py screen "$evidence/functional" || test_result=$?
     exit "$test_result"
 else
     start functional-tests
