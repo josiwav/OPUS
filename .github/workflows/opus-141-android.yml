@@ -45,7 +45,8 @@ jobs:
                    and .conclusion == "success" and .head_repository.full_name == "josiwav/OPUS") | .head_sha')"
           [[ "$signed_sha" =~ ^[a-f0-9]{40}$ ]]
           git merge-base --is-ancestor "$signed_sha" HEAD
-          git diff --quiet "$signed_sha" HEAD -- . ':!.github/workflows/opus-141-android.yml' ':!scripts/release/verify_opus_140_android.sh' ':!scripts/release/opus_141_android.py'
+          git diff --quiet "$signed_sha" HEAD -- . ':!.github/workflows/opus-141-android.yml' \
+            ':!.github/workflows/opus-publish-141.yml' ':!scripts/release/verify_opus_140_android.sh' ':!scripts/release/opus_141_android.py'
           printf 'sha=%s\n' "$signed_sha" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
