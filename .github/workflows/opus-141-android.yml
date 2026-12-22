@@ -73,13 +73,16 @@ jobs:
           test -x "$apksigner"
           for apk in "baseline/OPUS-1.4.0-$QA_VARIANT-foss.apk" "release/OPUS-1.4.1-$QA_VARIANT-foss.apk"; do
             "$apksigner" verify --print-certs "$apk" | tee "android-evidence/$(basename "$apk").certificate.txt"
-            grep -Fq "Signer #1 certificate SHA-256 digest: $CERTIFICATE" "android-evidence/$(basename "$apk").certificate.txt"
-            python3 - "$apk" <<'PY'
+            python3 - "$apk" "android-evidence/$(basename "$apk").certificate.txt" "$CERTIFICATE" <<'PY'
           import hashlib
           import json
+          import re
           from pathlib import Path
           from sys import argv
           apk = Path(argv[1])
+          signature = Path(argv[2]).read_text()
+          digests = re.findall(r"^(?:Signer #\d+|V\d+(?:\.\d+)? Signer(?: #\d+)?):? certificate SHA-256 digest: ([a-fA-F0-9]+)$", signature, re.M)
+          assert {digest.lower() for digest in digests} == {argv[3]}
           manifest = json.loads(apk.with_name("opus-update.json").read_bytes())
           entry, = [entry for entry in manifest["apks"] if entry["name"] == apk.name]
           with apk.open("rb") as stream:
