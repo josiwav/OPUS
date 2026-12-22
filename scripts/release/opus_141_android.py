@@ -79,7 +79,7 @@ def seed_recordings(database, phase):
         db.execute("PRAGMA journal_mode=DELETE").fetchall()
 
 
-def screen(evidence):
+def screen(evidence, mode="functional"):
     sys.path.insert(0, str(Path(__file__).with_name("opus_140_android")))
     import android_ui as ui
 
@@ -95,6 +95,28 @@ def screen(evidence):
     def library():
         ui.launch()
         ui.tap("Library", "Your library")
+
+    def blur():
+        ui.launch()
+        ui.tap("Home")
+        ui.tap("Settings")
+        ui.tap("Customisation", "Customize", swipe=True)
+        query = next(node for node in ui.layout().iter("node") if node.get("class") == "android.widget.EditText")
+        tap_node(query)
+        ui.adb("shell", "input", "text", "Blur")
+        ui.back()
+        if mode == "clean":
+            ui.wait_for("25px", swipe=True)
+            ui.capture("factory-blur-25")
+        else:
+            ui.wait_for("35px", swipe=True)
+            ui.capture("upgrade-blur-35")
+            blur_tree, heading = ui.wait_for("Blur")
+            resets = ui.matched(blur_tree, ("Reset to default",))
+            assert resets, "Blur reset control wasn't exposed"
+            tap_node(min(resets, key=lambda node: abs(center(node)[1] - center(heading)[1])))
+            ui.wait_for("25px", swipe=True)
+            ui.capture("reset-blur-25")
 
     def search_controls():
         for section in ("Playlists", "Artists", "Albums"):
@@ -249,21 +271,23 @@ def screen(evidence):
             ui.capture(f"album-capsule-{theme}")
         return "Review screenshots in both themes"
 
+    tests = (("A14 clean default blur", blur),) if mode == "clean" else (
+        ("A14-A15 blur reset and preserved preference", blur),
+        ("A11-A13 collection controls", search_controls),
+        ("A01-A05 synthetic recordings", favorite_group),
+        ("A06 album and EP playback", album_and_ep),
+        ("A06 album vs playlist playback", ui.same_track_from_playlist_and_album),
+        ("A07 DATA visible credits", collect_credits),
+        ("A09-A10 headers and capsules", capsules),
+        ("A16-A17 playback indicator", playback_indicator),
+    )
     results = {}
     try:
-        for name, test in (
-            ("A11-A13 collection controls", search_controls),
-            ("A01-A05 synthetic recordings", favorite_group),
-            ("A06 album and EP playback", album_and_ep),
-            ("A06 album vs playlist playback", ui.same_track_from_playlist_and_album),
-            ("A07 DATA visible credits", collect_credits),
-            ("A09-A10 headers and capsules", capsules),
-            ("A16-A17 playback indicator", playback_indicator),
-        ):
+        for name, test in tests:
             try:
                 detail = test()
                 results[name] = {"status": "evidence" if detail else "pass", "detail": detail}
-            except (AssertionError, IndexError, subprocess.SubprocessError, ET.ParseError) as error:
+            except (AssertionError, IndexError, StopIteration, subprocess.SubprocessError, ET.ParseError) as error:
                 results[name] = {"status": "blocked", "detail": str(error)}
                 try:
                     ui.capture("blocked-" + name.replace(" ", "-"))

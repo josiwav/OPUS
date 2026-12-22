@@ -101,6 +101,21 @@ restore_fixture_database() {
       chown \"\$uid:\$uid\" '$appdata/databases/mochy.db' && restorecon '$appdata/databases/mochy.db'"
 }
 
+restore_fixture_preferences() {
+    local file
+    bridge shell mkdir -p /data/local/tmp/opus-fixture
+    for file in settings.preferences_pb setup_wizard_completed opus_interface_mode.xml podium_guide.xml; do
+        bridge push "$1/$file" "/data/local/tmp/opus-fixture/$file" >/dev/null
+    done
+    bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
+      mkdir -p '$appdata/files/datastore' '$appdata/no_backup' '$appdata/shared_prefs' && \
+      cp /data/local/tmp/opus-fixture/settings.preferences_pb '$appdata/files/datastore/' && \
+      cp /data/local/tmp/opus-fixture/setup_wizard_completed '$appdata/no_backup/' && \
+      cp /data/local/tmp/opus-fixture/*.xml '$appdata/shared_prefs/' && \
+      chown -R \"\$uid:\$uid\" '$appdata/files' '$appdata/no_backup' '$appdata/shared_prefs' && \
+      restorecon -RF '$appdata/files' '$appdata/no_backup' '$appdata/shared_prefs'"
+}
+
 start() {
     local label=$1
     bridge shell am start -W -a android.intent.action.MAIN -n "$activity" | tee "$evidence/start-$label.txt"
@@ -119,14 +134,7 @@ else
 fi
 bridge shell setprop log.tag.AlbumAudio DEBUG
 bridge shell setprop log.tag.ArtistPortrait DEBUG
-bridge push "$fixture" /data/local/tmp/opus-fixture >/dev/null
-bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
-  mkdir -p '$appdata/files/datastore' '$appdata/no_backup' '$appdata/shared_prefs' && \
-  cp /data/local/tmp/opus-fixture/settings.preferences_pb '$appdata/files/datastore/' && \
-  cp /data/local/tmp/opus-fixture/setup_wizard_completed '$appdata/no_backup/' && \
-  cp /data/local/tmp/opus-fixture/*.xml '$appdata/shared_prefs/' && \
-  chown -R \"\$uid:\$uid\" '$appdata/files' '$appdata/no_backup' '$appdata/shared_prefs' && \
-  restorecon -RF '$appdata/files' '$appdata/no_backup' '$appdata/shared_prefs'"
+restore_fixture_preferences "$fixture"
 start "$from_code"
 base_db="$RUNNER_TEMP/baseline-db"
 snapshot "$base_db"
@@ -190,6 +198,11 @@ if [[ "$to_code" == 1022 ]]; then
     install "$candidate" "$to_code"
     bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
     start clean-install
+    bridge shell am force-stop "$app"
+    python3 "$review/seed_preferences.py" "$fixture"
+    restore_fixture_preferences "$fixture"
+    start clean-settings
+    python3 scripts/release/opus_141_android.py screen "$evidence/clean-functional" clean || test_result=$?
     snapshot "$RUNNER_TEMP/clean-db"
     python3 scripts/release/opus_141_android.py verify "$RUNNER_TEMP/clean-db/mochy.db" "$evidence/clean-schema.json"
     exit "$test_result"
