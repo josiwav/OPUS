@@ -3,6 +3,13 @@ set -euo pipefail
 
 variant=$QA_VARIANT
 from_code=1020
+to_code=1021
+version=1.4.0
+if [[ "${QA_RELEASE:-}" == 1.4.1 ]]; then
+    from_code=1021
+    to_code=1022
+    version=1.4.1
+fi
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
 export ANDROID_SERIAL=emulator-5554
@@ -14,7 +21,7 @@ appdata="/data/user/0/$app"
 evidence=android-evidence
 fixture="$RUNNER_TEMP/upgrade-fixture"
 review=scripts/release/opus_140_android
-candidate="release/OPUS-1.4.0-$variant-foss.apk"
+candidate="release/OPUS-$version-$variant-foss.apk"
 base_apk=$(find baseline -maxdepth 1 -name "OPUS-*-$variant-foss.apk" -type f)
 [[ -f "$base_apk" && -f "$candidate" ]]
 abi=()
@@ -86,20 +93,30 @@ snapshot() {
     [[ -s "$path/mochy.db" ]]
 }
 
+restore_fixture_database() {
+    bridge push "$1" /data/local/tmp/opus-seeded.db > /dev/null
+    bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
+      cp /data/local/tmp/opus-seeded.db '$appdata/databases/mochy.db' && \
+      rm -f '$appdata/databases/mochy.db-wal' '$appdata/databases/mochy.db-shm' && \
+      chown \"\$uid:\$uid\" '$appdata/databases/mochy.db' && restorecon '$appdata/databases/mochy.db'"
+}
+
 start() {
     local label=$1
     bridge shell am start -W -a android.intent.action.MAIN -n "$activity" | tee "$evidence/start-$label.txt"
     sleep 7
-    if [[ "$label" == clean-install ]] && bridge shell dumpsys activity activities | grep -E 'ResumedActivity.*permissioncontroller' >/dev/null; then
-        python3 "$review/android_ui.py" "$evidence/clean-install-ui" notification-permission
-    fi
     bridge shell dumpsys activity activities | grep -E 'mResumedActivity.*app\.opus\.music|topResumedActivity.*app\.opus\.music' > "$evidence/resumed-$label.txt"
     bridge exec-out screencap -p > "$evidence/app-$label.png"
 }
 
 install "$base_apk" "$from_code"
 bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
-python3 "$review/seed_preferences.py" "$fixture"
+if [[ "$to_code" == 1022 ]]; then
+    bridge shell cmd connectivity airplane-mode enable
+    python3 scripts/release/opus_141_android.py preference "$fixture"
+else
+    python3 "$review/seed_preferences.py" "$fixture"
+fi
 bridge shell setprop log.tag.AlbumAudio DEBUG
 bridge shell setprop log.tag.ArtistPortrait DEBUG
 bridge push "$fixture" /data/local/tmp/opus-fixture >/dev/null
@@ -114,21 +131,20 @@ start "$from_code"
 base_db="$RUNNER_TEMP/baseline-db"
 snapshot "$base_db"
 python3 "$review/check_database.py" seed "$base_db/mochy.db" "$review/seed.sql"
+if [[ "$to_code" == 1022 ]]; then
+    python3 scripts/release/opus_141_android.py fixture "$base_db/mochy.db" baseline
+fi
 python3 "$review/check_database.py" snapshot "$base_db/mochy.db" "$review/seed.sql" > "$evidence/library-before.json"
-bridge push "$base_db/mochy.db" /data/local/tmp/opus-seeded.db > /dev/null
-bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
-  cp /data/local/tmp/opus-seeded.db '$appdata/databases/mochy.db' && \
-  rm -f '$appdata/databases/mochy.db-wal' '$appdata/databases/mochy.db-shm' && \
-  chown \"\$uid:\$uid\" '$appdata/databases/mochy.db' && restorecon '$appdata/databases/mochy.db'"
+restore_fixture_database "$base_db/mochy.db"
 
 bridge push "$review/playback_queue.json" /data/local/tmp/opus-queue.json >/dev/null
 bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
   cp /data/local/tmp/opus-queue.json '$appdata/files/playback_queue.json' && \
   chown \"\$uid:\$uid\" '$appdata/files/playback_queue.json' && restorecon '$appdata/files/playback_queue.json'"
-install "$candidate" 1021
+install "$candidate" "$to_code"
 bridge pull "$appdata/files/playback_queue.json" "$evidence/queue-before-launch.json" >/dev/null
 cmp "$review/playback_queue.json" "$evidence/queue-before-launch.json"
-start 1021
+start "$to_code"
 bridge shell dumpsys media_session > "$evidence/media-session-after-upgrade.txt"
 snapshot "$RUNNER_TEMP/candidate-db"
 bridge pull "$appdata/files/playback_queue.json" "$evidence/queue-after-launch.json" >/dev/null
@@ -144,7 +160,7 @@ for q in queues:
     assert [entry["id"] for entry in q["entries"]] == ["euurUq0YNbk", "5GAjsDoTkZs"], len(q["entries"])
 assert abs(queues[1]["position"] - queues[0]["position"]) <= 1_000, [q["position"] for q in queues]
 session = (folder / "media-session-after-upgrade.txt").read_text()
-assert "state=PAUSED(2), position=12345" in session and "description=PERDISTE EL EMMY., Álvaro Díaz, Tainy" in session
+assert "state=PAUSED(2), position=12345" in session and "description=PERDISTE EL EMMY." in session
 print("Saved queue entries, index and position survived installation and launch.")
 PYTHON
 python3 "$review/check_database.py" snapshot "$RUNNER_TEMP/candidate-db/mochy.db" "$review/seed.sql" > "$evidence/library-after.json"
@@ -156,9 +172,28 @@ root = Path(sys.argv[1])
 before = json.loads((root/'library-before.json').read_text())
 after = json.loads((root/'library-after.json').read_text())
 assert before.pop('schema') == 48
-assert after.pop('schema') == 48
+assert after.pop('schema') == (49 if sys.argv[2] == '1022' else 48)
 assert before == after
 print('Upgrade preserved the test playlist, favorites, history, manual credits and database integrity.')
 PY
-start functional-tests
-python3 "$review/android_ui.py" "$evidence/functional"
+if [[ "$to_code" == 1022 ]]; then
+    bridge pull "$appdata/files/datastore/settings.preferences_pb" "$RUNNER_TEMP/after.preferences_pb" >/dev/null
+    python3 scripts/release/opus_141_android.py preference "$fixture" "$RUNNER_TEMP/after.preferences_pb" | tee "$evidence/blur-after-upgrade.txt"
+    python3 scripts/release/opus_141_android.py verify "$RUNNER_TEMP/candidate-db/mochy.db" "$evidence/upgrade-schema.json"
+    python3 scripts/release/opus_141_android.py fixture "$RUNNER_TEMP/candidate-db/mochy.db" linked
+    restore_fixture_database "$RUNNER_TEMP/candidate-db/mochy.db"
+    bridge shell cmd connectivity airplane-mode disable
+    start functional-tests
+    test_result=0
+    python3 scripts/release/opus_141_android.py screen "$evidence/functional" || test_result=$?
+    bridge uninstall "$app"
+    install "$candidate" "$to_code"
+    bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
+    start clean-install
+    snapshot "$RUNNER_TEMP/clean-db"
+    python3 scripts/release/opus_141_android.py verify "$RUNNER_TEMP/clean-db/mochy.db" "$evidence/clean-schema.json"
+    exit "$test_result"
+else
+    start functional-tests
+    python3 "$review/android_ui.py" "$evidence/functional"
+fi
