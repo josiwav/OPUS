@@ -19,7 +19,8 @@ def preference(folder, actual=None):
         fixture = runpy.run_path(str(Path(__file__).with_name("opus_140_android") / "seed_preferences.py"))
     finally:
         sys.argv = argv
-    record = fixture["entry"]("blurStrengthPx", b"\x2d" + struct.pack("<f", 35))
+    # DataStore PreferencesProto.Value.float is field 2, fixed32 wire type 5.
+    record = fixture["entry"]("blurStrengthPx", b"\x15" + struct.pack("<f", 35))
     if actual is not None:
         assert record in Path(actual).read_bytes(), "Saved blur level 35 did not survive upgrade"
         print("Saved blur level 35 survived upgrade")

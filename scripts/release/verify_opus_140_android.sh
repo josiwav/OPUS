@@ -118,12 +118,27 @@ restore_fixture_preferences() {
 
 start() {
     local label=$1
-    bridge shell am start -W -a android.intent.action.MAIN -n "$activity" | tee "$evidence/start-$label.txt"
+    bridge shell am start -W -a android.intent.action.MAIN -n "$activity" | tee "$evidence/start-$label.txt" || return
     sleep 7
+    bridge exec-out screencap -p > "$evidence/app-$label.png" || return
     bridge shell dumpsys activity activities | grep -E 'mResumedActivity.*app\.opus\.music|topResumedActivity.*app\.opus\.music' > "$evidence/resumed-$label.txt"
-    bridge exec-out screencap -p > "$evidence/app-$label.png"
 }
 
+test_result=0
+if [[ "$to_code" == 1022 ]]; then
+    install "$candidate" "$to_code"
+    cp "$evidence/installed-$to_code.txt" "$evidence/installed-clean.txt"
+    bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
+    start clean-install || test_result=$?
+    bridge shell am force-stop "$app"
+    python3 "$review/seed_preferences.py" "$fixture"
+    restore_fixture_preferences "$fixture"
+    start clean-settings || test_result=$?
+    python3 scripts/release/opus_141_android.py screen "$evidence/clean-functional" clean || test_result=$?
+    snapshot "$RUNNER_TEMP/clean-db" || test_result=$?
+    python3 scripts/release/opus_141_android.py verify "$RUNNER_TEMP/clean-db/mochy.db" "$evidence/clean-schema.json" || test_result=$?
+    bridge uninstall "$app"
+fi
 install "$base_apk" "$from_code"
 bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
 if [[ "$to_code" == 1022 ]]; then
@@ -192,19 +207,7 @@ if [[ "$to_code" == 1022 ]]; then
     restore_fixture_database "$RUNNER_TEMP/candidate-db/mochy.db"
     bridge shell cmd connectivity airplane-mode disable
     start functional-tests
-    test_result=0
     python3 scripts/release/opus_141_android.py screen "$evidence/functional" || test_result=$?
-    bridge uninstall "$app"
-    install "$candidate" "$to_code"
-    bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
-    start clean-install
-    bridge shell am force-stop "$app"
-    python3 "$review/seed_preferences.py" "$fixture"
-    restore_fixture_preferences "$fixture"
-    start clean-settings
-    python3 scripts/release/opus_141_android.py screen "$evidence/clean-functional" clean || test_result=$?
-    snapshot "$RUNNER_TEMP/clean-db"
-    python3 scripts/release/opus_141_android.py verify "$RUNNER_TEMP/clean-db/mochy.db" "$evidence/clean-schema.json"
     exit "$test_result"
 else
     start functional-tests
