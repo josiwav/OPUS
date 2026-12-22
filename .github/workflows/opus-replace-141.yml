@@ -1,0 +1,81 @@
+name: Replace the published OPUS 1.4.1 APKs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: opus-official-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: opus-release-draft
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPUS_VERSION: '1.4.1'
+      OPUS_CODE: '1023'
+      OPUS_SIGNED_SHA: 116438043aaeadfc6b829538de727a1f17290f21
+      OPUS_QA_SHA: f62e71e14f28f606e6f2233f5b5e2ea64dffc4cb
+      SIGNING_RUN: '51086741308'
+      SIGNED_ARTIFACT: '17560289795'
+      ANDROID_RUN: '51095054075'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the exact signed build and Android run approved for this revision
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGNING_RUN" | jq -e --arg sha "$OPUS_SIGNED_SHA" '
+            .workflow_id == 444857499 and .head_branch == "main" and .event == "workflow_dispatch"
+            and .head_repository.full_name == "josiwav/OPUS" and .conclusion == "success" and .head_sha == $sha'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SIGNED_ARTIFACT" | jq -e --arg run "$SIGNING_RUN" '
+            .name == "opus-signed-release" and (.expired | not) and .workflow_run.id == ($run | tonumber)'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ANDROID_RUN" | jq -e --arg sha "$OPUS_QA_SHA" '
+            .path == ".github/workflows/opus-141-android.yml" and .head_branch == "main" and .event == "workflow_dispatch"
+            and .head_repository.full_name == "josiwav/OPUS" and .status == "completed" and .head_sha == $sha'
+          git merge-base --is-ancestor "$OPUS_SIGNED_SHA" "$OPUS_QA_SHA"
+          git merge-base --is-ancestor "$OPUS_QA_SHA" HEAD
+          git diff --quiet "$OPUS_SIGNED_SHA" HEAD -- . ':!.github/workflows/opus-141-android.yml' \
+            ':!.github/workflows/opus-replace-141.yml' ':!scripts/release/verify_opus_140_android.sh' ':!scripts/release/opus_141_android.py'
+      - uses: actions/download-artifact@v4
+        with:
+          name: opus-signed-release
+          path: release
+          run-id: ${{ env.SIGNING_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: opus-1023-android-*
+          path: qa
+          run-id: ${{ env.ANDROID_RUN }}
+          github-token: ${{ github.token }}
+      - name: Verify both installed APKs, library and queue against QA evidence
+        run: |
+          set -euo pipefail
+          (cd release && sha256sum --check --strict SHA256SUMS)
+          for variant in arm64 universal; do
+            apk="OPUS-1.4.1-$variant-foss.apk"
+            folder="qa/opus-1023-android-$variant"
+            expected="$(grep -F "  $apk" release/SHA256SUMS)"
+            grep -Fx "$expected" "$folder/installed-clean.txt"
+            grep -Fx "$expected" "$folder/installed-1023.txt"
+            grep -F 'state=PAUSED(2), position=12345' "$folder/media-session-after-upgrade.txt"
+            cmp "$folder/identity-before.json" "$folder/identity-after.json"
+            cmp "$folder/library-before.json" "$folder/library-after.json"
+            jq -e '.schema == 49 and .integrity == [["ok"]] and .foreign_keys == []' "$folder/upgrade-schema.json"
+          done
+          python3 scripts/release/replace_opus_140_public.py
+      - name: Replace exactly four files in the existing release
+        run: python3 scripts/release/replace_opus_140_public.py --replace release
