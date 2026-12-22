@@ -162,7 +162,7 @@ def screen(evidence, mode="functional"):
         def open_likes():
             library()
             ui.tap("Liked", "Liked songs", swipe=True)
-            ui.tap("Search this collection", "Search this playlist")
+            ui.tap("Search this collection", "Search this playlist", "Search", swipe=True)
             ui.adb("shell", "input", "text", "Equivalence%s01")
             ui.wait_for("Equivalence 01 (Live)")
 
@@ -237,19 +237,33 @@ def screen(evidence, mode="functional"):
         search_data()
         ui.clear_album_trace()
         ui.tap("obstáculo", swipe=True)
-        ui.song_played("obstáculo", "data-obstaculo", edition=True)
-        ui.canonical_ep()
+        try:
+            ui.song_played("obstáculo", "data-obstaculo", edition=True)
+        finally:
+            (ui.EVIDENCE / "data-obstaculo-provider.txt").write_bytes(ui.adb("logcat", "-d", "-s", "AlbumAudio:D"))
+
+    def playlist_and_album():
+        library()
+        ui.tap("Playlists", swipe=True)
+        ui.tap("OPUS 1.3.1 QA", swipe=True)
+        ui.tap("MALASNOTICIAS.", swipe=True)
+        ui.song_played("MALASNOTICIAS.", "playlist-malasnoticias")
+        ui.launch("browse/" + ui.OMAKASE)
+        ui.wait_for("OMAKASE")
+        ui.clear_album_trace()
+        ui.tap("MALASNOTICIAS.", swipe=True)
+        ui.song_played("MALASNOTICIAS.", "album-malasnoticias", edition=True)
 
     def playback_indicator():
         search_data()
-        ui.wait_for("PASIEMPRE", swipe=True)
+        ui.wait_for("obstáculo", swipe=True)
         record_path = "/sdcard/opus-141-indicator.mp4"
         recording = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "32", record_path])
         try:
-            ui.tap("PASIEMPRE", swipe=True)
-            ui.song_played("PASIEMPRE", "indicator-pause", edition=True)
+            ui.tap("obstáculo", swipe=True)
+            ui.song_played("obstáculo", "indicator-pause", edition=True)
             ui.adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PLAY")
-            ui.song_played("PASIEMPRE", "indicator-resume", edition=True)
+            ui.song_played("obstáculo", "indicator-resume", edition=True)
         finally:
             try:
                 recording.wait(timeout=34)
@@ -281,12 +295,17 @@ def screen(evidence, mode="functional"):
         ("A14-A15 blur reset and preserved preference", blur),
         ("A11-A13 collection controls", search_controls),
         ("A01-A05 synthetic recordings", favorite_group),
-        ("A06 album and EP playback", album_and_ep),
-        ("A06 album vs playlist playback", ui.same_track_from_playlist_and_album),
+        ("A06 DATA album playback", album_and_ep),
+        ("A06 EP playback", ui.canonical_ep),
+        ("A06 album vs playlist playback", playlist_and_album),
         ("A07 DATA visible credits", collect_credits),
         ("A09-A10 headers and capsules", capsules),
         ("A16-A17 playback indicator", playback_indicator),
     )
+    if mode == "baseline":
+        tests = (("A06 DATA baseline playback", album_and_ep), ("A06 EP baseline playback", ui.canonical_ep))
+    elif mode == "remaining":
+        tests = tuple(case for case in tests if case[0].startswith(("A01", "A06", "A16")))
     results = {}
     try:
         for name, test in tests:

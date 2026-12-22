@@ -7,6 +7,10 @@ on:
         description: Successful official signing run for OPUS 1.4.1 (1022)
         required: true
         type: string
+      remaining:
+        description: Repeat only the pending functional checks and compare playback with 1.4.0
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -94,6 +98,7 @@ jobs:
         env:
           QA_RELEASE: 1.4.1
           QA_VARIANT: ${{ matrix.variant }}
+          QA_REMAINING: ${{ inputs.remaining }}
         run: bash scripts/release/verify_opus_140_android.sh
       - uses: actions/upload-artifact@v4
         if: always()
