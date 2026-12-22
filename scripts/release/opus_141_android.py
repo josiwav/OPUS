@@ -1,6 +1,7 @@
 """Targeted Android evidence for the two signed OPUS 1.4.1 APKs."""
 
 import json
+import math
 import re
 import runpy
 import sqlite3
@@ -8,6 +9,8 @@ import struct
 import subprocess
 import sys
 import time
+import wave
+from array import array
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -78,6 +81,59 @@ def seed_recordings(database, phase):
         db.commit()
         db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
         db.execute("PRAGMA journal_mode=DELETE").fetchall()
+
+def seed_revision_audio(database, tone):
+    """A local recording with two catalogue references. No network service is needed to play it."""
+    release = "LOCAL_QA_REVISION"
+    title = "OPUS Revision QA Album"
+    records = (
+        ("QaToneAa001", "QA Reference Tone", 1760000000250),
+        ("QaToneAb001", "QA Reference Tone", 1760000000251),
+        ("QaToneDu001", "QA Duo Tone", 1760000000252),
+    )
+    with sqlite3.connect(database) as db:
+        db.execute("""
+            INSERT INTO album(id,title,songCount,duration,lastUpdateTime,bookmarkedAt,inLibrary,isLocal,releaseKind)
+            VALUES (?,?,2,120,1760000000250,1760000000250,1760000000250,1,'ALBUM')
+        """, (release, title))
+        for song_id, name, added in records:
+            db.execute("""
+                INSERT INTO song(id,title,duration,albumId,albumName,liked,likedDate,totalPlayTime,inLibrary,isLocal,localUri)
+                VALUES (?,?,60,?,?,1,?,0,?,1,'file:///data/user/0/app.opus.music/files/opus-revision-tone.wav')
+            """, (song_id, name, release, title, added, added))
+            db.execute("INSERT INTO song_artist_map VALUES (?, 'UCoHRmfxqEHTHoNTddLS3ErQ', 0)", (song_id,))
+        db.execute("INSERT INTO song_artist_map VALUES ('QaToneDu001', 'UCeN6GRz4bN054slorYxms0w', 1)")
+        db.execute("INSERT INTO song_album_map VALUES ('QaToneAb001', ?, 0), ('QaToneDu001', ?, 1)", (release, release))
+        db.execute("INSERT INTO song_recording_alias VALUES ('QaToneAa001','QaToneAa001'), ('QaToneAb001','QaToneAa001')")
+        db.commit()
+        db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+        db.execute("PRAGMA journal_mode=DELETE").fetchall()
+    sample_rate = 16000
+    sample = array("h", (int(2500 * math.sin(math.tau * 440 * i / sample_rate)
+                             * (0.7 + 0.3 * math.sin(math.tau * 5 * i / sample_rate))) for i in range(sample_rate)))
+    if sys.byteorder != "little":
+        sample.byteswap()
+    with wave.open(tone, "wb") as recording:
+        recording.setparams((1, 2, sample_rate, 0, "NONE", "not compressed"))
+        recording.writeframes(sample.tobytes() * 60)
+
+def revision_inventory(database):
+    with sqlite3.connect(database) as db:
+        inventory = {
+            "aliases": db.execute("SELECT songId,recordingId FROM song_recording_alias ORDER BY songId").fetchall(),
+            "album": db.execute("""
+                SELECT songId,`index` FROM song_album_map WHERE albumId='LOCAL_QA_REVISION' ORDER BY `index`
+            """).fetchall(),
+            "local_audio": db.execute("""
+                SELECT id,albumId,localUri FROM song WHERE id LIKE 'QaTone%' ORDER BY id
+            """).fetchall(),
+            "playlist": db.execute("""
+                SELECT songId,position FROM playlist_song_map WHERE playlistId='PLqa141' ORDER BY position
+            """).fetchall(),
+        }
+    assert len(inventory["aliases"]) >= 28 and len(inventory["album"]) == 2
+    assert len(inventory["local_audio"]) == 3 and len(inventory["playlist"]) == 13
+    print(json.dumps(inventory, indent=2))
 
 
 def screen(evidence, mode="functional"):
@@ -184,7 +240,7 @@ def screen(evidence, mode="functional"):
         ui.capture("favorite-restored-once")
         return "UI exercised persisted synthetic groups and preserved the live edition; catalogue discovery is a separate check"
 
-    def search_data():
+    def search_album(query, title):
         ui.launch()
         ui.tap("Search")
         for _ in range(4):
@@ -194,15 +250,91 @@ def screen(evidence, mode="functional"):
             time.sleep(1)
         assert editable, "Global search field unavailable"
         tap_node(editable[0])
-        ui.adb("shell", "input", "text", "Tainy%sDATA")
+        ui.adb("shell", "input", "text", query)
         ui.adb("shell", "input", "keyevent", "KEYCODE_ENTER")
         try:
             ui.tap("Albums")
         except AssertionError:
             pass
-        ui.tap("DATA", swipe=True)
+        ui.tap(title, swipe=True)
+
+    def search_data():
+        search_album("Tainy%sDATA", "DATA")
         ui.wait_for("obstáculo", "PASIEMPRE", "Listen", swipe=True)
         ui.capture("data-album-header")
+
+    def revision_audio_and_profiles():
+        def play_from_likes(title):
+            library()
+            ui.tap("Liked", "Liked songs", swipe=True)
+            ui.tap(title, swipe=True)
+            ui.song_played(title, "local-played-" + title.replace(" ", "-"))
+            ui.adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PLAY")
+            tree, _ = ui.wait_for(title)
+            labels = ui.matched(tree, (title,))
+            tap_node(max(labels, key=lambda node: center(node)[1]))
+            ui.tap(title)
+            ui.wait_for("About song")
+
+        lead = "Go to Álvaro Díaz’s profile"
+        guest = "Go to Tainy’s profile"
+        play_from_likes("QA Reference Tone")
+        ui.wait_for(lead)
+        time.sleep(3)
+        ui.wait_for(lead)
+        ui.capture("single-performer-after-load")
+        ui.tap(lead)
+        ui.wait_for("Álvaro Díaz", "Alvaro Diaz")
+        ui.capture("single-performer-profile")
+
+        play_from_likes("QA Reference Tone")
+        ui.adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PLAY")
+        ui.tap("View album")
+        ui.wait_for("OPUS Revision QA Album")
+        _, row = ui.wait_for("QA Reference Tone")
+        (ui.EVIDENCE / "alias-row-bounds.json").write_text(json.dumps(ui.bounds(row)))
+        ui.capture("alias-album-playing")
+        ui.adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE")
+        time.sleep(1)
+        ui.capture("alias-album-paused")
+        ui.adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PLAY")
+        time.sleep(1)
+        ui.capture("alias-album-resumed")
+        ui.song_played("QA Reference Tone", "alias-album-resumed-audio")
+
+        play_from_likes("QA Duo Tone")
+        ui.wait_for(lead)
+        ui.wait_for(guest)
+        time.sleep(3)
+        tree = ui.layout()
+        assert center(ui.matched(tree, (lead,))[0])[1] < center(ui.matched(tree, (guest,))[0])[1]
+        ui.capture("multiple-performers-after-load")
+        ui.tap(guest)
+        ui.wait_for("Tainy")
+        ui.capture("collaborator-profile")
+        return "Local audio advanced through the navigation; captured the equivalent row and stable artist links"
+
+    def revision_header_scroll():
+        for theme in ("yes", "no"):
+            ui.adb("shell", "cmd", "uimode", "night", theme)
+            for label, query, title in (
+                ("debi", "Bad%sBunny%sDebi%sTirar%sMas%sFotos", "DeBÍ TiRAR MáS FOToS"),
+                ("data", "Tainy%sDATA", "DATA"),
+            ):
+                search_album(query, title)
+                ui.capture(f"{label}-{theme}-expanded")
+                recording_path = "/sdcard/opus-header-scroll.mp4"
+                recording = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "12", recording_path])
+                try:
+                    time.sleep(0.8)
+                    for index, duration in enumerate((720, 720, 200)):
+                        ui.adb("shell", "input", "swipe", "400", "725", "400", "575", str(duration))
+                        (ui.EVIDENCE / f"{label}-{theme}-scroll-{index}.png").write_bytes(ui.adb("exec-out", "screencap", "-p"))
+                    ui.adb("shell", "input", "swipe", "400", "450", "400", "950", "210")
+                finally:
+                    recording.wait(timeout=20)
+                    ui.adb("pull", recording_path, str(ui.EVIDENCE / f"{label}-{theme}-scroll.mp4"))
+        return "Recorded slow scroll, quick scroll and rest in both themes for visual review"
 
     def collect_credits():
         search_data()
@@ -307,6 +439,12 @@ def screen(evidence, mode="functional"):
     )
     if mode == "remaining":
         tests = (("A01-A05 synthetic recordings", favorite_group),)
+    if mode == "revision":
+        tests = (
+            ("T01-T02 T10-T15 local audio and song details", revision_audio_and_profiles),
+            ("T17-T18 album header scroll", revision_header_scroll),
+            *tests,
+        )
     results = {}
     try:
         for name, test in tests:
@@ -328,4 +466,5 @@ def screen(evidence, mode="functional"):
 
 if __name__ == "__main__":
     action, *arguments = sys.argv[1:]
-    {"preference": preference, "verify": verify_database, "fixture": seed_recordings, "screen": screen}[action](*arguments)
+    {"preference": preference, "verify": verify_database, "fixture": seed_recordings,
+     "revision-audio": seed_revision_audio, "revision-inventory": revision_inventory, "screen": screen}[action](*arguments)

@@ -9,6 +9,10 @@ if [[ "${QA_RELEASE:-}" == 1.4.1 ]]; then
     from_code=1021
     to_code=1022
     version=1.4.1
+elif [[ "${QA_RELEASE:-}" == 1.4.1-1023 ]]; then
+    from_code=1022
+    to_code=1023
+    version=1.4.1
 fi
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
@@ -140,7 +144,7 @@ if [[ "$to_code" == 1022 && "${QA_REMAINING:-false}" == true ]]; then
     python3 scripts/release/opus_141_android.py screen "$evidence/functional" remaining
     exit
 fi
-if [[ "$to_code" == 1022 ]]; then
+if [[ "$to_code" -ge 1022 ]]; then
     install "$candidate" "$to_code"
     cp "$evidence/installed-$to_code.txt" "$evidence/installed-clean.txt"
     bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
@@ -156,7 +160,7 @@ if [[ "$to_code" == 1022 ]]; then
 fi
 install "$base_apk" "$from_code"
 bridge shell pm grant "$app" android.permission.POST_NOTIFICATIONS
-if [[ "$to_code" == 1022 ]]; then
+if [[ "$to_code" -ge 1022 ]]; then
     bridge shell cmd connectivity airplane-mode enable
     python3 scripts/release/opus_141_android.py preference "$fixture"
 else
@@ -169,19 +173,36 @@ start "$from_code"
 base_db="$RUNNER_TEMP/baseline-db"
 snapshot "$base_db"
 python3 "$review/check_database.py" seed "$base_db/mochy.db" "$review/seed.sql"
-if [[ "$to_code" == 1022 ]]; then
+if [[ "$to_code" -ge 1022 ]]; then
     python3 scripts/release/opus_141_android.py fixture "$base_db/mochy.db" baseline
+fi
+queue_fixture="$review/playback_queue.json"
+if [[ "$to_code" == 1023 ]]; then
+    python3 scripts/release/opus_141_android.py fixture "$base_db/mochy.db" linked
+    python3 scripts/release/opus_141_android.py revision-audio "$base_db/mochy.db" "$fixture/opus-revision-tone.wav"
+    python3 scripts/release/opus_141_android.py revision-inventory "$base_db/mochy.db" > "$evidence/identity-before.json"
+    bridge push "$fixture/opus-revision-tone.wav" /data/local/tmp/opus-revision-tone.wav >/dev/null
+    bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
+      cp /data/local/tmp/opus-revision-tone.wav '$appdata/files/opus-revision-tone.wav' && \
+      chown \"\$uid:\$uid\" '$appdata/files/opus-revision-tone.wav' && restorecon '$appdata/files/opus-revision-tone.wav'"
+    queue_fixture="$fixture/playback_queue.json"
+    jq '.title = "OPUS Revision QA Album" | del(.playlistId)
+       | .entries[0].id = "QaToneAa001" | .entries[0].title = "QA Reference Tone"
+       | .entries[1].id = "QaToneDu001" | .entries[1].title = "QA Duo Tone"
+       | .entries[] |= (.duration = 60 | .album = {id: "LOCAL_QA_REVISION", title: "OPUS Revision QA Album"}
+         | .localUri = "file:///data/user/0/app.opus.music/files/opus-revision-tone.wav")' \
+       "$review/playback_queue.json" > "$queue_fixture"
 fi
 python3 "$review/check_database.py" snapshot "$base_db/mochy.db" "$review/seed.sql" > "$evidence/library-before.json"
 restore_fixture_database "$base_db/mochy.db"
 
-bridge push "$review/playback_queue.json" /data/local/tmp/opus-queue.json >/dev/null
+bridge push "$queue_fixture" /data/local/tmp/opus-queue.json >/dev/null
 bridge shell "uid=\$(stat -c '%u' '$appdata'); test \"\$uid\" -ge 10000 && \
   cp /data/local/tmp/opus-queue.json '$appdata/files/playback_queue.json' && \
   chown \"\$uid:\$uid\" '$appdata/files/playback_queue.json' && restorecon '$appdata/files/playback_queue.json'"
 install "$candidate" "$to_code"
 bridge pull "$appdata/files/playback_queue.json" "$evidence/queue-before-launch.json" >/dev/null
-cmp "$review/playback_queue.json" "$evidence/queue-before-launch.json"
+cmp "$queue_fixture" "$evidence/queue-before-launch.json"
 start "$to_code"
 bridge shell dumpsys media_session > "$evidence/media-session-after-upgrade.txt"
 snapshot "$RUNNER_TEMP/candidate-db"
@@ -195,10 +216,10 @@ queues = [json.loads((folder / f"queue-{phase}-launch.json").read_text()) for ph
 for q in queues:
     assert q["index"] == 1, q["index"]
     assert q["finiteCollection"] and q["shuffle"], q.get("title")
-    assert [entry["id"] for entry in q["entries"]] == ["euurUq0YNbk", "5GAjsDoTkZs"], len(q["entries"])
+    assert [entry["id"] for entry in q["entries"]] == [entry["id"] for entry in queues[0]["entries"]]
 assert abs(queues[1]["position"] - queues[0]["position"]) <= 1_000, [q["position"] for q in queues]
 session = (folder / "media-session-after-upgrade.txt").read_text()
-assert "state=PAUSED(2), position=12345" in session and "description=PERDISTE EL EMMY." in session
+assert "state=PAUSED(2), position=12345" in session and "description=" + queues[0]["entries"][1]["title"] in session
 print("Saved queue entries, index and position survived installation and launch.")
 PYTHON
 python3 "$review/check_database.py" snapshot "$RUNNER_TEMP/candidate-db/mochy.db" "$review/seed.sql" > "$evidence/library-after.json"
@@ -209,20 +230,31 @@ import sys
 root = Path(sys.argv[1])
 before = json.loads((root/'library-before.json').read_text())
 after = json.loads((root/'library-after.json').read_text())
-assert before.pop('schema') == 48
-assert after.pop('schema') == (49 if sys.argv[2] == '1022' else 48)
+assert before.pop('schema') == (49 if sys.argv[2] == '1023' else 48)
+assert after.pop('schema') == (49 if sys.argv[2] in ('1022', '1023') else 48)
 assert before == after
 print('Upgrade preserved the test playlist, favorites, history, manual credits and database integrity.')
 PY
-if [[ "$to_code" == 1022 ]]; then
+if [[ "$to_code" -ge 1022 ]]; then
     bridge pull "$appdata/files/datastore/settings.preferences_pb" "$RUNNER_TEMP/after.preferences_pb" >/dev/null
     python3 scripts/release/opus_141_android.py preference "$fixture" "$RUNNER_TEMP/after.preferences_pb" | tee "$evidence/blur-after-upgrade.txt"
     python3 scripts/release/opus_141_android.py verify "$RUNNER_TEMP/candidate-db/mochy.db" "$evidence/upgrade-schema.json"
-    python3 scripts/release/opus_141_android.py fixture "$RUNNER_TEMP/candidate-db/mochy.db" linked
-    restore_fixture_database "$RUNNER_TEMP/candidate-db/mochy.db"
+    screen_mode=functional
+    if [[ "$to_code" == 1023 ]]; then
+        python3 scripts/release/opus_141_android.py revision-inventory "$RUNNER_TEMP/candidate-db/mochy.db" > "$evidence/identity-after.json"
+        cmp "$evidence/identity-before.json" "$evidence/identity-after.json"
+        original_tone=$(sha256sum "$fixture/opus-revision-tone.wav" | cut -d ' ' -f1)
+        installed_tone=$(bridge shell sha256sum "$appdata/files/opus-revision-tone.wav" | cut -d ' ' -f1)
+        [[ "$original_tone" == "$installed_tone" ]]
+        printf '%s  opus-revision-tone.wav\n' "$installed_tone" > "$evidence/local-audio-after-upgrade.txt"
+        screen_mode=revision
+    else
+        python3 scripts/release/opus_141_android.py fixture "$RUNNER_TEMP/candidate-db/mochy.db" linked
+        restore_fixture_database "$RUNNER_TEMP/candidate-db/mochy.db"
+    fi
     bridge shell cmd connectivity airplane-mode disable
     start functional-tests
-    python3 scripts/release/opus_141_android.py screen "$evidence/functional" || test_result=$?
+    python3 scripts/release/opus_141_android.py screen "$evidence/functional" "$screen_mode" || test_result=$?
     exit "$test_result"
 else
     start functional-tests

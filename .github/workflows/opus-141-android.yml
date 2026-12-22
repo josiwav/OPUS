@@ -4,11 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       signing_run:
-        description: Successful official signing run for OPUS 1.4.1 (1022)
+        description: Successful official signing run for OPUS 1.4.1
         required: true
         type: string
       remaining:
         description: Run only the pending favorites interaction checks
+        type: boolean
+        default: false
+      revision:
+        description: Test revision 1023 over the original 1.4.1 (1022)
         type: boolean
         default: false
 
@@ -54,31 +58,45 @@ jobs:
           path: release
           run-id: ${{ inputs.signing_run }}
           github-token: ${{ github.token }}
-      - name: Verify the signed candidate and public 1.4.0 baseline
+      - name: Verify the signed candidate and public baseline
         env:
           GH_TOKEN: ${{ github.token }}
           SIGNED_SHA: ${{ steps.signed.outputs.sha }}
           CERTIFICATE: f8372032cc26672be4e826708cecc1b3d9a07463bcbb06b6ec386f391bc9b377
           QA_VARIANT: ${{ matrix.variant }}
+          QA_REVISION: ${{ inputs.revision }}
+          QA_REMAINING: ${{ inputs.remaining }}
         run: |
           set -euo pipefail
-          gh release download opus-v1.4.0 --pattern '*.apk' --pattern 'SHA256SUMS' --pattern 'opus-update.json' --dir baseline
+          base_version=1.4.0
+          base_code=1021
+          candidate_code=1022
+          base_sha=b5a26ce3c1b8c58341e090b0d3834df632c1f6e1
+          if [[ "$QA_REVISION" == true ]]; then
+            test "$QA_REMAINING" = false
+            base_version=1.4.1
+            base_code=1022
+            candidate_code=1023
+            base_sha=97527b8e734c92904c8a5946a2883019b57981f1
+          fi
+          gh release download "opus-v$base_version" --pattern '*.apk' --pattern 'SHA256SUMS' --pattern 'opus-update.json' --dir baseline
           mkdir -p android-evidence
           (cd baseline && sha256sum -c --strict SHA256SUMS)
           (cd release && sha256sum -c --strict SHA256SUMS)
-          jq -e --arg sha "$SIGNED_SHA" --arg fingerprint "$CERTIFICATE" '
-            .version == "1.4.1" and .versionCode == 1022 and .commit == $sha and .channel == "stable"
+          jq -e --arg sha "$SIGNED_SHA" --argjson code "$candidate_code" --arg fingerprint "$CERTIFICATE" '
+            .version == "1.4.1" and .versionCode == $code and .commit == $sha and .channel == "stable"
             and .tag == "opus-v1.4.1" and (.apks | length == 2 and all(.[]; .certificateSha256 == $fingerprint and .applicationId == "app.opus.music"))
           ' release/opus-update.json
-          jq -e --arg fingerprint "$CERTIFICATE" '
-            .version == "1.4.0" and .versionCode == 1021 and .commit == "b5a26ce3c1b8c58341e090b0d3834df632c1f6e1"
+          jq -e --arg version "$base_version" --argjson code "$base_code" --arg sha "$base_sha" --arg fingerprint "$CERTIFICATE" '
+            .version == $version and .versionCode == $code and .commit == $sha
             and (.apks | length == 2 and all(.[]; .certificateSha256 == $fingerprint and .applicationId == "app.opus.music"))
           ' baseline/opus-update.json
           apksigner="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -1)"
           test -x "$apksigner"
-          for apk in "baseline/OPUS-1.4.0-$QA_VARIANT-foss.apk" "release/OPUS-1.4.1-$QA_VARIANT-foss.apk"; do
-            "$apksigner" verify --print-certs "$apk" | tee "android-evidence/$(basename "$apk").certificate.txt"
-            python3 - "$apk" "android-evidence/$(basename "$apk").certificate.txt" "$CERTIFICATE" <<'PY'
+          for apk in "baseline/OPUS-$base_version-$QA_VARIANT-foss.apk" "release/OPUS-1.4.1-$QA_VARIANT-foss.apk"; do
+            certificate_file="android-evidence/${apk%%/*}-certificate.txt"
+            "$apksigner" verify --print-certs "$apk" | tee "$certificate_file"
+            python3 - "$apk" "$certificate_file" "$CERTIFICATE" <<'PY'
           import hashlib
           import json
           import re
@@ -97,14 +115,14 @@ jobs:
           done
       - name: Test clean install and update from the official APK
         env:
-          QA_RELEASE: 1.4.1
+          QA_RELEASE: ${{ inputs.revision && '1.4.1-1023' || '1.4.1' }}
           QA_VARIANT: ${{ matrix.variant }}
           QA_REMAINING: ${{ inputs.remaining }}
         run: bash scripts/release/verify_opus_140_android.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: opus-1022-android-${{ matrix.variant }}
+          name: opus-${{ inputs.revision && '1023' || '1022' }}-android-${{ matrix.variant }}
           path: android-evidence/
           if-no-files-found: warn
           retention-days: 7
