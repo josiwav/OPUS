@@ -82,7 +82,12 @@ def seed_recordings(database, phase):
 
 def screen(evidence, mode="functional"):
     sys.path.insert(0, str(Path(__file__).with_name("opus_140_android")))
-    import android_ui as ui
+    argv = sys.argv
+    try:
+        sys.argv = [argv[0], evidence]
+        import android_ui as ui
+    finally:
+        sys.argv = argv
 
     def center(node):
         left, top, right, bottom = ui.bounds(node)

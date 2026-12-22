@@ -187,7 +187,7 @@ assert "state=PAUSED(2), position=12345" in session and "description=PERDISTE EL
 print("Saved queue entries, index and position survived installation and launch.")
 PYTHON
 python3 "$review/check_database.py" snapshot "$RUNNER_TEMP/candidate-db/mochy.db" "$review/seed.sql" > "$evidence/library-after.json"
-python3 - "$evidence" <<'PY'
+python3 - "$evidence" "$to_code" <<'PY'
 import json
 from pathlib import Path
 import sys
