@@ -156,8 +156,11 @@ def screen(evidence, mode="functional"):
             library()
             ui.tap("Playlists", swipe=True)
             ui.tap("Recording equivalence QA", swipe=True)
-            x, y = center(ui.wait_for("EQUIVALENCE 01", swipe=True)[1])
-            ui.adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "850")
+            tree, row = ui.wait_for("EQUIVALENCE 01", swipe=True)
+            _, row_y = center(row)
+            options = [node for node in ui.matched(tree, ("More options",)) if abs(center(node)[1] - row_y) <= 30]
+            assert len(options) == 1, "Cannot identify the favorite action menu for the alias row"
+            tap_node(options[0])
 
         def open_likes():
             library()
