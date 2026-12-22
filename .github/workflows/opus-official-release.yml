@@ -33,11 +33,11 @@ on:
         type: boolean
         default: false
       reuse_140_public_signing:
-        description: 'Publish only a successful 1021 signing and Android QA run'
+        description: 'Reuse the signed 1021 artifact for Android QA, or publish after verified QA'
         type: boolean
         default: false
       verified_140_run_id:
-        description: 'Successful 1021 signing and Android QA run ID for the existing release'
+        description: 'Successful Android QA run ID. Leave empty when requesting Android QA.'
         type: string
         default: ''
 
@@ -288,10 +288,18 @@ jobs:
 
   verify-140-android:
     name: 1021 Android QA (${{ matrix.variant }})
-    if: inputs.replace_140_public && !inputs.reuse_140_public_signing && needs.sign.result == 'success'
+    if: >-
+      ${{ !cancelled() && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main' &&
+      inputs.version == '1.4.0' && inputs.version_code == '1021' && inputs.replace_140_public &&
+      !inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft &&
+      ((!inputs.reuse_140_public_signing && needs.sign.result == 'success') ||
+      (inputs.reuse_140_public_signing && inputs.verified_140_run_id == '' && needs.sign.result == 'skipped')) }}
     needs: sign
     runs-on: ubuntu-24.04
     timeout-minutes: 28
+    permissions:
+      actions: read
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -300,7 +308,14 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Retrieve the already signed 1021 candidate
+        if: inputs.reuse_140_public_signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/release/fetch_opus_140_1021.sh
       - uses: actions/download-artifact@v4
+        if: '!inputs.reuse_140_public_signing'
         with:
           name: opus-signed-release
           path: release
@@ -316,7 +331,7 @@ jobs:
           gh release download opus-v1.4.0 --pattern '*.apk' --pattern 'SHA256SUMS' --pattern 'opus-update.json' --dir baseline
           (cd baseline && sha256sum -c --strict SHA256SUMS)
           (cd release && sha256sum -c --strict SHA256SUMS)
-          jq -e --arg sha "$GITHUB_SHA" '.version == "1.4.0" and .versionCode == 1021 and .commit == $sha' release/opus-update.json
+          jq -e --arg sha "${OPUS_SIGNED_SHA:-$GITHUB_SHA}" '.version == "1.4.0" and .versionCode == 1021 and .commit == $sha' release/opus-update.json
       - name: Install, upgrade and verify the signed candidate
         env:
           QA_VARIANT: ${{ matrix.variant }}
@@ -345,34 +360,26 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       OPUS_VERSION: ${{ inputs.version }}
       OPUS_CODE: ${{ inputs.version_code }}
-      OPUS_SIGN_RUN: ${{ inputs.verified_140_run_id }}
+      OPUS_QA_RUN: ${{ inputs.verified_140_run_id }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Retrieve the signed files from a successful 1021 Android run
+          fetch-depth: 0
+      - name: Require successful Android QA for both variants
         run: |
           set -euo pipefail
-          [[ "$OPUS_SIGN_RUN" =~ ^[0-9]+$ ]]
-          run="repos/$GITHUB_REPOSITORY/actions/runs/$OPUS_SIGN_RUN"
+          [[ "$OPUS_QA_RUN" =~ ^[0-9]+$ ]]
+          run="repos/$GITHUB_REPOSITORY/actions/runs/$OPUS_QA_RUN"
           gh api "$run" |
             jq -e --arg sha "$GITHUB_SHA" '.conclusion == "success" and .head_sha == $sha
               and .head_branch == "main" and .event == "workflow_dispatch"
               and .path == ".github/workflows/opus-official-release.yml"'
           gh api "$run/jobs" | jq -e '
             [.jobs[] | select(.conclusion == "success") | .name] as $passed |
-            all(["sign", "1021 Android QA (arm64)", "1021 Android QA (universal)"][]; . as $job | $passed | index($job) != null)'
-          gh api "$run/artifacts" |
-            jq -er '.artifacts | map(select(.name == "opus-signed-release" and (.expired | not)))
-              | if length == 1 then .[0] | [.id, .digest] | @tsv else error("Expected one signed archive") end' > "$RUNNER_TEMP/opus-artifact.tsv"
-          read -r artifact_id artifact_digest < "$RUNNER_TEMP/opus-artifact.tsv"
-          [[ "$artifact_id" =~ ^[0-9]+$ && "$artifact_digest" =~ ^sha256:[a-f0-9]{64}$ ]]
-          archive="$RUNNER_TEMP/opus-signed-1021.zip"
-          curl --fail --silent --show-error --location --retry 1 --retry-all-errors --retry-delay 2 \
-            --connect-timeout 15 --max-time 90 --header "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" --output "$archive"
-          printf '%s  %s\n' "${artifact_digest#sha256:}" "$archive" | sha256sum --check --strict
-          unzip -q "$archive" -d release
+            all(["1021 Android QA (arm64)", "1021 Android QA (universal)"][]; . as $job | $passed | index($job) != null)'
+      - name: Retrieve the already signed 1021 candidate
+        run: bash scripts/release/fetch_opus_140_1021.sh
       - name: Replace only the four verified assets
         run: python3 scripts/release/replace_opus_140_public.py --replace release
