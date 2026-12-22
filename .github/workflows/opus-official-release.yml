@@ -32,6 +32,10 @@ on:
         description: 'Sign 1.4.0 code 1021 and verify the candidate on Android'
         type: boolean
         default: false
+      replace_141_public:
+        description: 'Sign a candidate for the existing OPUS 1.4.1 release, code 1023'
+        type: boolean
+        default: false
       reuse_140_public_signing:
         description: 'Reuse the signed 1021 artifact for Android QA, or publish after verified QA'
         type: boolean
@@ -107,6 +111,7 @@ jobs:
     if: >-
       ${{ !cancelled() && !inputs.reuse_140_public_signing && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main' &&
       (!inputs.replace_140_public || (!inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft)) &&
+      (!inputs.replace_141_public || (!inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft && !inputs.replace_140_public)) &&
       ((!inputs.replace_130_draft && !inputs.rebuild_140_draft && needs.validate-replacement.result == 'skipped' && needs.validate-140-draft.result == 'skipped') ||
        (inputs.replace_130_draft && !inputs.create_draft && !inputs.rebuild_140_draft && needs.validate-replacement.result == 'success') ||
        (inputs.rebuild_140_draft && !inputs.create_draft && !inputs.replace_130_draft && needs.validate-140-draft.result == 'success')) }}
@@ -120,6 +125,7 @@ jobs:
       OPUS_REPLACE_130_DRAFT: ${{ inputs.replace_130_draft }}
       OPUS_REBUILD_140_DRAFT: ${{ inputs.rebuild_140_draft }}
       OPUS_REPLACE_140_PUBLIC: ${{ inputs.replace_140_public }}
+      OPUS_REPLACE_141_PUBLIC: ${{ inputs.replace_141_public }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -135,7 +141,11 @@ jobs:
           [[ "$OPUS_CODE" =~ ^[1-9][0-9]{0,9}$ && "$OPUS_CODE" -le 2100000000 ]]
           [[ "$LEGACY_VERSION_FLOOR" =~ ^(0|[1-9][0-9]{0,9})$ && "$OPUS_CODE" -gt "$LEGACY_VERSION_FLOOR" ]]
           [[ -n "$OPUS_NOTES" && "$OPUS_NOTES" != *"opus-version-code:"* ]]
-          if [[ "$OPUS_REPLACE_140_PUBLIC" == true ]]; then
+          if [[ "$OPUS_REPLACE_141_PUBLIC" == true ]]; then
+            test "$OPUS_VERSION" = 1.4.1
+            test "$OPUS_CODE" = 1023
+            python3 scripts/release/replace_opus_140_public.py
+          elif [[ "$OPUS_REPLACE_140_PUBLIC" == true ]]; then
             python3 scripts/release/replace_opus_140_public.py
           else
             tags="$(git ls-remote --tags origin "refs/tags/opus-v$OPUS_VERSION")"
@@ -150,7 +160,8 @@ jobs:
           from pathlib import Path
 
           sys.path.insert(0, str(Path("scripts/release").resolve()))
-          from replace_opus_140_public import published_version_code
+          from replace_opus_140_public import REVISION_140, REVISION_141, published_version_code
+          revisions = {revision.release_id: revision for revision in (REVISION_140, REVISION_141)}
 
           remaining = Path(sys.argv[1]).read_text().lstrip()
           while remaining:
@@ -166,11 +177,14 @@ jobs:
                   if (os.environ["OPUS_REBUILD_140_DRAFT"] == "true" and release["id"] == 490674390
                           and release["draft"] and tag == "opus-v1.4.0" and match and match[1] == "1018"):
                       continue
-                  if release["id"] == 490674390 and not release["draft"] and tag == "opus-v1.4.0":
-                      code = published_version_code(release)
+                  revision = revisions.get(release["id"])
+                  if revision and not release["draft"] and tag == revision.tag:
+                      code = published_version_code(release, revision)
                       if not match or max(code, int(match[1])) >= int(os.environ["OPUS_CODE"]):
                           sys.exit(f"Conflicting version code against the published manifest: {tag}")
-                      if os.environ["OPUS_REPLACE_140_PUBLIC"] == "true":
+                      replaces = (revision == REVISION_140 and os.environ["OPUS_REPLACE_140_PUBLIC"] == "true"
+                                  or revision == REVISION_141 and os.environ["OPUS_REPLACE_141_PUBLIC"] == "true")
+                      if replaces:
                           continue
                   if (tag == f'opus-v{os.environ["OPUS_VERSION"]}' or not match
                           or int(match[1]) >= int(os.environ["OPUS_CODE"])):
@@ -226,7 +240,7 @@ jobs:
           done
           python3 scripts/release/opus_release_manifest.py --version "$OPUS_VERSION" --code "$OPUS_CODE" \
             --commit "$GITHUB_SHA" --fingerprint "$CERTIFICATE" --tools "$ANDROID_HOME/build-tools/37.0.0" --output release
-          if [[ "$OPUS_REPLACE_140_PUBLIC" != true ]]; then
+          if [[ "$OPUS_REPLACE_140_PUBLIC" != true && "$OPUS_REPLACE_141_PUBLIC" != true ]]; then
             printf '%s\n\n%s\n\n<!-- opus-version-code: %s -->\n' "$OPUS_NOTES" \
               'OPUS deriva de [Mochy Music, de realidkroo](https://github.com/realidkroo/mochy-music), bajo GPL-3.0.' \
               "$OPUS_CODE" > release/NOTES.md
@@ -239,7 +253,7 @@ jobs:
           retention-days: 3
 
   draft:
-    if: inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft
+    if: inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft && !inputs.replace_141_public
     needs: sign
     runs-on: ubuntu-24.04
     environment: opus-release-draft
