@@ -559,7 +559,8 @@ fun downloadSwipeAction(mediaItem: (() -> MediaItem)?): SwipeAction {
         val title = target.mediaMetadata.title?.toString().orEmpty()
         val thumb = target.mediaMetadata.artworkUri?.toString()
         if (isDownloaded) {
-            DownloadService.sendRemoveDownload(context, ExoDownloadService::class.java, target.mediaId, false)
+            val downloadId = downloadUtil.currentDownload(target.mediaId)?.request?.id ?: target.mediaId
+            DownloadService.sendRemoveDownload(context, ExoDownloadService::class.java, downloadId, false)
             TopToaster.show(text = context.getString(R.string.remove_download), thumbnail = thumb, iconRes = R.drawable.offline)
         } else if (target.mediaId.startsWith("LOCAL_")) {
             // an imported file is already here, and downloading it only looked it up online by name

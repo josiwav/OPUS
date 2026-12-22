@@ -271,6 +271,18 @@ fun <T> LibraryCollectionPage(
         },
     ) {
         if (!searching) item(key = "collection_header", contentType = "header") {
+            val playlists = pageKey == "playlists"
+            val controls: @Composable () -> Unit = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (playlists) ViewSwitch(grid = savedGrid, onChange = setGrid)
+                    CircleAction(
+                        icon = R.drawable.podium_search,
+                        contentDescription = stringResource(R.string.opus_search_collection),
+                        onClick = { searching = true },
+                    )
+                    if (!playlists) ViewSwitch(grid = savedGrid, onChange = setGrid)
+                }
+            }
             PlaylistHeader(
                 title = title,
                 creators = emptyList(),
@@ -278,16 +290,8 @@ fun <T> LibraryCollectionPage(
                 isPlaying = false,
                 compact = true,
                 aboveActions = headerActions,
-                actionsEnd = {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        CircleAction(
-                            icon = R.drawable.podium_search,
-                            contentDescription = stringResource(R.string.opus_search_collection),
-                            onClick = { searching = true },
-                        )
-                        ViewSwitch(grid = savedGrid, onChange = setGrid)
-                    }
-                },
+                actionsStart = controls.takeIf { playlists },
+                titleEnd = controls.takeUnless { playlists },
             )
         }
 

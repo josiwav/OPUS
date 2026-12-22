@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.models
 
-import com.music.innertube.pages.orderRecordingCredits
 import androidx.compose.runtime.Immutable
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_ATV
@@ -101,7 +100,7 @@ fun SongItem.toMediaMetadata() =
         id = id,
         title = title,
         artists =
-        orderRecordingCredits(id, ResolvedSongCredits.get(id), artists).map {
+        ResolvedSongCredits.display(id, artists).map {
             MediaMetadata.Artist(
                 id = it.id,
                 name = it.name,

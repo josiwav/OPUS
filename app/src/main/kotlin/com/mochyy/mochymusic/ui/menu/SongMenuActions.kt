@@ -87,7 +87,7 @@ internal fun SongMenuQuickActions(
             onClick = {
                 if (metadata != null) {
                     if (downloading || saved) {
-                        DownloadService.sendRemoveDownload(context, ExoDownloadService::class.java, metadata.id, false)
+                        DownloadService.sendRemoveDownload(context, ExoDownloadService::class.java, download.request.id, false)
                     } else {
                         database.transaction { insert(metadata) }
                         val request = DownloadRequest.Builder(metadata.id, metadata.id.toUri())

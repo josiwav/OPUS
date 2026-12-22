@@ -464,25 +464,21 @@ class SyncUtils @Inject constructor(
             return@withContext
         }
 
-        // Persist desired state first so an offline tap or failed call is pushed on the next sync instead of being overwritten.
-        PendingYouTubeLikes.set(context, s.id, s.liked)
+        // Queue an unlike for every proven reference so a remote duplicate cannot relike the group.
+        val ids = if (s.liked) listOf(s.id)
+            else database.equivalentRecordingIds(s.id).ifEmpty { listOf(s.id) }
+                .filterNot { it in excludedFromYouTube() }
+        ids.forEach { PendingYouTubeLikes.set(context, it, s.liked) }
+        if (!context.isInternetConnected()) return@withContext
 
-        if (!context.isInternetConnected()) {
-            Timber.d("Offline: queued ${if (s.liked) "like" else "unlike"} for ${s.id}")
-            return@withContext
-        }
-
-        withRetryResult {
-            YouTube.likeVideo(s.id, s.liked)
-        }.onSuccess {
-            PendingYouTubeLikes.remove(context, listOf(s.id))
-            if (s.liked) {
-                YouTubeLikesMemory.markSeen(context, s.id)
-            } else {
-                YouTubeLikesMemory.unmarkSeen(context, s.id)
+        for (id in ids) {
+            withRetryResult { YouTube.likeVideo(id, s.liked) }.onSuccess {
+                PendingYouTubeLikes.remove(context, listOf(id))
+                if (s.liked) YouTubeLikesMemory.markSeen(context, id)
+                else YouTubeLikesMemory.unmarkSeen(context, id)
+            }.onFailure { e ->
+                Timber.e(e, "Failed to sync like=${s.liked} for $id; will retry on next sync")
             }
-        }.onFailure { e ->
-            Timber.e(e, "Failed to sync like=${s.liked} for ${s.id}; will retry on next sync")
         }
     }
 
@@ -504,8 +500,14 @@ class SyncUtils @Inject constructor(
             try {
                 val rawRemoteSongs = page.songs
                 val rawRemoteIds = rawRemoteSongs.map { it.id }.toSet()
+                val aliases = database.recordingAliasesBlocking()
+                val groupFor = aliases.associate { it.songId to it.recordingId }
+                val members = aliases.groupBy({ it.recordingId }, { it.songId })
+                fun recording(id: String) = groupFor[id] ?: id
+                fun expand(ids: Collection<String>) = ids.flatMap { members[recording(it)] ?: listOf(it) }.toSet()
                 val localSongs = database.likedSongsByNameAsc().first()
-                val localIds = localSongs.map { it.id }.toSet()
+                val localIds = expand(localSongs.map { it.id })
+                val equivalentRemoteIds = expand(rawRemoteIds)
                 val excluded = excludedFromYouTube()
 
                 // Flush any pending local likes/unlikes BEFORE reconciling YouTube's list so local changes always win.
@@ -521,7 +523,7 @@ class SyncUtils @Inject constructor(
                         val isLikedLocally = id in localIds
                         if (wantedLiked) {
                             when {
-                                !isLikedLocally || id in rawRemoteIds -> donePending += id
+                                !isLikedLocally || id in equivalentRemoteIds -> donePending += id
                                 id in excluded -> {
                                     keptLikes += id
                                     donePending += id
@@ -562,13 +564,13 @@ class SyncUtils @Inject constructor(
                 val suppressedUnlikes = pushedUnlikes + keptUnlikes
                 val remoteSongs = rawRemoteSongs.filterNot { it.id in suppressedUnlikes }
                 val remoteIds = remoteSongs.map { it.id }.toSet()
-                val effectiveRemoteIds = remoteIds + pushedLikes
+                val effectiveRemoteIds = expand(remoteIds + pushedLikes)
 
                 unlikeDroppedOnYouTube(
                     localSongs = localSongs,
                     remoteIds = effectiveRemoteIds,
                     wholeList = page.songsContinuation == null,
-                    keep = pushedLikes + keptLikes,
+                    keep = expand(pushedLikes + keptLikes),
                 )
 
                 val now = LocalDateTime.now()
@@ -582,10 +584,10 @@ class SyncUtils @Inject constructor(
                 }
                 // only rewrite likedDate timestamps when order actually changed, avoiding hundreds of no-op writes that trigger room invalidation storms
                 val localOrder = localSongs
-                    .filter { it.id in remoteIds }
+                    .filter { it.id in effectiveRemoteIds }
                     .sortedByDescending { it.song.likedDate ?: LocalDateTime.MIN }
-                    .map { it.id }
-                val remoteOrder = remoteSongs.map { it.id }.filter { it in existingById && existingById[it]?.song?.liked == true }
+                    .map { recording(it.id) }
+                val remoteOrder = remoteSongs.map { it.id }.filter { it in localIds }.map(::recording).distinct()
                 val orderChanged = localOrder != remoteOrder
 
                 remoteSongs.withIndex().chunked(100).forEach { batch ->

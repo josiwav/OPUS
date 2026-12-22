@@ -1381,7 +1381,7 @@ enum class ChromeGlassStyle {
 val EnableProgressiveBlurKey = booleanPreferencesKey("enableProgressiveBlur")
 // the animation switch in customize: off, nothing in the app moves (the old key name stayed so nobody's choice is lost)
 val EnableElementBlurAnimatorKey = booleanPreferencesKey("enableElementBlurAnimator")
-const val DefaultBlurStrength = 15f
+const val DefaultBlurStrength = 25f
 val BlurStrengthPxKey = floatPreferencesKey("blurStrengthPx")
 // blur on things themselves (lyric lines, title morphs, menus, page wipes), apart from the glass blur
 val ElementBlurKey = booleanPreferencesKey("elementBlur")

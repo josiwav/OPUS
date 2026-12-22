@@ -62,6 +62,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -109,6 +111,23 @@ constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val downloads = MutableStateFlow<Map<String, Download>>(emptyMap())
+    private val recordingGroups = database.recordingAliases().map { aliases ->
+        val groups = aliases.groupBy({ it.recordingId }, { it.songId })
+        aliases.associate { it.songId to groups.getValue(it.recordingId) }
+    }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
+    internal fun currentDownload(id: String): Download? = downloads.value[id] ?: verifiedRecordingDownload(id)
+
+    internal fun verifiedRecordingDownload(id: String): Download? =
+        recordingGroups.value[id].orEmpty().asSequence().filter { it != id }
+            .mapNotNull { downloads.value[it] }.firstOrNull(::isVerifiedRecordingDownload)
+
+    private fun isVerifiedRecordingDownload(download: Download): Boolean =
+        download.state == Download.STATE_COMPLETED &&
+            download.request.customCacheKey?.let(AlbumAudioRequest::fromCacheKey)?.let {
+                it.recordingId == download.request.id && it.editionId != null
+            } == true
+
 
     private val _batch = MutableStateFlow(TransferBatch())
 
@@ -535,7 +554,10 @@ constructor(
         )
 
     fun getDownload(songId: String): Flow<Download?> =
-        downloads.map { it[songId] }.distinctUntilChanged()
+        combine(downloads, recordingGroups) { saved, groups ->
+            saved[songId] ?: groups[songId].orEmpty().asSequence().mapNotNull(saved::get)
+                .firstOrNull(::isVerifiedRecordingDownload)
+        }.distinctUntilChanged()
 
     fun release() {
         scope.cancel()

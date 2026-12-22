@@ -3368,23 +3368,23 @@ class MusicService :
     }
 
     private val youTubeRecordingId = Regex("[A-Za-z0-9_-]{11}")
-    private data class VerifiedCredits(val credits: List<Artist>)
+    private data class VerifiedCredits(val credits: List<Artist>, val authoritative: Boolean)
     private val performerCredits = LruCache<Pair<String, String?>, VerifiedCredits>(192)
     private val creditAlbums = LruCache<String, AlbumPage>(8)
     private var creditsRequest: Pair<String, String?>? = null
     private var performerCreditsJob: Job? = null
 
-    private fun applyProviderCredits(detail: MediaMetadata, browseId: String?, canonical: Boolean = false) {
+    private fun applyProviderCredits(detail: MediaMetadata, browseId: String?, canonical: Boolean = false, authoritative: Boolean = false) {
         val current = player.currentMediaItem ?: return
-        val updated = current.withProviderCredits(detail, browseId, canonical)
+        val updated = current.withProviderCredits(detail, browseId, canonical, authoritative)
         if (updated !== current) player.replaceMediaItem(player.currentMediaItemIndex, updated)
         val resolved = updated.metadata ?: return
         if (canonical || resolved.artists != current.metadata?.artists) {
-            ResolvedSongCredits.record(resolved)
+            ResolvedSongCredits.record(resolved, authoritative)
             database.query {
                 if (canonical) applyVerifiedRecordingCredits(mapOf(resolved.id to resolved.artists.map {
                     Artist(it.name, it.id)
-                })) else if (getSongByIdBlocking(resolved.id) != null) insert(resolved)
+                }), authoritative) else if (getSongByIdBlocking(resolved.id) != null) insert(resolved)
             }
         }
     }
@@ -3418,9 +3418,9 @@ class MusicService :
                 val performers = endpoint?.let {
                     withTimeoutOrNull(4_000L) { YouTube.songPerformerCredits(it).getOrNull() }
                 }.orEmpty()
-                val credits = orderRecordingCredits(key.first, byline, performers)
+                val credits = com.music.innertube.pages.preferredRecordingCredits(key.first, byline, matching?.artists.orEmpty(), performers)
                 if (credits.isEmpty()) return@launch
-                VerifiedCredits(credits)
+                VerifiedCredits(credits, authoritative = performers.isNotEmpty())
                     .also { performerCredits.put(key, it) }
             }
             val active = player.currentMediaItem ?: return@launch
@@ -3428,10 +3428,15 @@ class MusicService :
             if (active.mediaId != key.first || active.creditsBrowseId != key.second ||
                 SongEdits.of(key.first)?.artistList != null
             ) return@launch
-            val artists = orderRecordingCredits(
+            val artists = if (verified.authoritative) verified.credits else orderRecordingCredits(
                 key.first, verified.credits, currentMetadata.artists.map { Artist(it.name, it.id) },
-            ).map { MediaMetadata.Artist(id = it.id, name = it.name) }
-            applyProviderCredits(currentMetadata.copy(artists = artists), key.second, canonical = true)
+            )
+            applyProviderCredits(
+                currentMetadata.copy(artists = artists.map { MediaMetadata.Artist(id = it.id, name = it.name) }),
+                key.second,
+                canonical = true,
+                authoritative = verified.authoritative,
+            )
         }
     }
 
@@ -6061,13 +6066,16 @@ class MusicService :
 
     private fun completedDownloadKey(item: androidx.media3.common.MediaItem): String? {
         val id = item.mediaId
+        val equivalent = downloadUtil.verifiedRecordingDownload(id)?.request?.customCacheKey?.takeIf(::isFullyDownloaded)
         return if (item.metadata?.exactAlbumAudio == true) {
             item.localConfiguration?.customCacheKey?.takeIf(::isFullyDownloaded)
                 ?: albumAudioCacheKey(id).takeIf(::isFullyDownloaded)
+                ?: equivalent
         } else {
             downloadUtil.downloads.value[id]?.request?.customCacheKey?.takeIf(::isFullyDownloaded)
                 ?: albumAudioCacheKey(id).takeIf(::isFullyDownloaded)
                 ?: id.takeIf(::isFullyDownloaded)
+                ?: equivalent
         }
     }
 

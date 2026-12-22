@@ -3,8 +3,6 @@
 package com.mochyy.mochymusic.ui.component
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -22,6 +20,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
@@ -37,9 +39,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
-import kotlinx.coroutines.launch
-import kotlin.random.Random
+import kotlin.math.exp
+import kotlin.math.sin
 
 /** covers at least this wide count as big: Home cards and grids, rather than list thumbnails */
 private val LargeCoverMinWidth = 96.dp
@@ -49,7 +52,7 @@ val CoverGlyphColor = Color(0xFFD9D9D9)
 
 /**
  * five small equaliser bars. each one grows out from its middle, up and down at once, rather than
- * up from the floor, and wanders between heights on its own clock.
+ * up from the floor. The visible row can follow the existing decoded-audio spectrum.
  */
 @Composable
 fun PlayingIndicator(
@@ -58,35 +61,50 @@ fun PlayingIndicator(
     bars: Int = 5,
     barWidth: Dp = 2.5.dp,
     spacing: Dp = 2.dp,
+    animate: Boolean = true,
 ) {
-    val levels = remember(bars) { List(bars) { Animatable(0.3f + 0.4f * Random.nextFloat()) } }
-    // Holds still while the player covers the app: the bars bounce forever otherwise, drawing a
-    // frame every few milliseconds behind it. Likewise while the page it's on is opening, closing
-    // or sinking behind another: that page is one cached picture then, and bars moving in it made
-    // the whole page render again for every one of their frames.
+    val connection = LocalPlayerConnection.current
+    val levels = remember(bars) { FloatArray(bars) { 0.35f } }
+    val target = remember(bars) { FloatArray(bars) }
+    var frame by remember { mutableLongStateOf(0L) }
     val obscured = com.mochyy.mochymusic.LocalAppContentObscured.current
     val navTransition = LocalNavAnimatedContentScope.current?.transition
     val held = remember(obscured, navTransition) {
         derivedStateOf {
-            obscured.value || (navTransition != null &&
-                (navTransition.currentState != EnterExitState.Visible || navTransition.targetState != EnterExitState.Visible))
+            obscured.value || (navTransition != null && navTransition.targetState != EnterExitState.Visible)
         }
     }
 
-    LaunchedEffect(levels) {
-        levels.forEach { level ->
-            launch {
-                while (true) {
-                    if (held.value) snapshotFlow { held.value }.first { !it }
-                    level.animateTo(
-                        targetValue = 0.22f + Random.nextFloat() * 0.78f,
-                        animationSpec = tween(
-                            durationMillis = 150 + Random.nextInt(140),
-                            easing = FastOutSlowInEasing,
-                        ),
-                    )
-                }
+    LaunchedEffect(connection, levels, animate) {
+        if (!animate) return@LaunchedEffect
+        var phase = 0f
+        var last = 0L
+        while (true) {
+            if (held.value) {
+                snapshotFlow { held.value }.first { !it }
+                last = 0L
             }
+            val now = withFrameNanos { it }
+            // A single clock updates all five bars, without allocating on the drawing path.
+            if (last != 0L && now - last < 16_000_000L) continue
+            val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceAtMost(0.05f)
+            last = now
+            phase = (phase + dt) % 1024f
+            val player = connection?.player
+            val available = if (connection == null || player == null) null else connection.service.spectrumOf(player)
+            val heard = player != null && available?.read(player.currentPosition, target) == true
+            for (index in levels.indices) {
+                val desired = if (heard) {
+                    0.22f + target[index].coerceIn(0f, 1f) * 0.78f
+                } else {
+                    // When the output provides no PCM, represent playback without implying a beat match.
+                    0.52f + 0.19f * sin(phase * 7.4f + index * 1.12f) +
+                        0.11f * sin(phase * 3.6f + index * 2.37f)
+                }
+                val response = if (desired > levels[index]) 18f else 12f
+                levels[index] += (desired - levels[index]) * (1f - exp(-response * dt))
+            }
+            frame = now
         }
     }
 
@@ -96,8 +114,9 @@ fun PlayingIndicator(
         val w = barWidth.toPx()
         val gap = spacing.toPx()
         val radius = CornerRadius(w / 2f)
+        val hasFrame = frame != 0L
         levels.forEachIndexed { index, level ->
-            val h = size.height * level.value
+            val h = size.height * if (hasFrame) level else 0.35f
             drawRoundRect(
                 color = color,
                 topLeft = Offset(index * (w + gap), (size.height - h) / 2f),
@@ -168,6 +187,7 @@ fun PlayingIndicatorBox(
                             color = color,
                             barWidth = 3.dp,
                             spacing = 2.5.dp,
+                            animate = isActive,
                             modifier = Modifier.height(18.dp),
                         )
                     }
@@ -185,6 +205,7 @@ fun PlayingIndicatorBox(
                         color = color,
                         barWidth = 2.dp,
                         spacing = 1.5.dp,
+                        animate = isActive,
                         modifier = Modifier
                             .align(Alignment.Center)
                             .height((side * 0.3f).coerceIn(10.dp, 15.dp)),

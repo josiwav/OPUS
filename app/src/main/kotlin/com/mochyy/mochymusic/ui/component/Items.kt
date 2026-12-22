@@ -1290,6 +1290,7 @@ fun LocalThumbnail(
                         color = Color.White,
                         barWidth = 2.dp,
                         spacing = 1.5.dp,
+                        animate = isActive,
                         modifier = Modifier.height(14.dp)
                     )
                 } else {

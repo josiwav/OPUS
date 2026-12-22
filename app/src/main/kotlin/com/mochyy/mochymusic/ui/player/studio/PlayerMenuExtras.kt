@@ -40,10 +40,12 @@ class PlayerMenuExtras internal constructor(
     private val keepScreenOn: Boolean,
     private val setKeepScreenOn: (Boolean) -> Unit,
     private val translating: Boolean,
-    private val downloadState: Int?,
+    private val download: Download?,
     private val openLyrics: () -> Unit,
     private val showAddToPlaylist: () -> Unit,
 ) {
+    private val downloadState get() = download?.state
+
     fun isActive(action: PlayerMenuAction): Boolean = when (action) {
         PlayerMenuAction.KEEP_AWAKE -> keepScreenOn
         PlayerMenuAction.TRANSLATE_LYRICS -> translating
@@ -78,7 +80,7 @@ class PlayerMenuExtras internal constructor(
     private fun toggleDownload() {
         val song = song ?: return
         if (isActive(PlayerMenuAction.DOWNLOAD)) {
-            DownloadService.sendRemoveDownload(context, ExoDownloadService::class.java, song.id, false)
+            DownloadService.sendRemoveDownload(context, ExoDownloadService::class.java, download?.request?.id ?: song.id, false)
             toast(context.getString(if (downloadState == Download.STATE_COMPLETED) R.string.ps_extras_download_removed else R.string.ps_extras_download_stopped))
             return
         }
@@ -134,7 +136,7 @@ fun rememberPlayerMenuExtras(playerConnection: PlayerConnection, openLyrics: () 
         keepScreenOn = keepScreenOn,
         setKeepScreenOn = setKeepScreenOn,
         translating = translating,
-        downloadState = download?.state,
+        download = download,
         openLyrics = openLyrics,
         showAddToPlaylist = { addingToPlaylist = true },
     )

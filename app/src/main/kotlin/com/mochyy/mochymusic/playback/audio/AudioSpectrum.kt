@@ -166,7 +166,7 @@ class AudioSpectrum {
             val a = if (before >= 0) before else after
             val b = if (after >= 0) after else before
             if (a < 0 || b < 0) return false
-            if (positionMs - times[a] > StaleMs && times[b] - positionMs > StaleMs) return false
+            if (minOf(kotlin.math.abs(positionMs - times[a]), kotlin.math.abs(positionMs - times[b])) > StaleMs) return false
             val span = (times[b] - times[a]).toFloat()
             val t = if (span > 0f) ((positionMs - times[a]) / span).coerceIn(0f, 1f) else 0f
             val fa = frames[a]

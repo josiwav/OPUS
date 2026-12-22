@@ -428,9 +428,9 @@ private fun runControl(
         ButtonKind.Download -> {
             val song = connection?.mediaMetadata?.value ?: return
             if (song.localUri != null) return
-            val existing = downloadUtil.downloads.value[song.id]?.state
-            if (existing == Download.STATE_COMPLETED || existing == Download.STATE_DOWNLOADING || existing == Download.STATE_QUEUED) {
-                DownloadService.sendRemoveDownload(android, ExoDownloadService::class.java, song.id, false)
+            val existing = downloadUtil.currentDownload(song.id)
+            if (existing != null && existing.state in setOf(Download.STATE_COMPLETED, Download.STATE_DOWNLOADING, Download.STATE_QUEUED)) {
+                DownloadService.sendRemoveDownload(android, ExoDownloadService::class.java, existing.request.id, false)
             } else {
                 val req = DownloadRequest.Builder(song.id, song.id.toUri())
                     .setCustomCacheKey(song.id)

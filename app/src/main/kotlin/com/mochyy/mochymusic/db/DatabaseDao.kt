@@ -54,6 +54,7 @@ import com.mochyy.mochymusic.db.entities.PlaylistEvent
 import com.mochyy.mochymusic.db.entities.PlaylistSong
 import com.mochyy.mochymusic.db.entities.PlaylistSongMap
 import com.mochyy.mochymusic.db.entities.PlaylistTransition
+import com.mochyy.mochymusic.db.entities.RecordingAlias
 import com.mochyy.mochymusic.db.entities.RecognitionHistory
 import com.mochyy.mochymusic.db.entities.RelatedSongMap
 import com.mochyy.mochymusic.db.entities.SearchHistory
@@ -78,6 +79,15 @@ import java.text.Collator
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.util.Locale
+
+private const val OneFavoritePerRecording = """
+    liked AND NOT EXISTS (
+        SELECT 1 FROM song_recording_alias own_ref
+        JOIN song_recording_alias member ON member.recordingId = own_ref.recordingId
+        JOIN song older ON older.id = member.songId
+        WHERE own_ref.songId = song.id AND older.liked AND older.rowid < song.rowid
+    )
+"""
 
 @Dao
 interface DatabaseDao {
@@ -182,19 +192,19 @@ interface DatabaseDao {
     }.map { it.reversed(descending) }
 
     @Transaction
-    @Query("SELECT * FROM song WHERE liked ORDER BY rowId")
+    @Query("SELECT * FROM song WHERE " + OneFavoritePerRecording + " ORDER BY rowId")
     fun likedSongsByRowIdAsc(): Flow<List<Song>>
 
     @Transaction
-    @Query("SELECT * FROM song WHERE liked ORDER BY likedDate, rowId")
+    @Query("SELECT * FROM song WHERE " + OneFavoritePerRecording + " ORDER BY likedDate, rowId")
     fun likedSongsByCreateDateAsc(): Flow<List<Song>>
 
     @Transaction
-    @Query("SELECT * FROM song WHERE liked ORDER BY title")
+    @Query("SELECT * FROM song WHERE " + OneFavoritePerRecording + " ORDER BY title")
     fun likedSongsByNameAsc(): Flow<List<Song>>
 
     @Transaction
-    @Query("SELECT * FROM song WHERE liked ORDER BY totalPlayTime")
+    @Query("SELECT * FROM song WHERE " + OneFavoritePerRecording + " ORDER BY totalPlayTime")
     fun likedSongsByPlayTimeAsc(): Flow<List<Song>>
 
     fun likedSongs(
@@ -232,7 +242,7 @@ interface DatabaseDao {
     }.map { it.reversed(descending) }
 
     @Transaction
-    @Query("SELECT COUNT(1) FROM song WHERE liked")
+    @Query("SELECT COUNT(1) FROM song WHERE " + OneFavoritePerRecording)
     fun likedSongsCount(): Flow<Int>
 
     @Transaction
@@ -1595,7 +1605,82 @@ interface DatabaseDao {
     fun getArtistById(id: String): ArtistEntity?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    fun insert(song: SongEntity): Long
+    fun insertSongRow(song: SongEntity): Long
+
+    @Transaction
+    fun insert(song: SongEntity): Long {
+        val result = insertSongRow(song)
+        if (result != -1L && recordingGroup(song.id) != null) reconcileRecordingLikes(song.id)
+        return result
+    }
+
+    @Query("SELECT recordingId FROM song_recording_alias WHERE songId = :songId")
+    fun recordingGroup(songId: String): String?
+
+    @Query("""
+        SELECT songId FROM song_recording_alias WHERE recordingId =
+            (SELECT recordingId FROM song_recording_alias WHERE songId = :songId)
+    """)
+    fun equivalentRecordingIds(songId: String): List<String>
+
+    @Query("SELECT * FROM song_recording_alias")
+    fun recordingAliases(): Flow<List<RecordingAlias>>
+
+    @Query("SELECT * FROM song_recording_alias")
+    fun recordingAliasesBlocking(): List<RecordingAlias>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    fun insertRecordingAlias(alias: RecordingAlias)
+
+    @Query("SELECT likedDate FROM song WHERE liked AND id IN (:ids) ORDER BY likedDate IS NULL, likedDate LIMIT 1")
+    fun firstRecordingLikeDate(ids: List<String>): LocalDateTime?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM song WHERE liked AND id IN (:ids))")
+    fun hasRecordingLike(ids: List<String>): Boolean
+
+    @Query("""
+        UPDATE song SET liked = :liked, likedDate = :date
+        WHERE id IN (:ids) AND (liked != :liked OR likedDate IS NOT :date)
+    """)
+    fun storeRecordingLike(ids: List<String>, liked: Boolean, date: LocalDateTime?)
+
+    @Query("UPDATE song SET liked = 1, likedDate = COALESCE(likedDate, :date) WHERE id IN (:ids) AND NOT liked")
+    fun inheritRecordingLike(ids: List<String>, date: LocalDateTime?)
+
+    private fun reconcileRecordingLikes(id: String) {
+        val ids = equivalentRecordingIds(id)
+        if (ids.size < 2 || !hasRecordingLike(ids)) return
+        inheritRecordingLike(ids, firstRecordingLikeDate(ids))
+    }
+
+    @Transaction
+    fun linkVerifiedAlbumRecordings(pairs: Map<String, String>) {
+        for ((editionId, canonicalId) in pairs) {
+            if (editionId == canonicalId || !isProviderRecording(editionId, null) ||
+                !isProviderRecording(canonicalId, null)
+            ) continue
+            val editionGroup = recordingGroup(editionId)
+            val canonicalGroup = recordingGroup(canonicalId)
+            if (editionGroup != null && canonicalGroup != null && editionGroup != canonicalGroup) continue
+            val preferred = canonicalGroup ?: editionGroup ?: canonicalId
+            insertRecordingAlias(RecordingAlias(canonicalId, preferred))
+            insertRecordingAlias(RecordingAlias(editionId, preferred))
+            reconcileRecordingLikes(editionId)
+        }
+    }
+
+    @Query("""
+        SELECT album.id FROM album
+        WHERE album.id LIKE 'MPRE%' AND NOT album.isLocal AND EXISTS (
+            SELECT 1 FROM song
+            WHERE (song.liked OR song.isDownloaded OR song.inLibrary IS NOT NULL)
+              AND (song.albumId = album.id OR EXISTS (
+                SELECT 1 FROM song_album_map WHERE song_album_map.albumId = album.id AND song_album_map.songId = song.id
+              ))
+        )
+        ORDER BY album.lastUpdateTime DESC
+    """)
+    fun albumsForRecordingReconciliation(): List<String>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insert(artist: ArtistEntity)
@@ -1701,13 +1786,13 @@ interface DatabaseDao {
     }
 
     @Transaction
-    fun applyVerifiedRecordingCredits(credits: Map<String, List<ProviderArtist>>) {
+    fun applyVerifiedRecordingCredits(credits: Map<String, List<ProviderArtist>>, authoritative: Boolean = false) {
         for ((id, artists) in credits) {
             if (artists.isEmpty() || songEditBlocking(id)?.artistList != null) continue
             val savedSong = getSongByIdBlocking(id)?.song ?: continue
             if (!isProviderRecording(id, savedSong.localUri) || savedSong.isLocal) continue
             storeSongCredits(id, artists.map { MediaMetadata.Artist(it.id, it.name) },
-                preserveExisting = true, normalizeProviderCredits = true)
+                preserveExisting = !authoritative, normalizeProviderCredits = true, authoritative = authoritative)
         }
     }
 
@@ -1716,6 +1801,7 @@ interface DatabaseDao {
         credits: List<MediaMetadata.Artist>,
         preserveExisting: Boolean,
         normalizeProviderCredits: Boolean,
+        authoritative: Boolean = false,
     ) {
         if (credits.isEmpty() && preserveExisting && !normalizeProviderCredits) return
         val current = songArtistMap(songId).sortedBy { it.position }
@@ -1723,8 +1809,14 @@ interface DatabaseDao {
         val byId = if (preserveExisting) saved?.artists.orEmpty().associateBy { it.id } else emptyMap()
         val existing = current.mapNotNull { byId[it.artistId] }
         val merged = if (normalizeProviderCredits) {
-            orderRecordingCredits(songId, credits.map { ProviderArtist(it.name, it.id) },
-                existing.map { ProviderArtist(it.name, it.id) }).map { credit ->
+            val incoming = credits.map { ProviderArtist(it.name, it.id) }
+            val known = existing.map { ProviderArtist(it.name, it.id) }
+            val normalized = when {
+                authoritative -> com.music.innertube.pages.mergeSongCredits(incoming, emptyList())
+                known.size > incoming.size -> orderRecordingCredits(songId, known, incoming)
+                else -> orderRecordingCredits(songId, incoming, known)
+            }
+            normalized.map { credit ->
                 val row = credit.id?.let(byId::get)
                     ?: existing.firstOrNull { !it.isYouTubeArtist && it.name.artistCreditKey() == credit.name.artistCreditKey() }
                 val id = credit.id ?: row?.id ?: ArtistEntity.generateArtistId()
@@ -1829,7 +1921,17 @@ interface DatabaseDao {
     }
 
     @Update
-    fun update(song: SongEntity)
+    fun updateSongRow(song: SongEntity)
+
+    @Transaction
+    fun update(song: SongEntity) {
+        val equivalents = equivalentRecordingIds(song.id)
+        val previousLike = if (equivalents.size > 1) hasRecordingLike(equivalents) else song.liked
+        updateSongRow(song)
+        if (previousLike != song.liked) {
+            storeRecordingLike(equivalents, song.liked, song.likedDate)
+        }
+    }
 
     @Query("UPDATE song SET lyricsOffset = :offsetMs WHERE id = :songId")
     fun updateLyricsOffset(songId: String, offsetMs: Int)

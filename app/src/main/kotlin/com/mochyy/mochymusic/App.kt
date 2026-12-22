@@ -112,6 +112,16 @@ class App : Application(), SingletonImageLoader.Factory {
         }
 
         if (isMainProcess(this)) applicationScope.launch(Dispatchers.IO) {
+            try {
+                com.mochyy.mochymusic.models.repairSavedRecordingAliases(this@App, musicDatabase)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportException(e)
+            }
+        }
+
+        if (isMainProcess(this)) applicationScope.launch(Dispatchers.IO) {
             val repair = getSharedPreferences(RecordingCreditRepairPreferences, MODE_PRIVATE)
             if (!repair.getBoolean("completed", false)) {
                 try {

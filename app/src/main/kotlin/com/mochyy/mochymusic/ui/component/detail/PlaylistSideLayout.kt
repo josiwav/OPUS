@@ -188,7 +188,7 @@ internal fun PlaylistSideBySide(
                     cover = cover,
                     background = background,
                     libraryHeaderBackdrop = if (useLibraryHeaderBackdrop && field != null) { modifier ->
-                        LibraryHeaderBackdrop(field, viewport, surface, { 1f - fade.value * fieldShade }, modifier)
+                        LibraryHeaderBackdrop(field, viewport, surface, { 1f - fade.value * fieldShade }, modifier, smoothBottom = isAlbum)
                     } else null,
                     onBackClick = onBackClick,
                     onMoreClick = onMoreClick,

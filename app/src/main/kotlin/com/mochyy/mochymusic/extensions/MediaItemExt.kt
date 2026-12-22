@@ -13,6 +13,7 @@ import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.db.entities.AlbumEntity
 import com.mochyy.mochymusic.importer.LocalArtwork
 import com.mochyy.mochymusic.models.MediaMetadata
+import com.mochyy.mochymusic.models.ResolvedSongCredits
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.albumAudioCacheKey
 import com.mochyy.mochymusic.songedit.SongEdits
@@ -100,6 +101,7 @@ fun MediaItem.withProviderCredits(
     detail: MediaMetadata,
     browseId: String? = null,
     canonical: Boolean = false,
+    authoritative: Boolean = false,
 ): MediaItem {
     val current = metadata ?: return this
     if (detail.id != current.id || current.localUri != null ||
@@ -107,8 +109,11 @@ fun MediaItem.withProviderCredits(
     ) return this
     val storedCredits = current.artists.map { Artist(name = it.name, id = it.id) }
     val detailCredits = detail.artists.map { Artist(name = it.name, id = it.id) }
-    val artists = if (canonical) orderRecordingCredits(current.id, detailCredits, storedCredits)
-        else orderRecordingCredits(current.id, storedCredits, detailCredits)
+    val artists = when {
+        authoritative -> com.music.innertube.pages.mergeSongCredits(detailCredits, emptyList())
+        canonical -> orderRecordingCredits(current.id, detailCredits, storedCredits)
+        else -> ResolvedSongCredits.display(current.id, orderRecordingCredits(current.id, storedCredits, detailCredits))
+    }
     val mapped = artists.map { MediaMetadata.Artist(id = it.id, name = it.name) }
     val endpoint = browseId ?: creditsBrowseId
     if (mapped == current.artists) return withCreditsBrowseId(endpoint)

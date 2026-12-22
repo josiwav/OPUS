@@ -34,6 +34,7 @@ import com.mochyy.mochymusic.db.entities.PlaylistEvent
 import com.mochyy.mochymusic.db.entities.PlaylistSongMap
 import com.mochyy.mochymusic.db.entities.PlaylistSongMapPreview
 import com.mochyy.mochymusic.db.entities.PlaylistTransition
+import com.mochyy.mochymusic.db.entities.RecordingAlias
 import com.mochyy.mochymusic.db.entities.RecognitionHistory
 import com.mochyy.mochymusic.db.entities.RelatedSongMap
 import com.mochyy.mochymusic.db.entities.SearchHistory
@@ -121,11 +122,12 @@ class MusicDatabase(
 }
 
 // bump this with every schema change and add its migration to AllMigrations, the import checks old exports against it too
-const val MusicDatabaseVersion = 48
+const val MusicDatabaseVersion = 49
 
 @Database(
     entities = [
         SongEntity::class,
+        RecordingAlias::class,
         ArtistEntity::class,
         AlbumEntity::class,
         PlaylistEntity::class,
@@ -220,6 +222,7 @@ val AllMigrations: Array<Migration>
         MIGRATION_45_46,
         MIGRATION_46_47,
         MIGRATION_47_48,
+        MIGRATION_48_49,
     )
 
 val MIGRATION_1_2 =
@@ -989,5 +992,13 @@ val MIGRATION_47_48 =
     object : Migration(47, 48) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE `album` ADD COLUMN `releaseKind` TEXT DEFAULT NULL")
+        }
+    }
+
+val MIGRATION_48_49 =
+    object : Migration(48, 49) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `song_recording_alias` (`songId` TEXT NOT NULL, `recordingId` TEXT NOT NULL, PRIMARY KEY(`songId`))")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_song_recording_alias_recordingId` ON `song_recording_alias` (`recordingId`)")
         }
     }

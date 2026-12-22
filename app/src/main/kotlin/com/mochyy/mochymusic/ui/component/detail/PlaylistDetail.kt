@@ -491,6 +491,7 @@ fun PlaylistDetailScaffold(
         derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) }
     }
     val fieldShade = if (fadeArtworkToSurface) 1f else 0f
+    val matchHeaderToArtwork = (useLibraryHeaderBackdrop || isAlbum) && fieldUrl != null
     val background = remember(artworkBase, fade, pageSurface, vintageChrome, fieldShade) {
         derivedStateOf {
             if (vintageChrome != null) androidx.compose.ui.graphics.lerp(vintageChrome, pageSurface, fade.value * fieldShade)
@@ -544,7 +545,7 @@ fun PlaylistDetailScaffold(
             fieldUrl = fieldUrl,
             fade = fade,
             fieldShade = fieldShade,
-            useLibraryHeaderBackdrop = useLibraryHeaderBackdrop && fieldUrl != null,
+            useLibraryHeaderBackdrop = matchHeaderToArtwork,
             artworkText = artworkText,
             interpolateForeground = interpolateForeground,
             lazyListState = lazyListState,
@@ -584,7 +585,7 @@ fun PlaylistDetailScaffold(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .then(if (useLibraryHeaderBackdrop && field != null) Modifier.onSizeChanged { viewport = it } else Modifier)
+            .then(if (matchHeaderToArtwork) Modifier.onSizeChanged { viewport = it } else Modifier)
             .containerTransformTarget(sharedElementKey)
             .then(
                 if (coverFillsViewport) {
@@ -658,8 +659,8 @@ fun PlaylistDetailScaffold(
                 cover = cover,
                 background = background,
                 artworkBehindBar = hasArtworkBackground,
-                libraryHeaderBackdrop = if (useLibraryHeaderBackdrop && field != null) { modifier ->
-                    LibraryHeaderBackdrop(field, viewport, pageSurface, { 1f - fade.value * fieldShade }, modifier)
+                libraryHeaderBackdrop = if (matchHeaderToArtwork && field != null) { modifier ->
+                    LibraryHeaderBackdrop(field, viewport, pageSurface, { 1f - fade.value * fieldShade }, modifier, smoothBottom = isAlbum)
                 } else null,
                 artworkFade = { fade.value },
                 pageSurface = pageSurface,
@@ -712,18 +713,11 @@ internal fun LibraryHeaderBackdrop(
     surface: Color,
     artworkAlpha: () -> Float,
     modifier: Modifier,
+    smoothBottom: Boolean = false,
 ) {
     if (viewport.width <= 0 || viewport.height <= 0) return
     Box(
-        modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithCache {
-                val mask = Brush.verticalGradient(0f to Color.Black, 0.62f to Color.Black, 1f to Color.Transparent)
-                onDrawWithContent {
-                    drawContent()
-                    drawRect(mask, blendMode = BlendMode.DstIn)
-                }
-            }
-            .background(surface),
+        modifier.fadeCollectionHeaderBottom(smoothBottom).background(surface),
     ) {
         Spacer(
             Modifier.matchParentSize()
@@ -732,6 +726,25 @@ internal fun LibraryHeaderBackdrop(
         )
     }
 }
+
+private fun Modifier.fadeCollectionHeaderBottom(smooth: Boolean): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
+        val mask = if (smooth) {
+            Brush.verticalGradient(
+                0f to Color.Black,
+                0.48f to Color.Black,
+                0.61f to Color.Black.copy(alpha = 0.84f),
+                0.74f to Color.Black.copy(alpha = 0.50f),
+                0.87f to Color.Black.copy(alpha = 0.16f),
+                0.99f to Color.Transparent,
+                1f to Color.Transparent,
+            )
+        } else Brush.verticalGradient(0f to Color.Black, 0.62f to Color.Black, 1f to Color.Transparent)
+        onDrawWithContent {
+            drawContent()
+            drawRect(mask, blendMode = BlendMode.DstIn)
+        }
+    }
 
 internal fun Modifier.collectionArtworkBackdrop(artwork: State<Color>, surface: Color): Modifier = drawWithCache {
     val top = artwork.value
@@ -944,6 +957,7 @@ internal fun PlaylistTopBar(
                     .fillMaxWidth()
                     .height(statusBarTop + 96.dp)
                     .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
+                    .then(if (albumActions) Modifier.fadeCollectionHeaderBottom(smooth = true) else Modifier)
             )
             if (libraryHeaderBackdrop != null) {
                 libraryHeaderBackdrop(
@@ -1052,8 +1066,8 @@ private fun PlaylistNormalBarRow(
                 onBackClick = onBackClick,
                 onMiniCoverClick = onMiniCoverClick,
                 round = roundCapsule || artistTopSongs,
-                albumActions = albumActions,
-                solidCapsule = artistTopSongs,
+                albumActions = albumActions || !plainBack,
+                solidCapsule = !albumActions && !plainBack,
             )
         }
         if (title != null) {
@@ -1287,6 +1301,8 @@ fun PlaylistHeader(
     shuffleSelected: Boolean? = null,
     actionOpacity: Float = 1f,
     aboveActions: (@Composable () -> Unit)? = null,
+    titleEnd: (@Composable () -> Unit)? = null,
+    actionsStart: (@Composable () -> Unit)? = null,
 ) {
     val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
     val framedCover = LocalPlaylistFramedCover.current
@@ -1328,17 +1344,31 @@ fun PlaylistHeader(
                     }
                 }
             }
-            Text(
-                text = title,
-                style = if (useMinimal) PlaylistCompactTitleStyle else PlaylistTitleStyle,
-                color = OpusForeground,
-                textAlign = if (opusCollection) TextAlign.Center else TextAlign.Start,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = if (isAlbum) Modifier.onGloballyPositioned {
-                    onAlbumTitlePosition(it.localToWindow(Offset.Zero).y + it.size.height)
-                } else Modifier,
-            )
+            val heading: @Composable (Modifier) -> Unit = { titleModifier ->
+                Text(
+                    text = title,
+                    style = if (useMinimal) PlaylistCompactTitleStyle else PlaylistTitleStyle,
+                    color = OpusForeground,
+                    textAlign = if (opusCollection) TextAlign.Center else TextAlign.Start,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = if (isAlbum) titleModifier.onGloballyPositioned {
+                        onAlbumTitlePosition(it.localToWindow(Offset.Zero).y + it.size.height)
+                    } else titleModifier,
+                )
+            }
+            if (titleEnd == null) {
+                heading(Modifier)
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    heading(Modifier.weight(1f))
+                    titleEnd()
+                }
+            }
             if (creators.isNotEmpty()) {
                 Spacer(Modifier.height(3.dp))
                 CreatorRow(creators, onCreatorClick)
@@ -1357,7 +1387,7 @@ fun PlaylistHeader(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(if (titleEnd == null) 16.dp else 24.dp))
             if (aboveActions != null) {
                 aboveActions()
                 Spacer(Modifier.height(10.dp))
@@ -1400,6 +1430,7 @@ fun PlaylistHeader(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    actionsStart?.invoke()
                     actions()
                     actionsEnd?.invoke()
                 }
@@ -1409,6 +1440,7 @@ fun PlaylistHeader(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
+                    actionsStart?.invoke()
                     actions()
                     if (actionsEnd != null) {
                         Spacer(Modifier.weight(1f))

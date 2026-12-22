@@ -49,7 +49,7 @@ fun mergeSongCredits(primary: List<Artist>, additional: List<Artist>): List<Arti
         val exact = aliases.filter { it.name.artistCreditKey() == credit.name.artistCreditKey() }.mapNotNull { it.id }.distinct()
         val id = credit.id ?: exact.singleOrNull() ?: matches.singleOrNull()
         // An ambiguous duplicate has no authority to introduce a third performer with the same name.
-        if (id == null && exact.isNotEmpty()) continue
+        if (id == null && matches.isNotEmpty()) continue
         val key = id?.let { "id:$it" } ?: "name:${credit.name.artistCreditKey()}"
         val previous = result[key]
         if (previous == null ||
@@ -76,6 +76,18 @@ fun orderRecordingCredits(recordingId: String, primary: List<Artist>, additional
     val index = credits.indexOfFirst { it.id == verifiedLead }
     if (index <= 0) return credits
     return listOf(credits[index]) + credits.filterIndexed { i, _ -> i != index }
+}
+
+/** The exact recording's performer section is ordered and excludes other credit roles. */
+fun preferredRecordingCredits(
+    recordingId: String,
+    byline: List<Artist>,
+    exactQueueByline: List<Artist>,
+    performers: List<Artist>,
+): List<Artist> {
+    val official = mergeSongCredits(performers, emptyList())
+    if (official.isNotEmpty()) return official
+    return orderRecordingCredits(recordingId, exactQueueByline, byline)
 }
 
 private val artistProfileId = Regex("UC[A-Za-z0-9_-]{22}")

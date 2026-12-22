@@ -88,6 +88,12 @@ constructor(
                         }
                     }
 
+                    val release = it
+                    viewModelScope.launch(Dispatchers.IO) {
+                        com.mochyy.mochymusic.models.reconcileAlbumRecordings(database, release)
+                        com.mochyy.mochymusic.models.resolveAlbumRecordingCredits(database, release.songs)
+                    }
+
                     val albumArtists = it.album.artists
                     if (albumArtists?.size == 1) {
                         albumArtists.firstOrNull()?.id?.let { artistId ->

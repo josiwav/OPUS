@@ -5,9 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.LocalDatabase
+import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.ArtistEntity
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.songedit.SongEdits
+import com.music.innertube.YouTube
 import com.music.innertube.models.Artist
 import com.music.innertube.pages.AlbumPage
 import com.music.innertube.models.SongItem
@@ -17,32 +19,37 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withTimeoutOrNull
+import com.mochyy.mochymusic.utils.OfflineMode
 
 internal const val RecordingCreditRepairPreferences = "opus_recording_credit_repair_1020"
 
 /** Recent same-recording updates also label online rows that are still open. Saved songs use Room. */
 internal object ResolvedSongCredits {
-    private val recent = MutableStateFlow<Map<String, List<Artist>>>(emptyMap())
+    data class Credits(val artists: List<Artist>, val authoritative: Boolean = false)
 
-    fun record(song: MediaMetadata) {
-        val artists = song.artists.map { Artist(it.name, it.id) }
-        recent.update { previous ->
-            if (previous[song.id] == artists) previous else LinkedHashMap(previous).apply {
-                remove(song.id)
-                put(song.id, artists)
-                if (size > 192) remove(keys.first())
-            }
-        }
-    }
+    private val recent = MutableStateFlow<Map<String, Credits>>(emptyMap())
 
-    fun recordRecordings(songs: List<SongItem>) {
+    fun record(song: MediaMetadata, authoritative: Boolean = false) =
+        recordBatch(mapOf(song.id to song.artists.map { Artist(it.name, it.id) }), authoritative)
+
+    fun recordRecordings(songs: List<SongItem>) =
+        recordBatch(songs.associate { it.id to it.artists }, authoritative = false)
+
+    fun recordBatch(songs: Map<String, List<Artist>>, authoritative: Boolean) {
         recent.update { previous ->
             LinkedHashMap(previous).apply {
-                for (song in songs) {
-                    if (song.artists.isNotEmpty()) {
-                        val credits = orderRecordingCredits(song.id, song.artists, remove(song.id).orEmpty())
-                        put(song.id, credits)
-                    }
+                for ((id, artists) in songs) {
+                    if (artists.isEmpty()) continue
+                    val old = this[id]
+                    if (old?.authoritative == true && !authoritative) continue
+                    val resolved = if (authoritative) artists
+                        else orderRecordingCredits(id, artists, old?.artists.orEmpty())
+                    remove(id)
+                    put(id, Credits(resolved, authoritative))
                 }
                 while (size > 192) remove(keys.first())
             }
@@ -51,9 +58,54 @@ internal object ResolvedSongCredits {
 
     fun recordAlbum(page: AlbumPage) = recordRecordings(page.songs)
 
-    fun get(songId: String): List<Artist> = recent.value[songId].orEmpty()
+    fun get(songId: String): Credits? = recent.value[songId]
 
-    fun follow(songId: String) = recent.map { it[songId].orEmpty() }.distinctUntilChanged()
+    fun follow(songId: String) = recent.map { it[songId] }.distinctUntilChanged()
+
+    fun display(songId: String, fallback: List<Artist>): List<Artist> =
+        get(songId).let {
+            if (it?.authoritative == true) it.artists else orderRecordingCredits(songId, it?.artists.orEmpty(), fallback)
+        }
+}
+
+internal suspend fun resolveAlbumRecordingCredits(database: MusicDatabase, songs: List<SongItem>) {
+    if (OfflineMode.isOn || songs.isEmpty()) return
+    val ids = songs.map { it.id }.distinct()
+    val exact = withTimeoutOrNull(4_000L) {
+        ids.chunked(48).flatMap { YouTube.queue(videoIds = it).getOrNull().orEmpty() }
+    }.orEmpty().filter { it.id in ids }.associateBy(SongItem::id)
+    val byline = songs.map { song ->
+        val details = exact[song.id] ?: return@map song
+        song.copy(
+            artists = orderRecordingCredits(song.id, details.artists, song.artists),
+            creditsBrowseId = details.creditsBrowseId ?: song.creditsBrowseId,
+        )
+    }
+    ResolvedSongCredits.recordRecordings(byline)
+    database.applyVerifiedRecordingCredits(byline.associate { it.id to it.artists })
+    resolveOfficialPerformers(database, byline)
+}
+
+internal suspend fun resolveOfficialPerformers(database: MusicDatabase, songs: List<SongItem>) {
+    if (OfflineMode.isOn) return
+    val requests = songs.distinctBy(SongItem::id).filter {
+        it.creditsBrowseId != null && ResolvedSongCredits.get(it.id)?.authoritative != true
+    }
+    for (batch in requests.chunked(4)) {
+        val credits = coroutineScope {
+            batch.map { song ->
+                async {
+                    val artists = withTimeoutOrNull(2_500L) {
+                        YouTube.songPerformerCredits(requireNotNull(song.creditsBrowseId)).getOrNull()
+                    }.orEmpty()
+                    (song.id to artists).takeIf { artists.isNotEmpty() }
+                }
+            }.awaitAll().filterNotNull().toMap()
+        }
+        if (credits.isEmpty()) continue
+        database.applyVerifiedRecordingCredits(credits, authoritative = true)
+        ResolvedSongCredits.recordBatch(credits, authoritative = true)
+    }
 }
 
 @Composable
@@ -69,9 +121,9 @@ private fun artistCreditText(id: String, fallback: List<Artist>, isProvider: Boo
             .collectAsStateWithLifecycle(initialValue = emptyList())
         savedCredits.map { Artist(it.name, it.id) }
     } else emptyList()
-    val known = credits.ifEmpty { saved }
     return (edited?.map { Artist(it.name, it.id) }
-        ?: orderRecordingCredits(id, known, fallback)).joinToString { it.name }
+        ?: if (credits?.authoritative == true) credits?.artists.orEmpty()
+        else orderRecordingCredits(id, credits?.artists.orEmpty().ifEmpty { saved }, fallback)).joinToString { it.name }
 }
 
 @Composable
@@ -91,7 +143,7 @@ internal fun Song.artistCreditText(): String = artistCreditText(
 internal val Song.displayArtists: List<ArtistEntity>
     get() {
         if (song.isLocal || !isProviderRecording(id, song.localUri) || SongEdits.of(id)?.artistList != null) return artists
-        return orderRecordingCredits(id, ResolvedSongCredits.get(id), artists.map { Artist(it.name, it.id) }).mapNotNull { credit ->
+        return ResolvedSongCredits.display(id, artists.map { Artist(it.name, it.id) }).mapNotNull { credit ->
             val stored = if (credit.id != null) artists.firstOrNull { it.id == credit.id }
             else artists.firstOrNull { it.name.artistCreditKey() == credit.name.artistCreditKey() }
             stored?.copy(name = credit.name) ?: credit.id?.let { ArtistEntity(id = it, name = credit.name) }
@@ -101,7 +153,7 @@ internal val Song.displayArtists: List<ArtistEntity>
 internal val MediaMetadata.displayCredits: List<MediaMetadata.Artist>
     get() {
         if (!isProviderRecording(id, localUri) || SongEdits.of(id)?.artistList != null) return artists
-        return orderRecordingCredits(id, ResolvedSongCredits.get(id), artists.map { Artist(it.name, it.id) })
+        return ResolvedSongCredits.display(id, artists.map { Artist(it.name, it.id) })
             .map { MediaMetadata.Artist(id = it.id, name = it.name) }
     }
 
