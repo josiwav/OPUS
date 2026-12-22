@@ -40,6 +40,10 @@ on:
         description: 'Successful Android QA run ID. Leave empty when requesting Android QA.'
         type: string
         default: ''
+      owner_tests_after_publish:
+        description: 'The OPUS owner explicitly requested functional testing after publishing signed 1021'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -291,7 +295,7 @@ jobs:
     if: >-
       ${{ !cancelled() && github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main' &&
       inputs.version == '1.4.0' && inputs.version_code == '1021' && inputs.replace_140_public &&
-      !inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft &&
+      !inputs.create_draft && !inputs.replace_130_draft && !inputs.rebuild_140_draft && !inputs.owner_tests_after_publish &&
       ((!inputs.reuse_140_public_signing && needs.sign.result == 'success') ||
       (inputs.reuse_140_public_signing && inputs.verified_140_run_id == '' && needs.sign.result == 'skipped')) }}
     needs: sign
@@ -349,7 +353,9 @@ jobs:
       ${{ github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main' &&
       inputs.version == '1.4.0' && inputs.version_code == '1021' &&
       inputs.replace_140_public && inputs.reuse_140_public_signing && !inputs.create_draft &&
-      !inputs.replace_130_draft && !inputs.rebuild_140_draft && inputs.verified_140_run_id != '' }}
+      !inputs.replace_130_draft && !inputs.rebuild_140_draft &&
+      ((!inputs.owner_tests_after_publish && inputs.verified_140_run_id != '') ||
+      (inputs.owner_tests_after_publish && inputs.verified_140_run_id == '')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: opus-release-draft
@@ -368,6 +374,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Require successful Android QA for both variants
+        if: '!inputs.owner_tests_after_publish'
         run: |
           set -euo pipefail
           [[ "$OPUS_QA_RUN" =~ ^[0-9]+$ ]]
@@ -379,6 +386,10 @@ jobs:
           gh api "$run/jobs" | jq -e '
             [.jobs[] | select(.conclusion == "success") | .name] as $passed |
             all(["1021 Android QA (arm64)", "1021 Android QA (universal)"][]; . as $job | $passed | index($job) != null)'
+      - name: Record the owner's functional testing decision
+        if: inputs.owner_tests_after_publish
+        run: |
+          printf '%s\n' 'The OPUS owner requested functional testing after publication. APK signature, version, hashes, and existing release metadata remain subject to the publication checks.' >> "$GITHUB_STEP_SUMMARY"
       - name: Retrieve the already signed 1021 candidate
         run: bash scripts/release/fetch_opus_140_1021.sh
       - name: Replace only the four verified assets
