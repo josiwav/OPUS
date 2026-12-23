@@ -1,0 +1,103 @@
+name: Publish signed OPUS 1.4.2
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: Bilingual release notes
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: opus-official-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'josiwav/OPUS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: opus-release-draft
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPUS_TAG: opus-v1.4.2
+      OPUS_SOURCE: 6f40ec6b8280819804e8b7a808edc00d9780e52d
+      OPUS_SIGNING_RUN: '51189085937'
+      OPUS_ARTIFACT: '17602874084'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the approved signing run and release sequence
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$OPUS_SIGNING_RUN" | jq -e --arg sha "$OPUS_SOURCE" '
+            .conclusion == "success" and .workflow_id == 444857499 and .event == "workflow_dispatch"
+            and .head_branch == "main" and .head_repository.full_name == "josiwav/OPUS" and .head_sha == $sha'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$OPUS_ARTIFACT" | jq -e --arg run "$OPUS_SIGNING_RUN" '
+            .name == "opus-signed-release" and (.expired | not) and .workflow_run.id == ($run | tonumber)'
+          git merge-base --is-ancestor "$OPUS_SOURCE" HEAD
+          git diff --quiet "$OPUS_SOURCE" HEAD -- . ':!.github/workflows/opus-publish-142.yml'
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" | jq -e '.id == 492269996 and .tag_name == "opus-v1.4.1"'
+          [[ -z "$(git ls-remote --tags origin "refs/tags/$OPUS_TAG")" ]]
+      - uses: actions/download-artifact@v4
+        with:
+          name: opus-signed-release
+          path: release
+          run-id: ${{ env.OPUS_SIGNING_RUN }}
+          github-token: ${{ github.token }}
+      - name: Verify, stage and publish the four signed files
+        env:
+          OPUS_NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          files=(OPUS-1.4.2-arm64-foss.apk OPUS-1.4.2-universal-foss.apk opus-update.json SHA256SUMS)
+          (cd release && sha256sum --check --strict SHA256SUMS)
+          grep -Fx '7c2429bb2133fd7869970b9075d1d824380bacab64d48d16b33789abd34303f2  OPUS-1.4.2-arm64-foss.apk' release/SHA256SUMS
+          grep -Fx 'cd697ca639ee832cfbb74a8143e31a377dfc30b7929ed8e2b5d591989613cbf4  OPUS-1.4.2-universal-foss.apk' release/SHA256SUMS
+          jq -e --arg sha "$OPUS_SOURCE" --arg tag "$OPUS_TAG" '
+            .schema == 1 and .version == "1.4.2" and .versionCode == 1024 and .channel == "stable"
+            and .commit == $sha and .tag == $tag
+            and ([.apks[].name] | sort) == ["OPUS-1.4.2-arm64-foss.apk", "OPUS-1.4.2-universal-foss.apk"]
+            and all(.apks[]; .applicationId == "app.opus.music" and .distribution == "foss"
+              and .certificateSha256 == "f8372032cc26672be4e826708cecc1b3d9a07463bcbb06b6ec386f391bc9b377")
+          ' release/opus-update.json
+          grep -Fx '<!-- opus-version-code: 1024 -->' release/NOTES.md
+          [[ -n "$OPUS_NOTES" && "$OPUS_NOTES" != *'opus-version-code:'* ]]
+          printf '%s\n\n<!-- opus-version-code: 1024 -->\n' "$OPUS_NOTES" > release/public-notes.md
+          expected="$(cd release && sha256sum "${files[@]}" | jq -Rn '[inputs | split("  ") | {(.[1]): ("sha256:" + .[0])}] | add')"
+          releases() {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+              jq -es --arg tag "$OPUS_TAG" 'add | map(select(.tag_name == $tag))'
+          }
+          current="$(releases)"
+          if [[ "$(jq 'length' <<< "$current")" == 0 ]]; then
+            gh release create "$OPUS_TAG" --repo "$GITHUB_REPOSITORY" --target "$OPUS_SOURCE" \
+              --title 'OPUS 1.4.2' --draft --notes-file release/public-notes.md
+            current="$(releases)"
+          fi
+          release_id="$(jq -er --arg sha "$OPUS_SOURCE" --argjson hashes "$expected" --rawfile notes release/public-notes.md '
+            select(length == 1) | .[0] | select(.draft and (.prerelease | not) and .target_commitish == $sha
+              and .name == "OPUS 1.4.2" and (.body | rtrimstr("\n")) == ($notes | rtrimstr("\n"))
+              and all(.assets[]; .state == "uploaded" and .digest == $hashes[.name])) | .id
+          ' <<< "$current")"
+          for file in "${files[@]}"; do
+            if ! jq -e --arg name "$file" '.[0].assets | any(.name == $name)' <<< "$current" > /dev/null; then
+              gh release upload "$OPUS_TAG" "release/$file" --repo "$GITHUB_REPOSITORY"
+            fi
+          done
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" | jq -e --argjson hashes "$expected" '
+            .draft and (reduce .assets[] as $asset ({}; .[$asset.name] = $asset.digest)) == $hashes
+            and all(.assets[]; .state == "uploaded")'
+          gh release edit "$OPUS_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" | jq -e --arg tag "$OPUS_TAG" --argjson hashes "$expected" '
+            .tag_name == $tag and (.draft | not) and (.prerelease | not)
+            and (reduce .assets[] as $asset ({}; .[$asset.name] = $asset.digest)) == $hashes'
