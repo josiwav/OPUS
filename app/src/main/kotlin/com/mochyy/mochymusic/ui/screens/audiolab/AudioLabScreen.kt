@@ -1,18 +1,18 @@
-// audio lab home: big cards for the equalizer and effects, shorter ones for quality and transitions, each drawing shows its state
+// Audio Lab groups the live controls separately from output settings.
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
-import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusPanel
-import com.mochyy.mochymusic.ui.theme.OpusPage
 import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.widthIn
@@ -21,6 +21,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -84,6 +85,8 @@ import com.mochyy.mochymusic.eq.EqSettings
 import com.mochyy.mochymusic.playback.audio.AudioOutputs
 import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.ui.component.pressBounce
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -124,7 +127,7 @@ fun AudioLabScreen(
 
     val bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
     val scroller = rememberScrollState()
-    Column(Modifier.fillMaxSize().background(OpusPage).stableStatusBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(SettingsAppearance.page).stableStatusBarsPadding()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 42.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -137,7 +140,7 @@ fun AudioLabScreen(
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 680.dp).fillMaxWidth().verticalScroll(scroller)
-                    .padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = bottom + 20.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = bottom + 20.dp),
             ) {
                 val equalizer: @Composable (Modifier) -> Unit = { modifier ->
                     BigHubCard(
@@ -195,27 +198,39 @@ fun AudioLabScreen(
                     ) { PassSketch(plugged = usbDac != null) }
                 }
 
+                val shape = RoundedCornerShape(18.dp)
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
-                        .clip(RoundedCornerShape(19.dp)).background(OpusPanel),
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+                        .opusCardShadow(shape).clip(shape)
+                        .background(SettingsAppearance.card)
+                        .border(1.dp, SettingsAppearance.edge, shape),
                 ) {
                     equalizer(Modifier.weight(1f).fillMaxHeight())
-                    Box(Modifier.fillMaxHeight().padding(vertical = 12.dp).width(1.dp).background(OpusDivider))
+                    VerticalDivider(
+                        Modifier.fillMaxHeight().padding(vertical = 12.dp),
+                        color = SettingsAppearance.divider,
+                    )
                     effect(Modifier.weight(1f).fillMaxHeight())
                 }
                 Text(
                     text = stringResource(R.string.opus_audio_output_heading),
-                    color = OpusSecondaryForeground,
-                    fontSize = 14.sp,
-                    modifier = Modifier.padding(start = 3.dp, top = 16.dp, bottom = 8.dp),
+                    color = OpusForeground,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    modifier = Modifier.padding(start = 3.dp, top = 18.dp, bottom = 9.dp),
                 )
-                HorizontalDivider(color = OpusDivider)
-                qualityCard(Modifier)
-                HorizontalDivider(color = OpusDivider)
-                transition(Modifier)
-                HorizontalDivider(color = OpusDivider)
-                pass(Modifier)
-                HorizontalDivider(color = OpusDivider)
+                Column(
+                    Modifier.opusCardShadow(shape).clip(shape)
+                        .background(SettingsAppearance.card)
+                        .border(1.dp, SettingsAppearance.edge, shape)
+                        .padding(horizontal = 10.dp),
+                ) {
+                    qualityCard(Modifier)
+                    HorizontalDivider(color = SettingsAppearance.divider)
+                    transition(Modifier)
+                    HorizontalDivider(color = SettingsAppearance.divider)
+                    pass(Modifier)
+                }
             }
         }
     }
@@ -269,16 +284,27 @@ private fun BigHubCard(
     sketch: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val stageShape = RoundedCornerShape(10.dp)
     Column(
         modifier = modifier
             .pressBounce(interaction, pressedScale = 0.98f)
             .clickable(interaction, null, onClick = onClick)
-            .padding(horizontal = 13.dp, vertical = 12.dp),
+            .padding(horizontal = 11.dp, vertical = 11.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(65.dp).damageBoundary(), content = sketch)
-        Text(title, color = OpusForeground, fontWeight = FontWeight.Bold, fontSize = 18.sp, minLines = 2)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = OpusForeground, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+            Icon(painterResource(R.drawable.podium_chevron_right), null, tint = OpusForeground, modifier = Modifier.size(13.dp))
+        }
         StatusLine(status, on)
+        Spacer(Modifier.height(3.dp))
+        Box(
+            Modifier.fillMaxWidth().height(108.dp).clip(stageShape)
+                .background(SettingsAppearance.field)
+                .border(1.dp, SettingsAppearance.divider, stageShape)
+                .damageBoundary(),
+            content = sketch,
+        )
     }
 }
 
@@ -299,10 +325,14 @@ private fun SmallHubCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(title, color = OpusForeground, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-            Text(status.uppercase(), color = OpusSecondaryForeground, fontFamily = FontFamily.Monospace, fontSize = 10.sp)
+            Text(title, color = OpusForeground, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            Text(status, color = OpusSecondaryForeground, fontSize = 11.sp)
         }
-        Box(Modifier.width(92.dp).height(38.dp).damageBoundary(), content = sketch)
+        Box(
+            Modifier.width(72.dp).height(39.dp).padding(end = 5.dp)
+                .clip(RoundedCornerShape(9.dp)).background(SettingsAppearance.field).damageBoundary(),
+            content = sketch,
+        )
         Icon(
             painter = painterResource(R.drawable.podium_chevron_right),
             contentDescription = null,
@@ -400,6 +430,15 @@ private fun BoxScope.FxSketch(active: Boolean) {
         )
         val layout = measurer.measure("FX", style)
         val topLeft = Offset((size.width - layout.size.width) / 2f, (size.height - layout.size.height) / 2f)
+        val depth = 5.dp.toPx()
+        for (layer in 4 downTo 1) {
+            val fraction = layer / 4f
+            drawText(
+                layout,
+                color = sketch.copy(alpha = 0.14f + 0.25f * (1f - fraction)),
+                topLeft = topLeft + Offset(depth * fraction, -depth * fraction),
+            )
+        }
         drawText(layout, color = sketch, topLeft = topLeft)
         if (glow > 0.01f) {
             val sweep = (time.value * 0.35f) % 1f

@@ -76,23 +76,27 @@ internal fun LazyListScope.libraryShelfCards(
 
     item(key = "${key}_categories") {
         Spacer(modifier = Modifier.height(spaceAbove))
-        LibraryCardGrid(
-            listOf(
-                LibraryCardEntry(stringResource(R.string.songs), data.songs.size, data.songs.take(4).map { it.song.thumbnailUrl }, {
-                    navController.navigate("auto_playlist/$key")
-                }),
-                LibraryCardEntry(stringResource(R.string.lib_playlist), data.playlists.size, data.playlists.take(2).flatMap { it.thumbnails }, {
-                    navController.navigate("library/$key/playlists")
-                }),
-                LibraryCardEntry(stringResource(R.string.albums), data.albums.size, data.albums.take(4).map { it.thumbnailUrl }, {
-                    navController.navigate("library/$key/albums")
-                }),
+        LibraryShelfSummary(
+            songs = LibraryCardEntry(
+                stringResource(R.string.songs), data.songs.size, data.songs.take(4).map { it.song.thumbnailUrl },
+                { navController.navigate("auto_playlist/$key") }, icon = { OpusLibraryIcon(R.drawable.podium_note) },
+            ),
+            collections = listOf(
+                LibraryCardEntry(
+                    stringResource(R.string.lib_playlist), data.playlists.size, data.playlists.take(2).flatMap { it.thumbnails },
+                    { navController.navigate("library/$key/playlists") }, icon = { OpusLibraryIcon(R.drawable.podium_playlist_play) },
+                ),
+                LibraryCardEntry(
+                    stringResource(R.string.albums), data.albums.size, data.albums.take(4).map { it.thumbnailUrl },
+                    { navController.navigate("library/$key/albums") }, icon = { OpusLibraryIcon(R.drawable.podium_album) },
+                ),
                 LibraryCardEntry(
                     stringResource(R.string.lib_artist),
                     data.artists.size,
                     data.artists.take(4).map { it.artist.thumbnailUrl },
                     { navController.navigate("library/$key/artists") },
                     roundCovers = true,
+                    icon = { OpusLibraryIcon(R.drawable.podium_person) },
                 ),
             ),
         )
@@ -120,6 +124,7 @@ internal fun LazyListScope.libraryShelfCards(
                 onClick = { navController.navigate("auto_playlist/${key}_liked") },
                 sharedElementKey = "playlist-${key}_liked",
                 art = { LikedCover(it) },
+                leadingIcon = R.drawable.podium_favorite,
                 modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
             )
             Spacer(modifier = Modifier.height(10.dp))

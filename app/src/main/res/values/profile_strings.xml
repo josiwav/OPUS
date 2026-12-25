@@ -10,6 +10,7 @@
 
     <!-- Profile Header & ID Card -->
     <string name="profile_joined_at">joined at %1$s</string>
+    <string name="profile_listening_recap">Listening recap</string>
     <string name="profile_pull_down_cd">Pull down</string>
     <string name="profile_swipe_down_hint">swipe down here!!</string>
     <string name="profile_scratch_hint">scratch!</string>

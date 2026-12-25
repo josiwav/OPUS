@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
@@ -191,6 +190,7 @@ private fun OrbitIndicator(settings: EightDSettings) {
 
     // the angle is only read in draw, so the turning dot repaints this box and never recomposes the card
     val stageLine = LabColors.StageLine
+    val orbitInk = LabColors.Primary
     Canvas(Modifier.fillMaxWidth().height(148.dp).damageBoundary()) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val radius = minOf(size.width * 0.34f, size.height * 0.43f)
@@ -213,20 +213,20 @@ private fun OrbitIndicator(settings: EightDSettings) {
             center.y + sin(radians) * orbitRadius,
         )
         drawLine(
-            color = Color.White.copy(alpha = if (settings.enabled) 0.32f else 0.12f),
+            color = orbitInk.copy(alpha = if (settings.enabled) 0.32f else 0.12f),
             start = center,
             end = source,
             strokeWidth = 1.dp.toPx(),
         )
         drawCircle(
-            color = Color.White.copy(alpha = if (settings.enabled) 1f else 0.35f),
+            color = orbitInk.copy(alpha = if (settings.enabled) 1f else 0.35f),
             radius = 5.dp.toPx(),
             center = source,
         )
 
         val headsetRadius = radius * 0.22f
         drawArc(
-            color = Color.White,
+            color = orbitInk,
             startAngle = 200f,
             sweepAngle = 140f,
             useCenter = false,
@@ -235,12 +235,12 @@ private fun OrbitIndicator(settings: EightDSettings) {
             style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
         )
         drawRoundRect(
-            color = Color.White,
+            color = orbitInk,
             topLeft = Offset(center.x - headsetRadius, center.y - 2.dp.toPx()),
             size = Size(5.dp.toPx(), 13.dp.toPx()),
         )
         drawRoundRect(
-            color = Color.White,
+            color = orbitInk,
             topLeft = Offset(center.x + headsetRadius - 5.dp.toPx(), center.y - 2.dp.toPx()),
             size = Size(5.dp.toPx(), 13.dp.toPx()),
         )

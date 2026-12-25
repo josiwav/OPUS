@@ -2,8 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
-import com.mochyy.mochymusic.constants.DefaultCoverRadius
 import com.mochyy.mochymusic.ui.theme.OpusPage
+import com.mochyy.mochymusic.constants.DefaultCoverRadius
+import com.mochyy.mochymusic.ui.component.LocalRedesignedSettings
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.widget.Toast
 import androidx.compose.animation.Crossfade
@@ -45,7 +47,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -178,11 +179,15 @@ fun CustomisationScreen(navController: NavController) {
     val startInset = sideInsets.calculateStartPadding(direction)
     val endInset = sideInsets.calculateEndPadding(direction)
     val titles = CustomiseSection.entries.associateWith { stringResource(it.titleRes) }
-    val shown = CustomiseSection.entries.filter { it.available && it.matches(query, titles.getValue(it)) }
+    val shown = CustomiseSection.entries.sortedBy { if (it == CustomiseSection.THEME) -1 else it.ordinal }
+        .filter { it.available && it.matches(query, titles.getValue(it)) }
     val scroll = rememberScrollState()
     val settingsScroll = remember(scroll, statusTop) { SettingsScroll(scroll, statusTop + 16.dp) }
 
-    CompositionLocalProvider(LocalSettingsScroll provides settingsScroll) {
+    CompositionLocalProvider(
+        LocalSettingsScroll provides settingsScroll,
+        LocalRedesignedSettings provides true,
+    ) {
         BoxWithConstraints(
             contentAlignment = Alignment.TopCenter,
             modifier = Modifier
@@ -270,7 +275,7 @@ fun CustomisationScreen(navController: NavController) {
                     shown.forEachIndexed { index, section ->
                         if (index > 0) SectionRule()
                         Box(Modifier.highlightTarget(section.keys)) {
-                            CustomiseSectionContent(section, fontSectionState, bleedPager = !landscape)
+                            CustomiseSectionContent(section, fontSectionState, bleedPager = false)
                         }
                     }
                 }
@@ -343,6 +348,8 @@ private fun AppearanceSection() {
         ),
         selectedIndex = modes.indexOf(mode),
         onSelect = { mode = modes[it] },
+        height = 39.dp,
+        rectangular = true,
     )
 }
 
@@ -378,7 +385,7 @@ private fun GestureSection() {
             style = TextStyle(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
+                fontSize = 16.sp,
                 letterSpacing = (-0.05).em,
             ),
             color = OpusForeground,
@@ -443,11 +450,7 @@ private fun Modifier.highlightTarget(keys: List<String>): Modifier {
 
 @Composable
 private fun SectionRule() {
-    HorizontalDivider(
-        thickness = 1.dp,
-        color = OpusForeground.copy(alpha = 0.1f),
-        modifier = Modifier.padding(top = 18.dp, bottom = 20.dp),
-    )
+    Spacer(Modifier.height(13.dp))
 }
 
 @Composable
@@ -464,7 +467,7 @@ private fun SwipeCard(
             title,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
+            fontSize = 15.sp,
             letterSpacing = (-0.02).em,
             color = LabColors.Primary,
         )
@@ -472,14 +475,13 @@ private fun SwipeCard(
             subtitle,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
+            fontSize = 12.sp,
             color = LabColors.Secondary,
             modifier = Modifier.padding(top = 2.dp),
         )
-        Spacer(Modifier.height(20.dp))
-        // the demo runs edge to edge, like the mock: the row slides off the card's side
-        SwipePreview(action, toRight, Modifier.bleedHorizontally(CardPadding))
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(9.dp))
+        SwipePreview(action, toRight, Modifier.clip(RoundedCornerShape(7.dp)))
+        Spacer(Modifier.height(9.dp))
         ActionDropdown(action) {
             sheets.show {
                 ActionPicker(selected = action) { picked ->
@@ -497,8 +499,8 @@ private fun ActionDropdown(action: SongSwipeAction, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .height(38.dp)
+            .clip(RoundedCornerShape(8.dp))
             .background(LabColors.Row)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp),
@@ -576,7 +578,7 @@ private fun PlayerGestureCard() {
             stringResource(R.string.customise_player_gestures),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
+            fontSize = 15.sp,
             letterSpacing = (-0.02).em,
             color = LabColors.Primary,
         )
@@ -595,6 +597,7 @@ private fun PlayerGestureCard() {
             checked = anywhere,
             onCheckedChange = setAnywhere,
         )
+        HorizontalDivider(color = SettingsAppearance.divider)
         LabToggleRow(
             title = stringResource(R.string.customise_swipe_up_follows),
             subtitle = stringResource(R.string.customise_swipe_up_follows_desc),

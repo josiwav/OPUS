@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -11,6 +13,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +70,7 @@ import com.mochyy.mochymusic.constants.PlayerNavBarDefault
 import com.mochyy.mochymusic.constants.PlayerNavBarKey
 import com.mochyy.mochymusic.constants.PlayerStatusBarDefault
 import com.mochyy.mochymusic.constants.PlayerStatusBarKey
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
@@ -358,13 +362,15 @@ private fun EffectCard(
         modifier = modifier
             .fillMaxWidth()
             .height(StyleCardHeight)
+            .opusCardShadow(CardShape)
             .clip(CardShape)
-            .background(LabColors.Card),
+            .background(LabColors.Card)
+            .border(1.dp, SettingsAppearance.edge, CardShape),
     ) {
         PreviewFrame(
             modifier = Modifier.align(Alignment.BottomEnd),
             width = previewWidth,
-            top = 58.dp,
+            top = 37.dp,
             floating = floatingPreview,
             playerPreview = playerPreview,
             content = preview,
@@ -373,13 +379,13 @@ private fun EffectCard(
         AppSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 18.dp),
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 7.dp),
         )
         Column(
             modifier = Modifier.padding(
                 start = CardTextInset,
-                top = 52.dp,
-                end = previewWidth + 30.dp,
+                top = 49.dp,
+                end = previewWidth + 24.dp,
             ),
             content = content,
         )
@@ -389,7 +395,7 @@ private fun EffectCard(
                 style = CardValueStyle,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = CardTextInset, bottom = 24.dp),
+                    .padding(start = CardTextInset, bottom = 14.dp),
             )
         }
     }

@@ -3,8 +3,10 @@
 package com.mochyy.mochymusic.ui.screens.devices
 
 import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,8 +16,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -26,6 +30,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +52,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
@@ -56,7 +62,11 @@ import com.mochyy.mochymusic.link.phone.PhoneLinkHost
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.PopupSheetState
-import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
+import com.mochyy.mochymusic.ui.component.LocalRedesignedSettings
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.screens.update.SheetPrimaryButton
+import androidx.compose.runtime.CompositionLocalProvider
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.delay
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
@@ -68,9 +78,10 @@ const val DeviceIntegrationRoute = "device_integration"
 fun PopupSheetState.showDeviceIntegration(link: DevicesLink) {
     var sheet: PopupSheetHandle? = null
     sheet = showWithHandle(
-        buttonBar = { SheetButton(stringResource(R.string.tv_done), Modifier.fillMaxWidth()) { sheet?.dismiss() } },
+        themedSurface = { SettingsAppearance.page },
+        buttonBar = { SheetPrimaryButton(stringResource(R.string.tv_done), { sheet?.dismiss() }, blue = true) },
     ) {
-        DeviceIntegrationContent(link)
+        CompositionLocalProvider(LocalRedesignedSettings provides true) { DeviceIntegrationContent(link) }
     }
 }
 
@@ -131,28 +142,33 @@ private fun ColumnScope.DeviceIntegrationContent(link: DevicesLink) {
         AddDevicesBox(full = devices.size >= PhoneLinkHost.MaxDevices) { sheets.showAddDevice(link) }
 
         Spacer(Modifier.height(22.dp))
-        GroupLabel(stringResource(R.string.devices_options).uppercase())
-        Card {
+        GroupLabel(stringResource(R.string.devices_options), prominent = true)
+        Card(redesigned = true) {
             ToggleRow(
                 icon = Icons.Rounded.CastConnected,
                 title = stringResource(R.string.devices_stay_reachable),
                 detail = stringResource(R.string.devices_stay_reachable_detail),
                 checked = stays,
+                compact = true,
             ) {
                 link.host.staysReachable = it
                 stays = it
             }
+            HorizontalDivider(Modifier.padding(start = 48.dp, end = 10.dp), color = SettingsAppearance.divider)
             ToggleRow(
                 icon = Icons.Rounded.Notifications,
                 title = stringResource(R.string.tv_link_notify),
                 detail = stringResource(R.string.tv_link_notify_detail),
                 checked = notify,
+                compact = true,
             ) { link.host.notifySync = it }
+            HorizontalDivider(Modifier.padding(start = 48.dp, end = 10.dp), color = SettingsAppearance.divider)
             ToggleRow(
                 icon = Icons.AutoMirrored.Rounded.QueueMusic,
                 title = stringResource(R.string.devices_in_player_menu),
                 detail = stringResource(R.string.devices_in_player_menu_detail),
                 checked = menuShown,
+                compact = true,
             ) { link.host.showInPlayerMenu = it }
         }
         Spacer(Modifier.height(12.dp))
@@ -162,22 +178,22 @@ private fun ColumnScope.DeviceIntegrationContent(link: DevicesLink) {
 // the phone and a tv drawn small, over what the link is for
 @Composable
 private fun HeroCard() {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(MenuRowSurface)
-            .padding(16.dp),
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 125.dp).opusCardShadow(CardShape)
+            .clip(CardShape).background(SettingsAppearance.card)
+            .border(1.dp, SettingsAppearance.edge, CardShape).padding(13.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        LinkPicture(Modifier.width(112.dp).height(40.dp), scale = 0.9f, centered = false)
-        Spacer(Modifier.height(10.dp))
+        LinkPicture(Modifier.width(114.dp).height(65.dp), scale = 0.87f, centered = false)
+        Spacer(Modifier.width(8.dp))
         Text(
             stringResource(R.string.devices_hero),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
             color = OpusForeground,
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -196,7 +212,7 @@ private fun DeviceRow(
         Modifier
             .fillMaxWidth()
             .clip(CardShape)
-            .background(MenuRowSurface)
+            .background(SettingsAppearance.card)
             .clickable(onClick = onOpen)
             .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -265,34 +281,43 @@ internal fun statusOf(device: PairedDevice, live: LiveDevice?, steering: Boolean
 // the dashed box under the list that opens "add device"; greyed out once the phone has all it keeps
 @Composable
 private fun AddDevicesBox(full: Boolean, onClick: () -> Unit) {
-    val edge = OpusForeground.copy(alpha = if (full) 0.15f else 0.35f)
-    Column(
+    val edge = SettingsAppearance.edge
+    val ink = opusColor(Color(0xFF9CC8FF), Color(0xFF1259C7)).copy(alpha = if (full) 0.4f else 1f)
+    val plate = opusColor(Color(0xFF293B56), Color(0xFFE9F1FC))
+    Row(
         Modifier
             .fillMaxWidth()
             .clip(CardShape)
+            .background(SettingsAppearance.card)
             .drawBehind {
-                val stroke = 1.5.dp.toPx()
+                val stroke = 1.dp.toPx()
                 drawRoundRect(
                     color = edge,
                     topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
                     size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
                     cornerRadius = CornerRadius(22.dp.toPx()),
-                    style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx(), 7.dp.toPx()))),
+                    style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx()))),
                 )
             }
             .clickable(enabled = !full, onClick = onClick)
-            .padding(vertical = 18.dp, horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .padding(vertical = 13.dp, horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Add, contentDescription = null, tint = OpusForeground.copy(alpha = if (full) 0.3f else 0.8f), modifier = Modifier.size(22.dp))
-        Spacer(Modifier.height(4.dp))
+        Box(
+            Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(plate),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Add, contentDescription = null, tint = ink, modifier = Modifier.size(17.dp))
+        }
         Text(
             stringResource(if (full) R.string.devices_full else R.string.devices_add_more),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 13.sp,
-            color = OpusForeground.copy(alpha = if (full) 0.4f else 0.8f),
+            color = ink,
+            modifier = Modifier.weight(1f),
         )
+        Icon(painterResource(R.drawable.podium_chevron_right), null, tint = ink, modifier = Modifier.size(13.dp))
     }
 }

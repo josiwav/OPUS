@@ -105,6 +105,7 @@ fun SubSettingsScaffold(
     backLabel: String? = null,
     /** a small mark beside the title, like a beta tag; it fades as the title shrinks into the bar */
     titleBadge: (@Composable () -> Unit)? = null,
+    redesigned: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -143,11 +144,13 @@ fun SubSettingsScaffold(
     }
 
     val pageColor = OpusBackground
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier.fillMaxSize()
+            .then(if (redesigned) Modifier.background(SettingsAppearance.page) else Modifier),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-
                 .verticalScroll(scrollState)
                 .padding(horizontal = PagePadding)
         ) {
@@ -160,7 +163,10 @@ fun SubSettingsScaffold(
                 Spacer(modifier = Modifier.height(SearchBarHeight + 16.dp))
             }
 
-            CompositionLocalProvider(LocalSettingsScroll provides settingsScroll) { content() }
+            CompositionLocalProvider(
+                    LocalSettingsScroll provides settingsScroll,
+                    LocalRedesignedSettings provides redesigned,
+                ) { content() }
 
             Spacer(modifier = Modifier.height(bottomInset.calculateBottomPadding() + 24.dp))
         }

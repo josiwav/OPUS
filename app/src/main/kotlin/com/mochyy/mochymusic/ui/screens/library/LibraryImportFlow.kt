@@ -46,8 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.importer.PlaylistFileFormat
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButton
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButtonStyle
 import com.mochyy.mochymusic.importer.account.AccountImportState
 import com.mochyy.mochymusic.importer.account.AccountService
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
@@ -60,9 +58,7 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.onSignInTick
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BehindScale
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BrowserSpring
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.LinkImportPage
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnboardingBrowserSheet
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderListPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSetupPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.SyncOptionsPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.WhatToSyncPage
@@ -82,7 +78,7 @@ private enum class ImportStep { Providers, ProviderSetup, WhatToSync, SyncOption
 /** Opens the import sheet over whatever is showing: the onboarding's import pages, in one sheet. */
 fun PopupSheetState.showLibraryImportSheet() {
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(fullBleed = true, themedSurface = { Onb.Page }) {
+    sheet = showWithHandle(fullBleed = true, themedSurface = { LibraryImportSurface }) {
         LibraryImportFlow(onClose = { sheet?.dismiss() }, onFile = { showPlaylistFileSheet(it) })
     }
 }
@@ -237,22 +233,14 @@ private fun LibraryImportFlow(onClose: () -> Unit, onFile: (PlaylistFileFormat) 
                 modifier = Modifier.fillMaxSize(),
             ) { current ->
                 when (current) {
-                    ImportStep.Providers -> ProviderListPage(
+                    ImportStep.Providers -> LibraryImportProviders(
                         onPick = { service ->
                             vm.startProvider(service)
                             go(ImportStep.ProviderSetup)
                         },
                         onBack = ::back,
                         onPasteLink = { go(ImportStep.Link) },
-                        fileImports = {
-                            PlaylistFileFormat.entries.forEach { format ->
-                                OnbButton(
-                                    stringResource(format.buttonText),
-                                    onClick = { onFile(format) },
-                                    style = OnbButtonStyle.Secondary,
-                                )
-                            }
-                        },
+                        onFile = onFile,
                     )
 
                     ImportStep.Link -> LinkImportPage(

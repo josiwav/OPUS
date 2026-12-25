@@ -3,7 +3,8 @@
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
 import com.mochyy.mochymusic.ui.theme.OpusAccent
-import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedContent
@@ -18,6 +19,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -36,6 +38,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,18 +61,20 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 internal val StorageCard: Color
-        @Composable get() = opusColor(Color(0xFF1C1C1E), OpusPanel)
+        @Composable get() = SettingsAppearance.card
 internal val StorageTrack: Color
         @Composable get() = opusColor(Color(0xFF3A3A3C), Color(0xFFDBE2EC))
 internal val StorageMuted: Color
@@ -109,12 +115,15 @@ internal fun formatSize(bytes: Long): String {
 
 @Composable
 internal fun StorageCardColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(17.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .opusCardShadow(shape, opacity = 0.05f)
+            .clip(shape)
             .background(StorageCard)
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+            .border(1.dp, SettingsAppearance.edge, shape)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
         content = content,
     )
 }
@@ -175,7 +184,7 @@ internal fun LegendRow(color: Color, label: String, size: String?) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         LegendSwatch(color)
         Spacer(Modifier.width(10.dp))
-        Text(label, style = storageText(17f, FontWeight.SemiBold), modifier = Modifier.weight(1f), maxLines = 1)
+        Text(label, style = storageText(12f, FontWeight.SemiBold), modifier = Modifier.weight(1f))
         if (size != null) {
             AnimatedContent(
                 targetState = size,
@@ -273,6 +282,31 @@ internal fun StepSlider(
 
 /** a full-width pill with its label in the middle, danger ones are written in red */
 @Composable
+internal fun StorageActionGroup(
+    modifier: Modifier = Modifier,
+    grouped: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(17.dp)
+    val surface = if (grouped) {
+        Modifier.opusCardShadow(shape).clip(shape)
+            .background(StorageCard).border(1.dp, SettingsAppearance.edge, shape)
+    } else {
+        Modifier
+    }
+    Column(
+        modifier.fillMaxWidth().then(surface),
+        verticalArrangement = Arrangement.spacedBy(if (grouped) 0.dp else 10.dp),
+        content = content,
+    )
+}
+
+@Composable
+internal fun StorageDivider() {
+    HorizontalDivider(Modifier.padding(horizontal = 13.dp), color = SettingsAppearance.divider)
+}
+
+@Composable
 internal fun StorageActionButton(
     label: String,
     onClick: () -> Unit,
@@ -281,8 +315,32 @@ internal fun StorageActionButton(
     danger: Boolean = false,
     enabled: Boolean = true,
     icon: Int? = null,
+    grouped: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val foreground = if (danger) StorageDanger else OpusForeground
+    val click = Modifier.clickable(
+        interactionSource = interaction,
+        indication = RemoteFocus,
+        enabled = enabled,
+        onClick = onClick,
+    )
+    if (grouped) {
+        Row(
+            modifier.fillMaxWidth().heightIn(min = 47.dp).then(click)
+                .graphicsLayer { alpha = if (enabled) 1f else 0.50f }
+                .padding(horizontal = 13.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = storageText(13f, FontWeight.SemiBold, foreground, -0.3f))
+                if (detail != null) Text(detail, style = storageText(11f, FontWeight.Medium, StorageMuted, 0f))
+            }
+            Icon(painterResource(R.drawable.podium_chevron_right), null, Modifier.size(13.dp), tint = OpusForeground)
+        }
+        return
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -293,10 +351,9 @@ internal fun StorageActionButton(
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clip(CircleShape)
             .background(StorageCard)
-            .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
+            .then(click)
             .padding(horizontal = 20.dp, vertical = 9.dp),
     ) {
-        val foreground = if (danger) StorageDanger else OpusForeground
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (icon != null) androidx.compose.material3.Icon(
                 androidx.compose.ui.res.painterResource(icon), null, Modifier.size(17.dp), tint = foreground,

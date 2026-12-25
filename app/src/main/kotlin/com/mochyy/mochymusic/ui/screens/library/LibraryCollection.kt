@@ -9,7 +9,6 @@ package com.mochyy.mochymusic.ui.screens.library
 import com.mochyy.mochymusic.utils.rememberArtistPortrait
 
 import androidx.compose.ui.platform.LocalConfiguration
-import com.mochyy.mochymusic.ui.component.detail.CircleAction
 import java.text.Collator
 import java.time.LocalDateTime
 import java.util.Locale
@@ -37,7 +36,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -107,7 +106,6 @@ data class CollectionEntry(
     val sharedElementKey: String? = null,
 )
 
-private const val GridColumns = 2
 private val TileShape = RoundedCornerShape(14.dp)
 
 private sealed interface CollectionRow<out T> {
@@ -121,6 +119,10 @@ private sealed interface CollectionRow<out T> {
         override val key = "i_${entry.id}"
     }
 
+    class Featured<T>(val item: T, val entry: CollectionEntry) : CollectionRow<T> {
+        override val key = "f_${entry.id}"
+    }
+
     class Tiles<T>(override val key: String, val tiles: List<Pair<T, CollectionEntry>>) : CollectionRow<T>
 }
 
@@ -132,7 +134,6 @@ private class CollectionLayout<T>(
     val firstRowOf: Map<String, Int>,
     val count: Int,
     val totalSeconds: Int,
-    // tints the page and sits in the collapsed pill, like the other pages without a cover of their own
     val coverUrl: String?,
 )
 
@@ -143,6 +144,7 @@ private fun <T> layoutOf(
     gridColumns: Int?,
     addedAt: (T) -> LocalDateTime?,
     locale: Locale,
+    featured: Boolean,
     secondsOf: ((T) -> Int)?,
 ): CollectionLayout<T> {
     val pairs = items.map { it to toEntry(it) }
@@ -163,7 +165,10 @@ private fun <T> layoutOf(
     val ordered = if (gridColumns != null) {
         visible.sortedWith(compareByDescending<Pair<T, CollectionEntry>> { addedAt(it.first) }.thenBy { it.second.id })
             .also { entries ->
-                entries.chunked(gridColumns).forEach { chunk ->
+                if (featured) {
+                    entries.firstOrNull()?.let { (item, entry) -> rows += CollectionRow.Featured(item, entry) }
+                }
+                entries.drop(if (featured) 1 else 0).chunked(gridColumns).forEach { chunk ->
                     rows += CollectionRow.Tiles("t_${chunk.first().second.id}", chunk)
                 }
             }
@@ -201,7 +206,7 @@ fun <T> LibraryCollectionPage(
     onMenu: (T) -> Unit,
     navController: NavController,
     addedAt: (T) -> LocalDateTime?,
-    initiallyGrid: Boolean = false,
+    initiallyGrid: Boolean = true,
     tileMenu: Boolean = false,
     headerActions: (@Composable () -> Unit)? = null,
     roundCovers: Boolean = false,
@@ -214,7 +219,17 @@ fun <T> LibraryCollectionPage(
     val activeRecordings = (playerConnection?.activeRecordingIds ?: idle).collectAsState()
     val isPlaying = (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsState()
     val (savedGrid, setGrid) = rememberPreference(booleanPreferencesKey("libraryGrid_$pageKey"), defaultValue = initiallyGrid)
-    val gridColumns = GridColumns.takeIf { savedGrid }
+    val design = when (pageKey) {
+        "albums" -> LibraryCollectionDesign.Albums
+        "artists" -> LibraryCollectionDesign.Artists
+        else -> LibraryCollectionDesign.Playlists
+    }
+    val gridColumns = when {
+        !savedGrid -> null
+        design == LibraryCollectionDesign.Albums -> 1
+        LocalConfiguration.current.screenWidthDp < 330 -> 2
+        else -> 3
+    }
     val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
@@ -226,9 +241,9 @@ fun <T> LibraryCollectionPage(
     // a letter picked on the rail glides in just under the collapsed bar instead of hiding behind it
     val glide = rememberIndexGlide(listState, landing = indexLandingUnderBar())
 
-    val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, locale) {
+    val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, locale, design) {
         value = withContext(Dispatchers.Default) {
-            layoutOf(items, toEntry, query.text, gridColumns, addedAt, locale, secondsOf)
+            layoutOf(items, toEntry, query.text, gridColumns, addedAt, locale, featured = design != LibraryCollectionDesign.Albums, secondsOf = secondsOf)
         }
     }
 
@@ -243,10 +258,12 @@ fun <T> LibraryCollectionPage(
     }.orEmpty()
 
     PlaylistDetailScaffold(
-        useLibraryHeaderBackdrop = true,
+        sideBySide = false,
         headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
-        coverUrl = shown?.coverUrl,
+        coverUrl = null,
+        headerArtworkUrl = shown?.coverUrl,
+        modifier = Modifier.libraryCollectionBackdrop(design, shown?.coverUrl),
         lazyListState = listState,
         onBackClick = { navController.navigateUp() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
@@ -256,6 +273,13 @@ fun <T> LibraryCollectionPage(
         topBarOverride = searchBar,
         roundCapsule = true,
         headerHeight = playlistCompactHeaderHeight(),
+        topBarTrailingWidth = 108.dp,
+        topBarTrailing = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                LibraryCollectionSearchButton(onClick = { searching = true })
+                ViewSwitch(grid = savedGrid, onChange = setGrid, accent = libraryCollectionAccent(design))
+            }
+        },
         overlay = {
             if (shown != null && shown.sections.size > 1 && !searching) {
                 LibraryIndexRail(
@@ -270,18 +294,6 @@ fun <T> LibraryCollectionPage(
         },
     ) {
         if (!searching) item(key = "collection_header", contentType = "header") {
-            val playlists = pageKey == "playlists"
-            val controls: @Composable () -> Unit = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (playlists) ViewSwitch(grid = savedGrid, onChange = setGrid)
-                    CircleAction(
-                        icon = R.drawable.podium_search,
-                        contentDescription = stringResource(R.string.opus_search_collection),
-                        onClick = { searching = true },
-                    )
-                    if (!playlists) ViewSwitch(grid = savedGrid, onChange = setGrid)
-                }
-            }
             PlaylistHeader(
                 title = title,
                 creators = emptyList(),
@@ -289,8 +301,6 @@ fun <T> LibraryCollectionPage(
                 isPlaying = false,
                 compact = true,
                 aboveActions = headerActions,
-                actionsStart = controls.takeIf { playlists },
-                titleEnd = controls.takeUnless { playlists },
             )
         }
 
@@ -304,17 +314,18 @@ fun <T> LibraryCollectionPage(
             }
         }
 
-        items(
+        itemsIndexed(
             items = shown.rows,
-            key = { it.key },
-            contentType = { row ->
+            key = { _, row -> row.key },
+            contentType = { _, row ->
                 when (row) {
                     is CollectionRow.Letter -> "letter"
                     is CollectionRow.Single -> "row"
+                    is CollectionRow.Featured -> "feature"
                     is CollectionRow.Tiles -> "tiles"
                 }
             },
-        ) { row ->
+        ) { index, row ->
             when (row) {
                 is CollectionRow.Letter -> GeneratedGroupHeader(row.section.label)
                 is CollectionRow.Single -> rowWrapper(row.item) {
@@ -334,7 +345,21 @@ fun <T> LibraryCollectionPage(
                         songId = entry.songId,
                     )
                 }
-                is CollectionRow.Tiles -> Row(
+                is CollectionRow.Featured -> LibraryFeaturedCollection(
+                    entry = row.entry,
+                    design = design,
+                    onOpen = { onOpen(row.item, shown.ordered) },
+                    onMenu = { onMenu(row.item) },
+                )
+                is CollectionRow.Tiles -> if (design == LibraryCollectionDesign.Albums) {
+                    val (item, entry) = row.tiles.single()
+                    LibraryAlbumFeature(
+                        entry = entry,
+                        artOnStart = index % 2 == 0,
+                        onOpen = { onOpen(item, shown.ordered) },
+                        onMenu = { onMenu(item) },
+                    )
+                } else Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxWidth()
                         .padding(horizontal = 20.dp)
@@ -351,7 +376,7 @@ fun <T> LibraryCollectionPage(
                         )
                     }
                     // the last row's tiles stay the size of a full row's
-                    repeat((gridColumns ?: GridColumns) - row.tiles.size) { Spacer(Modifier.weight(1f)) }
+                    repeat((gridColumns ?: row.tiles.size) - row.tiles.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -374,25 +399,25 @@ internal fun listeningTime(totalSeconds: Int): String {
 
 // the grid and list switch at the end of the buttons, the one showing a step brighter
 @Composable
-private fun ViewSwitch(grid: Boolean, onChange: (Boolean) -> Unit) {
+private fun ViewSwitch(grid: Boolean, onChange: (Boolean) -> Unit, accent: Color) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(OpusForeground.copy(alpha = 0.08f)).padding(3.dp),
+        modifier = Modifier.clip(RoundedCornerShape(9.dp)).background(OpusForeground.copy(alpha = 0.06f)).padding(3.dp),
     ) {
-        ViewSwitchButton(R.drawable.grid_view, stringResource(R.string.lib_view_grid), selected = grid) { onChange(true) }
-        ViewSwitchButton(R.drawable.list, stringResource(R.string.lib_view_list), selected = !grid) { onChange(false) }
+        ViewSwitchButton(R.drawable.grid_view, stringResource(R.string.lib_view_grid), selected = grid, accent = accent) { onChange(true) }
+        ViewSwitchButton(R.drawable.list, stringResource(R.string.lib_view_list), selected = !grid, accent = accent) { onChange(false) }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ViewSwitchButton(icon: Int, description: String, selected: Boolean, onClick: () -> Unit) {
+private fun ViewSwitchButton(icon: Int, description: String, selected: Boolean, accent: Color, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(26.dp)
-            .clip(CircleShape)
-            .background(OpusForeground.copy(alpha = if (selected) 0.22f else 0f))
+            .size(width = 28.dp, height = 26.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(accent.copy(alpha = if (selected) 0.16f else 0f))
             .combinedClickable(onClick = onClick),
     ) {
         Icon(

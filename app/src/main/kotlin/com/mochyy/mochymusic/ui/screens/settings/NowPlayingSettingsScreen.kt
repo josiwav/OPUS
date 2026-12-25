@@ -75,15 +75,16 @@ fun NowPlayingSettingsScreen(navController: NavController) {
     var query by remember { mutableStateOf("") }
 
     SubSettingsScaffold(
+        redesigned = true,
         title = stringResource(R.string.settings_now_playing),
         onBack = { navController.navigateUp() },
         searchBar = { SubSettingsSearchBar(query = query, onQueryChange = { query = it }) },
     ) {
-        SettingsSection(stringResource(R.string.settings_on_the_player), badgeItems().matching(query))
-        SettingsSection(stringResource(R.string.settings_section_lyrics), lyricsItems().matching(query))
-        SettingsSection(stringResource(R.string.settings_section_videos), videoItems().matching(query))
-        SettingsSection(stringResource(R.string.settings_section_canvas), canvasItems(navController).matching(query))
-        SettingsSection(stringResource(R.string.settings_related), relatedItems(navController).matching(query))
+        SettingsSection(stringResource(R.string.settings_on_the_player), badgeItems().matching(query), rowVerticalPadding = 7.dp)
+        SettingsSection(stringResource(R.string.settings_section_lyrics), lyricsItems().matching(query), rowVerticalPadding = 9.dp)
+        SettingsSection(stringResource(R.string.settings_section_videos), videoItems().matching(query), rowVerticalPadding = 5.dp)
+        SettingsSection(stringResource(R.string.settings_section_canvas), canvasItems(navController).matching(query), rowVerticalPadding = 3.dp)
+        SettingsSection(stringResource(R.string.settings_related), relatedItems(navController).matching(query), rowVerticalPadding = 3.dp)
         Spacer(Modifier.height(140.dp))
     }
 }
@@ -259,6 +260,7 @@ private fun videoQualityItem(): SettingsItem {
         searchText = title,
         icon = rememberVectorPainter(Icons.Rounded.HighQuality),
         iconShape = CircleShape,
+        trailingContent = { NextArrow() },
         onClick = { overlay.showVideoQualitySheet(selected = quality, onSelect = onQuality) },
     )
 }
@@ -298,6 +300,7 @@ private fun canvasItems(navController: NavController): List<SettingsItem> {
                     onSelect = { onCanvasOrderChange(CanvasOrder.entries[it]) },
                     contentDescription = stringResource(R.string.canvas_order),
                     modifier = Modifier.padding(top = 8.dp),
+                    compact = true,
                 )
             },
             icon = painterResource(R.drawable.podium_sparkle),

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ui.screens.audiolab.LevelFollower
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberLabTime
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberOnScreen
+import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberPicturesHeld
 import com.mochyy.mochymusic.ui.screens.audiolab.trackOnScreen
 import kotlin.math.abs
@@ -39,7 +40,8 @@ internal fun TransitionPicture(style: TransitionStyle, overlap: Float, active: B
     val held = rememberPicturesHeld(onScreen)
     val time = rememberLabTime(held) { active }
     val level = remember { LevelFollower() }
-    val tools = remember { PictureTools() }
+    val ink = LabColors.Primary
+    val tools = remember(ink) { PictureTools(ink) }
 
     Canvas(Modifier.fillMaxSize().trackOnScreen(onScreen)) {
         level.update(0.016f)
@@ -60,7 +62,7 @@ internal fun TransitionPicture(style: TransitionStyle, overlap: Float, active: B
         val sweep = left + ((time.value * 0.16f) % 1f * 1.3f - 0.15f) * wide
         val breath = 0.94f + 0.1f * level.level * on
 
-        drawWaveBars(shape, sweep, glow = on, breath = breath)
+        drawWaveBars(ink, shape, sweep, glow = on, breath = breath)
         if (style == TransitionStyle.CrossMix) drawKnot(tools, shape, time.value, on, level.punch)
         drawCrossLines(tools, shape, alpha = 0.5f + 0.3f * on)
     }
@@ -87,7 +89,7 @@ private class Shape(
 }
 
 // paths, strokes and the glow kept between frames so a moving picture doesn't build them again every frame
-private class PictureTools {
+private class PictureTools(val ink: Color) {
     val upper = Path()
     val lower = Path()
     val strands = List(3) { Path() }
@@ -119,8 +121,8 @@ private class PictureTools {
         glowCenter = center
         glowRadius = radius
         return Brush.radialGradient(
-            0f to Color.White,
-            0.45f to Color.White.copy(alpha = 0.35f),
+            0f to ink,
+            0.45f to ink.copy(alpha = 0.35f),
             1f to Color.Transparent,
             center = center,
             radius = radius,
@@ -129,7 +131,7 @@ private class PictureTools {
 }
 
 // the two songs as rounded bars filling the bow tie, dimmer and shorter as each one fades
-private fun DrawScope.drawWaveBars(shape: Shape, sweep: Float, glow: Float, breath: Float) {
+private fun DrawScope.drawWaveBars(ink: Color, shape: Shape, sweep: Float, glow: Float, breath: Float) {
     val step = 4.5.dp.toPx()
     val barWidth = 1.8.dp.toPx()
     val wide = shape.right - shape.left
@@ -147,7 +149,7 @@ private fun DrawScope.drawWaveBars(shape: Shape, sweep: Float, glow: Float, brea
         val edge = smoothStep((u / 0.08f).coerceIn(0f, 1f)) * smoothStep(((1f - u) / 0.08f).coerceIn(0f, 1f))
         val reach = max(shape.half * open * loud * (breath + 0.14f * near), tiny)
         val alpha = ((0.22f + 0.5f * open) * edge + 0.35f * near).coerceAtMost(1f)
-        drawLine(Color.White.copy(alpha = alpha), Offset(x, shape.cy - reach), Offset(x, shape.cy + reach), barWidth, StrokeCap.Round)
+        drawLine(ink.copy(alpha = alpha), Offset(x, shape.cy - reach), Offset(x, shape.cy + reach), barWidth, StrokeCap.Round)
     }
 }
 
@@ -166,8 +168,8 @@ private fun DrawScope.drawCrossLine(tools: PictureTools, path: Path, shape: Shap
         x = min(x + step, shape.right)
         path.lineTo(x, shape.cy - sign * shape.half * shape.opening(x))
     }
-    drawPath(path, Color.White.copy(alpha = alpha * 0.1f), style = tools.haze)
-    drawPath(path, Color.White.copy(alpha = alpha), style = tools.line)
+    drawPath(path, tools.ink.copy(alpha = alpha * 0.1f), style = tools.haze)
+    drawPath(path, tools.ink.copy(alpha = alpha), style = tools.line)
 }
 
 // crossmix: a soft light where the songs meet, breathing with the beat, and three strands weaving through it
@@ -190,8 +192,8 @@ private fun DrawScope.drawKnot(tools: PictureTools, shape: Shape, time: Float, o
             val bell = square(1f - d * d)
             path.lineTo(x, shape.cy + shape.half * 0.5f * bell * sin(d * 7.5f + phase))
         }
-        drawPath(path, Color.White.copy(alpha = 0.05f + 0.04f * on), style = tools.strandHaze)
-        drawPath(path, Color.White.copy(alpha = 0.14f + 0.16f * on), style = tools.strand)
+        drawPath(path, tools.ink.copy(alpha = 0.05f + 0.04f * on), style = tools.strandHaze)
+        drawPath(path, tools.ink.copy(alpha = 0.14f + 0.16f * on), style = tools.strand)
     }
 }
 

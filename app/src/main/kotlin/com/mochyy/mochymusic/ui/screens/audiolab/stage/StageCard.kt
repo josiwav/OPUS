@@ -19,6 +19,7 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.stage.StageSettings
 import com.mochyy.mochymusic.eq.stage.StageSource
 import com.mochyy.mochymusic.ui.screens.audiolab.EffectCard
+import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
 import com.mochyy.mochymusic.ui.screens.audiolab.PictureCanvas
@@ -53,6 +54,7 @@ internal fun StageCard(viewModel: AudioLabViewModel, onOpen: () -> Unit) {
 @Composable
 private fun StagePicture(settings: StageSettings) {
     val on by animateFloatAsState(if (settings.enabled) 1f else 0f, tween(400), label = "stageCardOn")
+    val roomInk = LabColors.Primary
     PictureCanvas { t, clock ->
         // a slow sway rather than a spin, so it still reads as the same room
         val yaw = DefaultCameraYaw + sin(t * 0.35f) * 22f * (0.4f + 0.6f * on)
@@ -73,6 +75,6 @@ private fun StagePicture(settings: StageSettings) {
                 spread = if (o.source == StageSource.Ambience) o.width * min(3f, box.width * 0.35f) / (box.width / 2) else 0f,
             )
         }
-        drawStage(view, marks, settings.listener, selected = null, on = on, compact = true)
+        drawStage(view, marks, settings.listener, selected = null, on = on, compact = true, roomInk = roomInk)
     }
 }

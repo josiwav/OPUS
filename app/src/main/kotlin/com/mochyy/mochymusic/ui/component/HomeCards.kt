@@ -391,9 +391,11 @@ fun HomeTrackRow(
     coverModifier: Modifier = Modifier,
     /** A song's id: marks the row when the song is downloaded or an imported file. */
     songId: String? = null,
+    coverSize: Dp = HomeRowHeight,
+    compact: Boolean = false,
 ) = HomeTrackRow(
     thumbnailUrl, title, subtitle, isActive, { isPlaying }, onClick, onLongClick, onMoreClick, modifier,
-    rank, coverShape, coverModifier, songId,
+    rank, coverShape, coverModifier, songId, coverSize, compact,
 )
 
 // isPlaying is read only inside the cover's indicator, so a play or pause doesn't recompose every row
@@ -413,11 +415,13 @@ fun HomeTrackRow(
     coverShape: Shape = RoundedCornerShape((HomeCardCornerRadius * 0.56f).coerceIn(0.dp, 20.dp)),
     coverModifier: Modifier = Modifier,
     songId: String? = null,
+    coverSize: Dp = HomeRowHeight,
+    compact: Boolean = false,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .height(homeRowHeight())
+            .height(if (compact) homeRowHeight().coerceAtLeast(54.dp) else homeRowHeight())
             .combinedClickable(
                 interactionSource = null,
                 indication = TrackRowHighlight,
@@ -436,7 +440,7 @@ fun HomeTrackRow(
         }
         Box(
             modifier = coverModifier
-                .size(HomeRowHeight)
+                .size(coverSize)
                 .clip(coverShape)
                 .background(BoneColor),
         ) {
@@ -451,12 +455,12 @@ fun HomeTrackRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 13.dp),
+                .padding(horizontal = if (compact) 8.dp else 13.dp),
         ) {
             TitleWithMarks(
                 text = title,
                 songId = songId,
-                style = HomeCardTitleStyle.copy(fontSize = 15.sp),
+                style = HomeCardTitleStyle.copy(fontSize = if (compact) 13.sp else 15.sp),
                 color = OpusForeground,
             )
             if (!subtitle.isNullOrEmpty()) {

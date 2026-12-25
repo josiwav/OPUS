@@ -8,6 +8,8 @@ import com.mochyy.mochymusic.utils.displayArtwork
 import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -284,7 +286,7 @@ fun OnlineSearchResult(
                                     onClick = { onItemClick(top) },
                                     onLongClick = { onItemLongClick(top) },
                                 )
-                                Spacer(modifier = Modifier.height(22.dp))
+                                Spacer(modifier = Modifier.height(16.dp))
                             }
                         }
 
@@ -293,11 +295,11 @@ fun OnlineSearchResult(
                             val rows = section.items.filter { it.id != top?.id }
                             if (rows.isNotEmpty()) {
                                 // a row's own rule already closes the previous section
-                                val ruleAbove = !renderedSection
+                                val ruleAbove = !renderedSection && top == null
                                 renderedSection = true
                                 item(key = "summary_header_${index}_${section.title}") {
                                     SearchSectionHeader(
-                                        title = if (index == 0) stringResource(R.string.search_exact_matches) else section.title,
+                                        title = section.title,
                                         ruleAbove = ruleAbove,
                                     )
                                 }
@@ -381,6 +383,7 @@ fun OnlineSearchResult(
                 SearchCategoryRow(
                     categories = SearchCategories.map { stringResource(it.first) },
                     selectedIndex = selectedIndex,
+                    segmented = true,
                     onSelect = { index -> viewModel.filter.value = SearchCategories[index].second },
                 )
             }
@@ -401,6 +404,7 @@ fun OnlineSearchResult(
                 SearchCategoryRow(
                     categories = SearchCategories.map { stringResource(it.first) },
                     selectedIndex = selectedIndex,
+                    segmented = true,
                     onSelect = { index -> viewModel.filter.value = SearchCategories[index].second },
                 )
             },
@@ -512,17 +516,20 @@ private fun TopResultCard(
             .joinToString("  •  ")
     }
 
+    val artwork = item.displayArtwork()
+    val color by rememberCoverThemeColor(artwork)
+    val tint = color ?: Color(0xFF653F52)
+    val shape = RoundedCornerShape(17.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = SearchHorizontalPadding)
-            .clip(RoundedCornerShape(16.dp))
-            .background(SearchColors.Tile)
-            .border(1.dp, Color.White.copy(alpha = 0.44f), RoundedCornerShape(16.dp))
+            .opusCardShadow(shape, radius = 6.dp, offset = 3.dp, opacity = 0.11f)
+            .clip(shape)
+            .background(Brush.horizontalGradient(listOf(tint, Color(0xFF251C24))))
+            .border(1.dp, Color.White.copy(alpha = 0.19f), shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
-
-        val artwork = item.displayArtwork()
         if (artwork != null) {
             AsyncImage(
                 model = artwork.resize(256, 256),
@@ -531,7 +538,7 @@ private fun TopResultCard(
                 modifier = Modifier
                     .matchParentSize()
                     .graphicsLayer {
-                        alpha = 0.78f
+                        alpha = 0.5f
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                             renderEffect = com.mochyy.mochymusic.ui.component.BlurEffectCache.get(
                                 70f,
@@ -546,20 +553,22 @@ private fun TopResultCard(
                     .background(
                         Brush.verticalGradient(
                             0f to Color.White.copy(alpha = 0.16f),
-                            0.55f to Color.Black.copy(alpha = 0.18f),
+                            0.55f to Color.Black.copy(alpha = 0.40f),
                             1f to Color.Black.copy(alpha = 0.55f),
                         )
                     )
             )
         }
 
+        val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360 ||
+            androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
         Row(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(if (narrow) 10.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SearchArtwork(
                 url = artwork,
-                size = 86.dp,
+                size = if (narrow) 60.dp else 104.dp,
                 circle = item is ArtistItem,
                 corner = 8.dp,
                 sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),
@@ -572,16 +581,16 @@ private fun TopResultCard(
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                    color = SearchColors.Primary,
-                    maxLines = 1,
+                    color = Color.White,
+                    maxLines = if (narrow) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = detail,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                    color = SearchColors.Secondary,
-                    maxLines = 1,
+                    color = Color.White.copy(alpha = 0.77f),
+                    maxLines = if (narrow) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -590,7 +599,7 @@ private fun TopResultCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Box(
                     modifier = Modifier
-                        .size(46.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                         .background(Color.White)
                         .clickable(onClick = onClick),
@@ -602,7 +611,7 @@ private fun TopResultCard(
                         ),
                         contentDescription = null,
                         tint = Color.Black,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(19.dp),
                     )
                 }
             }
@@ -694,7 +703,7 @@ private fun ResultRow(
         ) {
             SearchArtwork(
                 url = item.displayArtwork(),
-                size = 46.dp,
+                size = 43.dp,
                 circle = item is ArtistItem,
                 sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),
             )

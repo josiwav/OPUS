@@ -10,6 +10,7 @@ package com.mochyy.mochymusic.ui.screens.library
 
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.heightIn
@@ -250,21 +251,26 @@ fun LibraryHomeScreen(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding).padding(top = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            OpusLibraryShortcut(R.drawable.history, stringResource(R.string.history), { tab = LibraryTab.History })
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OpusLibraryShortcut(
+                                    R.drawable.history, stringResource(R.string.history),
+                                    { tab = LibraryTab.History }, Modifier.weight(1f),
+                                )
                                 OpusLibraryShortcut(
                                     R.drawable.download, stringResource(R.string.lib_transfer_download_title),
                                     { openTransfer(TransferKind.Downloads) }, Modifier.weight(1f),
                                 )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OpusLibraryShortcut(
                                     R.drawable.playlist_add, stringResource(R.string.import_playlist),
                                     openImportSheet, Modifier.weight(1f),
                                 )
+                                OpusLibraryShortcut(
+                                    R.drawable.podium_note, stringResource(R.string.library_tab_local),
+                                    { tab = LibraryTab.Local }, Modifier.weight(1f), showChevron = true,
+                                )
                             }
-                            OpusLibraryShortcut(
-                                R.drawable.podium_note, stringResource(R.string.library_tab_local),
-                                { tab = LibraryTab.Local }, showChevron = true,
-                            )
                         }
                     }
                 }
@@ -415,12 +421,12 @@ private fun LazyListScope.libraryAllTab(
     }
 
     item(key = "categories") {
-        LibraryCardGrid(
-            listOf(
-                LibraryCardEntry(
-                    stringResource(R.string.songs), songs.size, songs.take(4).map { it.song.thumbnailUrl },
-                    { navController.navigate("library/songs") }, icon = { OpusLibraryIcon(R.drawable.podium_note) },
-                ),
+        LibraryShelfSummary(
+            songs = LibraryCardEntry(
+                stringResource(R.string.songs), songs.size, songs.take(4).map { it.song.thumbnailUrl },
+                { navController.navigate("library/songs") }, icon = { OpusLibraryIcon(R.drawable.podium_note) },
+            ),
+            collections = listOf(
                 LibraryCardEntry(
                     stringResource(R.string.playlists), playlists, playlistCovers,
                     { navController.navigate("library/playlists") }, icon = { OpusLibraryIcon(R.drawable.podium_playlist_play) },
@@ -460,6 +466,7 @@ private fun LazyListScope.libraryAllTab(
                 onClick = { navController.navigate("auto_playlist/liked") },
                 sharedElementKey = "playlist-liked",
                 art = { LikedCover(it) },
+                leadingIcon = R.drawable.podium_favorite,
                 modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
             )
         }
@@ -501,7 +508,7 @@ private fun playShelf(
 
 
 @Composable
-private fun OpusLibraryIcon(icon: Int) {
+internal fun OpusLibraryIcon(icon: Int) {
     Icon(painterResource(icon), contentDescription = null, tint = OpusAccentForeground, modifier = Modifier.size(18.dp))
 }
 
@@ -513,12 +520,14 @@ private fun OpusLibraryShortcut(
     modifier: Modifier = Modifier,
     showChevron: Boolean = false,
 ) {
+    val shape = RoundedCornerShape(15.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 54.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(SearchColors.Tile)
+            .heightIn(min = 42.dp)
+            .clip(shape)
+            .background(LibraryCardSurface)
+            .border(1.dp, LibraryCardBorder, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -527,7 +536,7 @@ private fun OpusLibraryShortcut(
         OpusLibraryIcon(icon)
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             color = OpusForeground,
             modifier = Modifier.weight(1f),

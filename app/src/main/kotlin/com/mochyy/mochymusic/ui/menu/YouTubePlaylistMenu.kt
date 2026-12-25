@@ -355,6 +355,7 @@ fun YouTubePlaylistMenu(
     ) {
         item {
             NewActionGrid(
+                collectionActions = true,
                 actions = buildList {
                     if (true) {
                         playlist.playEndpoint?.let { playEndpoint ->
@@ -422,6 +423,8 @@ fun YouTubePlaylistMenu(
 
         item {
             Material3MenuGroup(
+                joined = true,
+                spacious = true,
                 items = listOfNotNull(
                     if (true) {
                         Material3MenuItemData(
@@ -530,6 +533,8 @@ fun YouTubePlaylistMenu(
 
         item {
             Material3MenuGroup(
+                joined = true,
+                spacious = true,
                 items = buildList {
                     if (songs.isNotEmpty()) {
                         add(

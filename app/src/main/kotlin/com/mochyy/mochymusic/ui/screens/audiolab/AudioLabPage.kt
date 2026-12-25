@@ -5,6 +5,10 @@ package com.mochyy.mochymusic.ui.screens.audiolab
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.component.LocalRedesignedSettings
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import android.os.Build
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -108,17 +112,50 @@ fun AudioLabPage(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     art: (@Composable BoxScope.(hidden: State<Boolean>) -> Unit)? = null,
+    redesigned: Boolean = false,
+    pageTitle: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
     val statusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
+    val page = if (redesigned) SettingsAppearance.page else OpusBackground
+
+    if (redesigned) {
+        SubSettingsScaffold(
+            title = pageTitle ?: "${title.first} ${title.second}",
+            onBack = onBack,
+            modifier = modifier,
+            backLabel = stringResource(R.string.opus_audio_lab),
+            redesigned = true,
+        ) {
+            if (art != null) {
+                val onScreen = rememberOnScreen()
+                val hidden = remember(onScreen) { derivedStateOf { !onScreen.value } }
+                LabCard(Modifier.trackOnScreen(onScreen), padding = 13.dp) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 124.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(title.first, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = OpusForeground)
+                            Text(title.second, fontFamily = InterFontFamily, fontWeight = FontWeight.Black, fontSize = 54.sp, color = OpusForeground)
+                        }
+                        Box(Modifier.weight(1.35f).height(128.dp)) { art(hidden) }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+            content()
+        }
+        return
+    }
 
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             // what shows round the backdrop's edges as it shrinks back
-            .background(OpusBackground),
+            .background(page),
     ) {
         val wide = maxWidth > ContentMaxWidth + SideMargin * 2
         // on a tablet the title lines up with the sheet's content, not the screen's edge
@@ -156,7 +193,10 @@ fun AudioLabPage(
                 val settingsScroll = remember(scroll, statusTop) { SettingsScroll(scroll, statusTop + 88.dp) }
                 // its own layer: scrolling repaints the sheet, not the backdrop and title behind it
                 Box(Modifier.fillMaxSize().graphicsLayer()) {
-                    CompositionLocalProvider(LocalSettingsScroll provides settingsScroll) {
+                    CompositionLocalProvider(
+                        LocalSettingsScroll provides settingsScroll,
+                        LocalRedesignedSettings provides redesigned,
+                    ) {
                         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
                             Spacer(Modifier.height(headerDp))
                             Column(
@@ -165,7 +205,7 @@ fun AudioLabPage(
                                     // black to the bottom even when there's little on the page
                                     .heightIn(min = viewport - headerDp + SheetCorner)
                                     // drawn round, never clipped: a two-corner clip is a path, and compose drops every touch past 8192 px down a path
-                                    .background(OpusBackground, SheetShape),
+                                    .background(page, SheetShape),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Column(
@@ -229,6 +269,55 @@ private fun LabBackdrop(scroll: ScrollState, headerHeight: Int, content: @Compos
     )
 }
 
+@Composable
+internal fun AudioSummary(label: String, value: String, description: String?, icon: Int) {
+    val shape = RoundedCornerShape(20.dp)
+    val tile = RoundedCornerShape(21.dp)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 181.dp).opusCardShadow(shape)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        opusColor(Color(0xFF2A2A2E), Color(0xFFFAFAFB)),
+                        opusColor(Color(0xFF1D1D20), Color(0xFFE8E8ED)),
+                    ),
+                ),
+            )
+            .border(1.dp, SettingsAppearance.edge, shape)
+            .padding(horizontal = 17.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val compactValue = value.length > 14
+        Column(Modifier.weight(1f)) {
+            Text(label, color = LabColors.Secondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(3.dp))
+            Text(
+                value, color = OpusForeground, fontSize = if (compactValue) 23.sp else 37.sp,
+                lineHeight = if (compactValue) 26.sp else 40.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.7).sp,
+            )
+            if (description != null) {
+                Spacer(Modifier.height(5.dp))
+                Text(description, color = LabColors.Secondary, fontSize = 11.sp)
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Box(
+            Modifier.weight(0.66f).height(106.dp).padding(horizontal = 5.dp)
+                .graphicsLayer { rotationZ = -8f }
+                .opusCardShadow(tile, radius = 7.dp, offset = 4.dp, opacity = 0.14f)
+                .background(SettingsAppearance.field, tile)
+                .border(1.dp, SettingsAppearance.edge, tile)
+                .padding(7.dp)
+                .border(1.dp, SettingsAppearance.edge, RoundedCornerShape(15.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(icon), null, tint = OpusForeground, modifier = Modifier.size(42.dp))
+        }
+    }
+}
+
 /** a section's name over its group, grey and bold, as in the mocks */
 @Composable
 fun LabSheetTitle(text: String, modifier: Modifier = Modifier) {
@@ -236,23 +325,28 @@ fun LabSheetTitle(text: String, modifier: Modifier = Modifier) {
         text,
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
+        fontSize = if (LocalRedesignedSettings.current) 14.sp else 22.sp,
         letterSpacing = (-0.02).em,
         color = LabColors.Secondary,
-        modifier = modifier.padding(start = 4.dp, top = 6.dp, bottom = 12.dp),
+        modifier = modifier.padding(start = 5.dp, top = 4.dp, bottom = 8.dp),
     )
 }
 
 /** the rounded group a section's rows sit in */
 @Composable
 fun LabGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val redesigned = LocalRedesignedSettings.current
+    val shape = RoundedCornerShape(if (redesigned) 16.dp else 30.dp)
+    val surface = if (redesigned) SettingsAppearance.card else opusColor(Color(0xFF1A1A1C), Color(0xFFF0F3F7))
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(30.dp))
-            .background(opusColor(Color(0xFF1A1A1C), Color(0xFFF0F3F7)))
-            .padding(12.dp),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            .then(if (redesigned) Modifier.opusCardShadow(shape) else Modifier)
+            .clip(shape)
+            .background(surface)
+            .then(if (redesigned) Modifier.border(1.dp, SettingsAppearance.edge, shape) else Modifier)
+            .padding(if (redesigned) 1.dp else 12.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(if (redesigned) 0.dp else 8.dp),
         content = content,
     )
 }

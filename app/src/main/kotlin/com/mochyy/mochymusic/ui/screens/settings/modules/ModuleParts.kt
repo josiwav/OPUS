@@ -5,7 +5,7 @@ package com.mochyy.mochymusic.ui.screens.settings.modules
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusDivider
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -253,61 +253,38 @@ private fun DonePill(onClick: () -> Unit) {
 
 /** an empty slot drawn in dashes with a square plus in it: there's room for a module here */
 @Composable
-internal fun DashedSlot(text: String, onClick: () -> Unit, compact: Boolean = false) {
-    val strokeColor = opusColor(Color.White.copy(alpha = 0.32f), OpusDivider)
-    Column(
+internal fun DashedSlot(text: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    val strokeColor = SettingsAppearance.edge
+    val ink = opusColor(Color(0xFFA3CAFF), Color(0xFF1856B5))
+    val plate = opusColor(Color(0xFF263856), Color(0xFFE5EDFA))
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(ModuleRowColor)
+            .clip(shape)
+            .background(SettingsAppearance.card)
             .drawBehind {
-                val inset = 1.dp.toPx()
+                val inset = 0.5.dp.toPx()
                 drawRoundRect(
                     color = strokeColor,
                     topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
                     size = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2),
-                    cornerRadius = CornerRadius(23.dp.toPx()),
-                    style = Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14.dp.toPx(), 10.dp.toPx()))),
+                    cornerRadius = CornerRadius(14.dp.toPx()),
+                    style = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx()))),
                 )
             }
             .clickable(onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = if (compact) 16.dp else 22.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (compact) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PlusSquare(size = 40.dp)
-                Spacer(Modifier.width(14.dp))
-                Text(text, fontFamily = InterFontFamily, fontSize = 16.sp, color = OpusForeground)
-            }
-        } else {
-            Text(text, fontFamily = InterFontFamily, fontSize = 19.sp, letterSpacing = (-0.3).sp, color = OpusForeground)
-            Spacer(Modifier.height(14.dp))
-            PlusSquare(size = 52.dp)
+        Box(
+            Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(plate),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.podium_add), null, Modifier.size(17.dp), tint = ink)
         }
+        Text(text, fontFamily = InterFontFamily, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink, modifier = Modifier.weight(1f))
+        Icon(painterResource(R.drawable.podium_chevron_right), null, Modifier.size(12.dp), tint = ink)
     }
-}
-
-// the mock's outlined square with a thin plus
-@Composable
-private fun PlusSquare(size: Dp) {
-    val ink = OpusForeground
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * 0.2f))
-            .drawBehind {
-                val stroke = 1.2.dp.toPx()
-                drawRoundRect(
-                    color = ink.copy(alpha = 0.75f),
-                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
-                    size = androidx.compose.ui.geometry.Size(this.size.width - stroke, this.size.height - stroke),
-                    cornerRadius = CornerRadius(this.size.minDimension * 0.2f),
-                    style = Stroke(stroke),
-                )
-                val arm = this.size.minDimension * 0.32f
-                val c = center
-                drawLine(ink, c.copy(x = c.x - arm), c.copy(x = c.x + arm), stroke)
-                drawLine(ink, c.copy(y = c.y - arm), c.copy(y = c.y + arm), stroke)
-            },
-    )
 }

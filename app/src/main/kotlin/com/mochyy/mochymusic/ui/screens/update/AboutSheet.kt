@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +43,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.border
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -59,7 +68,8 @@ import com.mochyy.mochymusic.core.updater.OpusRepository
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.pressBounce
-import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
@@ -233,7 +243,10 @@ private val Licenses =
 //  this guy promote the app
 fun PopupSheetState.showAboutSheet() {
     val popup = this
-    show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
+    showWithHandle(
+        themedSurface = { SettingsAppearance.page },
+        buttonBar = { SheetPrimaryButton(stringResource(R.string.done), popup::dismiss, blue = true) },
+    ) {
         AboutSheetContent(popup)
     }
 }
@@ -263,7 +276,10 @@ private fun PopupSheetState.showTermsSheet() {
 
 private fun PopupSheetState.showLicenseSheet() {
     val popup = this
-    show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
+    showWithHandle(
+        themedSurface = { SettingsAppearance.page },
+        buttonBar = { SheetPrimaryButton(stringResource(R.string.done), popup::dismiss, blue = true) },
+    ) {
         LicenseSheetContent(popup = popup)
     }
 }
@@ -320,16 +336,59 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
                     .padding(top = room),
         ) {
             Spacer(Modifier.height(18.dp))
+            val heroShape = RoundedCornerShape(21.dp)
+            val dark = LocalOpusDarkTheme.current
+            val highlight = opusColor(Color(0xFF4C4C50), Color(0xFFE6E6EA))
+            val mid = opusColor(Color(0xFF1B1B1D), Color(0xFFE6E6EA))
+            val rim = opusColor(Color(0xFF626265), Color.White)
+            val insetShape = RoundedCornerShape(16.dp)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
+                    .opusCardShadow(heroShape, radius = 9.dp, offset = 4.dp, opacity = 0.10f)
+                    .clip(heroShape)
+                    .background(Brush.linearGradient(listOf(highlight, mid, highlight, mid)))
+                    .border(1.dp, rim, heroShape)
+                    .drawWithCache {
+                        val w = size.width
+                        val h = size.height
+                        val ribbons = listOf(
+                            Path().apply {
+                                moveTo(0f, 0f)
+                                lineTo(w * 0.44f, 0f)
+                                quadraticTo(w * 0.28f, h * 0.34f, 0f, h * 0.58f)
+                                close()
+                            },
+                            Path().apply {
+                                moveTo(w, h * 0.43f)
+                                lineTo(w, h)
+                                lineTo(w * 0.50f, h)
+                                quadraticTo(w * 0.64f, h * 0.75f, w, h * 0.43f)
+                                close()
+                            },
+                        )
+                        val sheen = Brush.linearGradient(
+                            listOf(Color.White.copy(alpha = 0.17f), Color.Transparent, Color.White.copy(alpha = 0.10f)),
+                            end = Offset(w, h),
+                        )
+                        onDrawBehind {
+                            if (dark) ribbons.forEach { ribbon ->
+                                drawPath(ribbon, sheen)
+                                drawPath(ribbon, rim.copy(alpha = 0.4f), style = Stroke(1.dp.toPx()))
+                            }
+                        }
+                    }
+                    .padding(5.dp)
+                    .border(1.dp, rim.copy(alpha = 0.68f), insetShape)
+                    .padding(horizontal = 15.dp, vertical = 22.dp),
             ) {
                 Box(
                     modifier =
                         Modifier
-                            .size(76.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(MenuRowSurface),
+                            .size(65.dp)
+                            .opusCardShadow(RoundedCornerShape(15.dp), opacity = 0.14f)
+                            .clip(RoundedCornerShape(15.dp))
+                            .background(SettingsAppearance.card),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -338,14 +397,14 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
                         ),
                         contentDescription = stringResource(R.string.app_name),
                         tint = Color.Unspecified,
-                        modifier = Modifier.size(65.dp),
+                        modifier = Modifier.size(47.dp),
                     )
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(
                     text = stringResource(R.string.about_app),
-                    fontSize = 36.sp,
-                    lineHeight = 38.sp,
+                    fontSize = 29.sp,
+                    lineHeight = 33.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-1.4).sp,
                 )
@@ -357,46 +416,39 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
                     letterSpacing = (-0.4).sp,
                     color = com.mochyy.mochymusic.ui.theme.OpusForeground.copy(alpha = 0.9f),
                 )
-            }
-
-            Spacer(Modifier.height(18.dp))
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(MenuRowSurface)
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-            ) {
+                Spacer(Modifier.height(11.dp))
                 Text(
                     text = stringResource(R.string.about_app_description),
-                    fontSize = 15.sp,
-                    lineHeight = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.4).sp,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    textAlign = TextAlign.Center,
+                    color = OpusSecondaryForeground,
                 )
             }
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(15.dp))
             SectionHeader(stringResource(R.string.about_actions))
             Spacer(Modifier.height(8.dp))
-            AboutPillRow(
-                text = stringResource(R.string.opus_about_github),
-                onClick = { context.openUrl(OpusRepositoryUrl) },
-            )
-            Spacer(Modifier.height(8.dp))
-            AboutPillRow(
-                text = stringResource(R.string.terms_of_use_title),
-                onClick = { popup.showTermsSheet() },
-            )
+            AboutActionGroup {
+                AboutPillRow(
+                    text = stringResource(R.string.opus_about_github),
+                    onClick = { context.openUrl(OpusRepositoryUrl) },
+                )
+                AboutActionDivider()
+                AboutPillRow(
+                    text = stringResource(R.string.terms_of_use_title),
+                    onClick = { popup.showTermsSheet() },
+                )
+            }
             Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.opus_origin_credits))
             Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AboutActionGroup {
                 AboutPillRow(
                     text = "Mochy Music — realidkroo",
                     onClick = { context.openUrl("https://github.com/realidkroo/mochy-music") },
                 )
+                AboutActionDivider()
                 AboutPillRow(
                     text = "PODIUM — GHOSTxASR",
                     onClick = { context.openUrl(ORIGINAL_PROJECT_URL) },
@@ -414,9 +466,10 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
                     url = "$OpusRepositoryUrl/blob/main/LICENSE",
                     assetPath = Gpl3Asset,
                 )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AboutActionGroup {
                 LicenseCard(
                     entry = offlineGplEntry,
+                    grouped = true,
                     onClick = {
                         popup.showLicenseTextSheet(
                             tag = offlineGplEntry.tag,
@@ -426,8 +479,10 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
                         )
                     },
                 )
-                AboutCardButton(
+                AboutActionDivider()
+                AboutPillRow(
                     text = stringResource(R.string.about_more_license),
+                    accent = opusColor(Color(0xFFAAC7FF), Color(0xFF1757C9)),
                     onClick = { popup.showLicenseSheet() },
                 )
             }
@@ -590,79 +645,63 @@ private fun SectionHeader(title: String) {
 }
 
 @Composable
-private fun AboutPillRow(
-    text: String,
-    onClick: () -> Unit,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        contentAlignment = Alignment.CenterStart,
-        modifier =
-            Modifier
-                .pressBounce(interaction, pressedScale = 0.97f)
-                .fillMaxWidth()
-                .height(44.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MenuRowSurface)
-                .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-                .padding(horizontal = 18.dp),
-    ) {
-        Text(
-            text = text,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.4).sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+private fun AboutActionGroup(content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(15.dp)
+    Column(
+        Modifier.fillMaxWidth().opusCardShadow(shape, radius = 9.dp, offset = 4.dp, opacity = 0.10f)
+            .clip(shape).background(SettingsAppearance.card).border(1.dp, SettingsAppearance.edge, shape),
+        content = content,
+    )
 }
 
 @Composable
-private fun AboutCardButton(
+private fun AboutActionDivider() {
+    HorizontalDivider(Modifier.padding(start = 12.dp), color = SettingsAppearance.divider)
+}
+
+@Composable
+private fun AboutPillRow(
     text: String,
     onClick: () -> Unit,
+    accent: Color = OpusForeground,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    Box(
-        contentAlignment = Alignment.CenterStart,
-        modifier =
-            Modifier
-                .pressBounce(interaction, pressedScale = 0.97f)
-                .fillMaxWidth()
-                .height(54.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(MenuRowSurface)
-                .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-                .padding(horizontal = 18.dp),
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.pressBounce(interaction, pressedScale = 0.97f)
+            .fillMaxWidth().heightIn(min = 43.dp)
+            .background(SettingsAppearance.card)
+            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Text(
-            text = text,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.4).sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            text = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = accent,
+            modifier = Modifier.weight(1f),
         )
+        Icon(painterResource(R.drawable.podium_chevron_right), null, tint = OpusSecondaryForeground, modifier = Modifier.size(12.dp))
     }
 }
 
 @Composable
 private fun LicenseCard(
     entry: LicenseEntry,
+    grouped: Boolean = false,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(16.dp)
+    val surface = if (grouped) Modifier else Modifier
+        .opusCardShadow(shape, radius = 9.dp, offset = 4.dp, opacity = 0.11f)
+        .clip(shape).background(SettingsAppearance.card).border(1.dp, SettingsAppearance.edge, shape)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             Modifier
                 .pressBounce(interaction, pressedScale = 0.98f)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(MenuRowSurface)
+                .then(surface)
                 .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = 12.dp, vertical = 13.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -670,9 +709,11 @@ private fun LicenseCard(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.2).sp,
-                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
+                color = OpusSecondaryForeground,
+                modifier = Modifier.background(SettingsAppearance.field, RoundedCornerShape(5.dp))
+                    .padding(horizontal = 6.dp, vertical = 3.dp),
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = entry.title,
                 fontSize = 15.sp,
@@ -699,14 +740,14 @@ private fun ArrowBadge() {
         contentAlignment = Alignment.Center,
         modifier =
             Modifier
-                .size(20.dp)
+                .size(28.dp)
                 .clip(CircleShape)
-                .background(OpusForeground.copy(alpha = 0.16f)),
+                .background(opusColor(Color(0xFF222E45), Color(0xFFE7EFFE))),
     ) {
         Icon(
             painter = painterResource(R.drawable.arrow_forward),
             contentDescription = null,
-            tint = OpusForeground.copy(alpha = 0.85f),
+            tint = opusColor(Color(0xFF9CC3FF), Color(0xFF2058B4)),
             modifier = Modifier.size(12.dp),
         )
     }

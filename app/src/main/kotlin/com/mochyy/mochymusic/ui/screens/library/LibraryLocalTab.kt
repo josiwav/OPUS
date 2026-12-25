@@ -7,12 +7,14 @@
 package com.mochyy.mochymusic.ui.screens.library
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
@@ -24,15 +26,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import com.mochyy.mochymusic.ui.screens.search.SearchHorizontalPadding
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.opusColor
+import androidx.compose.ui.graphics.Color
 
 internal fun LazyListScope.libraryLocalTab(
     data: ShelfTabData,
@@ -78,30 +81,31 @@ internal fun LazyListScope.libraryLocalTab(
     }
 }
 
-/** How many files came in from the phone, in a big light number, under the way to add more. */
+/** Keeps the local-file count beside the entry point for the file picker. */
 @Composable
 private fun LocalImportCard(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     LocalCard(onClick = onClick, modifier = modifier) {
-        LocalCardTitle(stringResource(R.string.lib_local_import_here))
-        Spacer(modifier = Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 70.dp)) {
+            Column(Modifier.weight(1f)) {
+                LocalCardTitle(stringResource(R.string.lib_local_import_here))
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.lib_local_imported_from_local),
+                    color = SearchColors.Secondary,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                )
+            }
+            Spacer(Modifier.width(10.dp))
             Text(
                 text = count.toString(),
-                color = SearchColors.Secondary,
-                style = TextStyle(
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.Thin,
-                    fontSize = 44.sp,
-                    lineHeight = 44.sp,
-                ),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.lib_local_imported_from_local),
-                color = SearchColors.Secondary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(bottom = 7.dp),
+                color = SearchColors.Primary,
+                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
+                modifier = Modifier.background(
+                    opusColor(Color(0xFF2C2C30), Color(0xFFE7E7ED)),
+                    RoundedCornerShape(12.dp),
+                ).padding(horizontal = 10.dp, vertical = 8.dp),
             )
         }
     }
@@ -109,13 +113,16 @@ private fun LocalImportCard(count: Int, onClick: () -> Unit, modifier: Modifier 
 
 @Composable
 private fun LocalCard(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(SearchColors.Tile)
+            .opusCardShadow(shape)
+            .clip(shape)
+            .background(LibraryCardSurface)
+            .border(0.5.dp, LibraryCardBorder, shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 18.dp),
+            .padding(horizontal = 14.dp, vertical = 13.dp),
     ) {
         content()
     }
@@ -126,8 +133,8 @@ private fun LocalCardTitle(text: String) {
     Text(
         text = text,
         color = SearchColors.Primary,
-        fontSize = 20.sp,
-        lineHeight = 24.sp,
+        fontSize = 16.sp,
+        lineHeight = 20.sp,
         letterSpacing = (-0.3).sp,
         fontWeight = FontWeight.Bold,
     )

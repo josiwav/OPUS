@@ -10,8 +10,11 @@ package com.mochyy.mochymusic.ui.screens.recap
 
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusPanel
-import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -24,7 +27,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -32,6 +34,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -78,7 +81,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -106,9 +112,9 @@ import java.time.format.TextStyle as JavaTextStyle
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
 private val StatsCard: Color
-    @Composable get() = opusColor(Color(0xFF0F0F0F), OpusPanel)
+    @Composable get() = opusColor(Color(0xFF171718), Color(0xFFF1F1F3))
 private val ChipBg: Color
-    @Composable get() = opusColor(Color(0xFF2A2A2A), OpusPanel)
+    @Composable get() = SettingsAppearance.field
 private val PagePadding = 20.dp
 
 @Composable
@@ -213,7 +219,7 @@ fun StatsScreen(navController: NavController) {
             }
     }
 
-    val page = OpusBackground
+    val page = opusColor(SettingsAppearance.page, Color.White)
     Box(modifier = Modifier.fillMaxSize().background(page)) {
         Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
@@ -308,7 +314,7 @@ fun StatsScreen(navController: NavController) {
                     item(key = "often") {
                         Text(
                             stringResource(R.string.rc_stats_often),
-                            style = statsText(16f),
+                            style = statsText(22f),
                             modifier = Modifier.padding(start = PagePadding, end = PagePadding, top = 18.dp, bottom = 12.dp),
                         )
                     }
@@ -331,8 +337,7 @@ fun StatsScreen(navController: NavController) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(topInset + 84.dp)
-                    .graphicsLayer { alpha = collapse },
+                    .height(topInset + 84.dp).graphicsLayer { alpha = collapse },
         ) {
             val progressiveBar =
                 com.mochyy.mochymusic.ui.component
@@ -437,18 +442,20 @@ private fun StatsCardBox(
     expandKey: String? = null,
     expanded: MutableMap<String, Boolean>? = null,
     detail: (@Composable ColumnScope.() -> Unit)? = null,
+    flat: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val open = expandKey != null && expanded?.get(expandKey) == true
+    val shape = RoundedCornerShape(16.dp)
+    val line = SettingsAppearance.divider
     Column(
         modifier =
             Modifier
-                .padding(horizontal = PagePadding, vertical = 7.dp)
+                .padding(horizontal = PagePadding, vertical = if (flat) 0.dp else 7.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(StatsCard)
+                .then(if (flat) Modifier else Modifier.opusCardShadow(shape, opacity = 0.04f).clip(shape).background(StatsCard).border(1.dp, line, shape))
                 .then(if (expandKey != null && expanded != null) Modifier.clickable { expanded[expandKey] = !open } else Modifier)
-                .padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 14.dp),
+                .padding(start = if (flat) 0.dp else 14.dp, end = if (flat) 0.dp else 13.dp, top = 14.dp, bottom = 13.dp),
     ) {
         // full width, or the chevron sat right after short content like "Wednesday" instead of at the edge
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -473,6 +480,10 @@ private fun StatsCardBox(
             ) {
                 Column(modifier = Modifier.padding(top = 18.dp, end = 4.dp)) { detail() }
             }
+        }
+        if (flat) {
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(line))
         }
     }
 }
@@ -506,7 +517,7 @@ private fun TotalCard(
 ) {
     val minutes = s.totalMs / 60_000L
     val roll = rememberRoll(s)
-    val big = statsText(52f, tracking = -2.4f)
+    val big = statsText(49f, tracking = -2.2f)
     val unit = statsText(22f, tracking = -0.5f)
     StatsCardBox(
         expandKey = "total",
@@ -555,31 +566,48 @@ private fun TotalCard(
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 2.dp)) {
             OdometerText("${minutes / 60}", big, progress = roll)
             Text(stringResource(R.string.profile_unit_hour_short), style = unit, modifier = Modifier.padding(bottom = 8.dp))
-            Text(":", style = big)
+            Box(
+                Modifier.align(Alignment.CenterVertically).padding(horizontal = 8.dp)
+                    .width(1.dp).height(38.dp).background(SettingsAppearance.divider),
+            )
             OdometerText((minutes % 60).toString().padStart(2, '0'), big, progress = roll)
             Text(stringResource(R.string.profile_unit_minute_short), style = unit, modifier = Modifier.padding(bottom = 8.dp))
         }
         ComparisonLine(s)
         Spacer(Modifier.height(10.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF3A3A3A)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(SettingsAppearance.divider))
         Spacer(Modifier.height(12.dp))
         // wraps onto a second line; in one row the last fact got squeezed to a sliver under the chevron
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Fact(pluralStringResource(R.plurals.rc_stats_fact_songs, s.songCount, s.songCount))
-            Fact(pluralStringResource(R.plurals.rc_stats_fact_artists, s.artistCount, s.artistCount))
-            Fact(pluralStringResource(R.plurals.rc_stats_fact_albums, s.albumCount, s.albumCount))
-            Fact(pluralStringResource(R.plurals.rc_stats_fact_plays, s.plays, s.plays))
+        FlowRow(
+            maxItemsInEachRow = 2,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Fact(pluralStringResource(R.plurals.rc_stats_fact_songs, s.songCount, s.songCount), Modifier.weight(1f))
+            Fact(pluralStringResource(R.plurals.rc_stats_fact_artists, s.artistCount, s.artistCount), Modifier.weight(1f))
+            Fact(pluralStringResource(R.plurals.rc_stats_fact_albums, s.albumCount, s.albumCount), Modifier.weight(1f))
+            Fact(pluralStringResource(R.plurals.rc_stats_fact_plays, s.plays, s.plays), Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun Fact(text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(11.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFD9D9D9)))
-        Spacer(Modifier.width(5.dp))
-        Text(text, style = statsText(13f, FontWeight.SemiBold, opusColor(StatsInkSecondary, OpusSecondaryForeground), 0f), maxLines = 1)
+private fun Fact(text: String, modifier: Modifier = Modifier) {
+    val ink = OpusForeground
+    val number = text.indexOfFirst { it.isDigit() }
+    val label = buildAnnotatedString {
+        if (number < 0) {
+            append(text)
+        } else {
+            val next = number + text.drop(number).takeWhile(Char::isDigit).length
+            append(text.substring(0, number))
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = ink)) {
+                append(text.substring(number, next))
+            }
+            append(text.substring(next))
+        }
     }
+    Text(label, modifier = modifier, style = statsText(12f, FontWeight.Medium, OpusSecondaryForeground, 0f))
 }
 
 @Composable
@@ -630,18 +658,11 @@ private fun GenreCard(
 
             is GenreState.Ready -> {
                 val top = state.shares.first()
-                Text(top.name, style = statsText(24f, tracking = -0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 14.dp)) {
-                    GenreDonut(state.shares)
-                    Box(
-                        Modifier
-                            .padding(horizontal = 14.dp)
-                            .width(34.dp)
-                            .height(1.dp)
-                            .background(StatsInkSecondary),
-                    )
-                    Column {
-                        Text("${(top.fraction * 100).toInt()}%", style = statsText(22f))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 10.dp)) {
+                    GenreDonut(state.shares, Modifier.size(94.dp))
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("${(top.fraction * 100).toInt()}%", style = statsText(40f))
                         Text(
                             top.name,
                             style = statsText(12f, FontWeight.SemiBold, opusColor(StatsInkSecondary, OpusSecondaryForeground), 0f),
@@ -684,6 +705,7 @@ private fun ArtistCard(
 ) {
     StatsCardBox(
         expandKey = "artist",
+        flat = true,
         expanded = expanded,
         detail = {
             RankList(
@@ -706,7 +728,7 @@ private fun ArtistCard(
                 model = top.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(80.dp).clip(CircleShape).background(ChipBg),
+                modifier = Modifier.size(64.dp).clip(CircleShape).background(ChipBg),
             )
             Spacer(Modifier.width(16.dp))
             Column {
@@ -729,6 +751,7 @@ private fun SongCard(
 ) {
     StatsCardBox(
         expandKey = "song",
+        flat = true,
         expanded = expanded,
         detail = {
             RankList(
@@ -757,7 +780,7 @@ private fun SongCard(
                 model = top.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(78.dp).clip(RoundedCornerShape(12.dp)).background(ChipBg),
+                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(9.dp)).background(ChipBg),
             )
             Spacer(Modifier.width(16.dp))
             Column {
@@ -870,7 +893,7 @@ private fun ComparisonLine(s: ListeningStats) {
 
 @Composable
 private fun RepeatCard(repeat: RepeatDay) {
-    StatsCardBox {
+    StatsCardBox(flat = true) {
         Text(stringResource(R.string.rc_stats_repeat_title), style = statsText(15f))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
             AsyncImage(
@@ -950,21 +973,23 @@ private fun HabitsCard(
     val perDay = s.totalMs / habits.activeDays.coerceAtLeast(1)
     StatsCardBox {
         Text(stringResource(R.string.rc_stats_habits_title), style = statsText(15f))
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(Modifier.height(9.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(SettingsAppearance.divider))
+        Row(Modifier.height(IntrinsicSize.Min)) {
             HabitTile(
                 label = stringResource(R.string.rc_stats_habit_days),
                 value = stringResource(R.string.rc_stats_habit_days_value, habits.activeDays, habits.elapsedDays),
                 hint = stringResource(R.string.rc_stats_habit_days_average, shortDuration(perDay)),
             )
+            Box(Modifier.width(1.dp).fillMaxHeight().background(SettingsAppearance.divider))
             HabitTile(
                 label = stringResource(R.string.rc_stats_habit_streak),
                 value = pluralStringResource(R.plurals.rc_stats_habit_streak_value, habits.longestStreak, habits.longestStreak),
                 hint = stringResource(R.string.rc_stats_habit_streak_hint),
             )
         }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(SettingsAppearance.divider))
+        Row(Modifier.height(IntrinsicSize.Min)) {
             HabitTile(
                 label = stringResource(R.string.rc_stats_habit_session),
                 value = shortDuration(habits.longestSessionMs),
@@ -973,6 +998,7 @@ private fun HabitsCard(
                         stringResource(R.string.rc_stats_date_at_time, shortDate(it.toLocalDate()), timeLabel(it.toLocalTime()))
                     },
             )
+            Box(Modifier.width(1.dp).fillMaxHeight().background(SettingsAppearance.divider))
             HabitTile(
                 label = stringResource(R.string.rc_stats_habit_biggest),
                 value = shortDuration(habits.biggestDayMs),
@@ -992,12 +1018,10 @@ private fun RowScope.HabitTile(
         modifier =
             Modifier
                 .weight(1f)
-                .clip(RoundedCornerShape(14.dp))
-                .background(StatsCard)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(label, style = statsText(12f, FontWeight.SemiBold, opusColor(StatsInkMuted, OpusSecondaryForeground), 0f))
-        Text(value, style = statsText(22f, tracking = -0.8f), modifier = Modifier.padding(vertical = 2.dp))
+        Text(value, style = statsText(20f, tracking = -0.8f), modifier = Modifier.padding(vertical = 2.dp))
         if (hint != null) Text(hint, style = statsText(11f, FontWeight.Medium, opusColor(StatsInkSecondary, OpusSecondaryForeground), 0f))
     }
 }

@@ -10,6 +10,7 @@ import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -136,6 +137,9 @@ import com.mochyy.mochymusic.ui.component.removeFromPlaylistSwipeAction
 import com.mochyy.mochymusic.ui.component.detail.CreatorUi
 import com.mochyy.mochymusic.ui.component.detail.rememberFeaturedArtists
 import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
+import com.mochyy.mochymusic.ui.component.detail.CollectionPresentation
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
@@ -556,6 +560,7 @@ fun LocalPlaylistScreen(
     }
 
     PlaylistDetailScaffold(
+        presentation = CollectionPresentation.Playlist,
         fadeArtworkToSurface = true,
         sharedElementKey = "playlist-${viewModel.playlistId}",
         coverUrl = coverUrl,
@@ -896,40 +901,45 @@ fun LocalPlaylistScreen(
 
         if (!isSearching && editable) {
             item(key = "add_music_row") {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .combinedClickable(onClick = {
-                            menuState.showAddMusicSheet(
-                                playlistId = viewModel.playlistId,
-                                startInLibrary = songs.isEmpty(),
-                            )
-                        })
-                        .padding(start = 36.dp, end = 24.dp, top = 9.dp, bottom = 9.dp)
-                        .animateItem(),
+                val shape = RoundedCornerShape(10.dp)
+                val ink = OpusForeground
+                Box(
+                    Modifier.fillMaxWidth().animateItem().padding(vertical = 16.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(39.dp)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(BoneColor),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clip(shape)
+                            .background(opusColor(Color(0xFF222224), Color.White))
+                            .border(1.dp, ink.copy(alpha = 0.09f), shape)
+                            .combinedClickable(onClick = {
+                                menuState.showAddMusicSheet(
+                                    playlistId = viewModel.playlistId,
+                                    startInLibrary = songs.isEmpty(),
+                                )
+                            })
+                            .padding(horizontal = 9.dp, vertical = 7.dp),
                     ) {
-                        Icon(
-                            painter = painterResource(R.drawable.podium_add),
-                            contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.85f),
-                            modifier = Modifier.size(20.dp),
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.size(27.dp).clip(RoundedCornerShape(7.dp))
+                                .background(opusColor(Color(0xFF25344C), Color(0xFFEDF2FA))),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.podium_add),
+                                contentDescription = null,
+                                tint = opusColor(Color(0xFFA3C9FF), Color(0xFF37649A)),
+                                modifier = Modifier.size(17.dp),
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.add_music),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = ink,
+                            modifier = Modifier.padding(horizontal = 8.dp),
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.add_music),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = 0.9f),
-                        modifier = Modifier.padding(horizontal = 11.dp),
-                    )
                 }
             }
         }

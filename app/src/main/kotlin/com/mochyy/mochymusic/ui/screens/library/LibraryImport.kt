@@ -15,6 +15,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,6 +42,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -58,16 +61,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import com.mochyy.mochymusic.ui.component.damageBoundary
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSquircle
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.SquircleShape
+import com.mochyy.mochymusic.ui.theme.opusColor
 import kotlin.math.ceil
 
 /** The services the banner flows past - the ones an account can be imported from. */
 private val BannerServices = listOf(
     AccountService.SPOTIFY,
     AccountService.APPLE_MUSIC,
-    AccountService.TIDAL,
     AccountService.YOUTUBE_MUSIC,
+    AccountService.TIDAL,
 )
 
 private val BannerShape = RoundedCornerShape(24.dp)
@@ -150,28 +155,34 @@ fun LibraryImportBanner(
 
 @Composable
 private fun ImportPromoBanner(onClick: () -> Unit, onDismiss: (() -> Unit)? = null) {
+    val shape = RoundedCornerShape(17.dp)
+    val colors = opusColor(Color(0xFF202B41), Color(0xFFE2EBFB)) to
+        opusColor(Color(0xFF1F1F22), Color(0xFFECECF2))
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(BannerShape)
-            .background(SearchColors.Tile)
+            .heightIn(min = 100.dp)
+            .opusCardShadow(shape)
+            .clip(shape)
+            .background(Brush.horizontalGradient(listOf(colors.first, colors.second)))
+            .border(0.5.dp, LibraryCardBorder, shape)
             .clickable(role = Role.Button, onClick = onClick),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 22.dp),
+                .padding(vertical = 13.dp),
         ) {
-            ProviderMarquee()
-            Spacer(Modifier.height(20.dp))
+            ProviderMarquee(Modifier.padding(start = 12.dp).width(123.dp))
+            Spacer(Modifier.height(9.dp))
             Text(
                 text = stringResource(R.string.lib_import_banner_title),
                 color = SearchColors.Primary,
-                fontSize = 21.sp,
-                lineHeight = 25.sp,
+                fontSize = 17.sp,
+                lineHeight = 20.sp,
                 letterSpacing = (-0.4).sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 22.dp),
+                modifier = Modifier.padding(start = 12.dp, end = if (onDismiss != null) 40.dp else 12.dp),
             )
         }
         if (onDismiss != null) {
@@ -180,16 +191,16 @@ private fun ImportPromoBanner(onClick: () -> Unit, onDismiss: (() -> Unit)? = nu
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(10.dp)
-                    .size(28.dp)
+                    .size(25.dp)
                     .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.55f))
+                    .background(opusColor(Color(0xFF111113), Color.White))
                     .clickable(role = Role.Button, onClick = onDismiss),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.podium_close),
                     contentDescription = stringResource(R.string.close),
                     tint = SearchColors.Primary,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(13.dp),
                 )
             }
         }
@@ -206,8 +217,8 @@ private fun ImportPromoBanner(onClick: () -> Unit, onDismiss: (() -> Unit)? = nu
  */
 @Composable
 private fun ProviderMarquee(modifier: Modifier = Modifier) {
-    val tile = 56.dp
-    val gap = 14.dp
+    val tile = 25.dp
+    val gap = 6.dp
     val setWidth = (tile + gap) * BannerServices.size
     val setPx = with(LocalDensity.current) { setWidth.toPx() }
 

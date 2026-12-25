@@ -1,0 +1,200 @@
+package com.mochyy.mochymusic.ui.screens.library
+
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbTitleTracking
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.PageBadge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.importer.PlaylistFileFormat
+import com.mochyy.mochymusic.importer.account.AccountService
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSquircle
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
+
+internal val LibraryImportSurface: Color
+    @Composable get() = opusColor(Color(0xFF19191C), Color(0xFFF1F2F7))
+
+@Composable
+internal fun LibraryImportProviders(
+    onPick: (AccountService) -> Unit,
+    onBack: () -> Unit,
+    onPasteLink: () -> Unit,
+    onFile: (PlaylistFileFormat) -> Unit,
+) {
+    val providers = listOf(
+        AccountService.SPOTIFY to R.string.onb_provider_spotify_desc,
+        AccountService.APPLE_MUSIC to R.string.onb_provider_apple_desc,
+        AccountService.YOUTUBE_MUSIC to R.string.onb_provider_youtube_desc,
+        AccountService.TIDAL to R.string.onb_provider_tidal_desc,
+    )
+    Box(Modifier.fillMaxSize().background(LibraryImportSurface), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 20.dp)) {
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                val columns = if (maxWidth < 320.dp || density.fontScale > 1.2f) 1 else 2
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                        .heightIn(min = maxHeight + 72.dp)
+                        .padding(top = 38.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    PageBadge(painterResource(R.drawable.podium_library))
+                    Spacer(Modifier.height(22.dp))
+                    Text(
+                        text = stringResource(R.string.onb_select_provider),
+                        color = Onb.Title,
+                        fontSize = 34.sp,
+                        lineHeight = 38.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = OnbTitleTracking,
+                    )
+                    Spacer(Modifier.height(22.dp))
+                    providers.chunked(columns).forEach { pair ->
+                        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            pair.forEach { (service, description) ->
+                                Column(
+                                    modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 134.dp)
+                                        .providerCard { onPick(service) }.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    ProviderSquircle(service, size = 36.dp)
+                                    ImportProviderLabel(service.label, stringResource(description))
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        text = stringResource(R.string.module_items_add),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = OpusForeground,
+                        modifier = Modifier.padding(start = 2.dp, top = 6.dp),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().providerCard(onPasteLink).padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        ImportBadge(painterResource(R.drawable.link), size = 32.dp)
+                        Column(Modifier.weight(1f)) {
+                            ImportProviderLabel(
+                                stringResource(R.string.onb_import_from_link),
+                                stringResource(R.string.onb_import_from_link_desc),
+                            )
+                        }
+                        Icon(
+                            painterResource(R.drawable.podium_chevron_right),
+                            contentDescription = null,
+                            tint = OpusSecondaryForeground,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PlaylistFileFormat.entries.forEach { format ->
+                            Row(
+                                modifier = Modifier.weight(1f).fillMaxHeight().providerCard { onFile(format) }
+                                    .padding(horizontal = 8.dp, vertical = 13.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(painterResource(R.drawable.playlist_add), null, tint = OpusSecondaryForeground, modifier = Modifier.size(14.dp))
+                                Text(
+                                    text = stringResource(format.buttonText),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = OpusForeground,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            HorizontalDivider(color = LibraryCardBorder)
+            val footerShape = RoundedCornerShape(11.dp)
+            Box(
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 10.dp)
+                    .clip(footerShape).background(opusColor(Color(0xFF27272D), Color(0xFFE7E7ED)))
+                    .clickable(onClick = onBack).heightIn(min = 41.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(stringResource(R.string.back_content_desc), color = OpusForeground, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.providerCard(onClick: () -> Unit): Modifier {
+    val shape = RoundedCornerShape(14.dp)
+    return opusCardShadow(shape, radius = 6.dp, offset = 3.dp)
+        .clip(shape)
+        .background(LibraryCardSurface)
+        .border(0.75.dp, LibraryCardBorder, shape)
+        .clickable(role = Role.Button, onClick = onClick)
+}
+
+@Composable
+private fun ImportBadge(icon: Painter, size: Dp) {
+    Box(
+        modifier = Modifier.size(size)
+            .background(
+                color = opusColor(Color(0xFF243B5B), Color(0xFFDCE8FB)),
+                shape = RoundedCornerShape(10.dp),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = icon,
+            contentDescription = null,
+            tint = LibraryActionInk,
+            modifier = Modifier.size(size * 0.53f),
+        )
+    }
+}
+
+@Composable
+private fun ImportProviderLabel(title: String, description: String) {
+    Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = OpusForeground)
+    Text(description, style = MaterialTheme.typography.bodySmall, color = OpusSecondaryForeground)
+}

@@ -5,6 +5,7 @@
 package com.mochyy.mochymusic.ui.screens.library
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -25,7 +26,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -39,9 +39,6 @@ import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.CreatePlaylistDialog
 import com.mochyy.mochymusic.ui.component.LocalMenuState
-import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
-import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
-import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.menu.AlbumMenu
 import com.mochyy.mochymusic.ui.menu.ArtistMenu
 import com.mochyy.mochymusic.ui.menu.PlaylistMenu
@@ -179,17 +176,19 @@ private fun PlaylistAction(
     primary: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val foreground = when {
-        primary -> Color.White
-        LocalOpusDarkTheme.current -> OpusAccent
-        else -> Color(0xFF074975)
-    }
+    val accent = libraryCollectionAccent(LibraryCollectionDesign.Playlists)
+    val shape = RoundedCornerShape(10.dp)
+    val fill = if (primary) accent else com.mochyy.mochymusic.ui.theme.opusColor(
+        Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.75f),
+    )
+    val foreground = if (primary) {
+        com.mochyy.mochymusic.ui.theme.opusColor(Color(0xFF30171A), Color.White)
+    } else com.mochyy.mochymusic.ui.theme.opusColor(
+        com.mochyy.mochymusic.ui.theme.OpusForeground, Color(0xFF0B0F1A),
+    )
     Row(
-        modifier = modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
-            .then(
-                if (primary) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF116AB3), Color(0xFF0B528F))))
-                else Modifier.background(MenuRowSurface),
-            )
+        modifier = modifier.heightIn(min = 44.dp).clip(shape).background(fill)
+            .border(1.dp, foreground.copy(alpha = 0.12f), shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 7.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),

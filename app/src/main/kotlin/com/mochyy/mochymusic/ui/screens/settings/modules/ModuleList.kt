@@ -10,6 +10,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +52,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,6 +63,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.modules.ModuleEntry
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.component.SwipeAction
 import com.mochyy.mochymusic.ui.component.SwipeActionsBox
 import com.mochyy.mochymusic.ui.component.SwipeRemoveColor
@@ -67,7 +72,7 @@ import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlin.math.roundToInt
 
-private val RowGap = 12.dp
+private val RowGap = 1.dp
 private val HandleWidth = 44.dp
 
 @Composable
@@ -86,7 +91,7 @@ internal fun ModuleList(
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
     // rows sit on fixed slots so they can slide; a big system font makes the slots taller
-    val rowHeight = 104.dp + 28.dp * (density.fontScale - 1f).coerceAtLeast(0f)
+    val rowHeight = 94.dp + 28.dp * (density.fontScale - 1f).coerceAtLeast(0f)
     val slotPx = with(density) { (rowHeight + RowGap).toPx() }
     val byId = entries.associateBy { it.id }
     var order by remember { mutableStateOf(entries.map { it.id }) }
@@ -102,7 +107,13 @@ internal fun ModuleList(
     val handlesShown by remember { derivedStateOf { reveal.value > 0f } }
     val shown = order.filter { it in byId }
 
-    Box(Modifier.fillMaxWidth().height(rowHeight * shown.size + RowGap * (shown.size - 1).coerceAtLeast(0))) {
+    val shape = RoundedCornerShape(17.dp)
+    val group = if (sorting) Modifier else Modifier.opusCardShadow(shape).clip(shape)
+        .background(SettingsAppearance.divider).border(1.dp, SettingsAppearance.edge, shape)
+    Box(
+        Modifier.fillMaxWidth().height(rowHeight * shown.size + RowGap * (shown.size - 1).coerceAtLeast(0))
+            .then(group),
+    ) {
         shown.forEachIndexed { index, id ->
             val entry = byId.getValue(id)
             key(id) {
@@ -225,20 +236,20 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight()
-            .clip(RoundedCornerShape(26.dp))
-            .background(if (lifted) opusColor(Color(0xFF222225), androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh) else ModuleRowColor)
+            .then(if (lifted) Modifier.clip(RoundedCornerShape(16.dp)).opusCardShadow(RoundedCornerShape(16.dp)) else Modifier)
+            .background(if (lifted) opusColor(Color(0xFF222225), androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh) else SettingsAppearance.card)
             .clickable(onClick = onClick)
             // after the click, so a hold that lets go without moving eats the release instead of opening the module
             .then(hold)
-            .padding(start = 18.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
+            .padding(horizontal = 13.dp, vertical = 10.dp),
     ) {
-        ModuleLogo(entry.id, info.name, size = 56, art = entry.icon, corner = 0.24f)
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+        ModuleLogo(entry.id, info.name, size = 47, art = entry.icon, corner = 0.24f)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.sp,
+                        info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp,
                         letterSpacing = (-0.6).sp, color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -252,18 +263,20 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
                 }
                 if (entry.update != null) UpdatePill(updating, onUpdate)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    featureSummary(entry.module.adds), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp,
-                    color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                    featureSummary(entry.module.adds), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp,
+                    color = OpusSecondaryForeground, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 Box(Modifier.padding(horizontal = 6.dp).size(width = 1.dp, height = 7.dp).background(LabColors.Secondary))
                 Text(
                     stringResource(R.string.module_version, info.version), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp, color = OpusForeground, maxLines = 1,
+                    fontSize = 10.sp, color = OpusSecondaryForeground, maxLines = 1,
                 )
             }
         }
+        Spacer(Modifier.width(6.dp))
+        Icon(painterResource(R.drawable.podium_chevron_right), null, Modifier.size(12.dp), tint = OpusSecondaryForeground)
     }
 }
 

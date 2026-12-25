@@ -267,6 +267,7 @@ fun PlaylistMenu(
     ) {
         item {
             NewActionGrid(
+                collectionActions = true,
                 actions = listOfNotNull(
                         NewAction(
                             icon = {
@@ -322,6 +323,8 @@ fun PlaylistMenu(
 
         item {
             Material3MenuGroup(
+                joined = true,
+                spacious = true,
                 items = buildList {
                     if (true) {
                         playlist.playlist.browseId?.let { browseId ->
@@ -389,15 +392,6 @@ fun PlaylistMenu(
                             )
                         )
                     }
-                }
-            )
-        }
-
-        item { Spacer(modifier = Modifier.height(12.dp)) }
-
-        item {
-            Material3MenuGroup(
-                items = buildList {
                     if (autoPlaylist != true && navController != null) {
                         add(
                             Material3MenuItemData(
@@ -417,6 +411,17 @@ fun PlaylistMenu(
                             )
                         )
                     }
+                }
+            )
+        }
+
+        item { Spacer(modifier = Modifier.height(12.dp)) }
+
+        item {
+            Material3MenuGroup(
+                joined = true,
+                spacious = true,
+                items = buildList {
                     if (editable && autoPlaylist != true) {
                         add(
                             Material3MenuItemData(
@@ -542,23 +547,6 @@ fun PlaylistMenu(
                             }
                         )
                     }
-                    if (autoPlaylist != true) {
-                        add(
-                            Material3MenuItemData(
-                                title = { Text(text = stringResource(R.string.delete)) },
-                                description = { Text(text = stringResource(R.string.delete_desc)) },
-                                icon = {
-                                    Icon(
-                                        painter = painterResource(R.drawable.delete),
-                                        contentDescription = null,
-                                    )
-                                },
-                                onClick = {
-                                    showDeletePlaylistDialog = true
-                                }
-                            )
-                        )
-                    }
                     playlist.playlist.shareLink?.let { shareLink ->
                         add(
                             Material3MenuItemData(
@@ -584,6 +572,24 @@ fun PlaylistMenu(
                     }
                 }
             )
+        }
+        if (autoPlaylist != true) {
+            item { Spacer(Modifier.height(12.dp)) }
+            item {
+                val danger = MaterialTheme.colorScheme.error
+                Material3MenuGroup(
+                    joined = true,
+                    spacious = true,
+                    items = listOf(
+                        Material3MenuItemData(
+                            title = { Text(text = stringResource(R.string.delete), color = danger) },
+                            description = { Text(text = stringResource(R.string.delete_desc)) },
+                            icon = { Icon(painterResource(R.drawable.delete), null, tint = danger) },
+                            onClick = { showDeletePlaylistDialog = true },
+                        ),
+                    ),
+                )
+            }
         }
     }
 }

@@ -300,6 +300,8 @@ fun AlbumMenu(
     ) {
         item {
             NewActionGrid(
+                collectionActions = true,
+                compactCollectionActions = !album.album.isLocal,
                 actions = listOfNotNull(
                         NewAction(
                             icon = {
@@ -412,6 +414,8 @@ fun AlbumMenu(
         }
         item {
             Material3MenuGroup(
+                joined = true,
+                spacious = true,
                 items = listOfNotNull(
                     if (true) {
                         Material3MenuItemData(
@@ -458,6 +462,18 @@ fun AlbumMenu(
                             showChoosePlaylistDialog = true
                         }
                     ),
+
+                )
+            )
+        }
+
+        item { Spacer(modifier = Modifier.height(12.dp)) }
+
+        item {
+            Material3MenuGroup(
+                joined = true,
+                spacious = true,
+                items = listOfNotNull(
                     Material3MenuItemData(
                         title = {
                             Text(
@@ -490,20 +506,8 @@ fun AlbumMenu(
                             }
                             onDismiss()
                         }
-                    )
-                )
-            )
-        }
-
-        // a local album is already on the phone, so there's nothing to download or refetch from youtube
-        if (album.album.isLocal) return@LazyColumn
-
-        item { Spacer(modifier = Modifier.height(12.dp)) }
-
-        item {
-            Material3MenuGroup(
-                items = listOf(
-                    when (downloadState) {
+                    ),
+                    if (album.album.isLocal) null else when (downloadState) {
                         STATE_COMPLETED -> {
                             Material3MenuItemData(
                                 title = {
@@ -579,17 +583,8 @@ fun AlbumMenu(
                                 }
                             )
                         }
-                    }
-                )
-            )
-        }
-
-        item { Spacer(modifier = Modifier.height(12.dp)) }
-
-        item {
-            Material3MenuGroup(
-                items = listOf(
-                    Material3MenuItemData(
+                    },
+                    if (album.album.isLocal) null else Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.refetch)) },
                         description = { Text(text = stringResource(R.string.refetch_desc)) },
                         icon = {

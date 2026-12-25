@@ -41,13 +41,14 @@ fun PlaybackSettingsScreen(navController: NavController) {
     var query by remember { mutableStateOf("") }
 
     SubSettingsScaffold(
+        redesigned = true,
         title = stringResource(R.string.settings_playback_category),
         onBack = { navController.navigateUp() },
         searchBar = { SubSettingsSearchBar(query = query, onQueryChange = { query = it }) },
     ) {
-        SettingsSection(stringResource(R.string.settings_section_listening), listeningItems().matching(query))
-        SettingsSection(stringResource(R.string.settings_section_failures), failureItems().matching(query))
-        SettingsSection(stringResource(R.string.settings_related), relatedItems(navController).matching(query))
+        SettingsSection(stringResource(R.string.settings_section_listening), listeningItems().matching(query), rowVerticalPadding = 9.dp)
+        SettingsSection(stringResource(R.string.settings_section_failures), failureItems().matching(query), rowVerticalPadding = 8.dp)
+        SettingsSection(stringResource(R.string.settings_related), relatedItems(navController).matching(query), rowVerticalPadding = 3.dp)
         Spacer(Modifier.height(140.dp))
     }
 }

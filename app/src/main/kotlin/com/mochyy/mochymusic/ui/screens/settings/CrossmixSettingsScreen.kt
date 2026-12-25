@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,6 +45,7 @@ import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
 import com.mochyy.mochymusic.ui.screens.audiolab.ListenToAudio
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlin.math.roundToInt
@@ -53,8 +53,6 @@ import kotlin.math.roundToInt
 private const val AutoCrossfadeDurationSeconds = 5f
 private const val ManualMinSeconds = 1f
 private const val ManualMaxSeconds = 20f
-private val HeadingColor = Color.White.copy(alpha = 0.82f)
-
 @Composable
 fun CrossmixSettingsScreen(navController: NavController) {
     val (storedMode, onStoredModeChange) = rememberEnumPreference(
@@ -94,6 +92,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
     ListenToAudio()
 
     SubSettingsScaffold(
+        redesigned = true,
         title = stringResource(R.string.transition_title),
         backLabel = stringResource(R.string.xmix_back),
         onBack = { navController.navigateUp() },
@@ -182,7 +181,7 @@ internal fun TransitionHeading(text: String, modifier: Modifier = Modifier) {
         fontSize = 17.sp,
         lineHeight = 22.sp,
         letterSpacing = (-0.2).sp,
-        color = HeadingColor,
+        color = OpusForeground.copy(alpha = 0.82f),
         modifier = modifier.padding(start = 4.dp, end = 16.dp, bottom = 10.dp),
     )
 }

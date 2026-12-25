@@ -1,22 +1,15 @@
-// UserProfilePage.kt
-//
-// The profile page from the mock: the photo, the name in big type with the card number on its
-// baseline, "Edit profile", then listening totals, what you've been playing, your playlists and the
-// artists you play most. It opens out of the ID card on the Mochy page (see ProfileMorph.kt), so
-// the photo, name and number stay hidden until the flying copies have landed on them.
-
 package com.mochyy.mochymusic.ui.screens.profile
 
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
-import com.mochyy.mochymusic.ui.theme.OpusDivider
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -28,6 +21,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,23 +31,25 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.FirstBaseline
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -72,6 +68,7 @@ import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.db.entities.Playlist
+import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.ui.component.HomeCardCornerRadius
@@ -84,6 +81,7 @@ import com.mochyy.mochymusic.ui.component.LikedSongsThumbnail
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.OdometerNumber
+import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.component.PlaylistThumbnail
 import com.mochyy.mochymusic.ui.component.homeCardSize
 import com.mochyy.mochymusic.ui.menu.ArtistMenu
@@ -101,7 +99,7 @@ internal val ProfilePhotoGrey = Color(0xFF4F4F4F)
 // both match the ID card's name and number (weight, tracking), so the copies flying between them
 // are the same text at both ends, only bigger or smaller
 private val ProfileNameStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 60.sp, lineHeight = 1.1.em, letterSpacing = (-0.05).em, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 48.sp, lineHeight = 1.1.em, letterSpacing = (-0.05).em, color = Color.White),
 )
 internal val ProfileNameStyle: TextStyle get() = ProfileNameStyleCache.current()
 
@@ -115,11 +113,8 @@ internal val ProfileTagStyle = TextStyle(
 
 internal fun profileTag(cardNumber: String) = "PROFILE USR#$cardNumber"
 
-private val NameTagGap = 10.dp
-private val PillGrey = Color(0xFF2E2E2E)
-private val DividerGrey = Color(0xFF262626)
-private val ListensCardGrey = Color(0xFF111111)
-private val FigureGrey = Color(0xFF707070)
+private val ProfileBlue: Color
+    @Composable get() = opusColor(Color(0xFFBCD7FB), Color(0xFF285890))
 
 private val EmptyStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
     TextStyle(fontWeight = FontWeight.Medium, fontSize = 13.sp, color = Color.White.copy(alpha = 0.45f)),
@@ -142,85 +137,75 @@ internal fun UserProfilePage(
     val openEditor = { popup.showEditProfileSheet(currentName = username, currentPhoto = photo) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(statusBarTop + 64.dp))
+        Spacer(Modifier.height(statusBarTop + 19.dp))
+        val avatarEdge = ProfileBlue.copy(alpha = 0.16f)
         Box(
-            modifier = Modifier
-                .padding(start = HomeContentInset)
-                .size(ProfilePhotoSize)
-                .onPlaced { state.target.photo = it }
-                .landedOnly(state)
-                .clip(CircleShape)
-                .background(opusColor(ProfilePhotoGrey, OpusPanel))
-                .clickable(onClick = openEditor),
+            Modifier.size(ProfilePhotoSize + 8.dp).border(1.dp, avatarEdge, CircleShape).padding(4.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            if (photo != null) {
-                AsyncImage(
-                    model = photo,
-                    contentDescription = stringResource(R.string.profile_picture_cd),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
+            Box(
+                modifier = Modifier.size(ProfilePhotoSize)
+                    .onPlaced { state.target.photo = it }
+                    .landedOnly(state)
+                    .clip(CircleShape)
+                    .background(ProfileBlue.copy(alpha = 0.10f))
+                    .border(1.dp, avatarEdge, CircleShape)
+                    .padding(5.dp)
+                    .border(1.dp, avatarEdge, CircleShape)
+                    .clip(CircleShape)
+                    .clickable(onClick = openEditor),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (photo != null) {
+                    AsyncImage(
+                        model = photo, contentDescription = stringResource(R.string.profile_picture_cd),
+                        contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Icon(painterResource(R.drawable.podium_person), stringResource(R.string.profile_picture_cd),
+                        tint = ProfileBlue, modifier = Modifier.size(34.dp))
+                }
             }
         }
-        Spacer(Modifier.height(12.dp))
-        NameLine(
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = name,
+            style = nameStyle,
+            color = OpusForeground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { state.target.nameLayout = it },
+            modifier = Modifier.padding(horizontal = HomeContentInset)
+                .onPlaced { state.target.name = it }.landedOnly(state),
+        )
+        Spacer(Modifier.height(5.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = HomeContentInset),
-            name = {
-                Text(
-                    text = name,
-                    style = nameStyle,
-                    color = OpusForeground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { state.target.nameLayout = it },
-                    modifier = Modifier
-                        .onPlaced { state.target.name = it }
-                        .landedOnly(state),
-                )
-            },
-            tag = {
-                Text(
-                    text = stringResource(R.string.profile_tag, cardNumber),
-                    style = ProfileTagStyle,
-                    color = opusColor(ProfileTagStyle.color, OpusSecondaryForeground),
-                    maxLines = 1,
-                    softWrap = false,
-                    onTextLayout = { state.target.numberLayout = it },
-                    modifier = Modifier
-                        .onPlaced { state.target.number = it }
-                        .landedOnly(state),
-                )
-            },
-        )
-        Spacer(Modifier.height(18.dp))
-        EditProfilePill(
-            onClick = openEditor,
-            modifier = Modifier
-                .padding(start = HomeContentInset)
-                .reveal(state, row = 0),
-        )
-        Spacer(Modifier.height(40.dp))
-        Box(
-            modifier = Modifier
-                .reveal(state, row = 1)
-                .padding(horizontal = 30.dp)
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(opusColor(DividerGrey, OpusDivider)),
-        )
-        Spacer(Modifier.height(24.dp))
+        ) {
+            EditProfilePill(openEditor, Modifier.reveal(state, row = 0))
+            Text(
+                text = stringResource(R.string.profile_tag, cardNumber),
+                style = ProfileTagStyle,
+                color = OpusSecondaryForeground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { state.target.numberLayout = it },
+                modifier = Modifier.onPlaced { state.target.number = it }.landedOnly(state),
+            )
+        }
+        Spacer(Modifier.height(21.dp))
         ListensRow(state, viewModel, onOpenStats = { navController.navigate("stats") })
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(15.dp))
         RecentSection(state, viewModel, navController)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(14.dp))
         PlaylistsSection(state, viewModel, navController)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(17.dp))
         ArtistsSection(state, viewModel, navController)
-        // room to scroll the last row clear of the mini player and the nav bar
         Spacer(Modifier.height(180.dp))
     }
 }
@@ -230,116 +215,80 @@ private fun Modifier.landedOnly(state: ProfileMorphState): Modifier = graphicsLa
     alpha = if (state.isOpen) 1f else 0f
 }
 
-/** The name with the card number on its baseline beside it, or tucked under it when there isn't room. */
-@Composable
-private fun NameLine(
-    name: @Composable () -> Unit,
-    tag: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Layout(contents = listOf(name, tag), modifier = modifier) { (nameMeasurables, tagMeasurables), constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val namePlaceable = nameMeasurables.first().measure(loose)
-        val tagPlaceable = tagMeasurables.first().measure(loose)
-        val gap = NameTagGap.roundToPx()
-        val nameBaseline = namePlaceable[FirstBaseline].takeIf { it != AlignmentLine.Unspecified } ?: namePlaceable.height
-        val tagBaseline = tagPlaceable[FirstBaseline].takeIf { it != AlignmentLine.Unspecified } ?: tagPlaceable.height
-
-        if (namePlaceable.width + gap + tagPlaceable.width <= constraints.maxWidth) {
-            val nameY = (tagBaseline - nameBaseline).coerceAtLeast(0)
-            val tagY = nameY + nameBaseline - tagBaseline
-            val height = maxOf(nameY + namePlaceable.height, tagY + tagPlaceable.height)
-            layout(constraints.maxWidth, height) {
-                namePlaceable.place(0, nameY)
-                tagPlaceable.place(namePlaceable.width + gap, tagY)
-            }
-        } else {
-            layout(constraints.maxWidth, namePlaceable.height + tagPlaceable.height) {
-                namePlaceable.place(0, 0)
-                tagPlaceable.place(0, namePlaceable.height)
-            }
-        }
-    }
-}
-
 @Composable
 private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(R.string.profile_edit_button),
-        style = TextStyle(
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 12.5.sp,
-            letterSpacing = (-0.03).em,
-            color = OpusForeground,
-        ),
-        modifier = modifier
-            .clip(CircleShape)
-            .background(opusColor(PillGrey, OpusPanel))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 15.dp, vertical = 8.dp),
-    )
+    val shape = RoundedCornerShape(9.dp)
+    Row(
+        modifier = modifier.clip(shape)
+            .background(opusColor(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.63f)))
+            .border(1.dp, OpusForeground.copy(alpha = 0.13f), shape)
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.edit), null, tint = OpusForeground, modifier = Modifier.size(14.dp))
+        Text(stringResource(R.string.profile_edit_button), color = OpusForeground, fontFamily = InterFontFamily,
+            fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+    }
 }
-
-// ---- Total listens ----------------------------------------------------------------------------
 
 @Composable
 private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel, onOpenStats: () -> Unit) {
     val totals by viewModel.listens.collectAsState()
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // the next card peeks in from the right, so it's clear the row scrolls
-        val cardWidth = (maxWidth - HomeContentInset - 66.dp).coerceIn(240.dp, 380.dp)
+    val entries = totals ?: ListenTotal.Placeholder
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val total = entries.getOrElse(selected) { entries.first() }
+    val (timeValue, timeUnit) = total.timeFigure()
+    val edge = ProfileBlue.copy(alpha = 0.17f)
+    Column(
+        Modifier.fillMaxWidth().reveal(state, row = 2).padding(horizontal = HomeContentInset)
+            .background(Brush.horizontalGradient(listOf(ProfileBlue.copy(alpha = 0.07f),
+                opusColor(Color(0xFF9D83F2), Color(0xFF8E6ED3)).copy(alpha = 0.15f)))),
+    ) {
+        HorizontalDivider(color = edge)
         Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = HomeContentInset),
+            Modifier.fillMaxWidth().padding(top = 9.dp, start = 2.dp, end = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            (totals ?: ListenTotal.Placeholder).forEachIndexed { index, total ->
-                ListensCard(
-                    total = total,
-                    width = cardWidth,
-                    onClick = onOpenStats,
-                    modifier = Modifier.reveal(state, row = 2, order = index),
-                )
+            Text(stringResource(R.string.profile_total_listens), color = OpusForeground, fontFamily = InterFontFamily,
+                fontSize = 15.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                entries.forEachIndexed { index, scope ->
+                    val shape = RoundedCornerShape(6.dp)
+                    Text(
+                        profilePeriodLabel(index, scope.label),
+                        fontFamily = InterFontFamily, fontSize = 11.sp,
+                        color = if (index == selected) ProfileBlue else OpusSecondaryForeground,
+                        modifier = Modifier.clip(shape)
+                            .background(if (index == selected) ProfileBlue.copy(alpha = 0.14f) else Color.Transparent)
+                            .clickable(onClick = { selected = index }).padding(horizontal = 7.dp, vertical = 6.dp),
+                    )
+                }
             }
         }
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onOpenStats).padding(start = 2.dp, top = 5.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ListensFigure(total.songs.toString(), pluralStringResource(R.plurals.profile_unit_songs, total.songs), Modifier.weight(1f))
+            Box(Modifier.width(1.dp).height(31.dp).background(edge))
+            ListensFigure(timeValue, timeUnit, Modifier.weight(1f))
+        }
+        HorizontalDivider(color = edge)
     }
 }
 
 @Composable
-private fun ListensCard(total: ListenTotal, width: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val (timeValue, timeUnit) = total.timeFigure()
-    Column(
-        modifier = modifier
-            .width(width)
-            .clip(RoundedCornerShape(18.dp))
-            .background(opusColor(ListensCardGrey, OpusPanel))
-            .clickable(onClick = onClick)
-            .padding(start = 22.dp, end = 16.dp, top = 18.dp, bottom = 14.dp),
-    ) {
-        Row {
-            Text(
-                text = stringResource(R.string.profile_total_listens),
-                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = (-0.04).em, color = OpusForeground),
-                modifier = Modifier.alignByBaseline(),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = total.label,
-                style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 9.5.sp, color = opusColor(Color(0xFF8A8A8A), OpusSecondaryForeground)),
-                modifier = Modifier.alignByBaseline(),
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-        Row {
-            ListensFigure(total.songs.toString(), pluralStringResource(R.plurals.profile_unit_songs, total.songs), Modifier.weight(1f))
-            ListensFigure(timeValue, timeUnit, Modifier.weight(1f))
-        }
-    }
+private fun profilePeriodLabel(index: Int, fallback: String): String = when (index) {
+    0 -> stringResource(R.string.all_time)
+    1 -> stringResource(R.string.rc_stats_kind_month)
+    2 -> stringResource(R.string.this_week)
+    else -> fallback
 }
 
-/** A big grey number with its unit. Long numbers step down a size so the unit keeps its room. */
+/** Long counts step down a size to keep space for the unit. */
 @Composable
 private fun ListensFigure(value: String, unit: String, modifier: Modifier = Modifier) {
     val k = when {
@@ -351,17 +300,17 @@ private fun ListensFigure(value: String, unit: String, modifier: Modifier = Modi
     Row(verticalAlignment = Alignment.Bottom, modifier = modifier) {
         OdometerNumber(
             value = value,
-            fontSize = figureSp(46f * k),
+            fontSize = figureSp(37f * k),
             fontWeight = FontWeight.Bold,
             fontFamily = InterFontFamily,
-            color = opusColor(FigureGrey, OpusSecondaryForeground),
+            color = ProfileBlue,
             letterSpacing = (-2).sp,
         )
         Text(
             text = unit,
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(19f * k), letterSpacing = (-0.6).sp, color = opusColor(FigureGrey, OpusSecondaryForeground)),
-            maxLines = 1,
-            modifier = Modifier.padding(start = 4.dp, bottom = (7 * k).dp),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = figureSp(11f * k), color = OpusSecondaryForeground),
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 4.dp, bottom = (6 * k).dp),
         )
     }
 }
@@ -417,41 +366,79 @@ private fun RecentSection(state: ProfileMorphState, viewModel: UserProfileViewMo
     val playing by playerConnection.mediaMetadata.collectAsState()
     val isPlaying by playerConnection.isPlaying.collectAsState()
 
-    ProfileSection(
-        title = stringResource(R.string.profile_listening_to),
-        state = state,
-        row = 3,
-        items = songs,
-        key = { it.id },
-        emptyText = stringResource(R.string.profile_recent_empty),
-    ) { song, order ->
-        val active = song.id == playing?.id
-        HomeCoverCard(
-            title = song.title,
-            subtitle = song.artists.joinToString(", ") { it.name },
-            thumbnailUrl = song.thumbnailUrl,
-            isActive = active,
-            isPlaying = active && isPlaying,
-            modifier = Modifier
-                .reveal(state, row = 3, order = order)
-                .combinedClickable(
-                    interactionSource = null,
-                    indication = HomeCardHighlight,
-                    onClick = {
-                        if (song.id == playing?.id) {
-                            playerConnection.togglePlayPause()
-                        } else {
-                            playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
+    HomeSectionTitle(stringResource(R.string.profile_listening_to), modifier = Modifier.reveal(state, row = 3))
+    val recent = songs
+    if (recent.isNullOrEmpty()) {
+        if (recent == null) Spacer(Modifier.height(135.dp)) else ProfileEmpty(R.string.profile_recent_empty)
+        return
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val groupWidth = maxWidth - HomeContentInset * 2
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = HomeContentInset),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.reveal(state, row = 3),
+        ) {
+            itemsIndexed(recent.chunked(3), key = { _, group -> group.first().id }) { _, group ->
+                val click: (Song) -> Unit = { song ->
+                    if (song.id == playing?.id) playerConnection.togglePlayPause()
+                    else playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
+                }
+                val menu: (Song) -> Unit = { song ->
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    menuState.show { SongMenu(originalSong = song, navController = navController, onDismiss = menuState::dismiss) }
+                }
+                Row(Modifier.width(groupWidth), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val lead = group.first()
+                    Column(
+                        Modifier.weight(1.03f).combinedClickable(onClick = { click(lead) }, onLongClick = { menu(lead) }),
+                    ) {
+                        ProfileTrackCover(lead, Modifier.fillMaxWidth().aspectRatio(1.4f), active = isPlaying && lead.id == playing?.id)
+                        ProfileItemText(lead.title, lead.artists.joinToString(", ") { it.name })
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        group.drop(1).forEach { song ->
+                            Row(
+                                Modifier.fillMaxWidth().combinedClickable(onClick = { click(song) }, onLongClick = { menu(song) }),
+                                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                ProfileTrackCover(song, Modifier.size(54.dp), active = isPlaying && song.id == playing?.id)
+                                ProfileItemText(song.title, song.artists.joinToString(", ") { it.name }, Modifier.weight(1f))
+                            }
                         }
-                    },
-                    onLongClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        menuState.show {
-                            SongMenu(originalSong = song, navController = navController, onDismiss = menuState::dismiss)
-                        }
-                    },
-                ),
-        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileEmpty(message: Int) {
+    Text(stringResource(message), style = EmptyStyle.copy(color = OpusSecondaryForeground),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = HomeContentInset, vertical = 6.dp))
+}
+
+@Composable
+private fun ProfileTrackCover(song: Song, modifier: Modifier, active: Boolean) {
+    Box(modifier.clip(RoundedCornerShape(9.dp)).background(OpusPanel), contentAlignment = Alignment.Center) {
+        AsyncImage(model = song.thumbnailUrl, contentDescription = null,
+            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        if (active) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.24f)))
+            com.mochyy.mochymusic.ui.component.PlayingIndicator(color = Color.White, modifier = Modifier.height(18.dp))
+        }
+    }
+}
+
+@Composable
+private fun ProfileItemText(title: String, subtitle: String, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(subtitle, fontFamily = InterFontFamily, fontSize = 11.sp, color = OpusSecondaryForeground,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -459,53 +446,44 @@ private fun RecentSection(state: ProfileMorphState, viewModel: UserProfileViewMo
 private fun PlaylistsSection(state: ProfileMorphState, viewModel: UserProfileViewModel, navController: NavController) {
     val playlists by viewModel.playlists.collectAsState()
     val likedCount by viewModel.likedCount.collectAsState()
-    // Liked always comes first, with its own cover; null stands for it in the row
-    val entries = remember(playlists) { playlists?.let { listOf<Playlist?>(null) + it } }
-    val shape = RoundedCornerShape(HomeCardCornerRadius)
-
-    ProfileSection(
-        title = stringResource(R.string.profile_your_playlists),
-        state = state,
-        row = 4,
-        items = entries,
-        key = { it?.id ?: "liked" },
-        emptyText = "",
-    ) { playlist, order ->
-        val songCount = playlist?.songCount ?: likedCount
-        HomeCoverCard(
-            title = playlist?.title ?: stringResource(R.string.liked_songs),
-            subtitle = pluralStringResource(R.plurals.n_song, songCount, songCount),
-            thumbnailUrl = playlist?.thumbnails?.firstOrNull(),
-            sharedElementKey = "playlist-${playlist?.id ?: "liked"}",
-            cover = { size ->
-                if (playlist == null) {
-                    LikedSongsThumbnail(size = size, shape = shape)
-                } else {
-                    PlaylistThumbnail(
-                        thumbnails = playlist.thumbnails,
-                        size = size,
-                        shape = shape,
-                        placeHolder = {
-                            Icon(
-                                painter = painterResource(R.drawable.podium_queue),
-                                contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.6f),
-                                modifier = Modifier.size(size / 3),
-                            )
-                        },
-                    )
+    val entries = remember(playlists) { listOf<Playlist?>(null) + playlists.orEmpty() }
+    val shape = RoundedCornerShape(8.dp)
+    HomeSectionTitle(title = stringResource(R.string.profile_your_playlists), modifier = Modifier.reveal(state, row = 4))
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val width = maxWidth - HomeContentInset * 2 - if (entries.size > 1) 9.dp else 0.dp
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = HomeContentInset),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            itemsIndexed(entries, key = { _, item -> item?.id ?: "liked" }) { index, playlist ->
+                val count = playlist?.songCount ?: likedCount
+                Column(Modifier.width(width).reveal(state, row = 4, order = index)) {
+                    HorizontalDivider(color = OpusForeground.copy(alpha = 0.12f))
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable {
+                            navController.navigate(if (playlist == null) "auto_playlist/liked" else "local_playlist/${playlist.id}")
+                        }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(Modifier.containerTransformSource("playlist-${playlist?.id ?: "liked"}", cornerRadius = 8.dp)) {
+                            if (playlist == null) {
+                                LikedSongsThumbnail(size = 43.dp, shape = shape)
+                            } else {
+                                PlaylistThumbnail(thumbnails = playlist.thumbnails, size = 43.dp, shape = shape,
+                                    placeHolder = { Icon(painterResource(R.drawable.podium_queue), null, modifier = Modifier.size(18.dp)) })
+                            }
+                        }
+                        ProfileItemText(playlist?.title ?: stringResource(R.string.liked_songs),
+                            pluralStringResource(R.plurals.n_song, count, count), Modifier.weight(1f))
+                        Box(Modifier.size(26.dp).border(1.dp, OpusForeground.copy(alpha = 0.13f), CircleShape),
+                            contentAlignment = Alignment.Center) {
+                            Icon(painterResource(R.drawable.arrow_forward), null, modifier = Modifier.size(13.dp), tint = OpusForeground)
+                        }
+                    }
                 }
-            },
-            modifier = Modifier
-                .reveal(state, row = 4, order = order)
-                .clickable(
-                    interactionSource = null,
-                    indication = HomeCardHighlight,
-                    onClick = {
-                        navController.navigate(if (playlist == null) "auto_playlist/liked" else "local_playlist/${playlist.id}")
-                    },
-                ),
-        )
+            }
+        }
     }
 }
 

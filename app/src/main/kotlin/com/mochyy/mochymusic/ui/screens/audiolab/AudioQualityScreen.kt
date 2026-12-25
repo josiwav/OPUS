@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
 import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import android.content.Context
 import android.net.ConnectivityManager
 import androidx.annotation.StringRes
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +57,7 @@ import com.mochyy.mochymusic.module.monochrome.MonochromeModule
 import com.mochyy.mochymusic.modules.SourceModules
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.constants.AudioQuality
 import com.mochyy.mochymusic.constants.AudioQualityKey
 import com.mochyy.mochymusic.eq.audio.AudioTap
@@ -147,10 +150,18 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
     }
 
     AudioLabPage(
+        redesigned = true,
         title = LabTitle(stringResource(R.string.aq_title_first), stringResource(R.string.aq_title_second), firstSize = 40.sp, secondSize = 64.sp),
         onBack = { navController.navigateUp() },
-        subtitle = "${effective.title} · ${effective.format}",
+        pageTitle = stringResource(R.string.lab_audio_quality),
     ) {
+        AudioSummary(
+            label = stringResource(R.string.aq_current_quality),
+            value = effective.format.substringBefore(" · "),
+            description = listOf(effective.title, effective.format.substringAfter(" · ", "")).filter { it.isNotBlank() }.joinToString(" · "),
+            icon = R.drawable.podium_volume_up,
+        )
+        Spacer(Modifier.height(13.dp))
         LabSheetTitle(stringResource(R.string.aq_section_streaming))
         LabGroup {
             ProviderCaption(
@@ -164,6 +175,7 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
                 on = youTubeOn,
             )
             YouTubeOptions.forEach { option ->
+                HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = SettingsAppearance.divider)
                 QualityRow(stringResource(option.title), stringResource(option.description), selected = quality == option.quality, enabled = youTubeOn) { onQuality(option.quality) }
             }
 
@@ -195,7 +207,8 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
         Spacer(Modifier.height(24.dp))
         LabSheetTitle(stringResource(R.string.aq_section_download))
         LabGroup {
-            com.mochyy.mochymusic.constants.DownloadQuality.entries.forEach { option ->
+            com.mochyy.mochymusic.constants.DownloadQuality.entries.forEachIndexed { index, option ->
+                if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = SettingsAppearance.divider)
                 val (titleRes, descRes) = when (option) {
                     com.mochyy.mochymusic.constants.DownloadQuality.HIGH -> R.string.aq_quality_high to R.string.aq_dl_desc_high
                     com.mochyy.mochymusic.constants.DownloadQuality.MEDIUM -> R.string.aq_quality_medium to R.string.aq_dl_desc_medium
@@ -312,18 +325,18 @@ internal fun ProviderLogo(logo: Int?, size: Int, name: String? = null) {
 
 @Composable
 internal fun QualityRow(title: String, description: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val bg by animateColorAsState(if (selected) Color(0xFF2A2A2E) else Color(0xFF111113), tween(200), label = "row")
+    val selectedBg = opusColor(Color(0xFF282D3C), Color(0xFFEEF2FE))
+    val checkColor = opusColor(Color(0xFFAFCAFF), Color(0xFF2A62B5))
+    val bg by animateColorAsState(if (selected) selectedBg else SettingsAppearance.card, tween(200), label = "row")
     val alpha by animateFloatAsState(if (enabled) 1f else 0.35f, tween(250), label = "enabled")
     val check by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 500f), label = "check")
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { this.alpha = alpha }
-            .clip(RoundedCornerShape(18.dp))
             .background(bg)
-            .border(1.dp, if (selected) Color.White.copy(alpha = 0.22f) else Color.Transparent, RoundedCornerShape(18.dp))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -335,7 +348,7 @@ internal fun QualityRow(title: String, description: String, selected: Boolean, e
             modifier = Modifier.size(22.dp).graphicsLayer { scaleX = check; scaleY = check; this.alpha = check },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.podium_check), null, tint = OpusForeground, modifier = Modifier.size(20.dp))
+            Icon(painterResource(R.drawable.podium_check), null, tint = checkColor, modifier = Modifier.size(17.dp))
         }
     }
 }

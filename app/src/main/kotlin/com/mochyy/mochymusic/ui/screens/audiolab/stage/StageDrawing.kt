@@ -54,8 +54,9 @@ internal fun DrawScope.drawStage(
     selected: Int?,
     on: Float,
     compact: Boolean = false,
+    roomInk: Color = Color.White,
 ) {
-    drawRoomBox(view, on)
+    drawRoomBox(view, on, roomInk)
     if (selected != null && !compact) {
         val mark = marks.firstOrNull { it.key == selected }
         if (mark != null) drawGuides(view, mark.x, mark.z, sourceColor(mark.source))
@@ -77,8 +78,8 @@ internal fun DrawScope.drawStage(
     if (!headDrawn) drawHead(view, listener, selected == ListenerKey, on, compact)
 }
 
-private fun DrawScope.drawRoomBox(view: StageView, on: Float) {
-    val grid = Color.White.copy(alpha = 0.035f + 0.03f * on)
+private fun DrawScope.drawRoomBox(view: StageView, on: Float, roomInk: Color) {
+    val grid = roomInk.copy(alpha = 0.035f + 0.03f * on)
     for (i in 0..4) {
         val t = -1f + i * 0.5f
         drawLine(grid, view.project(t, 0f, -1f).point, view.project(t, 0f, 1f).point, 1.dp.toPx())
@@ -92,7 +93,7 @@ private fun DrawScope.drawRoomBox(view: StageView, on: Float) {
         // the edges round the back sit a little dimmer, which is most of what reads as depth in a wire box
         val back = corners[a].depth == farthest || corners[b].depth == farthest
         val alpha = (if (back) 0.18f else 0.34f) * (0.6f + 0.4f * on)
-        drawLine(Color.White.copy(alpha = alpha), corners[a].point, corners[b].point, 1.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(roomInk.copy(alpha = alpha), corners[a].point, corners[b].point, 1.dp.toPx(), cap = StrokeCap.Round)
     }
 }
 

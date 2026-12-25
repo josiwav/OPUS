@@ -23,6 +23,7 @@ package com.mochyy.mochymusic.ui.component
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,6 +41,7 @@ import androidx.compose.material3.CardColors
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -50,21 +53,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
+import com.mochyy.mochymusic.ui.theme.opusColor
+
+internal val CollectionMenuCard: Color
+    @Composable get() = opusColor(Color(0xFF212123), Color.White)
 
 @Composable
 fun Material3MenuGroup(
-    items: List<Material3MenuItemData>
+    items: List<Material3MenuItemData>,
+    joined: Boolean = false,
+    spacious: Boolean = false,
 ) {
+    if (items.isEmpty()) return
+    val shape = RoundedCornerShape(14.dp)
+    val outer = if (joined) Modifier.opusCardShadow(shape).clip(shape)
+        .background(CollectionMenuCard).border(1.dp, SettingsAppearance.edge, shape) else Modifier
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = Modifier.fillMaxWidth().then(outer),
+        verticalArrangement = Arrangement.spacedBy(if (joined) 0.dp else 8.dp),
     ) {
-        items.forEach { item ->
+        items.forEachIndexed { index, item ->
+            if (joined && index > 0) {
+                HorizontalDivider(Modifier.padding(start = 42.dp, end = 1.dp), color = SettingsAppearance.divider)
+            }
             MenuItemRow(
                 icon = item.icon,
                 enabled = item.onClick != null,
                 onClick = { item.onClick?.invoke() },
                 trailing = item.trailingContent,
+                grouped = joined,
+                spacious = spacious,
                 title = item.title,
             )
         }
@@ -82,6 +100,7 @@ internal fun MenuItemRow(
     onClick: () -> Unit,
     trailing: (@Composable () -> Unit)? = null,
     grouped: Boolean = false,
+    spacious: Boolean = false,
     title: @Composable () -> Unit,
 ) {
     val contentAlpha = if (enabled) 1f else 0.35f
@@ -98,7 +117,8 @@ internal fun MenuItemRow(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = if (grouped) 12.dp else 14.dp),
+            .heightIn(min = if (spacious) 55.dp else 42.dp)
+            .padding(horizontal = 13.dp, vertical = if (grouped) 11.dp else 14.dp),
     ) {
         if (icon != null) {
             // Menus pass a bare Icon with no tint, which picks up LocalContentColor, so white here
@@ -114,14 +134,14 @@ internal fun MenuItemRow(
                     icon()
                 }
             }
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(9.dp))
         }
 
         Box(modifier = Modifier.weight(1f)) {
             ProvideTextStyle(
                 MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = if (grouped) FontWeight.Medium else FontWeight.SemiBold,
                     color = OpusForeground.copy(alpha = contentAlpha),
                 )
             ) {

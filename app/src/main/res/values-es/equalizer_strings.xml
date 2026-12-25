@@ -37,6 +37,7 @@
     <string name="eqx_frequency">FRECUENCIA</string>
     <string name="eqx_remove_node">Eliminar nodo</string>
     <string name="eqx_hp_correction">Corrección de audífonos</string>
+    <string name="eqx_legend_total">Respuesta total</string>
     <string name="eqx_legend_original">Original</string>
     <string name="eqx_legend_target">Objetivo</string>
     <string name="eqx_legend_corrected">Corregido</string>

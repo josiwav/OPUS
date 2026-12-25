@@ -49,6 +49,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.component.CollectionMenuCard
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -86,6 +88,7 @@ import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.SheetActionCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.component.SheetIcon
 import com.mochyy.mochymusic.ui.menu.AddToPlaylistDialog
 import com.mochyy.mochymusic.ui.menu.SongMenuPlaybackControls
@@ -442,11 +445,12 @@ fun PlayerActionMenu(
 private val LocalPlayerMenuGroup = compositionLocalOf { false }
 
 @Composable
-internal fun PlayerMenuGroup(content: @Composable () -> Unit) {
+internal fun PlayerMenuGroup(surface: Color = OpusPanel, content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
+            .opusCardShadow(RoundedCornerShape(14.dp), opacity = 0.05f)
             .clip(RoundedCornerShape(14.dp))
-            .background(OpusPanel),
+            .background(surface),
     ) {
         CompositionLocalProvider(LocalPlayerMenuGroup provides true, content = content)
     }
@@ -458,12 +462,28 @@ internal fun PlayerMenuDivider() {
 }
 
 @Composable
-internal fun PlayerQuickAction(icon: Int, title: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) {
-    val ink = if (enabled) OpusForeground else OpusSecondaryForeground.copy(alpha = 0.65f)
+internal fun PlayerQuickAction(
+    icon: Int,
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    selected: Boolean = false,
+) {
+    val surface = if (selected) {
+        opusColor(Color(0xFF402731), Color(0xFFFBE9ED))
+    } else {
+        CollectionMenuCard
+    }
+    val ink = when {
+        !enabled -> OpusSecondaryForeground.copy(alpha = 0.65f)
+        selected -> opusColor(Color(0xFFFFA5BA), Color(0xFF952747))
+        else -> OpusForeground
+    }
     Column(
         modifier = modifier.fillMaxHeight().heightIn(min = 78.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(OpusPanel)
+            .background(surface)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 9.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically),

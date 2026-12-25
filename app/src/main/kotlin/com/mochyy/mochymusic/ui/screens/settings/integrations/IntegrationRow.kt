@@ -1,7 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusPanel
+import androidx.compose.material3.Icon
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.annotation.DrawableRes
@@ -29,9 +29,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val CardColor: Color
-    @Composable get() = opusColor(Color(0xFF232323), OpusPanel)
-private val CardShape = RoundedCornerShape(16.dp)
 private val IconShape = RoundedCornerShape(8.dp)
 
 /** grey line under a settings page's big title, as in the integrations and discord mocks */
@@ -57,33 +54,32 @@ internal fun IntegrationRow(
     iconBackground: Color = Color.Transparent,
     // room around a plain glyph, so it sits inside its tile instead of filling it like a logo does
     iconPadding: Dp = 0.dp,
+    featured: Boolean = false,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .clip(CardShape)
-            .background(CardColor)
+            .heightIn(min = if (featured) 100.dp else 70.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         Image(
             painter = painterResource(icon),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(34.dp)
-                .clip(IconShape)
+                .size(if (featured) 46.dp else 35.dp)
+                .clip(if (featured) RoundedCornerShape(12.dp) else IconShape)
                 .background(iconBackground)
                 .padding(iconPadding),
         )
-        Column(Modifier.padding(start = 12.dp)) {
+        Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
             Text(
                 text = name,
                 color = OpusForeground,
-                fontSize = 15.sp,
-                lineHeight = 18.sp,
+                fontSize = if (featured) 19.sp else 15.sp,
+                lineHeight = if (featured) 23.sp else 19.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -91,11 +87,17 @@ internal fun IntegrationRow(
             Text(
                 text = description,
                 color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
-                fontSize = 11.sp,
-                lineHeight = 14.sp,
-                maxLines = 1,
+                fontSize = 12.sp,
+                lineHeight = 15.sp,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        Icon(
+            painter = painterResource(com.mochyy.mochymusic.R.drawable.podium_chevron_right),
+            contentDescription = null,
+            tint = OpusSecondaryForeground,
+            modifier = Modifier.size(14.dp),
+        )
     }
 }

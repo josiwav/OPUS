@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.material3.HorizontalDivider
+
 import com.mochyy.mochymusic.constants.DefaultCoverRadius
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -85,16 +90,15 @@ internal const val MaxCoverRadius = 45f
 
 // how round covers are until someone changes it, and where the reset puts them back
 
-internal val CardShape = RoundedCornerShape(22.dp)
-internal val SliderCardShape = RoundedCornerShape(20.dp)
-private val RoundingCardHeight = 186.dp
-internal val StyleCardHeight = 187.dp
-internal val CardTextInset = 22.dp
+internal val CardShape = RoundedCornerShape(17.dp)
+internal val SliderCardShape = RoundedCornerShape(14.dp)
+private val RoundingCardHeight = 134.dp
+internal val StyleCardHeight = 139.dp
+internal val CardTextInset = 12.dp
 
 // the cover corner in the rounding card: flush with its top right, this big
-private val SwatchWidth = 146.dp
-private val SwatchHeight = 135.dp
-private val SwatchColor = Color(0xFFD9D9D9)
+private val SwatchWidth = 106.dp
+private val SwatchHeight = 98.dp
 
 // the white arc sits this far off the corner, with straight ends this long
 private val ArcGap = 19.dp
@@ -135,15 +139,18 @@ fun CoverRoundingSection(
     val haptic = LocalHapticFeedback.current
     var lastTick by remember { mutableIntStateOf((radiusPx / 5f).roundToInt()) }
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().opusCardShadow(CardShape).clip(CardShape).background(LabColors.Card)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(RoundingCardHeight)
-                .clip(CardShape)
-                .background(LabColors.Card),
+                .height(RoundingCardHeight),
         ) {
-            RoundingSwatch(radiusPx = radiusPx, modifier = Modifier.matchParentSize())
+            RoundingSwatch(
+                radiusPx = radiusPx,
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(133.dp, 110.dp)
+                    .clip(RoundedCornerShape(10.dp)).background(SettingsAppearance.field)
+                    .border(1.dp, SettingsAppearance.divider, RoundedCornerShape(10.dp)),
+            )
             CardTitle(
                 title = stringResource(R.string.customise_cover_rounding),
                 canReset = kotlin.math.abs(radiusPx - DefaultCoverRadius) >= 0.5f,
@@ -158,10 +165,10 @@ fun CoverRoundingSection(
             )
         }
 
-        Spacer(Modifier.height(11.dp))
-
+        HorizontalDivider(color = SettingsAppearance.divider)
         CustomiseSliderCard(
             title = stringResource(R.string.customise_customize_it),
+            valueText = "${radiusPx.roundToInt()} px",
             startLabel = stringResource(R.string.customise_square),
             endLabel = stringResource(R.string.customise_more_rounded),
             fraction = radiusPx / MaxCoverRadius,
@@ -249,22 +256,23 @@ private val SliderTitleStyle: TextStyle get() = SliderTitleStyleCache.current()
 // the big cover corner tucked into the card's top right, with the white arc hugging its bend
 @Composable
 private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
-    val outline = opusColor(Color.White, OpusSecondaryForeground)
+    val outline = opusColor(Color(0xFF777784), Color(0xFFA3A2AD))
     Canvas(modifier = modifier) {
         val r = radiusPx.coerceIn(0f, MaxCoverRadius).dp.toPx()
-        val left = size.width - SwatchWidth.toPx()
+        val left = size.width - SwatchWidth.toPx() - 9.dp.toPx()
+        val top = 10.dp.toPx()
         val bottom = SwatchHeight.toPx()
-        // only the bottom left corner shows, the other three run off past the card's edges
+        val corner = r.coerceAtMost(SwatchWidth.toPx() / 2f)
         drawRoundRect(
-            color = SwatchColor,
-            topLeft = Offset(left, -r),
-            size = Size(size.width - left + r, bottom + r),
-            cornerRadius = CornerRadius(r, r),
+            brush = Brush.linearGradient(listOf(Color(0xFFB9B8C8), Color(0xFF858497))),
+            topLeft = Offset(left, top),
+            size = Size(SwatchWidth.toPx(), bottom - top),
+            cornerRadius = CornerRadius(corner),
         )
 
         val gap = ArcGap.toPx()
         val tail = ArcTail.toPx()
-        val arcR = r + gap
+        val arcR = minOf(corner, 24.dp.toPx()) + gap
         val x = left - gap
         val y = bottom + gap
         val path = Path().apply {
@@ -278,7 +286,7 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
             )
             lineTo(x + arcR + tail, y)
         }
-        drawPath(path = path, color = outline, style = Stroke(width = 4.5.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(path = path, color = outline, style = Stroke(width = 1.3.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 
@@ -344,6 +352,12 @@ fun <T> StylePagerSection(
     val scope = rememberCoroutineScope()
 
     Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            category,
+            style = CardLabelStyle,
+            color = OpusForeground,
+            modifier = Modifier.padding(start = CustomisePageMargin + 3.dp, bottom = 8.dp),
+        )
         HorizontalPager(
             state = pagerState,
             // the next card peeks in from the right so it's clear there's more
@@ -353,7 +367,7 @@ fun <T> StylePagerSection(
         ) { page ->
             val style = styles[page]
             StyleCard(
-                category = category,
+                category = if (style == selected) stringResource(R.string.onb_selected) else null,
                 title = nameOf(style),
                 highlighted = style == selected,
                 onClick = {
@@ -400,7 +414,7 @@ private fun StyleCaption(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun StyleCard(
-    category: String,
+    category: String?,
     title: String,
     highlighted: Boolean,
     onClick: () -> Unit,
@@ -408,7 +422,7 @@ private fun StyleCard(
     preview: @Composable BoxScope.() -> Unit,
 ) {
     val ring by animateColorAsState(
-        targetValue = if (highlighted) HighlightColor else Color.Transparent,
+        targetValue = if (highlighted) HighlightColor else SettingsAppearance.edge,
         animationSpec = tween(220),
         label = "styleHighlight",
     )
@@ -418,17 +432,20 @@ private fun StyleCard(
             .pressBounce(interaction, pressedScale = 0.97f)
             .fillMaxWidth()
             .height(StyleCardHeight)
+            .opusCardShadow(CardShape)
             .clip(CardShape)
             .background(LabColors.Card)
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
     ) {
         PreviewFrame(modifier = Modifier.align(Alignment.BottomEnd), playerPreview = playerPreview, content = preview)
-        Text(
-            text = category,
-            style = CardLabelStyle,
-            color = OpusForeground.copy(alpha = 0.9f),
-            modifier = Modifier.padding(start = CardTextInset, top = CardTextInset),
-        )
+        if (category != null) {
+            Text(
+                text = category,
+                style = if (playerPreview) CardLabelStyle else SmallLabelStyle,
+                color = if (playerPreview) OpusForeground else OpusSecondaryForeground,
+                modifier = Modifier.padding(start = CardTextInset, top = CardTextInset),
+            )
+        }
         // a long name shrinks to fit beside the preview instead of breaking mid-word
         BasicText(
             text = title,
@@ -437,9 +454,9 @@ private fun StyleCard(
             autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 32.sp),
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = CardTextInset, bottom = 24.dp, end = PreviewWidth + 28.dp),
+                .padding(start = CardTextInset, bottom = 14.dp, end = PreviewWidth + 24.dp),
         )
         // drawn last so the outline runs over the preview's edge too
-        Box(modifier = Modifier.matchParentSize().border(2.dp, ring, CardShape))
+        Box(modifier = Modifier.matchParentSize().border(1.dp, ring, CardShape))
     }
 }

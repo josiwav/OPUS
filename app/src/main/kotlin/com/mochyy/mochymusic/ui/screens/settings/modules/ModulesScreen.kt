@@ -85,6 +85,7 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
     val update: (ModuleEntry) -> Unit = { entry -> scope.launch { context.updateModule(viewModel, entry) } }
 
     SubSettingsScaffold(
+        redesigned = true,
         title = stringResource(R.string.settings_modules_category),
         onBack = { navController.navigateUp() },
         titleBadge = { BetaBadge() },
@@ -94,11 +95,6 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
             sortingLooks = false
             sortingSources = false
         }
-        ThirdPartyCard { context.openDevUrl(ModuleDocsUrl) }
-        Spacer(Modifier.height(22.dp))
-        Box(Modifier.fillMaxWidth().padding(horizontal = 2.dp).height(1.dp).background(OpusDivider))
-        Spacer(Modifier.height(28.dp))
-
         ModuleSectionTitle(stringResource(R.string.modules_looks), showDone = sortingLooks && looks.isNotEmpty(), onDone = { sortingLooks = false })
         if (looks.isEmpty()) {
             DashedSlot(stringResource(R.string.modules_looks_empty), onClick = findMore)
@@ -108,12 +104,12 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
                 updating = updating, onUpdate = update, sorting = sortingLooks, onStartSorting = { sortingLooks = true },
             )
             Spacer(Modifier.height(12.dp))
-            DashedSlot(stringResource(R.string.modules_add_more), onClick = findMore, compact = true)
+            DashedSlot(stringResource(R.string.modules_add_more), onClick = findMore)
         }
 
         // modules that only bring mixer effects; the section only shows once one is added
         if (effects.isNotEmpty()) {
-            Spacer(Modifier.height(34.dp))
+            Spacer(Modifier.height(17.dp))
             ModuleSectionTitle(stringResource(R.string.modules_effects), showDone = false, onDone = {})
             ModuleList(
                 effects, onOpen = open, onRemove = { removing = it }, onReorder = {},
@@ -121,7 +117,7 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
             )
         }
 
-        Spacer(Modifier.height(34.dp))
+        Spacer(Modifier.height(17.dp))
         ModuleSectionTitle(
             stringResource(R.string.modules_sources), stringResource(R.string.modules_swipe_to_delete),
             showDone = sortingSources && sources.isNotEmpty(), onDone = { sortingSources = false },
@@ -131,7 +127,9 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
             updating = updating, onUpdate = update, sorting = sortingSources, onStartSorting = { sortingSources = true },
         )
         Spacer(Modifier.height(12.dp))
-        DashedSlot(stringResource(R.string.modules_add_more), onClick = findMore, compact = true)
+        DashedSlot(stringResource(R.string.modules_add_more), onClick = findMore)
+        Spacer(Modifier.height(19.dp))
+        ThirdPartyCard { context.openDevUrl(ModuleDocsUrl) }
         Spacer(Modifier.height(120.dp))
     }
 

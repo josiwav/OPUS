@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.Manifest
 import android.content.Context
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -69,7 +71,9 @@ import com.mochyy.mochymusic.playback.audio.UsbDacReader
 import com.mochyy.mochymusic.playback.audio.pass.AudioPass
 import com.mochyy.mochymusic.playback.audio.pass.PassBlocker
 import com.mochyy.mochymusic.playback.audio.pass.UsbDriver
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.utils.rememberEnumPreference
@@ -121,6 +125,7 @@ fun AudioPassScreen(navController: NavController) {
     }
 
     AudioLabPage(
+        redesigned = true,
         title = LabTitle(
             stringResource(R.string.audiopass_title_first),
             stringResource(R.string.audiopass_title_second),
@@ -130,8 +135,14 @@ fun AudioPassScreen(navController: NavController) {
             secondBadge = stringResource(R.string.audiopass_beta),
         ),
         onBack = { navController.navigateUp() },
-        subtitle = subtitleFor(shown),
     ) {
+        AudioSummary(
+            label = stringResource(R.string.audiopass_info_output),
+            value = subtitleFor(shown),
+            description = null,
+            icon = R.drawable.podium_audio_output,
+        )
+        Spacer(Modifier.height(12.dp))
         StatusCard(shown, mixerRate, onPermission = bluetooth::refresh)
 
         Spacer(Modifier.height(24.dp))
@@ -146,15 +157,6 @@ fun AudioPassScreen(navController: NavController) {
         Spacer(Modifier.height(24.dp))
         LabSheetTitle(stringResource(R.string.audiopass_exclusive))
         val (resampler, onResampler) = rememberPreference(HiFiResamplerKey, defaultValue = false)
-        LabCard(padding = 10.dp) {
-            LabToggleRow(
-                title = stringResource(R.string.audiopass_resampler),
-                subtitle = stringResource(R.string.audiopass_resampler_desc),
-                checked = resampler,
-                onCheckedChange = onResampler,
-            )
-        }
-        Spacer(Modifier.height(12.dp))
         val (passthrough, onPassthrough) = rememberPreference(UsbPassthroughKey, defaultValue = false)
         val (mode, onMode) = rememberEnumPreference(AudioPassModeKey, defaultValue = AudioPassMode.Default)
         // switching it on while something changes the sound offers to turn those off then and there
@@ -162,19 +164,28 @@ fun AudioPassScreen(navController: NavController) {
         val offerToClear = {
             if (blockers.isNotEmpty()) overlay.showPassBlockersOffer(blockers) { service?.clearPassBlockers() }
         }
-        PassthroughCard(
-            on = passthrough,
-            onChange = { turnedOn ->
-                onPassthrough(turnedOn)
-                if (turnedOn && mode.exclusive) offerToClear()
-            },
-            mode = mode,
-            onMode = { picked ->
-                onMode(picked)
-                if (passthrough && picked.exclusive && !mode.exclusive) offerToClear()
-            },
-            status = status.takeIf { mode.exclusive },
-        )
+        LabCard(padding = 10.dp) {
+            LabToggleRow(
+                title = stringResource(R.string.audiopass_resampler),
+                subtitle = stringResource(R.string.audiopass_resampler_desc),
+                checked = resampler,
+                onCheckedChange = onResampler,
+            )
+            HorizontalDivider(color = SettingsAppearance.divider)
+            PassthroughCard(
+                on = passthrough,
+                onChange = { turnedOn ->
+                    onPassthrough(turnedOn)
+                    if (turnedOn && mode.exclusive) offerToClear()
+                },
+                mode = mode,
+                onMode = { picked ->
+                    onMode(picked)
+                    if (passthrough && picked.exclusive && !mode.exclusive) offerToClear()
+                },
+                status = status.takeIf { mode.exclusive },
+            )
+        }
 
         LabCollapsible(passthrough && mode == AudioPassMode.DIRECT_USB) {
             Spacer(Modifier.height(12.dp))
@@ -227,15 +238,15 @@ private fun StatusCard(shown: Shown, mixerRate: Int?, onPermission: () -> Unit) 
         Shown.Wired -> R.string.audiopass_status_wired
         Shown.Nothing -> R.string.audiopass_status_none
     }
-    LabCard(padding = 20.dp) {
+    LabCard(padding = 13.dp) {
         Text(
             stringResource(R.string.audiopass_status_label),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
             letterSpacing = (-0.02).em, color = Color(0xFF8E8E93),
         )
         Text(
             stringResource(status),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 38.sp,
+            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 25.sp, lineHeight = 30.sp,
             letterSpacing = (-0.03).em, color = OpusForeground,
         )
         Spacer(Modifier.height(14.dp))
@@ -378,7 +389,7 @@ private fun InfoRows(rows: List<Pair<String, String>>) {
                     fontFamily = FontFamily.Monospace, fontSize = 10.sp, lineHeight = 15.sp, letterSpacing = 0.04.em,
                     color = LabColors.Faint, modifier = Modifier.width(104.dp),
                 )
-                Text(value, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp, color = Color(0xFFD1D1D6))
+                Text(value, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp, color = opusColor(Color(0xFFD1D1D6), Color(0xFF475366)))
             }
         }
     }
@@ -394,7 +405,7 @@ private fun PillButton(text: String, enabled: Boolean = true, onClick: () -> Uni
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (enabled) Color(0xFF3A3A3F) else LabColors.Chip)
+            .background(if (enabled) opusColor(Color(0xFF3A3A3F), Color(0xFFE1E8F1)) else LabColors.Chip)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
@@ -412,10 +423,11 @@ private fun PillButton(text: String, enabled: Boolean = true, onClick: () -> Uni
 private fun OptionTile(title: String, checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(26.dp))
+            .opusCardShadow(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(LabColors.Card)
             .clickable { onChange(!checked) }
-            .padding(horizontal = 18.dp, vertical = 16.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 19.sp, color = OpusForeground)
         Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
@@ -433,36 +445,34 @@ private fun PassthroughCard(
     onMode: (AudioPassMode) -> Unit,
     status: AudioPass.Status?,
 ) {
-    LabCard(padding = 10.dp) {
-        LabToggleRow(
-            title = stringResource(R.string.audiopass_passthrough),
-            subtitle = stringResource(R.string.audiopass_passthrough_desc),
-            checked = on,
-            onCheckedChange = onChange,
-        )
-        LabCollapsible(on) {
-            Spacer(Modifier.height(8.dp))
-            LabPanel {
-                Text(
-                    stringResource(R.string.audiopass_modes).uppercase(),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.3.sp,
-                    color = LabColors.Secondary,
-                )
-                AudioPassMode.entries.forEach { option ->
-                    val available = Build.VERSION.SDK_INT >= option.minSdk
-                    QualityRow(
-                        title = stringResource(option.title),
-                        description = if (available) stringResource(option.description) else stringResource(R.string.audiopass_mode_needs, androidName(option.minSdk)),
-                        selected = option == mode,
-                        enabled = available,
-                    ) { onMode(option) }
-                }
+    LabToggleRow(
+        title = stringResource(R.string.audiopass_passthrough),
+        subtitle = stringResource(R.string.audiopass_passthrough_desc),
+        checked = on,
+        onCheckedChange = onChange,
+    )
+    LabCollapsible(on) {
+        Spacer(Modifier.height(8.dp))
+        LabPanel {
+            Text(
+                stringResource(R.string.audiopass_modes).uppercase(),
+                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.3.sp,
+                color = LabColors.Secondary,
+            )
+            AudioPassMode.entries.forEach { option ->
+                val available = Build.VERSION.SDK_INT >= option.minSdk
+                QualityRow(
+                    title = stringResource(option.title),
+                    description = if (available) stringResource(option.description) else stringResource(R.string.audiopass_mode_needs, androidName(option.minSdk)),
+                    selected = option == mode,
+                    enabled = available,
+                ) { onMode(option) }
             }
-            statusLine(status)?.let { line ->
-                Spacer(Modifier.height(10.dp))
-                Box(Modifier.padding(horizontal = 6.dp)) { Note(line, color = Color(0xFFD1D1D6)) }
-                Spacer(Modifier.height(4.dp))
-            }
+        }
+        statusLine(status)?.let { line ->
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.padding(horizontal = 6.dp)) { Note(line, color = opusColor(Color(0xFFD1D1D6), Color(0xFF475366))) }
+            Spacer(Modifier.height(4.dp))
         }
     }
 }

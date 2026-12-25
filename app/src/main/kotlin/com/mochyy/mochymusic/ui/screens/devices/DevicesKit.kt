@@ -7,6 +7,7 @@ import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,8 @@ import com.mochyy.mochymusic.link.phone.PhonePairing
 import com.mochyy.mochymusic.link.remote.RemoteControl
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.RemoteFocus
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
@@ -127,13 +130,13 @@ internal fun SheetTitle(text: String, modifier: Modifier = Modifier) {
 
 // a small grey label over a group, like "my devices"
 @Composable
-internal fun GroupLabel(text: String, modifier: Modifier = Modifier) {
+internal fun GroupLabel(text: String, modifier: Modifier = Modifier, prominent: Boolean = false) {
     Text(
         text,
         fontFamily = InterFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 12.sp,
-        color = Muted,
+        fontWeight = if (prominent) FontWeight.Bold else FontWeight.SemiBold,
+        fontSize = if (prominent) 14.sp else 12.sp,
+        color = if (prominent) OpusForeground else Muted,
         modifier = modifier.padding(start = 2.dp, bottom = 8.dp),
     )
 }
@@ -179,7 +182,7 @@ internal fun SheetButton(text: String, modifier: Modifier = Modifier, bright: Bo
     }
 }
 
-// one switch row in a card: a round icon, what it does, and a line on why
+// one switch row in a card: an icon, what it does, and a line on why
 @Composable
 internal fun ToggleRow(
     icon: ImageVector?,
@@ -187,31 +190,39 @@ internal fun ToggleRow(
     detail: String?,
     checked: Boolean,
     enabled: Boolean = true,
+    compact: Boolean = false,
     onChange: (Boolean) -> Unit,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled) { onChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = if (compact) 12.dp else 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Box(Modifier.size(30.dp).clip(CircleShape).background(Faint), contentAlignment = Alignment.Center) {
+            val plate = if (compact) RoundedCornerShape(8.dp) else CircleShape
+            Box(Modifier.size(30.dp).clip(plate).background(Faint), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = OpusForeground.copy(alpha = if (enabled) 1f else 0.4f), modifier = Modifier.size(16.dp))
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(if (compact) 10.dp else 12.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(
                 title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                fontSize = if (compact) 13.sp else 14.sp,
                 color = OpusForeground.copy(alpha = if (enabled) 1f else 0.4f),
             )
             if (detail != null) {
-                Text(detail, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = if (enabled) Muted else Muted.copy(alpha = 0.55f))
+                Text(
+                    detail,
+                    fontFamily = InterFontFamily,
+                    fontSize = if (compact) 11.sp else 12.sp,
+                    lineHeight = if (compact) 14.sp else 16.sp,
+                    color = if (enabled) Muted else Muted.copy(alpha = 0.55f),
+                )
             }
         }
         Spacer(Modifier.width(10.dp))
@@ -221,12 +232,17 @@ internal fun ToggleRow(
 
 // a rounded card on the sheet's row grey, holding rows with no lines between them
 @Composable
-internal fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun Card(modifier: Modifier = Modifier, redesigned: Boolean = false, content: @Composable () -> Unit) {
+    val surface = if (redesigned) {
+        Modifier.opusCardShadow(CardShape).clip(CardShape).background(SettingsAppearance.card)
+            .border(1.dp, SettingsAppearance.edge, CardShape)
+    } else {
+        Modifier.clip(CardShape).background(MenuRowSurface)
+    }
     Column(
         modifier
             .fillMaxWidth()
-            .clip(CardShape)
-            .background(MenuRowSurface)
+            .then(surface)
             .padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) { content() }

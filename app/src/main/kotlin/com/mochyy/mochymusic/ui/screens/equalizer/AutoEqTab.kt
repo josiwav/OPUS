@@ -4,6 +4,10 @@ package com.mochyy.mochymusic.ui.screens.equalizer
 
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -110,18 +114,21 @@ fun AutoEqTab(viewModel: AudioLabViewModel, eq: EqSettings) {
     val error by viewModel.error.collectAsState()
     val correction = eq.correction
 
-    LabSectionLabel(stringResource(R.string.eqx_hp_correction))
-    LabCard(padding = 12.dp) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.eqx_freq_response), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp,
-                letterSpacing = 1.2.sp, color = LabColors.Secondary, modifier = Modifier.weight(1f))
+    EqualizerPanelHeading(stringResource(R.string.eqx_hp_correction))
+    Spacer(Modifier.height(7.dp))
+    LabCard(padding = 11.dp) {
+        FlowRow(
+            Modifier.fillMaxWidth().padding(bottom = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                stringResource(R.string.eqx_freq_response).lowercase().replaceFirstChar { it.titlecase() },
+                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = OpusForeground,
+            )
             Legend(OriginalColor, stringResource(R.string.eqx_legend_original))
-            Spacer(Modifier.width(10.dp))
             Legend(TargetColor, stringResource(R.string.eqx_legend_target))
-            Spacer(Modifier.width(10.dp))
             Legend(CorrectedColor, stringResource(R.string.eqx_legend_corrected))
         }
-        Spacer(Modifier.height(8.dp))
         ResponseGraph(measurement = measurement.takeIf { correction != null && it?.entry?.path == correction.path }, correction = correction)
     }
 
@@ -148,16 +155,16 @@ fun AutoEqTab(viewModel: AudioLabViewModel, eq: EqSettings) {
 @Composable
 private fun Legend(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(7.dp).clip(CircleShape).background(color))
+        Box(Modifier.size(5.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(4.dp))
-        Text(label, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary)
+        Text(label, fontFamily = InterFontFamily, fontSize = 9.sp, color = OpusSecondaryForeground)
     }
 }
 
 @Composable
 private fun ResponseGraph(measurement: AutoEqMeasurement?, correction: AutoEqCorrection?) {
     val measurer = rememberTextMeasurer(cacheSize = 32)
-    val style = TextStyle(fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Faint)
+    val style = TextStyle(fontFamily = InterFontFamily, fontSize = 9.sp, color = OpusSecondaryForeground)
     val appear by animateFloatAsState(if (measurement != null) 1f else 0f, tween(600), label = "appear")
 
     // the measurement's own grid; the correction's response on it, so corrected = raw + filters
@@ -183,9 +190,9 @@ private fun ResponseGraph(measurement: AutoEqMeasurement?, correction: AutoEqCor
         modifier = Modifier
             .fillMaxWidth()
             .height(230.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(9.dp))
             .background(LabColors.Stage)
-            .border(1.dp, LabColors.StageLine, RoundedCornerShape(18.dp))
+            .border(1.dp, SettingsAppearance.divider, RoundedCornerShape(9.dp))
             .damageBoundary(),
     ) {
         val data = curves
@@ -237,7 +244,7 @@ private fun SelectedHeadphone(
                     color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(stringResource(R.string.eqx_by_source, correction.source), correction.rig, pluralStringResource(R.plurals.eqx_filters_count, correction.filters.size, correction.filters.size)).joinToString(" · "),
-                    fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             if (fitting) {
@@ -320,8 +327,8 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
     val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf<String?>(null) }
 
-    LabCard(padding = 14.dp) {
-        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    LabCard(padding = 11.dp) {
+        Row(Modifier.padding(horizontal = 1.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.eqx_database), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = OpusForeground)
                 Text(stringResource(R.string.eqx_database_desc), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
@@ -344,10 +351,10 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(420.dp)
-                .clip(RoundedCornerShape(18.dp))
+                .height(336.dp)
+                .clip(RoundedCornerShape(9.dp))
                 .background(LabColors.Stage)
-                .border(1.dp, LabColors.StageLine, RoundedCornerShape(18.dp)),
+                .border(1.dp, SettingsAppearance.divider, RoundedCornerShape(9.dp)),
         ) {
             when (val state = index) {
                 AutoEqIndex.Loading -> Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -380,6 +387,7 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
                                 },
                                 onPick = viewModel::select,
                             )
+                            HorizontalDivider(Modifier.padding(horizontal = 8.dp), color = SettingsAppearance.divider)
                         }
                     }
                     if (query.isBlank()) {
@@ -403,27 +411,29 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(24.dp)
-    val outline = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
+    val shape = RoundedCornerShape(8.dp)
+    val outline = opusColor(Color(0xFF83ACFF), MaterialTheme.colorScheme.primary)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 37.dp)
             .clip(shape)
             .background(LabColors.Row)
-            .then(if (focused) Modifier.border(1.dp, outline, shape) else Modifier)
-            .padding(horizontal = 16.dp),
+            .border(1.dp, if (focused) outline else SettingsAppearance.divider, shape)
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Icon(painterResource(R.drawable.podium_search), null, tint = OpusSecondaryForeground, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(7.dp))
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {
-                Text(stringResource(R.string.eqx_search_hint), fontFamily = InterFontFamily, fontSize = 15.sp, color = opusColor(LabColors.Faint, OpusSecondaryForeground))
+                Text(stringResource(R.string.eqx_search_hint), fontFamily = InterFontFamily, fontSize = 12.sp, color = OpusSecondaryForeground)
             }
             BasicTextField(
                 value = query,
                 onValueChange = onQueryChange,
                 singleLine = true,
-                textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = OpusForeground),
+                textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 12.sp, color = OpusForeground),
                 cursorBrush = SolidColor(OpusForeground),
                 modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
             )
@@ -452,17 +462,20 @@ private fun ModelRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(horizontal = 14.dp, vertical = 11.dp),
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 9.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(R.drawable.podium_headphones), null, tint = LabColors.Secondary, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(12.dp))
+            Box(Modifier.size(25.dp).background(SettingsAppearance.iconPlate, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.podium_headphones), null, tint = OpusForeground, modifier = Modifier.size(14.dp))
+            }
+            Spacer(Modifier.width(7.dp))
             Column(Modifier.weight(1f)) {
-                Text(model.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+                Text(model.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
                     color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (model.entries.size == 1) model.entries.first().sourceLabel else stringResource(R.string.eqx_profiles_count, model.entries.size),
-                    fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             when {

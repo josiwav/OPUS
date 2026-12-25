@@ -98,8 +98,9 @@ internal fun TransferSection(
     } else {
         Text(introduction, style = storageText(17f, FontWeight.SemiBold), modifier = Modifier.padding(horizontal = 2.dp))
     }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 14.dp)) {
+    StorageActionGroup(Modifier.padding(top = 12.dp), grouped = !showProfileExplanation) {
         StorageActionButton(
+            grouped = !showProfileExplanation,
             label = stringResource(R.string.storage_export_user_data),
             icon = R.drawable.podium_share.takeIf { showProfileExplanation },
             // quiet until it's running, then it says how far along it is
@@ -113,7 +114,9 @@ internal fun TransferSection(
             enabled = export !is TransferStep.Working && import !is TransferStep.Working,
             onClick = { exportPicker.launch(viewModel.exportFileName()) },
         )
+        if (!showProfileExplanation) StorageDivider()
         StorageActionButton(
+            grouped = !showProfileExplanation,
             label = stringResource(R.string.storage_import_user_data),
             icon = R.drawable.download.takeIf { showProfileExplanation },
             detail = when (val step = import) {

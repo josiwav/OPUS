@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -21,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -52,14 +52,14 @@ internal fun FxPresetsSection(viewModel: AudioLabViewModel) {
         )
     }
 
-    Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(R.string.fx_presets),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
             letterSpacing = (-0.02).em,
-            color = Color.White,
+            color = LabColors.Primary,
             modifier = Modifier.weight(1f),
         )
         pickedId?.let { id -> LabTextAction(stringResource(R.string.edit), R.drawable.edit) { edit(id) } }
@@ -93,7 +93,7 @@ private fun AddPresetButton(onClick: () -> Unit) {
         Icon(
             painterResource(R.drawable.podium_add),
             contentDescription = stringResource(R.string.preset_sheet_new),
-            tint = Color.White,
+            tint = LabColors.Primary,
             modifier = Modifier.size(18.dp),
         )
     }

@@ -67,7 +67,11 @@ fun StorageScreen(navController: NavController, viewModel: StorageViewModel = hi
     // songs removed from the Manage downloads sheet change the numbers here too
     LaunchedEffect(downloads?.size) { viewModel.measure() }
 
-    SubSettingsScaffold(title = stringResource(R.string.storage), onBack = { navController.navigateUp() }) {
+    SubSettingsScaffold(
+        redesigned = true,
+        title = stringResource(R.string.storage),
+        onBack = { navController.navigateUp() },
+    ) {
         // one overall card per drive mochy keeps things on, the phone first
         val drives = usage?.drives
         if (drives == null) {
@@ -76,8 +80,6 @@ fun StorageScreen(navController: NavController, viewModel: StorageViewModel = hi
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { drives.forEach { OverallCard(it) } }
         }
 
-        Spacer(Modifier.height(22.dp))
-        SectionText(usage?.let { headline(it) } ?: stringResource(R.string.storage_measuring))
         Spacer(Modifier.height(14.dp))
         BreakdownCard(usage)
 
@@ -105,7 +107,7 @@ fun StorageScreen(navController: NavController, viewModel: StorageViewModel = hi
 
 @Composable
 private fun SectionText(text: String) {
-    Text(text, style = storageText(17f, FontWeight.SemiBold), modifier = Modifier.padding(horizontal = 2.dp))
+    Text(text, style = storageText(14f, FontWeight.SemiBold, StorageMuted), modifier = Modifier.padding(horizontal = 3.dp))
 }
 
 @Composable
@@ -130,11 +132,17 @@ private fun percentOf(part: Long, total: Long): String {
 @Composable
 private fun OverallCard(drive: DriveUsage?) {
     StorageCardColumn {
-        Text(
-            if (drive == null || drive.isPhone) stringResource(R.string.storage_overall) else drive.label,
-            style = storageText(17f),
-        )
-        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (drive == null || drive.isPhone) stringResource(R.string.storage_overall) else drive.label,
+                style = storageText(14f),
+                modifier = Modifier.weight(1f),
+            )
+            if (drive != null) {
+                Text(stringResource(R.string.storage_free, formatSize(drive.free)), style = storageText(12f, FontWeight.Medium, StorageMuted, 0f))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
         UsageBar(
             parts = listOf(
                 BarPart(MochyGreen, drive?.mochy ?: 0),
@@ -146,14 +154,11 @@ private fun OverallCard(drive: DriveUsage?) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             LegendSwatch(MochyGreen)
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.storage_legend_mochy), style = storageText(16f, FontWeight.SemiBold))
+            Text(stringResource(R.string.storage_legend_mochy), style = storageText(11f, FontWeight.Medium))
             Spacer(Modifier.width(16.dp))
             LegendSwatch(OthersGrey)
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.storage_legend_yours), style = storageText(16f, FontWeight.SemiBold), modifier = Modifier.weight(1f), maxLines = 1)
-            if (drive != null) {
-                Text(stringResource(R.string.storage_free, formatSize(drive.free)), style = storageText(12f, FontWeight.Medium, StorageMuted, 0f))
-            }
+            Text(stringResource(R.string.storage_legend_yours), style = storageText(11f, FontWeight.Medium), modifier = Modifier.weight(1f), maxLines = 1)
         }
     }
 }
@@ -161,8 +166,21 @@ private fun OverallCard(drive: DriveUsage?) {
 @Composable
 private fun BreakdownCard(usage: StorageUsage?) {
     StorageCardColumn {
-        Text(stringResource(R.string.storage_breakdown_title), style = storageText(17f))
-        Spacer(Modifier.height(14.dp))
+        Text(stringResource(R.string.storage_breakdown_title), style = storageText(14f))
+        Spacer(Modifier.height(7.dp))
+        if (usage == null) {
+            Text(stringResource(R.string.storage_measuring), style = storageText(12f, FontWeight.Medium, StorageMuted))
+        } else {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(formatSize(usage.mochy), style = storageText(25f))
+                val detail = if (usage.drives.size == 1) percentOf(usage.mochy, usage.phone.total) else headline(usage)
+                Text(detail, style = storageText(11f, FontWeight.SemiBold, StorageMuted), modifier = Modifier.weight(1f))
+            }
+        }
+        Spacer(Modifier.height(9.dp))
         UsageBar(
             parts = listOf(
                 BarPart(CacheOrange, usage?.cache ?: 0),
@@ -174,11 +192,15 @@ private fun BreakdownCard(usage: StorageUsage?) {
             total = usage?.mochy ?: 0,
         )
         Spacer(Modifier.height(16.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column {
             LegendRow(CacheOrange, stringResource(R.string.storage_legend_cache), usage?.let { formatSize(it.cache) })
+            StorageDivider()
             LegendRow(MochyGreen, stringResource(R.string.storage_legend_downloads), usage?.let { formatSize(it.downloads) })
+            StorageDivider()
             LegendRow(DatabaseRed, stringResource(R.string.storage_legend_database), usage?.let { formatSize(it.database) })
+            StorageDivider()
             LegendRow(CoversYellow, stringResource(R.string.storage_legend_local_covers), usage?.let { formatSize(it.localCovers) })
+            StorageDivider()
             LegendRow(AppDataBlue, stringResource(R.string.storage_legend_app_data), usage?.let { formatSize(it.appData) })
         }
     }
@@ -280,27 +302,34 @@ private fun ClearButtons(viewModel: StorageViewModel, downloadCount: Int, usage:
     val keptTitle = stringResource(R.string.storage_clear_animated_covers_title)
     val keptMessage = stringResource(R.string.storage_clear_animated_covers_message)
     val keptAction = stringResource(R.string.storage_clear_animated_covers_action)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    StorageActionGroup {
         StorageActionButton(
+            grouped = true,
             label = removeAction,
             danger = true,
             enabled = !busy && downloadCount > 0,
             onClick = { menuState.showConfirm(removeTitle, removeMessage, removeAction, viewModel::removeAllDownloads) },
         )
+        StorageDivider()
         StorageActionButton(
+            grouped = true,
             label = stringResource(R.string.storage_clear_cache),
             danger = true,
             enabled = !busy,
             onClick = { menuState.showConfirm(clearTitle, clearMessage, clearAction, viewModel::clearCaches) },
         )
+        StorageDivider()
         StorageActionButton(
+            grouped = true,
             label = stringResource(R.string.storage_clear_local_covers),
             detail = usage?.let { stringResource(R.string.storage_local_covers_detail, formatSize(it.localCovers)) },
             danger = true,
             enabled = !busy && (usage?.localCovers ?: 0L) > 0L,
             onClick = { menuState.showConfirm(coversTitle, coversMessage, coversAction, viewModel::clearLocalCovers) },
         )
+        StorageDivider()
         StorageActionButton(
+            grouped = true,
             label = stringResource(R.string.storage_clear_canvas_gifs),
             detail = if (gifs.count == 0) stringResource(R.string.storage_canvas_gifs_none)
             else stringResource(R.string.storage_canvas_gifs_detail, formatSize(gifs.bytes), gifs.count),
@@ -315,7 +344,9 @@ private fun ClearButtons(viewModel: StorageViewModel, downloadCount: Int, usage:
                 }
             },
         )
+        StorageDivider()
         StorageActionButton(
+            grouped = true,
             label = stringResource(R.string.storage_clear_animated_covers),
             detail = if (keptCovers <= 0L) stringResource(R.string.storage_animated_covers_none)
             else stringResource(R.string.storage_animated_covers_detail, formatSize(keptCovers)),
@@ -330,7 +361,9 @@ private fun ClearButtons(viewModel: StorageViewModel, downloadCount: Int, usage:
                 }
             },
         )
+        StorageDivider()
         StorageActionButton(
+            grouped = true,
             label = stringResource(R.string.storage_manage_downloads),
             enabled = downloadCount > 0,
             onClick = { menuState.showManageDownloadsSheet(viewModel) },
@@ -359,20 +392,25 @@ private fun PlaceButtons(viewModel: StorageViewModel, downloadCount: Int) {
         else -> externalLabel
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    StorageActionGroup {
         StorageActionButton(
+            grouped = true,
             label = stringResource(R.string.storage_downloads_place),
             detail = moveDetail(StoredKind.Downloads, downloadsPlace),
             enabled = moving == null,
             onClick = { menuState.showStoragePlaceSheet(viewModel, StoredKind.Downloads) },
         )
+        StorageDivider()
         StorageActionButton(
+            grouped = true,
             label = stringResource(R.string.storage_cache_place),
             detail = moveDetail(StoredKind.SongCache, cachePlace),
             enabled = moving == null,
             onClick = { menuState.showStoragePlaceSheet(viewModel, StoredKind.SongCache) },
         )
+        StorageDivider()
         StorageActionButton(
+            grouped = true,
             label = stringResource(R.string.storage_export_downloads),
             detail = when (val step = export) {
                 is ExportStep.Working -> if (step.total == 0) stringResource(R.string.storage_export_starting)

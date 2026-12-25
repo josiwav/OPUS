@@ -38,7 +38,18 @@ import com.mochyy.mochymusic.ui.component.SettingsGroup
 import com.mochyy.mochymusic.ui.component.SettingsGroupStyle
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
-import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageDanger
 import com.mochyy.mochymusic.ui.screens.settings.storage.StorageMuted
 import com.mochyy.mochymusic.ui.screens.settings.storage.formatSize
@@ -127,11 +138,28 @@ fun BackupScreen(
     }
 
     SubSettingsScaffold(
+        redesigned = true,
         title = stringResource(R.string.integration_backup_name),
         onBack = { navController.navigateUp() },
         backLabel = stringResource(R.string.integrations),
     ) {
-        IntegrationPageSubtitle(stringResource(R.string.backup_page_subtitle))
+        val summaryShape = RoundedCornerShape(16.dp)
+        Column(
+            Modifier.fillMaxWidth().opusCardShadow(summaryShape)
+                .clip(summaryShape).background(SettingsAppearance.card).padding(13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.size(62.dp).background(SettingsAppearance.selected, RoundedCornerShape(17.dp)), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.backup), null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(32.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                stringResource(R.string.backup_page_subtitle),
+                style = storageText(12f, FontWeight.Medium, OpusSecondaryForeground, 0f),
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
         CloudGroup(
             account = account,
             login = login,

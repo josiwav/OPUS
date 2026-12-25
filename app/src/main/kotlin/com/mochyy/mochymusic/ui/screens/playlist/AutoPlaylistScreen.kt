@@ -8,6 +8,8 @@ import com.mochyy.mochymusic.models.displayArtists
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +19,8 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -46,6 +50,7 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -91,6 +96,7 @@ import com.mochyy.mochymusic.ui.component.rememberLikedCoverColors
 import com.mochyy.mochymusic.ui.component.queueSwipeAction
 import com.mochyy.mochymusic.ui.component.detail.rememberFeaturedArtists
 import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
+import com.mochyy.mochymusic.ui.component.detail.CollectionPresentation
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistEndOfLine
@@ -296,14 +302,20 @@ fun AutoPlaylistScreen(
     val emptyLiked = hasLikedCover && songs?.isEmpty() == true
 
     PlaylistDetailScaffold(
+        presentation = if (isLiked) CollectionPresentation.Liked else CollectionPresentation.Existing,
         useLibraryHeaderBackdrop = true,
         sharedElementKey = "playlist-${viewModel.playlist}",
+        collectionTitle = playlist.takeIf { isLiked },
         barTitle = playlist,
         coverUrl = coverUrl,
         // Liked songs has a cover of its own, the one its cards show, instead of its first song's
-        cover = if (hasLikedCover) {
-            { modifier -> LikedCover(modifier, heartSize = 0.3f, heartAlignment = BiasAlignment(0f, -0.28f), fadeToPage = emptyLiked) }
-        } else null,
+        cover = when {
+            isLiked && !emptyLiked -> { modifier -> LikedDetailBadge(modifier) }
+            hasLikedCover -> { modifier ->
+                LikedCover(modifier, heartSize = 0.3f, heartAlignment = BiasAlignment(0f, -0.28f), fadeToPage = emptyLiked)
+            }
+            else -> null
+        },
         coverThemeColor = likedCoverColors?.let(LikedCoverColors::theme),
         coverPalette = likedCoverColors,
         interpolateLikedForeground = isLiked,
@@ -634,4 +646,22 @@ private fun LikedSourceSeparator(source: ImportSource?, modifier: Modifier = Mod
 
 enum class PlaylistType {
     LIKE, DOWNLOAD, UPLOADED, OTHER
+}
+
+@Composable
+private fun LikedDetailBadge(modifier: Modifier) {
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        modifier.clip(shape)
+            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.23f), Color(0xFF063546).copy(alpha = 0.12f))))
+            .border(1.dp, Color.White.copy(alpha = 0.26f), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.fillMaxSize().padding(10.dp)
+                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
+        )
+        Icon(painterResource(R.drawable.podium_favorite), null, tint = Color.White,
+            modifier = Modifier.fillMaxWidth(0.48f).aspectRatio(1f))
+    }
 }

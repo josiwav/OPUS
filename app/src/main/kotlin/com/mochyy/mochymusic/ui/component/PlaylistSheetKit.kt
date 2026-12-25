@@ -504,6 +504,8 @@ internal fun SheetActionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    containerColor: Color = MenuRowSurface,
+    contentColor: Color = OpusForeground,
 ) {
     Column(
         verticalArrangement = Arrangement.SpaceBetween,
@@ -512,7 +514,7 @@ internal fun SheetActionCard(
             .heightIn(min = ActionCardMinHeight)
             .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
             .clip(RoundedCornerShape(18.dp))
-            .background(MenuRowSurface)
+            .background(containerColor)
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -525,7 +527,7 @@ internal fun SheetActionCard(
         Spacer(Modifier.height(16.dp))
         Text(
             text = title,
-            color = OpusForeground,
+            color = contentColor,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,

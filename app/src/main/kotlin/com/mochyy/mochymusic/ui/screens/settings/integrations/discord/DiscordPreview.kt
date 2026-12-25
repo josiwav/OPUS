@@ -67,8 +67,8 @@ import com.mochyy.mochymusic.discord.PresenceSettings
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import kotlinx.coroutines.delay
 
-private val BannerHeight = 104.dp
-private val AvatarSize = 72.dp
+private val BannerHeight = 86.dp
+private val AvatarSize = 54.dp
 private val AvatarRing = 5.dp
 
 @Composable
@@ -92,8 +92,8 @@ internal fun DiscordToggleCard(
             contentDescription = null,
             modifier =
                 Modifier
-                    .size(22.dp)
-                    .clip(CircleShape),
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(9.dp)),
         )
         Column(
             Modifier
@@ -137,11 +137,11 @@ internal fun DiscordProfileCard(
                 url = profile?.avatarUrl,
                 modifier =
                     Modifier
-                        .padding(start = 22.dp)
+                        .padding(start = 14.dp)
                         .align(Alignment.BottomStart),
             )
         }
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 10.dp)) {
+        Column(Modifier.padding(start = 15.dp, end = 15.dp, top = 10.dp)) {
             Text(
                 text = profile?.displayName ?: stringResource(R.string.discord_not_connected),
                 color = DiscordColors.Primary,
@@ -176,7 +176,7 @@ internal fun DiscordProfileCard(
         DiscordActivityPreview(
             track = track,
             settings = settings,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 24.dp),
+            modifier = Modifier.padding(start = 13.dp, end = 13.dp, top = 12.dp, bottom = 13.dp),
         )
     }
 }
@@ -192,7 +192,12 @@ private fun Banner(profile: DiscordProfile?) {
     ) {
         profile?.bannerUrl?.let { url ->
             AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        }
+        } ?: Image(
+            painter = painterResource(R.drawable.integration_discord),
+            contentDescription = null,
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).size(69.dp)
+                .graphicsLayer { rotationZ = -12f; alpha = 0.28f },
+        )
     }
 }
 

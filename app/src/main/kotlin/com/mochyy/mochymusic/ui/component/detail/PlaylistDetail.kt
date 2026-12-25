@@ -190,6 +190,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 import com.mochyy.mochymusic.ui.component.RemoteFocus
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 
 // geometry and type from the Figma playlist frames (16:1162 open, 16:1354 scrolled). internal so
 // the album, artist and generated pages line up on the same inset and type
@@ -199,6 +200,9 @@ internal val PillContent = Color(0xFF2F2F2F)
 internal val PillFill: Color
     @Composable get() = opusColor(Color.White.copy(alpha = 0.64f), OpusPanel)
 internal val LocalCollectionInterpolatesForeground = staticCompositionLocalOf { false }
+enum class CollectionPresentation { Existing, Album, Playlist, Liked, Songs }
+
+internal val LocalCollectionPresentation = staticCompositionLocalOf { CollectionPresentation.Existing }
 internal val TrackShape = RoundedCornerShape(9.dp)
 
 // a pressed track lights a pill from one side of the screen to the other, like the swipe slab
@@ -359,10 +363,13 @@ fun PlaylistDetailScaffold(
     showBackAction: Boolean = true,
     headerBackStyle: CollectionBackStyle = CollectionBackStyle.Cover,
     headerPortraitUrl: String? = null,
+    /** An artwork source for the bar on index pages, independent of their body. */
+    headerArtworkUrl: String? = null,
     sideBySide: Boolean = true,
     useLibraryHeaderBackdrop: Boolean = false,
     topBarTrailing: (@Composable () -> Unit)? = null,
     topBarTrailingWidth: Dp = 0.dp,
+    presentation: CollectionPresentation = CollectionPresentation.Existing,
     content: LazyListScope.() -> Unit,
 ) {
     // A bar that replaces the top bar (the list's own song search) sits over the list rather than
@@ -422,7 +429,11 @@ fun PlaylistDetailScaffold(
     val darkTheme = LocalOpusDarkTheme.current
     val pageSurface = pageColor ?: MaterialTheme.colorScheme.background
     // Liked collections already supply their own palette and drawing rules.
-    val fieldUrl = coverUrl.takeUnless { coverPalette != null }
+    val artworkHeader = presentation == CollectionPresentation.Album || presentation == CollectionPresentation.Playlist
+    val artworkSource = coverUrl.takeUnless { coverPalette != null }
+    val fieldUrl = artworkSource.takeUnless { artworkHeader }
+    val coverTone = if (artworkHeader && artworkSource != null) rememberModernPalette(artworkSource).top else null
+    val headerTint = coverTone?.let { androidx.compose.ui.graphics.lerp(pageSurface, it, if (darkTheme) 0.37f else 0.18f) }
     val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).top else null
     val ambientColors = remember(coverPalette) { mutableStateOf(coverPalette.orEmpty()) }
     val artworkBase = animateColorAsState(
@@ -432,7 +443,7 @@ fun PlaylistDetailScaffold(
     )
 
     val coverHeight = playlistCoverHeight()
-    val classicHeaderHeight = playlistClassicHeaderHeight()
+    val classicHeaderHeight = playlistClassicHeaderHeight(presentation)
     val effectiveHeaderHeight = when {
         headerHeight != null -> headerHeight
         classicBackdrop || opusCollection || (showCover && collectionTitle != null && playlistStyle == PlaylistStyle.MINIMAL) -> classicHeaderHeight
@@ -441,10 +452,10 @@ fun PlaylistDetailScaffold(
     }
     val topBarHeight = collectionTopBarHeight()
     val albumHeaderInset = if (isAlbum && !searchBarUp) topBarHeight else 0.dp
-    val barBottomPx = with(LocalDensity.current) { topBarHeight.toPx() }
+    val titleRevealPx = with(LocalDensity.current) { topBarHeight.toPx() }
     var titleBottomPx by remember(collectionTitle, searchBarUp) { mutableStateOf<Float?>(null) }
     val showAlbumBarTitle = isAlbum && (lazyListState.firstVisibleItemIndex > 0 ||
-        titleBottomPx?.let { it <= barBottomPx } == true)
+        titleBottomPx?.let { it <= titleRevealPx } == true)
     val collapseHeightPx = with(LocalDensity.current) { (effectiveHeaderHeight - albumHeaderInset).toPx().coerceAtLeast(1f) }
     val searchOffset = remember(lazyListState) { mutableFloatStateOf(0f) }
     val searchScroll = remember(searchOffset, searchBarUp, collapseHeightPx) {
@@ -499,12 +510,13 @@ fun PlaylistDetailScaffold(
         }
     }
     val darkStatusSurface by remember(background) { derivedStateOf { background.value.luminance() < 0.18f } }
-    val hasArtworkBackground = fieldUrl != null || coverPalette != null
+    val hasArtworkBackground = fieldUrl != null || coverPalette != null || headerTint != null
     DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkStatusSurface))
     val interpolateForeground = interpolateLikedForeground || fadeArtworkToSurface
     val artworkText by remember(background, ambientColors, coverThemeColor, fieldUrl, interpolateForeground, darkTheme) {
         derivedStateOf {
             when {
+                presentation == CollectionPresentation.Liked -> if (fade.value < 0.72f) Color.White else transitioningArtworkForeground(background.value)
                 fieldUrl != null && (!interpolateForeground || darkTheme) -> Color.White
                 fieldUrl != null -> transitioningArtworkForeground(background.value)
                 ambientColors.value.isNotEmpty() || coverThemeColor != null -> {
@@ -535,46 +547,50 @@ fun PlaylistDetailScaffold(
 
     // on its side the cover stays at the left, and the title and the songs take the right
     if (sideBySide && com.mochyy.mochymusic.ui.utils.isLandscapeLayout()) {
-        PlaylistSideBySide(
-            sharedElementKey = sharedElementKey,
-            coverUrl = coverUrl,
-            cover = cover,
-            background = background,
-            artworkBase = artworkBase,
-            ambientColors = ambientColors,
-            fieldUrl = fieldUrl,
-            fade = fade,
-            fieldShade = fieldShade,
-            useLibraryHeaderBackdrop = useUntintedGlass,
-            artworkText = artworkText,
-            interpolateForeground = interpolateForeground,
-            lazyListState = lazyListState,
-            contentPadding = contentPadding,
-            onBackClick = onBackClick,
-            onMoreClick = onMoreClick,
-            topBarOverride = topBarOverride,
-            searchScroll = searchScroll,
-            modeBar = modeBar,
-            title = barTitle,
-            headerBackStyle = headerBackStyle,
-            headerPortraitUrl = headerPortraitUrl,
-            isAlbum = isAlbum,
-            morph = { morph.value },
-            shareText = shareText.takeIf { isAlbum },
-            coverFillsViewport = coverFillsViewport,
-            modifier = modifier,
-            overlay = overlay,
-            content = content,
-        )
+        CompositionLocalProvider(LocalCollectionPresentation provides presentation) {
+            PlaylistSideBySide(
+                sharedElementKey = sharedElementKey,
+                coverUrl = coverUrl,
+                cover = cover,
+                background = background,
+                artworkBase = artworkBase,
+                ambientColors = ambientColors,
+                fieldUrl = fieldUrl,
+                fade = fade,
+                fieldShade = fieldShade,
+                useLibraryHeaderBackdrop = useUntintedGlass,
+                artworkText = artworkText,
+                interpolateForeground = interpolateForeground,
+                lazyListState = lazyListState,
+                contentPadding = contentPadding,
+                onBackClick = onBackClick,
+                onMoreClick = onMoreClick,
+                topBarOverride = topBarOverride,
+                searchScroll = searchScroll,
+                modeBar = modeBar,
+                title = barTitle,
+                headerBackStyle = headerBackStyle,
+                headerPortraitUrl = headerPortraitUrl,
+                isAlbum = isAlbum,
+                morph = { morph.value },
+                shareText = shareText,
+                coverFillsViewport = coverFillsViewport,
+                modifier = modifier,
+                overlay = overlay,
+                content = content,
+            )
+        }
         return
     }
 
     val surfaceColor = pageSurface
-    val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
+    val field = artworkSource?.let { rememberPlaybackBackdrop(it) }
+    val barField = if (headerArtworkUrl == null) field else rememberPlaybackBackdrop(headerArtworkUrl)
     val useAmbientBackdrop = coverPalette != null && !coverFillsViewport
+    val likedCollection = presentation == CollectionPresentation.Liked
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val headerArtwork = collectionHeaderArtwork(
-        field, useAmbientBackdrop, viewport, surfaceColor, artworkBase, ambientColors, fade, fieldShade,
+        barField, useAmbientBackdrop, viewport, surfaceColor, artworkBase, ambientColors, fade, fieldShade,
     )
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
@@ -583,19 +599,24 @@ fun PlaylistDetailScaffold(
         LocalOpusCollection provides opusCollection,
         LocalCollectionCoverVisible provides (showCover && collectionTitle != null && !roundCapsule),
         LocalAlbumArtwork provides isAlbum,
+        LocalCollectionPresentation provides presentation,
         LocalPlaylistHeaderInset provides albumHeaderInset,
         LocalAlbumTitlePosition provides { bottom -> titleBottomPx = bottom },
     ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .then(if (field != null || useAmbientBackdrop) Modifier.onSizeChanged { viewport = it } else Modifier)
+            .then(if (barField != null || useAmbientBackdrop) Modifier.onSizeChanged { viewport = it } else Modifier)
             .containerTransformTarget(sharedElementKey)
             .then(
                 if (coverFillsViewport) {
                     Modifier.background(surfaceColor)
                 } else if (coverPalette != null) {
-                    Modifier.ambientArtworkBackdrop(artworkBase, ambientColors, surfaceColor, strength = { 1f - fade.value })
+                    Modifier.ambientArtworkBackdrop(
+                        artworkBase, ambientColors, surfaceColor,
+                        likedCollection = likedCollection,
+                        strength = { 1f - fade.value },
+                    )
                 } else {
                     Modifier.background(surfaceColor)
                 }
@@ -609,7 +630,15 @@ fun PlaylistDetailScaffold(
                 .fillMaxSize()
                 .glassRoot(glassState, isActive = { pillNeedsGlass.value || morph.value > 0.01f })
         ) {
-            if (field != null) {
+            if (headerTint != null) {
+                Box(Modifier.matchParentSize().drawWithCache {
+                    val brush = Brush.verticalGradient(
+                        0f to headerTint, 0.48f to headerTint.copy(alpha = 0.66f), 0.84f to Color.Transparent,
+                    )
+                    onDrawBehind { drawRect(brush, alpha = 1f - fade.value) }
+                })
+            }
+            if (field != null && !artworkHeader) {
                 NowPlayingBackdrop(field, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
             }
             if (coverFillsViewport && cover != null) {
@@ -664,7 +693,7 @@ fun PlaylistDetailScaffold(
             PlaylistTopBar(
                 glassState = glassState,
                 morph = { morph.value },
-                coverUrl = coverUrl,
+                coverUrl = headerArtworkUrl ?: coverUrl,
                 cover = cover,
                 background = background,
                 artworkBehindBar = hasArtworkBackground,
@@ -1334,6 +1363,7 @@ fun PlaylistHeader(
     val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
     val framedCover = LocalPlaylistFramedCover.current
     val isAlbum = LocalAlbumArtwork.current
+    val presentation = LocalCollectionPresentation.current
     val onAlbumTitlePosition = LocalAlbumTitlePosition.current
     val shuffleEnabled = onShuffleClick != null &&
         (shuffleSelected ?: (LocalPlayerConnection.current?.shuffleModeEnabled?.collectAsState()?.value == true))
@@ -1363,9 +1393,13 @@ fun PlaylistHeader(
                     val shape = RoundedCornerShape(HomeCardCornerRadius)
                     Box(
                         modifier = Modifier
-                            .size(playlistClassicCoverSize())
+                            .size(playlistClassicCoverSize(presentation))
+                            .then(if (presentation != CollectionPresentation.Existing) {
+                                Modifier.opusCardShadow(shape, radius = 9.dp, offset = 4.dp, opacity = 0.16f)
+                                    .border(1.dp, OpusForeground.copy(alpha = 0.12f), shape)
+                            } else Modifier)
                             .clip(shape)
-                            .background(BoneColor),
+                            .background(if (presentation == CollectionPresentation.Liked) Color.Transparent else BoneColor),
                     ) {
                         framedCover(Modifier.fillMaxSize())
                     }
@@ -1374,10 +1408,17 @@ fun PlaylistHeader(
             val heading: @Composable (Modifier) -> Unit = { titleModifier ->
                 Text(
                     text = title,
-                    style = if (useMinimal) PlaylistCompactTitleStyle else PlaylistTitleStyle,
+                    style = when {
+                        useMinimal -> PlaylistCompactTitleStyle
+                        opusCollection && presentation == CollectionPresentation.Album ->
+                            PlaylistTitleStyle.copy(fontSize = 27.sp, lineHeight = 29.sp)
+                        opusCollection && presentation != CollectionPresentation.Existing ->
+                            PlaylistTitleStyle.copy(fontSize = 34.sp, lineHeight = 36.sp)
+                        else -> PlaylistTitleStyle
+                    },
                     color = OpusForeground,
                     textAlign = if (opusCollection) TextAlign.Center else TextAlign.Start,
-                    maxLines = 2,
+                    maxLines = if (presentation == CollectionPresentation.Album && opusCollection) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = if (isAlbum) titleModifier.onGloballyPositioned {
                         onAlbumTitlePosition(it.localToWindow(Offset.Zero).y + it.size.height)
@@ -1451,7 +1492,7 @@ fun PlaylistHeader(
                     )
                 }
             }
-            if (opusCollection) {
+            if (opusCollection || presentation == CollectionPresentation.Songs) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -1532,11 +1573,19 @@ fun playlistCompactHeaderHeight(): Dp = playlistCompactHeaderTop() + 120.dp
 
 // the squared style's cover, most of the screen's width so it reads as the page's picture and not a thumbnail
 @Composable
-private fun playlistClassicCoverSize(): Dp = (LocalConfiguration.current.screenWidthDp * 0.72f).dp.coerceAtMost(340.dp)
+private fun playlistClassicCoverSize(presentation: CollectionPresentation): Dp {
+    val fraction = when (presentation) {
+        CollectionPresentation.Liked -> 0.45f
+        CollectionPresentation.Album, CollectionPresentation.Playlist -> 0.66f
+        else -> 0.72f
+    }
+    return (LocalConfiguration.current.screenWidthDp * fraction).dp.coerceAtMost(340.dp)
+}
 
 // the squared style's header: the cover, the gap under it and the title block
 @Composable
-private fun playlistClassicHeaderHeight(): Dp = playlistCompactHeaderTop() + playlistClassicCoverSize() + 22.dp + 120.dp
+private fun playlistClassicHeaderHeight(presentation: CollectionPresentation): Dp =
+    playlistCompactHeaderTop() + playlistClassicCoverSize(presentation) + 22.dp + 120.dp
 
 private val PlaylistCompactTitleStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
     TextStyle(fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 36.sp, letterSpacing = PlaylistTracking),
@@ -1573,15 +1622,24 @@ internal fun PlaylistDescription(text: String, modifier: Modifier = Modifier) {
 /** play and pause swap with a little pop, and the pill eases to the new label's width */
 @Composable
 internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit, fillOpacity: Float = 1f) {
-    val fill = PillFill
+    val presentation = LocalCollectionPresentation.current
+    val fill = when (presentation) {
+        CollectionPresentation.Album, CollectionPresentation.Playlist -> opusColor(Color(0xFFF4F4F6), Color(0xFF1C1D23))
+        CollectionPresentation.Liked -> Color(0xFFD9EFF8)
+        CollectionPresentation.Songs -> opusColor(Color(0xFFBCD8F8), Color(0xFF25558D))
+        CollectionPresentation.Existing -> PillFill
+    }
+    val contentColor = if (fill.luminance() > 0.48f) Color(0xFF18212B) else Color.White
+    val shape = if (presentation == CollectionPresentation.Album || presentation == CollectionPresentation.Playlist ||
+        presentation == CollectionPresentation.Liked) RoundedCornerShape(11.dp) else CircleShape
     val interaction = remember { MutableInteractionSource() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .pressBounce(interaction)
-            .height(33.dp)
-            .clip(RoundedCornerShape(50))
-            .background(fill.copy(alpha = fill.alpha * fillOpacity))
+            .height(if (presentation == CollectionPresentation.Existing) 33.dp else 40.dp)
+            .clip(shape)
+            .background(fill.copy(alpha = if (presentation == CollectionPresentation.Existing) fill.alpha * fillOpacity else fill.alpha))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .animateContentSize(spring(dampingRatio = 0.7f, stiffness = 500f))
             .padding(start = 21.dp, end = 17.dp)
@@ -1594,7 +1652,7 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit, fillOpacity: Floa
             Icon(
                 painter = painterResource(if (playing) R.drawable.podium_pause else R.drawable.podium_play),
                 contentDescription = null,
-                tint = PillContent,
+                tint = if (presentation == CollectionPresentation.Existing) PillContent else contentColor,
                 modifier = Modifier.size(15.dp),
             )
         }
@@ -1606,8 +1664,8 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit, fillOpacity: Floa
         ) { playing ->
             Text(
                 text = stringResource(if (playing) R.string.pause else R.string.play),
-                style = PillLabelStyle,
-                color = PillContent,
+                style = if (presentation == CollectionPresentation.Existing) PillLabelStyle else PillLabelStyle.copy(fontSize = 14.sp),
+                color = if (presentation == CollectionPresentation.Existing) PillContent else contentColor,
             )
         }
     }
@@ -1625,16 +1683,25 @@ internal fun CircleAction(
     fillOpacity: Float = 1f,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val fill = if (selected) opusColor(Color(0xFF70BFFF), OpusAccent) else PillFill
+    val presentation = LocalCollectionPresentation.current
+    val styled = presentation != CollectionPresentation.Existing
+    val fill = when {
+        selected -> opusColor(Color(0xFF70BFFF), OpusAccent)
+        presentation == CollectionPresentation.Liked -> Color.White.copy(alpha = 0.18f)
+        styled -> OpusForeground.copy(alpha = 0.07f)
+        else -> PillFill
+    }
+    val shape = if (styled && presentation != CollectionPresentation.Songs) RoundedCornerShape(10.dp) else CircleShape
     val spin = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .pressBounce(interaction)
-            .size(33.dp)
-            .clip(CircleShape)
+            .size(if (styled) 40.dp else 33.dp)
+            .clip(shape)
             .background(fill.copy(alpha = fill.alpha * fillOpacity))
+            .then(if (styled) Modifier.border(1.dp, OpusForeground.copy(alpha = 0.09f), shape) else Modifier)
             .then(if (isToggle) Modifier.semantics {
                 role = Role.Switch
                 toggleableState = ToggleableState(selected)
@@ -1657,7 +1724,12 @@ internal fun CircleAction(
             Icon(
                 painter = painterResource(res),
                 contentDescription = contentDescription,
-                tint = if (selected) Color(0xFF0B0F1A) else PillContent,
+                tint = when {
+                    selected && styled -> com.mochyy.mochymusic.ui.theme.artworkForeground(fill)
+                    selected -> Color(0xFF0B0F1A)
+                    styled -> OpusForeground
+                    else -> PillContent
+                },
                 modifier = Modifier
                     .size(17.dp)
                     .graphicsLayer { rotationZ = spin.value * 360f },
@@ -1846,18 +1918,25 @@ fun PlaylistTrackRow(
     onLikeClick: (() -> Unit)? = null,
     explicit: Boolean = false,
     showCover: Boolean = true,
+    trackNumber: Int? = null,
+    duration: String? = null,
 ) {
+    val presentation = LocalCollectionPresentation.current
     val opusCollection = LocalOpusCollection.current
     val rowRule = OpusForeground.copy(alpha = 0.09f)
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
-    val titleColor = OpusForeground.copy(alpha = if (isActive) 1f else 0.94f)
+    val titleColor = if (isActive && presentation != CollectionPresentation.Existing && presentation != CollectionPresentation.Liked) {
+        opusColor(Color(0xFF9EC9FA), Color(0xFF23599C))
+    } else {
+        OpusForeground.copy(alpha = if (isActive) 1f else 0.94f)
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .then(
-                if (opusCollection) Modifier.drawBehind {
+                if (opusCollection || presentation != CollectionPresentation.Existing) Modifier.drawBehind {
                     drawLine(
                         color = rowRule,
                         start = androidx.compose.ui.geometry.Offset(PlaylistInset.toPx(), size.height - 1f),
@@ -1875,7 +1954,7 @@ fun PlaylistTrackRow(
     ) {
         if (showCover) Box(
             modifier = Modifier
-                .size(if (opusCollection) 48.dp else 39.dp)
+                .size(if (presentation == CollectionPresentation.Existing && opusCollection) 48.dp else 39.dp)
                 .then(coverModifier)
                 .background(BoneColor, coverShape)
         ) {
@@ -1893,9 +1972,11 @@ fun PlaylistTrackRow(
             Box(Modifier.size(width = 24.dp, height = 39.dp), contentAlignment = Alignment.Center) {
                 if (isActive && isPlaying) {
                     com.mochyy.mochymusic.ui.component.PlayingIndicator(
-                        color = OpusForeground,
+                        color = titleColor,
                         modifier = Modifier.height(18.dp),
                     )
+                } else if (trackNumber != null) {
+                    Text(trackNumber.toString(), style = TrackSubtitleStyle, color = OpusForeground.copy(alpha = 0.61f))
                 }
             }
         }
@@ -1919,6 +2000,9 @@ fun PlaylistTrackRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+        if (!duration.isNullOrEmpty()) {
+            Text(duration, style = TrackSubtitleStyle, color = OpusForeground.copy(alpha = 0.61f), maxLines = 1)
         }
         if (trailing == null && liked != null && onLikeClick != null) {
             Box(
@@ -1985,6 +2069,8 @@ fun CollectionEndOfLine(
     totalSeconds: Int,
     @androidx.annotation.StringRes label: Int = R.string.pc_end_of_playlist,
 ) {
+    val presentation = LocalCollectionPresentation.current
+    val compactReceipt = presentation == CollectionPresentation.Album || presentation == CollectionPresentation.Playlist
     Column(
         Modifier.fillMaxWidth().padding(horizontal = PlaylistInset).padding(top = 18.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1997,12 +2083,12 @@ fun CollectionEndOfLine(
             ReceiptRule(Modifier.weight(1f))
             Text(
                 text = stringResource(label),
-                style = ReceiptCenterStyle,
+                style = if (compactReceipt) ReceiptCenterStyle.copy(letterSpacing = 0.15.em) else ReceiptCenterStyle,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(OpusPanel)
+                    .background(if (compactReceipt) Color.Transparent else OpusPanel)
                     .padding(horizontal = 12.dp, vertical = 5.dp),
             )
             ReceiptRule(Modifier.weight(1f))
@@ -2011,14 +2097,21 @@ fun CollectionEndOfLine(
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = if (compactReceipt) 2.dp else 10.dp),
         ) {
             val totals = listOf(
                 pluralStringResource(R.plurals.pc_detail_songs, songCount, songCount),
                 pluralStringResource(R.plurals.pc_detail_minutes, minutes, minutes),
             )
-            totals.forEach { total ->
-                Text(total.uppercase(), style = ReceiptSmallStyle, color = OpusSecondaryForeground, textAlign = TextAlign.Center)
+            if (compactReceipt) {
+                Text(
+                    totals.joinToString(" · "), style = TrackSubtitleStyle.copy(fontSize = 10.sp),
+                    color = OpusSecondaryForeground, textAlign = TextAlign.Center,
+                )
+            } else {
+                totals.forEach { total ->
+                    Text(total.uppercase(), style = ReceiptSmallStyle, color = OpusSecondaryForeground, textAlign = TextAlign.Center)
+                }
             }
         }
     }
@@ -2190,11 +2283,38 @@ internal fun Modifier.ambientArtworkBackdrop(
     palette: State<List<Color>>,
     surface: Color,
     viewport: IntSize? = null,
+    likedCollection: Boolean = false,
     strength: () -> Float = { 1f },
 ): Modifier = drawWithCache {
     val fieldSize = viewport?.let { Size(it.width.toFloat(), it.height.toFloat()) } ?: size
     val root = base.value
     val colors = palette.value
+    if (likedCollection && colors.size >= 4) {
+        val green = colors[1]
+        val blue = colors[2]
+        val background = Brush.verticalGradient(
+            0f to green,
+            0.24f to androidx.compose.ui.graphics.lerp(green, blue, 0.46f),
+            0.51f to androidx.compose.ui.graphics.lerp(green, blue, 0.92f),
+            0.79f to blue,
+            1f to colors[3],
+            endY = fieldSize.height,
+        )
+        val light = androidx.compose.ui.graphics.lerp(colors[0], Color(0xFFA4CCD1), 0.48f)
+        val leftLight = Brush.radialGradient(
+            0f to light.copy(alpha = 0.88f),
+            0.46f to light.copy(alpha = 0.62f),
+            1f to light.copy(alpha = 0f),
+            center = Offset(-fieldSize.width * 0.09f, fieldSize.height * 0.25f),
+            radius = (fieldSize.height * 0.36f).coerceAtLeast(1f),
+        )
+        return@drawWithCache onDrawBehind {
+            drawRect(background)
+            drawRect(leftLight)
+            val fade = 1f - strength().coerceIn(0f, 1f)
+            if (fade > 0f) drawRect(surface, alpha = fade)
+        }
+    }
     val foreground = com.mochyy.mochymusic.ui.theme.artworkForeground(root)
     // Retain the exact primary color. Limit only the contribution of extreme secondary colors
     // to the background when necessary for text contrast; this is identical in both themes.

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,10 +23,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -55,7 +59,9 @@ import com.mochyy.mochymusic.ui.screens.audiolab.rememberLabTime
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberOnScreen
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberPicturesHeld
 import com.mochyy.mochymusic.ui.screens.audiolab.trackOnScreen
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.utils.rememberDataSaverActive
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -65,7 +71,10 @@ import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val EffectRed = LabColors.Nodes[9]
+private val EffectRed: Color
+    @Composable get() = opusColor(Color(0xFFF2A9BD), Color(0xFFAE4062))
+private val FadeBlue: Color
+    @Composable get() = opusColor(Color(0xFFADC9FF), Color(0xFF2459B9))
 
 // the pause, play, forward and backward fades: a picture of the curve, the switch, its length and the layered effect
 @Composable
@@ -80,9 +89,16 @@ fun TransportFadeSection() {
 
     TransitionHeading(stringResource(R.string.transition_transport_heading), Modifier.padding(top = 28.dp))
 
-    LabCard(padding = 14.dp) {
-        LabStage(height = 150.dp) {
+    LabCard(padding = 11.dp) {
+        LabStage(height = 118.dp) {
             FadeCurvePicture(enabled = enabled, seconds = seconds, effect = if (enabled) effect else TransportEffect.OFF)
+            Row(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 17.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(stringResource(R.string.transition_transport_heading), color = FadeBlue, fontSize = 10.sp)
+                Text(stringResource(R.string.xmix_layered_effect), color = EffectRed, fontSize = 10.sp)
+            }
         }
         Spacer(Modifier.height(10.dp))
         LabToggleRow(
@@ -118,8 +134,8 @@ fun TransportFadeSection() {
             }
         }
         LabCollapsible(enabled) {
-            Spacer(Modifier.height(14.dp))
-            Column(Modifier.padding(horizontal = 6.dp)) {
+            HorizontalDivider(Modifier.padding(horizontal = 2.dp, vertical = 7.dp), color = SettingsAppearance.divider)
+            Column(Modifier.padding(horizontal = 2.dp)) {
                 Text(stringResource(R.string.xmix_layered_effect), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = LabColors.Primary)
                 Text(
                     stringResource(R.string.xmix_layered_effect_desc),
@@ -196,11 +212,19 @@ private fun FadeCurvePicture(enabled: Boolean, seconds: Float, effect: Transport
     val held = rememberPicturesHeld(onScreen)
     val time = rememberLabTime(held) { enabled }
 
+    val fadeColor = FadeBlue
+    val effectColor = EffectRed
+    val gridColor = SettingsAppearance.divider
+
     Canvas(Modifier.fillMaxSize().trackOnScreen(onScreen)) {
-        val left = 24.dp.toPx()
-        val right = size.width - 24.dp.toPx()
-        val top = size.height * 0.27f
-        val bottom = size.height * 0.72f
+        val left = 17.dp.toPx()
+        val right = size.width - 17.dp.toPx()
+        val top = size.height * 0.22f
+        val bottom = size.height * 0.66f
+        for (fraction in listOf(0f, 0.5f, 1f)) {
+            val y = top + (bottom - top) * fraction
+            drawLine(gridColor, Offset(left, y), Offset(right, y))
+        }
         val width = right - left
         val fadeWidth = width * span
         val fadeStart = left + (width - fadeWidth) * 0.48f
@@ -220,11 +244,11 @@ private fun FadeCurvePicture(enabled: Boolean, seconds: Float, effect: Transport
         if (redOn > 0.01f) {
             val oldAlpha = (1f - swap.value) * redOn
             if (oldAlpha > 0.01f && previous != TransportEffect.OFF) {
-                drawCurve(left, right, nudge, EffectRed.copy(alpha = oldAlpha), stroke) { yOf(redShape(previous, u(it), white(it))) }
+                drawCurve(left, right, nudge, effectColor.copy(alpha = oldAlpha), stroke) { yOf(redShape(previous, u(it), white(it))) }
             }
-            drawCurve(left, right, nudge, EffectRed.copy(alpha = redOn * swap.value), stroke) { yOf(redShape(shown, u(it), white(it))) }
+            drawCurve(left, right, nudge, effectColor.copy(alpha = redOn * swap.value), stroke) { yOf(redShape(shown, u(it), white(it))) }
         }
-        drawCurve(left, right, Offset.Zero, Color.White, stroke) { yOf(white(it)) }
+        drawCurve(left, right, Offset.Zero, fadeColor, stroke) { yOf(white(it)) }
 
         // a playhead riding the fade, with the red layer's own dot beside it
         if (enabled) {
@@ -232,11 +256,14 @@ private fun FadeCurvePicture(enabled: Boolean, seconds: Float, effect: Transport
             val p = (time.value % loop) / loop
             val x = left + width * p
             val y = yOf(white(x))
-            drawLine(Color.White.copy(alpha = 0.14f), Offset(x, top - 14.dp.toPx()), Offset(x, bottom + 14.dp.toPx()), 1.dp.toPx())
-            drawCircle(Color.White, 3.dp.toPx(), Offset(x, y))
+            drawLine(
+                gridColor, Offset(x, top - 6.dp.toPx()), Offset(x, bottom + 4.dp.toPx()),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())),
+            )
+            drawCircle(fadeColor, 2.5.dp.toPx(), Offset(x, y))
             if (redOn > 0.01f) {
                 val ry = yOf(redShape(shown, u(x), white(x)))
-                drawCircle(EffectRed.copy(alpha = redOn), 2.5.dp.toPx(), Offset(x, ry) + nudge)
+                drawCircle(effectColor.copy(alpha = redOn), 2.5.dp.toPx(), Offset(x, ry) + nudge)
             }
         }
     }

@@ -18,12 +18,14 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -76,6 +78,13 @@ import com.mochyy.mochymusic.ui.screens.search.SearchTitleBlockHeight
 import com.mochyy.mochymusic.ui.utils.resize
 import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.component.RemoteFocus
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.theme.opusColor
+
+internal val LibraryCardSurface: Color
+    @Composable get() = opusColor(Color(0xFF1E1E20), Color.White)
+internal val LibraryCardBorder: Color
+    @Composable get() = opusColor(Color(0xFF333336), Color(0xFFE8E8EE))
 
 /** Title + subtitle block height, for the collapsing header on Library screens. */
 val LibraryTitleBlockHeight: Dp = SearchTitleBlockHeight + 16.dp
@@ -266,11 +275,11 @@ private val LibraryCountStyle: TextStyle get() = LibraryCountStyleCache.current(
 
 /** A card's label, a step above its count. */
 @Composable
-private fun LibraryCardLabel(text: String, modifier: Modifier = Modifier) {
+private fun LibraryCardLabel(text: String, modifier: Modifier = Modifier, size: Int = 13) {
     Text(
         text = text,
         color = SearchColors.Primary,
-        fontSize = 15.sp,
+        fontSize = size.sp,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -279,11 +288,11 @@ private fun LibraryCardLabel(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LibraryCount(count: Int) {
+private fun LibraryCount(count: Int, featured: Boolean = false) {
     Text(
         text = count.toString(),
-        color = SearchColors.Secondary,
-        style = LibraryCountStyle,
+        color = if (count > 0) SearchColors.Primary else SearchColors.Secondary,
+        style = if (featured) LibraryCountStyle.copy(fontSize = 42.sp, lineHeight = 44.sp) else LibraryCountStyle,
         maxLines = 1,
     )
 }
@@ -319,12 +328,16 @@ fun LibraryCategoryCard(
     icon: (@Composable () -> Unit)? = null,
     /** Artists: their covers are circles. */
     roundCovers: Boolean = false,
+    featured: Boolean = false,
 ) {
+    val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
-            .heightIn(min = 88.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(SearchColors.Tile)
+            .heightIn(min = if (featured) 154.dp else 120.dp)
+            .opusCardShadow(shape)
+            .clip(shape)
+            .background(if (featured) opusColor(Color(0xFF28282E), Color(0xFFE7E7ED)) else LibraryCardSurface)
+            .border(0.5.dp, LibraryCardBorder, shape)
             .clickable(onClick = onClick),
     ) {
         // The covers sit flush in the corner and are allowed to run past the card's edge — the
@@ -332,25 +345,36 @@ fun LibraryCategoryCard(
         // thumbnail with padding around it.
         LibraryCoverStack(
             covers = covers,
+            tile = if (featured) 66.dp else 46.dp,
             round = roundCovers,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .offset(x = (-6).dp, y = (-5).dp),
+                .offset(x = if (featured) 5.dp else (-6).dp, y = if (featured) 4.dp else (-5).dp),
         )
 
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 14.dp, top = 11.dp, end = 12.dp),
+                .padding(start = 12.dp, top = 11.dp, end = 10.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) {
-                    icon()
-                    Spacer(modifier = Modifier.width(6.dp))
+            if (featured) {
+                icon?.invoke()
+                LibraryCardLabel(title, size = 11)
+                LibraryCount(count, featured = true)
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (icon != null) {
+                        icon()
+                        Spacer(modifier = Modifier.width(6.dp))
+                    }
+                    LibraryCardLabel(title)
                 }
-                LibraryCardLabel(title)
             }
-            LibraryCount(count)
+        }
+        if (!featured) {
+            Box(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 7.dp)) {
+                LibraryCount(count)
+            }
         }
     }
 }
@@ -368,37 +392,50 @@ fun LibraryWideCard(
     sharedElementKey: String? = null,
     /** a cover of the list's own in front of the stack (Liked songs); it fills the modifier given */
     art: (@Composable (Modifier) -> Unit)? = null,
+    leadingIcon: Int = R.drawable.history,
 ) {
-    Box(
+    val shape = RoundedCornerShape(16.dp)
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(88.dp)
+            .heightIn(min = 60.dp)
             .containerTransformSource(
                 key = sharedElementKey,
                 cornerRadius = 18.dp,
                 coverUrl = covers.firstOrNull { it != null },
             )
-            .clip(RoundedCornerShape(18.dp))
-            .background(SearchColors.Tile)
-            .clickable(onClick = onClick),
+            .opusCardShadow(shape)
+            .clip(shape)
+            .background(LibraryCardSurface)
+            .border(0.5.dp, LibraryCardBorder, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        LibraryCoverStack(
-            covers = covers,
-            tile = 60.dp,
-            front = art,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = 10.dp, y = 14.dp),
-        )
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 14.dp, bottom = 14.dp, end = 110.dp),
+        Box(
+            modifier = Modifier.size(28.dp).background(
+                opusColor(Color(0xFF2C2C30), Color(0xFFEEEFF2)),
+                RoundedCornerShape(8.dp),
+            ),
+            contentAlignment = Alignment.Center,
         ) {
-            LibraryCardLabel(title)
-            if (count != null) LibraryCount(count)
+            Icon(painterResource(leadingIcon), null, tint = SearchColors.Primary, modifier = Modifier.size(15.dp))
         }
+        Column(Modifier.weight(1f)) {
+            Text(
+                title, color = SearchColors.Primary, fontSize = 13.sp, lineHeight = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (count != null) {
+                Text(
+                    count.toString(), color = SearchColors.Primary, fontSize = 16.sp, lineHeight = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        LibraryCoverStack(covers = covers, tile = 36.dp, front = art)
+        Icon(painterResource(R.drawable.podium_chevron_right), null, tint = SearchColors.Secondary, modifier = Modifier.size(11.dp))
     }
 }
 
@@ -427,6 +464,7 @@ fun LibraryListRow(
     sharedElementKey: String? = null,
     /** A song's id: marks the row when the song is downloaded or an imported file. */
     songId: String? = null,
+    compact: Boolean = false,
 ) {
     HomeTrackRow(
         thumbnailUrl = thumbnailUrl,
@@ -437,8 +475,10 @@ fun LibraryListRow(
         onClick = onClick,
         onLongClick = onLongClick,
         onMoreClick = null,
-        coverShape = if (round) CircleShape else LibraryRowCoverShape,
+        coverShape = if (round) CircleShape else if (compact) RoundedCornerShape(8.dp) else LibraryRowCoverShape,
         songId = songId,
+        coverSize = if (compact) 36.dp else LibraryRowCoverSize,
+        compact = compact,
         coverModifier = Modifier.containerTransformSource(
             key = sharedElementKey,
             cornerRadius = if (round) LibraryRowCoverSize / 2 else LibraryRowCoverCorner,
@@ -446,7 +486,7 @@ fun LibraryListRow(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = SearchHorizontalPadding, vertical = 3.dp),
+            .padding(horizontal = if (compact) 10.dp else SearchHorizontalPadding, vertical = if (compact) 0.dp else 3.dp),
     )
 }
 

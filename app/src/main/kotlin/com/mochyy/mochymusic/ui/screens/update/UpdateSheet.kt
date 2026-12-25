@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.update
 
+import androidx.compose.ui.unit.em
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -36,6 +39,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +47,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,6 +62,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -101,6 +109,9 @@ import com.mochyy.mochymusic.ui.screens.donate.showSupportSheet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.component.RemoteFocus
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
 @Composable
@@ -109,7 +120,10 @@ fun rememberUpdateState(): androidx.compose.runtime.State<UpdateState> = opusUpd
 /** shows the app version sheet as a PopupSheet, see docs/popup-sheet.skill.md */
 fun PopupSheetState.showUpdateSheet(updateState: UpdateState) {
     val popup = this
-    show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
+    showWithHandle(
+        themedSurface = { SettingsAppearance.page },
+        buttonBar = { SheetPrimaryButton(stringResource(R.string.done), popup::dismiss, blue = true) },
+    ) {
         UpdateSheetContent(initialState = updateState, popup = popup)
     }
 }
@@ -128,19 +142,25 @@ private fun PopupSheetState.showUpdateDetailSheet(release: GithubRelease) {
 }
 
 @Composable
-internal fun SheetPrimaryButton(text: String, onClick: () -> Unit) {
+internal fun SheetPrimaryButton(text: String, onClick: () -> Unit, blue: Boolean = false) {
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .pressBounce(interaction, pressedScale = 0.97f)
             .fillMaxWidth()
             .height(50.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.26f))
+            .clip(if (blue) RoundedCornerShape(13.dp) else CircleShape)
+            .background(if (blue) SettingsAppearance.selected else Color.White.copy(alpha = 0.26f))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
+        Text(
+            text = text,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.4).sp,
+            color = if (blue) Color.White else Color.Unspecified,
+        )
     }
 }
 
@@ -200,60 +220,92 @@ private fun ColumnScope.UpdateSheetContent(
         )
 
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = room)) {
-            Spacer(Modifier.height(6.dp))
-            Box(
-                modifier = Modifier
-                    .size(76.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(MenuRowSurface),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_mochy_mark),
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(38.dp),
+            val heroShape = RoundedCornerShape(18.dp)
+            val grooveInk = opusColor(Color.White.copy(alpha = 0.09f), Color.Black.copy(alpha = 0.12f))
+            Column(verticalArrangement = Arrangement.spacedBy((-12).dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().opusCardShadow(heroShape, radius = 8.dp, offset = 3.dp).clip(heroShape)
+                        .background(opusColor(Color(0xFF101011), Color(0xFFF6F6F7)))
+                        .border(1.dp, SettingsAppearance.edge, heroShape)
+                        .drawBehind {
+                            val center = Offset(size.width / 2, size.height * 0.54f)
+                            for (index in 1..44) {
+                                drawCircle(grooveInk, radius = index * 4.dp.toPx(), center = center, style = Stroke(0.55.dp.toPx()))
+                            }
+                        }.padding(start = 13.dp, end = 13.dp, top = 13.dp, bottom = 30.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        modifier = Modifier.size(60.dp).opusCardShadow(RoundedCornerShape(17.dp), radius = 9.dp, offset = 4.dp)
+                            .clip(RoundedCornerShape(17.dp)).background(Color(0xFF30323D)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_mochy_mark),
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(34.dp),
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.app_name),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                    Text(
+                        installed,
+                        fontSize = 44.sp,
+                        lineHeight = 46.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-2).sp,
+                    )
+                    ChannelBadge()
+                }
+
+                UpdateStatusCard(
+                    state = state,
+                    onUpdate = { popup.showUpdateDetailSheet(it) },
+                    onRetry = checkAgain,
+                    modifier = Modifier.padding(horizontal = 11.dp),
                 )
             }
-
-            Spacer(Modifier.height(14.dp))
-            Text(stringResource(R.string.app_name), fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    installed,
-                    fontSize = 44.sp,
-                    lineHeight = 46.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-2).sp,
-                )
-                Spacer(Modifier.width(14.dp))
-                ChannelBadge()
-            }
-
-            Spacer(Modifier.height(16.dp))
-            UpdateStatusCard(
-                state = state,
-                onUpdate = { popup.showUpdateDetailSheet(it) },
-                onRetry = checkAgain,
-            )
 
             Spacer(Modifier.height(8.dp))
             ActionRow(
                 icon = R.drawable.podium_note,
                 label = stringResource(R.string.opus_installed_notes),
-                onClick = { popup.show { InstalledNotesContent(onBack = popup::dismiss) } },
+                accent = opusColor(Color(0xFFA8C7FF), Color(0xFF1C58C9)),
+                chevron = false,
+                onClick = {
+                    popup.showWithHandle(themedSurface = { SettingsAppearance.page }) {
+                        InstalledNotesContent(onBack = popup::dismiss)
+                    }
+                },
             )
 
             Spacer(Modifier.height(22.dp))
-            Text(stringResource(R.string.update_actions), fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
-            Spacer(Modifier.height(10.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.update_actions), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 10.dp),
+            )
+            Spacer(Modifier.height(8.dp))
+            val actionsShape = RoundedCornerShape(15.dp)
+            Column(
+                Modifier.opusCardShadow(actionsShape, radius = 7.dp, offset = 3.dp)
+                    .clip(actionsShape).background(SettingsAppearance.card)
+                    .border(1.dp, SettingsAppearance.edge, actionsShape),
+            ) {
                 ActionRow(
                     icon = R.drawable.podium_retry,
                     label = if (state is UpdateState.Checking) stringResource(
                                 R.string.update_checking,
                             ) else stringResource(R.string.update_check_for_update),
                     spinning = state is UpdateState.Checking,
+                    grouped = true,
+                    chevron = false,
+                    accent = opusColor(Color(0xFFA8C7FF), Color(0xFF1C58C9)),
                     onClick = checkAgain,
                 )
                 AnimatedVisibility(
@@ -262,7 +314,9 @@ private fun ColumnScope.UpdateSheetContent(
                     exit = shrinkVertically() + fadeOut(),
                 ) {
                     previous?.let { older ->
+                        UpdateActionDivider()
                         ActionRow(
+                            grouped = true,
                             icon = R.drawable.history,
                             label = stringResource(R.string.opus_update_previous, shortVersion(older.version)),
                             onClick = { popup.showUpdateDetailSheet(older) },
@@ -271,18 +325,26 @@ private fun ColumnScope.UpdateSheetContent(
                 }
                 if (channel != UpdateChannel.Development && BuildConfig.OPUS_DISTRIBUTION == "foss") {
                     val target = if (channel == UpdateChannel.Stable) UpdateChannel.Beta else UpdateChannel.Stable
+                    UpdateActionDivider()
                     ActionRow(
+                        grouped = true,
+                        accent = opusColor(Color(0xFFCBB6F6), Color(0xFF6A42B5)),
                         icon = R.drawable.update,
                         label = stringResource(if (target == UpdateChannel.Beta) R.string.opus_update_join_beta else R.string.opus_update_join_stable),
                         onClick = { switchTo(target) },
                     )
                 }
+                UpdateActionDivider()
                 ActionRow(
+                    grouped = true,
                     icon = R.drawable.podium_credits,
                     label = stringResource(R.string.about_app),
                     onClick = { popup.showAboutSheet() },
                 )
+                UpdateActionDivider()
                 ActionRow(
+                    grouped = true,
+                    accent = opusColor(Color(0xFFFFB9CE), Color(0xFFB31B4F)),
                     icon = R.drawable.podium_favorite_filled,
                     label = stringResource(R.string.update_help_us),
                     onClick = { popup.showSupportSheet() },
@@ -319,14 +381,17 @@ private fun UpdateStatusCard(
     state: UpdateState,
     onUpdate: (GithubRelease) -> Unit,
     onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val shape = RoundedCornerShape(14.dp)
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(MenuRowSurface)
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+        modifier = modifier.fillMaxWidth()
+            .opusCardShadow(shape)
+            .clip(shape)
+            .background(SettingsAppearance.card)
+            .border(1.dp, SettingsAppearance.edge, shape)
+            .padding(horizontal = 13.dp, vertical = 9.dp),
     ) {
         AnimatedContent(
             targetState = state,
@@ -346,7 +411,20 @@ private fun UpdateStatusCard(
                     onAction = { onUpdate(shown.release) },
                 )
                 UpdateState.Checking -> StatusRow(title = stringResource(R.string.update_status_looking), big = "…", pulsing = true)
-                UpdateState.UpToDate -> StatusRow(title = stringResource(R.string.update_status_latest), big = stringResource(R.string.update_status_all_good))
+                UpdateState.UpToDate -> Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val green = opusColor(Color(0xFFA8E7C0), Color(0xFF22673E))
+                    Box(
+                        Modifier.size(21.dp).clip(CircleShape).background(green.copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(painterResource(R.drawable.podium_check), null, tint = green, modifier = Modifier.size(12.dp))
+                    }
+                    Text(stringResource(R.string.update_status_all_good), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
                 UpdateState.NoCompatibleApk -> StatusRow(
                     title = stringResource(R.string.opus_update_no_compatible),
                     big = "—",
@@ -388,11 +466,11 @@ private fun StatusRow(
             Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
             Text(
                 big,
-                fontSize = 40.sp,
-                lineHeight = 42.sp,
+                autoSize = TextAutoSize.StepBased(minFontSize = 17.sp, maxFontSize = 40.sp),
+                lineHeight = 1.15.em,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = (-1.8).sp,
-                maxLines = 1,
+                letterSpacing = (-0.035).em,
+                maxLines = 2,
                 modifier = Modifier.graphicsLayer { alpha = pulse?.value ?: 1f },
             )
         }
@@ -406,10 +484,12 @@ private fun StatusRow(
                 modifier = Modifier
                     .pressBounce(interaction)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.2f))
-                    .border(1.dp, Color.White.copy(alpha = 0.22f), CircleShape)
+                    .heightIn(min = 44.dp)
+                    .background(SettingsAppearance.field)
+                    .border(0.5.dp, SettingsAppearance.edge, CircleShape)
                     .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onAction)
-                    .padding(horizontal = 16.dp, vertical = 7.dp),
+                    .wrapContentHeight()
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
     }
@@ -424,6 +504,9 @@ private fun ActionRow(
     hint: String? = null,
     enabled: Boolean = true,
     spinning: Boolean = false,
+    grouped: Boolean = false,
+    chevron: Boolean = true,
+    accent: Color = Color.Unspecified,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val contentAlpha = if (enabled) 1f else 0.55f
@@ -441,49 +524,58 @@ private fun ActionRow(
             spin.animateTo(rest, spring(dampingRatio = 0.7f, stiffness = 300f))
         }
     }
+    val tileShape = RoundedCornerShape(15.dp)
+    val tile = if (grouped) Modifier else Modifier.opusCardShadow(tileShape)
+        .clip(tileShape).background(SettingsAppearance.card).border(1.dp, SettingsAppearance.edge, tileShape)
+    val iconColor = if (accent == Color.Unspecified) contentColor else accent
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .pressBounce(interaction, pressedScale = 0.97f)
             .fillMaxWidth()
-            .height(56.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(MenuRowSurface.copy(alpha = if (enabled) 1f else 0.6f))
+            .heightIn(min = if (grouped) 52.dp else 48.dp)
+            .then(tile)
             .clickable(enabled = enabled, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 12.dp, vertical = 7.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .graphicsLayer { alpha = contentAlpha }
-                .size(28.dp)
-                .clip(CircleShape)
-                .background(Color(0xFFDADADA)),
+                .size(25.dp)
+                .clip(RoundedCornerShape(7.dp))
+                .background(if (accent == Color.Unspecified) SettingsAppearance.iconPlate else accent.copy(alpha = 0.14f)),
         ) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
-                tint = Color(0xFF1C1C1E),
+                tint = iconColor,
                 modifier = Modifier
-                    .size(17.dp)
+                    .size(15.dp)
                     .graphicsLayer { rotationZ = spin.value },
             )
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(10.dp))
         Text(
             label,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.5).sp,
-            color = contentColor.copy(alpha = contentAlpha),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = (if (grouped) contentColor else iconColor).copy(alpha = contentAlpha),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         if (hint != null) {
             Text(hint, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = hintColor.copy(alpha = contentAlpha))
+        } else if (chevron) {
+            Icon(painterResource(R.drawable.podium_chevron_right), null, tint = hintColor, modifier = Modifier.size(12.dp))
         }
     }
+}
+
+@Composable
+private fun UpdateActionDivider() {
+    HorizontalDivider(Modifier.padding(start = 46.dp), color = SettingsAppearance.divider)
 }
 
 private sealed interface NotesState {
@@ -516,23 +608,39 @@ private fun InstalledNotesContent(onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onBack).padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(painterResource(R.drawable.arrow_back), stringResource(R.string.update_back_desc))
-            Text(
-                "${stringResource(R.string.app_name)} $installed",
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            ChannelBadge()
+            Row(
+                Modifier.weight(1f).clickable(onClick = onBack).padding(vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(painterResource(R.drawable.arrow_back), null, modifier = Modifier.size(14.dp))
+                Text(stringResource(R.string.update_back_desc), fontSize = 12.sp)
+            }
+            Column(
+                Modifier.weight(2f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    "${stringResource(R.string.app_name)} ${shortVersion(installed)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+                ChannelBadge()
+            }
+            Spacer(Modifier.weight(1f))
         }
+        HorizontalDivider(color = SettingsAppearance.divider)
+        val notesShape = RoundedCornerShape(16.dp)
         Column(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                .background(MenuRowSurface).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth().opusCardShadow(notesShape)
+                .clip(notesShape).background(SettingsAppearance.card)
+                .border(1.dp, SettingsAppearance.edge, notesShape).padding(15.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Text(
                 stringResource(R.string.update_changelog),

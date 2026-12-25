@@ -277,6 +277,7 @@ fun YouTubeAlbumMenu(
     ) {
         item {
             NewActionGrid(
+                collectionActions = true,
                 actions = listOfNotNull(
                         NewAction(
                             icon = {
@@ -375,6 +376,8 @@ fun YouTubeAlbumMenu(
         }
         item {
             Material3MenuGroup(
+                joined = true,
+                spacious = true,
                 items = listOfNotNull(
                     if (true) {
                         Material3MenuItemData(
@@ -425,6 +428,18 @@ fun YouTubeAlbumMenu(
                             showChoosePlaylistDialog = true
                         }
                     ),
+
+                )
+            )
+        }
+
+        item { Spacer(modifier = Modifier.height(12.dp)) }
+
+        item {
+            Material3MenuGroup(
+                joined = true,
+                spacious = true,
+                items = listOf(
                     Material3MenuItemData(
                         title = {
                             Text(
@@ -447,16 +462,7 @@ fun YouTubeAlbumMenu(
                             }
                             onDismiss()
                         }
-                    )
-                )
-            )
-        }
-
-        item { Spacer(modifier = Modifier.height(12.dp)) }
-
-        item {
-            Material3MenuGroup(
-                items = listOf(
+                    ),
                     when (downloadState) {
                         Download.STATE_COMPLETED -> {
                             Material3MenuItemData(

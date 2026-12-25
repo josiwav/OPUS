@@ -5,6 +5,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import androidx.compose.ui.graphics.Color
 import com.mochyy.mochymusic.ui.screens.search.searchTopBarHeight
 import com.mochyy.mochymusic.ui.screens.search.SearchGlassTopBar
 import com.mochyy.mochymusic.ui.screens.search.SearchField
@@ -78,10 +80,11 @@ internal fun LibraryRootScaffold(
     trailingWidth: Dp = com.mochyy.mochymusic.ui.screens.search.AvatarSize,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
+    val page = opusColor(Color(0xFF101011), Color(0xFFF2F2F7))
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(SearchColors.page(pureBlack)),
+            .background(page),
     ) {
         // Only the list is recorded. The top bar draws this recording as its glass, so recording
         // the bar too made the node draw itself: a native stack overflow the moment a scroll

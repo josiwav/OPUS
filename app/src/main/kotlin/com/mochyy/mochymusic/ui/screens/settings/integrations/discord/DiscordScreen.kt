@@ -121,6 +121,7 @@ fun DiscordScreen(
 
     Box(Modifier.fillMaxSize()) {
         SubSettingsScaffold(
+            redesigned = true,
             title = stringResource(R.string.discord_settings_title),
             onBack = { navController.navigateUp() },
         ) {
@@ -302,54 +303,62 @@ private fun CustomizeSection(
             },
             onSelect = { kind -> edit { copy(kind = kind) } },
         )
+        DiscordDivider()
+        DiscordLabeledField(stringResource(R.string.discord_activity_name_title), settings.name, { text -> edit { copy(name = text) } }, hint = "OPUS")
     }
-    Spacer(gap)
-    DiscordTextCard(stringResource(R.string.discord_activity_name_title), settings.name, { text -> edit { copy(name = text) } }, hint = "OPUS")
 
     DiscordSectionTitle(stringResource(R.string.discord_section_strings))
-    DiscordNoticeCard(stringResource(R.string.discord_empty_to_hide))
-    Spacer(gap)
-    DiscordTextCard(stringResource(R.string.discord_details_string), settings.details, { text -> edit { copy(details = text) } })
-    Spacer(gap)
-    DiscordTextCard(stringResource(R.string.discord_state_string), settings.state, { text -> edit { copy(state = text) } })
-    Spacer(gap)
-    DiscordTextCard(stringResource(R.string.discord_large_image_hover), settings.largeText, { text -> edit { copy(largeText = text) } })
-    Spacer(gap)
-    DiscordTextCard(stringResource(R.string.discord_small_image_hover), settings.smallText, { text -> edit { copy(smallText = text) } })
+    Text(
+        text = stringResource(R.string.discord_empty_to_hide),
+        color = DiscordColors.Secondary,
+        fontSize = 12.sp,
+        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+    )
+    DiscordCard {
+        DiscordLabeledField(stringResource(R.string.discord_details_string), settings.details, { text -> edit { copy(details = text) } })
+        DiscordDivider()
+        DiscordLabeledField(stringResource(R.string.discord_state_string), settings.state, { text -> edit { copy(state = text) } })
+        DiscordDivider()
+        DiscordLabeledField(stringResource(R.string.discord_large_image_hover), settings.largeText, { text -> edit { copy(largeText = text) } })
+        DiscordDivider()
+        DiscordLabeledField(stringResource(R.string.discord_small_image_hover), settings.smallText, { text -> edit { copy(smallText = text) } })
+    }
 
     DiscordSectionTitle(stringResource(R.string.discord_section_image_customisation))
-    DiscordImageSourceCard(
-        title = stringResource(R.string.discord_small_image_source),
-        selected = settings.smallImage,
-        options = PresenceImage.ForSmall,
-        // "your own picture" with none picked yet opens the picker first, and only switches once one is chosen
-        onSelect = { image ->
-            if (image == PresenceImage.CUSTOM && settings.smallCustomImage.isBlank()) pickSmall.launch(imagesOnly)
-            else edit { copy(smallImage = image) }
-        },
-        spin = settings.spin,
-        onSpinChange = { spin -> edit { copy(spinSeconds = spin.secondsPerTurn, spinFps = spin.fps) } },
-        customPicture = settings.smallCustomImage,
-        onPickCustom = { pickSmall.launch(imagesOnly) },
-        canvasFps = settings.canvasFps,
-        canvasSize = settings.canvasSize,
-        onCanvasChange = { fps, size -> edit { copy(canvasFps = fps, canvasSize = size) } },
-    )
-    Spacer(gap)
-    DiscordImageSourceCard(
-        title = stringResource(R.string.discord_big_image_source),
-        selected = settings.largeImage,
-        options = PresenceImage.ForLarge,
-        onSelect = { image ->
-            if (image == PresenceImage.CUSTOM && settings.largeCustomImage.isBlank()) pickLarge.launch(imagesOnly)
-            else edit { copy(largeImage = image) }
-        },
-        customPicture = settings.largeCustomImage,
-        onPickCustom = { pickLarge.launch(imagesOnly) },
-        canvasFps = settings.canvasFps,
-        canvasSize = settings.canvasSize,
-        onCanvasChange = { fps, size -> edit { copy(canvasFps = fps, canvasSize = size) } },
-    )
+    DiscordCard {
+        DiscordImageSourceField(
+            title = stringResource(R.string.discord_small_image_source),
+            selected = settings.smallImage,
+            options = PresenceImage.ForSmall,
+            // "your own picture" with none picked yet opens the picker first, and only switches once one is chosen
+            onSelect = { image ->
+                if (image == PresenceImage.CUSTOM && settings.smallCustomImage.isBlank()) pickSmall.launch(imagesOnly)
+                else edit { copy(smallImage = image) }
+            },
+            spin = settings.spin,
+            onSpinChange = { spin -> edit { copy(spinSeconds = spin.secondsPerTurn, spinFps = spin.fps) } },
+            customPicture = settings.smallCustomImage,
+            onPickCustom = { pickSmall.launch(imagesOnly) },
+            canvasFps = settings.canvasFps,
+            canvasSize = settings.canvasSize,
+            onCanvasChange = { fps, size -> edit { copy(canvasFps = fps, canvasSize = size) } },
+        )
+        DiscordDivider()
+        DiscordImageSourceField(
+            title = stringResource(R.string.discord_big_image_source),
+            selected = settings.largeImage,
+            options = PresenceImage.ForLarge,
+            onSelect = { image ->
+                if (image == PresenceImage.CUSTOM && settings.largeCustomImage.isBlank()) pickLarge.launch(imagesOnly)
+                else edit { copy(largeImage = image) }
+            },
+            customPicture = settings.largeCustomImage,
+            onPickCustom = { pickLarge.launch(imagesOnly) },
+            canvasFps = settings.canvasFps,
+            canvasSize = settings.canvasSize,
+            onCanvasChange = { fps, size -> edit { copy(canvasFps = fps, canvasSize = size) } },
+        )
+    }
 
     DiscordSectionTitle(stringResource(R.string.discord_section_buttons))
     DiscordButtonCard(stringResource(R.string.discord_first_button), settings.button1) { button -> edit { copy(button1 = button) } }

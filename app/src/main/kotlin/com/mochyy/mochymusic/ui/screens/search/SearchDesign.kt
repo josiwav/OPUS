@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -450,11 +452,13 @@ fun SearchField(
     readOnlyClick: (() -> Unit)? = null,
 
     focusRequester: FocusRequester? = null,
+    fieldShape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(50),
+    fieldColor: Color = Color.Unspecified,
     onFocusChanged: ((Boolean) -> Unit)? = null,
 ) {
     val playerSheet = LocalPlayerBottomSheetState.current
     val focusManager = LocalFocusManager.current
-    val shape = RoundedCornerShape(50)
+    val shape = fieldShape
     val outline = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
     var fieldHasFocus by remember { mutableStateOf(false) }
 
@@ -473,7 +477,7 @@ fun SearchField(
             .fillMaxWidth()
             .height(SearchFieldHeight)
             .clip(shape)
-            .background(if (focused) SearchColors.FieldFocused else SearchColors.Field)
+            .background(if (fieldColor != Color.Unspecified) fieldColor else if (focused) SearchColors.FieldFocused else SearchColors.Field)
             .then(if (enabled && (focused || fieldHasFocus)) Modifier.border(1.dp, outline, shape) else Modifier)
             .then(
                 if (readOnlyClick != null) {
@@ -727,7 +731,34 @@ fun SearchCategoryRow(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    segmented: Boolean = false,
 ) {
+    if (segmented) {
+        val shape = RoundedCornerShape(11.dp)
+        BoxWithConstraints(
+            modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding)
+                .clip(shape).background(opusColor(Color(0xFF242427), Color(0xFFE8E9EE)))
+                .border(1.dp, SearchColors.Primary.copy(alpha = 0.09f), shape).padding(3.dp),
+        ) {
+            val minimum = maxWidth / categories.size.coerceAtLeast(1)
+            LazyRow {
+                itemsIndexed(categories) { index, label ->
+                    val selected = selectedIndex == index
+                    val segment = RoundedCornerShape(8.dp)
+                    Box(
+                        Modifier.widthIn(min = minimum).heightIn(min = 32.dp).clip(segment)
+                            .background(if (selected) opusColor(Color(0xFF3C3C41), Color.White) else Color.Transparent)
+                            .clickable { onSelect(index) }.padding(horizontal = 8.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
+                            color = SearchColors.Primary, maxLines = 1)
+                    }
+                }
+            }
+        }
+        return
+    }
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = SearchHorizontalPadding),

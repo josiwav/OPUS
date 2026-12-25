@@ -3,6 +3,7 @@ package com.mochyy.mochymusic.ui.screens.settings
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
@@ -30,6 +32,9 @@ import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.CrossmixMode
 import com.mochyy.mochymusic.ui.component.RemoteFocus
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCollapsible
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
@@ -39,11 +44,11 @@ import kotlin.math.roundToInt
 
 private val GridModes = listOf(CrossmixMode.AUTO_CROSSFADE, CrossmixMode.MANUAL_CROSSFADE, CrossmixMode.CROSSMIX)
 private val CardGap = 10.dp
-private val SmallCardHeight = 136.dp
-private val BigStageHeight = 156.dp
+private val SmallCardHeight = 116.dp
+private val BigStageHeight = 118.dp
 private val MinStageHeight = 44.dp
-private val CardPadding = 14.dp
-private val CardShape = RoundedCornerShape(26.dp)
+private val CardPadding = 10.dp
+private val CardShape = RoundedCornerShape(17.dp)
 private val CardSpring = spring<Float>(dampingRatio = 0.86f, stiffness = 360f)
 
 // where a card is heading, read only in layout and draw so the move never recomposes the page
@@ -101,7 +106,9 @@ internal fun TransitionModeCard(
     options: @Composable ColumnScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val selectedLabel = stringResource(R.string.transition_selected).uppercase()
+    val selectedLabel = stringResource(R.string.transition_selected)
+    val selection = opusColor(Color(0xFF292D3C), Color(0xFFEEF2FE))
+    val outline = if (selected) opusColor(Color(0xFF424D67), Color(0xFFD4DDF4)) else SettingsAppearance.edge
     Layout(
         contents = listOf(
             { CardHeader(title, selectedLabel, opened) },
@@ -110,8 +117,10 @@ internal fun TransitionModeCard(
         ),
         modifier = Modifier
             .pressBounce(interaction, pressedScale = 0.96f)
+            .opusCardShadow(CardShape, opacity = 0.05f)
             .clip(CardShape)
-            .background(LabColors.Card)
+            .background(if (selected) selection else LabColors.Card)
+            .border(1.dp, outline, CardShape)
             .selectable(
                 selected = selected,
                 interactionSource = interaction,
@@ -160,8 +169,7 @@ private fun CardHeader(title: String, selectedLabel: String, opened: State<Float
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 10.sp,
-            letterSpacing = 0.8.sp,
-            color = LabColors.Secondary,
+            color = opusColor(Color(0xFFABC5FB), Color(0xFF144EC5)),
             maxLines = 1,
             modifier = Modifier
                 .align(Alignment.CenterEnd)

@@ -17,9 +17,11 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,6 +41,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,6 +84,8 @@ import com.mochyy.mochymusic.discord.PresenceImage
 import com.mochyy.mochymusic.discord.PresenceSettings
 import com.mochyy.mochymusic.discord.SpinStyle
 import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -88,11 +93,11 @@ import kotlin.math.roundToInt
 /** the mock's colours, read straight off it */
 internal object DiscordColors {
     val Card: Color
-        @Composable get() = opusColor(Color(0xFF1F1F1F), OpusPanel)
+        @Composable get() = SettingsAppearance.card
     val ToggleCard: Color
-        @Composable get() = opusColor(Color(0xFF232323), OpusPanel)
+        @Composable get() = SettingsAppearance.card
     val Field: Color
-        @Composable get() = opusColor(Color(0xFF171717), MaterialTheme.colorScheme.surfaceContainerHigh)
+        @Composable get() = SettingsAppearance.field
     val FieldSelected: Color
         @Composable get() = opusColor(Color(0xFF2B2B2B), MaterialTheme.colorScheme.primaryContainer)
     val Profile: Color
@@ -114,7 +119,7 @@ internal object DiscordColors {
     val Blurple = Color(0xFF5865F2)
 }
 
-private val CardShape = RoundedCornerShape(20.dp)
+private val CardShape = RoundedCornerShape(16.dp)
 private val FieldHeight = 38.dp
 
 /** how long the dropdown takes to unfold and fold */
@@ -144,9 +149,11 @@ internal fun DiscordCard(
         modifier =
             modifier
                 .fillMaxWidth()
+                .opusCardShadow(CardShape, opacity = 0.04f)
                 .clip(CardShape)
                 .background(color)
-                .padding(horizontal = 14.dp, vertical = 13.dp),
+                .border(1.dp, SettingsAppearance.edge, CardShape)
+                .padding(horizontal = 12.dp, vertical = 11.dp),
         content = content,
     )
 }
@@ -225,9 +232,9 @@ internal fun DiscordTextField(
                     Modifier
                         .fillMaxWidth()
                         .height(FieldHeight)
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(8.dp))
                         .background(DiscordColors.Field)
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 10.dp),
             ) {
                 if (value.isEmpty()) {
                     Text(hint, color = DiscordColors.Hint, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
@@ -240,17 +247,20 @@ internal fun DiscordTextField(
 
 /** a text line of the status: title and its box */
 @Composable
-internal fun DiscordTextCard(
+internal fun DiscordLabeledField(
     title: String,
     value: String,
     onValueChange: (String) -> Unit,
     hint: String = stringResource(R.string.discord_field_hint_hidden),
 ) {
-    DiscordCard {
-        DiscordCardTitle(title)
-        Spacer(Modifier.height(10.dp))
-        DiscordTextField(value = value, onValueChange = onValueChange, hint = hint)
-    }
+    DiscordCardTitle(title)
+    Spacer(Modifier.height(6.dp))
+    DiscordTextField(value = value, onValueChange = onValueChange, hint = hint)
+}
+
+@Composable
+internal fun DiscordDivider() {
+    HorizontalDivider(Modifier.padding(vertical = 9.dp), color = SettingsAppearance.divider)
 }
 
 /** a pill that unfolds into its own list at the same width and row height, so it reads as one shape opening up and not a menu popping up elsewhere */
@@ -371,7 +381,7 @@ private fun DropdownRow(
 }
 
 @Composable
-internal fun DiscordImageSourceCard(
+internal fun DiscordImageSourceField(
     title: String,
     selected: PresenceImage,
     options: List<PresenceImage>,
@@ -387,78 +397,76 @@ internal fun DiscordImageSourceCard(
     onCanvasChange: (fps: Int, size: Int) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
-    DiscordCard {
-        DiscordCardTitle(title)
-        Spacer(Modifier.height(10.dp))
-        DiscordDropdown(
-            selected = selected,
-            options = options,
-            label = { image ->
-                when (image) {
-                    PresenceImage.OFF -> context.getString(R.string.discord_image_turn_off)
-                    PresenceImage.ARTWORK -> context.getString(R.string.discord_image_artwork)
-                    PresenceImage.ARTIST -> context.getString(R.string.discord_image_artist)
-                    PresenceImage.PLAYBACK_STATUS -> context.getString(R.string.discord_image_playback_status)
-                    PresenceImage.APP_LOGO -> context.getString(R.string.discord_image_app_logo)
-                    PresenceImage.SPINNING_ARTIST -> context.getString(R.string.discord_image_spinning_artist)
-                    PresenceImage.SPINNING_ARTWORK -> context.getString(R.string.discord_image_spinning_artwork)
-                    PresenceImage.CUSTOM -> context.getString(R.string.discord_image_custom)
-                    PresenceImage.SPOTIFY_CANVAS -> context.getString(R.string.discord_image_spotify_canvas)
-                    PresenceImage.APPLE_COVER -> context.getString(R.string.discord_image_apple_cover)
-                    PresenceImage.CANVAS_OR_APPLE -> context.getString(R.string.discord_image_canvas_or_apple)
-                }
-            },
-            onSelect = onSelect,
+    DiscordCardTitle(title)
+    Spacer(Modifier.height(10.dp))
+    DiscordDropdown(
+        selected = selected,
+        options = options,
+        label = { image ->
+            when (image) {
+                PresenceImage.OFF -> context.getString(R.string.discord_image_turn_off)
+                PresenceImage.ARTWORK -> context.getString(R.string.discord_image_artwork)
+                PresenceImage.ARTIST -> context.getString(R.string.discord_image_artist)
+                PresenceImage.PLAYBACK_STATUS -> context.getString(R.string.discord_image_playback_status)
+                PresenceImage.APP_LOGO -> context.getString(R.string.discord_image_app_logo)
+                PresenceImage.SPINNING_ARTIST -> context.getString(R.string.discord_image_spinning_artist)
+                PresenceImage.SPINNING_ARTWORK -> context.getString(R.string.discord_image_spinning_artwork)
+                PresenceImage.CUSTOM -> context.getString(R.string.discord_image_custom)
+                PresenceImage.SPOTIFY_CANVAS -> context.getString(R.string.discord_image_spotify_canvas)
+                PresenceImage.APPLE_COVER -> context.getString(R.string.discord_image_apple_cover)
+                PresenceImage.CANVAS_OR_APPLE -> context.getString(R.string.discord_image_canvas_or_apple)
+            }
+        },
+        onSelect = onSelect,
+    )
+    if (selected == PresenceImage.CUSTOM) CustomPictureRow(customPicture, onPickCustom)
+    if (selected.isCanvas) {
+        FieldLabel(stringResource(R.string.discord_canvas_smoothness))
+        DiscordStepSlider(
+            value = canvasFps,
+            values = PresenceSettings.CanvasFpsSteps,
+            label = { "$it fps" },
+            onValueChange = { onCanvasChange(it, canvasSize) },
         )
-        if (selected == PresenceImage.CUSTOM) CustomPictureRow(customPicture, onPickCustom)
-        if (selected.isCanvas) {
-            FieldLabel(stringResource(R.string.discord_canvas_smoothness))
-            DiscordStepSlider(
-                value = canvasFps,
-                values = PresenceSettings.CanvasFpsSteps,
-                label = { "$it fps" },
-                onValueChange = { onCanvasChange(it, canvasSize) },
-            )
-            FieldLabel(stringResource(R.string.discord_canvas_size))
-            DiscordStepSlider(
-                value = canvasSize,
-                values = PresenceSettings.CanvasSizeSteps,
-                label = { "$it px" },
-                onValueChange = { onCanvasChange(canvasFps, it) },
-            )
-            // live progress of the gif for the song that is playing
-            CanvasGifProgressRow()
-            Text(
-                text = stringResource(R.string.discord_canvas_note),
-                color = DiscordColors.Secondary,
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 10.dp),
-            )
-        }
-        if (selected.isRotating && spin != null) {
-            FieldLabel(stringResource(R.string.discord_spin_full_turn))
-            DiscordStepSlider(
-                value = spin.secondsPerTurn,
-                values = (PresenceSettings.MinSpinSeconds..PresenceSettings.MaxSpinSeconds).toList(),
-                label = { "${it}s" },
-                onValueChange = { onSpinChange(spin.copy(secondsPerTurn = it)) },
-            )
-            FieldLabel(stringResource(R.string.discord_spin_smoothness))
-            DiscordStepSlider(
-                value = spin.fps,
-                values = PresenceSettings.SpinFpsSteps,
-                label = { "$it fps" },
-                onValueChange = { onSpinChange(spin.copy(fps = it)) },
-            )
-            Text(
-                text = stringResource(R.string.discord_spin_note),
-                color = DiscordColors.Secondary,
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 10.dp),
-            )
-        }
+        FieldLabel(stringResource(R.string.discord_canvas_size))
+        DiscordStepSlider(
+            value = canvasSize,
+            values = PresenceSettings.CanvasSizeSteps,
+            label = { "$it px" },
+            onValueChange = { onCanvasChange(canvasFps, it) },
+        )
+        // live progress of the gif for the song that is playing
+        CanvasGifProgressRow()
+        Text(
+            text = stringResource(R.string.discord_canvas_note),
+            color = DiscordColors.Secondary,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            modifier = Modifier.padding(start = 4.dp, top = 10.dp),
+        )
+    }
+    if (selected.isRotating && spin != null) {
+        FieldLabel(stringResource(R.string.discord_spin_full_turn))
+        DiscordStepSlider(
+            value = spin.secondsPerTurn,
+            values = (PresenceSettings.MinSpinSeconds..PresenceSettings.MaxSpinSeconds).toList(),
+            label = { "${it}s" },
+            onValueChange = { onSpinChange(spin.copy(secondsPerTurn = it)) },
+        )
+        FieldLabel(stringResource(R.string.discord_spin_smoothness))
+        DiscordStepSlider(
+            value = spin.fps,
+            values = PresenceSettings.SpinFpsSteps,
+            label = { "$it fps" },
+            onValueChange = { onSpinChange(spin.copy(fps = it)) },
+        )
+        Text(
+            text = stringResource(R.string.discord_spin_note),
+            color = DiscordColors.Secondary,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            modifier = Modifier.padding(start = 4.dp, top = 10.dp),
+        )
     }
 }
 
@@ -556,8 +564,9 @@ internal fun <T> DiscordSegmented(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             Modifier
+                .fillMaxWidth()
                 .height(36.dp)
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(8.dp))
                 .background(DiscordColors.Field)
                 .padding(4.dp),
     ) {
@@ -575,9 +584,9 @@ internal fun <T> DiscordSegmented(
                 contentAlignment = Alignment.Center,
                 modifier =
                     Modifier
-                        .width(110.dp)
+                        .weight(1f)
                         .fillMaxHeight()
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(6.dp))
                         .background(if (isSelected) DiscordColors.FieldSelected else Color.Transparent)
                         .clickable { onSelect(option) },
             ) {
@@ -665,14 +674,6 @@ internal fun DiscordStepSlider(
 
 private val SliderLabelWidth = 52.dp
 
-/** the bold one-liner card, like "empty it to disable" */
-@Composable
-internal fun DiscordNoticeCard(text: String) {
-    DiscordCard {
-        Text(text, color = DiscordColors.Primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
 /** what each placeholder means, with a worked example */
 @Composable
 internal fun DiscordPlaceholderCard() {
@@ -693,27 +694,39 @@ internal fun DiscordPlaceholderCard() {
             "{quality}" to stringResource(R.string.discord_ph_quality),
             "{apple}" to stringResource(R.string.discord_ph_apple),
         )
+    val accent = opusColor(Color(0xFFC5B9F6), Color(0xFF583DB6))
+    val exampleShape = RoundedCornerShape(10.dp)
     DiscordCard {
-        Text(
-            stringResource(R.string.discord_placeholder_list_title),
-            color = DiscordColors.Primary,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(4.dp))
-        placeholders.forEach { (placeholder, meaning) ->
-            Text("$placeholder = $meaning", style = body)
+        DiscordCardTitle(stringResource(R.string.discord_placeholder_list_title))
+        Spacer(Modifier.height(8.dp))
+        placeholders.forEachIndexed { index, (placeholder, meaning) ->
+            if (index > 0) HorizontalDivider(color = SettingsAppearance.divider)
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    placeholder,
+                    style = body.copy(fontFamily = FontFamily.Monospace, color = accent, fontWeight = FontWeight.SemiBold),
+                    modifier = Modifier.weight(0.25f),
+                )
+                Text(meaning, style = body.copy(color = DiscordColors.Secondary), modifier = Modifier.weight(0.75f))
+            }
         }
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.discord_placeholder_example_title), style = body)
-        Text("{name} by {artist} on {album}", style = body.copy(color = DiscordColors.Primary, fontWeight = FontWeight.Medium))
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.discord_placeholder_shows_up_as), style = body)
-        Text(
-            stringResource(R.string.discord_placeholder_example_result),
-            style = body.copy(color = DiscordColors.Primary, fontWeight = FontWeight.Medium),
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.discord_placeholder_footer_note), style = body)
+        Spacer(Modifier.height(10.dp))
+        Column(
+            Modifier.fillMaxWidth()
+                .background(accent.copy(alpha = 0.11f), exampleShape)
+                .border(1.dp, accent.copy(alpha = 0.26f), exampleShape)
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(stringResource(R.string.discord_placeholder_example_title), style = body)
+            Text("{name} by {artist} on {album}", style = body.copy(fontFamily = FontFamily.Monospace, color = accent, fontWeight = FontWeight.SemiBold))
+            Text(stringResource(R.string.discord_placeholder_shows_up_as), style = body)
+            Text(stringResource(R.string.discord_placeholder_example_result), style = body)
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.discord_placeholder_footer_note), style = body.copy(color = DiscordColors.Secondary))
     }
 }

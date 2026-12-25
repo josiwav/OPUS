@@ -22,7 +22,9 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -269,6 +272,7 @@ fun LibraryIndexRail(
     sections: List<IndexSection>,
     onSectionSelected: (key: String) -> Unit,
     modifier: Modifier = Modifier,
+    accent: Color? = null,
 ) {
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -454,10 +458,20 @@ fun LibraryIndexRail(
         val sigmaPx = with(density) { 34.dp.toPx() }
         val swingPx = with(density) { 34.dp.toPx() }
 
+        if (accent != null) {
+            Box(
+                Modifier.align(Alignment.CenterEnd)
+                    .padding(end = 5.dp)
+                    .width(18.dp)
+                    .fillMaxHeight(0.55f)
+                    .background(accent.copy(alpha = 0.10f), RoundedCornerShape(9.dp)),
+            )
+        }
+        val labelColor = if (accent != null) lerp(accent, Color.White, presence.value) else Color.White
         Layout(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
-                .fillMaxHeight(0.7f)
+                .fillMaxHeight(if (accent == null) 0.7f else 0.55f)
                 .width(26.dp)
                 .onSizeChanged { railHeight = it.height.toFloat() }
                 .pointerInput(slots) {
@@ -489,7 +503,7 @@ fun LibraryIndexRail(
                         Text(
                             text = label,
                             style = if (isTag) RailTagStyle else RailLabelStyle,
-                            color = Color.White,
+                            color = labelColor,
                             maxLines = 1,
                             softWrap = false,
                             modifier = Modifier.graphicsLayer {

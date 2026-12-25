@@ -65,17 +65,18 @@ fun AppBehaviourSettingsScreen(navController: NavController) {
     var query by remember { mutableStateOf("") }
 
     SubSettingsScaffold(
+        redesigned = true,
         title = stringResource(R.string.settings_app_behaviour),
         onBack = { navController.navigateUp() },
         searchBar = { SubSettingsSearchBar(query = query, onQueryChange = { query = it }) },
     ) {
         // larpaspriority
-        SettingsSection(title = null, items = larpItems().matching(query))
-        SettingsSection(stringResource(R.string.general_app_settings), generalItems().matching(query))
-        SettingsSection(stringResource(R.string.settings_section_network), networkItems(navController).matching(query))
-        SettingsSection(stringResource(R.string.settings_section_library_privacy), libraryItems().matching(query))
-        SettingsSection(stringResource(R.string.settings_section_lyrics), lyricsItems().matching(query))
-        SettingsSection(stringResource(R.string.settings_related), relatedItems(navController).matching(query))
+        SettingsSection(title = null, items = larpItems().matching(query), rowVerticalPadding = 3.dp)
+        SettingsSection(stringResource(R.string.general_app_settings), generalItems().matching(query), rowVerticalPadding = 3.dp)
+        SettingsSection(stringResource(R.string.settings_section_network), networkItems(navController).matching(query), rowVerticalPadding = 3.dp)
+        SettingsSection(stringResource(R.string.settings_section_library_privacy), libraryItems().matching(query), rowVerticalPadding = 3.dp)
+        SettingsSection(stringResource(R.string.settings_section_lyrics), lyricsItems().matching(query), rowVerticalPadding = 3.dp)
+        SettingsSection(stringResource(R.string.settings_related), relatedItems(navController).matching(query), rowVerticalPadding = 3.dp)
         Spacer(Modifier.height(140.dp))
     }
 }
@@ -104,7 +105,7 @@ private fun larpItems(): List<SettingsItem> {
             descriptionText = if (larping) stringResource(level.title) else stringResource(R.string.larp_mode_desc),
             detail = stringResource(R.string.larp_mode_detail),
             icon = blank,
-            iconShape = CircleShape,
+            iconPlateShape = CircleShape,
             onClick = openSheet,
             trailingContent = {
                 AppSwitch(checked = larping, onCheckedChange = { on -> if (on) openSheet() else setLarping(false) })
@@ -175,6 +176,7 @@ private fun languageItem(): SettingsItem {
         icon = painterResource(R.drawable.translate),
         iconShape = CircleShape,
         enabled = activity != null,
+        trailingContent = { NextArrow() },
         onClick = { overlay.showAppLanguageSheet(selected = language, onSelect = { pick(it) }) },
     )
 }

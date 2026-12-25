@@ -1,0 +1,175 @@
+package com.mochyy.mochymusic.ui.screens.settings
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAnchors
+import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
+
+internal const val ProfileCoverAspect = 2.775f
+
+@Composable
+internal fun ProfileCover(
+    username: String,
+    greeting: String,
+    photo: Any?,
+    joinedText: String,
+    cardNumber: String,
+    coverHeight: Dp,
+    avatarSize: Dp,
+    anchors: IdCardAnchors,
+    partsAlpha: () -> Float,
+    onRecap: () -> Unit,
+) {
+    val shape = RoundedCornerShape(11.dp)
+    val surface = opusColor(Color(0xFF222224), Color(0xFFFAFAFA))
+    val avatarRim = opusColor(Color(0xFF8B8B8E), Color(0xFFC8C8CA))
+    Box(Modifier.fillMaxSize().onPlaced { anchors.root = it }) {
+        Image(
+            painter = painterResource(R.drawable.opus_profile_cover),
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = coverHeight, max = coverHeight)
+                .opusCardShadow(shape, radius = 9.dp, offset = 5.dp, opacity = 0.13f)
+                .clip(shape)
+                .background(Color(0xFF141414)),
+        )
+        Box(
+            Modifier
+                .offset(x = avatarSize * 0.10f, y = coverHeight - avatarSize * 0.36f)
+                .size(avatarSize)
+                .onPlaced { anchors.photo = it }
+                .graphicsLayer { alpha = partsAlpha() }
+                .opusCardShadow(CircleShape, radius = 8.dp, offset = 4.dp, opacity = 0.13f)
+                .border(1.dp, avatarRim, CircleShape)
+                .clip(CircleShape)
+                .background(surface)
+                .padding(4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .background(Brush.radialGradient(listOf(Color(0xFF535356), Color(0xFF252527))))
+                    .drawBehind {
+                        val track = Color.White.copy(alpha = 0.13f)
+                        for (ring in 1..10) drawCircle(track, radius = size.minDimension * ring / 21f, style = Stroke(0.7.dp.toPx()))
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                val initials = username.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.uppercase() }.joinToString("")
+                if (initials.isEmpty()) {
+                    Icon(painterResource(R.drawable.podium_person), null, Modifier.size(30.dp), tint = Color.White)
+                } else {
+                    Text(initials, color = Color.White, fontFamily = InterFontFamily, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                }
+                if (photo != null) {
+                    AsyncImage(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                }
+            }
+        }
+
+        Column(
+            Modifier.padding(start = avatarSize * 1.23f, top = coverHeight + 12.dp, end = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Text(greeting, color = OpusSecondaryForeground, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = username.ifBlank { stringResource(R.string.profile_greeting_fallback) },
+                    color = OpusForeground,
+                    fontFamily = InterFontFamily,
+                    fontSize = 34.sp,
+                    lineHeight = 39.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1).sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { anchors.nameLayout = it },
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .onPlaced { anchors.name = it }
+                        .graphicsLayer { alpha = partsAlpha() },
+                )
+                Icon(
+                    painterResource(R.drawable.edit),
+                    null,
+                    tint = OpusForeground,
+                    modifier = Modifier.size(16.dp).graphicsLayer { alpha = partsAlpha() },
+                )
+            }
+            Text(joinedText, color = OpusSecondaryForeground, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val chip = opusColor(Color(0xFF313134), Color(0xFFE2E2E4))
+            Box(
+                Modifier
+                    .padding(top = 5.dp)
+                    .heightIn(min = 34.dp)
+                    .clip(CircleShape)
+                    .background(chip)
+                    .border(1.dp, avatarRim.copy(alpha = 0.32f), CircleShape)
+                    .clickable(onClick = onRecap)
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(stringResource(R.string.profile_listening_recap), color = OpusForeground, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        // The credential still owns its number. Keep a text anchor on the cover for the existing profile morph.
+        Text(
+            text = cardNumber,
+            color = Color.Transparent,
+            fontSize = 10.sp,
+            maxLines = 1,
+            onTextLayout = { anchors.numberLayout = it },
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp)
+                .onPlaced { anchors.number = it }
+                .clearAndSetSemantics { },
+        )
+    }
+}

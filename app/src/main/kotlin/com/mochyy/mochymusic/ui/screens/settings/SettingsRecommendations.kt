@@ -3,7 +3,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
-import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.Context
 import android.media.AudioManager
@@ -11,6 +10,7 @@ import android.net.ConnectivityManager
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -36,6 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -48,6 +50,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.getSystemService
 import androidx.datastore.preferences.core.Preferences
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.constants.AudioQualityKey
 import com.mochyy.mochymusic.constants.BlurQualityKey
 import com.mochyy.mochymusic.constants.CanvasThumbnailAnimationKey
@@ -323,30 +328,44 @@ internal fun pickRecommendations(context: Context, count: Int = 2): List<Recomme
 @Composable
 internal fun RecommendedCard(recommendations: List<RecommendedSetting>, open: (String) -> Unit) {
     if (recommendations.isEmpty()) return
+    val shape = RoundedCornerShape(18.dp)
+    val headerStart = opusColor(Color(0xFF272935), Color(0xFFE6E9F3))
+    val headerEnd = opusColor(Color(0xFF202128), Color(0xFFF2F2F6))
+    val dots = opusColor(Color.White, Color(0xFF5A6491)).copy(alpha = 0.13f)
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
+        Modifier.fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(BubbleColor)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .opusCardShadow(shape).clip(shape)
+            .background(SettingsAppearance.card)
+            .border(1.dp, SettingsAppearance.edge, shape),
     ) {
         Text(
             text = stringResource(R.string.settings_recommended_item),
             fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            color = OpusSecondaryForeground,
-            modifier = Modifier.padding(start = 10.dp, top = 5.dp, bottom = 4.dp),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp,
+            color = OpusForeground,
+            modifier = Modifier.fillMaxWidth().drawWithCache {
+                val gradient = Brush.horizontalGradient(listOf(headerStart, headerEnd))
+                val step = 6.dp.toPx()
+                onDrawBehind {
+                    drawRect(gradient)
+                    for (col in 0..(size.width * 0.45f / step).toInt()) {
+                        for (row in 1..(size.height / step).toInt()) {
+                            drawCircle(dots, 0.65.dp.toPx(), Offset(col * step, row * step))
+                        }
+                    }
+                }
+            }.padding(horizontal = 13.dp, vertical = 9.dp),
         )
         recommendations.forEachIndexed { index, recommendation ->
             if (index > 0) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 66.dp, end = 10.dp)
-                        .height(0.8.dp)
-                        .background(OpusDivider),
+                        .padding(start = 50.dp, end = 12.dp)
+                        .height(1.dp)
+                        .background(SettingsAppearance.divider),
                 )
             }
             RecommendationRow(
@@ -368,13 +387,13 @@ private fun RecommendationRow(recommendation: RecommendedSetting, onClick: () ->
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .padding(horizontal = 12.dp, vertical = 9.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(IconBgColor),
+                .size(28.dp)
+                .clip(RoundedCornerShape(7.dp))
+                .background(SettingsAppearance.iconPlate),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -67,8 +68,10 @@ fun YouTubeSyncScreen(
     val scope = rememberCoroutineScope()
 
     SubSettingsScaffold(
+        redesigned = true,
         title = stringResource(R.string.import_sync_sync_title),
         onBack = { navController.navigateUp() },
+        titleBadge = { Image(painterResource(R.drawable.provider_youtube_music), null, Modifier.size(23.dp)) },
     ) {
         SettingsGroup(
             title = stringResource(R.string.yt_sync_account_header),

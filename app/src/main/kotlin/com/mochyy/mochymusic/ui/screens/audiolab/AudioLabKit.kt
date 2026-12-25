@@ -75,6 +75,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
@@ -91,6 +92,9 @@ import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.eq.audio.AudioTap
 import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.component.LocalRedesignedSettings
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.component.DefaultPlayerSeekBarSlider
 import com.mochyy.mochymusic.ui.component.LocalNavAnimatedContentScope
 import com.mochyy.mochymusic.ui.component.damageBoundary
@@ -101,13 +105,13 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 object LabColors {
     val Card: Color
-        @Composable get() = opusColor(Color(0xFF1C1C1E), OpusPanel)
+        @Composable get() = if (LocalRedesignedSettings.current) SettingsAppearance.card else opusColor(Color(0xFF1C1C1E), OpusPanel)
     val Stage: Color
         @Composable get() = opusColor(Color(0xFF0E0E10), Color(0xFFF5F5F5))
     val StageLine: Color
         @Composable get() = opusColor(Color(0xFF2E2E32), Color(0xFFC4CDDB))
     val Row: Color
-        @Composable get() = opusColor(Color(0xFF26262A), Color(0xFFDCDCDC))
+        @Composable get() = if (LocalRedesignedSettings.current) SettingsAppearance.field else opusColor(Color(0xFF26262A), Color(0xFFDCDCDC))
     val RowSelected: Color
         @Composable get() = opusColor(Color(0xFF34343A), Color(0xFFDFE9FF))
     val Chip: Color
@@ -137,11 +141,15 @@ fun LabCard(
     padding: Dp = 14.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val redesigned = LocalRedesignedSettings.current
+    val shape = RoundedCornerShape(if (redesigned) 18.dp else 26.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
+            .then(if (redesigned) Modifier.opusCardShadow(shape, opacity = 0.06f) else Modifier)
+            .clip(shape)
             .background(LabColors.Card)
+            .then(if (redesigned) Modifier.border(1.dp, SettingsAppearance.edge, shape) else Modifier)
             .padding(padding),
         content = content,
     )
@@ -154,13 +162,27 @@ fun LabStage(
     height: Dp = 132.dp,
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
 ) {
+    val redesigned = LocalRedesignedSettings.current
+    val shape = RoundedCornerShape(if (redesigned) 11.dp else 18.dp)
+    val surface = if (redesigned) {
+        Modifier.background(
+            Brush.linearGradient(
+                listOf(
+                    opusColor(Color(0xFF252529), Color(0xFFF9F9FB)),
+                    opusColor(Color(0xFF181819), Color(0xFFE9E9EE)),
+                ),
+            ),
+        )
+    } else {
+        Modifier.background(LabColors.Stage)
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(18.dp))
-            .background(LabColors.Stage)
-            .border(1.dp, LabColors.StageLine, RoundedCornerShape(18.dp))
+            .clip(shape)
+            .then(surface)
+            .border(1.dp, if (redesigned) SettingsAppearance.edge else LabColors.StageLine, shape)
             .damageBoundary(),
     ) {
         content()
@@ -177,6 +199,7 @@ fun LabToggleRow(
     enabled: Boolean = true,
     leadingDot: Boolean = false,
     highlightKey: String? = null,
+    checkedTrackColor: Color? = null,
 ) {
     val (hideDescriptions) = com.mochyy.mochymusic.utils.rememberPreference(
         com.mochyy.mochymusic.constants.HideSettingsDescriptionsKey,
@@ -254,7 +277,10 @@ fun LabToggleRow(
             }
         }
         Spacer(Modifier.width(12.dp))
-        AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        AppSwitch(
+            checked = checked, onCheckedChange = onCheckedChange, enabled = enabled,
+            checkedTrackColor = checkedTrackColor,
+        )
     }
 }
 
@@ -375,46 +401,55 @@ fun LabChips(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
     onLongPress: ((String) -> Unit)? = null,
+    rectangular: Boolean = false,
     leading: @Composable RowScope.() -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
         modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (rectangular) 5.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading()
         chips.forEach { chip ->
             // keyed, so taking a chip out of the middle doesn't hand its colour to the one after it
-            key(chip.key) { LabChipPill(chip, chip.key == selectedKey, onSelect, onLongPress) }
+            key(chip.key) { LabChipPill(chip, chip.key == selectedKey, onSelect, onLongPress, rectangular) }
         }
         trailing()
     }
 }
 
 @Composable
-private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> Unit, onLongPress: ((String) -> Unit)?) {
-    val bg by animateColorAsState(if (selected) opusColor(Color.White, OpusAccent) else LabColors.Chip, tween(180), label = "chipBg")
-    val fg by animateColorAsState(if (selected) Color.Black else LabColors.Primary, tween(180), label = "chipFg")
+private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> Unit, onLongPress: ((String) -> Unit)?, rectangular: Boolean) {
+    val bg by animateColorAsState(
+        if (rectangular) {
+            if (selected) opusColor(Color(0xFFF1F1F3), Color(0xFF171719)) else LabColors.Row
+        } else if (selected) opusColor(Color.White, OpusAccent) else LabColors.Chip,
+        tween(180),
+        label = "chipBg",
+    )
+    val fg by animateColorAsState(if (selected) { if (rectangular) opusColor(Color(0xFF19191B), Color.White) else Color.Black } else LabColors.Primary, tween(180), label = "chipFg")
     val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(if (rectangular) 7.dp else 19.dp)
     Row(
         modifier = Modifier
-            .height(38.dp)
-            .clip(RoundedCornerShape(19.dp))
+            .height(if (rectangular) 30.dp else 38.dp)
+            .clip(shape)
             .background(bg)
+            .then(if (rectangular && !selected) Modifier.border(1.dp, SettingsAppearance.edge, shape) else Modifier)
             .then(
                 if (onLongPress != null) Modifier.combinedClickableCompat(
                     interaction, onClick = { onSelect(chip.key) }, onLongClick = { onLongPress(chip.key) },
                 ) else Modifier.clickable(interaction, null) { onSelect(chip.key) }
             )
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = if (rectangular) 10.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (chip.dot != null) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(chip.dot))
             Spacer(Modifier.width(8.dp))
         }
-        Text(chip.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = fg, maxLines = 1)
+        Text(chip.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = if (rectangular) 11.sp else 14.sp, color = fg, maxLines = 1)
     }
 }
 
@@ -435,14 +470,16 @@ fun LabSegmented(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     height: Dp = 48.dp,
+    rectangular: Boolean = false,
 ) {
+    val shape = RoundedCornerShape(if (rectangular) 10.dp else height / 2)
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(height / 2))
-            .background(LabColors.Card)
-            .border(1.dp, LabColors.StageLine, RoundedCornerShape(height / 2))
+            .clip(shape)
+            .background(if (rectangular) SettingsAppearance.field else LabColors.Card)
+            .border(1.dp, if (rectangular) SettingsAppearance.divider else LabColors.StageLine, shape)
             .padding(4.dp),
     ) {
         val segment = maxWidth / options.size
@@ -452,12 +489,13 @@ fun LabSegmented(
                 .offset(x = offset)
                 .width(segment)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(height / 2))
-                .background(opusColor(Color.White, OpusAccent))
+                .then(if (rectangular) Modifier.opusCardShadow(RoundedCornerShape(6.dp), radius = 3.dp, offset = 1.dp) else Modifier)
+                .clip(RoundedCornerShape(if (rectangular) 6.dp else height / 2))
+                .background(if (rectangular) SettingsAppearance.card else opusColor(Color.White, OpusAccent))
         )
         Row(Modifier.fillMaxWidth().fillMaxHeight().selectableGroup()) {
             options.forEachIndexed { index, label ->
-                val color by animateColorAsState(if (index == selectedIndex) Color.Black else LabColors.Primary, tween(160), label = "segText")
+                val color by animateColorAsState(if (index == selectedIndex && !rectangular) Color.Black else LabColors.Primary, tween(160), label = "segText")
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -593,10 +631,14 @@ fun LabSelect(
     modifier: Modifier = Modifier,
     mutedIndex: Int = 0,
     maxListHeight: Dp = 264.dp,
+    compact: Boolean = false,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val chevron by animateFloatAsState(if (open) 180f else 0f, spring(dampingRatio = 0.8f, stiffness = 420f), label = "chevron")
-    val edge by animateColorAsState(if (open) LabSelectEdgeOpen else LabSelectEdge, tween(180), label = "selectEdge")
+    val shape = if (compact) RoundedCornerShape(9.dp) else LabSelectShape
+    val surface = if (compact) SettingsAppearance.card else LabSelectColor
+    val closedEdge = if (compact) SettingsAppearance.edge else LabSelectEdge
+    val edge by animateColorAsState(if (open) LabSelectEdgeOpen else closedEdge, tween(180), label = "selectEdge")
     val listScroll = rememberScrollState()
     val rowHeight = with(LocalDensity.current) { LabSelectRowHeight.roundToPx() }
     val bringIntoView = remember { BringIntoViewRequester() }
@@ -615,25 +657,26 @@ fun LabSelect(
         modifier
             .fillMaxWidth()
             .bringIntoViewRequester(bringIntoView)
-            .clip(LabSelectShape)
-            .background(LabSelectColor)
-            .border(1.dp, edge, LabSelectShape),
+            .then(if (compact) Modifier.opusCardShadow(shape, radius = 3.dp, offset = 2.dp) else Modifier)
+            .clip(shape)
+            .background(surface)
+            .border(1.dp, edge, shape),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp)
+                .then(if (compact) Modifier.heightIn(min = 44.dp) else Modifier.height(50.dp))
                 .clickable { open = !open }
-                .padding(start = 16.dp, end = 12.dp),
+                .padding(start = if (compact) 12.dp else 16.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = options.getOrNull(selectedIndex).orEmpty(),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                color = if (selectedIndex == mutedIndex) LabColors.Secondary else LabColors.Primary,
-                maxLines = 1,
+                fontSize = if (compact) 12.sp else 15.sp,
+                color = if (compact || selectedIndex != mutedIndex) LabColors.Primary else LabColors.Secondary,
+                maxLines = if (compact) 3 else 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
@@ -641,7 +684,7 @@ fun LabSelect(
                 painter = painterResource(com.mochyy.mochymusic.R.drawable.expand_more),
                 contentDescription = contentDescription,
                 tint = if (open) LabColors.Primary else LabColors.Secondary,
-                modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = chevron },
+                modifier = Modifier.size(if (compact) 16.dp else 22.dp).graphicsLayer { rotationZ = chevron },
             )
         }
         AnimatedVisibility(
@@ -650,7 +693,7 @@ fun LabSelect(
             exit = shrinkVertically(tween(200, easing = FastOutSlowInEasing), shrinkTowards = Alignment.Top) + fadeOut(tween(120)),
         ) {
             Column {
-                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(1.dp).background(LabSelectEdge))
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(1.dp).background(closedEdge))
                 Column(
                     Modifier
                         .heightIn(max = maxListHeight)

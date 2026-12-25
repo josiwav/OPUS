@@ -4,7 +4,6 @@ package com.mochyy.mochymusic.ui.screens.settings
 
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
-import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
@@ -33,19 +33,24 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 
 // a section's title (if it has one) and its grouped rows, left out whole when the search hides every row
 @Composable
-internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
+internal fun SettingsSection(title: String?, items: List<SettingsItem>, rowVerticalPadding: Dp? = null) {
     if (items.isEmpty()) return
     if (title != null) {
         Text(
             text = title,
             fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
-            color = OpusForeground,
-            modifier = Modifier.padding(bottom = 10.dp, start = 4.dp),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp,
+            color = OpusSecondaryForeground,
+            modifier = Modifier.padding(bottom = 8.dp, start = 4.dp),
         )
     }
-    SettingsGroup(style = SettingsGroupStyle.Grouped, items = items)
+    SettingsGroup(
+        style = SettingsGroupStyle.Grouped,
+        items = items,
+        flatSubOptions = rowVerticalPadding != null,
+        rowVerticalPadding = rowVerticalPadding ?: 10.dp,
+    )
     Spacer(Modifier.height(18.dp))
 }
 
@@ -128,11 +133,12 @@ internal fun linkItem(
 )
 
 @Composable
-private fun NextArrow() {
+internal fun NextArrow(enabled: Boolean = true) {
+    val tint = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground)
     Icon(
         painter = painterResource(R.drawable.podium_chevron_right),
         contentDescription = null,
-        tint = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+        tint = if (enabled) tint else tint.copy(alpha = tint.alpha * 0.38f),
         modifier = Modifier.size(20.dp),
     )
 }

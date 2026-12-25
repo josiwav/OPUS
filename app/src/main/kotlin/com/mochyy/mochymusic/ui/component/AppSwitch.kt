@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 private val TrackWidth = 52.dp
 private val TrackHeight = 32.dp
 private val ThumbSize = 24.dp
-private val ThumbInset = (TrackHeight - ThumbSize) / 2
 private val Grey = Color(0xFF8E8E93)
 
 @Composable
@@ -36,57 +35,86 @@ fun AppSwitch(
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    checkedTrackColor: Color? = null,
     thumbContent: (@Composable () -> Unit)? = null,
 ) {
-    val checkedTrack = opusColor(Grey, OpusAccent)
-    val idleThumb = opusColor(Grey, Color(0xFF68758A))
+    val redesigned = LocalRedesignedSettings.current
+    val trackWidth = if (redesigned) 42.dp else TrackWidth
+    val trackHeight = if (redesigned) 24.dp else TrackHeight
+    val thumbSize = if (redesigned) 18.dp else ThumbSize
+    val thumbInset = (trackHeight - thumbSize) / 2
+    val checkedTrack = checkedTrackColor ?: if (redesigned) opusColor(Color(0xFF326FDE), Color(0xFF1C56C5)) else opusColor(Grey, OpusAccent)
+    val idleTrack = if (redesigned) opusColor(Color(0xFF414146), Color(0xFFDBDBE0)) else Color.Transparent
+    val idleThumb = if (redesigned) opusColor(Color(0xFFC6C6CC), Color.White) else opusColor(Grey, Color(0xFF68758A))
+    val idleOutline = if (redesigned) opusColor(Color(0xFF56565B), Color(0xFFC6C6CE)) else idleThumb.copy(alpha = 0.45f)
     val alpha = if (enabled) 1f else 0.38f
+    val disabledTrack = if (checked) opusColor(Color(0xFF54555D), Color(0xFFA2A4AD)) else idleTrack
+    val disabledThumb = if (checked) opusColor(Color(0xFFB6B7BF), Color(0xFFE9E9ED)) else idleThumb
     val animSpec = tween<Color>(150)
 
     val trackColor by animateColorAsState(
-        targetValue = if (checked) checkedTrack.copy(alpha = alpha) else Color.Transparent,
+        targetValue = when {
+            redesigned && !enabled -> disabledTrack
+            checked -> checkedTrack.copy(alpha = alpha)
+            else -> idleTrack.copy(alpha = alpha * idleTrack.alpha)
+        },
         animationSpec = animSpec,
         label = "trackColor"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (checked) Color.Transparent else idleThumb.copy(alpha = 0.45f * alpha),
+        targetValue = when {
+            redesigned && !enabled -> idleOutline
+            checked -> Color.Transparent
+            else -> idleOutline.copy(alpha = alpha * idleOutline.alpha)
+        },
         animationSpec = animSpec,
         label = "borderColor"
     )
     val thumbColor by animateColorAsState(
-        targetValue = if (checked) Color.White.copy(alpha = alpha) else idleThumb.copy(alpha = alpha),
+        targetValue = when {
+            redesigned && !enabled -> disabledThumb
+            checked -> Color.White.copy(alpha = alpha)
+            else -> idleThumb.copy(alpha = alpha)
+        },
         animationSpec = animSpec,
         label = "thumbColor"
     )
     val thumbOffset by animateDpAsState(
-        targetValue = if (checked) TrackWidth - ThumbSize - ThumbInset else ThumbInset,
+        targetValue = if (checked) trackWidth - thumbSize - thumbInset else thumbInset,
         animationSpec = tween(150),
         label = "thumbOffset"
     )
 
     Box(
         modifier = modifier
-            .size(TrackWidth, TrackHeight)
+            .then(if (redesigned) Modifier.size(48.dp) else Modifier.size(trackWidth, trackHeight))
             .toggleable(
                 value = checked,
                 enabled = enabled && onCheckedChange != null,
                 role = Role.Switch,
                 onValueChange = { onCheckedChange?.invoke(it) },
-            )
-            .clip(RoundedCornerShape(50))
-            .background(trackColor)
-            .border(1.dp, borderColor, RoundedCornerShape(50)),
+            ),
+        contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
-                .align(Alignment.CenterStart)
-                .offset(x = thumbOffset)
-                .size(ThumbSize)
-                .clip(CircleShape)
-                .background(thumbColor),
-            contentAlignment = Alignment.Center,
+                .size(trackWidth, trackHeight)
+                .clip(RoundedCornerShape(50))
+                .background(trackColor)
+                .border(1.dp, borderColor, RoundedCornerShape(50)),
         ) {
-            thumbContent?.invoke()
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .offset(x = thumbOffset)
+                    .size(thumbSize)
+                    .then(if (redesigned) Modifier.opusCardShadow(CircleShape, 2.dp, 1.dp, 0.18f) else Modifier)
+                    .clip(CircleShape)
+                    .background(thumbColor),
+                contentAlignment = Alignment.Center,
+            ) {
+                thumbContent?.invoke()
+            }
         }
     }
 }

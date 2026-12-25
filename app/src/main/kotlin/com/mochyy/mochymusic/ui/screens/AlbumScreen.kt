@@ -74,6 +74,7 @@ import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.SongSwipeBox
 import com.mochyy.mochymusic.ui.component.detail.CreatorUi
 import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
+import com.mochyy.mochymusic.ui.component.detail.CollectionPresentation
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
@@ -182,7 +183,12 @@ fun AlbumScreen(
         )
     }
 
+    val trackNumbers = remember(album?.songs) {
+        album?.songs.orEmpty().mapIndexed { index, song -> song.id to index + 1 }.toMap()
+    }
+
     PlaylistDetailScaffold(
+        presentation = CollectionPresentation.Album,
         fadeArtworkToSurface = true,
         sharedElementKey = "album-${viewModel.albumId}",
         coverUrl = album?.album?.thumbnailUrl?.takeIf { it.isNotBlank() }
@@ -285,6 +291,7 @@ fun AlbumScreen(
                 PlaylistTrackRow(
                     thumbnailUrl = null,
                     showCover = false,
+                    trackNumber = trackNumbers[song.id],
                     songId = song.id,
                     title = song.song.title,
                     explicit = song.song.explicit,

@@ -2,9 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
-import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusPage
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.foundation.layout.heightIn
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -20,6 +19,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
@@ -65,6 +66,8 @@ import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.ui.component.SettingsHighlight
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.screens.search.SearchAvatar
 import com.mochyy.mochymusic.ui.screens.search.SearchField
 import com.mochyy.mochymusic.ui.screens.search.SearchGlassTopBar
@@ -138,7 +141,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (customBg) Color.Transparent else OpusPage),
+            .background(if (customBg) Color.Transparent else SettingsAppearance.page),
     ) {
         Box(
             modifier = Modifier
@@ -416,12 +419,13 @@ internal fun CategoryBubble(
     grouped: Boolean = false,
 ) {
     val shape = if (grouped) RoundedCornerShape(0.dp) else RoundedCornerShape(18.dp)
+    val plate = if (grouped) RoundedCornerShape(7.dp) else CircleShape
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = if (grouped) 53.dp else 64.dp)
             .clip(shape)
-            .background(if (selected) SelectedBubbleColor else BubbleColor)
+            .background(if (selected) SelectedBubbleColor else if (grouped) SettingsAppearance.card else BubbleColor)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterStart
@@ -432,19 +436,20 @@ internal fun CategoryBubble(
         ) {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(IconBgColor),
+                    .size(if (grouped) 28.dp else 34.dp)
+                    .clip(plate)
+                    .background(if (grouped) SettingsAppearance.iconPlate else IconBgColor)
+                    .then(if (grouped) Modifier.border(1.dp, SettingsAppearance.edge, plate) else Modifier),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(iconRes),
                     contentDescription = null,
                     tint = OpusForeground,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(if (grouped) 16.dp else 20.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(if (grouped) 10.dp else 12.dp))
             Text(
                 text = title,
                 fontFamily = InterFontFamily,
@@ -466,15 +471,21 @@ internal fun CategoryBubble(
 
 @Composable
 private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Text(
             text = title,
-            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+            fontFamily = InterFontFamily,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.sp,
             color = OpusSecondaryForeground,
-            modifier = Modifier.padding(start = 5.dp),
+            modifier = Modifier.padding(start = 8.dp),
         )
         Column(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(BubbleColor),
+            modifier = Modifier.fillMaxWidth().opusCardShadow(shape, radius = 9.dp, offset = 4.dp, opacity = 0.075f)
+                .clip(shape).background(SettingsAppearance.card).border(1.dp, SettingsAppearance.edge, shape),
         ) {
             content()
         }
@@ -483,5 +494,5 @@ private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit
 
 @Composable
 private fun SettingsCategoryDivider() {
-    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 54.dp, end = 12.dp), color = OpusDivider)
+    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 50.dp, end = 12.dp), color = SettingsAppearance.divider)
 }

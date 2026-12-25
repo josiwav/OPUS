@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.detail.CreatorUi
 import com.mochyy.mochymusic.ui.component.detail.CollectionBackStyle
+import com.mochyy.mochymusic.ui.component.detail.CollectionPresentation
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
@@ -105,6 +106,7 @@ fun GeneratedPlaylistPage(
     onCloseSearch: (() -> Unit)? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
     useLibraryHeaderBackdrop: Boolean = false,
+    presentation: CollectionPresentation = CollectionPresentation.Existing,
     rows: LazyListScope.() -> Unit,
 ) {
     var internalSearchOpen by rememberSaveable { mutableStateOf(false) }
@@ -116,6 +118,8 @@ fun GeneratedPlaylistPage(
     }, lazyListState, searchPlaceholder)
     PlaylistDetailScaffold(
         useLibraryHeaderBackdrop = useLibraryHeaderBackdrop,
+        presentation = presentation,
+        sideBySide = presentation != CollectionPresentation.Songs,
         headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
         coverUrl = coverUrl,

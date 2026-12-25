@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="aq_current_quality">Calidad en uso</string>
     <string name="aq_title_first">Calidad de</string>
     <string name="aq_title_second">Audio</string>
     <string name="aq_nothing_on">Nada está activo</string>

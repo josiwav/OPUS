@@ -37,6 +37,7 @@
     <string name="eqx_frequency">FREQUENCY</string>
     <string name="eqx_remove_node">Remove node</string>
     <string name="eqx_hp_correction">Headphone correction</string>
+    <string name="eqx_legend_total">Total response</string>
     <string name="eqx_legend_original">Original</string>
     <string name="eqx_legend_target">Target</string>
     <string name="eqx_legend_corrected">Corrected</string>

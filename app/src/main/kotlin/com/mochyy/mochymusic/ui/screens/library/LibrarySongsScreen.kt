@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
@@ -43,11 +44,11 @@ import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.SongSwipeBox
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackBones
+import com.mochyy.mochymusic.ui.component.detail.CollectionPresentation
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTrackRow
 import com.mochyy.mochymusic.ui.component.librarySwipeAction
 import com.mochyy.mochymusic.ui.component.queueSwipeAction
 import com.mochyy.mochymusic.ui.menu.SongMenu
-import com.mochyy.mochymusic.ui.screens.playlist.GeneratedGroupHeader
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedPlaylistPage
 import com.mochyy.mochymusic.utils.makeTimeString
@@ -92,10 +93,7 @@ private fun songLayout(songs: List<Song>, query: String): SongLayout {
         firstRowOf[section.key] = rows.size
         rows += SongRow.Heading("h_${section.key}", section.label)
         entries.forEach { song ->
-            val subtitle = listOfNotNull(
-                song.displayArtists.joinToString { it.name }.ifBlank { null },
-                song.song.duration.takeIf { it > 0 }?.let { makeTimeString(it * 1000L) },
-            ).joinToString(" • ")
+            val subtitle = song.displayArtists.joinToString { it.name }
             rows += SongRow.Track(song, subtitle)
             ordered += song
         }
@@ -107,7 +105,7 @@ private fun songLayout(songs: List<Song>, query: String): SongLayout {
 @Composable
 fun LibrarySongsScreen(
     navController: NavController,
-    @Suppress("UNUSED_PARAMETER") modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     @Suppress("UNUSED_PARAMETER") pureBlack: Boolean = false,
 ) {
     val viewModel: LibraryHomeViewModel = hiltViewModel()
@@ -154,9 +152,13 @@ fun LibrarySongsScreen(
     }
 
     GeneratedPlaylistPage(
-        useLibraryHeaderBackdrop = true,
+        presentation = CollectionPresentation.Songs,
+        modifier = modifier.libraryCollectionBackdrop(
+            LibraryCollectionDesign.Songs,
+            songs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,
+        ),
         title = title,
-        coverUrl = songs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,
+        coverUrl = null,
         stats = stringResource(
             R.string.lib_stats_in_library_time,
             pluralStringResource(R.plurals.n_song, songs.size, songs.size),
@@ -185,6 +187,7 @@ fun LibrarySongsScreen(
                     // +1 for the header above the rows
                     onSectionSelected = { key -> shown.firstRowOf[key]?.let { row -> glide.glideTo(row + 1) } },
                     modifier = Modifier.fillMaxSize(),
+                    accent = libraryCollectionAccent(LibraryCollectionDesign.Songs),
                 )
             }
         },
@@ -201,7 +204,7 @@ fun LibrarySongsScreen(
         }
         items(shown.rows, key = { it.key }, contentType = { if (it is SongRow.Heading) "heading" else "track" }) { row ->
             when (row) {
-                is SongRow.Heading -> GeneratedGroupHeader(row.text)
+                is SongRow.Heading -> LibrarySongSectionHeader(row.text)
                 // left queues the song, right takes it out of the library (it's already in it)
                 is SongRow.Track -> SongSwipeBox(
                     library = { librarySwipeAction(row.song.song) },
@@ -213,6 +216,9 @@ fun LibrarySongsScreen(
                         songId = row.song.id,
                         title = row.song.song.title,
                         subtitle = row.subtitle,
+                        explicit = row.song.song.explicit,
+                        duration = row.song.song.duration.takeIf { it >= 0 }?.let { makeTimeString(it * 1000L) },
+                        modifier = Modifier.padding(end = if (shown.sections.size > 1 && query.text.isBlank()) 12.dp else 0.dp),
                         isActive = active,
                         isPlaying = active && isPlaying.value,
                         onClick = {

@@ -73,6 +73,7 @@ fun AudioFxScreen(
     val effects = activeEffects(reverb, loudness, spatial, eightD, playback, volume, stage)
 
     AudioLabPage(
+        redesigned = true,
         title = LabTitle(stringResource(R.string.fx_title_audio), "FX", firstSize = 40.sp, secondSize = 84.sp, firstDim = true),
         onBack = { navController.navigateUp() },
         art = { hidden -> FxCardStack(effects, hidden) },
@@ -110,8 +111,8 @@ internal fun EffectCard(
     options: @Composable ColumnScope.() -> Unit,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    LabCard(padding = 14.dp) {
-        LabStage(height = 132.dp) { picture() }
+    LabCard(padding = 11.dp) {
+        LabStage(height = 116.dp) { picture() }
         Spacer(Modifier.height(10.dp))
         header()
         LabCollapsible(expanded) {
@@ -416,6 +417,7 @@ private fun SpeedCard(viewModel: AudioLabViewModel) {
         expanded = true,
         options = {
             LabChips(
+                rectangular = true,
                 chips = SpeedPresets.map { LabChip(it.key, it.labelRes?.let { id -> stringResource(id) } ?: it.rawLabel.orEmpty()) },
                 selectedKey = if (playback.speed == 0.85f && !playback.preservePitch) {
                     if (reverb.enabled) "slowed_reverb" else "slowed"
