@@ -119,6 +119,13 @@ import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
+internal fun topResultQueue(item: YTItem): com.mochyy.mochymusic.playback.queues.Queue? = when (item) {
+    is SongItem -> YouTubeQueue.radio(item.toMediaMetadata())
+    is AlbumItem -> YouTubeAlbumRadio(item)
+    is PlaylistItem -> YouTubePlaylistQueue(item.id, item.title)
+    is ArtistItem -> null
+}
+
 private val SearchCategories = listOf(
     R.string.search_category_all to null,
     R.string.search_category_music to FILTER_SONG,
@@ -287,16 +294,11 @@ fun OnlineSearchResult(
                                     isPlaying = active && isPlaying,
                                     onClick = { onItemClick(top) },
                                     onPlay = {
-                                        when (top) {
-                                            is AlbumItem -> {
-                                                RecentSearches.add(recentContext, top)
-                                                playerConnection.playQueue(YouTubeAlbumRadio(top))
-                                            }
-                                            is PlaylistItem -> {
-                                                RecentSearches.add(recentContext, top)
-                                                playerConnection.playQueue(YouTubePlaylistQueue(top.id, top.title))
-                                            }
-                                            else -> onItemClick(top)
+                                        RecentSearches.add(recentContext, top)
+                                        if (top is SongItem && active) {
+                                            playerConnection.player.togglePlayPause()
+                                        } else {
+                                            topResultQueue(top)?.let { playerConnection.playQueue(it) }
                                         }
                                     },
                                     onLongClick = { onItemLongClick(top) },
