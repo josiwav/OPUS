@@ -21,3 +21,11 @@ Rama `feat/ia2-audio-materials` creada desde `main` en `54ade1208dfa4a78481adef6
 - **Bloqueo**. `./gradlew :app:compileArm64FossDebugKotlin` con SDK local 37.0 (minor 0 indicado al entorno Gradle) falla en `:providers:innertube:generateDebugRFile` al resolver `com.github.TeamNewPipe:NewPipeExtractor:v0.25.2`. HTTP 403 de JitPack y del espejo. No se sustituyó el artefacto ni se produjo APK.
 
 **Siguiente paso**. Repetir esa compilación con acceso al artefacto fijado y ejecutar `:app:testArm64FossDebugUnitTest`. Verificar la matriz anterior en Android. Comparar trazas Perfetto del mismo recorrido con el material original y ambos niveles, incluyendo tiempos de cuadro, memoria, temperatura y cortes. Pendiente validación de integración antes de considerar la rama lista.
+
+## Port de BitChord
+
+Se vendorizó el Backdrop de BitChord en el commit de origen `7fea3d11b6e76d142ff78ce36fd24034c820cac0`, con su configuración refractiva, aberración cromática, capa reducida, brillo y sombra. El adaptador lee la capa que OPUS captura. La opción se limita al fondo del minirreproductor separado, en reposo, y a su vista previa. En Personalización → Desenfoque aparecen Original frost, BitChord Glass · Performance (Android 12+) y BitChord Liquid Glass (Android 13+). Los valores previamente guardados Soft/Deep seleccionan Performance/Liquid Glass. Los módulos que ya proveen su propio vidrio conservan prioridad.
+
+AudioPass usa el empaquetado y la recuperación de PCM flotante portados de BitChord y Mornye. Conserva los controles de OPUS para modo exclusivo, profundidad, mute y salida. Las muestras no finitas producen silencio, una protección de OPUS. La elección de proveedor y sus niveles disponibles siguen siendo específicos de OPUS. Se comprobó la conversión PCM para ambos escalados conocidos y el orden de bytes de entrada. La validación de extremo a extremo con DAC, reproducción real y comparación visual lado a lado sigue pendiente.
+
+Comprobaciones del port. 24 pruebas JVM del arnés Linux y `python3 tools/check_mini_lens.py` con skia-python y numpy. El segundo ensayo usa el shader con dispersión del código vendorizado. Compilación del APK experimental en GitHub Actions separada de las releases.

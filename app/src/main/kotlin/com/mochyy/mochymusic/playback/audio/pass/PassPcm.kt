@@ -71,7 +71,7 @@ internal object PassPcm {
                 3 -> read24(input, isBigEndian(encoding)) shl 8
                 else -> if (encoding == C.ENCODING_PCM_FLOAT) {
                     val value = input.float
-                    val recovered = recover24(value)
+                    val recovered = if (value.isFinite()) recover24(value) else 0
                     if (exact && !isExact24(value, recovered)) exact = false
                     recovered shl 8
                 } else input.int

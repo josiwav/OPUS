@@ -1,40 +1,45 @@
-"""CPU regression check of the mini player shader. Requires skia-python and numpy on the host."""
+"""Check the ported refraction shaders with Skia CPU (skia-python and numpy)."""
 import pathlib
-import statistics
-import time
+import re
 
 import numpy as np
 import skia
 
 
-def check(width, height):
-    src = next(pathlib.Path("app/src/main").rglob("MiniLens.kt")).read_text().split('"""')[1]
-    effect = skia.RuntimeEffect.MakeForShader(src)
-    builder = skia.RuntimeShaderBuilder(effect)
-    builder.setUniform("bounds", (float(width), float(height)))
-    gradient = skia.GradientShader.MakeLinear(
-        [(0, 0), (0, height)], [skia.ColorBLACK, skia.ColorWHITE])
-    builder.setChild("backdrop", gradient)
-    surface = skia.Surface(width, height)
-    canvas = surface.getCanvas()
-    frames = []
-    for strength in (0.0, 0.085, 0.16):
-        builder.setUniform("strength", strength)
-        paint = skia.Paint(Shader=builder.makeShader())
-        times = []
-        for _ in range(110):
-            start = time.perf_counter_ns()
-            canvas.drawPaint(paint)
-            times.append((time.perf_counter_ns() - start) / 1e6)
-        frames.append(surface.makeImageSnapshot().toarray())
-        print(width, height, strength, "CPU ms p50/p95", statistics.median(times[10:]), sorted(times[10:])[94])
-    for frame in frames:
-        assert np.all(frame[:, :, 3] == 255)
-        mid = (height // 2, width // 2)
-        assert np.array_equal(frame[mid], frames[0][mid])
-    assert frames[0][1, width // 2, 0] < frames[1][1, width // 2, 0] < frames[2][1, width // 2, 0]
+def shader_source(name):
+    path = next(pathlib.Path("app/src/main").rglob("backdrop/internal/Shaders.kt"))
+    text = path.read_text()
+
+    def extract(identifier):
+        return re.search(rf'\b{identifier}\s*=\s*"""(.*?)"""', text, re.S)[1]
+
+    return extract(name).replace("$RoundedRectSDF", extract("RoundedRectSDF"))
+
+
+def render(builder, chromatic_aberration):
+    builder.setUniform("chromaticAberration", chromatic_aberration)
+    surface = skia.Surface(320, 56)
+    surface.getCanvas().drawPaint(skia.Paint(Shader=builder.makeShader()))
+    return surface.makeImageSnapshot().toarray()
 
 
 if __name__ == "__main__":
-    for size in [(320, 56), (1080, 180)]:
-        check(*size)
+    effect = skia.RuntimeEffect.MakeForShader(shader_source("RoundedRectRefractionWithDispersionShaderString"))
+    builder = skia.RuntimeShaderBuilder(effect)
+    builder.setUniform("size", (320.0, 56.0))
+    builder.setUniform("offset", (0.0, 0.0))
+    builder.setUniform("cornerRadii", (28.0,) * 4)
+    builder.setUniform("refractionHeight", 24.0)
+    builder.setUniform("depthEffect", 1.0)
+    builder.setChild("content", skia.GradientShader.MakeLinear(
+        [(0, 0), (320, 56)], [skia.ColorBLACK, skia.ColorWHITE]))
+    builder.setUniform("refractionAmount", 0.0)
+    original = render(builder, 0.0)
+    builder.setUniform("refractionAmount", -24.0)
+    refracted = render(builder, 0.0)
+    dispersed = render(builder, 1.0)
+    assert np.all(dispersed[28, 160] == original[28, 160])
+    assert np.any(refracted[:, :, :3] != original[:, :, :3])
+    assert np.any(dispersed[:, :, :3] != refracted[:, :, :3])
+    assert np.all(dispersed[:, :, 3] >= 254)
+    print("Backdrop SkSL compiled. The lens preserved the center and refracted and dispersed the edges.")
