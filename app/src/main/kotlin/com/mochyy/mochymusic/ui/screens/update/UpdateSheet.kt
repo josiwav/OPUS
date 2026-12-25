@@ -349,8 +349,12 @@ private fun ChannelBadge() {
         },
         label = "channelBadge",
     ) { text ->
-        // the same outlined tag as every other beta mark in the app, green while this build is stable
-        if (text == StableLabel) BetaBadge(label = text, color = StableGreen) else BetaBadge(label = text)
+        val ink = if (text == StableLabel) {
+            opusColor(StableGreen, Color(0xFF206432))
+        } else {
+            opusColor(Color(0xFFF5E27A), Color(0xFF795609))
+        }
+        BetaBadge(label = text, color = ink)
     }
 }
 
