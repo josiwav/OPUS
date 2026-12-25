@@ -169,10 +169,28 @@ internal fun LibraryAlbumFeature(
             Canvas(Modifier.fillMaxSize()) {
                 val radius = size.height * 0.43f
                 val center = Offset(if (artOnStart) size.width - radius else radius, size.height / 2f)
-                drawCircle(disc, radius, center)
-                for (ring in 2..15) {
-                    drawCircle(Color.White.copy(alpha = 0.055f), radius * ring / 16, center, style = Stroke(0.65.dp.toPx()))
+                val lacquer = lerp(disc, Color(0xFF090A0D), 0.82f)
+                drawCircle(lacquer, radius, center)
+                val groove = 0.35.dp.toPx()
+                for (ring in 16..57) {
+                    val band = ring % 9 == 0
+                    drawCircle(
+                        if (band) Color.Black.copy(alpha = 0.75f) else Color.White.copy(alpha = 0.09f + (ring % 3) * 0.025f),
+                        radius * ring / 60f, center, style = Stroke(if (band) groove * 2 else groove),
+                    )
                 }
+                val glint = Color(0xFFDCEAFF)
+                drawCircle(
+                    Brush.sweepGradient(
+                        0f to Color.Transparent, 0.06f to glint.copy(alpha = 0.24f),
+                        0.13f to Color.Transparent, 0.39f to Color.Transparent,
+                        0.44f to glint.copy(alpha = 0.12f), 0.48f to Color.Transparent,
+                        0.56f to glint.copy(alpha = 0.27f), 0.63f to Color.Transparent,
+                        0.89f to Color.Transparent, 0.94f to glint.copy(alpha = 0.14f), 1f to Color.Transparent,
+                        center = center,
+                    ), radius, center,
+                )
+                drawCircle(glint.copy(alpha = 0.32f), radius - groove, center, style = Stroke(groove * 2))
             }
             LibraryFeatureArtwork(
                 entry = entry,

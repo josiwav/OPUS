@@ -173,7 +173,7 @@ private fun ImportPromoBanner(onClick: () -> Unit, onDismiss: (() -> Unit)? = nu
                 .fillMaxWidth()
                 .padding(vertical = 13.dp),
         ) {
-            ProviderMarquee(Modifier.padding(start = 12.dp).width(123.dp))
+            ProviderMarquee(Modifier.padding(start = 12.dp, end = if (onDismiss != null) 45.dp else 12.dp))
             Spacer(Modifier.height(9.dp))
             Text(
                 text = stringResource(R.string.lib_import_banner_title),

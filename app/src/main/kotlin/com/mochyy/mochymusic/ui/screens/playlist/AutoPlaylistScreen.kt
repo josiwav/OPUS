@@ -99,7 +99,6 @@ import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
 import com.mochyy.mochymusic.ui.component.detail.CollectionPresentation
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.CollectionEndOfLine
-import com.mochyy.mochymusic.ui.component.detail.PlaylistEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSortControl
@@ -574,8 +573,7 @@ fun AutoPlaylistScreen(
         if (!isSearching) {
             item(key = "end_of_line") {
                 when {
-                    isLiked -> CollectionEndOfLine(current.size, totalSeconds, label = R.string.pc_end_of_favorites)
-                    hasLikedCover -> PlaylistEndOfLine(songCount = current.size, totalSeconds = totalSeconds)
+                    hasLikedCover -> CollectionEndOfLine(current.size, totalSeconds, label = R.string.pc_end_of_favorites)
                     else -> CollectionEndOfLine(songCount = current.size, totalSeconds = totalSeconds)
                 }
             }
@@ -650,7 +648,8 @@ enum class PlaylistType {
 
 @Composable
 private fun LikedDetailBadge(modifier: Modifier) {
-    val shape = RoundedCornerShape(24.dp)
+    val radius = com.mochyy.mochymusic.ui.component.HomeCardCornerRadius
+    val shape = RoundedCornerShape(radius)
     Box(
         modifier.clip(shape)
             .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.23f), Color(0xFF063546).copy(alpha = 0.12f))))
@@ -659,7 +658,7 @@ private fun LikedDetailBadge(modifier: Modifier) {
     ) {
         Box(
             Modifier.fillMaxSize().padding(10.dp)
-                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(18.dp)),
+                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape((radius - 10.dp).coerceAtLeast(0.dp))),
         )
         Icon(painterResource(R.drawable.podium_favorite), null, tint = Color.White,
             modifier = Modifier.fillMaxWidth(0.48f).aspectRatio(1f))

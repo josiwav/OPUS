@@ -203,6 +203,7 @@ internal val LocalCollectionInterpolatesForeground = staticCompositionLocalOf { 
 enum class CollectionPresentation { Existing, Album, Playlist, Liked, Songs }
 
 internal val LocalCollectionPresentation = staticCompositionLocalOf { CollectionPresentation.Existing }
+private val LocalCollectionActions = staticCompositionLocalOf { false }
 internal val TrackShape = RoundedCornerShape(9.dp)
 
 // a pressed track lights a pill from one side of the screen to the other, like the swipe slab
@@ -429,11 +430,7 @@ fun PlaylistDetailScaffold(
     val darkTheme = LocalOpusDarkTheme.current
     val pageSurface = pageColor ?: MaterialTheme.colorScheme.background
     // Liked collections already supply their own palette and drawing rules.
-    val artworkHeader = presentation == CollectionPresentation.Album || presentation == CollectionPresentation.Playlist
-    val artworkSource = coverUrl.takeUnless { coverPalette != null }
-    val fieldUrl = artworkSource.takeUnless { artworkHeader }
-    val coverTone = if (artworkHeader && artworkSource != null) rememberModernPalette(artworkSource).top else null
-    val headerTint = coverTone?.let { androidx.compose.ui.graphics.lerp(pageSurface, it, if (darkTheme) 0.37f else 0.18f) }
+    val fieldUrl = coverUrl.takeUnless { coverPalette != null }
     val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).top else null
     val ambientColors = remember(coverPalette) { mutableStateOf(coverPalette.orEmpty()) }
     val artworkBase = animateColorAsState(
@@ -498,25 +495,18 @@ fun PlaylistDetailScaffold(
             normal * (1f - blend) + search * blend
         }
     }
-    val fade = remember(scrollProgress) {
-        derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) }
-    }
-    val fieldShade = if (fadeArtworkToSurface) 1f else 0f
+    // Scroll collapses the chrome and moves the cover, never the collection color field.
+    val fade = remember { mutableStateOf(0f) }
+    val fieldShade = 0f
     val useUntintedGlass = useLibraryHeaderBackdrop && !isAlbum && fieldUrl != null
-    val background = remember(artworkBase, fade, pageSurface, vintageChrome, fieldShade) {
-        derivedStateOf {
-            if (vintageChrome != null) androidx.compose.ui.graphics.lerp(vintageChrome, pageSurface, fade.value * fieldShade)
-            else androidx.compose.ui.graphics.lerp(artworkBase.value, pageSurface, fade.value)
-        }
-    }
+    val background = vintageChrome?.let { rememberUpdatedState(it) } ?: artworkBase
     val darkStatusSurface by remember(background) { derivedStateOf { background.value.luminance() < 0.18f } }
-    val hasArtworkBackground = fieldUrl != null || coverPalette != null || headerTint != null
+    val hasArtworkBackground = fieldUrl != null || coverPalette != null
     DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkStatusSurface))
     val interpolateForeground = interpolateLikedForeground || fadeArtworkToSurface
     val artworkText by remember(background, ambientColors, coverThemeColor, fieldUrl, interpolateForeground, darkTheme) {
         derivedStateOf {
             when {
-                presentation == CollectionPresentation.Liked -> if (fade.value < 0.72f) Color.White else transitioningArtworkForeground(background.value)
                 fieldUrl != null && (!interpolateForeground || darkTheme) -> Color.White
                 fieldUrl != null -> transitioningArtworkForeground(background.value)
                 ambientColors.value.isNotEmpty() || coverThemeColor != null -> {
@@ -547,7 +537,7 @@ fun PlaylistDetailScaffold(
 
     // on its side the cover stays at the left, and the title and the songs take the right
     if (sideBySide && com.mochyy.mochymusic.ui.utils.isLandscapeLayout()) {
-        CompositionLocalProvider(LocalCollectionPresentation provides presentation) {
+        CompositionLocalProvider(LocalCollectionPresentation provides presentation, LocalCollectionActions provides true) {
             PlaylistSideBySide(
                 sharedElementKey = sharedElementKey,
                 coverUrl = coverUrl,
@@ -584,10 +574,9 @@ fun PlaylistDetailScaffold(
     }
 
     val surfaceColor = pageSurface
-    val field = artworkSource?.let { rememberPlaybackBackdrop(it) }
+    val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
     val barField = if (headerArtworkUrl == null) field else rememberPlaybackBackdrop(headerArtworkUrl)
     val useAmbientBackdrop = coverPalette != null && !coverFillsViewport
-    val likedCollection = presentation == CollectionPresentation.Liked
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val headerArtwork = collectionHeaderArtwork(
         barField, useAmbientBackdrop, viewport, surfaceColor, artworkBase, ambientColors, fade, fieldShade,
@@ -600,6 +589,7 @@ fun PlaylistDetailScaffold(
         LocalCollectionCoverVisible provides (showCover && collectionTitle != null && !roundCapsule),
         LocalAlbumArtwork provides isAlbum,
         LocalCollectionPresentation provides presentation,
+        LocalCollectionActions provides true,
         LocalPlaylistHeaderInset provides albumHeaderInset,
         LocalAlbumTitlePosition provides { bottom -> titleBottomPx = bottom },
     ) {
@@ -614,7 +604,6 @@ fun PlaylistDetailScaffold(
                 } else if (coverPalette != null) {
                     Modifier.ambientArtworkBackdrop(
                         artworkBase, ambientColors, surfaceColor,
-                        likedCollection = likedCollection,
                         strength = { 1f - fade.value },
                     )
                 } else {
@@ -630,15 +619,7 @@ fun PlaylistDetailScaffold(
                 .fillMaxSize()
                 .glassRoot(glassState, isActive = { pillNeedsGlass.value || morph.value > 0.01f })
         ) {
-            if (headerTint != null) {
-                Box(Modifier.matchParentSize().drawWithCache {
-                    val brush = Brush.verticalGradient(
-                        0f to headerTint, 0.48f to headerTint.copy(alpha = 0.66f), 0.84f to Color.Transparent,
-                    )
-                    onDrawBehind { drawRect(brush, alpha = 1f - fade.value) }
-                })
-            }
-            if (field != null && !artworkHeader) {
+            if (field != null) {
                 NowPlayingBackdrop(field, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
             }
             if (coverFillsViewport && cover != null) {
@@ -648,7 +629,7 @@ fun PlaylistDetailScaffold(
                     coverUrl = coverUrl,
                     cover = cover,
                     coverHeight = coverHeight,
-                    scrollProgress = { maxOf(if (!fadeArtworkToSurface) scrollProgress.value else fade.value, searchSoftness) },
+                    scrollProgress = { maxOf(scrollProgress.value, searchSoftness) },
                     background = background,
                     bottomColor = surfaceColor.takeUnless { darkTheme },
                     continuousFade = fadeArtworkToSurface,
@@ -658,7 +639,7 @@ fun PlaylistDetailScaffold(
                     coverUrl = coverUrl,
                     cover = cover,
                     height = classicHeaderHeight,
-                    scrollProgress = { maxOf(if (!fadeArtworkToSurface) scrollProgress.value else fade.value, searchSoftness) },
+                    scrollProgress = { maxOf(scrollProgress.value, searchSoftness) },
                     background = background,
                     continuousFade = fadeArtworkToSurface,
                 )
@@ -1622,24 +1603,18 @@ internal fun PlaylistDescription(text: String, modifier: Modifier = Modifier) {
 /** play and pause swap with a little pop, and the pill eases to the new label's width */
 @Composable
 internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit, fillOpacity: Float = 1f) {
-    val presentation = LocalCollectionPresentation.current
-    val fill = when (presentation) {
-        CollectionPresentation.Album, CollectionPresentation.Playlist -> opusColor(Color(0xFFF4F4F6), Color(0xFF1C1D23))
-        CollectionPresentation.Liked -> Color(0xFFD9EFF8)
-        CollectionPresentation.Songs -> opusColor(Color(0xFFBCD8F8), Color(0xFF25558D))
-        CollectionPresentation.Existing -> PillFill
-    }
+    val styled = LocalCollectionActions.current
+    val fill = if (styled) opusColor(Color(0xFFF4F4F6), Color(0xFF1C1D23)) else PillFill
     val contentColor = if (fill.luminance() > 0.48f) Color(0xFF18212B) else Color.White
-    val shape = if (presentation == CollectionPresentation.Album || presentation == CollectionPresentation.Playlist ||
-        presentation == CollectionPresentation.Liked) RoundedCornerShape(11.dp) else CircleShape
+    val shape = if (styled) RoundedCornerShape(11.dp) else CircleShape
     val interaction = remember { MutableInteractionSource() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .pressBounce(interaction)
-            .height(if (presentation == CollectionPresentation.Existing) 33.dp else 40.dp)
+            .height(if (!styled) 33.dp else 40.dp)
             .clip(shape)
-            .background(fill.copy(alpha = if (presentation == CollectionPresentation.Existing) fill.alpha * fillOpacity else fill.alpha))
+            .background(fill.copy(alpha = if (!styled) fill.alpha * fillOpacity else fill.alpha))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .animateContentSize(spring(dampingRatio = 0.7f, stiffness = 500f))
             .padding(start = 21.dp, end = 17.dp)
@@ -1652,7 +1627,7 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit, fillOpacity: Floa
             Icon(
                 painter = painterResource(if (playing) R.drawable.podium_pause else R.drawable.podium_play),
                 contentDescription = null,
-                tint = if (presentation == CollectionPresentation.Existing) PillContent else contentColor,
+                tint = if (!styled) PillContent else contentColor,
                 modifier = Modifier.size(15.dp),
             )
         }
@@ -1664,8 +1639,8 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit, fillOpacity: Floa
         ) { playing ->
             Text(
                 text = stringResource(if (playing) R.string.pause else R.string.play),
-                style = if (presentation == CollectionPresentation.Existing) PillLabelStyle else PillLabelStyle.copy(fontSize = 14.sp),
-                color = if (presentation == CollectionPresentation.Existing) PillContent else contentColor,
+                style = if (!styled) PillLabelStyle else PillLabelStyle.copy(fontSize = 14.sp),
+                color = if (!styled) PillContent else contentColor,
             )
         }
     }
@@ -1683,15 +1658,13 @@ internal fun CircleAction(
     fillOpacity: Float = 1f,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val presentation = LocalCollectionPresentation.current
-    val styled = presentation != CollectionPresentation.Existing
+    val styled = LocalCollectionActions.current
     val fill = when {
         selected -> opusColor(Color(0xFF70BFFF), OpusAccent)
-        presentation == CollectionPresentation.Liked -> Color.White.copy(alpha = 0.18f)
         styled -> OpusForeground.copy(alpha = 0.07f)
         else -> PillFill
     }
-    val shape = if (styled && presentation != CollectionPresentation.Songs) RoundedCornerShape(10.dp) else CircleShape
+    val shape = if (styled) RoundedCornerShape(10.dp) else CircleShape
     val spin = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     Box(
@@ -2069,8 +2042,6 @@ fun CollectionEndOfLine(
     totalSeconds: Int,
     @androidx.annotation.StringRes label: Int = R.string.pc_end_of_playlist,
 ) {
-    val presentation = LocalCollectionPresentation.current
-    val compactReceipt = presentation == CollectionPresentation.Album || presentation == CollectionPresentation.Playlist
     Column(
         Modifier.fillMaxWidth().padding(horizontal = PlaylistInset).padding(top = 18.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -2083,12 +2054,10 @@ fun CollectionEndOfLine(
             ReceiptRule(Modifier.weight(1f))
             Text(
                 text = stringResource(label),
-                style = if (compactReceipt) ReceiptCenterStyle.copy(letterSpacing = 0.15.em) else ReceiptCenterStyle,
+                style = ReceiptCenterStyle.copy(letterSpacing = 0.15.em),
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .clip(CircleShape)
-                    .background(if (compactReceipt) Color.Transparent else OpusPanel)
                     .padding(horizontal = 12.dp, vertical = 5.dp),
             )
             ReceiptRule(Modifier.weight(1f))
@@ -2097,72 +2066,23 @@ fun CollectionEndOfLine(
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(top = if (compactReceipt) 2.dp else 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
         ) {
             val totals = listOf(
                 pluralStringResource(R.plurals.pc_detail_songs, songCount, songCount),
                 pluralStringResource(R.plurals.pc_detail_minutes, minutes, minutes),
             )
-            if (compactReceipt) {
-                Text(
-                    totals.joinToString(" · "), style = TrackSubtitleStyle.copy(fontSize = 10.sp),
-                    color = OpusSecondaryForeground, textAlign = TextAlign.Center,
-                )
-            } else {
-                totals.forEach { total ->
-                    Text(total.uppercase(), style = ReceiptSmallStyle, color = OpusSecondaryForeground, textAlign = TextAlign.Center)
-                }
-            }
+            Text(
+                totals.joinToString(" · "), style = TrackSubtitleStyle.copy(fontSize = 10.sp),
+                color = OpusSecondaryForeground, textAlign = TextAlign.Center,
+            )
         }
     }
 }
 
-/** the receipt-style footer: N SONGS · E N D  O F  L I N E · N MINUTES between two rules */
 @Composable
-fun PlaylistEndOfLine(
-    songCount: Int,
-    totalSeconds: Int,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = PlaylistInset)
-            .padding(top = 18.dp, bottom = 6.dp)
-    ) {
-        ReceiptRule()
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(25.dp)
-        ) {
-            Text(
-                text = pluralStringResource(R.plurals.pc_detail_songs, songCount, songCount).uppercase(),
-                style = ReceiptSmallStyle,
-                color = OpusForeground.copy(alpha = 0.6f),
-                maxLines = 1,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.pc_detail_end_of_line),
-                style = ReceiptCenterStyle,
-                color = OpusForeground.copy(alpha = 0.78f),
-                maxLines = 1,
-                textAlign = TextAlign.Center,
-            )
-            val minutes = (totalSeconds + 30) / 60
-            Text(
-                text = pluralStringResource(R.plurals.pc_detail_minutes, minutes, minutes).uppercase(),
-                style = ReceiptSmallStyle,
-                color = OpusForeground.copy(alpha = 0.6f),
-                maxLines = 1,
-                textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        ReceiptRule()
-    }
+fun PlaylistEndOfLine(songCount: Int, totalSeconds: Int) {
+    CollectionEndOfLine(songCount, totalSeconds, label = R.string.pc_detail_end_of_line)
 }
 
 @Composable
@@ -2283,38 +2203,11 @@ internal fun Modifier.ambientArtworkBackdrop(
     palette: State<List<Color>>,
     surface: Color,
     viewport: IntSize? = null,
-    likedCollection: Boolean = false,
     strength: () -> Float = { 1f },
 ): Modifier = drawWithCache {
     val fieldSize = viewport?.let { Size(it.width.toFloat(), it.height.toFloat()) } ?: size
     val root = base.value
     val colors = palette.value
-    if (likedCollection && colors.size >= 4) {
-        val green = colors[1]
-        val blue = colors[2]
-        val background = Brush.verticalGradient(
-            0f to green,
-            0.24f to androidx.compose.ui.graphics.lerp(green, blue, 0.46f),
-            0.51f to androidx.compose.ui.graphics.lerp(green, blue, 0.92f),
-            0.79f to blue,
-            1f to colors[3],
-            endY = fieldSize.height,
-        )
-        val light = androidx.compose.ui.graphics.lerp(colors[0], Color(0xFFA4CCD1), 0.48f)
-        val leftLight = Brush.radialGradient(
-            0f to light.copy(alpha = 0.88f),
-            0.46f to light.copy(alpha = 0.62f),
-            1f to light.copy(alpha = 0f),
-            center = Offset(-fieldSize.width * 0.09f, fieldSize.height * 0.25f),
-            radius = (fieldSize.height * 0.36f).coerceAtLeast(1f),
-        )
-        return@drawWithCache onDrawBehind {
-            drawRect(background)
-            drawRect(leftLight)
-            val fade = 1f - strength().coerceIn(0f, 1f)
-            if (fade > 0f) drawRect(surface, alpha = fade)
-        }
-    }
     val foreground = com.mochyy.mochymusic.ui.theme.artworkForeground(root)
     // Retain the exact primary color. Limit only the contribution of extreme secondary colors
     // to the background when necessary for text contrast; this is identical in both themes.
