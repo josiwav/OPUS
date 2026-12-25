@@ -7,11 +7,11 @@
     <string name="signal_config">Configured effects</string>
     <string name="signal_exact">Unchanged PCM sent to %1$s · %2$s kHz · %3$s bit</string>
     <string name="lens_title">Mini player material</string>
-    <string name="lens_help">Preview the edge refraction above. Only the mini player background changes.</string>
-    <string name="lens_unavailable">Refraction requires Android 13, hardware acceleration, blur and the standard glass material.</string>
+    <string name="lens_help">Preview the material above. Only the mini player background changes.</string>
+    <string name="lens_unavailable">Glass requires Android 12 and standard hardware-accelerated blur. Refraction requires Android 13.</string>
     <string name="lens_frost">Original frost</string>
-    <string name="lens_soft">Soft refraction</string>
-    <string name="lens_deep">Deep refraction</string>
+    <string name="lens_soft">BitChord Glass · Performance</string>
+    <string name="lens_deep">BitChord Liquid Glass</string>
     <string name="lens_apply">Apply to mini player</string>
     <string name="lens_restore">Restore previous material</string>
     <string name="signal_simulation">Simulation</string>

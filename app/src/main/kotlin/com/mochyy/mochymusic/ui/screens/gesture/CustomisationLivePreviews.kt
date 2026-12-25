@@ -121,13 +121,14 @@ internal fun BlurPreview(lens: com.mochyy.mochymusic.ui.component.MiniLens? = nu
                 .padding(bottom = 26.dp)
                 .size(width = 80.dp, height = 20.dp),
         ) {
-            GlassPillBackground(
+            val port = com.mochyy.mochymusic.ui.component.bitChordGlass(glass, RoundedCornerShape(50), FrameFill, lens)
+            if (port != null) Box(Modifier.fillMaxSize().then(port)) else GlassPillBackground(
                 state = glass,
                 blurRadius = { GlassChromeBlurRadius },
                 tint = opusColor(GlassChromeColor.copy(alpha = 0.45f), Color.White.copy(alpha = 0.68f)),
                 neutralBackdrop = true,
                 shape = RoundedCornerShape(50),
-                modifier = Modifier.fillMaxSize().then(com.mochyy.mochymusic.ui.component.miniLensModifier(lens)),
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }

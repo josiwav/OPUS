@@ -2,3 +2,15 @@ Opus derives from Mochy Music, the GPL-3.0 Android player by realidkroo.
 https://github.com/realidkroo/mochy-music
 
 Mochy Music is based on ViviMusic and Metrolist. See LICENSE and the README for upstream notices and additional project credits.
+
+BitChord component ports for OPUS IA 2
+- BitChord, commit 7fea3d11b6e76d142ff78ce36fd24034c820cac0 (GPL-3.0):
+  https://github.com/kushagrasinghx/BitChord
+- LiquidGlass configuration as adapted in BitChord from Echo Music (GPL-3.0):
+  https://github.com/EchoMusicApp/Echo-Music
+- Backdrop v2.0.0, Copyright 2025 Kyant0, with BitChord modifications (Apache-2.0):
+  https://github.com/Kyant0/backdrop
+  See licenses/Kyant-Backdrop-Apache-2.0.txt.
+- PCM packing and float recovery, Copyright 2026 BitChord Project and zarzet/Mornye (LGPL-3.0-only):
+  https://github.com/mornyeapp/Mornye
+  See licenses/BitChord-PCM-LGPL-3.0.txt.

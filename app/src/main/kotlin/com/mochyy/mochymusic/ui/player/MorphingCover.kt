@@ -1850,6 +1850,9 @@ private fun SheetPillGlass(
         }
     }
     if (!mounted) return
+    val lensAllowed by remember(progressProvider, merged) {
+        derivedStateOf { !merged && progressProvider() < 0.05f }
+    }
     val density = LocalDensity.current
     val startPx = with(density) { pillFrame.start.toPx() }
     val endPx = with(density) { pillFrame.end.toPx() }
@@ -1867,6 +1870,7 @@ private fun SheetPillGlass(
             pureBlack = pureBlack,
             modifier = Modifier.fillMaxSize(),
             surface = com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer,
+            miniLensAllowed = lensAllowed,
         )
     }
 }

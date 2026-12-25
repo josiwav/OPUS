@@ -94,6 +94,7 @@ fun FrostedChromeGlass(
     pill: ((Size) -> ChromePill?)? = null,
     // enables gpu fallback blur on android 10-11 for module bars while keeping default chrome zero-overhead
     fallbackBlur: Boolean = false,
+    miniLensAllowed: Boolean = true,
 ) {
     val moduleGlass = rememberChromeModuleGlass()
     if (moduleGlass != null) {
@@ -126,7 +127,13 @@ fun FrostedChromeGlass(
     val darkTheme = LocalOpusDarkTheme.current
     val color = chromeBaseColor(pureBlack)
     // the grain only matters on the finer, high quality glass
-    val lens = if (surface == ChromeSurface.MiniPlayer) miniLensModifier() else Modifier
+    if (surface == ChromeSurface.MiniPlayer && miniLensAllowed) {
+        val lens = bitChordGlass(state, androidx.compose.foundation.shape.RoundedCornerShape(50), color)
+        if (lens != null) {
+            Box(modifier.then(lens))
+            return
+        }
+    }
     val grain = LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH
     Box(
         modifier = modifier.drawWithCache {
@@ -157,7 +164,7 @@ fun FrostedChromeGlass(
             bleedInLowQuality = true,
             coarseSampling = true,
             fallbackBlur = fallbackBlur,
-            modifier = Modifier.fillMaxSize().then(lens),
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

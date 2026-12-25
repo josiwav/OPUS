@@ -1,5 +1,13 @@
-// PassPcm.kt
-
+/*
+ * Copyright (C) 2026 BitChord Project
+ *
+ * Adapted from Mornye (https://github.com/mornyeapp/Mornye),
+ * android/app/src/main/kotlin/com/zarz/mornye/BitPerfectPcm.kt,
+ * Copyright 2026 zarzet.
+ *
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+// Ported sample conversion from BitChord; OPUS retains source-depth and mute checks.
 package com.mochyy.mochymusic.playback.audio.pass
 
 import androidx.media3.common.C
@@ -8,18 +16,21 @@ import androidx.media3.common.util.UnstableApi
 import com.mochyy.mochymusic.playback.audio.AudioDecoderPolicy
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlin.math.roundToLong
+import kotlin.math.round
 
 /** decoder pcm into the dac's integer container: only the packing changes, never a sample's value, no gain, no dither */
 @UnstableApi
 internal object PassPcm {
 
-    /** what the passthrough takes from a decoder: little-endian integers, and float, which is how 24-bit flac comes out */
-    val Encodings = setOf(C.ENCODING_PCM_16BIT, C.ENCODING_PCM_24BIT, C.ENCODING_PCM_32BIT, C.ENCODING_PCM_FLOAT)
+    /** Integer PCM in either byte order, and the float path used by 24-bit FLAC. */
+    val Encodings = setOf(
+        C.ENCODING_PCM_16BIT, C.ENCODING_PCM_24BIT, C.ENCODING_PCM_32BIT, C.ENCODING_PCM_FLOAT,
+        C.ENCODING_PCM_16BIT_BIG_ENDIAN, C.ENCODING_PCM_24BIT_BIG_ENDIAN, C.ENCODING_PCM_32BIT_BIG_ENDIAN,
+    )
 
     fun bytesPerSample(encoding: Int): Int = when (encoding) {
-        C.ENCODING_PCM_16BIT -> 2
-        C.ENCODING_PCM_24BIT -> 3
+        C.ENCODING_PCM_16BIT, C.ENCODING_PCM_16BIT_BIG_ENDIAN -> 2
+        C.ENCODING_PCM_24BIT, C.ENCODING_PCM_24BIT_BIG_ENDIAN -> 3
         else -> 4
     }
 
@@ -28,12 +39,12 @@ internal object PassPcm {
         AudioDecoderPolicy.sourceBitDepth(source) ?: sourceBits(encoding, source?.pcmEncoding)
 
     fun sourceBits(encoding: Int, fileEncoding: Int?): Int = when (fileEncoding) {
-        C.ENCODING_PCM_16BIT -> 16
-        C.ENCODING_PCM_24BIT -> 24
-        C.ENCODING_PCM_32BIT -> 32
+        C.ENCODING_PCM_16BIT, C.ENCODING_PCM_16BIT_BIG_ENDIAN -> 16
+        C.ENCODING_PCM_24BIT, C.ENCODING_PCM_24BIT_BIG_ENDIAN -> 24
+        C.ENCODING_PCM_32BIT, C.ENCODING_PCM_32BIT_BIG_ENDIAN -> 32
         else -> when (encoding) {
-            C.ENCODING_PCM_16BIT -> 16
-            C.ENCODING_PCM_32BIT -> 32
+            C.ENCODING_PCM_16BIT, C.ENCODING_PCM_16BIT_BIG_ENDIAN -> 16
+            C.ENCODING_PCM_32BIT, C.ENCODING_PCM_32BIT_BIG_ENDIAN -> 32
             else -> 24
         }
     }
@@ -48,46 +59,34 @@ internal object PassPcm {
         output: ByteBuffer,
         muted: Boolean,
     ): Boolean {
-        input.order(ByteOrder.LITTLE_ENDIAN)
+        input.order(byteOrder(encoding))
         output.order(ByteOrder.LITTLE_ENDIAN)
         val inBytes = bytesPerSample(encoding)
         val samples = minOf(input.remaining() / (inBytes * channels), output.remaining() / (outBits / 8 * channels)) * channels
-        // float holds a whole step of the song's depth exactly: 24 bits fit a float's mantissa
-        val floatScale = (1L shl (minOf(sourceBits, 24) - 1)).toDouble()
-        val floatShift = 32 - minOf(sourceBits, 24)
         var exact = !muted && sourceBits <= outBits &&
             sourceBits <= (if (encoding == C.ENCODING_PCM_FLOAT) 24 else inBytes * 8)
         repeat(samples) {
-            // every sample is lined up at the top of 32 bits, so one writer serves every container
-            val sample = when (encoding) {
-                C.ENCODING_PCM_16BIT -> input.short.toInt() shl 16
-                C.ENCODING_PCM_24BIT -> {
-                    val low = input.get().toInt() and 0xff
-                    val mid = input.get().toInt() and 0xff
-                    val high = input.get().toInt()
-                    ((high shl 16) or (mid shl 8) or low) shl 8
-                }
-                C.ENCODING_PCM_32BIT -> input.int
-                else -> {
-                    val value = input.float.toDouble()
-                    if (!value.isFinite()) {
-                        exact = false
-                        0
-                    } else {
-                        val step = (value * floatScale).roundToLong().coerceIn(-floatScale.toLong(), floatScale.toLong() - 1)
-                        if (exact && value * floatScale != step.toDouble()) exact = false
-                        step.toInt() shl floatShift
-                    }
-                }
+            val sample = when (inBytes) {
+                2 -> input.short.toInt() shl 16
+                3 -> read24(input, isBigEndian(encoding)) shl 8
+                else -> if (encoding == C.ENCODING_PCM_FLOAT) {
+                    val value = input.float
+                    val recovered = recover24(value)
+                    if (exact && !isExact24(value, recovered)) exact = false
+                    recovered shl 8
+                } else input.int
             }
             if (exact && outBits < 32 && (sample shl outBits) != 0) exact = false
-            put(output, if (muted) 0 else sample, outBits)
+            putSample(output, if (muted) 0 else sample, outBits)
         }
         return exact
     }
 
-    private fun put(output: ByteBuffer, sample: Int, bits: Int) {
-        when (bits) {
+    private const val MEDIA3_FLOAT_FACTOR = 1.0 / 0x7FFFFFFF
+
+    /** Writes a sample left-aligned in 32 bits to a little-endian container of [outputBits]. */
+    internal fun putSample(output: ByteBuffer, sample: Int, outputBits: Int) {
+        when (outputBits) {
             16 -> output.putShort((sample shr 16).toShort())
             24 -> {
                 output.put((sample shr 8).toByte())
@@ -95,6 +94,39 @@ internal object PassPcm {
                 output.put((sample shr 24).toByte())
             }
             else -> output.putInt(sample)
+        }
+    }
+
+    internal fun byteOrder(encoding: Int): ByteOrder =
+        if (isBigEndian(encoding)) ByteOrder.BIG_ENDIAN else ByteOrder.LITTLE_ENDIAN
+
+    /** The 24-bit integer a float sample stands for, clamped to range. */
+    internal fun recover24(value: Float): Int {
+        if (value.isNaN()) return 0
+        val scaled = round(value.toDouble() * 0x7FFFFFFF / 256.0)
+        return scaled.coerceIn(-8_388_608.0, 8_388_607.0).toInt()
+    }
+
+    /** Whether [value] is exactly what either known scaling makes of [sample]. */
+    internal fun isExact24(value: Float, sample: Int): Boolean =
+        value == sample / 8_388_608f ||
+            value == (MEDIA3_FLOAT_FACTOR * (sample shl 8)).toFloat()
+
+    private fun isBigEndian(encoding: Int): Boolean =
+        encoding == C.ENCODING_PCM_16BIT_BIG_ENDIAN ||
+            encoding == C.ENCODING_PCM_24BIT_BIG_ENDIAN ||
+            encoding == C.ENCODING_PCM_32BIT_BIG_ENDIAN
+
+    private fun read24(input: ByteBuffer, bigEndian: Boolean): Int {
+        val a = input.get().toInt() and 255
+        val b = input.get().toInt() and 255
+        val c = input.get().toInt()
+        // The last byte read is the most significant one in little-endian
+        // order; sign-extend from whichever byte is most significant.
+        return if (bigEndian) {
+            (a shl 24 shr 8) or (b shl 8) or (c and 255)
+        } else {
+            (c shl 16) or (b shl 8) or a
         }
     }
 }

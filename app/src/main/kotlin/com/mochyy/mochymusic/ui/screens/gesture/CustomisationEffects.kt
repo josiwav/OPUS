@@ -118,7 +118,7 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
     var draft by remember(current) { androidx.compose.runtime.mutableStateOf(MiniLens.read(current)) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val store = LocalContext.current.dataStore
-    val available = blurOn && android.os.Build.VERSION.SDK_INT >= 33 &&
+    val available = blurOn && android.os.Build.VERSION.SDK_INT >= 31 &&
         androidx.compose.ui.platform.LocalView.current.isHardwareAccelerated &&
         com.mochyy.mochymusic.ui.component.rememberChromeModuleGlass() == null
     fun applyLens(mode: MiniLens) {
@@ -210,13 +210,14 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth().selectable(
+                            enabled = mode != MiniLens.Deep || android.os.Build.VERSION.SDK_INT >= 33,
                             selected = draft == mode,
                             role = androidx.compose.ui.semantics.Role.RadioButton,
                             onClick = { draft = mode },
                         ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        androidx.compose.material3.RadioButton(selected = draft == mode, onClick = null, modifier = Modifier.size(48.dp))
+                        androidx.compose.material3.RadioButton(selected = draft == mode, onClick = null, enabled = mode != MiniLens.Deep || android.os.Build.VERSION.SDK_INT >= 33, modifier = Modifier.size(48.dp))
                         Text(stringResource(label), color = OpusForeground)
                     }
                 }
