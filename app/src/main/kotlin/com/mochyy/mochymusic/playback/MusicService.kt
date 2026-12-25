@@ -5416,11 +5416,16 @@ class MusicService :
     }
 
     private fun isNextItemGapless(): Boolean {
-        val current = player.currentMediaItem?.mediaMetadata ?: return false
+        val current = player.currentMediaItem ?: return false
         val nextIndex = player.nextMediaItemIndex
         if (nextIndex == C.INDEX_UNSET) return false
-        val next = player.getMediaItemAt(nextIndex).mediaMetadata
-        return current.albumTitle != null && current.albumTitle == next.albumTitle
+        val next = player.getMediaItemAt(nextIndex)
+        return preserveBoundary(current.continuityAlbum(), next.continuityAlbum(), null, null)
+    }
+
+    private fun androidx.media3.common.MediaItem.continuityAlbum(): String? {
+        metadata?.album?.id?.takeIf { it.isNotBlank() }?.let { return "id:$it" }
+        return mediaMetadata.albumTitle?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { "title:$it" }
     }
 
     /** the plain fixed-length crossfade (Auto and Manual): two equal-power volume ramps */
@@ -6284,7 +6289,7 @@ class MusicService :
         // the director only plays them straight through when their audio really does
         override fun albumOf(index: Int): String? {
             if (!crossfadeGapless || index !in 0 until player.mediaItemCount) return null
-            return player.getMediaItemAt(index).mediaMetadata.albumTitle?.toString()?.takeIf { it.isNotBlank() }
+            return player.getMediaItemAt(index).continuityAlbum()
         }
 
         override fun onStatus(status: String) {

@@ -79,7 +79,7 @@ class LoudnessAudioProcessor(
         }
         val params = service.loudness
         val target = if (params.enabled) 1f else 0f
-        val normBoostDb = if (service.normalize) level.boostDb.coerceIn(0f, 3f) else 0f
+        val normBoostDb = if (service.normalize) level.boostDb.takeIf { it.isFinite() }?.coerceIn(0f, 3f) ?: 0f else 0f
         val targetNormGain = if (normBoostDb > 0.01f) 10f.pow(normBoostDb / 20f) else 1f
         val normActive = targetNormGain > 1.001f || abs(normGain - 1f) > 0.001f
         val out = replaceOutputBuffer(bytes)
@@ -109,9 +109,7 @@ class LoudnessAudioProcessor(
                     normGain += normStep
                     var l = pcm[idx] * scale * normGain
                     var r = pcm[idx + 1] * scale * normGain
-                    val peakOut = max(abs(l), abs(r)) * limiterGain
-                    limiterGain = if (peakOut > Ceiling) limiterGain * Ceiling / peakOut
-                    else limiterGain + (1f - limiterGain) * limiterRelease
+                    limiterGain = limitedGain(max(abs(l), abs(r)), limiterGain, limiterRelease)
                     l *= limiterGain
                     r *= limiterGain
                     pcm[idx] = toPcm(l)
@@ -122,9 +120,7 @@ class LoudnessAudioProcessor(
                 for (f in 0 until frames) {
                     normGain += normStep
                     var l = pcm[idx] * scale * normGain
-                    val peakOut = abs(l) * limiterGain
-                    limiterGain = if (peakOut > Ceiling) limiterGain * Ceiling / peakOut
-                    else limiterGain + (1f - limiterGain) * limiterRelease
+                    limiterGain = limitedGain(abs(l), limiterGain, limiterRelease)
                     l *= limiterGain
                     pcm[idx] = toPcm(l)
                     idx++
@@ -137,12 +133,12 @@ class LoudnessAudioProcessor(
             return
         }
 
-        val compression = params.compression.coerceIn(0f, 1f)
+        val compression = params.compression.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         val threshold = -10f - 24f * compression
         val slope = 1f - 1f / (1f + 3f * compression)
         // makeup brings back half of what a full-scale signal would lose, so it sounds louder, not flatter
         val makeup = -threshold * slope * 0.5f * (if (compression > 0f) 1f else 0f)
-        val boost = params.boostDb.coerceIn(0f, 12f)
+        val boost = params.boostDb.takeIf { it.isFinite() }?.coerceIn(0f, 12f) ?: 0f
         val toggleStep = 1f / (sampleRate * ToggleSeconds)
 
         var deepest = 1f
@@ -170,18 +166,17 @@ class LoudnessAudioProcessor(
                 gain += gainStep
                 amount = if (target > amount) minOf(target, amount + toggleStep) else maxOf(target, amount - toggleStep)
 
-                var l = inL * gain
-                var r = inR * gain
-                val peakOut = max(abs(l), abs(r)) * limiterGain
-                limiterGain = if (peakOut > Ceiling) limiterGain * Ceiling / peakOut
-                else limiterGain + (1f - limiterGain) * limiterRelease
+                val mixedGain = 1f + (gain - 1f) * amount
+                var l = inL * mixedGain
+                var r = inR * mixedGain
+                limiterGain = limitedGain(max(abs(l), abs(r)), limiterGain, limiterRelease)
                 if (limiterGain < deepest) deepest = limiterGain
                 l *= limiterGain
                 r *= limiterGain
 
-                pcm[idx] = toPcm(inL + (l - inL) * amount)
+                pcm[idx] = toPcm(l)
                 if (channels == 2) {
-                    pcm[idx + 1] = toPcm(inR + (r - inR) * amount)
+                    pcm[idx + 1] = toPcm(r)
                     idx += 2
                 } else {
                     idx++
@@ -234,8 +229,8 @@ class LoudnessAudioProcessor(
         amount = if (params.enabled) 1f else 0f
         envelope = 0f
         limiterGain = 1f
-        gain = 10f.pow(params.boostDb.coerceIn(0f, 12f) / 20f)
-        val normBoostDb = if (service.normalize) level.boostDb.coerceIn(0f, 3f) else 0f
+        gain = 10f.pow(params.boostDb.takeIf { it.isFinite() }?.coerceIn(0f, 12f)?.div(20f) ?: 0f)
+        val normBoostDb = if (service.normalize) level.boostDb.takeIf { it.isFinite() }?.coerceIn(0f, 3f) ?: 0f else 0f
         normGain = if (normBoostDb > 0.01f) 10f.pow(normBoostDb / 20f) else 1f
     }
 
@@ -250,7 +245,6 @@ class LoudnessAudioProcessor(
         private val EMPTY_BUFFER: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
         private const val Block = 32
         private const val ToggleSeconds = 0.15f
-        private const val Ceiling = 0.944f
         private const val Knee = 0.95f
 
         private fun toPcm(sample: Float): Short {
