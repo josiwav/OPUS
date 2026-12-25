@@ -47,7 +47,7 @@ data class StreamFacts(
                 mime == MimeTypes.AUDIO_AAC || codec.startsWith("mp4a") -> "AAC"
                 mime == MimeTypes.AUDIO_VORBIS || codec == "vorbis" -> "VORBIS"
                 mime == MimeTypes.AUDIO_MPEG || codec == "mp3" -> "MP3"
-                mime == MimeTypes.AUDIO_RAW || mime == MimeTypes.AUDIO_WAV -> "PCM"
+                mime == MimeTypes.AUDIO_RAW -> "PCM"
                 // YouTube's container types, when its record has no codec
                 mime == "audio/webm" -> "OPUS"
                 mime == "audio/mp4" -> "AAC"

@@ -73,7 +73,7 @@ class AudioPass(context: Context, private val outputs: AudioOutputs) {
     private val volumeListeners = mutableListOf<WeakReference<() -> Unit>>()
 
     init {
-        usb.onDetached = { id -> synchronized(this) { (active as? UsbPass)?.takeIf { it.usbDeviceId == id }?.markUnplugged() } }
+        usb.onDetached = { id -> synchronized(this) { (active as? UsbPass)?.takeIf { it.usbDeviceId == id }?.let { it.markUnplugged(); waiting(it) } } }
     }
 
     fun start() = usb.start()
@@ -97,7 +97,7 @@ class AudioPass(context: Context, private val outputs: AudioOutputs) {
         this.allowFixedVolume = allowFixedVolume
         // the direct driver needs android's ok before the first song; asking now means the dialog shows while the page is open
         if (engaged && mode == AudioPassMode.DIRECT_USB) usb.requestPermission()
-        if (owner == null) _status.value = if (engaged) Status.Waiting else Status.Off
+        if (owner == null || !engaged || (_status.value as? Status.Playing)?.mode != mode) _status.value = if (engaged) Status.Waiting else Status.Off
         bump()
     }
 
@@ -215,7 +215,14 @@ class AudioPass(context: Context, private val outputs: AudioOutputs) {
         _status.value = Status.Fell(mode, format.sampleRate, bits)
     }
 
+    internal fun waiting(transport: PassTransport?) {
+        if (transport != null && active === transport && _status.value is Status.Playing) {
+            _status.value = if (engaged) Status.Waiting else Status.Off
+        }
+    }
+
     internal fun playing(transport: PassTransport, sourceBits: Int, source: Format?, exact: Boolean) {
+        if (active !== transport || !engaged) return
         _status.value = Status.Playing(mode, transport.deviceName, transport.sampleRate, transport.bits, sourceBits, isLossless(source), exact)
     }
 
@@ -296,7 +303,7 @@ class AudioPass(context: Context, private val outputs: AudioOutputs) {
         // below this the dac's range is all silence anyway, so the bar's travel starts here
         private const val FloorDb = -80.0
 
-        private val LosslessTypes = setOf(MimeTypes.AUDIO_FLAC, MimeTypes.AUDIO_ALAC, MimeTypes.AUDIO_RAW, MimeTypes.AUDIO_WAV)
+        private val LosslessTypes = setOf(MimeTypes.AUDIO_FLAC, MimeTypes.AUDIO_ALAC, MimeTypes.AUDIO_RAW)
 
         fun isLossless(source: Format?): Boolean = source?.sampleMimeType in LosslessTypes
 

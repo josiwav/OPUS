@@ -4816,6 +4816,10 @@ class MusicService :
                 val precisionSink = com.mochyy.mochymusic.playback.audio.PrecisionSink(
                     DefaultAudioSink
                         .Builder(this@MusicService)
+                        .setAudioTrackProvider { config, attributes, session ->
+                            DefaultAudioSink.AudioTrackProvider.DEFAULT
+                                .getAudioTrack(config, attributes, session).also(inspector::observe)
+                        }
                         // float is only ever let through by PrecisionSink, while nothing it would skip is on
                         .setEnableFloatOutput(true)
                         // speed and pitch go to the audio track: through sonic, every change drained and flushed every processor in front of it (equalizer, effects, crossmix), a cut in the sound each time and a crash when a slider was dragged

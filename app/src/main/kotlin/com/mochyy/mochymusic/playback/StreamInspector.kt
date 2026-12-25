@@ -61,6 +61,18 @@ class StreamInspector : AnalyticsListener {
     private val _details = MutableStateFlow(StreamDetails())
     val details: StateFlow<StreamDetails> = _details.asStateFlow()
 
+    @Volatile private var output = java.lang.ref.WeakReference<android.media.AudioTrack>(null)
+
+    internal fun observe(track: android.media.AudioTrack) {
+        output = java.lang.ref.WeakReference(track)
+    }
+
+    internal fun routedId(): Int? = runCatching {
+        val track = output.get() ?: return null
+        if (track.playState != android.media.AudioTrack.PLAYSTATE_PLAYING) return null
+        track.routedDevice?.id?.takeIf { output.get() === track }
+    }.getOrNull()
+
     private val songs = LinkedHashMap<String, StreamDetails>()
     private var playingId: String? = null
     // the song the decoder is working on, which the sink's half gets filed under
@@ -69,6 +81,7 @@ class StreamInspector : AnalyticsListener {
     private val main = Handler(Looper.getMainLooper())
 
     override fun onMediaItemTransition(eventTime: AnalyticsListener.EventTime, mediaItem: MediaItem?, reason: Int) {
+        if (playingId != mediaItem?.mediaId) songs.remove(playingId ?: "")
         playingId = mediaItem?.mediaId
         _details.value = playingId?.let(::entryFor) ?: StreamDetails()
     }
@@ -82,10 +95,10 @@ class StreamInspector : AnalyticsListener {
         readingId = id
         edit(id) { old ->
             old.copy(
-                containerMime = format.containerMimeType ?: old.containerMime,
+                containerMime = format.containerMimeType,
                 sampleMime = format.sampleMimeType,
                 codecs = format.codecs,
-                bitrate = format.averageBitrate.takeIf { it > 0 } ?: format.bitrate.takeIf { it > 0 } ?: old.bitrate,
+                bitrate = format.averageBitrate.takeIf { it > 0 } ?: format.bitrate.takeIf { it > 0 },
                 sampleRate = format.sampleRate.takeIf { it > 0 },
                 channels = format.channelCount.takeIf { it > 0 },
                 sourceBitDepth = com.mochyy.mochymusic.playback.audio.AudioDecoderPolicy.sourceBitDepth(format),
@@ -150,7 +163,7 @@ class StreamInspector : AnalyticsListener {
 
     private fun mediaIdOf(eventTime: AnalyticsListener.EventTime): String? {
         val timeline = eventTime.timeline
-        if (timeline.isEmpty || eventTime.windowIndex >= timeline.windowCount) return playingId
+        if (timeline.isEmpty || eventTime.windowIndex !in 0 until timeline.windowCount) return null
         return timeline.getWindow(eventTime.windowIndex, window).mediaItem.mediaId
     }
 
@@ -161,28 +174,9 @@ class StreamInspector : AnalyticsListener {
         if (id == playingId) _details.value = next
     }
 
-    // a song met for the first time starts from the one before: a reused decoder or audio track says nothing new
+    // A reused track may emit no event. Leave its format unknown until confirmed for this item.
     private fun entryFor(id: String): StreamDetails = songs[id] ?: run {
-        val previous = songs.values.lastOrNull()
-        val fresh = StreamDetails(
-            mediaId = id,
-            decoderName = previous?.decoderName,
-            decoderInitMs = previous?.decoderInitMs,
-            decodedEncoding = previous?.decodedEncoding,
-            decodedSampleRate = previous?.decodedSampleRate,
-            decodedChannels = previous?.decodedChannels,
-            outputEncoding = previous?.outputEncoding,
-            outputSampleRate = previous?.outputSampleRate,
-            outputChannelConfig = previous?.outputChannelConfig,
-            outputBufferBytes = previous?.outputBufferBytes,
-            offload = previous?.offload ?: false,
-            tunneling = previous?.tunneling ?: false,
-            resampledFrom = previous?.resampledFrom,
-            resampledTo = previous?.resampledTo,
-            resamplerTaps = previous?.resamplerTaps,
-            resamplerPassbandHz = previous?.resamplerPassbandHz,
-            dithered = previous?.dithered ?: false,
-        )
+        val fresh = StreamDetails(mediaId = id)
         songs[id] = fresh
         while (songs.size > KeptSongs) songs.remove(songs.keys.first())
         fresh

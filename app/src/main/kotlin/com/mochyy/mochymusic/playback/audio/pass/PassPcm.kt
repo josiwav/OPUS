@@ -8,7 +8,6 @@ import androidx.media3.common.util.UnstableApi
 import com.mochyy.mochymusic.playback.audio.AudioDecoderPolicy
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /** decoder pcm into the dac's integer container: only the packing changes, never a sample's value, no gain, no dither */
@@ -56,7 +55,8 @@ internal object PassPcm {
         // float holds a whole step of the song's depth exactly: 24 bits fit a float's mantissa
         val floatScale = (1L shl (minOf(sourceBits, 24) - 1)).toDouble()
         val floatShift = 32 - minOf(sourceBits, 24)
-        var exact = true
+        var exact = !muted && sourceBits <= outBits &&
+            sourceBits <= (if (encoding == C.ENCODING_PCM_FLOAT) 24 else inBytes * 8)
         repeat(samples) {
             // every sample is lined up at the top of 32 bits, so one writer serves every container
             val sample = when (encoding) {
@@ -71,14 +71,16 @@ internal object PassPcm {
                 else -> {
                     val value = input.float.toDouble()
                     if (!value.isFinite()) {
+                        exact = false
                         0
                     } else {
                         val step = (value * floatScale).roundToLong().coerceIn(-floatScale.toLong(), floatScale.toLong() - 1)
-                        if (exact && abs(value * floatScale - step) > 1e-3) exact = false
+                        if (exact && value * floatScale != step.toDouble()) exact = false
                         step.toInt() shl floatShift
                     }
                 }
             }
+            if (exact && outBits < 32 && (sample shl outBits) != 0) exact = false
             put(output, if (muted) 0 else sample, outBits)
         }
         return exact

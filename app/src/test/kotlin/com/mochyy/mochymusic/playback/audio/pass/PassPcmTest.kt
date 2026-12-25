@@ -24,7 +24,7 @@ class PassPcmTest {
         val exact = PassPcm.convert(input, C.ENCODING_PCM_FLOAT, channels = 2, sourceBits = 24, outBits = 32, output = output, muted = false)
         output.flip()
 
-        assertTrue(exact)
+        assertFalse(exact)
         assertEquals(0, output.int)
         assertEquals(0, output.int)
         assertEquals(0, output.int)
@@ -59,7 +59,7 @@ class PassPcmTest {
 
         input.rewind()
         output.clear()
-        assertTrue(PassPcm.convert(input, C.ENCODING_PCM_16BIT, channels = 2, sourceBits = 16, outBits = 24, output = output, muted = true))
+        assertFalse(PassPcm.convert(input, C.ENCODING_PCM_16BIT, channels = 2, sourceBits = 16, outBits = 24, output = output, muted = true))
         output.flip()
         repeat(6) { assertEquals(0, output.get().toInt()) }
     }

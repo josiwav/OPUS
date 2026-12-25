@@ -103,7 +103,7 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
     val castVolume by remember { cast?.castVolume ?: MutableStateFlow(1f) }.collectAsState()
     // the receiver tapped last, so its row can say it's connecting (a tv launching its player takes a few seconds)
     var tappedTarget by remember { mutableStateOf<String?>(null) }
-    val (passthrough) = rememberPreference(UsbPassthroughKey, false)
+    val routedId = com.mochyy.mochymusic.ui.player.info.observedRoute(service, isCasting)
     val anyChosen = devices.any { it.isChosen }
     // larping, whatever is really playing turns into the level's dac, fed straight from mochy
     val larp =
@@ -190,10 +190,10 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
                     val larpRow = larping && device.isActive && !isCasting
                     DeviceRow(
                         label = if (larpRow) larpName else deviceLabel(device),
-                        detail = if (larpRow) larpDetail else deviceDetail(device, passthrough),
+                        detail = if (larpRow) larpDetail else deviceDetail(device, device.id == routedId),
                         icon = if (larpRow) AudioOutputs.Kind.USB.icon() else device.kind.icon(),
                         selected = device.isChosen && !isCasting,
-                        playing = device.isActive && !isCasting,
+                        playing = device.id == routedId,
                         onClick = {
                             if (isCasting) cast?.disconnect()
                             service?.setPreferredAudioDevice(device.id)
@@ -271,7 +271,7 @@ private fun deviceLabel(device: AudioOutputs.Device): String =
 @Composable
 private fun deviceDetail(
     device: AudioOutputs.Device,
-    passthrough: Boolean,
+    observed: Boolean,
 ): String {
     val kind =
         when (device.kind) {
@@ -286,14 +286,9 @@ private fun deviceDetail(
             device.maxSampleRate?.let { stringResource(R.string.ps_device_up_to_khz, it / 1000) },
             device.bitDepths.maxOrNull()?.let { "$it-bit" },
         ).takeIf { device.kind == AudioOutputs.Kind.USB }.orEmpty()
-    val bypass =
-        stringResource(R.string.ps_device_passthrough_on).takeIf {
-            passthrough && device.kind == AudioOutputs.Kind.USB &&
-                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
-        }
     return (
-        listOf(kind) + takes + listOfNotNull(bypass) +
-            listOfNotNull(stringResource(R.string.ps_device_playing).takeIf { device.isActive })
+        listOf(kind) + takes +
+            listOfNotNull(stringResource(R.string.ps_device_playing).takeIf { observed })
     ).joinToString(" · ")
 }
 

@@ -107,7 +107,7 @@ internal class MixerPass private constructor(
         if (track.playState != AudioTrack.PLAYSTATE_PLAYING || now < nextCheck) return
         nextCheck = now + CheckMs
         val routed = track.routedDevice
-        if ((routed != null && routed.id != device.id) || audio.getPreferredMixerAttributes(AudioOutputs.MediaAttributes, device) != mixer) {
+        if (routed?.id != device.id || audio.getPreferredMixerAttributes(AudioOutputs.MediaAttributes, device) != mixer) {
             failure = "the dac isn't bit-perfect any more"
             throw PassFailure(failure!!)
         }

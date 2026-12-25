@@ -485,7 +485,7 @@ internal fun statusLine(status: AudioPass.Status?): String? = when (status) {
     is AudioPass.Status.Fell -> stringResource(R.string.audiopass_now_fell, khz(status.sampleRate), status.sourceBits.toString())
     is AudioPass.Status.Playing -> when {
         !status.exact -> stringResource(R.string.audiopass_now_inexact, status.device)
-        status.lossless -> stringResource(R.string.audiopass_now_bitperfect, status.device, khz(status.sampleRate), status.bits.toString())
+        status.lossless -> stringResource(R.string.signal_exact, status.device, khz(status.sampleRate), status.bits.toString())
         else -> stringResource(R.string.audiopass_now_untouched, status.device, khz(status.sampleRate), status.bits.toString())
     }
 }

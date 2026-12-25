@@ -1,0 +1,9 @@
+<resources>
+    <string name="signal_unknown">Unconfirmed</string>
+    <string name="signal_source">Source encoding</string>
+    <string name="signal_lossless">Lossless source</string>
+    <string name="signal_requested">Selected output</string>
+    <string name="signal_observed">AudioTrack route</string>
+    <string name="signal_config">Configured effects</string>
+    <string name="signal_exact">Unchanged PCM sent to %1$s · %2$s kHz · %3$s bit</string>
+</resources>

@@ -38,6 +38,7 @@ class PassSink(private val pass: AudioPass) : AudioSink {
     private var pendingSource: ByteBuffer? = null
     private var draining = false
     private var exact = true
+    private var reportPending = true
 
     /** whether this song can go out untouched right now */
     fun canTake(format: Format, source: Format?): Boolean = pass.canTake(format, source, this)
@@ -59,7 +60,8 @@ class PassSink(private val pass: AudioPass) : AudioSink {
         // when the transport stays open for the next song, refresh the badge for the new song's depth and lossless state
         transport?.let { active ->
             exact = true
-            pass.playing(active, bits, source, exact)
+            reportPending = true
+            pass.waiting(active)
         }
     }
 
@@ -85,8 +87,13 @@ class PassSink(private val pass: AudioPass) : AudioSink {
         }
         val out = pending!!
         val frameBytes = output.channels * output.bits / 8
-        writtenFrames += output.write(out) / frameBytes
+        val frames = output.write(out) / frameBytes
+        writtenFrames += frames
         if (playing && !transportPlaying) startPlaying(output)
+        if (frames > 0 && transportPlaying && reportPending) {
+            pass.playing(output, sourceBits, source, exact)
+            reportPending = false
+        }
         if (out.hasRemaining()) return false
         // only now is the decoder's buffer used up: if the output fails first, the router plays the whole buffer the normal way
         buffer.position(buffer.limit())
@@ -101,13 +108,13 @@ class PassSink(private val pass: AudioPass) : AudioSink {
         transport = opened
         transportPlaying = false
         exact = true
-        pass.playing(opened, sourceBits, source, exact)
         return opened
     }
 
     private fun startPlaying(output: PassTransport) {
         output.play()
         transportPlaying = true
+        reportPending = true
     }
 
     private var scratch: ByteBuffer? = null
@@ -123,7 +130,7 @@ class PassSink(private val pass: AudioPass) : AudioSink {
         out.flip()
         if (!wasExact && exact) {
             exact = false
-            pass.playing(output, sourceBits, source, false)
+            reportPending = true
         }
         return out
     }
@@ -169,12 +176,14 @@ class PassSink(private val pass: AudioPass) : AudioSink {
     }
 
     override fun pause() {
+        pass.waiting(transport)
         playing = false
         if (transportPlaying) runCatching { transport?.pause() }
         transportPlaying = false
     }
 
     override fun flush() {
+        pass.waiting(transport)
         runCatching { transport?.flush() }
         transportPlaying = false
         startUs = C.TIME_UNSET
