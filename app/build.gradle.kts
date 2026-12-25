@@ -35,7 +35,16 @@ val opusChannel = when {
     opusVersionParts.groupValues[4] == "dev" -> error("Use the OPUS development build for development versions")
     else -> "stable"
 }
-val opusPackage = if (opusOfficialBuild || opusUpdaterTest) "app.opus.music" else "com.mochyy.mochymusic"
+// Opt in only with a persistent, external test key. Never silently rotate it.
+val uiTestStore = providers.gradleProperty("opusUiKeystore").orNull?.let(::file)
+if (uiTestStore != null) {
+    require(!opusOfficialBuild && !opusUpdaterTest && uiTestStore.isFile)
+}
+val opusPackage = when {
+    opusOfficialBuild || opusUpdaterTest -> "app.opus.music"
+    uiTestStore != null -> "app.opus.experimental"
+    else -> "com.mochyy.mochymusic"
+}
 val opusKeystore = System.getenv("OPUS_RELEASE_KEYSTORE")?.let(::file) ?: file("keystore/release.keystore")
 val opusStorePassword = System.getenv("STORE_PASSWORD")
 val opusKeyAlias = System.getenv("KEY_ALIAS")
@@ -259,7 +268,7 @@ extensions.configure<ApplicationExtension> {
     // local performance impressions were being formed against the wrong binary.
     signingConfigs {
         create("persistentDebug") {
-            storeFile = file("persistent-debug.keystore")
+            storeFile = uiTestStore ?: file("persistent-debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
@@ -302,7 +311,7 @@ extensions.configure<ApplicationExtension> {
         debug {
             applicationIdSuffix = ".debug"
             isDebuggable = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (uiTestStore != null) "persistentDebug" else "debug")
         }
 
         // Release-identical performance with the profiler still attachable.
