@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
-import androidx.media3.common.C
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
@@ -156,14 +155,6 @@ private fun deviceName(devices: List<AudioOutputs.Device>, android: Context): St
 // "44.1" or "48", the way a spec sheet writes it
 private fun kiloHertz(rate: Int): String =
     if (rate % 1000 == 0) (rate / 1000).toString() else String.format(Locale.US, "%.1f", rate / 1000.0)
-
-private fun pcmBits(encoding: Int?): Int? = when (encoding) {
-    C.ENCODING_PCM_8BIT -> 8
-    C.ENCODING_PCM_16BIT -> 16
-    C.ENCODING_PCM_24BIT -> 24
-    C.ENCODING_PCM_32BIT, C.ENCODING_PCM_FLOAT -> 32
-    else -> null
-}
 
 private const val Unknown = "–"
 private const val LiveTickMs = 1_000L

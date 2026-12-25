@@ -63,4 +63,23 @@ class PassPcmTest {
         output.flip()
         repeat(6) { assertEquals(0, output.get().toInt()) }
     }
+
+    @Test
+    fun `split PCM retains original silence and adds no frames at the boundary`() {
+        val samples = ByteArray(44100 * 4) { (it * 31).toByte() }
+        samples.fill(0, 88000, 88400)
+        val output = ByteBuffer.allocate(samples.size)
+        for (part in listOf(0 until 88200, 88200 until samples.size)) {
+            val input = ByteBuffer.wrap(samples, part.first, part.last + 1 - part.first)
+            assertTrue(PassPcm.convert(input, C.ENCODING_PCM_16BIT, 2, 16, 16, output, false))
+        }
+        assertEquals(samples.size, output.position())
+        org.junit.Assert.assertArrayEquals(samples, output.array())
+    }
+
+    @Test
+    fun `truncated integer low bits cannot be marked exact`() {
+        val input = ByteBuffer.wrap(byteArrayOf(1, 0, 0, 0))
+        assertFalse(PassPcm.convert(input, C.ENCODING_PCM_32BIT, 1, 24, 24, ByteBuffer.allocate(3), false))
+    }
 }

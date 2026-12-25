@@ -114,7 +114,11 @@ class StreamInspector : AnalyticsListener {
     private val main = Handler(Looper.getMainLooper())
 
     override fun onMediaItemTransition(eventTime: AnalyticsListener.EventTime, mediaItem: MediaItem?, reason: Int) {
-        if (playingId != mediaItem?.mediaId) songs.remove(playingId ?: "")
+        if (playingId != mediaItem?.mediaId) playingId?.let { songs.remove(it) }
+        if (mediaItem == null) {
+            songs.clear()
+            readingId = null
+        }
         playingId = mediaItem?.mediaId
         _details.value = playingId?.let(::entryFor) ?: StreamDetails()
     }

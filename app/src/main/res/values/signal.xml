@@ -18,4 +18,6 @@
     <string name="signal_changed">PCM changed before output to %1$s</string>
     <string name="look_changes">Requested appearance settings</string>
     <string name="signal_default_rate">Android default rate</string>
+    <string name="signal_volume">Configured player volume</string>
+    <string name="signal_end">Bit accuracy after the device</string>
 </resources>

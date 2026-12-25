@@ -59,11 +59,11 @@ data class StatsInput(
 )
 
 /** format, decoder, resampler, dsp, output: the song's road to the speaker, nothing guessed */
-fun buildStatCards(context: Context, input: StatsInput): List<StatCard> = listOf(
+fun buildStatCards(context: Context, input: StatsInput): List<StatCard> = listOfNotNull(
     formatCard(context, input),
     decoderCard(context, input),
     resamplerCard(context, input),
-    if (input.castingTo == null) dspCard(context, input) else StatCard("", emptyList()),
+    if (input.castingTo == null) dspCard(context, input) else null,
     outputCard(context, input),
 ).filter { it.lines.isNotEmpty() }
 
@@ -92,7 +92,7 @@ private fun formatCard(c: Context, input: StatsInput): StatCard {
             containerName(d.containerMime)?.let { c.t(R.string.pc_stat_container) to it },
             c.t(R.string.pc_stat_media_id) to input.mediaId,
             input.from?.matchedId?.let { c.t(R.string.pc_stat_matched_as) to "${input.from.name} #$it" },
-            c.t(R.string.pc_stat_volume) to "${(input.playerVolume * 100).roundToInt()}%",
+            if (input.castingTo == null) c.t(R.string.signal_volume) to "${(input.playerVolume * 100).roundToInt()}%" else null,
             input.youtubeFormat?.loudnessDb?.let { c.t(R.string.pc_stat_loudness) to String.format(Locale.US, "%+.1f dB", it) },
             fileSize?.let { c.t(R.string.pc_stat_file_size) to megabytes(it) },
         ),
@@ -161,6 +161,7 @@ private fun dspCard(c: Context, input: StatsInput): StatCard {
         c.t(R.string.pc_stat_reverb).takeIf { e.reverb },
         c.t(R.string.pc_stat_loudness).takeIf { e.loudness },
         c.t(R.string.pc_stat_volume_curve).takeIf { e.volumeCurve },
+        c.t(R.string.pc_stat_normalization).takeIf { e.normalize },
         e.transitions,
         c.t(R.string.pc_stat_skip_silence).takeIf { e.skipSilence },
         c.t(R.string.pc_stat_haptics).takeIf { e.haptics },
@@ -173,7 +174,6 @@ private fun dspCard(c: Context, input: StatsInput): StatCard {
             d.outputSampleRate?.let { c.t(R.string.pc_stat_sample_rate) to kHz(it) },
             c.t(R.string.signal_config) to chain.joinToString(", ").ifEmpty { "—" },
             line(c.t(R.string.pc_stat_dither), c.t(R.string.pc_stat_dither_tpdf).takeIf { d.dithered }),
-            line(c.t(R.string.pc_stat_normalization), c.t(R.string.pc_stat_on).takeIf { e.normalize }),
             when {
                 floatPath -> c.t(R.string.pc_stat_hires_path) to c.t(R.string.pc_stat_hires_float)
                 e.hiResWanted && !e.floatAllowed -> c.t(R.string.pc_stat_hires_path) to c.t(R.string.pc_stat_hires_paused)
@@ -202,6 +202,7 @@ private fun outputCard(c: Context, input: StatsInput): StatCard {
                     .takeIf { it.isNotEmpty() }?.let { c.t(R.string.pc_stat_takes_up_to) to it.joinToString(" · ") }
             },
             input.passthrough,
+            c.t(R.string.signal_end) to c.t(R.string.signal_unknown),
             d.outputEncoding?.let { enc ->
                 c.t(R.string.pc_stat_audio_track) to listOfNotNull(pcmShort(c, enc), d.outputSampleRate?.let(::kHz), channelCountOf(d.outputChannelConfig)?.let { n -> channelName(c, n) }).joinToString(" · ")
             },

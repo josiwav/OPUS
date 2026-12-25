@@ -145,14 +145,14 @@ internal class ModuleLooks(private val context: Context) {
                 "$label · $before${display(requested)}"
             }
 
-        const val HoldsKey = "held"
+        private const val HoldsKey = "held"
 
-        inline fun <reified E : Enum<E>> enumName(raw: String): String? =
+        private inline fun <reified E : Enum<E>> enumName(raw: String): String? =
             raw.trim().uppercase().takeIf { name -> enumValues<E>().any { it.name == name } }
 
-        fun bool(raw: String): Boolean? = raw.trim().lowercase().toBooleanStrictOrNull()
+        private fun bool(raw: String): Boolean? = raw.trim().lowercase().toBooleanStrictOrNull()
 
-        fun number(raw: String, range: ClosedFloatingPointRange<Float>): Float? = raw.trim().toFloatOrNull()?.takeIf { it in range }
+        private fun number(raw: String, range: ClosedFloatingPointRange<Float>): Float? = raw.trim().toFloatOrNull()?.takeIf { it in range }
 
         private val Settings: Map<String, Setting<*>> = mapOf(
             LookSetting.PLAYER_STYLE to Setting(PlayerStyleKey) { PlayerStyle.fromStored(it.trim().uppercase())?.modernStyle?.name },
