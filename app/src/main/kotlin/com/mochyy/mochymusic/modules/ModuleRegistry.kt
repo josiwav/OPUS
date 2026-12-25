@@ -492,12 +492,16 @@ class ModuleRegistry @Inject constructor(
 
     fun install(ready: LinkCheck.Ready, expectedId: String? = null): String? {
         ready.code?.let { return installCode(ready, it, expectedId) }
-        val manifest = requireNotNull(WebModuleManifest.parse(ready.manifestText))
+        val manifest = WebModuleManifest.parse(ready.manifestText) ?: return null
         val base = ready.base
         if (base != null && !ModuleUrlGuard.isSafeRemoteUrl(base)) return null
         val newId = if (base != null) WebModuleManifest.idFor(base, manifest) else LocalModule.idFor(manifest)
         if (expectedId != null && newId != expectedId) return null
-        val files = ready.zip?.let { SkinFiles.unpack(context, it, newId, ready.zipRoot) }
+        val files = try {
+            ready.zip?.let { SkinFiles.unpack(context, it, newId, ready.zipRoot) }
+        } catch (_: Exception) {
+            return null
+        }
         if (ready.zip == null) SkinFiles.delete(context, newId)
         val (module, origin) = if (base != null) {
             WebModule(base, manifest, context.resources, files) to ModuleOrigin.Web(base)
@@ -531,7 +535,11 @@ class ModuleRegistry @Inject constructor(
         val installed = CodeModules.install(context, key, apk, expectedId = expectedId) ?: return null
         val id = installed.module.info.id
         // unpack pictures, fonts, shaders and surface data files sitting beside module.apk in the zip
-        val files = ready.zip?.let { SkinFiles.unpack(context, it, id, ready.zipRoot) }
+        val files = try {
+            ready.zip?.let { SkinFiles.unpack(context, it, id, ready.zipRoot) }
+        } catch (_: Exception) {
+            return null
+        }
         val fresh = CodeSkinModule.wrap(installed.module, manifest, files, CodeModules.nativeDir(context, installed.folder))
         synchronized(this) {
             val saved = savedCodeModules().filter { it.optString("id") != id }
