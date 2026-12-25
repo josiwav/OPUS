@@ -72,7 +72,10 @@ internal class ModuleLooks(private val context: Context) {
                 val hold = held[name]
                 // the same as last time and the user has changed it by hand since: theirs stays until a look asks for something new
                 if (hold != null && hold.wanted == value) return@forEach
-                held[name] = Hold(own = if (hold != null) hold.own else setting.read(prefs), wanted = value)
+                // A manual edit while A is active must survive applying B and disabling both.
+                val current = setting.read(prefs)
+                val own = if (hold != null && current == hold.wanted) hold.own else current
+                held[name] = Hold(own = own, wanted = value)
                 setting.write(prefs, raw)
             }
         }
@@ -126,7 +129,22 @@ internal class ModuleLooks(private val context: Context) {
         }
     }
 
-    private companion object {
+    companion object {
+        /** Same allowlist and normalization as sync. Never echo arbitrary module strings. */
+        fun preview(values: Map<String, String>, prefs: Preferences): List<String> =
+            Settings.mapNotNull { (name, setting) ->
+                val requested = setting.normalise(values[name]) ?: return@mapNotNull null
+                val current = setting.read(prefs)
+                fun display(value: String): String = when (name) {
+                    LookSetting.BLUR -> (value != "true").toString()
+                    LookSetting.ACCENT_COLOR -> value.toIntOrNull()?.let { "#%08X".format(it) } ?: "—"
+                    else -> value.replace('_', ' ').lowercase()
+                }
+                val label = name.replace(Regex("([a-z])([A-Z])"), "$1 $2").lowercase().replaceFirstChar { it.uppercase() }
+                val before = current?.takeIf { it != requested }?.let { display(it) + " → " }.orEmpty()
+                "$label · $before${display(requested)}"
+            }
+
         const val HoldsKey = "held"
 
         inline fun <reified E : Enum<E>> enumName(raw: String): String? =
@@ -136,7 +154,7 @@ internal class ModuleLooks(private val context: Context) {
 
         fun number(raw: String, range: ClosedFloatingPointRange<Float>): Float? = raw.trim().toFloatOrNull()?.takeIf { it in range }
 
-        val Settings: Map<String, Setting<*>> = mapOf(
+        private val Settings: Map<String, Setting<*>> = mapOf(
             LookSetting.PLAYER_STYLE to Setting(PlayerStyleKey) { PlayerStyle.fromStored(it.trim().uppercase())?.modernStyle?.name },
             LookSetting.HOME_STYLE to Setting(HomeStyleKey) { if (it.trim().equals("MOCHYY", ignoreCase = true)) HomeStyle.HOP_IN.name else enumName<HomeStyle>(it) },
             LookSetting.PLAYLIST_STYLE to Setting(PlaylistStyleKey) { enumName<PlaylistStyle>(it) },

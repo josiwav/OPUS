@@ -32,6 +32,8 @@ internal class MixerPass private constructor(
     override val capacityFrames = track.bufferSizeInFrames.toLong()
 
     @Volatile private var failure: String? = null
+    @Volatile private var verified = false
+    override val readyToReport: Boolean get() = verified && failure == null
     private var nextCheck = 0L
     private var lastHead = 0L
     private var wraps = 0L
@@ -59,6 +61,7 @@ internal class MixerPass private constructor(
 
     override fun play() {
         check()
+        verified = false
         track.play()
         // the route settles a moment after play, so the first look is a little later
         nextCheck = SystemClock.elapsedRealtime() + FirstCheckMs
@@ -106,8 +109,12 @@ internal class MixerPass private constructor(
         val now = SystemClock.elapsedRealtime()
         if (track.playState != AudioTrack.PLAYSTATE_PLAYING || now < nextCheck) return
         nextCheck = now + CheckMs
-        val routed = track.routedDevice
-        if (routed?.id != device.id || audio.getPreferredMixerAttributes(AudioOutputs.MediaAttributes, device) != mixer) {
+        val matches = runCatching {
+            track.routedDevice?.id == device.id &&
+                audio.getPreferredMixerAttributes(AudioOutputs.MediaAttributes, device) == mixer
+        }.getOrDefault(false)
+        verified = matches
+        if (!matches) {
             failure = "the dac isn't bit-perfect any more"
             throw PassFailure(failure!!)
         }

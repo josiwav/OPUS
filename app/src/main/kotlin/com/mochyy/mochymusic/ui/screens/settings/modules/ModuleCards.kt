@@ -101,6 +101,20 @@ internal fun EnableCard(entry: ModuleEntry, onChange: (Boolean) -> Unit) {
             )
             AppSwitch(checked = on, onCheckedChange = onChange, enabled = signedIn)
         }
+        if (entry.adds(ModuleFeature.Look)) {
+            val look = (entry.module as? com.mochyy.mochymusic.module.LookModule)?.look
+            if (!look.isNullOrEmpty()) {
+                val prefs = com.mochyy.mochymusic.utils.PreferencesCache.snapshot.value
+                val lines = androidx.compose.runtime.remember(look, prefs) {
+                    com.mochyy.mochymusic.modules.ModuleLooks.preview(look, prefs)
+                }
+                if (lines.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.look_changes), fontWeight = FontWeight.SemiBold, color = OpusForeground)
+                    Text(lines.joinToString("\n"), fontSize = 14.sp, lineHeight = 21.sp, color = OpusForeground)
+                }
+            }
+        }
         val detail = if (needsAccount && !signedIn) stringResource(R.string.module_use_sign_in_first) else what.joinToString(" ")
         if (detail.isNotBlank()) {
             Spacer(Modifier.height(8.dp))

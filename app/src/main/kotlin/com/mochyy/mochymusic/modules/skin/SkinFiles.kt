@@ -46,5 +46,5 @@ internal object SkinFiles {
     private val Images = setOf("png", "jpg", "jpeg", "webp", "gif")
     internal val SurfaceAssetKinds = setOf("wad", "pk3", "wl6", "wl1", "pak", "rom", "gb", "gbc", "gba", "nes", "sfc", "smc", "ch8", "dat", "bin")
     // eel is an audio module's liveprog scripts; the mixer runs them sandboxed, away from files
-    private val Kinds = Images + setOf( "ttf", "otf", "agsl", "sksl", "eel") + SurfaceAssetKinds
+    private val Kinds = Images + setOf("ttf", "otf", "agsl", "sksl", "eel") + SurfaceAssetKinds
 }

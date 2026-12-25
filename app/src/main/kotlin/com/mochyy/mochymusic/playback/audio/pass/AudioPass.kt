@@ -224,7 +224,9 @@ class AudioPass(context: Context, private val outputs: AudioOutputs) {
 
     internal fun playing(transport: PassTransport, sourceBits: Int, source: Format?, exact: Boolean) {
         if (active !== transport || !engaged) return
-        _status.value = Status.Playing(mode, transport.deviceName, transport.sampleRate, transport.bits, sourceBits, isLossless(source), exact)
+        val depth = transport.significantBits
+        _status.value = Status.Playing(mode, transport.deviceName, transport.sampleRate, depth, sourceBits,
+            isLossless(source), exact && depth >= sourceBits)
     }
 
     /** right after the direct driver lets go, android hasn't taken the dac back yet; a normal song started then would play from the speaker */

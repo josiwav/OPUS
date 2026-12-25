@@ -16,4 +16,6 @@
     <string name="lens_restore">Restore previous material</string>
     <string name="signal_simulation">Simulation</string>
     <string name="signal_changed">PCM changed before output to %1$s</string>
+    <string name="look_changes">Requested appearance settings</string>
+    <string name="signal_default_rate">Android default rate</string>
 </resources>

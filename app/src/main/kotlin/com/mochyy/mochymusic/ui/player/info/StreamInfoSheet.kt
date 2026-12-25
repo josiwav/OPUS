@@ -2,8 +2,6 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
-import android.content.Context
-import android.media.AudioManager
 import android.media.MediaCodecList
 import android.os.Build
 import androidx.compose.animation.animateContentSize

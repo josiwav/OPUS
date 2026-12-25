@@ -105,8 +105,8 @@ fun AudioPassScreen(navController: NavController) {
     val canRestore by remember(service) { service?.canRestorePassBlockers ?: MutableStateFlow(false) }.collectAsState(initial = false)
 
     // the dac's details come from binder calls, so they're read off the main thread whenever the outputs change
-    var dac by remember { mutableStateOf<UsbDacDetails?>(null) }
-    var mixerRate by remember { mutableStateOf<Int?>(null) }
+    var dac by remember(devices) { mutableStateOf<UsbDacDetails?>(null) }
+    var mixerRate by remember(devices) { mutableStateOf<Int?>(null) }
     LaunchedEffect(devices) {
         val (details, rate) = withContext(Dispatchers.IO) { UsbDacReader.read(context) to UsbDacReader.mixerRate() }
         dac = details
@@ -115,7 +115,11 @@ fun AudioPassScreen(navController: NavController) {
     val bluetooth = rememberBluetoothCodec()
     val codecState by bluetooth.state.collectAsState()
 
-    val activeKind = devices.firstOrNull { it.isActive }?.kind
+    val cast = service?.castConnectionHandler
+    val casting by remember(cast) { cast?.isCasting ?: MutableStateFlow(false) }.collectAsState()
+    val route = com.mochyy.mochymusic.ui.player.info.observedRoute(service, casting)
+    val observed = devices.firstOrNull { it.id == route }
+    val activeKind = observed?.kind ?: devices.firstOrNull { it.isActive }?.kind
     val plugged = dac
     val shown = when {
         activeKind == AudioOutputs.Kind.BLUETOOTH -> Shown.Bluetooth(codecState)
@@ -137,8 +141,9 @@ fun AudioPassScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
     ) {
         AudioSummary(
-            label = stringResource(R.string.audiopass_info_output),
-            value = subtitleFor(shown),
+            label = stringResource(R.string.signal_observed),
+            value = observed?.let { com.mochyy.mochymusic.ui.player.info.deviceName(context, it) }
+                ?: stringResource(R.string.signal_unknown),
             description = null,
             icon = R.drawable.podium_audio_output,
         )
@@ -220,20 +225,12 @@ private fun rememberBluetoothCodec(): BluetoothCodecWatcher {
     return watcher
 }
 
-@Composable
-private fun subtitleFor(shown: Shown): String = when (shown) {
-    is Shown.Dac -> stringResource(R.string.audiopass_joined, shown.details.name, stringResource(R.string.audiopass_kind_usb))
-    is Shown.Bluetooth -> stringResource(R.string.audiopass_status_bluetooth)
-    Shown.Wired -> stringResource(R.string.audiopass_value_jack)
-    Shown.Nothing -> stringResource(R.string.audiopass_kind_speaker)
-}
-
 // ---- status ------------------------------------------------------------------------------
 
 @Composable
 private fun StatusCard(shown: Shown, mixerRate: Int?, onPermission: () -> Unit) {
     val status = when (shown) {
-        is Shown.Dac -> if (shown.details.androidOutput) R.string.audiopass_status_connected else R.string.audiopass_status_driven
+        is Shown.Dac -> R.string.audiopass_status_connected
         is Shown.Bluetooth -> R.string.audiopass_status_bluetooth
         Shown.Wired -> R.string.audiopass_status_wired
         Shown.Nothing -> R.string.audiopass_status_none
@@ -257,13 +254,13 @@ private fun StatusCard(shown: Shown, mixerRate: Int?, onPermission: () -> Unit) 
             is Shown.Bluetooth -> BluetoothDetails(shown.state, onPermission)
             Shown.Wired -> InfoRows(listOfNotNull(
                 stringResource(R.string.audiopass_info_output) to stringResource(R.string.audiopass_value_jack),
-                mixerRate?.let { stringResource(R.string.audiopass_info_mixer) to stringResource(R.string.audiopass_value_khz, khz(it)) },
+                mixerRate?.let { stringResource(R.string.signal_default_rate) to stringResource(R.string.audiopass_value_khz, khz(it)) },
             ))
             Shown.Nothing -> {
                 Note(stringResource(R.string.audiopass_status_none_hint))
                 mixerRate?.let {
                     Spacer(Modifier.height(12.dp))
-                    InfoRows(listOf(stringResource(R.string.audiopass_info_mixer) to stringResource(R.string.audiopass_value_khz, khz(it))))
+                    InfoRows(listOf(stringResource(R.string.signal_default_rate) to stringResource(R.string.audiopass_value_khz, khz(it))))
                 }
             }
         }
@@ -273,7 +270,7 @@ private fun StatusCard(shown: Shown, mixerRate: Int?, onPermission: () -> Unit) 
 @Composable
 private fun dacRows(dac: UsbDacDetails, mixerRate: Int?): List<Pair<String, String>> {
     val takes = listOfNotNull(
-        if (dac.rates.isEmpty()) stringResource(R.string.audiopass_value_any_rate) else stringResource(R.string.audiopass_value_khz, rateSpan(dac.rates)),
+        if (dac.rates.isEmpty()) stringResource(R.string.signal_unknown) else stringResource(R.string.audiopass_value_khz, rateSpan(dac.rates)),
         dac.bitDepths.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.audiopass_value_bits, it.joinToString("/")) },
     ).joinToString(" · ")
     val bitPerfect = when {
@@ -294,7 +291,7 @@ private fun dacRows(dac: UsbDacDetails, mixerRate: Int?): List<Pair<String, Stri
         },
         stringResource(R.string.audiopass_info_takes) to takes,
         stringResource(R.string.audiopass_info_bitperfect) to bitPerfect,
-        mixerRate?.takeIf { dac.androidOutput }?.let { stringResource(R.string.audiopass_info_mixer) to stringResource(R.string.audiopass_value_khz, khz(it)) },
+        mixerRate?.takeIf { dac.androidOutput }?.let { stringResource(R.string.signal_default_rate) to stringResource(R.string.audiopass_value_khz, khz(it)) },
         id?.let { stringResource(R.string.audiopass_info_id) to (dac.firmware?.let { fw -> stringResource(R.string.audiopass_value_firmware, id, fw) } ?: id) },
         dac.maxPowerMa?.takeIf { it > 0 }?.let { stringResource(R.string.audiopass_info_power) to stringResource(R.string.audiopass_value_power, it) },
         stringResource(R.string.audiopass_info_mic) to stringResource(if (dac.hasMic) R.string.audiopass_value_yes else R.string.audiopass_value_no),

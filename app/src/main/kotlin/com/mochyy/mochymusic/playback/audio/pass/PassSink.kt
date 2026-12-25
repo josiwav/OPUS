@@ -90,7 +90,7 @@ class PassSink(private val pass: AudioPass) : AudioSink {
         val frames = output.write(out) / frameBytes
         writtenFrames += frames
         if (playing && !transportPlaying) startPlaying(output)
-        if (frames > 0 && transportPlaying && reportPending) {
+        if (frames > 0 && transportPlaying && reportPending && output.readyToReport) {
             pass.playing(output, sourceBits, source, exact)
             reportPending = false
         }
