@@ -203,51 +203,30 @@ private fun ColumnScope.UpdateSheetContent(
     }
 
     val installed = shortVersion(BuildConfig.VERSION_NAME)
-    // the page starts under the sheet's handle now, so the ring and the first row sit that much lower
     val room = sheetHandleRoom()
     Box(Modifier.fillMaxWidth()) {
-        // centred just inside the sheet's top-right corner so its edge cuts the ring off, no size of its own so it never pushes content around
-        VersionRing(
-            text = "OPUS $installed",
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .layout { measurable, constraints ->
-                    val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = Constraints.Infinity, maxHeight = Constraints.Infinity))
-                    layout(0, 0) {
-                        placeable.place(x = (-195).dp.roundToPx(), y = (room - 134.dp).roundToPx())
-                    }
-                },
-        )
-
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = room)) {
-            val heroShape = RoundedCornerShape(18.dp)
-            val grooveInk = opusColor(Color.White.copy(alpha = 0.09f), Color.Black.copy(alpha = 0.12f))
-            Column(verticalArrangement = Arrangement.spacedBy((-12).dp)) {
+            val heroShape = RoundedCornerShape(20.dp)
+            val blue = opusColor(Color(0xFF00C6FF), Color(0xFF2563FF))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(
                     modifier = Modifier.fillMaxWidth().opusCardShadow(heroShape, radius = 8.dp, offset = 3.dp).clip(heroShape)
-                        .background(opusColor(Color(0xFF101011), Color(0xFFF6F6F7)))
-                        .border(1.dp, SettingsAppearance.edge, heroShape)
-                        .drawBehind {
-                            val center = Offset(size.width / 2, size.height * 0.54f)
-                            for (index in 1..44) {
-                                drawCircle(grooveInk, radius = index * 4.dp.toPx(), center = center, style = Stroke(0.55.dp.toPx()))
-                            }
-                        }.padding(start = 13.dp, end = 13.dp, top = 13.dp, bottom = 30.dp),
+                        .background(SettingsAppearance.card)
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0f to blue.copy(alpha = 0.18f),
+                            0.48f to Color(0xFF2563FF).copy(alpha = 0.09f),
+                            1f to Color.Transparent,
+                        ))
+                        .border(1.dp, blue.copy(alpha = 0.22f), heroShape)
+                        .padding(horizontal = 14.dp, vertical = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Box(
-                        modifier = Modifier.size(60.dp).opusCardShadow(RoundedCornerShape(17.dp), radius = 9.dp, offset = 4.dp)
-                            .clip(RoundedCornerShape(17.dp)).background(Color(0xFF30323D)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_mochy_mark),
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(34.dp),
-                        )
-                    }
+                    androidx.compose.foundation.Image(
+                        painter = painterResource(R.drawable.opus_isotipo),
+                        contentDescription = null,
+                        modifier = Modifier.size(72.dp),
+                    )
                     Text(
                         stringResource(R.string.app_name),
                         fontSize = 16.sp,
@@ -268,7 +247,7 @@ private fun ColumnScope.UpdateSheetContent(
                     state = state,
                     onUpdate = { popup.showUpdateDetailSheet(it) },
                     onRetry = checkAgain,
-                    modifier = Modifier.padding(horizontal = 11.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
 
@@ -291,7 +270,7 @@ private fun ColumnScope.UpdateSheetContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 10.dp),
             )
             Spacer(Modifier.height(8.dp))
-            val actionsShape = RoundedCornerShape(15.dp)
+            val actionsShape = RoundedCornerShape(16.dp)
             Column(
                 Modifier.opusCardShadow(actionsShape, radius = 7.dp, offset = 3.dp)
                     .clip(actionsShape).background(SettingsAppearance.card)
@@ -384,14 +363,14 @@ private fun UpdateStatusCard(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier.fillMaxWidth()
             .opusCardShadow(shape)
             .clip(shape)
             .background(SettingsAppearance.card)
             .border(1.dp, SettingsAppearance.edge, shape)
-            .padding(horizontal = 13.dp, vertical = 9.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         AnimatedContent(
             targetState = state,
@@ -524,7 +503,7 @@ private fun ActionRow(
             spin.animateTo(rest, spring(dampingRatio = 0.7f, stiffness = 300f))
         }
     }
-    val tileShape = RoundedCornerShape(15.dp)
+    val tileShape = RoundedCornerShape(16.dp)
     val tile = if (grouped) Modifier else Modifier.opusCardShadow(tileShape)
         .clip(tileShape).background(SettingsAppearance.card).border(1.dp, SettingsAppearance.edge, tileShape)
     val iconColor = if (accent == Color.Unspecified) contentColor else accent
@@ -533,7 +512,7 @@ private fun ActionRow(
         modifier = Modifier
             .pressBounce(interaction, pressedScale = 0.97f)
             .fillMaxWidth()
-            .heightIn(min = if (grouped) 52.dp else 48.dp)
+            .heightIn(min = if (grouped) 56.dp else 52.dp)
             .then(tile)
             .clickable(enabled = enabled, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp),
@@ -542,8 +521,8 @@ private fun ActionRow(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .graphicsLayer { alpha = contentAlpha }
-                .size(25.dp)
-                .clip(RoundedCornerShape(7.dp))
+                .size(32.dp)
+                .clip(RoundedCornerShape(10.dp))
                 .background(if (accent == Color.Unspecified) SettingsAppearance.iconPlate else accent.copy(alpha = 0.14f)),
         ) {
             Icon(
@@ -551,14 +530,14 @@ private fun ActionRow(
                 contentDescription = null,
                 tint = iconColor,
                 modifier = Modifier
-                    .size(15.dp)
+                    .size(18.dp)
                     .graphicsLayer { rotationZ = spin.value },
             )
         }
         Spacer(Modifier.width(10.dp))
         Text(
             label,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             color = (if (grouped) contentColor else iconColor).copy(alpha = contentAlpha),
             maxLines = 1,

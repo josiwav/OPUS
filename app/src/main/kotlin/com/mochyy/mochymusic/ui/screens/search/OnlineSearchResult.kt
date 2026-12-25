@@ -100,6 +100,8 @@ import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.extensions.togglePlayPause
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.mochyy.mochymusic.playback.queues.YouTubeAlbumRadio
+import com.mochyy.mochymusic.playback.queues.YouTubePlaylistQueue
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.RoundedHighlight
 import com.mochyy.mochymusic.ui.component.SongSwipeBox
@@ -284,6 +286,19 @@ fun OnlineSearchResult(
                                     isActive = active,
                                     isPlaying = active && isPlaying,
                                     onClick = { onItemClick(top) },
+                                    onPlay = {
+                                        when (top) {
+                                            is AlbumItem -> {
+                                                RecentSearches.add(recentContext, top)
+                                                playerConnection.playQueue(YouTubeAlbumRadio(top))
+                                            }
+                                            is PlaylistItem -> {
+                                                RecentSearches.add(recentContext, top)
+                                                playerConnection.playQueue(YouTubePlaylistQueue(top.id, top.title))
+                                            }
+                                            else -> onItemClick(top)
+                                        }
+                                    },
                                     onLongClick = { onItemLongClick(top) },
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
@@ -489,6 +504,7 @@ private fun TopResultCard(
     isActive: Boolean,
     isPlaying: Boolean,
     onClick: () -> Unit,
+    onPlay: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -602,14 +618,14 @@ private fun TopResultCard(
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(Color.White)
-                        .clickable(onClick = onClick),
+                        .clickable(onClick = onPlay),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         painter = painterResource(
                             if (isActive && isPlaying) R.drawable.podium_pause else R.drawable.podium_play
                         ),
-                        contentDescription = null,
+                        contentDescription = stringResource(if (isActive && isPlaying) R.string.pause else R.string.play),
                         tint = Color.Black,
                         modifier = Modifier.size(19.dp),
                     )

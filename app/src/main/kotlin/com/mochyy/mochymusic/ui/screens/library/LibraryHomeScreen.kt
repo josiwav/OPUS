@@ -190,15 +190,14 @@ fun LibraryHomeScreen(
                     )
                 }
             },
-            bottomInset = bottomInset,
+            bottomInset = bottomInset + 24.dp,
         ) {
             item(key = "tabs") {
                 LibraryTabChips(
                     selected = tab,
                     onSelect = { tab = it },
-                    modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
                 )
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             if (query.text.isNotBlank()) {
@@ -249,9 +248,9 @@ fun LibraryHomeScreen(
                     item(key = "library_shortcuts") {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding).padding(top = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 OpusLibraryShortcut(
                                     R.drawable.history, stringResource(R.string.history),
                                     { tab = LibraryTab.History }, Modifier.weight(1f),
@@ -261,7 +260,7 @@ fun LibraryHomeScreen(
                                     { openTransfer(TransferKind.Downloads) }, Modifier.weight(1f),
                                 )
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 OpusLibraryShortcut(
                                     R.drawable.playlist_add, stringResource(R.string.import_playlist),
                                     openImportSheet, Modifier.weight(1f),
@@ -441,7 +440,7 @@ private fun LazyListScope.libraryAllTab(
                 ),
             ),
         )
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(14.dp))
     }
 
     if (songs.isNotEmpty()) {
@@ -453,7 +452,7 @@ private fun LazyListScope.libraryAllTab(
                 onClick = { navController.navigate("library/added") },
                 modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(14.dp))
         }
     }
 
@@ -509,7 +508,7 @@ private fun playShelf(
 
 @Composable
 internal fun OpusLibraryIcon(icon: Int) {
-    Icon(painterResource(icon), contentDescription = null, tint = OpusAccentForeground, modifier = Modifier.size(18.dp))
+    Icon(painterResource(icon), contentDescription = null, tint = OpusAccentForeground, modifier = Modifier.size(22.dp))
 }
 
 @Composable
@@ -524,13 +523,13 @@ private fun OpusLibraryShortcut(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 42.dp)
+            .heightIn(min = 56.dp)
             .clip(shape)
             .background(LibraryCardSurface)
             .border(1.dp, LibraryCardBorder, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OpusLibraryIcon(icon)

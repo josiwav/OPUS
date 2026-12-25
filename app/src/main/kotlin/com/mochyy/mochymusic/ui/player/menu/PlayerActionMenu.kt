@@ -470,14 +470,18 @@ internal fun PlayerQuickAction(
     enabled: Boolean,
     selected: Boolean = false,
 ) {
+    val accent = com.mochyy.mochymusic.LocalArtworkColor.current
     val surface = if (selected) {
-        opusColor(Color(0xFF402731), Color(0xFFFBE9ED))
+        val base = com.mochyy.mochymusic.ui.theme.artworkForeground(accent)
+        com.mochyy.mochymusic.ui.theme.readableArtworkColor(
+            androidx.compose.ui.graphics.lerp(base, accent, 0.17f), base, accent,
+        )
     } else {
         CollectionMenuCard
     }
     val ink = when {
         !enabled -> OpusSecondaryForeground.copy(alpha = 0.65f)
-        selected -> opusColor(Color(0xFFFFA5BA), Color(0xFF952747))
+        selected -> accent
         else -> OpusForeground
     }
     Column(

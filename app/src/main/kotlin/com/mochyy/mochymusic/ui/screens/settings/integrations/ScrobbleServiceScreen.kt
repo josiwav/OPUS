@@ -168,32 +168,28 @@ private fun ScrobbleHeader(site: ScrobbleSite) {
         ScrobbleSite.LIBREFM -> Color(0xFFC1392C)
         ScrobbleSite.LISTENBRAINZ -> Color(0xFF6558B2)
     }
-    val ring = opusColor(accent.copy(alpha = 0.24f), accent.copy(alpha = 0.15f))
     val backgroundTint = opusColor(accent.copy(alpha = 0.14f), accent.copy(alpha = 0.085f))
     val shape = RoundedCornerShape(17.dp)
     val logoShape = RoundedCornerShape(15.dp)
-    Column(
+    androidx.compose.foundation.layout.Row(
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().opusCardShadow(shape).clip(shape)
             .background(SettingsAppearance.card)
             .background(Brush.linearGradient(listOf(backgroundTint, Color.Transparent)))
             .border(1.dp, SettingsAppearance.edge, shape)
-            .drawBehind {
-                val center = Offset(size.width * 0.87f, size.height * 0.30f)
-                for (index in 1..11) {
-                    drawCircle(ring, radius = index * 8.dp.toPx(), center = center, style = Stroke(0.8.dp.toPx()))
-                }
-                drawCircle(ring, radius = 4.dp.toPx(), center = center)
-            }.padding(start = 18.dp, end = 18.dp, top = 20.dp, bottom = 18.dp),
+            .padding(16.dp),
     ) {
         Image(
             painterResource(logo),
             contentDescription = null,
             modifier = Modifier.size(58.dp).opusCardShadow(logoShape, radius = 8.dp, offset = 4.dp, opacity = 0.10f).clip(logoShape),
         )
-        Spacer(Modifier.height(20.dp))
-        Text(site.label, style = MaterialTheme.typography.headlineLarge, fontSize = 34.sp, lineHeight = 38.sp,
-            fontWeight = FontWeight.Bold, color = OpusForeground)
-        Text(stringResource(R.string.scrobble_page_subtitle), style = MaterialTheme.typography.bodyMedium, color = OpusSecondaryForeground)
+        Column(Modifier.padding(start = 15.dp)) {
+            Text(site.label, style = MaterialTheme.typography.headlineLarge, fontSize = 24.sp, lineHeight = 28.sp,
+                fontWeight = FontWeight.Bold, color = OpusForeground)
+            Text(stringResource(R.string.scrobble_page_subtitle), style = MaterialTheme.typography.bodyMedium,
+                color = OpusSecondaryForeground)
+        }
     }
 }
 

@@ -1,6 +1,6 @@
 // ProfileScreen.kt
 //
-// The Mochy page. A dark header holds the profile ID card over a dot grid, with a giant MOCHY
+// The Mochy page. A dark header holds the profile ID card over a banner gradient, with a giant MOCHY
 // column sliding up the right edge. Pull the header down and it fills the screen, the card flips to
 // a scratch-off barcode, and scratching it opens the month's recap (ui/screens/recap) - which hands
 // back to this header when it's done. Below: listening time (into Stats), version, settings.
@@ -242,10 +242,16 @@ private enum class HeaderStage { Collapsed, Pulling, Expanding, Expanded, Scanni
 @Composable
 fun ProfileScreen(navController: NavController) {
     val pageBackground = opusColor(Color(0xFF0B0B0C), Color(0xFFFDFDFD))
-    val headerBackground = pageBackground
     val expandedBackground = opusColor(StoryDark, OpusPanel)
-    val headerDotColor = opusColor(HeaderDots, Color(0xFF9EA1AB).copy(alpha = 0.17f))
-    val expandedDots = opusColor(StoryDots, Color(0xFF9EA1AB).copy(alpha = 0.20f))
+    val bannerTone by com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor(
+        "android.resource://${LocalContext.current.packageName}/${R.drawable.opus_profile_cover}",
+    )
+    val headerTint = lerp(bannerTone ?: pageBackground, Color(0xFF008FFA), 0.13f)
+    val headerGradient = Brush.verticalGradient(
+        0f to lerp(pageBackground, headerTint, 0.44f),
+        0.52f to lerp(pageBackground, headerTint, 0.21f),
+        1f to pageBackground,
+    )
     val context = LocalContext.current
     val database = LocalDatabase.current
     val density = LocalDensity.current
@@ -504,7 +510,7 @@ fun ProfileScreen(navController: NavController) {
             val cardH = cardW / OpusCredentialAspect
             val coverH = cardW / ProfileCoverAspect
             val avatarSize = with(density) { (cardW.toDp() * 0.246f).coerceAtMost(94.dp) }
-            val coverSectionHeight = coverH + with(density) { (140.dp * fontScale.coerceAtLeast(1f)).toPx() }
+            val coverSectionHeight = coverH + with(density) { (126.dp * fontScale.coerceAtLeast(1f)).toPx() }
             androidx.compose.runtime.SideEffect {
                 collapsedCoverHeight = coverSectionHeight
                 collapsedTextureHeight = coverH
@@ -606,13 +612,15 @@ fun ProfileScreen(navController: NavController) {
                                 }
                             }
                             .then(if (landscape) Modifier.clipEndRounded(cornerPx) else Modifier.clipBottomRounded { cornerPx * (1f - expand) })
-                            .drawBehind { drawRect(lerp(headerBackground, expandedBackground, expand)) }
+                            .drawBehind {
+                                drawRect(headerGradient)
+                                drawRect(expandedBackground, alpha = expand.coerceIn(0f, 1f))
+                            }
                             .then(
                                 if (landscape || stage != HeaderStage.Collapsed && expand > 0.16f) {
                                     Modifier.giantText(giant, time, measurer, centerY = { windowHeight / 2f - rootOnScreen.y })
                                 } else Modifier
-                            )
-                            .recapDots(color = { lerp(headerDotColor, expandedDots, expand) }),
+                            ),
                     ) {
                         // the card: tilts with the finger, drifts a little on its own, flips to the barcode
                         val showBack by remember { derivedStateOf { flip.value >= 0.5f } }

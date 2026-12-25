@@ -176,13 +176,13 @@ private fun PlaylistAction(
     primary: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val accent = libraryCollectionAccent(LibraryCollectionDesign.Playlists)
+    val accent = com.mochyy.mochymusic.ui.theme.opusColor(Color.White, Color.Black)
     val shape = RoundedCornerShape(10.dp)
     val fill = if (primary) accent else com.mochyy.mochymusic.ui.theme.opusColor(
         Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.75f),
     )
     val foreground = if (primary) {
-        com.mochyy.mochymusic.ui.theme.opusColor(Color(0xFF30171A), Color.White)
+        com.mochyy.mochymusic.ui.theme.opusColor(Color.Black, Color.White)
     } else com.mochyy.mochymusic.ui.theme.opusColor(
         com.mochyy.mochymusic.ui.theme.OpusForeground, Color(0xFF0B0F1A),
     )

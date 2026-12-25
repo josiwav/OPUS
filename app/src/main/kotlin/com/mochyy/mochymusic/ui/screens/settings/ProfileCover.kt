@@ -77,6 +77,20 @@ internal fun ProfileCover(
                 .background(Color(0xFF141414)),
         )
         Box(
+            Modifier.fillMaxWidth().heightIn(min = coverHeight, max = coverHeight)
+                .clip(shape)
+                .background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.74f), Color.Transparent)))
+                .padding(start = 18.dp, end = 16.dp, bottom = avatarSize * 0.20f),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                greeting, color = Color.White, fontFamily = InterFontFamily, fontSize = 32.sp,
+                lineHeight = 35.sp, fontWeight = FontWeight.Bold, maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.graphicsLayer { alpha = partsAlpha() },
+            )
+        }
+        Box(
             Modifier
                 .offset(x = avatarSize * 0.10f, y = coverHeight - avatarSize * 0.36f)
                 .size(avatarSize)
@@ -113,10 +127,9 @@ internal fun ProfileCover(
         }
 
         Column(
-            Modifier.padding(start = avatarSize * 1.23f, top = coverHeight + 12.dp, end = 6.dp),
+            Modifier.padding(start = avatarSize * 1.23f, top = coverHeight + 7.dp, end = 6.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Text(greeting, color = OpusSecondaryForeground, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     text = username.ifBlank { stringResource(R.string.profile_greeting_fallback) },

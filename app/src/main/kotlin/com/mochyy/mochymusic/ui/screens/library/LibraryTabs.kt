@@ -70,97 +70,19 @@ enum class LibraryTab(val labelRes: Int, val shelf: LibraryShelfKind? = null) {
 internal val LibraryActionInk: Color
     @Composable get() = opusColor(Color(0xFF9DC8FF), Color(0xFF2254AB))
 
-/** The six filters share two segmented rows on phones. Each label can wrap independently. */
 @Composable
 fun LibraryTabChips(
     selected: LibraryTab,
     onSelect: (LibraryTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BoxWithConstraints(modifier.fillMaxWidth().selectableGroup()) {
-        val fontScale = LocalDensity.current.fontScale
-        val fittingTabs = (maxWidth / (86.dp * fontScale)).toInt()
-        val columns = when {
-            maxWidth >= 640.dp && fittingTabs >= 6 -> 6
-            fittingTabs >= 3 -> 3
-            fittingTabs >= 2 -> 2
-            else -> 1
-        }
-        val track = opusColor(Color(0xFF28282E), Color(0xFFE7E7ED))
-        val edge = opusColor(Color(0xFF3A3A3E), Color(0xFFD6D6DC))
-        val shape = RoundedCornerShape(11.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            LibraryTab.entries.chunked(columns).forEachIndexed { rowIndex, tabs ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min)
-                        .background(track, shape)
-                        .border(0.5.dp, edge, shape)
-                        .padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    tabs.forEachIndexed { index, tab ->
-                        val weight = if (columns == 3 && rowIndex == 0) {
-                            when (index) {
-                                0 -> 0.21f
-                                1 -> 0.50f
-                                else -> 0.29f
-                            }
-                        } else {
-                            1f
-                        }
-                        LibraryTabChip(tab, tab == selected, onSelect, Modifier.weight(weight).fillMaxHeight())
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LibraryTabChip(
-    tab: LibraryTab,
-    isSelected: Boolean,
-    onSelect: (LibraryTab) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val selection = opusColor(Color(0xFF1E1E20), Color.White)
-    val selectionEdge = opusColor(Color(0xFF3B3B41), Color(0xFFE5E6EB))
-    val shape = RoundedCornerShape(7.dp)
-    val background by animateColorAsState(
-        targetValue = if (isSelected) selection else Color.Transparent,
-        animationSpec = tween(220),
-        label = "libraryTabChip",
+    com.mochyy.mochymusic.ui.screens.search.SearchCategoryRow(
+        categories = LibraryTab.entries.map { stringResource(it.labelRes) },
+        selectedIndex = selected.ordinal,
+        onSelect = { onSelect(LibraryTab.entries[it]) },
+        modifier = modifier,
+        segmented = true,
     )
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .heightIn(min = 26.dp)
-            .then(if (isSelected) Modifier.opusCardShadow(shape, radius = 3.dp, offset = 1.dp) else Modifier)
-            .clip(shape)
-            .background(background)
-            .then(if (isSelected) Modifier.border(0.5.dp, selectionEdge, shape) else Modifier)
-            .selectable(
-                selected = isSelected,
-                role = Role.Tab,
-                interactionSource = remember { MutableInteractionSource() },
-                indication = RemoteFocus,
-                onClick = { onSelect(tab) },
-            )
-            .padding(horizontal = 3.dp, vertical = 3.dp),
-    ) {
-        Text(
-            text = stringResource(tab.labelRes),
-            color = if (isSelected) LibraryActionInk else opusColor(Color(0xFFC6C6CC), Color(0xFF45454F)),
-            fontFamily = InterFontFamily,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
-            letterSpacing = 0.sp,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-            textAlign = TextAlign.Center,
-        )
-    }
 }
 
 /** "ALL MUSIC", "PLAYLISTS": a small caps label over a group of cards. */
@@ -235,7 +157,7 @@ internal fun LibraryShelfSummary(songs: LibraryCardEntry, collections: List<Libr
     val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding).height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         LibraryCategoryCard(
             title = songs.title,
@@ -256,7 +178,7 @@ internal fun LibraryShelfSummary(songs: LibraryCardEntry, collections: List<Libr
                     HorizontalDivider(Modifier.padding(horizontal = 10.dp), color = SettingsAppearance.divider)
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 51.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
                         .clickable(role = Role.Button, onClick = entry.onClick).padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -267,7 +189,7 @@ internal fun LibraryShelfSummary(songs: LibraryCardEntry, collections: List<Libr
                     Text(
                         text = entry.title,
                         color = SearchColors.Primary,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )

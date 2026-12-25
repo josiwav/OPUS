@@ -333,7 +333,7 @@ fun LibraryCategoryCard(
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
-            .heightIn(min = if (featured) 154.dp else 120.dp)
+            .heightIn(min = if (featured) 194.dp else 136.dp)
             .opusCardShadow(shape)
             .clip(shape)
             .background(if (featured) opusColor(Color(0xFF28282E), Color(0xFFE7E7ED)) else LibraryCardSurface)
@@ -345,7 +345,7 @@ fun LibraryCategoryCard(
         // thumbnail with padding around it.
         LibraryCoverStack(
             covers = covers,
-            tile = if (featured) 66.dp else 46.dp,
+            tile = if (featured) 80.dp else 54.dp,
             round = roundCovers,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -398,7 +398,7 @@ fun LibraryWideCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = 76.dp)
             .containerTransformSource(
                 key = sharedElementKey,
                 cornerRadius = 18.dp,
@@ -414,7 +414,7 @@ fun LibraryWideCard(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
-            modifier = Modifier.size(28.dp).background(
+            modifier = Modifier.size(36.dp).background(
                 opusColor(Color(0xFF2C2C30), Color(0xFFEEEFF2)),
                 RoundedCornerShape(8.dp),
             ),
@@ -434,7 +434,7 @@ fun LibraryWideCard(
                 )
             }
         }
-        LibraryCoverStack(covers = covers, tile = 36.dp, front = art)
+        LibraryCoverStack(covers = covers, tile = 46.dp, front = art)
         Icon(painterResource(R.drawable.podium_chevron_right), null, tint = SearchColors.Secondary, modifier = Modifier.size(11.dp))
     }
 }

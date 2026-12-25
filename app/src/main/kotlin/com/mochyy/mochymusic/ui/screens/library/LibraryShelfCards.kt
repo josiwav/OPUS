@@ -100,7 +100,7 @@ internal fun LazyListScope.libraryShelfCards(
                 ),
             ),
         )
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(14.dp))
     }
 
     item(key = "${key}_recently_added") {
@@ -111,7 +111,7 @@ internal fun LazyListScope.libraryShelfCards(
             onClick = { navController.navigate("library/$key/added") },
             modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
         )
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(14.dp))
     }
 
     // only the liked songs on this shelf; every liked song is on the All tab
@@ -127,7 +127,7 @@ internal fun LazyListScope.libraryShelfCards(
                 leadingIcon = R.drawable.podium_favorite,
                 modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(14.dp))
         }
     }
 }

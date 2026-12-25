@@ -740,18 +740,23 @@ fun SearchCategoryRow(
                 .clip(shape).background(opusColor(Color(0xFF242427), Color(0xFFE8E9EE)))
                 .border(1.dp, SearchColors.Primary.copy(alpha = 0.09f), shape).padding(3.dp),
         ) {
-            val minimum = maxWidth / categories.size.coerceAtLeast(1)
-            LazyRow {
+            val minimum = maxWidth / categories.size.coerceIn(1, 5)
+            val state = androidx.compose.foundation.lazy.rememberLazyListState()
+            LaunchedEffect(selectedIndex, maxWidth) {
+                // Keep two preceding options in view as the selection moves past Artist.
+                state.animateScrollToItem((selectedIndex - 2).coerceAtLeast(0))
+            }
+            LazyRow(state = state, verticalAlignment = Alignment.CenterVertically) {
                 itemsIndexed(categories) { index, label ->
                     val selected = selectedIndex == index
                     val segment = RoundedCornerShape(8.dp)
                     Box(
-                        Modifier.widthIn(min = minimum).heightIn(min = 32.dp).clip(segment)
+                        Modifier.widthIn(min = minimum).heightIn(min = 36.dp).clip(segment)
                             .background(if (selected) opusColor(Color(0xFF3C3C41), Color.White) else Color.Transparent)
                             .clickable { onSelect(index) }.padding(horizontal = 8.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
+                        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, lineHeight = 18.sp),
                             color = SearchColors.Primary, maxLines = 1)
                     }
                 }
