@@ -64,7 +64,8 @@ class AudioPass(context: Context, private val outputs: AudioOutputs) {
         private set
 
     private var owner: Any? = null
-    private var active: PassTransport? = null
+    @Volatile private var active: PassTransport? = null
+    val hasTransport: Boolean get() = active != null
     private val failed = HashSet<String>()
     @Volatile private var directReleasedAt = 0L
     private val remembered = HashMap<String, Double>()

@@ -313,11 +313,12 @@ private fun OutputPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val cast = service?.castConnectionHandler
     val isCasting by remember(cast) { cast?.isCasting ?: MutableStateFlow(false) }.collectAsState()
     val castingTo by remember(cast) { cast?.castDeviceName ?: MutableStateFlow(null) }.collectAsState()
-    val active = devices.firstOrNull { it.isActive }
+    val routedId = com.mochyy.mochymusic.ui.player.info.observedRoute(service, isCasting)
+    val active = devices.firstOrNull { it.id == routedId }
 
     val label = when {
-        isCasting -> castingTo ?: stringResource(R.string.flagship_output_speaker)
-        active == null -> stringResource(R.string.flagship_output_speaker)
+        isCasting -> castingTo ?: "Cast"
+        active == null -> stringResource(R.string.signal_unknown)
         active.name.isNotBlank() -> active.name
         else -> stringResource(active.kind.labelRes())
     }

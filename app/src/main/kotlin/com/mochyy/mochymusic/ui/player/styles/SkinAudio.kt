@@ -73,7 +73,10 @@ internal fun rememberSkinAudio(needed: Boolean, preview: Boolean): SkinAudio? {
             .map { it?.id to (it?.duration ?: 0) * 1_000L }
             .distinctUntilChanged()
             .flatMapLatest { (id, durationMs) -> if (id == null) flowOf(emptyMap()) else streamFlow(service, connection, id, durationMs, android) }
-        val device = service.audioOutputs.devices.map { deviceName(it, android) }.distinctUntilChanged()
+        val route = service.playerFlow.flatMapLatest { player -> player?.let(service::inspectorOf)?.observedDevice ?: flowOf(null) }
+        val device = combine(service.audioOutputs.devices, route, service.castConnectionHandler?.isCasting ?: flowOf(false)) { devices, id, casting ->
+            if (casting) "Cast" else deviceName(devices.filter { it.id == id }, android)
+        }.distinctUntilChanged()
         val live = snapshotFlow { showing() && !obscured.value }
             .distinctUntilChanged()
             .flatMapLatest { shown -> if (shown) liveFlow(android) else emptyFlow() }
@@ -92,19 +95,19 @@ private fun streamFlow(service: MusicService, connection: PlayerConnection, id: 
         // gapless reads the next song early, so details filed under another song don't count
         val mine = all.takeIf { it.mediaId == null || it.mediaId == id } ?: StreamDetails()
         // youtube's record only describes youtube's stream
-        val youtube = format?.takeIf { from?.providerId == SourceModules.YouTubeId }
+        val youtube = format?.takeIf { it.id == id && from?.providerId == SourceModules.YouTubeId }
         streamWords(facts, mine, youtube, durationMs, android)
     }.distinctUntilChanged()
 }
 
 private fun streamWords(facts: StreamFacts?, details: StreamDetails, youtube: FormatEntity?, durationMs: Long, android: Context): Map<String, String> {
-    val codec = facts?.codec ?: StreamFacts.codecOf(details.sampleMime, details.codecs)
+    val codec = StreamFacts.codecOf(details.sampleMime, details.codecs) ?: facts?.codec
     val rate = details.sampleRate ?: facts?.sampleRate ?: youtube?.sampleRate?.takeIf { it > 0 }
     val size = details.fileSizeBytes ?: youtube?.contentLength?.takeIf { it > 0 }
     // a flac file says nothing of its bitrate, so its size over its length stands in
     val bitrate = details.bitrate ?: youtube?.bitrate?.takeIf { it > 0 }
         ?: if (size != null && durationMs > 0) (size * 8_000 / durationMs).toInt() else null
-    val bits = details.sourceBitDepth ?: pcmBits(details.decodedEncoding)
+    val bits = details.sourceBitDepth
     return buildMap {
         codec?.let { put("codec", it) }
         rate?.let { put("khz", kiloHertz(it)) }
@@ -136,11 +139,12 @@ private fun liveFlow(android: Context): Flow<Map<String, String>> = flow {
 }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
 private fun deviceName(devices: List<AudioOutputs.Device>, android: Context): String {
-    val active = devices.firstOrNull { it.isActive }
+    val active = devices.firstOrNull()
     active?.name?.takeIf { it.isNotBlank() }?.let { return it }
     return android.getString(
         when (active?.kind) {
-            null, AudioOutputs.Kind.PHONE -> R.string.skin_output_speaker
+            null -> R.string.signal_unknown
+            AudioOutputs.Kind.PHONE -> R.string.skin_output_speaker
             AudioOutputs.Kind.WIRED -> R.string.skin_output_wired
             AudioOutputs.Kind.USB -> R.string.flagship_output_usb
             AudioOutputs.Kind.BLUETOOTH -> R.string.flagship_output_bluetooth

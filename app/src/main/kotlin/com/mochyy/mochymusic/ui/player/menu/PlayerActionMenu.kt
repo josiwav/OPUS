@@ -640,10 +640,10 @@ internal fun DeviceVolumeRow() {
     val castName by remember(cast) {
         cast?.castDeviceName ?: kotlinx.coroutines.flow.MutableStateFlow(null)
     }.collectAsState()
+    val routedId = com.mochyy.mochymusic.ui.player.info.observedRoute(service, isCasting)
     val outputName = castName?.takeIf { isCasting && it.isNotBlank() }
-        ?: devices.firstOrNull { it.isActive }?.name?.takeIf { it.isNotBlank() }
-        ?: android.os.Build.MODEL
-        ?: stringResource(R.string.ps_device_this_device)
+        ?: devices.firstOrNull { it.id == routedId }?.name?.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.signal_unknown)
     val audioManager = remember {
         context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
     }

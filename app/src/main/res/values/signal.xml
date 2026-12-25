@@ -14,4 +14,6 @@
     <string name="lens_deep">Deep refraction</string>
     <string name="lens_apply">Apply to mini player</string>
     <string name="lens_restore">Restore previous material</string>
+    <string name="signal_simulation">Simulation</string>
+    <string name="signal_changed">PCM changed before output to %1$s</string>
 </resources>

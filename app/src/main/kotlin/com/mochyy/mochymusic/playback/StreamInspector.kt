@@ -61,17 +61,50 @@ class StreamInspector : AnalyticsListener {
     private val _details = MutableStateFlow(StreamDetails())
     val details: StateFlow<StreamDetails> = _details.asStateFlow()
 
-    @Volatile private var output = java.lang.ref.WeakReference<android.media.AudioTrack>(null)
+    private var output = java.lang.ref.WeakReference<android.media.AudioTrack>(null)
+    private var playing = false
+    private val route = MutableStateFlow<Int?>(null)
+    val observedDevice = route.asStateFlow()
+    private val routing = android.media.AudioRouting.OnRoutingChangedListener { refreshRoute() }
 
+    // Only the player thread creates tracks. Serialize observation and analytics on the main handler.
     internal fun observe(track: android.media.AudioTrack) {
-        output = java.lang.ref.WeakReference(track)
+        main.post {
+            detach()
+            output = java.lang.ref.WeakReference(track)
+            runCatching { track.addOnRoutingChangedListener(routing, main) }
+            refreshRoute()
+        }
     }
 
-    internal fun routedId(): Int? = runCatching {
-        val track = output.get() ?: return null
-        if (track.playState != android.media.AudioTrack.PLAYSTATE_PLAYING) return null
-        track.routedDevice?.id?.takeIf { output.get() === track }
-    }.getOrNull()
+    private fun detach() {
+        runCatching { output.get()?.removeOnRoutingChangedListener(routing) }
+        output.clear()
+        route.value = null
+    }
+
+    private fun refreshRoute() {
+        route.value = runCatching {
+            output.get()?.takeIf { playing && it.playState == android.media.AudioTrack.PLAYSTATE_PLAYING }
+                ?.routedDevice?.id
+        }.getOrNull()
+    }
+
+    override fun onIsPlayingChanged(eventTime: AnalyticsListener.EventTime, isPlaying: Boolean) {
+        playing = isPlaying
+        refreshRoute()
+    }
+
+    override fun onAudioTrackReleased(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) {
+        // Media3 can release a previous track asynchronously after its replacement has opened.
+        refreshRoute()
+        if (route.value == null) edit(mediaIdOf(eventTime)) {
+            it.copy(outputEncoding = null, outputSampleRate = null, outputChannelConfig = null,
+                outputBufferBytes = null, offload = false, tunneling = false)
+        }
+    }
+
+    override fun onPlayerReleased(eventTime: AnalyticsListener.EventTime) = detach()
 
     private val songs = LinkedHashMap<String, StreamDetails>()
     private var playingId: String? = null
@@ -116,6 +149,7 @@ class StreamInspector : AnalyticsListener {
     }
 
     override fun onAudioTrackInitialized(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) {
+        refreshRoute()
         edit(mediaIdOf(eventTime)) {
             it.copy(
                 outputEncoding = audioTrackConfig.encoding,

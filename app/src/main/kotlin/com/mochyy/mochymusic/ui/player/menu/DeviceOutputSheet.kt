@@ -105,24 +105,6 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
     var tappedTarget by remember { mutableStateOf<String?>(null) }
     val routedId = com.mochyy.mochymusic.ui.player.info.observedRoute(service, isCasting)
     val anyChosen = devices.any { it.isChosen }
-    // larping, whatever is really playing turns into the level's dac, fed straight from mochy
-    val larp =
-        com.mochyy.mochymusic.ui.player
-            .rememberLarpMode()
-    val larping = larp != null
-    val larpName =
-        larp
-            ?.let {
-                androidx.compose.ui.res
-                    .stringResource(it.dac)
-            }.orEmpty()
-    val larpDetail =
-        larp
-            ?.let {
-                com.mochyy.mochymusic.ui.player
-                    .larpDacDetail(it)
-            }.orEmpty()
-
     // receivers are only looked for while this is open: discovery keeps the wifi radio busy
     DisposableEffect(cast) {
         cast?.startDiscovery()
@@ -187,11 +169,10 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
                     },
                 )
                 devices.forEach { device ->
-                    val larpRow = larping && device.isActive && !isCasting
                     DeviceRow(
-                        label = if (larpRow) larpName else deviceLabel(device),
-                        detail = if (larpRow) larpDetail else deviceDetail(device, device.id == routedId),
-                        icon = if (larpRow) AudioOutputs.Kind.USB.icon() else device.kind.icon(),
+                        label = deviceLabel(device),
+                        detail = deviceDetail(device, device.id == routedId),
+                        icon = device.kind.icon(),
                         selected = device.isChosen && !isCasting,
                         playing = device.id == routedId,
                         onClick = {
