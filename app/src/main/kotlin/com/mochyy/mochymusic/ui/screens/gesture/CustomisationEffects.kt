@@ -3,6 +3,15 @@
 package com.mochyy.mochymusic.ui.screens.gesture
 
 import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.component.MiniLens
+import com.mochyy.mochymusic.ui.component.MiniLensKey
+import com.mochyy.mochymusic.ui.component.PreviousLensKey
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.platform.LocalContext
+import androidx.datastore.preferences.core.edit
+import com.mochyy.mochymusic.utils.dataStore
+import kotlinx.coroutines.launch
 
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusBackground
@@ -104,6 +113,25 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
     val haptic = LocalHapticFeedback.current
     var lastTick by remember { mutableIntStateOf((strength / 5f).roundToInt()) }
     val blurOn = !disableBlur
+    val (current) = rememberPreference(MiniLensKey, MiniLens.Frost.name)
+    val (previous) = rememberPreference(PreviousLensKey, "")
+    var draft by remember(current) { androidx.compose.runtime.mutableStateOf(MiniLens.read(current)) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val store = LocalContext.current.dataStore
+    val available = blurOn && android.os.Build.VERSION.SDK_INT >= 33 &&
+        androidx.compose.ui.platform.LocalView.current.isHardwareAccelerated &&
+        com.mochyy.mochymusic.ui.component.rememberChromeModuleGlass() == null
+    fun applyLens(mode: MiniLens) {
+        scope.launch {
+            store.edit { preferences ->
+                val old = MiniLens.read(preferences[MiniLensKey].orEmpty())
+                if (mode != old) {
+                    preferences[PreviousLensKey] = old.name
+                    preferences[MiniLensKey] = mode.name
+                }
+            }
+        }
+    }
     val defaultQuality = com.mochyy.mochymusic.ui.component.DefaultBlurQuality
     val changed = disableBlur || !progressive || quality != defaultQuality || kotlin.math.abs(strength - DefaultBlurStrength) >= 0.5f
 
@@ -120,7 +148,7 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
                 onStrength(DefaultBlurStrength)
                 lastTick = (DefaultBlurStrength / 5f).roundToInt()
             },
-            preview = { BlurPreview() },
+            preview = { BlurPreview(if (available) draft else MiniLens.Frost) },
             previewWidth = BlurPreviewWidth,
         ) {
             Column(
@@ -169,6 +197,39 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
             },
             enabled = blurOn,
         )
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.lens_title), color = OpusForeground, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(if (available) R.string.lens_help else R.string.lens_unavailable), color = OpusSecondaryForeground)
+        if (available) {
+            Column(Modifier.selectableGroup()) {
+                MiniLens.entries.forEach { mode ->
+                    val label = when (mode) {
+                        MiniLens.Frost -> R.string.lens_frost
+                        MiniLens.Soft -> R.string.lens_soft
+                        MiniLens.Deep -> R.string.lens_deep
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().selectable(
+                            selected = draft == mode,
+                            role = androidx.compose.ui.semantics.Role.RadioButton,
+                            onClick = { draft = mode },
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.RadioButton(selected = draft == mode, onClick = null, modifier = Modifier.size(48.dp))
+                        Text(stringResource(label), color = OpusForeground)
+                    }
+                }
+            }
+            androidx.compose.material3.TextButton(onClick = { applyLens(draft) }, enabled = draft != MiniLens.read(current)) {
+                Text(stringResource(R.string.lens_apply))
+            }
+            if (previous.isNotEmpty()) {
+                androidx.compose.material3.TextButton(onClick = { applyLens(MiniLens.read(previous)) }) {
+                    Text(stringResource(R.string.lens_restore))
+                }
+            }
+        }
     }
 }
 

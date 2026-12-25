@@ -93,7 +93,7 @@ private val PreviewTile = Brush.linearGradient(listOf(Color(0xFF6BD9C4), Color(0
 
 // a little screen under a real top bar and nav pill, blurred by the same glass the app uses, so every blur setting shows here as it is
 @Composable
-internal fun BlurPreview() {
+internal fun BlurPreview(lens: com.mochyy.mochymusic.ui.component.MiniLens? = null) {
     val glass = remember { GlassState() }
     Box(Modifier.fillMaxSize().damageBoundary()) {
         // only the page sits in the glass root, the bars are its siblings so they never capture themselves
@@ -127,7 +127,7 @@ internal fun BlurPreview() {
                 tint = opusColor(GlassChromeColor.copy(alpha = 0.45f), Color.White.copy(alpha = 0.68f)),
                 neutralBackdrop = true,
                 shape = RoundedCornerShape(50),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().then(com.mochyy.mochymusic.ui.component.miniLensModifier(lens)),
             )
         }
     }

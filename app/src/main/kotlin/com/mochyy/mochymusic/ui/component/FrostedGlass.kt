@@ -126,6 +126,7 @@ fun FrostedChromeGlass(
     val darkTheme = LocalOpusDarkTheme.current
     val color = chromeBaseColor(pureBlack)
     // the grain only matters on the finer, high quality glass
+    val lens = if (surface == ChromeSurface.MiniPlayer) miniLensModifier() else Modifier
     val grain = LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH
     Box(
         modifier = modifier.drawWithCache {
@@ -156,7 +157,7 @@ fun FrostedChromeGlass(
             bleedInLowQuality = true,
             coarseSampling = true,
             fallbackBlur = fallbackBlur,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().then(lens),
         )
     }
 }
