@@ -79,8 +79,6 @@ internal fun PlaylistSideBySide(
     artworkBase: State<Color>,
     ambientColors: State<List<Color>>,
     fieldUrl: String?,
-    fade: State<Float>,
-    fieldShade: Float,
     useLibraryHeaderBackdrop: Boolean,
     artworkText: Color?,
     interpolateForeground: Boolean,
@@ -107,7 +105,7 @@ internal fun PlaylistSideBySide(
     val useAmbientBackdrop = fieldUrl == null && !coverFillsViewport
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val headerArtwork = collectionHeaderArtwork(
-        field, useAmbientBackdrop, viewport, surface, artworkBase, ambientColors, fade, fieldShade,
+        field, useAmbientBackdrop, viewport, surface, artworkBase, ambientColors,
     )
     val albumHeaderInset = if (isAlbum && topBarOverride == null) collectionTopBarHeight() else 0.dp
     val glassState = remember { GlassState() }
@@ -136,7 +134,7 @@ internal fun PlaylistSideBySide(
                 .containerTransformTarget(sharedElementKey)
                 .then(
                     if (fieldUrl == null) {
-                        Modifier.ambientArtworkBackdrop(artworkBase, ambientColors, surface, strength = { 1f - fade.value })
+                        Modifier.ambientArtworkBackdrop(artworkBase, ambientColors)
                     } else Modifier.background(surface)
                 )
                 .then(modifier),
@@ -148,7 +146,7 @@ internal fun PlaylistSideBySide(
                     .glassRoot(glassState, isActive = { modeBar != null || morph() > 0.01f }),
             ) {
                 if (field != null) {
-                    NowPlayingBackdrop(field, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })
+                    NowPlayingBackdrop(field, Modifier.matchParentSize())
                 }
                 if (coverFillsViewport && cover != null) {
                     cover(Modifier.matchParentSize())

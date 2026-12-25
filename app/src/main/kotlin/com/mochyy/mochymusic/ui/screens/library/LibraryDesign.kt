@@ -518,17 +518,21 @@ fun LibraryPlayBar(
     onMore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding),
-        verticalAlignment = Alignment.CenterVertically,
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.mochyy.mochymusic.ui.component.detail.LocalCollectionActions provides true,
     ) {
-        com.mochyy.mochymusic.ui.component.detail.PlayPill(isPlaying = false, onClick = onPlay)
-        Spacer(modifier = Modifier.width(9.dp))
-        com.mochyy.mochymusic.ui.component.detail.CircleAction(
-            icon = R.drawable.podium_shuffle,
-            contentDescription = stringResource(R.string.shuffle),
-            onClick = onMore,
-            spinOnClick = true,
-        )
+        Row(
+            modifier = modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            com.mochyy.mochymusic.ui.component.detail.PlayPill(isPlaying = false, onClick = onPlay)
+            Spacer(modifier = Modifier.width(9.dp))
+            com.mochyy.mochymusic.ui.component.detail.CircleAction(
+                icon = R.drawable.podium_shuffle,
+                contentDescription = stringResource(R.string.shuffle),
+                onClick = onMore,
+                spinOnClick = true,
+            )
+        }
     }
 }

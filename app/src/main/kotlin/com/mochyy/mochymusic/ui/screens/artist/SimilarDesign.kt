@@ -221,8 +221,7 @@ internal fun SimilarPage(
             else (listState.firstVisibleItemScrollOffset / bandHeightPx).coerceIn(0f, 1f)
         }
     }
-    val fade = remember(scrollProgress) { derivedStateOf { smoothstep(0.18f, 1f, scrollProgress.value) } }
-    val background = remember(color, surface, fade) { derivedStateOf { lerp(color, surface, fade.value) } }
+    val background = androidx.compose.runtime.rememberUpdatedState(color)
     val ink by remember(hasArtwork, background) {
         derivedStateOf { if (hasArtwork) transitioningArtworkForeground(background.value) else null }
     }
@@ -274,7 +273,7 @@ internal fun SimilarPage(
     Box(Modifier.fillMaxSize().background(surface)) {
         Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { morph.value > 0.01f })) {
         if (hasArtwork) {
-            NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value })
+            NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize())
             ArtistBanner(
                 photoUrl = bandImageUrl,
                 onPhotoError = onBandImageError,
@@ -448,8 +447,7 @@ internal fun SimilarPage(
                 glassState = glassState, morph = { morph.value }, coverUrl = bandImageUrl, cover = null,
                 background = background, onBackClick = { navController.navigateUp() }, onMoreClick = null,
                 onMiniCoverClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
-                title = bigLine, artworkBehindBar = hasArtwork, pageSurface = surface,
-                artworkFade = { fade.value }, trailingWidth = 132.dp,
+                title = bigLine, artworkBehindBar = hasArtwork, trailingWidth = 132.dp,
                 trailing = {
                     CircleAction(R.drawable.podium_search, stringResource(R.string.opus_search_collection), onClick = { searching = true })
                     com.mochyy.mochymusic.ui.screens.HomeProfileButton(profilePic.ifBlank { null }) { navController.navigateToTab("settings") }
