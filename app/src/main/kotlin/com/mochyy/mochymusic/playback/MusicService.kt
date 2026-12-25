@@ -4748,7 +4748,7 @@ class MusicService :
     private fun createMediaSourceFactory(): androidx.media3.exoplayer.source.MediaSource.Factory {
         val defaultFactory = DefaultMediaSourceFactory(
             createDataSourceFactory(),
-            androidx.media3.extractor.DefaultExtractorsFactory(),
+            com.mochyy.mochymusic.playback.audio.LocalExtractors(),
         )
 
         return object : androidx.media3.exoplayer.source.MediaSource.Factory by defaultFactory {
@@ -4758,7 +4758,7 @@ class MusicService :
                     mediaSourceFactoryProvider = { drmManager ->
                         val factory = DefaultMediaSourceFactory(
                             createDataSourceFactory(),
-                            androidx.media3.extractor.DefaultExtractorsFactory(),
+                            com.mochyy.mochymusic.playback.audio.LocalExtractors(),
                         )
                         if (drmManager != null) {
                             factory.setDrmSessionManagerProvider { drmManager }
