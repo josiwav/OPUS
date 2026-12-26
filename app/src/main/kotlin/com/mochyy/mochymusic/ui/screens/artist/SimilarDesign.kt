@@ -86,6 +86,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -107,7 +108,6 @@ import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.ui.component.BoneColor
@@ -186,7 +186,6 @@ internal fun SimilarPage(
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
     val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
-    val profilePic by rememberPreference(ProfilePicUriKey, defaultValue = "")
 
     val surface = MaterialTheme.colorScheme.background
     val hasArtwork = bandImageUrl != null
@@ -234,7 +233,7 @@ internal fun SimilarPage(
         background = background,
     )
     val keepLightSystemIcons by remember(hasArtwork, scrollProgress, background, fade) {
-        derivedStateOf { hasArtwork && (scrollProgress.value < 0.45f || fade?.textAt(0f)?.primary == Color.White) }
+        derivedStateOf { hasArtwork && (scrollProgress.value < 0.45f || (fade?.backdrop(0f)?.luminance() ?: 1f) < 0.18f) }
     }
     DarkArtworkSystemBars(keepLightSystemIcons)
     val edgeBlur = rememberCoverBlurAvailable()
@@ -435,7 +434,7 @@ internal fun SimilarPage(
                             Text(
                                 text = stringResource(R.string.supplemental_nothing_here),
                                 style = TrackSubtitleStyle.copy(fontSize = 13.sp),
-                                color = LocalCollectionText.current?.primary ?: OpusSecondaryForeground,
+                                color = LocalCollectionText.current?.secondary ?: OpusSecondaryForeground,
                                 modifier = Modifier.padding(horizontal = PlaylistInset, vertical = 28.dp),
                             )
                         }
@@ -460,7 +459,7 @@ internal fun SimilarPage(
                 title = bigLine, artworkBehindBar = hasArtwork, trailingWidth = 132.dp,
                 trailing = {
                     CircleAction(R.drawable.podium_search, stringResource(R.string.opus_search_collection), onClick = { searching = true })
-                    com.mochyy.mochymusic.ui.screens.HomeProfileButton(profilePic.ifBlank { null }) { navController.navigateToTab("settings") }
+                    com.mochyy.mochymusic.ui.screens.HomeProfileButton { navController.navigateToTab("settings") }
                     com.mochyy.mochymusic.ui.screens.HomeSettingsButton(onClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) })
                 },
             )
@@ -481,11 +480,11 @@ private fun SimilarTitleBand(
                 .align(Alignment.BottomStart)
                 .padding(start = PlaylistInset - 3.dp, end = PlaylistInset, bottom = 14.dp)
         ) {
-            Text(text = smallLine, style = SmallLineStyle, color = OpusForeground, maxLines = 1)
+            Text(text = smallLine, style = SmallLineStyle, color = LocalCollectionText.current?.primary ?: OpusForeground, maxLines = 1)
             Text(
                 text = bigLine,
                 style = BigLineStyle,
-                color = OpusForeground,
+                color = LocalCollectionText.current?.primary ?: OpusForeground,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -496,42 +495,9 @@ private fun SimilarTitleBand(
 /** the receipt rule at the top: the page's END OF LINE, the other way round */
 @Composable
 internal fun StartOfTheLine(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = PlaylistInset)
-    ) {
-        ReceiptLine()
-        Text(
-            text = stringResource(R.string.supplemental_start_of_line),
-            style = ReceiptCenterStyle,
-            color = LocalCollectionText.current?.primary ?: opusColor(Color.White.copy(alpha = 0.78f), OpusSecondaryForeground),
-            maxLines = 1,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp),
-        )
-        ReceiptLine()
+    Box(modifier.fillMaxWidth().padding(horizontal = PlaylistInset)) {
+        com.mochyy.mochymusic.ui.component.detail.CollectionLineLabel(R.string.supplemental_start_of_line)
     }
-}
-
-@Composable
-private fun ReceiptLine() {
-    val lineColor = opusColor(Color.White.copy(alpha = 0.24f), OpusDivider)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .drawBehind {
-                drawLine(
-                    color = lineColor,
-                    start = Offset(0f, size.height / 2f),
-                    end = Offset(size.width, size.height / 2f),
-                    strokeWidth = 0.75.dp.toPx(),
-                )
-            }
-    )
 }
 
 /** a tall card: the cover fills it, and the name sits in a dark fade at the foot with a chevron */

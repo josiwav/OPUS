@@ -367,7 +367,7 @@ fun ArtistItemsScreen(
             kind == ItemsKind.Videos && !gridMode -> items(rows, key = { it.id }, contentType = { "video_card" }) { item ->
                 val video = item as SongItem
                 val tidy = remember(video.id, artistName) { ArtistVideos.homeVideo(video, artistName) }
-                val active = video.id == mediaMetadata?.id
+                val active = video.id in activeRecordingIds
                 HomeVideoCard(
                     title = tidy.title,
                     subtitle = listOfNotNull(

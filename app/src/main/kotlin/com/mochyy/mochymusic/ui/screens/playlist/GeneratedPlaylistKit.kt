@@ -175,7 +175,7 @@ fun GeneratedNoResults(query: String, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(R.string.platform_generated_empty, query),
         style = PlaylistStatsStyle.copy(fontSize = 13.sp),
-        color = LocalCollectionText.current?.primary ?: opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
+        color = LocalCollectionText.current?.secondary ?: opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
         modifier = modifier.padding(horizontal = PlaylistInset, vertical = 24.dp),
     )
 }

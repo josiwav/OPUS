@@ -36,7 +36,6 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.OfflineModeKey
 import com.mochyy.mochymusic.constants.PauseSearchHistoryKey
-import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.db.entities.SearchHistory
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.ui.component.RemoteFocus
@@ -76,7 +75,6 @@ fun SearchSidePane(
     val focusRequester = remember { FocusRequester() }
     val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
     val offlineMode by rememberPreference(OfflineModeKey, defaultValue = false)
-    val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
 
     val suggestionViewModel: OnlineSearchSuggestionViewModel = hiltViewModel()
     val suggestionState by suggestionViewModel.viewState.collectAsState()
@@ -152,7 +150,7 @@ fun SearchSidePane(
             trailingWidth = 88.dp,
             trailing = {
                 androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { navController.navigateToTab("settings") })
+                    SearchAvatar(onClick = { navController.navigateToTab("settings") })
                     com.mochyy.mochymusic.ui.screens.HomeSettingsButton(
                         { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
                     )

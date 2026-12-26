@@ -80,7 +80,6 @@ import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.PauseSearchHistoryKey
-import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.db.entities.SearchHistory
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
@@ -134,7 +133,6 @@ fun SearchScreen(
     val playerConnection = LocalPlayerConnection.current
     val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
     val offlineMode by rememberPreference(com.mochyy.mochymusic.constants.OfflineModeKey, defaultValue = false)
-    val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
 
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
@@ -300,7 +298,7 @@ fun SearchScreen(
             trailingWidth = 88.dp,
             trailing = {
                 androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { navController.navigateToTab("settings") })
+                    SearchAvatar(onClick = { navController.navigateToTab("settings") })
                     com.mochyy.mochymusic.ui.screens.HomeSettingsButton(
                         { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
                     )
@@ -606,13 +604,15 @@ private fun SuggestionResultRow(
     item: YTItem,
     onClick: () -> Unit,
 ) {
+    val songId = (item as? SongItem)?.id
+    val playback = com.mochyy.mochymusic.ui.component.LocalSongPlayback.current
     val subtitle = when (item) {
         is SongItem -> item.artistCreditText()
-        is AlbumItem -> "Album" + (item.artists?.takeIf { it.isNotEmpty() }
+        is AlbumItem -> stringResource(com.mochyy.mochymusic.ui.component.releaseKindLabel(item.releaseKind)) + (item.artists?.takeIf { it.isNotEmpty() }
             ?.let { " • " + it.joinToString { a -> a.name } } ?: "")
 
-        is ArtistItem -> "Artist"
-        is PlaylistItem -> "Playlist" + (item.author?.name?.let { " • $it" } ?: "")
+        is ArtistItem -> stringResource(R.string.item_kind_artist)
+        is PlaylistItem -> stringResource(R.string.item_kind_playlist) + (item.author?.name?.let { " • $it" } ?: "")
     }
 
     Row(
@@ -624,6 +624,7 @@ private fun SuggestionResultRow(
     ) {
         SearchArtwork(
             url = item.thumbnail,
+            songId = songId,
             size = 44.dp,
             circle = item is ArtistItem,
             sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),
@@ -636,7 +637,7 @@ private fun SuggestionResultRow(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                 ),
-                color = SearchColors.Primary,
+                color = com.mochyy.mochymusic.ui.component.songTitleColor(songId != null && playback?.active(songId) == true, SearchColors.Primary),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

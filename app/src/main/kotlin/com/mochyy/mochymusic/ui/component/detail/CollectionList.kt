@@ -2,7 +2,6 @@ package com.mochyy.mochymusic.ui.component.detail
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -22,20 +21,19 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.artworkForeground
-import com.mochyy.mochymusic.ui.theme.readableArtworkColor
-import com.mochyy.mochymusic.ui.theme.transitioningArtworkForeground
 import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 
 private const val FadeLength = 0.38f
-internal fun collectionFadeStart(height: Int): Float = height * 0.75f
+// Centre of the original mark below the second album track, normalized to the viewport.
+// The same content-space origin applies even if a different collection starts with a grid.
+internal fun collectionFadeStart(height: Int): Float = height * 0.83724f
 
 // Only fully revealed base counts, excluding the transition band itself.
 internal fun visibleBase(height: Int, scroll: Float): Float {
@@ -54,11 +52,10 @@ internal fun collectionWashAlpha(height: Int, y: Float): Float {
     }
 }
 
-internal fun collectionTextColor(artwork: Color, base: Color, visible: Float, backdrop: Color): Color {
-    val transition = ((visible - 0.27f) / 0.06f).coerceIn(0f, 1f)
-    val preferred = transitioningArtworkForeground(lerp(artwork, base, transition))
-    // A row can already be on white while the title is still on dark artwork, or vice versa.
-    return readableArtworkColor(preferred, artworkForeground(backdrop), backdrop)
+internal fun collectionTextColor(initial: Color, base: Color, visible: Float): Color {
+    val t = ((visible - 0.30f) / 0.15f).coerceIn(0f, 1f)
+    // Same easing as artist lettering. The collection supplies one progress value for all text.
+    return lerp(initial, artworkForeground(base), t * t * (3f - 2f * t))
 }
 
 internal class CollectionFade(
@@ -75,9 +72,16 @@ internal class CollectionFade(
 
     fun backdrop(y: Float) = base.copy(alpha = collectionWashAlpha(height, scroll + y)).compositeOver(artwork.value)
 
-    fun textAt(y: Float): CollectionInk {
-        val surface = backdrop(y)
-        return CollectionInk(collectionTextColor(artwork.value, base, visibleBase(height, scroll), surface), surface)
+    @Composable
+    fun ink(): CollectionInk {
+        val source = LocalArtworkForeground.current
+        val ink by remember(this, source) {
+            derivedStateOf {
+                val initial = source ?: artworkForeground(artwork.value)
+                CollectionInk(collectionTextColor(initial, base, visibleBase(height, scroll)))
+            }
+        }
+        return ink
     }
 }
 
@@ -133,8 +137,13 @@ internal fun Modifier.collectionWash(fade: CollectionFade?, coverWidth: Dp = 0.d
     }
 }
 
-internal data class CollectionInk(val primary: Color, val backdrop: Color) {
-    fun readable(color: Color) = readableArtworkColor(color, artworkForeground(backdrop), backdrop)
+internal data class CollectionInk(val primary: Color) {
+    val secondary = primary.copy(alpha = 0.82f)
+    // Uniform halo for text crossing the opposite end of the gradient. No row sampling.
+    val shadow = androidx.compose.ui.graphics.Shadow(
+        color = artworkForeground(primary).copy(alpha = 0.85f),
+        blurRadius = 3f,
+    )
 }
 
 internal val LocalCollectionText = compositionLocalOf<CollectionInk?> { null }
@@ -150,56 +159,12 @@ internal fun CollectionList(
     coverWidth: Dp = 0.dp,
     content: LazyListScope.() -> Unit,
 ) {
-    LazyColumn(modifier = modifier.collectionWash(fade, coverWidth), state = state, contentPadding = contentPadding) {
-        if (fade == null) content() else CollectionRows(this, fade).content()
-    }
-}
-
-private class CollectionRows(
-    private val list: LazyListScope,
-    private val fade: CollectionFade,
-) : LazyListScope by list {
-    private var next = 0
-
-    @Composable
-    private fun RowInk(index: Int, block: @Composable () -> Unit) {
-        val source = LocalArtworkForeground.current
-        val dark = fade.base == Color.Black
-        val center = remember(fade, index) {
-            derivedStateOf {
-                val info = fade.state.layoutInfo
-                val row = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return@derivedStateOf 0f
-                row.offset + info.beforeContentPadding + row.size / 2f
-            }
-        }
-        val text by remember(fade, center) { derivedStateOf { fade.textAt(center.value) } }
-        // Keep the existing position-based contrast for icons independent of text transitions.
-        val useBase by remember(fade, center, source) {
-            derivedStateOf {
-                val split = collectionFadeStart(fade.height) + fade.height * if (dark) 0.23f else 0.16f
-                source != null && (source.luminance() > 0.5f) != dark && fade.scroll + center.value > split
-            }
-        }
-        val ink = if (dark) Color.White else Color.Black
-        CompositionLocalProvider(
-            LocalArtworkForeground provides if (useBase) ink else source,
-            LocalCollectionText provides text,
-        ) { block() }
-    }
-
-    override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
-        val index = next++
-        list.item(key, contentType) { this@CollectionRows.RowInk(index) { content() } }
-    }
-
-    override fun items(
-        count: Int,
-        key: ((Int) -> Any)?,
-        contentType: (Int) -> Any?,
-        itemContent: @Composable LazyItemScope.(Int) -> Unit,
-    ) {
-        val start = next
-        next += count
-        list.items(count, key, contentType) { i -> this@CollectionRows.RowInk(start + i) { itemContent(i) } }
+    CompositionLocalProvider(LocalCollectionText provides fade?.ink()) {
+        LazyColumn(
+            modifier = modifier.collectionWash(fade, coverWidth),
+            state = state,
+            contentPadding = contentPadding,
+            content = content,
+        )
     }
 }

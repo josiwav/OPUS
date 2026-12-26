@@ -112,7 +112,6 @@ fun AlbumScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
 
     val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
     val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
 
     val playlistId by viewModel.playlistId.collectAsState()
@@ -156,9 +155,6 @@ fun AlbumScreen(
     val revealSeen = rememberRevealSeenState()
     val album = albumWithSongs
     val totalSeconds = remember(filteredSongs) { filteredSongs.sumOf { it.song.duration } }
-    val albumTrackIds = remember(album?.songs) { album?.songs.orEmpty().map { it.id } }
-    val activeAlbumTrack = mediaMetadata?.id?.takeIf { it in albumTrackIds }
-        ?: albumTrackIds.firstOrNull { it in activeRecordingIds }
     val albumArtistIds = remember(album?.artists) { album?.artists.orEmpty().mapTo(mutableSetOf()) { it.id } }
     val featuredArtists = rememberFeaturedArtists(
         filteredSongs, { filteredSongs.flatMap { it.artists } }, id = { it.id }, name = { it.name },
@@ -239,7 +235,8 @@ fun AlbumScreen(
             )
             PlaylistHeader(
                 actionOpacity = 0.88f,
-                onSearchClick = { isSearching = true },
+                onSearchClick = if (album.album.displayReleaseKind() == com.music.innertube.models.ReleaseKind.ALBUM) null
+                else ({ isSearching = true }),
                 title = album.album.title,
                 creators = album.artists.map { CreatorUi(name = it.name, avatarUrl = it.thumbnailUrl, artistId = it.id) },
                 description = localizedDescription?.takeIf { it.isNotBlank() },
@@ -287,7 +284,7 @@ fun AlbumScreen(
                 library = { librarySwipeAction(song.song) },
                 queue = { queueSwipeAction { song.toEditionMediaItem(album.album) } },
             ) {
-                val active = song.id == activeAlbumTrack
+                val active = song.id in activeRecordingIds
                 PlaylistTrackRow(
                     thumbnailUrl = null,
                     showCover = false,

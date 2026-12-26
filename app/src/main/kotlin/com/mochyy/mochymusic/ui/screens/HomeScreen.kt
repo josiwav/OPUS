@@ -847,6 +847,7 @@ fun HomeScreen(
         }
         val playlist = localItem as? Playlist
         HomeCoverCard(
+            songId = (localItem as? Song)?.id,
             title = localItem.title,
             subtitle = when (localItem) {
                 is Song -> localItem.artistCreditText()
@@ -965,6 +966,7 @@ fun HomeScreen(
 
     val ytItemCard: @Composable (YTItem) -> Unit = { item ->
         HomeCoverCard(
+            songId = (item as? SongItem)?.id,
             title = item.title,
             subtitle = when (item) {
                 is SongItem -> item.artistCreditText()
@@ -974,7 +976,8 @@ fun HomeScreen(
             },
             thumbnailUrl = item.displayArtwork(),
             circular = item is ArtistItem,
-            isActive = item.id == mediaMetadataState?.value?.album?.id || item.id in activeRecordingIds?.value.orEmpty(),
+            isActive = (item is AlbumItem && item.id == mediaMetadataState?.value?.album?.id) ||
+                (item is SongItem && item.id in activeRecordingIds?.value.orEmpty()),
             isPlaying = isPlayingNow,
             sharedElementKey = when (item) {
                 is AlbumItem -> "album-${item.id}"
@@ -1013,13 +1016,13 @@ fun HomeScreen(
             videoId = video.item.id,
             fallbackThumbnailUrl = video.item.thumbnail,
             width = width,
-            isActive = video.item.id == mediaMetadataState?.value?.id,
+            isActive = video.item.id in activeRecordingIds?.value.orEmpty(),
             isPlaying = isPlayingNow,
             modifier = Modifier.combinedClickable(
                 interactionSource = null,
                 indication = HomeCardHighlight,
                 onClick = {
-                    if (video.item.id == mediaMetadataState?.value?.id) {
+                    if (video.item.id in activeRecordingIds?.value.orEmpty()) {
                         playerConnection?.togglePlayPause()
                     } else {
                         playQueue(
@@ -1246,6 +1249,7 @@ fun HomeScreen(
                 }
                 val playlist = localItem as? Playlist
                 HomeHopInCard(
+                    songId = (localItem as? Song)?.id,
                     title = localItem.title,
                     subtitle = when (localItem) {
                         is Song -> localItem.artistCreditText()
@@ -1805,7 +1809,7 @@ fun HomeScreen(
                             },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        HomeProfileButton(profileImageRequest) {
+                        HomeProfileButton {
                             navController.navigate("settings")
                         }
                         HomeSettingsButton({ navController.navigate(SettingsListRoute) })
@@ -1826,23 +1830,12 @@ private val HomeHeaderActionSize = 44.dp
 private val HomeHeaderFaceSize = 36.dp
 
 @Composable
-internal fun HomeProfileButton(image: Any?, onClick: () -> Unit) {
+internal fun HomeProfileButton(onClick: () -> Unit) {
     Box(
         modifier = Modifier.size(HomeHeaderActionSize).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        if (image == null) {
-            HomeHeaderIcon(R.drawable.podium_person, R.string.profile_label)
-        } else {
-            AsyncImage(
-                model = image,
-                placeholder = painterResource(R.drawable.podium_person),
-                error = painterResource(R.drawable.podium_person),
-                contentDescription = stringResource(R.string.profile_label),
-                modifier = Modifier.size(HomeHeaderFaceSize).clip(CircleShape),
-                contentScale = ContentScale.Crop,
-            )
-        }
+        HomeHeaderIcon(R.drawable.podium_person, R.string.profile_label)
     }
 }
 

@@ -441,6 +441,7 @@ internal fun CollectionTile(
     modifier: Modifier = Modifier,
     showMenuButton: Boolean = false,
 ) {
+    val playback = com.mochyy.mochymusic.ui.component.rowPlayback(entry.songId, false, false)
     val shape = if (round) CircleShape else TileShape
     Column(
         horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start,
@@ -474,6 +475,11 @@ internal fun CollectionTile(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            if (entry.songId != null) {
+                com.mochyy.mochymusic.ui.component.PlayingIndicatorBox(
+                    modifier = Modifier.matchParentSize(), isActive = playback.active, playWhenReady = playback.playing,
+                )
+            }
             if (showMenuButton) {
                 IconButton(onClick = onLongClick, modifier = Modifier.align(Alignment.TopEnd)) {
                     Box(
@@ -494,7 +500,7 @@ internal fun CollectionTile(
         Text(
             text = entry.title,
             style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-            color = LocalCollectionText.current?.primary ?: OpusForeground.copy(alpha = 0.94f),
+            color = com.mochyy.mochymusic.ui.component.songTitleColor(playback.active, LocalCollectionText.current?.primary ?: OpusForeground.copy(alpha = 0.94f)),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -502,7 +508,7 @@ internal fun CollectionTile(
             Text(
                 text = it,
                 style = TextStyle(fontSize = 11.sp),
-                color = LocalCollectionText.current?.primary ?: opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
+                color = LocalCollectionText.current?.secondary ?: opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

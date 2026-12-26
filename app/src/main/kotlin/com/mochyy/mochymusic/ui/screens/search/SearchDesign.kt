@@ -400,20 +400,10 @@ fun SearchGlassTopBar(
 
 @Composable
 fun SearchAvatar(
-    imageUrl: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 36.dp,
 ) {
-    val model = remember(imageUrl) {
-        val url = imageUrl?.trim().orEmpty()
-        when {
-            url.isEmpty() -> null
-            url.startsWith("content://") || url.startsWith("file://") || url.startsWith("http://") || url.startsWith("https://") -> url
-            else -> "file://$url"
-        }
-    }
-
     Box(
         modifier = modifier
             .size(size)
@@ -422,21 +412,12 @@ fun SearchAvatar(
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        if (model != null) {
-            AsyncImage(
-                model = model,
-                contentDescription = stringResource(R.string.profile_label),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        } else {
-            Icon(
-                painter = painterResource(R.drawable.podium_person),
-                contentDescription = null,
-                tint = SearchColors.Secondary,
-                modifier = Modifier.size(size * 0.5f),
-            )
-        }
+        Icon(
+            painter = painterResource(R.drawable.podium_person),
+            contentDescription = stringResource(R.string.profile_label),
+            tint = SearchColors.Secondary,
+            modifier = Modifier.size(size * 0.5f),
+        )
     }
 }
 
@@ -876,6 +857,7 @@ fun SearchArtwork(
     circle: Boolean = false,
     corner: Dp = 6.dp,
     /** an album or playlist's page grows out of this cover, as from Home */
+    songId: String? = null,
     sharedElementKey: String? = null,
 ) {
 
@@ -910,6 +892,14 @@ fun SearchArtwork(
                 contentDescription = null,
                 tint = SearchColors.Secondary,
                 modifier = Modifier.size(size * 0.4f),
+            )
+        }
+        if (songId != null) {
+            val playback = com.mochyy.mochymusic.ui.component.LocalSongPlayback.current
+            com.mochyy.mochymusic.ui.component.PlayingIndicatorBox(
+                modifier = Modifier.matchParentSize(),
+                isActive = playback?.active(songId) == true,
+                playWhenReady = { playback?.isPlaying == true },
             )
         }
     }

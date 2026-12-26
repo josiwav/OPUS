@@ -58,7 +58,6 @@ import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.constants.HideLibraryImportBannerKey
-import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.models.TransferBatch
@@ -129,7 +128,6 @@ fun LibraryHomeScreen(
         null
     }
 
-    val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
     val canDismiss by rememberPreference(com.mochyy.mochymusic.constants.PlaylistImportedKey, defaultValue = false)
     val (hideImportBanner, onHideImportBannerChange) = rememberPreference(HideLibraryImportBannerKey, defaultValue = false)
 
@@ -183,7 +181,6 @@ fun LibraryHomeScreen(
                         )
                     }
                     SearchAvatar(
-                        imageUrl = profilePicStr.ifBlank { null },
                         onClick = { navController.navigateToTab("settings") },
                     )
                     com.mochyy.mochymusic.ui.screens.HomeSettingsButton(

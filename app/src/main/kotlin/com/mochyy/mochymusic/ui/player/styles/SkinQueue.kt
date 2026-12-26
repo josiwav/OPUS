@@ -140,6 +140,7 @@ private fun QueueRow(
             .clip(shape)
             .then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier),
     ) {
+        val playback = com.mochyy.mochymusic.ui.component.rowPlayback(item.mediaId, false, false)
         if (block.numbers) {
             Text(
                 text = index.toString(),
@@ -150,22 +151,30 @@ private fun QueueRow(
             )
         }
         if (block.covers) {
-            if (item.artworkUri != null) {
-                AsyncImage(
-                    model = item.artworkUri,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(block.coverSize).clip(shape),
+            Box(Modifier.size(block.coverSize).clip(shape)) {
+                if (item.artworkUri != null) {
+                    AsyncImage(
+                        model = item.artworkUri, contentDescription = null,
+                        contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize(),
+                    )
+                } else {
+                    Box(Modifier.matchParentSize().background(chipColor))
+                }
+                com.mochyy.mochymusic.ui.component.PlayingIndicatorBox(
+                    modifier = Modifier.matchParentSize(), isActive = playback.active, playWhenReady = playback.playing,
                 )
-            } else {
-                Box(Modifier.size(block.coverSize).clip(shape).background(chipColor))
             }
             Spacer(Modifier.width(10.dp))
+        } else if (playback.playing) {
+            com.mochyy.mochymusic.ui.component.PlayingIndicator(
+                color = com.mochyy.mochymusic.ui.theme.rememberOpusAccent(), modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(4.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(
                 text = if (block.text.upper) item.title.uppercase() else item.title,
-                color = titleColor,
+                color = com.mochyy.mochymusic.ui.component.songTitleColor(playback.active, titleColor),
                 fontSize = block.text.size,
                 fontWeight = block.text.weight,
                 maxLines = block.text.lines,

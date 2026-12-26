@@ -180,6 +180,7 @@ inline fun ListItem(
     drawHighlight: Boolean = true,
     backgroundColor: Color = Color.Unspecified,
     contentPadding: PaddingValues = DefaultListContentPadding,
+    titleColor: Color = Color.Unspecified,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -230,6 +231,7 @@ inline fun ListItem(
         ) {
             Text(
                 text = title,
+                color = titleColor,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -261,8 +263,10 @@ fun ListItem(
     drawHighlight: Boolean = true,
     backgroundColor: Color = Color.Unspecified,
     contentPadding: PaddingValues = DefaultListContentPadding,
+    titleColor: Color = Color.Unspecified,
 ) = ListItem(
     title = title,
+    titleColor = titleColor,
     subtitle = {
         badges()
         if (subtitle != null) {
@@ -300,8 +304,10 @@ fun ListItem(
     drawHighlight: Boolean = true,
     backgroundColor: Color = Color.Unspecified,
     contentPadding: PaddingValues = DefaultListContentPadding,
+    titleColor: Color = Color.Unspecified,
 ) = ListItem(
     title = title,
+    titleColor = titleColor,
     subtitle = {
         badges()
 
@@ -443,6 +449,7 @@ fun SongListItem(
     backgroundColor: Color = Color.Unspecified,
     contentPadding: PaddingValues = DefaultListContentPadding,
 ) {
+    val playback = rowPlayback(song.id, isActive, isPlaying)
     val artistText = song.artistCreditText()
     val subtitle = remember(song.song.duration, artistText) {
         joinByBullet(
@@ -452,6 +459,7 @@ fun SongListItem(
     }
     val content: @Composable (Modifier) -> Unit = { rowModifier ->
         ListItem(
+            titleColor = songTitleColor(playback.active, Color.Unspecified),
             title = song.song.title,
             subtitle = subtitle,
             badges = badges,
@@ -460,8 +468,8 @@ fun SongListItem(
                     thumbnailUrl = song.song.thumbnailUrl,
                     albumIndex = albumIndex,
                     isSelected = isSelected,
-                    isActive = isActive,
-                    isPlaying = isPlaying,
+                    isActive = playback.active,
+                    isPlaying = playback.playing,
                     shape = ListThumbnailShape,
                     imageSizePx = 256,
                     modifier = Modifier.size(ListThumbnailSize)
@@ -470,7 +478,7 @@ fun SongListItem(
             trailingContent = trailingContent,
             modifier = rowModifier,
             isSelected = isSelected,
-            isActive = isActive,
+            isActive = playback.active,
             shape = shape,
             drawHighlight = drawHighlight,
             backgroundColor = backgroundColor,
@@ -514,52 +522,56 @@ fun SongGridItem(
     isActive: Boolean = false,
     isPlaying: Boolean = false,
     fillMaxWidth: Boolean = false,
-) = GridItem(
-    title = {
-        Text(
-            text = song.song.title,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth()
-        )
-    },
-    subtitle = {
-        val artistText = song.artistCreditText()
-        val subtitle = remember(song.song.duration, artistText) {
-            joinByBullet(
-                artistText,
-                makeTimeString(song.song.duration * 1000L)
+) {
+    val playback = rowPlayback(song.id, isActive, isPlaying)
+    GridItem(
+        title = {
+            Text(
+                color = songTitleColor(playback.active, Color.Unspecified),
+                text = song.song.title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth()
             )
-        }
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-    },
-    badges = badges,
-    thumbnailContent = {
-        val gridHeight = currentGridThumbnailHeight()
-        ItemThumbnail(
-            thumbnailUrl = song.song.thumbnailUrl,
-            isActive = isActive,
-            isPlaying = isPlaying,
-            shape = GridThumbnailShape,
-            modifier = Modifier.size(gridHeight)
-        )
-        if (!isActive) {
-            OverlayPlayButton(
-                visible = true
+        },
+        subtitle = {
+            val artistText = song.artistCreditText()
+            val subtitle = remember(song.song.duration, artistText) {
+                joinByBullet(
+                    artistText,
+                    makeTimeString(song.song.duration * 1000L)
+                )
+            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
-        }
-    },
-    fillMaxWidth = fillMaxWidth,
-    modifier = modifier
-)
+        },
+        badges = badges,
+        thumbnailContent = {
+            val gridHeight = currentGridThumbnailHeight()
+            ItemThumbnail(
+                thumbnailUrl = song.song.thumbnailUrl,
+                isActive = playback.active,
+                isPlaying = playback.playing,
+                shape = GridThumbnailShape,
+                modifier = Modifier.size(gridHeight)
+            )
+            if (!playback.active) {
+                OverlayPlayButton(
+                    visible = true
+                )
+            }
+        },
+        fillMaxWidth = fillMaxWidth,
+        modifier = modifier
+    )
+}
 
 @Composable
 fun ArtistListItem(
@@ -899,7 +911,9 @@ fun MediaMetadataListItem(
     shape: Shape = RectangleShape,
     trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
+    val playback = rowPlayback(mediaMetadata.id, isActive, isPlaying)
     ListItem(
+        titleColor = songTitleColor(playback.active, Color.Unspecified),
         title = mediaMetadata.title,
         subtitle = if (mediaMetadata.suggestedBy != null) {
             buildAnnotatedString {
@@ -925,8 +939,8 @@ fun MediaMetadataListItem(
                 thumbnailUrl = mediaMetadata.thumbnailUrl,
                 albumIndex = null,
                 isSelected = isSelected,
-                isActive = isActive,
-                isPlaying = isPlaying,
+                isActive = playback.active,
+                isPlaying = playback.playing,
                 shape = ListThumbnailShape,
                 imageSizePx = 256,
                 modifier = Modifier.size(ListThumbnailSize)
@@ -934,7 +948,7 @@ fun MediaMetadataListItem(
         },
         trailingContent = trailingContent,
         modifier = modifier,
-        isActive = isActive,
+        isActive = playback.active,
         shape = shape
     )
 }
@@ -961,8 +975,10 @@ fun YouTubeListItem(
     drawHighlight: Boolean = true,
     backgroundColor: Color = Color.Unspecified,
 ) {
+    val playback = rowPlayback((item as? SongItem)?.id, isActive, isPlaying)
     val content: @Composable (Modifier) -> Unit = { rowModifier ->
         ListItem(
+            titleColor = songTitleColor(item is SongItem && playback.active, Color.Unspecified),
             title = item.title,
             subtitle = when (item) {
                 is SongItem ->
@@ -980,8 +996,8 @@ fun YouTubeListItem(
                     thumbnailUrl = item.displayArtwork(),
                     albumIndex = albumIndex,
                     isSelected = isSelected,
-                    isActive = isActive,
-                    isPlaying = isPlaying,
+                    isActive = playback.active,
+                    isPlaying = playback.playing,
                     shape = if (item is ArtistItem) CircleShape else ListThumbnailShape,
                     imageSizePx = 256,
                     modifier = Modifier.size(ListThumbnailSize)
@@ -990,7 +1006,7 @@ fun YouTubeListItem(
             trailingContent = trailingContent,
             modifier = rowModifier,
             isSelected = isSelected,
-            isActive = isActive,
+            isActive = playback.active,
             shape = shape,
             drawHighlight = drawHighlight,
             backgroundColor = backgroundColor
@@ -1028,56 +1044,60 @@ fun YouTubeGridItem(
     fillMaxWidth: Boolean = false,
 
     sharedElementKey: String? = null,
-) = GridItem(
-    title = {
-        Text(
-            text = item.title,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = if (item is ArtistItem) TextAlign.Center else TextAlign.Start,
-            modifier = Modifier.fillMaxWidth()
-        )
-    },
-    subtitle = {
-        val subtitle = when (item) {
-            is SongItem -> joinByBullet(item.artistCreditText(), makeTimeString(item.duration?.times(1000L)))
-            is AlbumItem -> joinByBullet(
-                    item.artists?.joinToString { it.name }, item.year?.toString(),
-                    stringResource(releaseKindLabel(item.releaseKind)).takeIf { item.releaseKind == com.music.innertube.models.ReleaseKind.EP },
-                )
-            is ArtistItem -> null
-            is PlaylistItem -> joinByBullet(item.author?.name, item.songCountText)
-        }
-        if (subtitle != null) {
+) {
+    val playback = rowPlayback((item as? SongItem)?.id, isActive, isPlaying)
+    GridItem(
+        title = {
             Text(
-                text = subtitle,
+                color = songTitleColor(item is SongItem && playback.active, Color.Unspecified),
+                text = item.title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary,
-                maxLines = 2,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                textAlign = if (item is ArtistItem) TextAlign.Center else TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
             )
-        }
-    },
-    badges = badges,
-    thumbnailContent = {
-        ItemThumbnail(
-            thumbnailUrl = item.displayArtwork(),
-            isActive = isActive,
-            isPlaying = isPlaying,
-            shape = if (item is ArtistItem) CircleShape else GridThumbnailShape,
-            modifier = Modifier.homeSharedElement(
-                if (item is AlbumItem || item is PlaylistItem) sharedElementKey else null,
-                com.mochyy.mochymusic.constants.GridThumbnailCornerRadius,
-                coverUrl = item.thumbnail,
-            ),
-        )
-    },
-    thumbnailRatio = thumbnailRatio,
-    fillMaxWidth = fillMaxWidth,
-    modifier = modifier
-)
+        },
+        subtitle = {
+            val subtitle = when (item) {
+                is SongItem -> joinByBullet(item.artistCreditText(), makeTimeString(item.duration?.times(1000L)))
+                is AlbumItem -> joinByBullet(
+                        item.artists?.joinToString { it.name }, item.year?.toString(),
+                        stringResource(releaseKindLabel(item.releaseKind)).takeIf { item.releaseKind == com.music.innertube.models.ReleaseKind.EP },
+                    )
+                is ArtistItem -> null
+                is PlaylistItem -> joinByBullet(item.author?.name, item.songCountText)
+            }
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        },
+        badges = badges,
+        thumbnailContent = {
+            ItemThumbnail(
+                thumbnailUrl = item.displayArtwork(),
+                isActive = playback.active,
+                isPlaying = playback.playing,
+                shape = if (item is ArtistItem) CircleShape else GridThumbnailShape,
+                modifier = Modifier.homeSharedElement(
+                    if (item is AlbumItem || item is PlaylistItem) sharedElementKey else null,
+                    com.mochyy.mochymusic.constants.GridThumbnailCornerRadius,
+                    coverUrl = item.thumbnail,
+                ),
+            )
+        },
+        thumbnailRatio = thumbnailRatio,
+        fillMaxWidth = fillMaxWidth,
+        modifier = modifier
+    )
+}
 
 @Composable
 fun LocalSongsGrid(

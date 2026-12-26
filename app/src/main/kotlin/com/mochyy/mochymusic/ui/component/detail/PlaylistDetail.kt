@@ -65,7 +65,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -970,8 +969,7 @@ internal fun PlaylistTopBar(
         .then(if (mode is PlaylistModeBar.Select) Modifier else Modifier.height(47.dp))
         .padding(horizontal = 12.dp + safeSide)
 
-    val titleY = with(LocalDensity.current) { (statusBarTop + 30.dp).toPx() }
-    val titleInk by remember(fade, titleY) { derivedStateOf { fade?.textAt(titleY)?.primary } }
+    val titleInk = fade?.ink()?.primary
     val album = albumActions && mode !is PlaylistModeBar.Select
     val layer = Modifier.fillMaxWidth().height(statusBarTop + if (album) 69.dp else 96.dp)
     Box(modifier = Modifier.fillMaxWidth()) {
@@ -1397,7 +1395,7 @@ fun PlaylistHeader(
                             PlaylistTitleStyle.copy(fontSize = 34.sp, lineHeight = 36.sp)
                         else -> PlaylistTitleStyle
                     },
-                    color = OpusForeground,
+                    color = CollectionText,
                     textAlign = if (opusCollection) TextAlign.Center else TextAlign.Start,
                     maxLines = if (presentation == CollectionPresentation.Album && opusCollection) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
@@ -1428,9 +1426,9 @@ fun PlaylistHeader(
                     text = stats,
                     style = PlaylistStatsStyle,
                     color = when {
-                        isAlbum -> OpusForeground.copy(alpha = 0.9f)
-                        LocalCollectionInterpolatesForeground.current -> OpusForeground.copy(alpha = 0.78f)
-                        else -> opusColor(Color.White.copy(alpha = 0.62f), OpusSecondaryForeground)
+                        isAlbum -> CollectionText.copy(alpha = 0.9f)
+                        LocalCollectionInterpolatesForeground.current -> CollectionText.copy(alpha = 0.78f)
+                        else -> LocalCollectionText.current?.secondary ?: opusColor(Color.White.copy(alpha = 0.62f), OpusSecondaryForeground)
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1581,7 +1579,7 @@ internal val PlaylistCompactTitleStyle: TextStyle get() = PlaylistCompactTitleSt
 internal fun PlaylistDescription(text: String, modifier: Modifier = Modifier) {
     var expanded by remember(text) { mutableStateOf(false) }
     var overflows by remember(text) { mutableStateOf(false) }
-    val foreground = if (LocalAlbumArtwork.current) OpusForeground.copy(alpha = 0.9f)
+    val foreground = LocalCollectionText.current?.secondary ?: if (LocalAlbumArtwork.current) OpusForeground.copy(alpha = 0.9f)
     else opusColor(Color.White.copy(alpha = 0.74f), OpusSecondaryForeground)
     Text(
         text = text,
@@ -1759,7 +1757,7 @@ private fun CreatorRow(creators: List<CreatorUi>, onClick: ((CreatorUi) -> Unit)
                 else -> "${creators[0].name}, ${creators[1].name} & ${creators.size - 2} more"
             },
             style = PlaylistCreatorStyle,
-            color = OpusForeground.copy(alpha = 0.88f),
+            color = CollectionText.copy(alpha = 0.88f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1789,7 +1787,7 @@ private fun CreatorAvatar(creator: CreatorUi, size: Dp, modifier: Modifier = Mod
             Text(
                 text = creator.name.take(1).uppercase(),
                 style = PlaylistStatsStyle.copy(fontSize = 8.sp, fontWeight = FontWeight.Bold),
-                color = OpusForeground,
+                color = CollectionText,
             )
         }
     }
@@ -1818,7 +1816,7 @@ fun <T : Enum<T>> PlaylistSortControl(
             Text(
                 text = label(current).lowercase(),
                 style = PlaylistStatsStyle.copy(fontSize = 12.sp),
-                color = OpusForeground.copy(alpha = 0.72f),
+                color = CollectionText.copy(alpha = 0.72f),
             )
             Icon(
                 painter = painterResource(R.drawable.expand_more),
@@ -1894,24 +1892,26 @@ fun PlaylistTrackRow(
     trackNumber: Int? = null,
     duration: String? = null,
 ) {
+    val playback = com.mochyy.mochymusic.ui.component.rowPlayback(songId, isActive, isPlaying)
     val presentation = LocalCollectionPresentation.current
     val opusCollection = LocalOpusCollection.current
     val rowRule = OpusForeground.copy(alpha = 0.09f)
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
-    val accented = isActive && presentation != CollectionPresentation.Existing && presentation != CollectionPresentation.Liked
+    val accented = playback.active && presentation != CollectionPresentation.Existing && presentation != CollectionPresentation.Liked
     val controlColor = if (accented) {
         opusColor(Color(0xFF9EC9FA), Color(0xFF23599C))
     } else {
-        OpusForeground.copy(alpha = if (isActive) 1f else 0.94f)
+        OpusForeground.copy(alpha = if (playback.active) 1f else 0.94f)
     }
     val text = LocalCollectionText.current
     val titleColor = when {
-        text == null -> controlColor
-        accented -> text.readable(if (text.primary.luminance() > 0.5f) Color(0xFF9EC9FA) else Color(0xFF23599C))
-        else -> text.primary
+        songId != null && playback.active -> com.mochyy.mochymusic.ui.theme.rememberOpusAccent()
+        accented -> controlColor
+        else -> text?.primary ?: controlColor
     }
-    val metadataColor = text?.let { it.readable(it.primary.copy(alpha = 0.82f).compositeOver(it.backdrop)) }
+    val metadataColor = text?.secondary
+    val subtitleStyle = text?.let { TrackSubtitleStyle.copy(shadow = it.shadow) } ?: TrackSubtitleStyle
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -1943,21 +1943,21 @@ fun PlaylistTrackRow(
                 thumbnailUrl = songId?.let {
                     com.mochyy.mochymusic.models.rememberRecordingArtwork(it, null, thumbnailUrl)
                 } ?: thumbnailUrl,
-                isActive = isActive,
-                isPlaying = isPlaying,
+                isActive = playback.active,
+                isPlaying = playback.playing,
                 shape = coverShape,
                 imageSizePx = 256,
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
             Box(Modifier.size(width = 24.dp, height = 39.dp), contentAlignment = Alignment.Center) {
-                if (isActive && isPlaying) {
+                if (playback.active && playback.playing) {
                     com.mochyy.mochymusic.ui.component.PlayingIndicator(
-                        color = controlColor,
+                        color = titleColor,
                         modifier = Modifier.height(18.dp),
                     )
                 } else if (trackNumber != null) {
-                    Text(trackNumber.toString(), style = TrackSubtitleStyle, color = metadataColor ?: OpusForeground.copy(alpha = 0.61f))
+                    Text(trackNumber.toString(), style = subtitleStyle, color = metadataColor ?: OpusForeground.copy(alpha = 0.61f))
                 }
             }
         }
@@ -1969,21 +1969,21 @@ fun PlaylistTrackRow(
             com.mochyy.mochymusic.ui.component.TitleWithMarks(
                 text = title,
                 songId = songId,
-                style = TrackTitleStyle,
+                style = text?.let { TrackTitleStyle.copy(shadow = it.shadow) } ?: TrackTitleStyle,
                 explicit = explicit,
                 color = titleColor,
                 showFileFormat = !LocalAlbumArtwork.current,
             )
             Text(
                 text = subtitle,
-                style = TrackSubtitleStyle,
+                style = subtitleStyle,
                 color = metadataColor ?: OpusForeground.copy(alpha = 0.55f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         if (!duration.isNullOrEmpty()) {
-            Text(duration, style = TrackSubtitleStyle, color = metadataColor ?: OpusForeground.copy(alpha = 0.61f), maxLines = 1)
+            Text(duration, style = subtitleStyle, color = metadataColor ?: OpusForeground.copy(alpha = 0.61f), maxLines = 1)
         }
         if (trailing == null && liked != null && onLikeClick != null) {
             Box(
@@ -2045,6 +2045,26 @@ fun PlaylistTrackBones(rows: Int = 7) {
 
 /** The two rules mark the end of the songs, above the existing collection totals. */
 @Composable
+internal fun CollectionLineLabel(@androidx.annotation.StringRes label: Int) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        ReceiptRule(Modifier.weight(1f))
+        Text(
+            text = stringResource(label),
+            style = ReceiptCenterStyle.copy(letterSpacing = 0.15.em),
+            color = CollectionText,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .padding(horizontal = 12.dp, vertical = 5.dp),
+        )
+        ReceiptRule(Modifier.weight(1f))
+    }
+}
+
+@Composable
 fun CollectionEndOfLine(
     songCount: Int,
     totalSeconds: Int,
@@ -2054,22 +2074,7 @@ fun CollectionEndOfLine(
         Modifier.fillMaxWidth().padding(horizontal = PlaylistInset).padding(top = 18.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            ReceiptRule(Modifier.weight(1f))
-            Text(
-                text = stringResource(label),
-                style = ReceiptCenterStyle.copy(letterSpacing = 0.15.em),
-                color = CollectionText,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
-            )
-            ReceiptRule(Modifier.weight(1f))
-        }
+        CollectionLineLabel(label)
         val minutes = (totalSeconds + 30) / 60
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
@@ -2082,7 +2087,7 @@ fun CollectionEndOfLine(
             )
             Text(
                 totals.joinToString(" · "), style = TrackSubtitleStyle.copy(fontSize = 10.sp),
-                color = LocalCollectionText.current?.primary ?: OpusSecondaryForeground, textAlign = TextAlign.Center,
+                color = LocalCollectionText.current?.secondary ?: OpusSecondaryForeground, textAlign = TextAlign.Center,
             )
         }
     }

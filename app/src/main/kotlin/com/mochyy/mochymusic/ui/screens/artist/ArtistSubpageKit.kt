@@ -240,7 +240,7 @@ internal fun SubpageSquareCell(
         Text(
             text = title,
             style = TrackTitleStyle.copy(fontSize = 14.sp),
-            color = OpusForeground.copy(alpha = 0.94f),
+            color = com.mochyy.mochymusic.ui.component.detail.CollectionText.copy(alpha = 0.94f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (round) TextAlign.Center else TextAlign.Start,
@@ -249,7 +249,7 @@ internal fun SubpageSquareCell(
             Text(
                 text = subtitle,
                 style = TrackSubtitleStyle,
-                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
+                color = com.mochyy.mochymusic.ui.component.detail.LocalCollectionText.current?.secondary ?: opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -314,7 +314,7 @@ internal fun SubpageVideoCell(
         Text(
             text = title,
             style = TrackTitleStyle.copy(fontSize = 13.sp),
-            color = OpusForeground.copy(alpha = 0.94f),
+            color = com.mochyy.mochymusic.ui.component.songTitleColor(isActive, com.mochyy.mochymusic.ui.component.detail.CollectionText.copy(alpha = 0.94f)),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -322,7 +322,7 @@ internal fun SubpageVideoCell(
             Text(
                 text = subtitle,
                 style = TrackSubtitleStyle,
-                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
+                color = com.mochyy.mochymusic.ui.component.detail.LocalCollectionText.current?.secondary ?: opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

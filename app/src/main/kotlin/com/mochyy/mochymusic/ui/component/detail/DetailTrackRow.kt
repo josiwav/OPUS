@@ -65,7 +65,7 @@ fun DetailTrackRow(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    color = com.mochyy.mochymusic.ui.component.songTitleColor(isActive, CollectionText),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

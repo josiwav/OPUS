@@ -256,7 +256,7 @@ private fun LibraryFeatureCaption(entry: CollectionEntry, modifier: Modifier = M
         )
         entry.subtitle?.let {
             Spacer(Modifier.size(2.dp))
-            Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = LocalCollectionText.current?.primary ?: OpusSecondaryForeground,
+            Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = LocalCollectionText.current?.secondary ?: OpusSecondaryForeground,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -280,7 +280,7 @@ internal fun LibrarySongSectionHeader(label: String) {
             Text(label, fontFamily = InterFontFamily, fontSize = 37.sp, lineHeight = 40.sp,
                 fontWeight = FontWeight.Bold, color = libraryCollectionAccent(LibraryCollectionDesign.Songs))
             Text(stringResource(R.string.sort_by_length), fontFamily = InterFontFamily,
-                fontSize = 10.sp, color = LocalCollectionText.current?.primary ?: OpusSecondaryForeground, modifier = Modifier.padding(end = 25.dp, bottom = 4.dp))
+                fontSize = 10.sp, color = LocalCollectionText.current?.secondary ?: OpusSecondaryForeground, modifier = Modifier.padding(end = 25.dp, bottom = 4.dp))
         }
         HorizontalDivider(color = OpusForeground.copy(alpha = 0.13f))
     }

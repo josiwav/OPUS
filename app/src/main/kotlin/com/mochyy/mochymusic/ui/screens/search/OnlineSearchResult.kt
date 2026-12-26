@@ -94,10 +94,12 @@ import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.PauseSearchHistoryKey
-import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.db.entities.SearchHistory
 import com.mochyy.mochymusic.extensions.toMediaItem
-import com.mochyy.mochymusic.extensions.togglePlayPause
+import app.podium.opusAlbumPlaybackId
+import app.podium.player.api.CollectionPlaybackId
+import com.mochyy.mochymusic.ui.player.models.QueueState
+import com.mochyy.mochymusic.ui.component.songTitleColor
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeAlbumRadio
@@ -126,6 +128,39 @@ internal fun topResultQueue(item: YTItem): com.mochyy.mochymusic.playback.queues
     is ArtistItem -> null
 }
 
+internal fun topResultActive(item: YTItem, ids: Set<String>, queue: QueueState, ended: Boolean): Boolean {
+    if (ended) return false
+    if (item is SongItem) return item.id in ids
+    val current = queue.items.getOrNull(queue.currentIndex) ?: return false
+    if (current.isManual || current.isAutoplay) return false
+    return when (item) {
+        is AlbumItem -> queue.collectionId == opusAlbumPlaybackId(item.browseId)
+        is PlaylistItem -> queue.collectionId == CollectionPlaybackId.of("online-playlist", item.id)
+        else -> false
+    }
+}
+
+// Provider section titles can use the service language, independently of the OPUS locale.
+@androidx.annotation.StringRes
+internal fun resultSectionLabel(title: String, items: List<YTItem>): Int = when (title.trim().lowercase()) {
+    "top result", "top results", "resultados principales" -> R.string.search_top_results
+    "songs", "canciones" -> R.string.filter_songs
+    "videos", "vídeos", "music videos" -> R.string.filter_videos
+    "artists", "artistas" -> R.string.filter_artists
+    "albums", "álbumes" -> R.string.filter_albums
+    "community playlists", "listas de la comunidad" -> R.string.filter_community_playlists
+    "featured playlists", "listas destacadas" -> R.string.filter_featured_playlists
+    "playlists", "listas de reproducción" -> R.string.filter_playlists
+    else -> when {
+        items.all { it is ArtistItem } -> R.string.filter_artists
+        items.all { it is AlbumItem } -> R.string.filter_albums
+        items.all { it is PlaylistItem } -> R.string.filter_playlists
+        items.all { it is SongItem && it.isVideoSong } -> R.string.filter_videos
+        items.all { it is SongItem } -> R.string.filter_songs
+        else -> R.string.search_top_results
+    }
+}
+
 private val SearchCategories = listOf(
     R.string.search_category_all to null,
     R.string.search_category_music to FILTER_SONG,
@@ -149,9 +184,7 @@ fun OnlineSearchResult(
     val focusManager = LocalFocusManager.current
     val coroutineScope = rememberCoroutineScope()
     val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
-    val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
 
-    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
     val activeRecordingIds by playerConnection.activeRecordingIds.collectAsState()
 
     val searchFilter by viewModel.filter.collectAsState()
@@ -212,7 +245,7 @@ fun OnlineSearchResult(
         when (item) {
             is SongItem -> {
                 if (item.id in activeRecordingIds) {
-                    playerConnection.player.togglePlayPause()
+                    playerConnection.togglePlayPause()
                 } else {
                     playerConnection.playQueue(YouTubeQueue.radio(item.toMediaMetadata()))
                 }
@@ -287,7 +320,11 @@ fun OnlineSearchResult(
                                 SearchSectionHeader(title = stringResource(R.string.search_top_results), ruleAbove = false)
                             }
                             item(key = "top_card") {
-                                val active = top.id in activeRecordingIds
+                                val queue by playerConnection.queueSnapshot.collectAsState()
+                                val playbackState by playerConnection.effectivePlaybackState.collectAsState()
+                                val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
+                                val active = topResultActive(top, activeRecordingIds, queue,
+                                    playbackState == androidx.media3.common.Player.STATE_ENDED)
                                 TopResultCard(
                                     item = top,
                                     isActive = active,
@@ -295,8 +332,11 @@ fun OnlineSearchResult(
                                     onClick = { onItemClick(top) },
                                     onPlay = {
                                         RecentSearches.add(recentContext, top)
-                                        if (top is SongItem && active) {
-                                            playerConnection.player.togglePlayPause()
+                                        if (topResultActive(top, playerConnection.activeRecordingIds.value,
+                                                playerConnection.queueSnapshot.value,
+                                                playerConnection.effectivePlaybackState.value == androidx.media3.common.Player.STATE_ENDED)
+                                        ) {
+                                            playerConnection.togglePlayPause()
                                         } else {
                                             topResultQueue(top)?.let { playerConnection.playQueue(it) }
                                         }
@@ -316,7 +356,7 @@ fun OnlineSearchResult(
                                 renderedSection = true
                                 item(key = "summary_header_${index}_${section.title}") {
                                     SearchSectionHeader(
-                                        title = section.title,
+                                        title = stringResource(resultSectionLabel(section.title, section.items)),
                                         ruleAbove = ruleAbove,
                                     )
                                 }
@@ -411,7 +451,7 @@ fun OnlineSearchResult(
             trailingWidth = 88.dp,
             trailing = {
                 androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { navController.navigateToTab("settings") })
+                    SearchAvatar(onClick = { navController.navigateToTab("settings") })
                     com.mochyy.mochymusic.ui.screens.HomeSettingsButton(
                         { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
                     )
@@ -587,6 +627,7 @@ private fun TopResultCard(
         ) {
             SearchArtwork(
                 url = artwork,
+                songId = (item as? SongItem)?.id,
                 size = if (narrow) 60.dp else 104.dp,
                 circle = item is ArtistItem,
                 corner = 8.dp,
@@ -600,7 +641,7 @@ private fun TopResultCard(
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                    color = Color.White,
+                    color = songTitleColor(item is SongItem && isActive, Color.White),
                     maxLines = if (narrow) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -656,7 +697,7 @@ private fun ResultRowChunk(
             items.forEach { item ->
                 ResultRow(
                     item = item,
-                    isActive = item.id in activeRecordingIds,
+                    isActive = item is SongItem && item.id in activeRecordingIds,
                     onClick = { onItemClick(item) },
                     onLongClick = { onItemLongClick(item) },
                     onMenu = { onItemLongClick(item) },
@@ -672,7 +713,7 @@ private fun ResultRowChunk(
         val item = items.first()
         ResultRow(
             item = item,
-            isActive = item.id in activeRecordingIds,
+            isActive = item is SongItem && item.id in activeRecordingIds,
             onClick = { onItemClick(item) },
             onLongClick = { onItemLongClick(item) },
             onMenu = { onItemLongClick(item) },
@@ -680,7 +721,6 @@ private fun ResultRowChunk(
     }
 }
 
-// no play state here: rows only tint the active title, so a play or pause leaves every row alone
 @Composable
 private fun ResultRow(
     item: YTItem,
@@ -722,6 +762,7 @@ private fun ResultRow(
         ) {
             SearchArtwork(
                 url = item.displayArtwork(),
+                songId = (item as? SongItem)?.id,
                 size = 43.dp,
                 circle = item is ArtistItem,
                 sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),
@@ -736,7 +777,7 @@ private fun ResultRow(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    color = if (isActive) opusColor(Color(0xFF7FD1FF), OpusAccentForeground) else SearchColors.Primary,
+                    color = songTitleColor(isActive, SearchColors.Primary),
                 )
                 Text(
                     text = subtitle,

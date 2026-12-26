@@ -208,7 +208,7 @@ fun HomeCoverCard(
     badges: @Composable RowScope.() -> Unit = {},
     cover: (@Composable (Dp) -> Unit)? = null,
 ) = HomeCoverCard(
-    title, subtitle, thumbnailUrl, modifier, circular, isActive, { isPlaying }, sharedElementKey, badges, cover,
+    title, subtitle, thumbnailUrl, modifier, circular, isActive, { isPlaying }, sharedElementKey, null, badges, cover,
 )
 
 // isPlaying is read only inside the cover's indicator, so a play or pause doesn't recompose every card
@@ -222,6 +222,7 @@ fun HomeCoverCard(
     isActive: Boolean = false,
     isPlaying: () -> Boolean,
     sharedElementKey: String? = null,
+    songId: String? = null,
     badges: @Composable RowScope.() -> Unit = {},
     cover: (@Composable (Dp) -> Unit)? = null,
 ) {
@@ -252,7 +253,7 @@ fun HomeCoverCard(
         Text(
             text = title,
             style = HomeCardTitleStyle,
-            color = OpusForeground,
+            color = songTitleColor(songId != null && isActive, OpusForeground),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (circular) TextAlign.Center else TextAlign.Start,
@@ -350,7 +351,7 @@ fun HomeVideoCard(
             Text(
                 text = title,
                 style = HomeVideoTitleStyle,
-                color = Color.White,
+                color = songTitleColor(isActive, Color.White),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -418,6 +419,8 @@ fun HomeTrackRow(
     coverSize: Dp = HomeRowHeight,
     compact: Boolean = false,
 ) {
+    val playback = LocalSongPlayback.current
+    val active = if (songId != null && playback != null) playback.active(songId) else isActive
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -446,8 +449,8 @@ fun HomeTrackRow(
         ) {
             ItemThumbnail(
                 thumbnailUrl = thumbnailUrl,
-                isActive = isActive,
-                isPlaying = isPlaying,
+                isActive = active,
+                isPlaying = { if (songId != null && playback != null) playback.isPlaying else isPlaying() },
                 shape = coverShape,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -461,7 +464,7 @@ fun HomeTrackRow(
                 text = title,
                 songId = songId,
                 style = HomeCardTitleStyle.copy(fontSize = if (compact) 13.sp else 15.sp),
-                color = OpusForeground,
+                color = songTitleColor(songId != null && active, OpusForeground),
             )
             if (!subtitle.isNullOrEmpty()) {
                 Text(
@@ -544,6 +547,7 @@ fun HomeHopInCard(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     sharedElementKey: String? = null,
+    songId: String? = null,
     cover: (@Composable (Dp, Shape) -> Unit)? = null,
 ) {
     val radius = (HomeCardCornerRadius * 0.65f).coerceIn(0.dp, 18.dp)
@@ -587,7 +591,7 @@ fun HomeHopInCard(
             Text(
                 text = title,
                 style = HomeCardTitleStyle.copy(fontSize = 13.5.sp, lineHeight = 16.sp),
-                color = OpusForeground,
+                color = songTitleColor(songId != null && isActive, OpusForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -163,18 +163,26 @@ private fun RecentSearchRow(recent: RecentSearch, shape: Shape, onOpen: () -> Un
             .padding(start = 10.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            model = recent.thumbnailUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(48.dp)
+        val playback = com.mochyy.mochymusic.ui.component.rowPlayback(
+            recent.id.takeIf { recent.kind == RecentSearch.Kind.Song }, false, false,
+        )
+        androidx.compose.foundation.layout.Box(
+            Modifier.size(48.dp)
                 .clip(if (recent.kind == RecentSearch.Kind.Artist) CircleShape else RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        )
+        ) {
+            AsyncImage(
+                model = recent.thumbnailUrl, contentDescription = null,
+                contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize(),
+            )
+            com.mochyy.mochymusic.ui.component.PlayingIndicatorBox(
+                modifier = Modifier.matchParentSize(), isActive = playback.active, playWhenReady = playback.playing,
+            )
+        }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(recent.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(recent.title, color = com.mochyy.mochymusic.ui.component.songTitleColor(playback.active, androidx.compose.ui.graphics.Color.Unspecified),
+                style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val byline = recent.byline.orEmpty()
             Text(
                 text = when (recent.kind) {

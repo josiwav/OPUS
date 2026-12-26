@@ -84,7 +84,6 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.canvas.appleArtworkUrl
 import com.mochyy.mochymusic.constants.HideExplicitKey
-import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.constants.ShowArtistBackgroundVideoKey
 import com.mochyy.mochymusic.constants.ShowArtistDescriptionKey
 import com.mochyy.mochymusic.constants.ShowArtistSubscriberCountKey
@@ -199,7 +198,6 @@ fun ArtistScreen(
     val showArtistDescription by rememberPreference(key = ShowArtistDescriptionKey, defaultValue = true)
     val showSubscriberCount by rememberPreference(key = ShowArtistSubscriberCountKey, defaultValue = true)
     val showMonthlyListeners by rememberPreference(key = ShowMonthlyListenersKey, defaultValue = true)
-    val profilePic by rememberPreference(ProfilePicUriKey, defaultValue = "")
     val signedIn = rememberYouTubeSignedIn()
 
     val name = header?.name ?: page?.artist?.title ?: libraryArtist?.artist?.name.orEmpty()
@@ -613,7 +611,6 @@ fun ArtistScreen(
             morph = { morph.value },
             title = name,
             background = background,
-            profileImage = profilePic.ifBlank { null },
             onBackClick = { navController.navigateUp() },
             onProfileClick = { navController.navigateToTab("settings") },
             onSettingsClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },

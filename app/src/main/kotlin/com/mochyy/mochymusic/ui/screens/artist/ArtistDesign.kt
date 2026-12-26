@@ -800,7 +800,6 @@ internal fun ArtistTopBar(
     morph: () -> Float,
     title: String,
     background: State<Color>,
-    profileImage: String?,
     onBackClick: () -> Unit,
     onProfileClick: () -> Unit,
     onSettingsClick: () -> Unit,
@@ -808,12 +807,6 @@ internal fun ArtistTopBar(
     val density = LocalDensity.current
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
     val statusBarTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
-    val profileModel = remember(profileImage) {
-        profileImage?.trim()?.takeIf { it.isNotEmpty() }?.let { path ->
-            if (android.net.Uri.parse(path).scheme == null) java.io.File(path) else path
-        }
-    }
-
     Box(modifier = Modifier.fillMaxWidth()) {
         if (showChrome) {
             Box(
@@ -865,7 +858,7 @@ internal fun ArtistTopBar(
                         translationY = with(density) { 10.dp.toPx() } * (1f - m)
                     },
             )
-            HomeProfileButton(profileModel, onProfileClick)
+            HomeProfileButton(onProfileClick)
             HomeSettingsButton(onSettingsClick)
         }
     }

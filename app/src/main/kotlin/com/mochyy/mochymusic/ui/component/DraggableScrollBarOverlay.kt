@@ -2,26 +2,20 @@
 
 package com.mochyy.mochymusic.ui.component
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,9 +27,60 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
-import kotlin.math.abs
-import kotlin.math.max
+
+/** Prefix lengths in content coordinates. Unseen items use the repeating row height,
+ * while covers, headings and footers retain their own measured lengths. */
+internal class ScrollLengths(private val count: Int) {
+    private val measured = HashMap<Int, Int>()
+    private val corrections = java.util.TreeMap<Int, Int>()
+    private var row = 0
+    private var spacing = 0
+    private var padding = 0
+    private var viewport = 0
+
+    fun update(layout: LazyListLayoutInfo, headers: Int) {
+        if (layout.totalItemsCount != count) return
+        viewport = layout.viewportSize.height
+        spacing = layout.mainAxisItemSpacing
+        padding = layout.beforeContentPadding + layout.afterContentPadding
+        val visible = layout.visibleItemsInfo
+        if (row == 0) {
+            row = visible.filter { it.index >= headers && it.size > 0 }
+                .groupingBy { it.size }.eachCount().maxByOrNull { it.value }?.key ?: 0
+        }
+        for (item in visible) {
+            if (measured[item.index] == item.size && row > 0) continue
+            measured[item.index] = item.size
+            if (item.size == row) corrections.remove(item.index) else corrections[item.index] = item.size
+        }
+    }
+
+    private fun prefix(index: Int): Int =
+        index * (row + spacing) + corrections.headMap(index).values.sumOf { it - row }
+
+    private val travel get() = (prefix(count) - spacing + padding - viewport).coerceAtLeast(0)
+
+    fun progress(index: Int, offset: Int, backward: Boolean, forward: Boolean): Float =
+        scrollFraction(prefix(index) + offset, travel, backward, forward)
+
+    fun target(fraction: Float): Pair<Int, Int> {
+        if (fraction >= 1f) return (count - 1).coerceAtLeast(0) to 0
+        val distance = (fraction * travel).toInt()
+        var low = 0
+        var high = count
+        while (low + 1 < high) {
+            val middle = (low + high) / 2
+            if (prefix(middle) <= distance) low = middle else high = middle
+        }
+        return low to (distance - prefix(low)).coerceAtLeast(0)
+    }
+}
+
+internal fun scrollFraction(offset: Int, travel: Int, backward: Boolean, forward: Boolean): Float = when {
+    !backward -> 0f
+    !forward -> 1f
+    else -> offset.toFloat().div(travel.coerceAtLeast(offset + 1)).coerceIn(0f, 1f)
+}
 
 @Composable
 fun DraggableScrollbar(
@@ -48,196 +93,44 @@ fun DraggableScrollbar(
     thumbCornerRadius: Dp = 4.dp,
     trackWidth: Dp = 24.dp,
     minItemCountForScroll: Int = 15,
-    minScrollRangeForDrag: Int = 5,
     headerItems: Int = 0
 ) {
-    val density = LocalDensity.current
-    val coroutineScope = rememberCoroutineScope()
-    var isDragging by remember { mutableStateOf(false) }
-    var lastScrollTime by remember { mutableLongStateOf(0L) }
-    var smoothedY by remember { mutableFloatStateOf(0f) }
-    var smoothedThumbY by remember { mutableFloatStateOf(0f) }
-    var lastThumbPosition by remember { mutableFloatStateOf(0f) }
-    val animatedThumbY = remember { Animatable(0f) }
+    val count by remember(scrollState) { derivedStateOf { scrollState.layoutInfo.totalItemsCount } }
+    val viewport by remember(scrollState) { derivedStateOf { scrollState.layoutInfo.viewportSize } }
+    val lengths = remember(scrollState, count, viewport, headerItems) { ScrollLengths(count) }
+    if (count - headerItems <= minItemCountForScroll ||
+        (!scrollState.canScrollForward && !scrollState.canScrollBackward)) return
 
-    val isUserScrolling by remember(scrollState) {
-        derivedStateOf { scrollState.isScrollInProgress }
-    }
-
-    val isScrollable by remember {
-        derivedStateOf {
-            val layoutInfo = scrollState.layoutInfo
-            val total = layoutInfo.totalItemsCount
-            val visible = layoutInfo.visibleItemsInfo.size
-            val contentCount = total - headerItems
-            contentCount > minItemCountForScroll && contentCount > visible
-        }
-    }
-
-    if (!isScrollable) return
-
-    var lastTargetIndex by remember { mutableIntStateOf(-1) }
-
-    BoxWithConstraints(
-        modifier = modifier
-            .width(trackWidth)
-            .fillMaxHeight()
-            .pointerInput(scrollState) {
+    var isDragging by remember(scrollState, lengths) { mutableStateOf(false) }
+    val heightPx = with(LocalDensity.current) { thumbHeight.toPx() }
+    Box(
+        modifier = modifier.width(trackWidth).fillMaxHeight()
+            .pointerInput(scrollState, lengths, heightPx) {
                 detectDragGestures(
-                    onDragStart = { offset ->
-                        isDragging = true
-                        lastTargetIndex = -1
-                        val viewportHeight = size.height.toFloat()
-                        val constThumbHeight = with(density) { thumbHeight.toPx() }
-                        val maxThumbY = viewportHeight - constThumbHeight
-                        smoothedThumbY = (offset.y - constThumbHeight / 2).coerceIn(0f, maxThumbY)
-                    },
-                    onDragEnd = {
-                        isDragging = false
-                        lastScrollTime = 0L
-                    },
-                    onDragCancel = {
-                        isDragging = false
-                        lastScrollTime = 0L
-                    }
+                    onDragStart = { isDragging = true },
+                    onDragEnd = { isDragging = false },
+                    onDragCancel = { isDragging = false },
                 ) { change, _ ->
-                    val currentTime = System.currentTimeMillis()
-                    val viewportHeight = size.height.toFloat()
-                    val constThumbHeight = with(density) { thumbHeight.toPx() }
-                    val maxThumbY = viewportHeight - constThumbHeight
-
-                    val targetThumbY = (change.position.y - constThumbHeight / 2).coerceIn(0f, maxThumbY)
-
-                    val layoutInfo = scrollState.layoutInfo
-                    val totalContentItems = layoutInfo.totalItemsCount - headerItems
-
-                    val thumbSmoothingFactor = when {
-                        totalContentItems < 20 -> 0.1f
-                        totalContentItems < 50 -> 0.3f
-                        else -> 0.7f
-                    }
-
-                    smoothedThumbY = smoothedThumbY * (1f - thumbSmoothingFactor) + targetThumbY * thumbSmoothingFactor
-
-                    if (currentTime - lastScrollTime < 40) return@detectDragGestures
-                    lastScrollTime = currentTime
-
-                    val visibleItems = layoutInfo.visibleItemsInfo
-                    if (visibleItems.isEmpty()) return@detectDragGestures
-
-                    val maxScrollIndex = max(1, totalContentItems - visibleItems.size)
-
-                    if (maxScrollIndex > minScrollRangeForDrag) {
-                        val touchProgress = (change.position.y / size.height).coerceIn(0f, 1f)
-
-                        val listSmoothingFactor = when {
-                            totalContentItems < 20 -> 0.15f
-                            totalContentItems < 50 -> 0.4f
-                            else -> 0.8f
-                        }
-
-                        smoothedY = smoothedY * (1f - listSmoothingFactor) + touchProgress * listSmoothingFactor
-
-                        val targetFractionalIndex = smoothedY * maxScrollIndex
-                        val targetIndex = (headerItems + targetFractionalIndex.toInt())
-                            .coerceIn(headerItems, layoutInfo.totalItemsCount - 1)
-
-                        if (abs(targetIndex - lastTargetIndex) >= 1) {
-                            lastTargetIndex = targetIndex
-                            coroutineScope.launch {
-                                try {
-                                    scrollState.animateScrollToItem(
-                                        index = targetIndex,
-                                        scrollOffset = 0
-                                    )
-                                } catch (e: Exception) {
-                                }
-                            }
-                        }
-                    }
+                    val travel = size.height - heightPx
+                    if (travel <= 0f || count != scrollState.layoutInfo.totalItemsCount) return@detectDragGestures
+                    val fraction = ((change.position.y - heightPx / 2f) / travel).coerceIn(0f, 1f)
+                    val (index, offset) = lengths.target(fraction)
+                    scrollState.requestScrollToItem(index, offset)
                 }
-            }
+            },
     ) {
-        val viewportHeight = with(density) { this@BoxWithConstraints.maxHeight.toPx() }
-        val constThumbHeight = with(density) { thumbHeight.toPx() }
-
-        val targetThumbY by remember {
-            derivedStateOf {
-                val layoutInfo = scrollState.layoutInfo
-                val visibleItems = layoutInfo.visibleItemsInfo
-                if (visibleItems.isEmpty()) return@derivedStateOf lastThumbPosition
-
-                val totalContentItems = layoutInfo.totalItemsCount - headerItems
-                val maxScrollIndex = max(1, totalContentItems - visibleItems.size)
-                if (maxScrollIndex <= minScrollRangeForDrag) return@derivedStateOf lastThumbPosition
-
-                val rawIndex = (scrollState.firstVisibleItemIndex - headerItems).coerceAtLeast(0)
-
-                val scrollProgress = if (totalContentItems < 30) {
-
-                    val currentProgress = rawIndex.toFloat() / maxScrollIndex
-                    val smoothingFactor = 0.2f
-                    val previousProgress = lastThumbPosition / (viewportHeight - constThumbHeight)
-                    previousProgress * (1f - smoothingFactor) + currentProgress * smoothingFactor
-                } else {
-                    rawIndex.toFloat() / maxScrollIndex
-                }
-
-                val maxThumbY = viewportHeight - constThumbHeight
-                val newPosition = (scrollProgress * maxThumbY).coerceIn(0f, maxThumbY)
-
-                lastThumbPosition = newPosition
-                newPosition
-            }
-        }
-
-        LaunchedEffect(targetThumbY, isDragging, isUserScrolling, smoothedThumbY) {
-            val layoutInfo = scrollState.layoutInfo
-            val totalContentItems = layoutInfo.totalItemsCount - headerItems
-
-            when {
-                isDragging -> {
-                    animatedThumbY.snapTo(smoothedThumbY)
-                }
-                isUserScrolling -> {
-                    if (totalContentItems < 30) {
-                        animatedThumbY.animateTo(
-                            targetValue = targetThumbY,
-                            animationSpec = spring(
-                                stiffness = 100f,
-                                dampingRatio = 1.2f
-                            )
-                        )
-                    } else {
-                        animatedThumbY.snapTo(targetThumbY)
-                    }
-                }
-                else -> {
-                    animatedThumbY.animateTo(
-                        targetValue = targetThumbY,
-                        animationSpec = spring(
-                            stiffness = if (totalContentItems < 30) 80f else 150f,
-                            dampingRatio = if (totalContentItems < 30) 1.5f else 0.9f
-                        )
-                    )
-                }
-            }
-        }
-
-        Canvas(
-            modifier = Modifier
-                .width(thumbWidth)
-                .fillMaxHeight()
-                .align(Alignment.CenterEnd)
-        ) {
-            val color = if (isDragging) thumbColorActive else thumbColor
-            val cornerRadiusPx = thumbCornerRadius.toPx()
-
+        Canvas(Modifier.width(thumbWidth).fillMaxHeight().align(Alignment.CenterEnd)) {
+            lengths.update(scrollState.layoutInfo, headerItems)
+            val progress = lengths.progress(
+                scrollState.firstVisibleItemIndex, scrollState.firstVisibleItemScrollOffset,
+                scrollState.canScrollBackward, scrollState.canScrollForward,
+            )
+            val height = heightPx.coerceAtMost(size.height)
             drawRoundRect(
-                color = color,
-                topLeft = Offset(0f, animatedThumbY.value),
-                size = Size(this.size.width, constThumbHeight),
-                cornerRadius = CornerRadius(cornerRadiusPx)
+                color = if (isDragging) thumbColorActive else thumbColor,
+                topLeft = Offset(0f, progress * (size.height - height)),
+                size = Size(size.width, height),
+                cornerRadius = CornerRadius(thumbCornerRadius.toPx()),
             )
         }
     }

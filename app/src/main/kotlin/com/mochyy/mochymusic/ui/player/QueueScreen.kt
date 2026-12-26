@@ -736,6 +736,7 @@ private fun QueueSongRow(
     divided: Boolean = false,
     actions: (@Composable () -> Unit)? = null,
 ) {
+    val activeRecording = com.mochyy.mochymusic.ui.component.LocalSongPlayback.current?.active(item.mediaId) ?: nowPlaying
     val context = androidx.compose.ui.platform.LocalContext.current
     val artwork = remember(context, item.artworkUri) {
         val url = item.artworkUri?.toString() ?: return@remember null
@@ -796,7 +797,7 @@ private fun QueueSongRow(
                     .background(OpusForeground.copy(alpha = 0.10f))
                     .graphicsLayer { alpha = if (dimmed) 0.6f else 1f },
             )
-            if (nowPlaying) NowPlayingIndicator()
+            if (activeRecording) NowPlayingIndicator()
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column(
@@ -809,7 +810,7 @@ private fun QueueSongRow(
                 fontSize = 15.sp,
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = OpusForeground,
+                color = com.mochyy.mochymusic.ui.component.songTitleColor(activeRecording, OpusForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
