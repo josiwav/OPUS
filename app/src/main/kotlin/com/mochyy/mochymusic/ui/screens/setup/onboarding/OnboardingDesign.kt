@@ -60,29 +60,51 @@ import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
+private val LocalSetupStyle = androidx.compose.runtime.compositionLocalOf { false }
+
+@Composable
+internal fun SetupAppearance(active: Boolean = true, content: @Composable () -> Unit) {
+    val dark = if (active) androidx.compose.foundation.isSystemInDarkTheme()
+        else com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current
+    val scheme = when {
+        !active -> MaterialTheme.colorScheme
+        dark -> com.mochyy.mochymusic.ui.theme.DarkOpusScheme
+        else -> com.mochyy.mochymusic.ui.theme.LightOpusScheme
+    }
+    androidx.compose.runtime.CompositionLocalProvider(LocalSetupStyle provides active) {
+        com.mochyy.mochymusic.ui.theme.ProvideOpusColors(scheme, dark, content)
+    }
+}
+
 internal object Onb {
+    val Refined: Boolean
+        @Composable get() = LocalSetupStyle.current
+    val SetupSurface: Color
+        @Composable get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF141416) else Color(0xFFF2F2F7)
+    val Action: Color
+        @Composable get() = opusColor(Color(0xFF146ED5), Color(0xFF0065CB))
     val Page: Color
-        @Composable get() = opusColor(Color(0xFF1C1C1C), Color(0xFFFFFFFF))
+        @Composable get() = if (Refined) SetupSurface else opusColor(Color(0xFF1C1C1C), Color(0xFFFFFFFF))
     val Card: Color
-        @Composable get() = opusColor(Color(0xFF2C2C2C), OpusPanel)
+        @Composable get() = if (Refined) opusColor(Color(0xFF242426), Color.White) else opusColor(Color(0xFF2C2C2C), OpusPanel)
     val CardPressed: Color
         @Composable get() = opusColor(Color(0xFF353535), MaterialTheme.colorScheme.surfaceContainerHigh)
     val Field: Color
-        @Composable get() = opusColor(Color(0xFF2C2C2C), OpusPanel)
+        @Composable get() = if (Refined) Card else opusColor(Color(0xFF2C2C2C), OpusPanel)
     val Title: Color
         @Composable get() = opusColor(Color.White, Color(0xFF0B0F1A))
     val Subtitle: Color
         @Composable get() = opusColor(Color(0xFFBDBDBD), Color(0xFF475366))
     val Muted: Color
-        @Composable get() = opusColor(Color(0xFF8C8C8C), Color(0xFF526071))
+        @Composable get() = if (Refined) Subtitle else opusColor(Color(0xFF8C8C8C), Color(0xFF526071))
     val Faint: Color
-        @Composable get() = opusColor(Color(0xFF6A6A6A), Color(0xFF637085))
+        @Composable get() = if (Refined) opusColor(Color(0xFFA6A6AC), Color(0xFF596171)) else opusColor(Color(0xFF6A6A6A), Color(0xFF637085))
     val ButtonPrimary: Color
-        @Composable get() = opusColor(Color(0xFF5E5E5E), OpusAccentForeground)
+        @Composable get() = if (Refined) Action else opusColor(Color(0xFF5E5E5E), OpusAccentForeground)
     val ButtonSecondary: Color
-        @Composable get() = opusColor(Color(0xFF353535), OpusPanel)
+        @Composable get() = if (Refined) Card else opusColor(Color(0xFF353535), OpusPanel)
     val Badge: Color
-        @Composable get() = opusColor(Color(0xFFD9D9D9), Color(0xFFDCE7FA))
+        @Composable get() = if (Refined) opusColor(Color(0xFFD5E8FF), Color(0xFFDDEBFF)) else opusColor(Color(0xFFD9D9D9), Color(0xFFDCE7FA))
 
     /** wider than this and pages stop growing, centred, so a tablet doesn't get 1000dp lines */
     val MaxContentWidth = 560.dp
@@ -117,7 +139,7 @@ internal fun OnboardingPage(
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val side = rememberSidePadding(maxWidth)
+        val side = if (Onb.Refined) (if (maxWidth < 340.dp) 18.dp else 24.dp) else rememberSidePadding(maxWidth)
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -133,11 +155,11 @@ internal fun OnboardingPage(
                     .padding(top = contentTop, bottom = 16.dp),
             ) {
                 badge()
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(if (Onb.Refined) 18.dp else 22.dp))
                 Text(
                     text = title,
                     color = Onb.Title,
-                    fontSize = 34.sp,
+                    fontSize = if (Onb.Refined) 31.sp else 34.sp,
                     lineHeight = 38.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = OnbTitleTracking,
@@ -147,13 +169,13 @@ internal fun OnboardingPage(
                     Text(
                         text = subtitle,
                         color = Onb.Subtitle,
-                        fontSize = 18.sp,
-                        lineHeight = 23.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = if (Onb.Refined) 17.sp else 18.sp,
+                        lineHeight = if (Onb.Refined) 24.sp else 23.sp,
+                        fontWeight = if (Onb.Refined) FontWeight.Normal else FontWeight.Bold,
                         letterSpacing = OnbSubtitleTracking,
                     )
                 }
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(if (Onb.Refined) 18.dp else 22.dp))
                 content()
             }
             Column(
@@ -179,7 +201,7 @@ internal fun PageBadge(icon: Painter, size: Dp = 40.dp) {
             .background(Onb.Badge),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = Color(0xFF1C1C1C), modifier = Modifier.size(size * 0.52f))
+        Icon(icon, contentDescription = null, tint = if (Onb.Refined) Color(0xFF0757AA) else Color(0xFF1C1C1C), modifier = Modifier.size(size * 0.52f))
     }
 }
 
@@ -195,6 +217,7 @@ internal fun OnbButton(
     enabled: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val refined = Onb.Refined
     val pressed by interaction.collectIsPressedAsState()
     Box(
         modifier = modifier
@@ -205,20 +228,29 @@ internal fun OnbButton(
                 scaleX = s
                 scaleY = s
                 // a button that can't be pressed yet sinks well back into the page, so it never reads as ready
-                alpha = if (enabled) 1f else 0.25f
+                alpha = if (enabled || refined) 1f else 0.25f
             }
-            .clip(CircleShape)
-            .background(if (style == OnbButtonStyle.Primary) Onb.ButtonPrimary else Onb.ButtonSecondary)
+            .clip(if (Onb.Refined) RoundedCornerShape(14.dp) else CircleShape)
+            .background(when {
+                refined && !enabled -> Onb.Title.copy(alpha = 0.08f)
+                style == OnbButtonStyle.Primary -> Onb.ButtonPrimary
+                else -> Onb.ButtonSecondary
+            })
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            color = if (style == OnbButtonStyle.Primary) Color.White else Onb.Muted,
-            fontSize = 15.sp,
+            color = when {
+                refined && !enabled -> Onb.Faint
+                style == OnbButtonStyle.Primary -> Color.White
+                refined -> Onb.Title
+                else -> Onb.Muted
+            },
+            fontSize = if (refined) 16.sp else 15.sp,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
+            maxLines = if (refined) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -240,7 +272,7 @@ internal fun OnbTextField(
         onValueChange = onValueChange,
         singleLine = true,
         textStyle = TextStyle(color = OpusForeground, fontFamily = InterFontFamily, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em),
-        cursorBrush = SolidColor(OpusForeground),
+        cursorBrush = SolidColor(if (Onb.Refined) Onb.Action else OpusForeground),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
         keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
         modifier = modifier,
@@ -249,7 +281,7 @@ internal fun OnbTextField(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(CircleShape)
+                    .clip(if (Onb.Refined) RoundedCornerShape(14.dp) else CircleShape)
                     .background(Onb.Field)
                     .padding(start = 20.dp, end = if (trailing != null) 8.dp else 20.dp)
                     .heightIn(min = 50.dp),

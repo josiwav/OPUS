@@ -70,10 +70,8 @@ import java.time.format.FormatStyle
 internal const val AppTermsVersion = 1
 
 private val TermsUpdatedOn: LocalDate = LocalDate.of(2026, 12, 9)
-// only the top is rounded: the card carries on off the bottom of the screen under the fade
-private val TermsShape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp)
-// the card's bottom, where the tick and the button float over the words as they darken away
-private val FooterRoom = 150.dp
+private val TermsShape = RoundedCornerShape(20.dp)
+
 @Composable
 internal fun TermsPage(
     onAgree: () -> Unit,
@@ -96,77 +94,53 @@ internal fun TermsPage(
             Text(
                 text = stringResource(R.string.terms_of_use_title),
                 color = Onb.Title,
-                fontSize = 32.sp,
-                lineHeight = 36.sp,
+                fontSize = 29.sp,
+                lineHeight = 34.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = OnbTitleTracking,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(28.dp))
-            val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val termsPage = Onb.Page
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .clip(TermsShape)
-                    .background(Onb.Card),
+            Spacer(Modifier.height(18.dp))
+            Box(Modifier.weight(1f).fillMaxWidth().clip(TermsShape).background(Onb.Card)) {
+                TermsText(scroll)
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 8.dp, bottom = 16.dp),
             ) {
-                TermsText(scroll, bottomRoom = FooterRoom + navBottom)
-                // the page's own dark rises over the card's bottom, so the words fade out and the card never shows an end
-                Spacer(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(FooterRoom + 40.dp + navBottom)
-                        .drawWithCache {
-                            val fade = Brush.verticalGradient(0f to Color.Transparent, 0.45f to termsPage.copy(alpha = 0.92f), 1f to termsPage)
-                            onDrawBehind { drawRect(fade) }
-                        },
-                )
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 14.dp)
-                        .padding(top = 14.dp, bottom = 18.dp),
+                AnimatedVisibility(
+                    visible = read,
+                    enter = fadeIn(tween(260)) + expandVertically(tween(320), expandFrom = Alignment.Bottom),
                 ) {
-                    AnimatedVisibility(
-                        visible = read,
-                        enter = fadeIn(tween(260)) + expandVertically(tween(320), expandFrom = Alignment.Bottom),
-                    ) {
-                        AgreeTick(checked = agreed, onToggle = { agreed = !agreed })
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    OnbButton(
-                        text = stringResource(if (read) R.string.onb_continue_button else R.string.onb_terms_read_first),
-                        onClick = onAgree,
-                        enabled = read && agreed,
-                    )
+                    AgreeTick(checked = agreed, onToggle = { agreed = !agreed })
                 }
+                Spacer(Modifier.height(10.dp))
+                OnbButton(
+                    text = stringResource(if (read) R.string.onb_continue_button else R.string.onb_terms_read_first),
+                    onClick = onAgree,
+                    enabled = read && agreed,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun TermsText(scroll: ScrollState, bottomRoom: Dp) {
+private fun TermsText(scroll: ScrollState) {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val updated = remember(locale) { TermsUpdatedOn.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)) }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scroll)
-            .padding(horizontal = 24.dp)
-            .padding(top = 26.dp, bottom = bottomRoom),
+            .padding(horizontal = 18.dp)
+            .padding(top = 20.dp, bottom = 20.dp),
     ) {
-        Text(stringResource(R.string.onb_terms_updated, updated), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.onb_terms_updated, updated), color = Onb.Title, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         Text(
             text = styledTermsOfUse(),
-            color = Onb.Subtitle.copy(alpha = 0.78f),
-            fontSize = 14.sp,
+            color = Onb.Subtitle,
+            fontSize = 15.sp,
             lineHeight = 22.sp,
             fontWeight = FontWeight.Normal,
         )
@@ -194,7 +168,7 @@ private fun AgreeTick(checked: Boolean, onToggle: () -> Unit) {
             modifier = Modifier
                 .size(24.dp)
                 .clip(CircleShape)
-                .border(1.6.dp, Color.White.copy(alpha = 0.55f), CircleShape),
+                .border(1.6.dp, Onb.Subtitle, CircleShape),
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -206,13 +180,13 @@ private fun AgreeTick(checked: Boolean, onToggle: () -> Unit) {
                         scaleY = fill
                     }
                     .clip(CircleShape)
-                    .background(Color.White),
+                    .background(Onb.Action),
             ) {
-                Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
             }
         }
         Spacer(Modifier.width(12.dp))
-        Text(stringResource(R.string.onb_terms_agree), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.onb_terms_agree), color = Onb.Title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

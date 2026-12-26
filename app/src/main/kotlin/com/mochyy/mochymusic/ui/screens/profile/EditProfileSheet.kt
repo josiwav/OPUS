@@ -69,8 +69,10 @@ import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 fun PopupSheetState.showEditProfileSheet(currentName: String, currentPhoto: Any?, profileId: String? = null) {
     val popup = this
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(fullBleed = true, themedSurface = { Onb.Page }) {
-        EditProfileContent(currentName, currentPhoto, profileId, popup, onSaved = { sheet?.dismiss() })
+    sheet = showWithHandle(fullBleed = true, themedSurface = { Onb.SetupSurface }) {
+        com.mochyy.mochymusic.ui.screens.setup.onboarding.SetupAppearance {
+            EditProfileContent(currentName, currentPhoto, profileId, popup, onSaved = { sheet?.dismiss() })
+        }
     }
 }
 
@@ -112,7 +114,7 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
                     stringResource(R.string.profile_data_privacy_hint),
                     color = Onb.Faint,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(start = 4.dp),
                 )
                 OnbButton(
@@ -130,11 +132,11 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
                 )
             },
         ) {
-            Text(stringResource(R.string.profile_username_label), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.profile_username_label), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(10.dp))
             OnbTextField(value = name, onValueChange = { name = it.take(32) }, placeholder = stringResource(R.string.profile_username_placeholder))
             Spacer(Modifier.height(24.dp))
-            Text(stringResource(R.string.profile_picture_label), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.profile_picture_label), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(12.dp))
             EditablePhoto(photo = cropped ?: currentPhoto, onClick = ::pickPhoto)
             if (profile != null) {
@@ -148,7 +150,7 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
 // "Set passcode" under the picture, or change, remove and the backup question once there is one
 @Composable
 private fun PasscodeButtons(profile: MochyProfile, popup: PopupSheetState) {
-    Text(stringResource(R.string.profiles_passcode), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.profiles_passcode), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     Spacer(Modifier.height(12.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (!profile.hasPasscode) {
@@ -167,20 +169,20 @@ private fun PasscodeButtons(profile: MochyProfile, popup: PopupSheetState) {
 
 /** The picture as it will be saved. Tapping it picks a new one; it dips a little while pressed. */
 @Composable
-private fun EditablePhoto(photo: Any?, onClick: () -> Unit) {
+internal fun EditablePhoto(photo: Any?, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(100.dp)
+            .size(96.dp)
             .graphicsLayer {
                 val s = if (pressed) 0.95f else 1f
                 scaleX = s
                 scaleY = s
             }
             .clip(CircleShape)
-            .background(Color(0xFF4F4F4F))
+            .background(Onb.Badge)
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
     ) {
         if (photo != null) {
@@ -194,7 +196,7 @@ private fun EditablePhoto(photo: Any?, onClick: () -> Unit) {
             Icon(
                 painterResource(R.drawable.podium_add),
                 contentDescription = stringResource(R.string.profile_picture_add_cd),
-                tint = Color.White.copy(alpha = 0.7f),
+                tint = Color(0xFF0757AA),
                 modifier = Modifier.size(34.dp),
             )
         }

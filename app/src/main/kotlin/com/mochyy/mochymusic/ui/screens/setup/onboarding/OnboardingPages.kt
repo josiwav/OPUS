@@ -4,7 +4,6 @@ package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.mochyy.mochymusic.ui.component.rememberDeviceTilt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.WindowInsets
@@ -487,8 +486,6 @@ internal fun ProfilePage(
     onUsernameChange: (String) -> Unit,
     photo: Any?,
     onPhotoClick: () -> Unit,
-    cardNumber: String,
-    joinedText: String,
     onNext: () -> Unit,
 ) {
     OnboardingPage(
@@ -499,32 +496,19 @@ internal fun ProfilePage(
                 stringResource(R.string.onb_never_store),
                 color = Onb.Faint,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(start = 4.dp),
             )
             OnbButton(stringResource(R.string.onb_next), onClick = onNext, enabled = username.isNotBlank())
         },
     ) {
-        Text(stringResource(R.string.onb_username_prompt), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.onb_username_prompt), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
         OnbTextField(value = username, onValueChange = { onUsernameChange(it.take(32)) }, placeholder = stringResource(R.string.onb_username_hint))
         Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.onb_set_photo), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.onb_set_photo), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(12.dp))
-        val deviceTilt = rememberDeviceTilt()
-        ProfileIdCard(
-            username = username,
-            photo = photo,
-            cardNumber = cardNumber,
-            joinedText = joinedText,
-            onPhotoClick = onPhotoClick,
-            opusCredential = true,
-            modifier = Modifier.graphicsLayer {
-                rotationX = deviceTilt.rotationX
-                rotationY = deviceTilt.rotationY
-                cameraDistance = 14f * density
-            },
-        )
+        com.mochyy.mochymusic.ui.screens.profile.EditablePhoto(photo, onPhotoClick)
     }
 }
 

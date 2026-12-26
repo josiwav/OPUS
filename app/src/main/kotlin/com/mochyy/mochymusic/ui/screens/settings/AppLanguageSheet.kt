@@ -1,6 +1,9 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.font.FontWeight
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbTextField
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
@@ -109,7 +112,13 @@ internal fun AppLanguagePicker(
     val navBottom = WindowInsets.stableSystemBars.asPaddingValues().calculateBottomPadding()
 
     Column(modifier.fillMaxWidth().fillMaxHeight()) {
-        SheetLabel(stringResource(R.string.app_language), Modifier.padding(start = 4.dp))
+        if (setup) {
+            Text(
+                stringResource(R.string.app_language),
+                modifier = Modifier.padding(top = 34.dp, bottom = 16.dp),
+                color = Onb.Title, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 33.sp,
+            )
+        } else SheetLabel(stringResource(R.string.app_language), Modifier.padding(start = 4.dp))
         if (!setup) Text(
             text = stringResource(R.string.app_language_incomplete),
             color = Color.White.copy(alpha = 0.55f),
@@ -117,7 +126,18 @@ internal fun AppLanguagePicker(
             lineHeight = 18.sp,
             modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 14.dp),
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (setup) {
+            val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+            OnbTextField(
+                value = query, onValueChange = { query = it }, placeholder = stringResource(R.string.app_language_search),
+                onDone = { keyboard?.hide() },
+                trailing = if (query.isEmpty()) null else ({
+                    IconButton(onClick = { query = "" }) {
+                        Icon(painterResource(R.drawable.close), stringResource(R.string.settings_clear_search), tint = Onb.Subtitle)
+                    }
+                }),
+            )
+        } else Row(verticalAlignment = Alignment.CenterVertically) {
             SheetSearchField(query, { query = it }, stringResource(R.string.app_language_search), Modifier.weight(1f))
             if (query.isNotEmpty()) {
                 IconButton(onClick = { query = "" }) {
@@ -126,12 +146,12 @@ internal fun AppLanguagePicker(
             }
         }
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(top = 14.dp, bottom = 12.dp + navBottom),
+            verticalArrangement = Arrangement.spacedBy(if (setup) 5.dp else 8.dp),
+            contentPadding = PaddingValues(top = 14.dp, bottom = if (setup) 14.dp else 12.dp + navBottom),
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
             if (needle.isNotEmpty() && !showSystem && filtered.isEmpty()) {
-                item { Text(stringResource(R.string.no_results_found), Modifier.padding(12.dp), color = Color.White) }
+                item { Text(stringResource(R.string.no_results_found), Modifier.padding(12.dp), color = if (setup) Onb.Subtitle else Color.White) }
             }
             if (showSystem) {
                 item(key = SYSTEM_DEFAULT, contentType = "language") {

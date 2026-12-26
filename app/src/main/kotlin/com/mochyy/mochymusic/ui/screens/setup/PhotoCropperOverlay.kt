@@ -17,7 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.*
@@ -38,14 +39,11 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalDensity
 import com.mochyy.mochymusic.ui.component.backdropClick
-import com.mochyy.mochymusic.ui.component.SheetGrabber
 
 private val IMAGE_INSET = 20.dp
 private val IMAGE_CORNER = 28.dp
@@ -64,11 +62,11 @@ fun PhotoCropperContainer(
     var bitmap by remember { mutableStateOf<ImageBitmap?>(null) }
     var androidBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
-    val overlayProgress = remember { Animatable(0f) }
 
     LaunchedEffect(uri) {
         if (uri != null) {
-            overlayProgress.animateTo(1f, spring(dampingRatio = 0.82f, stiffness = 220f))
+            androidBitmap = null
+            bitmap = null
             withContext(Dispatchers.IO) {
                 try {
                     val bmp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -98,7 +96,6 @@ fun PhotoCropperContainer(
                 }
             }
         } else {
-            overlayProgress.animateTo(0f, spring(dampingRatio = 0.82f, stiffness = 220f))
             bitmap = null
             androidBitmap = null
         }
@@ -118,231 +115,193 @@ fun PhotoCropperContainer(
         }
     }
 
-    val effectiveProgress = overlayProgress.value
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .drawBehind {
-                if (effectiveProgress > 0.001f) {
-                    drawRect(Color.Black.copy(alpha = effectiveProgress.coerceIn(0f, 1f)))
-                }
-            }
-    ) {
-
+    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val page = Onb.SetupSurface
+    val ink = if (dark) Color.White else Color(0xFF101114)
+    val active = uri != null
+    Box(Modifier.fillMaxSize()) {
+        // Keep the form mounted for selection and cancellation. The cropper replaces it
+        // inside the existing sheet, with no second handle or scaled sheet behind it.
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    val scale = 1f - 0.08f * effectiveProgress
-                    scaleX = scale
-                    scaleY = scale
-
-                    clip = effectiveProgress > 0.001f
-                    val radius = (32f * effectiveProgress).coerceAtLeast(0f)
-                    shape = RoundedCornerShape(radius.dp.toPx())
-                }
-        ) {
-            content()
-        }
-
-        BackHandler(enabled = effectiveProgress > 0.01f) { onCancel() }
-
-        if (effectiveProgress > 0.01f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { alpha = effectiveProgress.coerceIn(0f, 1f) }
-                    .background(Color.Black.copy(alpha = 0.7f * effectiveProgress))
-                    .backdropClick()
+            Modifier.fillMaxSize().then(
+                if (active) Modifier.graphicsLayer { alpha = 0f }.clearAndSetSemantics {} else Modifier
             )
+        ) { content() }
 
+        BackHandler(enabled = active) { onCancel() }
+        if (active) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        val inverseProgress = 1f - effectiveProgress
-                        translationY = size.height * inverseProgress
-                    }
-            ) {
-
-        if (bitmap != null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 48.dp)
+                Modifier.fillMaxSize()
                     .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                    .background(Color(0xFF121212))
+                    .background(page)
+                    .backdropClick()
             ) {
+                if (bitmap != null) {
+                    Box(Modifier.fillMaxSize().padding(top = 48.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(top = 40.dp)
+                                .onSizeChanged { containerSize = it }
+                                .pointerInput(Unit) {
+                                    detectTransformGestures { _, pan, zoom, _ ->
 
-                // the cropper can't be pulled away, so its bar stays a line
-                SheetGrabber(
-                    bend = { 0f },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 10.dp),
-                )
+                                        val maxRadius = minOf(
+                                            containerSize.width / 2f - insetPx,
+                                            containerSize.height / 2f - insetPx
+                                        ).coerceAtLeast(minRadius)
+                                        val newRadius = (cropRadius * zoom).coerceIn(minRadius, maxRadius)
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(top = 40.dp)
-                        .onSizeChanged { containerSize = it }
-                        .pointerInput(Unit) {
-                            detectTransformGestures { _, pan, zoom, _ ->
+                                        val newCenter = cropCenter + pan
 
-                                val maxRadius = minOf(
-                                    containerSize.width / 2f - insetPx,
-                                    containerSize.height / 2f - insetPx
-                                ).coerceAtLeast(minRadius)
-                                val newRadius = (cropRadius * zoom).coerceIn(minRadius, maxRadius)
+                                        fun clamp(value: Float, extent: Int): Float {
+                                            val lo = insetPx + newRadius
+                                            val hi = extent - insetPx - newRadius
+                                            return if (lo >= hi) extent / 2f else value.coerceIn(lo, hi)
+                                        }
 
-                                val newCenter = cropCenter + pan
+                                        val clampedX = clamp(newCenter.x, containerSize.width)
+                                        val clampedY = clamp(newCenter.y, containerSize.height)
 
-                                fun clamp(value: Float, extent: Int): Float {
-                                    val lo = insetPx + newRadius
-                                    val hi = extent - insetPx - newRadius
-                                    return if (lo >= hi) extent / 2f else value.coerceIn(lo, hi)
+                                        cropCenter = Offset(clampedX, clampedY)
+                                        cropRadius = newRadius
+                                    }
+                                }
+                        ) {
+                            Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
+                                val bmp = bitmap!!
+
+                                val inset = IMAGE_INSET.toPx()
+                                val availW = size.width - inset * 2f
+                                val availH = size.height - inset * 2f
+                                val scale = minOf(availW / bmp.width, availH / bmp.height)
+
+                                val scaledW = bmp.width * scale
+                                val scaledH = bmp.height * scale
+
+                                val offsetX = inset + (availW - scaledW) / 2f
+                                val offsetY = inset + (availH - scaledH) / 2f
+
+                                clipPath(
+                                    Path().apply {
+                                        addRoundRect(
+                                            RoundRect(
+                                                rect = Rect(offsetX, offsetY, offsetX + scaledW, offsetY + scaledH),
+                                                cornerRadius = CornerRadius(IMAGE_CORNER.toPx(), IMAGE_CORNER.toPx())
+                                            )
+                                        )
+                                    }
+                                ) {
+                                    drawImage(
+                                        image = bmp,
+                                        dstOffset = androidx.compose.ui.unit.IntOffset(offsetX.toInt(), offsetY.toInt()),
+                                        dstSize = IntSize(scaledW.toInt(), scaledH.toInt())
+                                    )
                                 }
 
-                                val clampedX = clamp(newCenter.x, containerSize.width)
-                                val clampedY = clamp(newCenter.y, containerSize.height)
+                                drawPath(
+                                    path = Path().apply {
+                                        addRect(Rect(0f, 0f, size.width, size.height))
+                                        addOval(Rect(cropCenter, cropRadius))
+                                        fillType = PathFillType.EvenOdd
+                                    },
+                                    color = page.copy(alpha = if (dark) 0.78f else 0.72f)
+                                )
 
-                                cropCenter = Offset(clampedX, clampedY)
-                                cropRadius = newRadius
-                            }
-                        }
-                ) {
-                    Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
-                        val bmp = bitmap!!
-
-                        val inset = IMAGE_INSET.toPx()
-                        val availW = size.width - inset * 2f
-                        val availH = size.height - inset * 2f
-                        val scale = minOf(availW / bmp.width, availH / bmp.height)
-
-                        val scaledW = bmp.width * scale
-                        val scaledH = bmp.height * scale
-
-                        val offsetX = inset + (availW - scaledW) / 2f
-                        val offsetY = inset + (availH - scaledH) / 2f
-
-                        clipPath(
-                            Path().apply {
-                                addRoundRect(
-                                    RoundRect(
-                                        rect = Rect(offsetX, offsetY, offsetX + scaledW, offsetY + scaledH),
-                                        cornerRadius = CornerRadius(IMAGE_CORNER.toPx(), IMAGE_CORNER.toPx())
-                                    )
+                                drawCircle(
+                                    color = ink,
+                                    radius = cropRadius,
+                                    center = cropCenter,
+                                    style = Stroke(width = 2.dp.toPx())
                                 )
                             }
-                        ) {
-                            drawImage(
-                                image = bmp,
-                                dstOffset = androidx.compose.ui.unit.IntOffset(offsetX.toInt(), offsetY.toInt()),
-                                dstSize = IntSize(scaledW.toInt(), scaledH.toInt())
-                            )
                         }
+                    }
+                }
 
-                    drawPath(
-                        path = Path().apply {
-                            addRect(Rect(0f, 0f, size.width, size.height))
-                            addOval(Rect(cropCenter, cropRadius))
-                            fillType = PathFillType.EvenOdd
+                Text(
+                    text = stringResource(R.string.onb_adjust_photo),
+                    color = ink,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 46.dp)
+                )
+
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = 16.dp, start = 24.dp, end = 24.dp)
+                        .widthIn(max = 512.dp)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+
+                    Button(
+                        onClick = onSelectNewImage,
+                        colors = ButtonDefaults.buttonColors(containerColor = if (dark) Color(0xFF303035) else Color.White),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 50.dp)
+                    ) {
+                        Text(stringResource(R.string.onb_select_new_image), color = ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    }
+
+                    Button(
+                        onClick = {
+                            coroutineScope.launch(Dispatchers.IO) {
+                                val origBmp = androidBitmap ?: return@launch
+
+                                val availW = containerSize.width - insetPx * 2f
+                                val availH = containerSize.height - insetPx * 2f
+                                val scale = minOf(availW / origBmp.width, availH / origBmp.height)
+
+                                val scaledW = origBmp.width * scale
+                                val scaledH = origBmp.height * scale
+
+                                val offsetX = insetPx + (availW - scaledW) / 2f
+                                val offsetY = insetPx + (availH - scaledH) / 2f
+
+                                val normalizedCenterX = (cropCenter.x - offsetX) / scale
+                                val normalizedCenterY = (cropCenter.y - offsetY) / scale
+                                val normalizedRadius = cropRadius / scale
+
+                                val left = (normalizedCenterX - normalizedRadius).toInt().coerceAtLeast(0)
+                                val top = (normalizedCenterY - normalizedRadius).toInt().coerceAtLeast(0)
+                                var cropSize = (normalizedRadius * 2).toInt()
+
+                                if (left + cropSize > origBmp.width) cropSize = origBmp.width - left
+                                if (top + cropSize > origBmp.height) cropSize = origBmp.height - top
+
+                                val croppedBmp = Bitmap.createBitmap(origBmp, left, top, cropSize, cropSize)
+
+                                val file = File(context.cacheDir, "cropped_profile_${UUID.randomUUID()}.jpg")
+                                val out = FileOutputStream(file)
+                                croppedBmp.compress(Bitmap.CompressFormat.JPEG, 90, out)
+                                out.flush()
+                                out.close()
+
+                                withContext(Dispatchers.Main) {
+                                    onDone(Uri.fromFile(file))
+                                }
+                            }
                         },
-                        color = Color.Black.copy(alpha = 0.7f)
-                    )
-
-                    drawCircle(
-                        color = Color.White,
-                        radius = cropRadius,
-                        center = cropCenter,
-                        style = Stroke(width = 2.dp.toPx())
-                    )
+                        enabled = androidBitmap != null,
+                        colors = ButtonDefaults.buttonColors(containerColor = if (dark) Color(0xFF146ED5) else Color(0xFF0065CB)),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 50.dp)
+                    ) {
+                        Text(stringResource(R.string.onb_done), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    }
                 }
             }
         }
-
-        Text(
-            text = stringResource(R.string.onb_adjust_photo),
-            color = Color.White,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 80.dp)
-        )
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 60.dp)
-                .fillMaxWidth(0.8f),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
-        Button(
-            onClick = onSelectNewImage,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF222222)),
-            shape = RoundedCornerShape(24.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-        ) {
-            Text(stringResource(R.string.onb_select_new_image), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        }
-
-        Button(
-            onClick = {
-                coroutineScope.launch(Dispatchers.IO) {
-                    val origBmp = androidBitmap ?: return@launch
-
-                    val availW = containerSize.width - insetPx * 2f
-                    val availH = containerSize.height - insetPx * 2f
-                    val scale = minOf(availW / origBmp.width, availH / origBmp.height)
-
-                    val scaledW = origBmp.width * scale
-                    val scaledH = origBmp.height * scale
-
-                    val offsetX = insetPx + (availW - scaledW) / 2f
-                    val offsetY = insetPx + (availH - scaledH) / 2f
-
-                    val normalizedCenterX = (cropCenter.x - offsetX) / scale
-                    val normalizedCenterY = (cropCenter.y - offsetY) / scale
-                    val normalizedRadius = cropRadius / scale
-
-                    val left = (normalizedCenterX - normalizedRadius).toInt().coerceAtLeast(0)
-                    val top = (normalizedCenterY - normalizedRadius).toInt().coerceAtLeast(0)
-                    var cropSize = (normalizedRadius * 2).toInt()
-
-                    if (left + cropSize > origBmp.width) cropSize = origBmp.width - left
-                    if (top + cropSize > origBmp.height) cropSize = origBmp.height - top
-
-                    val croppedBmp = Bitmap.createBitmap(origBmp, left, top, cropSize, cropSize)
-
-                    val file = File(context.cacheDir, "cropped_profile_${UUID.randomUUID()}.jpg")
-                    val out = FileOutputStream(file)
-                    croppedBmp.compress(Bitmap.CompressFormat.JPEG, 90, out)
-                    out.flush()
-                    out.close()
-
-                    withContext(Dispatchers.Main) {
-                        onDone(Uri.fromFile(file))
-                    }
-                }
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF333333)),
-            shape = RoundedCornerShape(24.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-        ) {
-            Text(stringResource(R.string.onb_done), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        }
-        }
     }
-        }
-    }
-}
 }

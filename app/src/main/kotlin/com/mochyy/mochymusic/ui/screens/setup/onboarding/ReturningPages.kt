@@ -73,13 +73,13 @@ internal fun BeforeThatPage(onNew: () -> Unit, onReturning: () -> Unit) {
 // a tall card: its glyph up top, then what it means
 @Composable
 private fun PathCard(icon: Painter, title: String, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OnbCard(modifier = modifier.fillMaxWidth(), onClick = onClick, shape = RoundedCornerShape(26.dp)) {
-        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp)) {
-            PageBadge(icon = icon, size = 44.dp)
-            Spacer(Modifier.height(34.dp))
-            Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
+    OnbCard(modifier = modifier.fillMaxWidth(), onClick = onClick, shape = RoundedCornerShape(20.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
+            PageBadge(icon = icon, size = 40.dp)
+            Spacer(Modifier.height(16.dp))
+            Text(title, color = Onb.Title, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
             Spacer(Modifier.height(4.dp))
-            Text(description, color = Onb.Subtitle, fontSize = 12.sp, lineHeight = 16.sp)
+            Text(description, color = Onb.Subtitle, fontSize = 15.sp, lineHeight = 21.sp)
         }
     }
 }

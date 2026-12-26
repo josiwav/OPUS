@@ -108,7 +108,7 @@ internal fun HelloCardStep(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.radialGradient(listOf(Color(0xFF2A2A2A), Color(0xFF0E0E0E)), radius = 1400f))
+            .background(Brush.radialGradient(if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) listOf(Color(0xFF2A2A2A), Color(0xFF0E0E0E)) else listOf(Color(0xFFD4E0F2), Color(0xFFF2F2F7)), radius = 1400f))
             .pointerInput(Unit) {
                 detectDragGestures(
                     onDragEnd = {
@@ -205,8 +205,8 @@ internal fun HelloCardStep(
                     translationY = (1f - p) * 40.dp.toPx()
                 },
         ) {
-            Text(stringResource(R.string.onb_hello), color = Color.White, fontSize = 64.sp, lineHeight = 66.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp)
-            Text(stringResource(R.string.onb_welcome_to_mochy), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.onb_hello), color = Onb.Title, fontSize = 54.sp, lineHeight = 60.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp)
+            Text(stringResource(R.string.onb_welcome_to_mochy), color = Onb.Subtitle, fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

@@ -414,6 +414,11 @@ fun SetupWizardScreen(
         if (selectedUncroppedUri != null) selectedUncroppedUri = null else back()
     }
 
+    val useSystemAppearance = when (step) {
+        Step.Language, Step.Terms, Step.BeforeThat, Step.ImportAsk, Step.Profile, Step.Hello -> true
+        else -> false
+    }
+    com.mochyy.mochymusic.ui.screens.setup.onboarding.SetupAppearance(useSystemAppearance) {
     PhotoCropperContainer(
         uri = selectedUncroppedUri,
         onDone = { cropped ->
@@ -465,7 +470,7 @@ fun SetupWizardScreen(
                     ) { current ->
                         when (current) {
                             Step.Language -> Column(
-                                Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 20.dp),
+                                Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 16.dp),
                             ) {
                                 AppLanguagePicker(
                                     selected = language.orEmpty(),
@@ -475,7 +480,7 @@ fun SetupWizardScreen(
                                 )
                                 if (languageError) Text(
                                     stringResource(R.string.app_language_update_failed),
-                                    color = androidx.compose.ui.graphics.Color.White,
+                                    color = com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbError,
                                     modifier = Modifier.padding(bottom = 8.dp),
                                 )
                                 OnbButton(
@@ -616,8 +621,6 @@ fun SetupWizardScreen(
                                     val existing = lastPickedUri
                                     if (existing != null) selectedUncroppedUri = existing else openPhotoPicker()
                                 },
-                                cardNumber = vm.cardNumber,
-                                joinedText = stringResource(R.string.profile_joined_at, vm.joinedDateText),
                                 onNext = { if (username.isNotBlank()) go(Step.Hello) },
                             )
 
@@ -727,5 +730,6 @@ fun SetupWizardScreen(
                     },
             )
         }
+    }
     }
 }
