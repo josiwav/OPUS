@@ -51,8 +51,8 @@ class RoundTwoTest {
     }
 
     @Test fun gradientStartsAtTheSameRelativeHeightRegardlessOfContentAndInsets() {
-        assertEquals(750f, collectionFadeStart(1000))
-        assertEquals(375f, collectionFadeStart(500))
-        assertEquals(1800f, collectionFadeStart(2400))
+        for (height in listOf(500, 1000, 1536, 2400)) {
+            assertEquals(height * (1286f / 1536f), collectionFadeStart(height), 0.01f)
+        }
     }
 }
