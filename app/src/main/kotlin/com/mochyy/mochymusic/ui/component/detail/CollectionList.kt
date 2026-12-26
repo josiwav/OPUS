@@ -40,6 +40,7 @@ internal fun CollectionList(
     modifier: Modifier,
     artwork: Boolean,
     coverWidth: Dp = 0.dp,
+    searching: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
     if (!artwork) {
@@ -52,10 +53,17 @@ internal fun CollectionList(
     val source = LocalArtworkForeground.current
     val inset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
     val bottom = with(LocalDensity.current) { inset.toPx() }
-    val anchors = remember(state) { mutableStateMapOf(0 to 0) }
+    // Search removes the cover. Keep the original measurements when returning to a scrolled list.
+    val normalAnchors = remember(state) { mutableStateMapOf(0 to 0) }
+    val searchAnchors = remember(state, searching) { mutableStateMapOf(0 to 0) }
+    val anchors = if (searching) searchAnchors else normalAnchors
+    fun scrollDistance(height: Float): Float {
+        val top = anchors[state.firstVisibleItemIndex] ?: return height * 1.3f
+        return (top + state.firstVisibleItemScrollOffset).toFloat()
+    }
     // Measure actual rows, including a variable-height cover and description. An average row
     // height would make the gradient jump as soon as the cover leaves the viewport.
-    LaunchedEffect(state) {
+    LaunchedEffect(state, searching) {
         snapshotFlow { state.layoutInfo }.collect { layout ->
             val end = layout.viewportSize.height * 1.3f
             for (row in layout.visibleItemsInfo) {
@@ -75,8 +83,7 @@ internal fun CollectionList(
         )
         val left = coverWidth.toPx()
         onDrawBehind {
-            val top = anchors[state.firstVisibleItemIndex]
-            val scroll = if (top == null) size.height * 1.3f else (top + state.firstVisibleItemScrollOffset).toFloat()
+            val scroll = scrollDistance(size.height)
             translate(top = -scroll) {
                 drawRect(wash, Offset(left, scroll), Size((size.width - left).coerceAtLeast(0f), size.height))
             }
@@ -88,10 +95,12 @@ internal fun CollectionList(
             CollectionRows(this, ink) { index ->
                 val info = state.layoutInfo
                 val height = info.viewportSize.height
-                val y = anchors[index] ?: return@CollectionRows index > state.firstVisibleItemIndex
-                val h = (anchors[index + 1] ?: y) - y
-                val split = collectionFadeStart(height, bottom) + height * if (dark) 0.23f else 0.13f
-                y + info.beforeContentPadding + h / 2 > split
+                // The keyboard can resize the viewport before all anchors have been remeasured.
+                // Sample the same content coordinate as the brush, including for unmeasured rows.
+                val row = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return@CollectionRows false
+                val center = row.offset + info.beforeContentPadding + row.size / 2f
+                val split = collectionFadeStart(height, bottom) + height * if (dark) 0.23f else 0.16f
+                scrollDistance(height.toFloat()) + center > split
             }.content()
         } else content()
     }

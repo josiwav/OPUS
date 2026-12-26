@@ -155,6 +155,7 @@ internal fun PlaylistSideBySide(
                     }
                 }
                 CollectionList(
+                    searching = topBarOverride != null,
                     artwork = !coverFillsViewport && (field != null || ambientColors.value.isNotEmpty()),
                     coverWidth = coverWidth,
                     state = lazyListState,

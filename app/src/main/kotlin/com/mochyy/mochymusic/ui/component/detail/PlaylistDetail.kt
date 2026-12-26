@@ -640,6 +640,7 @@ fun PlaylistDetailScaffold(
             }
 
             CollectionList(
+                searching = searchBarUp,
                 artwork = !coverFillsViewport && (hasArtworkBackground || headerArtworkUrl != null || presentation == CollectionPresentation.Songs),
                 state = lazyListState,
                 contentPadding = if (albumHeaderInset == 0.dp) listPadding else PaddingValues(
