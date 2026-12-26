@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [31, 35]
+        api: [33, 36]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -22,15 +22,13 @@ jobs:
         with:
           name: OPUS-Experimental
           github-token: ${{ github.token }}
-          run-id: 51878632913
+          run-id: 51920465705
           path: export
-      - name: Baseline with restored local queue
+      - name: Glass and edge with restored local queue
         env:
           TEST_API: ${{ matrix.api }}
         run: |
-          sed -e 's/\.ia2glass$/.ia2experimental/' \
-              -e 's/for scenario in Frost .*/for scenario in Frost Soft Deep; do/' \
-              -e '/^failures=0/i source tools/ia2-queue-fixture.sh' \
-              -e '/^    check_material() {/,/^    }/c\    check_material() { adb shell dumpsys media_session > "$RUNNER_TEMP/session"; grep -q IA2Fixture "$RUNNER_TEMP/session" || echo "::warning::Queue unconfirmed $scenario"; }' \
-              tools/ia2-glass-start.sh > "$RUNNER_TEMP/baseline.sh"
-          bash "$RUNNER_TEMP/baseline.sh"
+          sed -e '/^failures=0/i source tools/ia2-queue-fixture.sh' \
+              -e '/^    check_material() {/a\      adb shell dumpsys media_session > "$RUNNER_TEMP/session"; grep -q IA2Fixture "$RUNNER_TEMP/session" || { echo "::error::Queue unconfirmed $scenario"; return 1; }' \
+              tools/ia2-glass-start.sh > "$RUNNER_TEMP/session.sh"
+          bash "$RUNNER_TEMP/session.sh"
