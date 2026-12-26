@@ -7,6 +7,14 @@
 package com.mochyy.mochymusic.ui.component
 
 import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.draw.clip
+import com.mochyy.mochymusic.ui.component.backdrop.highlight.HighlightElement
+import com.mochyy.mochymusic.ui.component.backdrop.internal.ShapeProvider
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -40,14 +48,6 @@ import com.mochyy.mochymusic.utils.rememberPreference
 internal val MiniLensKey = stringPreferencesKey("miniPlayerLens")
 internal val PreviousLensKey = stringPreferencesKey("previousMiniPlayerLens")
 
-internal enum class MiniLens {
-    Frost, Soft, Deep;
-
-    companion object {
-        fun read(raw: String) = entries.firstOrNull { it.name == raw } ?: Frost
-    }
-}
-
 private const val VIBRANCY = 1f
 private const val BLUR_RADIUS_DP = 8f
 private const val LENS_HEIGHT = 0.5f
@@ -78,6 +78,61 @@ private const val FROST_BLUR_RADIUS_DP = 16f
 private const val FROST_RESOLUTION_SCALE = 0.25f
 
 
+internal val LocalLiquidMode = staticCompositionLocalOf { MiniLens.Frost }
+
+// A control can sample only its sibling page. The Activity's glassRoot also
+// contains the top controls, so using that node here would create a draw cycle.
+internal val LocalControlBackdrop = staticCompositionLocalOf<GlassState?> { null }
+
+@Composable
+internal fun rememberLiquidMode(): MiniLens {
+    val (stored) = rememberPreference(MiniLensKey, MiniLens.Frost.name)
+    val requested = MiniLens.read(stored)
+    if (requested == MiniLens.Frost) return requested
+    val (disabled) = rememberPreference(DisableBlurKey, false)
+    return requested.effective(
+        api = Build.VERSION.SDK_INT,
+        accelerated = LocalView.current.isHardwareAccelerated,
+        blurEnabled = !disabled,
+        moduleGlass = rememberChromeModuleGlass() != null,
+    )
+}
+
+@Composable
+internal fun rememberControlBackdrop(): GlassState? =
+    if (LocalLiquidMode.current == MiniLens.Frost) null else remember { GlassState() }
+
+internal fun Modifier.captureControlBackdrop(state: GlassState?): Modifier =
+    if (state == null) this else glassRoot(state)
+
+@Composable
+internal fun Modifier.controlGlass(
+    fallback: Modifier,
+    state: GlassState? = LocalControlBackdrop.current,
+    shape: CornerBasedShape = CircleShape,
+): Modifier {
+    if (state == null || LocalLiquidMode.current == MiniLens.Frost) return then(fallback)
+    val lens = bitChordGlass(state, shape, MaterialTheme.colorScheme.background) ?: return then(fallback)
+    return clip(shape).then(lens).border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+}
+
+// BitChord DetailScreen keeps the control fill and only adds the directional edge.
+@Composable
+internal fun Modifier.liquidGlassRim(shape: CornerBasedShape): Modifier {
+    if (LocalLiquidMode.current == MiniLens.Frost) return this
+    val shapeProvider = remember(shape) { ShapeProvider { shape } }
+    return then(HighlightElement(shapeProvider = shapeProvider, highlight = { Highlight.Default }))
+}
+
+@Composable
+internal fun Modifier.lightweightLiquidGlass(): Modifier {
+    if (LocalLiquidMode.current == MiniLens.Frost) return this
+    val tint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFFFAFAFA) else Color(0xFF121212)
+    return clip(CircleShape).background(tint.copy(alpha = SURFACE_OPACITY), CircleShape)
+        .liquidGlassRim(CircleShape).border(0.5.dp, Color.White.copy(alpha = 0.10f), CircleShape)
+        .padding(horizontal = 10.dp, vertical = 5.dp)
+}
+
 @Composable
 internal fun bitChordGlass(
     state: GlassState,
@@ -88,11 +143,9 @@ internal fun bitChordGlass(
     val (disabled) = rememberPreference(DisableBlurKey, false)
     if (disabled || Build.VERSION.SDK_INT < 31 || !LocalView.current.isHardwareAccelerated ||
         !state.captureEnabled || !state.backdropReady) return null
-    val (stored) = rememberPreference(MiniLensKey, MiniLens.Frost.name)
-    val mode = preview ?: MiniLens.read(stored)
+    val mode = preview ?: LocalLiquidMode.current
     if (mode == MiniLens.Frost) return null
-    val glassPerformance = mode == MiniLens.Soft
-    if (!glassPerformance && Build.VERSION.SDK_INT < 33) return null
+    val glassPerformance = mode == MiniLens.Soft || Build.VERSION.SDK_INT < 33
     val backdrop = remember(state, foundation) { OpusBackdrop(state, foundation) }
     val density = LocalDensity.current
     val resolutionScale = if (glassPerformance) FROST_RESOLUTION_SCALE else GLASS_RESOLUTION_SCALE

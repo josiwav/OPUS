@@ -77,6 +77,11 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.AudioQuality
 import com.mochyy.mochymusic.constants.AudioQualityKey
+import com.mochyy.mochymusic.constants.MeteredCeilingKey
+import com.mochyy.mochymusic.constants.UnmeteredCeilingKey
+import com.mochyy.mochymusic.playback.StreamCeiling
+import com.mochyy.mochymusic.utils.rememberDataSaverActive
+import com.mochyy.mochymusic.utils.rememberMeteredConnection
 import com.mochyy.mochymusic.constants.CrossmixMode
 import com.mochyy.mochymusic.constants.CrossmixModeKey
 import com.mochyy.mochymusic.constants.DefaultTransitionMode
@@ -110,13 +115,17 @@ fun AudioLabScreen(
     val eightD by viewModel.eightD.collectAsState()
     val playback by viewModel.playback.collectAsState()
     val volume by viewModel.volume.collectAsState()
-    val (quality) = rememberEnumPreference(AudioQualityKey, defaultValue = AudioQuality.AUTO)
+    val (selectedQuality) = rememberEnumPreference(AudioQualityKey, defaultValue = AudioQuality.AUTO)
+    val metered = rememberMeteredConnection()
+    val (ceiling) = rememberEnumPreference(if (metered) MeteredCeilingKey else UnmeteredCeilingKey, StreamCeiling.Default)
+    val quality = ceiling.youtube(selectedQuality, metered, rememberDataSaverActive())
     val order by viewModel.sources.order.collectAsState()
     val modules by viewModel.sources.entries.collectAsState()
     val youTubeOn by viewModel.sources.youTubeEnabled.collectAsState()
     androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.sources.refresh() }
     // whichever provider plays first sets what "quality" means
     val firstProvider = order.firstOrNull { id ->
+        if (!ceiling.permits(id)) return@firstOrNull false
         if (id == com.mochyy.mochymusic.modules.SourceModules.YouTubeId) youTubeOn
         else modules.any { it.module.info.id == id && it.enabled && it.account is com.mochyy.mochymusic.module.AccountState.SignedIn }
     }
@@ -163,7 +172,11 @@ fun AudioLabScreen(
                 val qualityCard: @Composable (Modifier) -> Unit = { modifier ->
                     SmallHubCard(
                         title = stringResource(R.string.lab_audio_quality),
-                        status = qualityName(quality, firstProvider),
+                        status = when (firstProvider) {
+                            null -> stringResource(R.string.aq_nothing_on)
+                            com.mochyy.mochymusic.modules.SourceModules.YouTubeId -> qualityName(quality, firstProvider)
+                            else -> viewModel.sources.nameOf(firstProvider)
+                        },
                         onClick = { navController.navigate("audio_quality") },
                         modifier = modifier,
                     ) { QualitySketch(quality, firstProvider) }

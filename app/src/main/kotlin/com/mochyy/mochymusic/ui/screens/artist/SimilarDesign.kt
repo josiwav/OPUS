@@ -14,6 +14,8 @@ import com.mochyy.mochymusic.ui.component.detail.clipBehindSelection
 import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTopBar
 import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.LocalLiquidMode
+import com.mochyy.mochymusic.ui.component.MiniLens
 import com.mochyy.mochymusic.ui.component.GlassState
 import androidx.compose.foundation.layout.ime
 import androidx.compose.ui.text.input.TextFieldValue
@@ -212,6 +214,7 @@ internal fun SimilarPage(
             albums = groups.albums.filter { matchesCollectionQuery(text, it.title, it.artists.orEmpty().asSequence().map { artist -> artist.name }) },
         )
     }
+    val liquid = LocalLiquidMode.current != MiniLens.Frost
     val glassState = remember { GlassState() }
 
     val revealSeen = rememberRevealSeenState()
@@ -272,7 +275,7 @@ internal fun SimilarPage(
 
     CompositionLocalProvider(LocalArtworkForeground provides ink) {
     Box(Modifier.fillMaxSize().background(surface)) {
-        Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { morph.value > 0.01f })) {
+        Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { liquid || morph.value > 0.01f })) {
         if (hasArtwork) {
             NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value })
             ArtistBanner(

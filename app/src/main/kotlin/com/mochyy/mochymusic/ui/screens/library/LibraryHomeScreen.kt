@@ -8,6 +8,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -176,7 +177,7 @@ fun LibraryHomeScreen(
                             painter = painterResource(R.drawable.podium_add),
                             contentDescription = stringResource(R.string.add_music),
                             tint = OpusForeground,
-                            modifier = Modifier.background(SearchColors.TileHigh, CircleShape)
+                            modifier = Modifier.controlGlass(Modifier.background(SearchColors.TileHigh, CircleShape))
                                 .padding(8.dp)
                                 .size(20.dp),
                         )

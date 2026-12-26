@@ -94,7 +94,7 @@ fun FrostedChromeGlass(
     pill: ((Size) -> ChromePill?)? = null,
     // enables gpu fallback blur on android 10-11 for module bars while keeping default chrome zero-overhead
     fallbackBlur: Boolean = false,
-    miniLensAllowed: Boolean = true,
+    liquidAllowed: Boolean = true,
 ) {
     val moduleGlass = rememberChromeModuleGlass()
     if (moduleGlass != null) {
@@ -127,8 +127,9 @@ fun FrostedChromeGlass(
     val darkTheme = LocalOpusDarkTheme.current
     val color = chromeBaseColor(pureBlack)
     // the grain only matters on the finer, high quality glass
-    if (surface == ChromeSurface.MiniPlayer && miniLensAllowed) {
-        val lens = bitChordGlass(state, androidx.compose.foundation.shape.RoundedCornerShape(50), color)
+    if (liquidAllowed && LocalLiquidMode.current != MiniLens.Frost) {
+        val shape = if (surface == ChromeSurface.MiniPlayer) androidx.compose.foundation.shape.RoundedCornerShape(50) else NavBarShape
+        val lens = bitChordGlass(state, shape, color)
         if (lens != null) {
             Box(modifier.then(lens))
             return

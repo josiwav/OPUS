@@ -3,6 +3,8 @@ package com.mochyy.mochymusic.ui.component
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.layout.Box
+import com.mochyy.mochymusic.ui.component.backdrop.backdrops.LayerBackdrop
+import com.mochyy.mochymusic.ui.component.backdrop.backdrops.layerBackdrop
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
@@ -156,6 +158,7 @@ fun rememberWideBar(screenWidth: Dp, screenHeight: Dp, tabCount: Int): WideBar {
 // the wide bar's one pill of glass, under the mini player and the tabs so the two read as one; with nothing playing it shrinks onto the tabs
 @Composable
 fun WideBarBackground(
+    barGlass: LayerBackdrop?,
     bar: WideBar,
     withPlayer: () -> Float,
     pureBlack: Boolean,
@@ -165,7 +168,7 @@ fun WideBarBackground(
     // a look's glass that draws its own edge leaves mochy's hairline and shadow out
     val moduleGlass = rememberChromeModuleGlass()
     val chromeEdge = opusColor(Color.White, Color(0xFF62718C))
-    Box(modifier = modifier) {
+    Box(modifier = if (barGlass == null) modifier else modifier.layerBackdrop(barGlass)) {
         Box(
             modifier = Modifier
                 .offset { IntOffset(lerp(bar.tabsAloneStart, bar.pillStart, withPlayer()).roundToPx(), bar.pillGap.roundToPx()) }
@@ -196,6 +199,7 @@ fun WideBarBackground(
 // the wide bar's tabs, over its glass at the pill's right end, or centred on their own while nothing is playing
 @Composable
 fun WideBarTabs(
+    barGlass: LayerBackdrop?,
     bar: WideBar,
     withPlayer: () -> Float,
     navigationItems: List<Screens>,
@@ -209,26 +213,32 @@ fun WideBarTabs(
     val selectedIndex = navigationItems.indexOfFirst { it.route == selectedTabRoute }
     val pill = rememberNavPill(selectedIndex)
     Box(modifier = modifier) {
-        Row(
+        Box(
             modifier = Modifier
                 .offset { IntOffset(lerp(bar.tabsAloneStart, bar.tabsStart, withPlayer()).roundToPx(), bar.pillGap.roundToPx()) }
                 .width(bar.tabsWidth)
-                .height(bar.height)
-                .padding(horizontal = NavRowPadding)
-                // the wide bar's tabs sit apart from its glass, so mochy draws this pill even when the look's glass draws the nav bar's
-                .navHighlight(pill, navigationItems.size)
-                .navPillDrag(pill, navigationItems.size, selectedIndex) { index ->
-                    navigationItems.getOrNull(index)?.let { onItemClick(it, index == selectedIndex) }
-                },
-            verticalAlignment = Alignment.CenterVertically,
+                .height(bar.height),
         ) {
-            navigationItems.forEach { screen ->
-                NavTab(
-                    screen = screen,
-                    isSelected = screen.route == selectedTabRoute,
-                    onItemClick = onItemClick,
-                    onDoubleTap = onSearchDoubleTap.takeIf { screen == Screens.Search },
-                )
+            LiquidTabLayer(pill, navigationItems.size, barGlass) {
+                Row(
+                    modifier = Modifier.fillMaxSize()
+                        .padding(horizontal = NavRowPadding)
+                        // the wide bar's tabs sit apart from its glass, so mochy draws this pill even when the look's glass draws the nav bar's
+                        .navHighlight(pill, navigationItems.size)
+                        .navPillDrag(pill, navigationItems.size, selectedIndex) { index ->
+                            navigationItems.getOrNull(index)?.let { onItemClick(it, index == selectedIndex) }
+                        },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    navigationItems.forEach { screen ->
+                        NavTab(
+                            screen = screen,
+                            isSelected = screen.route == selectedTabRoute,
+                            onItemClick = onItemClick,
+                            onDoubleTap = onSearchDoubleTap.takeIf { screen == Screens.Search },
+                        )
+                    }
+                }
             }
         }
     }

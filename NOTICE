@@ -16,3 +16,6 @@ BitChord component ports for OPUS IA 2
   See licenses/BitChord-PCM-LGPL-3.0.txt.
 - Network selection and provider eligibility adapted from BitChord AppSettings.kt
   and PlayerEnums.kt (GPL-3.0). OPUS keeps its module order and bitrate tiers.
+- Floating controls, selection lens and lightweight detail treatments adapted
+  from BitChord LiquidGlass.kt, GlassSelectionPill.kt and DetailScreen.kt
+  (GPL-3.0). OPUS keeps its own navigation gestures and spring animation.

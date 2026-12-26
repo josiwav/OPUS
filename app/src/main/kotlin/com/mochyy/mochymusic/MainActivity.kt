@@ -1050,6 +1050,8 @@ class MainActivity : ComponentActivity() {
 
                     LocalPlayerConnection provides playerConnection,
                     LocalGlassState provides glassState,
+                    com.mochyy.mochymusic.ui.component.LocalLiquidMode provides
+                        com.mochyy.mochymusic.ui.component.rememberLiquidMode(),
                     LocalHideAppChrome provides hideAppChrome,
                     LocalVintageLaunch provides openVintage,
                     LocalArtistStatusBackdrop provides artistStatusBackdrop,
@@ -1247,8 +1249,13 @@ class MainActivity : ComponentActivity() {
                                         )
                                         val withPlayerNow = remember(withPlayer) { { withPlayer.value } }
 
+                                        val wideGlass = if (wideBar != null &&
+                                            com.mochyy.mochymusic.ui.component.LocalLiquidMode.current !=
+                                                com.mochyy.mochymusic.ui.component.MiniLens.Frost
+                                        ) com.mochyy.mochymusic.ui.component.backdrop.backdrops.rememberLayerBackdrop() else null
                                         if (wideBar != null) {
                                             com.mochyy.mochymusic.ui.component.WideBarBackground(
+                                                barGlass = wideGlass,
                                                 bar = wideBar,
                                                 withPlayer = withPlayerNow,
                                                 pureBlack = pureBlack,
@@ -1269,6 +1276,7 @@ class MainActivity : ComponentActivity() {
 
                                         if (wideBar != null) {
                                             com.mochyy.mochymusic.ui.component.WideBarTabs(
+                                                barGlass = wideGlass,
                                                 bar = wideBar,
                                                 withPlayer = withPlayerNow,
                                                 navigationItems = navigationItems,

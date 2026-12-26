@@ -173,6 +173,11 @@ import com.mochyy.mochymusic.ui.component.ScrollAwayCover
 import com.mochyy.mochymusic.ui.component.containerTransformCover
 import com.mochyy.mochymusic.ui.component.containerTransformTarget
 import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.LocalLiquidMode
+import com.mochyy.mochymusic.ui.component.controlGlass
+import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.component.liquidGlassRim
+import com.mochyy.mochymusic.ui.component.MiniLens
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.component.rememberElementBlurAvailable
 import com.mochyy.mochymusic.ui.component.smoothstep
@@ -538,6 +543,7 @@ fun PlaylistDetailScaffold(
             animationSpec = spring(dampingRatio = if (collapsed) 0.62f else 0.9f, stiffness = 360f),
         )
     }
+    val liquid = LocalLiquidMode.current != MiniLens.Frost
     val glassState = remember { GlassState() }
     val scope = rememberCoroutineScope()
     // the Edit order pill is frosted even with the cover still showing, so the glass has to run
@@ -628,7 +634,7 @@ fun PlaylistDetailScaffold(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .glassRoot(glassState, isActive = { pillNeedsGlass.value || morph.value > 0.01f })
+                .glassRoot(glassState, isActive = { liquid || pillNeedsGlass.value || morph.value > 0.01f })
         ) {
             if (headerTint != null) {
                 Box(Modifier.matchParentSize().drawWithCache {
@@ -1145,7 +1151,7 @@ private fun PlaylistNormalBarRow(
         val shareFill = opusColor(Color.White.copy(alpha = 0.16f), OpusPanel)
         val actionTint = opusColor(Color.White, Color(0xFF0B0F1A))
         Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
-            trailing?.invoke()
+            CompositionLocalProvider(LocalControlBackdrop provides glassState) { trailing?.invoke() }
             if (!shareText.isNullOrBlank()) {
                 androidx.compose.material3.IconButton(onClick = {
                     val intent = Intent(Intent.ACTION_SEND).apply {
@@ -1155,9 +1161,10 @@ private fun PlaylistNormalBarRow(
                     context.startActivity(Intent.createChooser(intent, null))
                 }) {
                     Box(
-                        modifier = Modifier.size(30.dp).then(
+                        modifier = Modifier.size(30.dp).controlGlass(
                             if (albumActions) Modifier.albumHeaderActionFill(isDark, actionFill, morph)
                             else Modifier.background(shareFill, CircleShape),
+                            state = glassState,
                         ),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -1176,7 +1183,7 @@ private fun PlaylistNormalBarRow(
                     modifier = Modifier
                         .size(30.dp)
                         .clip(CircleShape)
-                        .albumHeaderActionFill(isDark, actionFill, morph)
+                        .controlGlass(Modifier.albumHeaderActionFill(isDark, actionFill, morph), glassState)
                         .clickable(onClick = onMoreClick)
                 ) {
                     Icon(
@@ -1227,6 +1234,7 @@ private fun BackPill(
     // the round one is a true capsule, ends fully rounded like the Library's search field
     val pillShape = if (round) RoundedCornerShape(50) else RoundedCornerShape(17.dp)
     val miniShape = if (round) CircleShape else TrackShape
+    val liquid = LocalLiquidMode.current != MiniLens.Frost && glassState.backdropReady
 
     Box(
         modifier = Modifier
@@ -1245,11 +1253,12 @@ private fun BackPill(
                     val placeable = measurable.measure(Constraints.fixed(width, height))
                     layout(width, height) { placeable.place(0, 0) }
                 }
-                .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
+                .graphicsLayer { alpha = if (liquid) 1f else morph().coerceIn(0f, 1f) }
         ) {
             // fully clear at morph 0, so the glass isn't composed (or recomposed by the theme colour tween) until the bar collapses
             val showPill by remember { derivedStateOf { morph() > 0f } }
-            if (showPill) BackPillGlass(glassState = glassState, tint = tint, shape = pillShape, solid = solidCapsule)
+            if (liquid) Box(Modifier.matchParentSize().controlGlass(Modifier, glassState, pillShape))
+            else if (showPill) BackPillGlass(glassState = glassState, tint = tint, shape = pillShape, solid = solidCapsule)
         }
 
         Box(
@@ -1259,7 +1268,7 @@ private fun BackPill(
                 .graphicsLayer { translationX = with(density) { 11.dp.toPx() } * morph() }
                 .size(30.dp)
                 .clip(CircleShape)
-                .then(if (albumActions) Modifier.albumHeaderActionFill(!lightActions, actionFill, morph) else Modifier.drawBehind {
+                .then(if (liquid) Modifier else if (albumActions) Modifier.albumHeaderActionFill(!lightActions, actionFill, morph) else Modifier.drawBehind {
                     val m = morph().coerceIn(0f, 1f)
                     drawCircle(if (lightActions) actionFill else Color.Black.copy(alpha = 0.28f + 0.17f * m))
                 })
@@ -1701,6 +1710,7 @@ internal fun CircleAction(
             .size(if (styled) 40.dp else 33.dp)
             .clip(shape)
             .background(fill.copy(alpha = fill.alpha * fillOpacity))
+            .liquidGlassRim(shape)
             .then(if (styled) Modifier.border(1.dp, OpusForeground.copy(alpha = 0.09f), shape) else Modifier)
             .then(if (isToggle) Modifier.semantics {
                 role = Role.Switch

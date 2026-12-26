@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -125,10 +127,12 @@ fun SearchSidePane(
         keyboard?.show()
     }
 
+    val controlGlass = rememberControlBackdrop()
     Box(modifier = modifier.width(searchPaneWidth(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp)).fillMaxHeight()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .captureControlBackdrop(controlGlass)
                 .background(SearchColors.page(pureBlack)),
         ) {
             SearchActiveContent(
@@ -146,6 +150,7 @@ fun SearchSidePane(
         }
 
         SearchGlassTopBar(
+            controlGlass = controlGlass,
             progressProvider = { collapse.value },
             pureBlack = pureBlack,
             title = stringResource(R.string.search),

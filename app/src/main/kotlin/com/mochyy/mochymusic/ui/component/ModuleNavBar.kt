@@ -146,7 +146,7 @@ internal fun ModuleNavBar(
                     if (bar.outline) drawChromeOutline(Offset.Zero, size, cornerRadius = bar.corner?.toPx()?.times(factor) ?: (size.height / 2f))
                 },
         ) {
-            if (bar.glass) FrostedChromeGlass(state = glassState, pureBlack = pureBlack, modifier = Modifier.fillMaxSize(), pill = glassPill, fallbackBlur = true)
+            if (bar.glass) FrostedChromeGlass(state = glassState, pureBlack = pureBlack, modifier = Modifier.fillMaxSize(), pill = glassPill, fallbackBlur = true, liquidAllowed = false)
             else Box(Modifier.fillMaxSize().background(fallbackChrome))
             if (bar.fill.isNotEmpty()) Box(Modifier.fillMaxSize().background(barBrush(bar, accent, active.values)))
             if (active.program != null) {

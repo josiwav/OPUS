@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.component.controlGlass
+import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.utils.displayArtwork
 
 import com.mochyy.mochymusic.models.artistCreditText
@@ -1295,10 +1299,11 @@ fun HomeScreen(
             val headerInset = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
             val density = androidx.compose.ui.platform.LocalDensity.current
             var measuredHeader by remember { mutableStateOf(0.dp) }
+            val controlGlass = rememberControlBackdrop()
             val bannerTop = maxOf(headerInset + 74.dp, measuredHeader) + 6.dp
 
             Box(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize().captureControlBackdrop(controlGlass)
             ) {
                 CompositionLocalProvider(
                     com.mochyy.mochymusic.ui.component.LocalGridItemPadding provides 0.dp
@@ -1805,10 +1810,10 @@ fun HomeScreen(
                             },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        HomeProfileButton(profileImageRequest) {
-                            navController.navigate("settings")
+                        CompositionLocalProvider(LocalControlBackdrop provides controlGlass) {
+                            HomeProfileButton(profileImageRequest) { navController.navigate("settings") }
+                            HomeSettingsButton({ navController.navigate(SettingsListRoute) })
                         }
-                        HomeSettingsButton({ navController.navigate(SettingsListRoute) })
                     }
                 }
             }
@@ -1859,7 +1864,7 @@ internal fun HomeSettingsButton(onClick: () -> Unit, size: androidx.compose.ui.u
 @Composable
 private fun HomeHeaderIcon(icon: Int, label: Int) {
     Box(
-        modifier = Modifier.size(HomeHeaderFaceSize).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+        modifier = Modifier.size(HomeHeaderFaceSize).controlGlass(Modifier.background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

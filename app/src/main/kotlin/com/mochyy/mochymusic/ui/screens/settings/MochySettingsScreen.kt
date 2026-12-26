@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.ui.theme.OpusPage
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.foundation.layout.heightIn
@@ -138,6 +140,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         bg.background.screens.isEmpty() || "mochy_settings" in bg.background.screens || "settings" in bg.background.screens
     } == true
 
+    val controlGlass = rememberControlBackdrop()
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -145,7 +148,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     ) {
         Box(
             modifier = Modifier
-                .fillMaxSize(),
+                .fillMaxSize().captureControlBackdrop(controlGlass),
         ) {
         Column(
             modifier = Modifier
@@ -334,6 +337,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         // behind the gradient, matching Library/Search) while the search field glides up to sit
         // beside the profile avatar.
         SearchGlassTopBar(
+            controlGlass = controlGlass,
             progressProvider = { collapseProgress },
             pureBlack = LocalOpusDarkTheme.current,
             title = stringResource(R.string.settings),

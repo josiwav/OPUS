@@ -143,6 +143,7 @@ fun SubSettingsScaffold(
         snapshotFlow { collapse.value < 0.5f }.collect { opened -> if (opened) searchOverlayVisible = false }
     }
 
+    val controlGlass = rememberControlBackdrop()
     val pageColor = OpusBackground
     Box(
         modifier = modifier.fillMaxSize()
@@ -151,6 +152,7 @@ fun SubSettingsScaffold(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .captureControlBackdrop(controlGlass)
                 .verticalScroll(scrollState)
                 .padding(horizontal = PagePadding)
         ) {
@@ -203,7 +205,7 @@ fun SubSettingsScaffold(
                     .padding(top = HeaderTopPadding)
                     .size(BackButtonSize)
                     .clip(CircleShape)
-                    .background(opusColor(Color(0xFF2C2C2E), OpusPanel))
+                    .controlGlass(Modifier.background(opusColor(Color(0xFF2C2C2E), OpusPanel)), controlGlass)
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {

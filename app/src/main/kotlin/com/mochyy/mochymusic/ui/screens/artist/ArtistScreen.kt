@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.lightweightLiquidGlass
+import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.runtime.snapshotFlow
 import com.mochyy.mochymusic.LocalArtistStatusBackdrop
@@ -389,9 +393,10 @@ fun ArtistScreen(
         if (artwork != null) {
             NowPlayingBackdrop(artwork, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value })
         }
+        val controlGlass = rememberControlBackdrop()
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxSize().captureControlBackdrop(controlGlass)
         ) {
             ArtistBanner(
                 photoUrl = photo,
@@ -435,6 +440,7 @@ fun ArtistScreen(
                                 Spacer(Modifier.height(4.dp))
                                 Text(
                                     text = stats,
+                                    modifier = Modifier.lightweightLiquidGlass(),
                                     style = PlaylistStatsStyle,
                                     color = OpusForeground.copy(alpha = 0.9f),
                                     maxLines = 1,
@@ -608,15 +614,17 @@ fun ArtistScreen(
         }
 
         ArtistStatusScrim(showStatusScrim, background) { scrollProgress.value }
-        ArtistTopBar(
-            morph = { morph.value },
-            title = name,
-            background = background,
-            profileImage = profilePic.ifBlank { null },
-            onBackClick = { navController.navigateUp() },
-            onProfileClick = { navController.navigateToTab("settings") },
-            onSettingsClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
-        )
+        androidx.compose.runtime.CompositionLocalProvider(LocalControlBackdrop provides controlGlass) {
+            ArtistTopBar(
+                morph = { morph.value },
+                title = name,
+                background = background,
+                profileImage = profilePic.ifBlank { null },
+                onBackClick = { navController.navigateUp() },
+                onProfileClick = { navController.navigateToTab("settings") },
+                onSettingsClick = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SettingsListRoute) },
+            )
+        }
     }
     }
 }

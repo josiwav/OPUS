@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
@@ -237,6 +239,7 @@ fun SearchGlassTopBar(
 
     below: (@Composable () -> Unit)? = null,
     backgroundColor: Color? = null,
+    controlGlass: com.mochyy.mochymusic.ui.component.GlassState? = null,
     field: @Composable () -> Unit,
 ) {
     val statusBar = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
@@ -390,7 +393,7 @@ fun SearchGlassTopBar(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                trailing()
+                androidx.compose.runtime.CompositionLocalProvider(LocalControlBackdrop provides controlGlass) { trailing() }
             }
         }
     }
@@ -416,7 +419,7 @@ fun SearchAvatar(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(SearchColors.TileHigh)
+            .controlGlass(Modifier.background(SearchColors.TileHigh))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

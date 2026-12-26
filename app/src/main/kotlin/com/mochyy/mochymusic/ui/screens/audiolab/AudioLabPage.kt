@@ -8,6 +8,10 @@ import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.component.LocalRedesignedSettings
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
+import com.mochyy.mochymusic.ui.component.controlGlass
+import com.mochyy.mochymusic.ui.component.liquidGlassRim
 import com.mochyy.mochymusic.ui.component.opusCardShadow
 import android.os.Build
 import androidx.compose.foundation.ScrollState
@@ -190,6 +194,7 @@ fun AudioLabPage(
             }.map { it.measure(constraints) }
 
             val body = subcompose("body") {
+                val controlGlass = rememberControlBackdrop()
                 val settingsScroll = remember(scroll, statusTop) { SettingsScroll(scroll, statusTop + 88.dp) }
                 // its own layer: scrolling repaints the sheet, not the backdrop and title behind it
                 Box(Modifier.fillMaxSize().graphicsLayer()) {
@@ -197,7 +202,7 @@ fun AudioLabPage(
                         LocalSettingsScroll provides settingsScroll,
                         LocalRedesignedSettings provides redesigned,
                     ) {
-                        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+                        Column(Modifier.fillMaxSize().captureControlBackdrop(controlGlass).verticalScroll(scroll)) {
                             Spacer(Modifier.height(headerDp))
                             Column(
                                 modifier = Modifier
@@ -220,7 +225,7 @@ fun AudioLabPage(
                         }
                     }
                     TopScrim(scroll, headerHeight, statusTop)
-                    LabBackButton(onBack, Modifier.padding(start = inset, top = statusTop + 14.dp))
+                    LabBackButton(onBack, Modifier.padding(start = inset, top = statusTop + 14.dp), controlGlass)
                 }
             }.map { it.measure(constraints) }
 
@@ -460,12 +465,19 @@ private fun TopScrim(scroll: ScrollState, headerHeight: Int, statusTop: Dp) {
 
 // the round grey back button, shared with the customize page
 @Composable
-internal fun LabBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LabBackButton(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    backdrop: com.mochyy.mochymusic.ui.component.GlassState? = null,
+) {
     Box(
         modifier = modifier
             .size(BackSize)
             .clip(CircleShape)
-            .background(opusColor(Color(0xFF5E5E62), Color(0xFFE1EAF7)))
+            .controlGlass(
+                Modifier.background(opusColor(Color(0xFF5E5E62), Color(0xFFE1EAF7))).liquidGlassRim(CircleShape),
+                backdrop,
+            )
             .clickable(onClick = onBack),
         contentAlignment = Alignment.Center,
     ) {

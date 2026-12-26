@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.liquidGlassRim
+import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.component.detail.collectionHeaderGradient
 
 import com.mochyy.mochymusic.ui.utils.collectionBackClick
@@ -484,6 +486,7 @@ private fun SubscribePill(subscribed: Boolean, onClick: () -> Unit) {
             .height(33.dp)
             .clip(RoundedCornerShape(50))
             .drawBehind { drawRect(fill) }
+            .liquidGlassRim(CircleShape)
             .border(1.dp, Color.White.copy(alpha = if (subscribed) 0.22f else 0f), RoundedCornerShape(50))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .animateContentSize(spring(dampingRatio = 0.7f, stiffness = 500f))
@@ -825,10 +828,10 @@ internal fun ArtistTopBar(
                 modifier = Modifier
                     .size(30.dp)
                     .clip(CircleShape)
-                    .drawBehind {
+                    .controlGlass(Modifier.drawBehind {
                         val m = morph().coerceIn(0f, 1f)
                         drawCircle(Color.Black.copy(alpha = 0.28f + 0.1f * m))
-                    }
+                    })
                     .collectionBackClick(onBackClick)
             ) {
                 Icon(
