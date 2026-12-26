@@ -106,7 +106,7 @@ internal fun bitChordGlass(
     }
     val surfaceTintColor = themeTint.copy(alpha = SURFACE_OPACITY)
 
-    return drawBackdrop(
+    return Modifier.drawBackdrop(
         backdrop = backdrop,
         shape = { shape },
         effects = {
