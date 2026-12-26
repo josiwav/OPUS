@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 
 internal const val FollowGlobalFontId = ""
+internal const val BuiltinDisplayId = "builtin:inter_display"
 internal const val BuiltinInterId = "builtin:inter"
 internal const val BuiltinSystemId = "builtin:system"
 internal const val BuiltinSerifId = "builtin:serif"

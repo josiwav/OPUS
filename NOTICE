@@ -30,3 +30,6 @@ BitChord component ports for OPUS IA 2
 - Lucide and Feather vectors adapted for Android controls (ISC/MIT).
   https://github.com/lucide-icons/lucide at d12716834ef2abe45c351e72f023ab69b6738fe2
   License and notices in app/src/main/assets/licenses/lucide.txt.
+- Inter Display (The Inter Project Authors, SIL OFL 1.1) converted from WOFF2
+  at https://github.com/rsms/inter/tree/353b61b9f4430d5f420d56605a6e7993e0941470/docs/font-files
+  with the type scale adapted from BitChord Theme.kt. See app/src/main/assets/licenses/inter-display.txt.

@@ -108,7 +108,7 @@ internal object AppFonts {
 
     @Immutable
     data class Config(
-        val global: RoleFontConfig = RoleFontConfig(fontId = BuiltinInterId),
+        val global: RoleFontConfig = RoleFontConfig(fontId = BuiltinDisplayId),
         val heading: RoleFontConfig = RoleFontConfig(fontId = FollowGlobalFontId),
         val subheading: RoleFontConfig = RoleFontConfig(fontId = FollowGlobalFontId),
         val customFonts: List<CustomFontRecord> = emptyList(),
@@ -235,7 +235,7 @@ internal object AppFonts {
     }
 
     suspend fun resetRole(context: Context, role: FontRole): Error? = updateRole(context, role) {
-        RoleFontConfig(fontId = if (role == FontRole.GLOBAL) BuiltinInterId else FollowGlobalFontId)
+        RoleFontConfig(fontId = if (role == FontRole.GLOBAL) BuiltinDisplayId else FollowGlobalFontId)
     }
 
     suspend fun importFont(context: Context, uri: Uri, assignToRole: FontRole = FontRole.GLOBAL): Error? = operate {
@@ -331,7 +331,7 @@ internal object AppFonts {
         val current = resolveConfig(context, store.data.first().storedSnapshot())
         val remaining = current.customFonts.filterNot { it.id == fontId }
         val next = current.copy(
-            global = if (current.global.fontId == fontId) RoleFontConfig(BuiltinInterId) else current.global,
+            global = if (current.global.fontId == fontId) RoleFontConfig(BuiltinDisplayId) else current.global,
             heading = if (current.heading.fontId == fontId) RoleFontConfig(FollowGlobalFontId) else current.heading,
             subheading = if (current.subheading.fontId == fontId) RoleFontConfig(FollowGlobalFontId) else current.subheading,
             customFonts = remaining,
@@ -438,6 +438,7 @@ internal object AppFonts {
 
     private fun familyForId(fontId: String, customFamilies: Map<String, FontFamily>, lookFamily: FontFamily?): FontFamily =
         when (fontId) {
+            BuiltinDisplayId -> lookFamily ?: BundledDisplay
             BuiltinInterId -> lookFamily ?: BundledInter
             BuiltinSystemId -> FontFamily.Default
             BuiltinSerifId -> FontFamily.Serif
@@ -614,6 +615,7 @@ internal object AppFonts {
     }
 
     private fun defaultBuiltinOptions(caps: BuiltinSystemCaps): List<FontOption> = listOf(
+        FontOption(BuiltinDisplayId, "Inter Display", InterCaps),
         FontOption(BuiltinInterId, "Inter", InterCaps),
         FontOption(BuiltinSystemId, "System", caps.system),
         FontOption(BuiltinSerifId, "Serif", caps.serif),
@@ -632,11 +634,11 @@ internal object AppFonts {
         val fontId = when {
             role != FontRole.GLOBAL && roleConfig.fontId == FollowGlobalFontId -> FollowGlobalFontId
             roleConfig.fontId in allowed -> roleConfig.fontId
-            else -> if (role == FontRole.GLOBAL) BuiltinInterId else FollowGlobalFontId
+            else -> if (role == FontRole.GLOBAL) BuiltinDisplayId else FollowGlobalFontId
         }
         val effectiveId = if (fontId == FollowGlobalFontId) config.global.fontId else fontId
         val fontCaps = when (effectiveId) {
-            BuiltinInterId -> InterCaps
+            BuiltinDisplayId, BuiltinInterId -> InterCaps
             BuiltinSystemId -> caps.system
             BuiltinSerifId -> caps.serif
             BuiltinMonoId -> caps.mono
@@ -741,7 +743,7 @@ internal object AppFonts {
             }
         }
         val globalId = when (snapshot.legacyMode) {
-            AppFontMode.DEFAULT -> BuiltinInterId
+            AppFontMode.DEFAULT -> BuiltinDisplayId
             AppFontMode.SYSTEM -> BuiltinSystemId
             AppFontMode.CUSTOM -> legacyCustomFontId ?: BuiltinInterId
         }
@@ -781,7 +783,7 @@ internal object AppFonts {
 
     internal fun decodeConfig(raw: String): Config? = runCatching {
         val root = JSONObject(raw)
-        val global = decodeRole(root.optJSONObject("global"), defaultId = BuiltinInterId)
+        val global = decodeRole(root.optJSONObject("global"), defaultId = BuiltinDisplayId)
         val heading = decodeRole(root.optJSONObject("heading"), defaultId = FollowGlobalFontId)
         val subheading = decodeRole(root.optJSONObject("subheading"), defaultId = FollowGlobalFontId)
         val customArr = root.optJSONArray("customFonts")
@@ -862,6 +864,6 @@ internal object AppFonts {
 
     private class InvalidFontException : IOException()
 
-    private val BuiltinIds = setOf(BuiltinInterId, BuiltinSystemId, BuiltinSerifId, BuiltinMonoId, BuiltinBbhBartleId)
+    private val BuiltinIds = setOf(BuiltinDisplayId, BuiltinInterId, BuiltinSystemId, BuiltinSerifId, BuiltinMonoId, BuiltinBbhBartleId)
     private val FontIdRegex = Regex("[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}")
 }
