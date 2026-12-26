@@ -29,6 +29,10 @@ for tick in {1..100}; do
   sleep 2
 done
 echo "::notice::Emulator booted"
+# Keep the same display metrics throughout each trial. SwiftShader runs on
+# the host CPU, so render a compact 360 x 540dp phone instead of a full Pixel.
+adb shell wm size 720x1080
+adb shell wm density 320
 adb shell input keyevent 82
 adb install -g export/OPUS-Experimental.apk
 adb shell run-as "$pkg" mkdir -p no_backup files/datastore
@@ -59,20 +63,34 @@ PY
   if [[ $scenario == Soft-edge ]]; then
     # Cover the mini player and the top fade together on a compact viewport.
     source tools/ia2-queue-fixture.sh
-    adb shell wm size 1080x1340
   fi
   if [[ $scenario == *-recovery ]]; then
     adb shell run-as "$pkg" touch "no_backup/starting-glass-$effective"
   fi
   for attempt in 1 2; do
     adb logcat -c
-    adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$pkg/com.mochyy.mochymusic.MainActivity" || true
-    sleep 12
-    adb shell input swipe 520 950 520 190 460
-    sleep 2
-    adb logcat -d -s OpusGlass:I > "$RUNNER_TEMP/glass.log"
     expected="Active $effective"
     if [[ $scenario == *-recovery && $attempt == 1 ]]; then expected=Recovery; fi
+    # Follow the original process. Never pass a crash followed by a restart.
+    : > "$RUNNER_TEMP/glass.log"
+    adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$pkg/com.mochyy.mochymusic.MainActivity"
+    app_pid=$(adb shell pidof -s "$pkg" || true)
+    same_process() { [[ -n "$app_pid" && "$app_pid" == "$(adb shell pidof -s "$pkg" || true)" ]]; }
+    if [[ $mode == Frost ]]; then
+      sleep 10
+    else
+      # Wait for the six post-activation frames instead of racing first-run
+      # shader compilation or force-stopping the app with its marker armed.
+      for tick in {1..40}; do
+        adb logcat -d -s OpusGlass:I > "$RUNNER_TEMP/glass.log"
+        if grep -Fq "$expected" "$RUNNER_TEMP/glass.log" || ! same_process; then break; fi
+        sleep 1
+      done
+    fi
+    scrolled=false
+    if same_process && adb shell input swipe 360 690 360 120 550; then scrolled=true; fi
+    sleep 4
+    adb logcat -d -s OpusGlass:I >> "$RUNNER_TEMP/glass.log"
     adb shell dumpsys activity activities > "$RUNNER_TEMP/activity"
     check_material() {
       if [[ $scenario == *-edge || $scenario == *-recovery ]]; then
@@ -93,9 +111,12 @@ PY
       fi
     }
     if ! check_material ||
-        ! adb shell pidof -s "$pkg" || ! grep -Ei '(topResumedActivity|mResumedActivity).*'"$pkg" "$RUNNER_TEMP/activity" ||
-        adb logcat -d -b crash | grep -qF "$pkg"; then
-      echo "::error::$scenario failed on launch $attempt"
+        ! same_process || [[ $scrolled != true ]] ||
+        ! grep -Ei '(topResumedActivity|mResumedActivity).*'"$pkg" "$RUNNER_TEMP/activity" ||
+        adb logcat -d -b events | grep -E "am_(anr|crash).*$pkg" ||
+        adb logcat -d -b crash | grep -F "$pkg"; then
+      echo "::error::$scenario failed on launch $attempt, swipe=$scrolled, PID=$app_pid, now=$(adb shell pidof -s "$pkg" || true)"
+      adb logcat -d -b events | grep -E "am_(anr|crash).*$pkg" | cut -c1-140 | sed 's/^/::error::/' || true
       grep -F OpusGlass "$RUNNER_TEMP/glass.log" | head -5 | sed 's/^/::notice::/' || true
       adb shell run-as "$pkg" cat files/last_crash.txt | grep -E 'Exception|Error|Caused by|at (com.mochyy|androidx.compose|android.graphics)' | head -16 | cut -c1-230 | sed 's/^/::error::/' || true
       adb logcat -d -b crash | grep -E 'Exception|Caused by|FATAL|Fatal signal|at (com.mochyy|androidx.compose|android.graphics)' | head -22 | cut -c1-260 | sed 's/^/::error::/' || true
@@ -106,4 +127,5 @@ PY
     adb shell am force-stop "$pkg"
   done
 done
+echo "::notice::API $TEST_API finished 6 scenarios, $failures failures"
 exit "$failures"
