@@ -311,11 +311,11 @@ fun SongMenu(
                 onAddToPlaylist = onAddToPlaylist ?: { showChoosePlaylistDialog = true },
             )
         }
-        item { Spacer(modifier = Modifier.height(10.dp)) }
+        item { Spacer(Modifier.height(8.dp)) }
 
         item {
             SongMenuGroup(
-                items = listOfNotNull(
+                items = listOf(
                     Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.share)) },
                         icon = {
@@ -327,6 +327,115 @@ fun SongMenu(
                         onClick = {
                             onDismiss()
                             com.mochyy.mochymusic.ui.player.share.song.SongShare.open(headerMetadata)
+                        }
+                    ),
+                    Material3MenuItemData(
+                        title = {
+                            Text(
+                                text = stringResource(
+                                    if (song.song.inLibrary == null) R.string.add_to_library
+                                    else R.string.remove_from_library
+                                )
+                            )
+                        },
+                        description = { Text(text = stringResource(R.string.add_to_library_desc)) },
+                        icon = {
+                            Icon(
+                                painter = painterResource(
+                                    if (song.song.inLibrary == null) R.drawable.library_add
+                                    else R.drawable.library_add_check
+                                ),
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            val currentSong = song.song
+                            val isInLibrary = currentSong.inLibrary != null
+                            val token =
+                                if (isInLibrary) currentSong.libraryRemoveToken else currentSong.libraryAddToken
+
+                            token?.let {
+                                coroutineScope.launch {
+                                    YouTube.feedback(listOf(it))
+                                }
+                            }
+
+                            database.query {
+                                if (getSongByIdBlocking(song.id) == null) insert(headerMetadata) { it.toggleLibrary() }
+                                else update(song.song.toggleLibrary())
+                            }
+                        }
+                    ),
+                )
+            )
+        }
+
+        item {
+            Spacer(Modifier.height(8.dp))
+            SongMenuGroup(
+                items = listOfNotNull(
+                    if (!song.song.isLocal) {
+                        Material3MenuItemData(
+                            title = { Text(text = stringResource(R.string.start_radio)) },
+                            description = { Text(text = stringResource(R.string.start_radio_desc)) },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.podium_radio),
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                onDismiss()
+                                if (song.id == playerConnection.mediaMetadata.value?.id) {
+                                    playerConnection.startRadioSeamlessly()
+                                } else {
+                                    playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
+                                }
+                            }
+                        )
+                    } else null,
+                    Material3MenuItemData(
+                        title = { Text(text = stringResource(R.string.play)) },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.podium_play),
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            onDismiss()
+                            if (song.song.isLocal || headerMetadata.exactAlbumAudio) {
+                                playerConnection.playQueue(
+                                    ListQueue(
+                                        title = song.song.title,
+                                        items = listOf(selectedItem),
+                                    )
+                                )
+                            } else {
+                                playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
+                            }
+                        }
+                    ),
+                    Material3MenuItemData(
+                        title = { Text(stringResource(R.string.play_next)) },
+                        icon = { Icon(painterResource(R.drawable.podium_fast_forward), contentDescription = null) },
+                        onClick = {
+                            playerConnection.playNext(selectedItem)
+                            onDismiss()
+                        },
+                    ),
+                    Material3MenuItemData(
+                        title = { Text(text = stringResource(R.string.add_to_queue)) },
+                        description = { Text(text = stringResource(R.string.add_to_queue_desc)) },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.podium_queue),
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            onDismiss()
+                            playerConnection.addToQueue(selectedItem)
                         }
                     ),
                     headerMetadata.album?.id?.let { albumId ->
@@ -370,32 +479,15 @@ fun SongMenu(
 
         item {
             Spacer(Modifier.height(8.dp))
-            SongMenuGroup(listOf(Material3MenuItemData(
-                title = { Text(stringResource(R.string.play_next)) },
-                icon = { Icon(painterResource(R.drawable.podium_fast_forward), contentDescription = null) },
-                onClick = {
-                    playerConnection.playNext(selectedItem)
-                    onDismiss()
-                },
-            )))
+            SongMenuPlaybackControls(onDismiss) { navController.navigate("equalizer") }
             Spacer(Modifier.height(8.dp))
             com.mochyy.mochymusic.ui.player.menu.PlayerMenuGroup {
                 SongMenuVideoRow(selectedItem, onDismiss)
             }
-            Spacer(Modifier.height(8.dp))
-            SongMenuPlaybackControls(onDismiss) { navController.navigate("equalizer") }
         }
-
-        if (collectionOptions != null) {
-            item {
-                Spacer(Modifier.height(12.dp))
-                collectionOptions()
-            }
-        }
-
-        item { Spacer(modifier = Modifier.height(12.dp)) }
 
         item {
+            Spacer(Modifier.height(8.dp))
             SongMenuGroup(
                 items = listOf(
                     Material3MenuItemData(
@@ -408,79 +500,17 @@ fun SongMenu(
                         },
                         onClick = { showEditDialog = true }
                     ),
-                    Material3MenuItemData(
-                        title = { Text(text = stringResource(R.string.play)) },
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.podium_play),
-                                contentDescription = null,
-                            )
-                        },
-                        onClick = {
-                            onDismiss()
-                            if (song.song.isLocal || headerMetadata.exactAlbumAudio) {
-                                playerConnection.playQueue(
-                                    ListQueue(
-                                        title = song.song.title,
-                                        items = listOf(selectedItem),
-                                    )
-                                )
-                            } else {
-                                playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
-                            }
-                        }
-                    ),
                 )
             )
         }
 
-        item { Spacer(modifier = Modifier.height(12.dp)) }
-
-        item {
-            SongMenuGroup(
-                items = listOfNotNull(
-
-                    if (!song.song.isLocal) {
-                        Material3MenuItemData(
-                            title = { Text(text = stringResource(R.string.start_radio)) },
-                            description = { Text(text = stringResource(R.string.start_radio_desc)) },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.podium_radio),
-                                    contentDescription = null,
-                                )
-                            },
-                            onClick = {
-                                onDismiss()
-                                if (song.id == playerConnection.mediaMetadata.value?.id) {
-                                    playerConnection.startRadioSeamlessly()
-                                } else {
-                                    playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
-                                }
-                            }
-                        )
-                    } else null,
-                    if (true) {
-                        Material3MenuItemData(
-                            title = { Text(text = stringResource(R.string.add_to_queue)) },
-                            description = { Text(text = stringResource(R.string.add_to_queue_desc)) },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.podium_queue),
-                                    contentDescription = null,
-                                )
-                            },
-                            onClick = {
-                                onDismiss()
-                                playerConnection.addToQueue(selectedItem)
-                            }
-                        )
-                    } else null
-                )
-            )
+        if (collectionOptions != null) {
+            item {
+                Spacer(Modifier.height(8.dp))
+                com.mochyy.mochymusic.ui.player.menu.PlayerMenuGroup { collectionOptions() }
+            }
         }
-
-        item { Spacer(modifier = Modifier.height(12.dp)) }
+        item { Spacer(modifier = Modifier.height(8.dp)) }
 
         item {
             SongMenuGroup(
@@ -516,45 +546,6 @@ fun SongMenu(
                                     }
                                 }
                                 onDismiss()
-                            }
-                        )
-                    )
-                    add(
-                        Material3MenuItemData(
-                            title = {
-                                Text(
-                                    text = stringResource(
-                                        if (song.song.inLibrary == null) R.string.add_to_library
-                                        else R.string.remove_from_library
-                                    )
-                                )
-                            },
-                            description = { Text(text = stringResource(R.string.add_to_library_desc)) },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(
-                                        if (song.song.inLibrary == null) R.drawable.library_add
-                                        else R.drawable.library_add_check
-                                    ),
-                                    contentDescription = null,
-                                )
-                            },
-                            onClick = {
-                                val currentSong = song.song
-                                val isInLibrary = currentSong.inLibrary != null
-                                val token =
-                                    if (isInLibrary) currentSong.libraryRemoveToken else currentSong.libraryAddToken
-
-                                token?.let {
-                                    coroutineScope.launch {
-                                        YouTube.feedback(listOf(it))
-                                    }
-                                }
-
-                                database.query {
-                                    if (getSongByIdBlocking(song.id) == null) insert(headerMetadata) { it.toggleLibrary() }
-                                    else update(song.song.toggleLibrary())
-                                }
                             }
                         )
                     )
@@ -633,7 +624,7 @@ fun SongMenu(
             )
         }
 
-        item { Spacer(modifier = Modifier.height(12.dp)) }
+        item { Spacer(modifier = Modifier.height(8.dp)) }
 
         item {
             SongMenuGroup(

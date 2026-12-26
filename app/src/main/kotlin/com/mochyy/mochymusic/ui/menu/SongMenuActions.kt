@@ -23,8 +23,6 @@ import com.mochyy.mochymusic.extensions.metadata
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.albumAudioCacheKey
 import com.mochyy.mochymusic.ui.component.Material3MenuItemData
-import com.mochyy.mochymusic.ui.component.Material3MenuGroup
-import com.mochyy.mochymusic.ui.component.CollectionMenuCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
 import com.mochyy.mochymusic.ui.player.menu.PlayerMenuDivider
 import com.mochyy.mochymusic.ui.player.menu.PlayerMenuGroup
@@ -107,7 +105,21 @@ internal fun SongMenuQuickActions(
 
 @Composable
 internal fun SongMenuGroup(items: List<Material3MenuItemData>) {
-    Material3MenuGroup(items = items, joined = true)
+    if (items.isEmpty()) return
+    PlayerMenuGroup {
+        items.forEachIndexed { index, item ->
+            if (index > 0) PlayerMenuDivider()
+            com.mochyy.mochymusic.ui.component.MenuItemRow(
+                icon = item.icon,
+                enabled = item.onClick != null,
+                onClick = { item.onClick?.invoke() },
+                trailing = item.trailingContent,
+                grouped = true,
+                songOption = true,
+                title = item.title,
+            )
+        }
+    }
 }
 
 @Composable
@@ -115,14 +127,14 @@ internal fun SongMenuPlaybackControls(onDismiss: () -> Unit, onEqualizer: (() ->
     var showOutput by remember { mutableStateOf(false) }
     var showTimer by remember { mutableStateOf(false) }
     var showSpeed by remember { mutableStateOf(false) }
-    PlayerMenuGroup(surface = CollectionMenuCard) {
+    PlayerMenuGroup {
         DeviceVolumeRow()
         PlayerMenuDivider()
         MenuRow(R.drawable.cast, stringResource(R.string.menu_change_output), onClick = { showOutput = true })
     }
     DeviceMenuRows(onDismiss = onDismiss)
     Spacer(Modifier.height(8.dp))
-    PlayerMenuGroup(surface = CollectionMenuCard) {
+    PlayerMenuGroup {
         SleepTimerRow(onClick = { showTimer = true })
         if (onEqualizer != null) {
             PlayerMenuDivider()

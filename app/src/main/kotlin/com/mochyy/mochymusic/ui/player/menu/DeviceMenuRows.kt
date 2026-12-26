@@ -42,38 +42,40 @@ internal fun DeviceMenuRows(onDismiss: () -> Unit) {
 
     around.forEach { (device, paired) ->
         Spacer(Modifier.height(8.dp))
-        MenuRow(
-            icon = R.drawable.cast_connected,
-            title = stringResource(R.string.tv_menu_play_on, device.name),
-            onClick = {
-                link.remote.start(paired, handOver = false)
-                link.remote.handOver()
-                onDismiss()
-            },
-        )
-        Spacer(Modifier.height(8.dp))
-        MenuRow(
-            icon = R.drawable.podium_playlist_play,
-            title = stringResource(R.string.tv_menu_play_next_on, device.name),
-            enabled = player.mediaMetadata.value != null,
-            onClick = {
-                val song = player.mediaMetadata.value ?: return@MenuRow
-                scope.launch {
-                    val sent = link.host.tell(device, "/next", JSONObject().put("songs", LinkSongs.listToJson(listOf(song))))
-                    TopToaster.show(context.getString(if (sent != null) R.string.tv_menu_next_sent else R.string.tv_menu_unreachable, device.name))
-                }
-                onDismiss()
-            },
-        )
-        Spacer(Modifier.height(8.dp))
-        MenuRow(
-            icon = R.drawable.tune,
-            title = stringResource(R.string.tv_menu_control, device.name),
-            onClick = {
-                link.remote.start(paired, handOver = false)
-                onDismiss()
-                menu.showRemoteControl(link)
-            },
-        )
+        PlayerMenuGroup {
+            MenuRow(
+                icon = R.drawable.cast_connected,
+                title = stringResource(R.string.tv_menu_play_on, device.name),
+                onClick = {
+                    link.remote.start(paired, handOver = false)
+                    link.remote.handOver()
+                    onDismiss()
+                },
+            )
+            PlayerMenuDivider()
+            MenuRow(
+                icon = R.drawable.podium_playlist_play,
+                title = stringResource(R.string.tv_menu_play_next_on, device.name),
+                enabled = player.mediaMetadata.value != null,
+                onClick = {
+                    val song = player.mediaMetadata.value ?: return@MenuRow
+                    scope.launch {
+                        val sent = link.host.tell(device, "/next", JSONObject().put("songs", LinkSongs.listToJson(listOf(song))))
+                        TopToaster.show(context.getString(if (sent != null) R.string.tv_menu_next_sent else R.string.tv_menu_unreachable, device.name))
+                    }
+                    onDismiss()
+                },
+            )
+            PlayerMenuDivider()
+            MenuRow(
+                icon = R.drawable.tune,
+                title = stringResource(R.string.tv_menu_control, device.name),
+                onClick = {
+                    link.remote.start(paired, handOver = false)
+                    onDismiss()
+                    menu.showRemoteControl(link)
+                },
+            )
+        }
     }
 }

@@ -967,7 +967,7 @@ private fun SheetBody(
                         .then(if (room != null) Modifier.underSheetHandle(room) else Modifier)
                         .fillMaxWidth()
                         .then(contentModifier)
-                        .then(if (frame.fullBleed) Modifier else Modifier.padding(horizontal = 20.dp)),
+                        .then(if (frame.fullBleed) Modifier else Modifier.padding(horizontal = if (frame.songOptions) 12.dp else 20.dp)),
                     content = frame.content,
                 )
             }

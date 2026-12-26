@@ -103,7 +103,9 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusForeground
-import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.OpusAccent
+import androidx.compose.ui.graphics.toArgb
+import com.mochyy.mochymusic.constants.SelectedThemeColorKey
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 
 /**
@@ -445,12 +447,12 @@ fun PlayerActionMenu(
 private val LocalPlayerMenuGroup = compositionLocalOf { false }
 
 @Composable
-internal fun PlayerMenuGroup(surface: Color = OpusPanel, content: @Composable () -> Unit) {
+internal fun PlayerMenuGroup(content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .opusCardShadow(RoundedCornerShape(14.dp), opacity = 0.05f)
             .clip(RoundedCornerShape(14.dp))
-            .background(surface),
+            .background(CollectionMenuCard),
     ) {
         CompositionLocalProvider(LocalPlayerMenuGroup provides true, content = content)
     }
@@ -470,7 +472,8 @@ internal fun PlayerQuickAction(
     enabled: Boolean,
     selected: Boolean = false,
 ) {
-    val accent = com.mochyy.mochymusic.LocalArtworkColor.current
+    val selectedAccent by rememberPreference(SelectedThemeColorKey, defaultValue = OpusAccent.toArgb())
+    val accent = Color(selectedAccent)
     val surface = if (selected) {
         val base = com.mochyy.mochymusic.ui.theme.artworkForeground(accent)
         com.mochyy.mochymusic.ui.theme.readableArtworkColor(

@@ -101,6 +101,7 @@ internal fun MenuItemRow(
     trailing: (@Composable () -> Unit)? = null,
     grouped: Boolean = false,
     spacious: Boolean = false,
+    songOption: Boolean = false,
     title: @Composable () -> Unit,
 ) {
     val contentAlpha = if (enabled) 1f else 0.35f
@@ -117,8 +118,8 @@ internal fun MenuItemRow(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .heightIn(min = if (spacious) 55.dp else 42.dp)
-            .padding(horizontal = 13.dp, vertical = if (grouped) 11.dp else 14.dp),
+            .heightIn(min = if (songOption) 48.dp else if (spacious) 55.dp else 42.dp)
+            .padding(horizontal = if (songOption) 14.dp else 13.dp, vertical = if (songOption) 8.dp else if (grouped) 11.dp else 14.dp),
     ) {
         if (icon != null) {
             // Menus pass a bare Icon with no tint, which picks up LocalContentColor, so white here
@@ -134,14 +135,14 @@ internal fun MenuItemRow(
                     icon()
                 }
             }
-            Spacer(modifier = Modifier.width(9.dp))
+            Spacer(modifier = Modifier.width(if (songOption) 14.dp else 9.dp))
         }
 
         Box(modifier = Modifier.weight(1f)) {
             ProvideTextStyle(
                 MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 14.sp,
-                    fontWeight = if (grouped) FontWeight.Medium else FontWeight.SemiBold,
+                    fontWeight = if (grouped && !songOption) FontWeight.Medium else FontWeight.SemiBold,
                     color = OpusForeground.copy(alpha = contentAlpha),
                 )
             ) {

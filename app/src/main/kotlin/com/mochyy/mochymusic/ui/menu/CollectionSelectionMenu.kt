@@ -120,10 +120,9 @@ private fun CollectionSelectionMenu(
             onDismiss = onDismiss,
             onAddToPlaylist = { copying = true },
             collectionOptions = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SheetOptionRow(title = remove, leading = { SheetIcon(R.drawable.delete) }, enabled = !busy, onClick = { confirming = true })
-                    SheetOptionRow(title = stringResource(R.string.create_playlist), leading = { SheetIcon(R.drawable.podium_add) }, enabled = !busy, onClick = { creating = true })
-                }
+                com.mochyy.mochymusic.ui.player.menu.MenuRow(R.drawable.delete, remove, enabled = !busy, onClick = { confirming = true })
+                com.mochyy.mochymusic.ui.player.menu.PlayerMenuDivider()
+                com.mochyy.mochymusic.ui.player.menu.MenuRow(R.drawable.podium_add, stringResource(R.string.create_playlist), enabled = !busy, onClick = { creating = true })
             },
         )
     } else {

@@ -1592,7 +1592,7 @@ internal fun PlaylistDescription(text: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit, fillOpacity: Float = 1f) {
     val styled = LocalCollectionActions.current
-    val fill = if (styled) opusColor(Color(0xFFF4F4F6), Color(0xFF1C1D23)) else PillFill
+    val fill = if (styled) Color.White else PillFill
     val contentColor = if (fill.luminance() > 0.48f) Color(0xFF18212B) else Color.White
     val shape = if (styled) RoundedCornerShape(11.dp) else CircleShape
     val interaction = remember { MutableInteractionSource() }

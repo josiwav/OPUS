@@ -202,7 +202,10 @@ private fun ImportPromoBanner(onClick: () -> Unit, onDismiss: (() -> Unit)? = nu
     }
 }
 
-/** Each service wraps only after its trailing edge has left the visible strip. */
+// Let an entering edge overlap the departing one without ever duplicating a complete logo.
+internal fun providerPeriod(viewport: Float, tile: Float): Float =
+    maxOf(viewport + tile * 0.35f, tile * 1.16f * BannerServices.size)
+
 @Composable
 private fun ProviderMarquee(modifier: Modifier = Modifier) {
     val tile = 56.dp
@@ -214,12 +217,14 @@ private fun ProviderMarquee(modifier: Modifier = Modifier) {
     )
     BoxWithConstraints(modifier.fillMaxWidth().height(tile).clipToBounds().damageBoundary()) {
         val period = with(LocalDensity.current) {
-            maxOf(maxWidth.toPx() + tile.roundToPx(), (tile + 14.dp).toPx() * BannerServices.size)
+            providerPeriod(maxWidth.toPx(), tile.roundToPx().toFloat())
         }
         BannerServices.forEachIndexed { index, service ->
-            ProviderSquircle(service, size = tile, modifier = Modifier.align(Alignment.CenterStart).graphicsLayer {
-                translationX = providerPosition(index, travel.value, period, size.width)
-            })
+            repeat(2) { copy ->
+                ProviderSquircle(service, size = tile, modifier = Modifier.align(Alignment.CenterStart).graphicsLayer {
+                    translationX = providerPosition(index, travel.value, period, size.width) + copy * period
+                })
+            }
         }
     }
 }
