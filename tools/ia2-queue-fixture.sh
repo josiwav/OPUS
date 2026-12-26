@@ -12,5 +12,5 @@ track=dict(id='local:ia2-fixture',title='IA2Fixture',artists=[],duration=10,
 (tmp/'playback_queue.json').write_text(json.dumps(dict(title='IA2',entries=[track],index=0,position=0)))
 PY
 for file in playback_queue.json silence.wav; do
-  adb exec-in run-as "$pkg" tee "files/$file" < "$RUNNER_TEMP/$file" >/dev/null
+  adb shell -T run-as "$pkg" tee "files/$file" < "$RUNNER_TEMP/$file" >/dev/null
 done
