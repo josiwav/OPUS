@@ -1,0 +1,163 @@
+name: OPUS Inicio IA2
+on:
+  push:
+    branches: [feat/ia2-bitchord-home-icons]
+    paths:
+      - '.github/workflows/ia2-home.yml'
+      - 'app/**'
+      - 'tools/ia2-home-unir.cmd'
+permissions:
+  contents: read
+jobs:
+  experimental:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Prepare Android SDK and test signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n1)"
+          fi
+          test -x "$sdkmanager"
+          echo "SDK manager: $sdkmanager"
+          "$sdkmanager" --list > "$RUNNER_TEMP/sdk-list.txt"
+          platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/sdk-list.txt")"
+          if [[ -z "$platform" ]]; then
+            echo "::error::Android API 37 platform is not available on this runner."
+            exit 1
+          fi
+          # Accept Android SDK licenses before installing the unchanged project's requirements.
+          set +o pipefail
+          yes | "$sdkmanager" --licenses > "$RUNNER_TEMP/sdk-licenses.txt"
+          set -o pipefail
+          "$sdkmanager" "$platform" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+          # Isolate the package, launcher name and key in this disposable checkout.
+          sed -i 's/applicationIdSuffix = ".debug"/applicationIdSuffix = ".ia2home"/' app/build.gradle.kts
+          sed -i 's/>OPUS Experimental</>OPUS Inicio IA2</' app/src/debug/res/values/app_name.xml
+          key="$RUNNER_TEMP/ia2.keystore"
+          sed -i 's|storeFile = file(".*.android/debug.keystore")|storeFile = file(System.getenv("IA2_KEY"))|' app/build.gradle.kts
+          echo "IA2_KEY=$key" >> "$GITHUB_ENV"
+          keytool -genkeypair -keystore "$key" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 365 -dname "CN=OPUS Inicio IA2"
+      - name: Build universal FOSS debug
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Resolve the pinned plugin directly if a runner cannot fetch the Portal's marker.
+          cat > "$RUNNER_TEMP/opus-plugin-repositories.gradle" <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  mavenCentral()
+                  google()
+                  gradlePluginPortal()
+              }
+              settings.pluginManagement.resolutionStrategy.eachPlugin {
+                  if (requested.id.id == 'com.google.dagger.hilt.android') {
+                      useModule("com.google.dagger:hilt-android-gradle-plugin:${requested.version}")
+                  }
+              }
+          }
+          GRADLE
+          ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" :app:compileArm64FossDebugKotlin :app:testArm64FossDebugUnitTest \
+            --tests '*.TopPicksTest' --tests '*.PickQueueTest' --tests '*.AppFontSelectionTest' \
+            --tests '*.OpusAppearanceTest' --tests '*.LiquidModeTest' --tests '*.TopResultQueueTest' \
+            :app:assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary 2>&1 | tee "$RUNNER_TEMP/ia2-build.log"
+      - name: Annotate Kotlin compilation errors
+        if: failure()
+        run: |
+          # Keep source locations accessible even when the log archive cannot be downloaded.
+          if [[ -f "$RUNNER_TEMP/ia2-build.log" ]]; then
+            grep -E '^e: |^Execution failed|^> Could not |^.* > .* FAILED|^> Task .*FAILED|^.*error: ' "$RUNNER_TEMP/ia2-build.log" | head -20 | sed 's/^e: /::error::/' || true
+          fi
+      - name: Verify package and temporary certificate
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          mkdir export
+          cp app/build/outputs/apk/universalFoss/debug/*.apk export/OPUS-Inicio-IA2.apk
+          cd export
+          "$tools/aapt2" dump badging OPUS-Inicio-IA2.apk > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='com.mochyy.mochymusic.ia2home'" "$RUNNER_TEMP/badging.txt"
+          grep -F "application-label:'OPUS Inicio IA2'" "$RUNNER_TEMP/badging.txt"
+          "$tools/apksigner" verify --print-certs OPUS-Inicio-IA2.apk > certificate.txt
+          digest=$(keytool -exportcert -keystore "$IA2_KEY" -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1)
+          grep -F "certificate SHA-256 digest: $digest" certificate.txt
+          sha256sum OPUS-Inicio-IA2.apk > SHA256SUMS
+          hash=$(cut -d' ' -f1 SHA256SUMS)
+          split -n 6 -d --numeric-suffixes=1 --additional-suffix=.part OPUS-Inicio-IA2.apk OPUS-Inicio-
+          cat OPUS-Inicio-*.part | cmp - OPUS-Inicio-IA2.apk
+          sed "s/EXPECTED_SHA256/$hash/g;s/$/\r/" ../tools/ia2-home-unir.cmd > Unir-OPUS.cmd
+          echo "::notice::APK SHA256 $hash, $(stat -c%s OPUS-Inicio-IA2.apk) bytes. All 6 parts verified."
+          python3 - <<'PYTEST'
+          import glob,xml.etree.ElementTree as ET
+          suites = [ET.parse(x).getroot() for x in glob.glob('../app/build/test-results/testArm64FossDebugUnitTest/TEST-*.xml')]
+          assert len(suites) == 6
+          assert all(int(x.get(k,'0'))==0 for x in suites for k in ('skipped','errors','failures'))
+          count = sum(int(x.get('tests')) for x in suites)
+          print(f'::notice::Passed {count} tests in {len(suites)} suites')
+          PYTEST
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: export/OPUS-Inicio-IA2.apk
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: export/OPUS-Inicio-01.part
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: export/OPUS-Inicio-02.part
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: export/OPUS-Inicio-03.part
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: export/OPUS-Inicio-04.part
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: export/OPUS-Inicio-05.part
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: export/OPUS-Inicio-06.part
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: export/Unir-OPUS.cmd
+          retention-days: 14
+          if-no-files-found: error
