@@ -45,6 +45,7 @@ import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -250,12 +251,12 @@ private fun LibraryFeatureCaption(entry: CollectionEntry, modifier: Modifier = M
     Column(modifier) {
         Text(
             entry.title, fontFamily = InterFontFamily, fontSize = 27.sp, lineHeight = 28.sp,
-            letterSpacing = (-0.05).em, fontWeight = FontWeight.Bold, color = OpusForeground,
+            letterSpacing = (-0.05).em, fontWeight = FontWeight.Bold, color = LocalCollectionText.current?.primary ?: OpusForeground,
             maxLines = 3, overflow = TextOverflow.Ellipsis,
         )
         entry.subtitle?.let {
             Spacer(Modifier.size(2.dp))
-            Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = OpusSecondaryForeground,
+            Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = LocalCollectionText.current?.primary ?: OpusSecondaryForeground,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -279,7 +280,7 @@ internal fun LibrarySongSectionHeader(label: String) {
             Text(label, fontFamily = InterFontFamily, fontSize = 37.sp, lineHeight = 40.sp,
                 fontWeight = FontWeight.Bold, color = libraryCollectionAccent(LibraryCollectionDesign.Songs))
             Text(stringResource(R.string.sort_by_length), fontFamily = InterFontFamily,
-                fontSize = 10.sp, color = OpusSecondaryForeground, modifier = Modifier.padding(end = 25.dp, bottom = 4.dp))
+                fontSize = 10.sp, color = LocalCollectionText.current?.primary ?: OpusSecondaryForeground, modifier = Modifier.padding(end = 25.dp, bottom = 4.dp))
         }
         HorizontalDivider(color = OpusForeground.copy(alpha = 0.13f))
     }

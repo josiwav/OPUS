@@ -6,6 +6,7 @@ import com.mochyy.mochymusic.importer.wasImportedByUser
 import com.mochyy.mochymusic.ui.component.detail.collectionFadeStart
 import com.mochyy.mochymusic.ui.screens.library.LibraryTab
 import com.mochyy.mochymusic.ui.screens.library.libraryFilters
+import com.mochyy.mochymusic.ui.screens.library.providerPeriod
 import com.mochyy.mochymusic.ui.screens.library.providerPosition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,7 +32,9 @@ class RoundTwoTest {
     @Test fun eachLogoCrossesTheWholeStripAndWrapsOutsideItsBounds() {
         val tile = 56f
         for (width in listOf(195f, 275f, 340f, 680f)) {
-            val period = maxOf(width + tile, 4 * (tile + 14f))
+            val period = providerPeriod(width, tile)
+            assertTrue(period < maxOf(width + tile, 4 * (tile + 14f)))
+            assertTrue(period > width)
             val cycle = (0..1040).map { step ->
                 List(4) { index -> providerPosition(index, step / 1040f, period, tile) }
             }
@@ -41,16 +44,15 @@ class RoundTwoTest {
             }
             for (i in 0..3) {
                 assertTrue(cycle.minOf { it[i] } <= -tile + 1f)
-                assertTrue(cycle.maxOf { it[i] } >= width - 1f)
+                assertTrue(cycle.flatMap { listOf(it[i], it[i] + period) }.any { it in width - 1f..width })
+                assertTrue(cycle.none { it[i] >= 0 && it[i] + period + tile <= width })
             }
         }
     }
 
-    @Test fun gradientStartsAboveThePlayerAndScalesWithTheViewport() {
-        assertEquals(840f, collectionFadeStart(1000, 160f))
-        assertEquals(420f, collectionFadeStart(500, 80f))
-        assertEquals(780f, collectionFadeStart(1000, 220f))
-        assertEquals(840f, collectionFadeStart(1000, 0f))
-        assertEquals(600f, collectionFadeStart(1000, 620f))
+    @Test fun gradientStartsAtTheSameRelativeHeightRegardlessOfContentAndInsets() {
+        assertEquals(750f, collectionFadeStart(1000))
+        assertEquals(375f, collectionFadeStart(500))
+        assertEquals(1800f, collectionFadeStart(2400))
     }
 }

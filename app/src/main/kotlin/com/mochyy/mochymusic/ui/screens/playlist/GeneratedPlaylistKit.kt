@@ -11,6 +11,7 @@ package com.mochyy.mochymusic.ui.screens.playlist
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.artworkForeground
 import androidx.compose.material3.MaterialTheme
@@ -162,7 +163,7 @@ fun GeneratedGroupHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = SectionTitleStyle,
-        color = OpusForeground,
+        color = LocalCollectionText.current?.primary ?: OpusForeground,
         maxLines = 1,
         modifier = modifier.padding(start = PlaylistInset, end = PlaylistInset, top = 22.dp, bottom = 6.dp),
     )
@@ -174,7 +175,7 @@ fun GeneratedNoResults(query: String, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(R.string.platform_generated_empty, query),
         style = PlaylistStatsStyle.copy(fontSize = 13.sp),
-        color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
+        color = LocalCollectionText.current?.primary ?: opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
         modifier = modifier.padding(horizontal = PlaylistInset, vertical = 24.dp),
     )
 }

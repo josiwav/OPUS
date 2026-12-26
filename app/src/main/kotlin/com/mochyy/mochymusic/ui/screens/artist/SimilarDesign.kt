@@ -56,6 +56,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import com.mochyy.mochymusic.ui.component.detail.CollectionList
+import com.mochyy.mochymusic.ui.component.detail.rememberCollectionFade
+import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
@@ -225,8 +227,14 @@ internal fun SimilarPage(
     val ink by remember(hasArtwork, background) {
         derivedStateOf { if (hasArtwork) transitioningArtworkForeground(background.value) else null }
     }
-    val keepLightSystemIcons by remember(hasArtwork, scrollProgress, background) {
-        derivedStateOf { hasArtwork && (scrollProgress.value < 0.45f || ink == Color.White) }
+    val fade = rememberCollectionFade(
+        state = listState,
+        enabled = hasArtwork,
+        searching = searching,
+        background = background,
+    )
+    val keepLightSystemIcons by remember(hasArtwork, scrollProgress, background, fade) {
+        derivedStateOf { hasArtwork && (scrollProgress.value < 0.45f || fade?.textAt(0f)?.primary == Color.White) }
     }
     DarkArtworkSystemBars(keepLightSystemIcons)
     val edgeBlur = rememberCoverBlurAvailable()
@@ -293,7 +301,7 @@ internal fun SimilarPage(
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val screenWidth = maxWidth
                 CollectionList(
-                    artwork = hasArtwork,
+                    fade = fade,
                     state = listState,
                     contentPadding = PaddingValues(top = if (searching) searchPadding else 0.dp, bottom = bottom),
                     modifier = Modifier.fillMaxSize().clipBehindSelection(searching) { searchBarHeight },
@@ -427,7 +435,7 @@ internal fun SimilarPage(
                             Text(
                                 text = stringResource(R.string.supplemental_nothing_here),
                                 style = TrackSubtitleStyle.copy(fontSize = 13.sp),
-                                color = OpusSecondaryForeground,
+                                color = LocalCollectionText.current?.primary ?: OpusSecondaryForeground,
                                 modifier = Modifier.padding(horizontal = PlaylistInset, vertical = 28.dp),
                             )
                         }
@@ -445,6 +453,7 @@ internal fun SimilarPage(
             Box(Modifier.fillMaxWidth().onSizeChanged { searchBarHeight = it.height }) { searchBar() }
         } else {
             PlaylistTopBar(
+                fade = fade,
                 glassState = glassState, morph = { morph.value }, coverUrl = bandImageUrl, cover = null,
                 background = background, onBackClick = { navController.navigateUp() }, onMoreClick = null,
                 onMiniCoverClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
@@ -496,7 +505,7 @@ internal fun StartOfTheLine(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.supplemental_start_of_line),
             style = ReceiptCenterStyle,
-            color = opusColor(Color.White.copy(alpha = 0.78f), OpusSecondaryForeground),
+            color = LocalCollectionText.current?.primary ?: opusColor(Color.White.copy(alpha = 0.78f), OpusSecondaryForeground),
             maxLines = 1,
             textAlign = TextAlign.Center,
             modifier = Modifier

@@ -14,6 +14,7 @@ import java.time.LocalDateTime
 import java.util.Locale
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -493,7 +494,7 @@ internal fun CollectionTile(
         Text(
             text = entry.title,
             style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-            color = OpusForeground.copy(alpha = 0.94f),
+            color = LocalCollectionText.current?.primary ?: OpusForeground.copy(alpha = 0.94f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -501,7 +502,7 @@ internal fun CollectionTile(
             Text(
                 text = it,
                 style = TextStyle(fontSize = 11.sp),
-                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
+                color = LocalCollectionText.current?.primary ?: opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

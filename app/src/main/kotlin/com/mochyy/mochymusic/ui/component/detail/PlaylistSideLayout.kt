@@ -120,6 +120,12 @@ internal fun PlaylistSideBySide(
     val selectionHeight = remember { mutableIntStateOf(0) }
     val overrideBarHeight = with(density) { overrideBarHeightPx.intValue.toDp() }
 
+    val fade = rememberCollectionFade(
+        state = lazyListState,
+        enabled = !coverFillsViewport && (field != null || ambientColors.value.isNotEmpty()),
+        searching = topBarOverride != null,
+        background = background,
+    )
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistSideBySide provides true,
@@ -155,8 +161,7 @@ internal fun PlaylistSideBySide(
                     }
                 }
                 CollectionList(
-                    searching = topBarOverride != null,
-                    artwork = !coverFillsViewport && (field != null || ambientColors.value.isNotEmpty()),
+                    fade = fade,
                     coverWidth = coverWidth,
                     state = lazyListState,
                     contentPadding = PaddingValues(
@@ -186,6 +191,8 @@ internal fun PlaylistSideBySide(
                 }
             } else {
                 PlaylistTopBar(
+                    fade = fade,
+                    coverWidth = coverWidth,
                     glassState = glassState,
                     morph = morph,
                     coverUrl = coverUrl,

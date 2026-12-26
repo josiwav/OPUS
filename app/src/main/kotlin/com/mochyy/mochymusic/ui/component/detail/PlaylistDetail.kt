@@ -65,6 +65,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -499,7 +500,6 @@ fun PlaylistDetailScaffold(
     val background = vintageChrome?.let { rememberUpdatedState(it) } ?: artworkBase
     val darkStatusSurface by remember(background) { derivedStateOf { background.value.luminance() < 0.18f } }
     val hasArtworkBackground = fieldUrl != null || coverPalette != null
-    DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkStatusSurface))
     val interpolateForeground = interpolateLikedForeground || fadeArtworkToSurface
     val artworkText by remember(background, ambientColors, coverThemeColor, fieldUrl, interpolateForeground, darkTheme) {
         derivedStateOf {
@@ -534,6 +534,7 @@ fun PlaylistDetailScaffold(
 
     // on its side the cover stays at the left, and the title and the songs take the right
     if (sideBySide && com.mochyy.mochymusic.ui.utils.isLandscapeLayout()) {
+        DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkStatusSurface))
         CompositionLocalProvider(LocalCollectionPresentation provides presentation, LocalCollectionActions provides true) {
             PlaylistSideBySide(
                 sharedElementKey = sharedElementKey,
@@ -576,6 +577,16 @@ fun PlaylistDetailScaffold(
     val headerArtwork = collectionHeaderArtwork(
         barField, useAmbientBackdrop, viewport, surfaceColor, artworkBase, ambientColors,
     )
+    val fade = rememberCollectionFade(
+        state = lazyListState,
+        enabled = !coverFillsViewport && (hasArtworkBackground || headerArtworkUrl != null || presentation == CollectionPresentation.Songs),
+        searching = searchBarUp,
+        background = background,
+    )
+    val darkHeader by remember(fade, background) {
+        derivedStateOf { (fade?.backdrop(0f) ?: background.value).luminance() < 0.18f }
+    }
+    DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkHeader))
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistFramedCover provides framedCover,
@@ -640,8 +651,7 @@ fun PlaylistDetailScaffold(
             }
 
             CollectionList(
-                searching = searchBarUp,
-                artwork = !coverFillsViewport && (hasArtworkBackground || headerArtworkUrl != null || presentation == CollectionPresentation.Songs),
+                fade = fade,
                 state = lazyListState,
                 contentPadding = if (albumHeaderInset == 0.dp) listPadding else PaddingValues(
                     start = listPadding.calculateStartPadding(layoutDirection),
@@ -668,6 +678,7 @@ fun PlaylistDetailScaffold(
             }
         } else {
             PlaylistTopBar(
+                fade = fade,
                 glassState = glassState,
                 morph = { morph.value },
                 coverUrl = headerArtworkUrl ?: coverUrl,
@@ -921,6 +932,8 @@ private fun PlaylistClassicBackdrop(
 
 @Composable
 internal fun PlaylistTopBar(
+    fade: CollectionFade? = null,
+    coverWidth: Dp = 0.dp,
     glassState: GlassState,
     morph: () -> Float,
     coverUrl: String?,
@@ -957,15 +970,12 @@ internal fun PlaylistTopBar(
         .then(if (mode is PlaylistModeBar.Select) Modifier else Modifier.height(47.dp))
         .padding(horizontal = 12.dp + safeSide)
 
+    val titleY = with(LocalDensity.current) { (statusBarTop + 30.dp).toPx() }
+    val titleInk by remember(fade, titleY) { derivedStateOf { fade?.textAt(titleY)?.primary } }
+    val album = albumActions && mode !is PlaylistModeBar.Select
+    val layer = Modifier.fillMaxWidth().height(statusBarTop + if (album) 69.dp else 96.dp)
     Box(modifier = Modifier.fillMaxWidth()) {
-        if (mode !is PlaylistModeBar.Select && albumActions) {
-            val layer = Modifier.fillMaxWidth().height(statusBarTop + 69.dp)
-            if (headerArtwork != null) {
-                headerArtwork(layer.graphicsLayer { alpha = morph().coerceIn(0f, 1f) }.fadeCollectionHeaderBottom(album = true))
-            } else {
-                Box(layer.albumHeaderGradient(background, morph))
-            }
-        } else if (showChrome && mode !is PlaylistModeBar.Select) {
+        if (!album && showChrome && mode !is PlaylistModeBar.Select) {
             // the theme colour underneath keeps the sharp rows from showing through the frost
             ProgressiveGlassBackground(
                 state = glassState,
@@ -983,16 +993,16 @@ internal fun PlaylistTopBar(
                     .height(statusBarTop + 96.dp)
                     .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
             )
-            if (headerArtwork != null) {
-                headerArtwork(
-                    Modifier.fillMaxWidth().height(statusBarTop + 96.dp)
-                        .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
-                        .fadeCollectionHeaderBottom(album = false),
-                )
-            } else {
-                Box(
-                    Modifier.fillMaxWidth().height(statusBarTop + 96.dp).collectionHeaderGradient(background, morph)
-                )
+        }
+        if (album || (showChrome && mode !is PlaylistModeBar.Select)) {
+            val backdrop = layer.graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
+                .fadeCollectionHeaderBottom(album)
+                .collectionWash(fade, coverWidth, above = true)
+            when {
+                headerArtwork != null -> headerArtwork(backdrop)
+                fade != null -> Box(backdrop.background(background.value))
+                album -> Box(layer.albumHeaderGradient(background, morph))
+                else -> Box(layer.collectionHeaderGradient(background, morph))
             }
         }
 
@@ -1010,7 +1020,7 @@ internal fun PlaylistTopBar(
             modifier = when (mode) {
                 is PlaylistModeBar.Select -> Modifier.onSizeChanged { onSelectionHeightChanged(it.height) }
                 null -> Modifier
-                else -> Modifier.background(background.value)
+                else -> Modifier.collectionWash(fade, coverWidth, above = true).background(background.value)
             },
         ) { shownMode ->
             if (shownMode != null) {
@@ -1024,6 +1034,7 @@ internal fun PlaylistTopBar(
                 )
             } else {
                 PlaylistNormalBarRow(
+                    titleInk = titleInk ?: OpusForeground,
                     modifier = barModifier,
                     morph = morph,
                     glassState = glassState,
@@ -1054,6 +1065,7 @@ enum class CollectionBackStyle { Cover, Plain, ArtistTopSongs }
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PlaylistNormalBarRow(
+    titleInk: Color,
     modifier: Modifier,
     morph: () -> Float,
     glassState: GlassState,
@@ -1098,7 +1110,7 @@ private fun PlaylistNormalBarRow(
         if (title != null) {
             Text(
                 text = title,
-                color = OpusForeground,
+                color = titleInk,
                 style = TrackTitleStyle,
                 maxLines = if (artistTopSongs) 1 else 2,
                 overflow = if (artistTopSongs) TextOverflow.Clip else TextOverflow.Ellipsis,
@@ -1887,11 +1899,19 @@ fun PlaylistTrackRow(
     val rowRule = OpusForeground.copy(alpha = 0.09f)
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
-    val titleColor = if (isActive && presentation != CollectionPresentation.Existing && presentation != CollectionPresentation.Liked) {
+    val accented = isActive && presentation != CollectionPresentation.Existing && presentation != CollectionPresentation.Liked
+    val controlColor = if (accented) {
         opusColor(Color(0xFF9EC9FA), Color(0xFF23599C))
     } else {
         OpusForeground.copy(alpha = if (isActive) 1f else 0.94f)
     }
+    val text = LocalCollectionText.current
+    val titleColor = when {
+        text == null -> controlColor
+        accented -> text.readable(if (text.primary.luminance() > 0.5f) Color(0xFF9EC9FA) else Color(0xFF23599C))
+        else -> text.primary
+    }
+    val metadataColor = text?.let { it.readable(it.primary.copy(alpha = 0.82f).compositeOver(it.backdrop)) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -1933,11 +1953,11 @@ fun PlaylistTrackRow(
             Box(Modifier.size(width = 24.dp, height = 39.dp), contentAlignment = Alignment.Center) {
                 if (isActive && isPlaying) {
                     com.mochyy.mochymusic.ui.component.PlayingIndicator(
-                        color = titleColor,
+                        color = controlColor,
                         modifier = Modifier.height(18.dp),
                     )
                 } else if (trackNumber != null) {
-                    Text(trackNumber.toString(), style = TrackSubtitleStyle, color = OpusForeground.copy(alpha = 0.61f))
+                    Text(trackNumber.toString(), style = TrackSubtitleStyle, color = metadataColor ?: OpusForeground.copy(alpha = 0.61f))
                 }
             }
         }
@@ -1957,13 +1977,13 @@ fun PlaylistTrackRow(
             Text(
                 text = subtitle,
                 style = TrackSubtitleStyle,
-                color = OpusForeground.copy(alpha = 0.55f),
+                color = metadataColor ?: OpusForeground.copy(alpha = 0.55f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         if (!duration.isNullOrEmpty()) {
-            Text(duration, style = TrackSubtitleStyle, color = OpusForeground.copy(alpha = 0.61f), maxLines = 1)
+            Text(duration, style = TrackSubtitleStyle, color = metadataColor ?: OpusForeground.copy(alpha = 0.61f), maxLines = 1)
         }
         if (trailing == null && liked != null && onLikeClick != null) {
             Box(
@@ -1976,7 +1996,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(if (liked) R.drawable.opus_collection_heart_filled else R.drawable.opus_collection_heart),
                     contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
-                    tint = if (liked) OpusAccent else opusColor(Color.Unspecified, titleColor),
+                    tint = if (liked) OpusAccent else opusColor(Color.Unspecified, controlColor),
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -2043,7 +2063,7 @@ fun CollectionEndOfLine(
             Text(
                 text = stringResource(label),
                 style = ReceiptCenterStyle.copy(letterSpacing = 0.15.em),
-                color = OpusForeground,
+                color = CollectionText,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .padding(horizontal = 12.dp, vertical = 5.dp),
@@ -2062,7 +2082,7 @@ fun CollectionEndOfLine(
             )
             Text(
                 totals.joinToString(" · "), style = TrackSubtitleStyle.copy(fontSize = 10.sp),
-                color = OpusSecondaryForeground, textAlign = TextAlign.Center,
+                color = LocalCollectionText.current?.primary ?: OpusSecondaryForeground, textAlign = TextAlign.Center,
             )
         }
     }
@@ -2107,7 +2127,7 @@ fun PlaylistSectionTitle(
             .clickable(enabled = onClick != null) { onClick?.invoke() }
             .padding(horizontal = 4.dp, vertical = 4.dp)
     ) {
-        Text(text = title, style = SectionTitleStyle, color = OpusForeground, maxLines = 1)
+        Text(text = title, style = SectionTitleStyle, color = CollectionText, maxLines = 1)
         if (showChevron) {
             Spacer(Modifier.width(6.dp))
             Icon(
@@ -2174,7 +2194,7 @@ fun FeaturedArtistsRow(
                     Text(
                         text = artist.name,
                         style = TrackTitleStyle.copy(fontSize = 13.sp),
-                        color = OpusForeground.copy(alpha = 0.88f),
+                        color = LocalCollectionText.current?.primary ?: OpusForeground.copy(alpha = 0.88f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
