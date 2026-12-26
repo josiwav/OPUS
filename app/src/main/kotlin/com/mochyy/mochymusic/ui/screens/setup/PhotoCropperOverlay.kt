@@ -101,6 +101,7 @@ fun PhotoCropperContainer(
         }
     }
 
+    var controlsHeight by remember { mutableIntStateOf(0) }
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
     var cropCenter by remember { mutableStateOf(Offset.Zero) }
     var cropRadius by remember { mutableStateOf(0f) }
@@ -143,6 +144,15 @@ fun PhotoCropperContainer(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .padding(top = 40.dp)
+                                // Fit the preview between the title and the measured footer. Keep
+                                // gestures and saved bitmap coordinates in the original canvas space.
+                                .graphicsLayer {
+                                    val free = (size.height - controlsHeight).coerceAtLeast(1f)
+                                    val scale = (free / minOf(size.width, size.height).coerceAtLeast(1f)).coerceAtMost(1f)
+                                    translationY = -controlsHeight / 2f
+                                    scaleX = scale
+                                    scaleY = scale
+                                }
                                 .onSizeChanged { containerSize = it }
                                 .pointerInput(Unit) {
                                     detectTransformGestures { _, pan, zoom, _ ->
@@ -170,7 +180,7 @@ fun PhotoCropperContainer(
                                 }
                         ) {
                             Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
-                                val bmp = bitmap!!
+                                val bmp = bitmap ?: return@Canvas
 
                                 val inset = IMAGE_INSET.toPx()
                                 val availW = size.width - inset * 2f
@@ -233,6 +243,7 @@ fun PhotoCropperContainer(
                 Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
+                        .onSizeChanged { controlsHeight = it.height }
                         .navigationBarsPadding()
                         .padding(bottom = 16.dp, start = 24.dp, end = 24.dp)
                         .widthIn(max = 512.dp)
