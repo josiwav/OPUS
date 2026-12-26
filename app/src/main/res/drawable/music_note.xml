@@ -1,9 +1,7 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24.0dip"
-    android:height="24.0dip"
-    android:viewportWidth="960.0"
-    android:viewportHeight="960.0">
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M400,840Q334,840 287,793Q240,746 240,680Q240,614 287,567Q334,520 400,520Q423,520 442.5,525.5Q462,531 480,542L480,120L720,120L720,280L560,280L560,680Q560,746 513,793Q466,840 400,840Z" />
+<!-- BitChord 7709344, GPL-3.0, adapted for OPUS -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24.0dip" android:height="24.0dip" android:viewportWidth="24.0" android:viewportHeight="24.0">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M4.2,17.7 a2.9,2.5,0.0,1,1,5.8,0.0 a2.9,2.5,0.0,1,1,-5.8,0.0 Z M14.2,15.9 a2.9,2.5,0.0,1,1,5.8,0.0 a2.9,2.5,0.0,1,1,-5.8,0.0 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M10.0,17.7 L10.0,6.7 M20.0,15.9 L20.0,4.9 M10.0,6.7 L20.0,4.9" />
 </vector>
