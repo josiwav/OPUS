@@ -7,6 +7,8 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/c
 pkg=com.mochyy.mochymusic.ia2glass
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
+# Never let an unresponsive emulator hide which command stopped working.
+adb() { timeout 60 "$ANDROID_HOME/platform-tools/adb" "$@"; }
 stage=setup
 trap 'echo "::error::Failed in $stage on line $LINENO"' ERR
 image="system-images;android-$TEST_API;google_apis;x86_64"
@@ -69,6 +71,7 @@ PY
   fi
   for attempt in 1 2; do
     adb logcat -c
+    stage="$scenario attempt $attempt"
     expected="Active $effective"
     if [[ $scenario == *-recovery && $attempt == 1 ]]; then expected=Recovery; fi
     # Follow the original process. Never pass a crash followed by a restart.

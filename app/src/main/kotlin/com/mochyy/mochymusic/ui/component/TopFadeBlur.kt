@@ -2,6 +2,7 @@
 // Adapted to OPUS insets and a page-local sibling source, below interactive controls.
 package com.mochyy.mochymusic.ui.component
 
+import android.os.Build
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.runtime.remember
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.HazeEffectScope
 import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeState
@@ -66,6 +68,32 @@ private val FootFade = Brush.verticalGradient(
     },
 )
 
+// Android 15 and 16 stalled under SwiftShader with Haze's two 150-tap
+// shader loops. Use native blur layers there, keeping BitChord's curve.
+// Each pass covers the weaker one completely above its band and fades into
+// it below. The layers use the same source and never sample each other.
+private const val EDGE_PASSES = 3
+private val edgeMasks = List(EDGE_PASSES) { pass ->
+    Brush.verticalGradient(
+        colorStops = Array(17) { stop ->
+            val y = stop / 16f
+            val weight = (1f - EaseInOut.transform(y)) * EDGE_PASSES - pass
+            y to Color.Black.copy(alpha = weight.coerceIn(0f, 1f))
+        },
+    )
+}
+
+@OptIn(ExperimentalHazeApi::class)
+private fun HazeEffectScope.edgeDefaults(pageColor: Color) {
+    // Haze 1.3.1 defaults to a tint on API 31. OPUS has already checked
+    // hardware acceleration, Android 12+ and the user's blur preference.
+    blurEnabled = true
+    backgroundColor = pageColor
+    tints = emptyList()
+    noiseFactor = 0f
+    inputScale = HazeInputScale.Fixed(0.33f)
+}
+
 @OptIn(ExperimentalHazeApi::class)
 @Composable
 internal fun TopFadeBlur(
@@ -94,17 +122,25 @@ internal fun TopFadeBlur(
                     android.util.Log.i("OpusGlass", "Edge drawn")
                 }
             }
-            .hazeEffect(state = hazeState) {
-                backgroundColor = pageColor
-                tints = emptyList()
+    ) {
+        if (Build.VERSION.SDK_INT >= 35) {
+            repeat(EDGE_PASSES) { pass ->
+                Box(Modifier.matchParentSize().hazeEffect(state = hazeState) {
+                    edgeDefaults(pageColor)
+                    blurRadius = BLUR_MAX * ((pass + 1f) / EDGE_PASSES)
+                    mask = edgeMasks[pass]
+                })
+            }
+        } else {
+            Box(Modifier.matchParentSize().hazeEffect(state = hazeState) {
+                edgeDefaults(pageColor)
                 blurRadius = BLUR_MAX
-                noiseFactor = 0f
-                inputScale = HazeInputScale.Fixed(0.33f)
                 progressive = HazeProgressive.verticalGradient(
                     easing = EaseInOut,
                     startIntensity = 1f,
                     endIntensity = 0f,
                 )
-            },
-    )
+            })
+        }
+    }
 }
