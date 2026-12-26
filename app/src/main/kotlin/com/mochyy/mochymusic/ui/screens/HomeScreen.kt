@@ -86,6 +86,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mochyy.mochymusic.constants.OfflineModeKey
+import com.mochyy.mochymusic.homepicks.HomeChipRow
+import com.mochyy.mochymusic.homepicks.TopPicksShelf
+import com.mochyy.mochymusic.homepicks.MoodStations
+import com.mochyy.mochymusic.homepicks.TopPick
+import com.mochyy.mochymusic.homepicks.TopPickKind
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -724,6 +731,41 @@ fun HomeScreen(
 
 
     val scope = rememberCoroutineScope()
+    val picks by viewModel.homePicks.cards.collectAsStateWithLifecycle()
+    val offline by rememberPreference(OfflineModeKey, false)
+    val chip by viewModel.selectedChip.collectAsStateWithLifecycle()
+    val chips = homePage?.chips.orEmpty().filter { !it.endpoint?.params.isNullOrBlank() }
+    var request by remember { mutableStateOf<Pair<TopPick, String>?>(null) }
+    val openPick: (TopPick, String) -> Unit = { pick, title ->
+        if (pick.kind == TopPickKind.LATEST_RELEASE) {
+            request = null
+            pick.browseId?.let { navController.navigate("album/$it") }
+        } else {
+            request = pick to title
+        }
+    }
+    LaunchedEffect(offline, chip, accountName) {
+        request = null
+        if (offline && chip != null) viewModel.toggleChip(null)
+    }
+    LaunchedEffect(request) {
+        val pending = request ?: return@LaunchedEffect
+        val previous = mediaMetadataState?.value?.id
+        val songs = try {
+            viewModel.homePicks.queue(pending.first)
+        } catch (cancel: kotlinx.coroutines.CancellationException) {
+            throw cancel
+        } catch (_: Exception) { emptyList() }
+        if (request != pending) return@LaunchedEffect
+        request = null
+        if (previous != mediaMetadataState?.value?.id) return@LaunchedEffect
+        if (songs.isEmpty()) {
+            android.widget.Toast.makeText(context, R.string.bc_queue_error, android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            playQueue(ListQueue(title = pending.second, items = songs.map { it.toMediaItem() }))
+        }
+    }
+
 
     val lazylistState = rememberLazyListState()
 
@@ -1194,7 +1236,7 @@ fun HomeScreen(
 
     val baseTypography = MaterialTheme.typography
     val homeTypography = remember(baseTypography) {
-        val tightenSp = 0.6f
+        val tightenSp = if (baseTypography.bodyMedium.fontFamily === com.mochyy.mochymusic.ui.theme.BundledDisplay) 0f else 0.6f
         fun tighten(style: androidx.compose.ui.text.TextStyle) =
             style.copy(letterSpacing = (style.letterSpacing.value - tightenSp).sp)
         baseTypography.copy(
@@ -1385,8 +1427,22 @@ fun HomeScreen(
 
                 }
 
-                // nothing but bones while the launch intro plays; the rows reveal once it lands
-                homeSections.forEach { section ->
+                if (!offline && chips.isNotEmpty()) {
+                    item(key = "bc_chips") { HomeChipRow(chips, chip, viewModel::toggleChip) }
+                }
+                if (!offline && chip == null && picks.isNotEmpty()) {
+                    homeItem("bc_picks", revealSeen, "stations") {
+                        TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, request?.first)
+                    }
+                }
+                // Keep the OPUS shortcuts and recent/frequent rows. A chip is a temporary
+                // category feed, so it only contains the provider's own shelves.
+                val feed = if (chip == null) homeSections else homePage?.sections.orEmpty()
+                    .mapIndexed { index, section -> HomeSection.HomePageSection(index, section.title) }
+                if (!offline && chip == null && feed.isEmpty()) {
+                    homeItem("bc_moods", revealSeen, "moods") { MoodStations(openPick) }
+                }
+                feed.forEachIndexed { index, section ->
                     when (section) {
                         HomeSection.Pinned -> {
                             pinnedItems.takeIf { it.isNotEmpty() }?.let { items ->
@@ -1681,6 +1737,9 @@ fun HomeScreen(
                         }
                     }
 
+                    if (index == 0 && chip == null && !offline) {
+                        homeItem("bc_moods", revealSeen, "moods") { MoodStations(openPick) }
+                    }
                     item(key = "section_spacer_${section.id}", contentType = "spacer") {
                         Spacer(modifier = Modifier.height(34.dp))
                     }

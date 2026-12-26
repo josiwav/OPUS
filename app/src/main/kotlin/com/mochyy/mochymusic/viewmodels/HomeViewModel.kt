@@ -216,6 +216,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private val recommender = HomeRecommender(database, ::artistPage)
+    internal val homePicks = com.mochyy.mochymusic.homepicks.HomePicks(context, database, viewModelScope, homePage, ::artistPage)
     private val signals = ListeningSignals(context)
 
     val allLocalItems = MutableStateFlow<List<LocalItem>>(emptyList())
@@ -1089,7 +1090,7 @@ class HomeViewModel @Inject constructor(
     fun toggleChip(chip: HomePage.Chip?) {
         val requestId = feedRequestId.incrementAndGet()
         if (chip == null || chip == selectedChip.value && previousHomePage.value != null) {
-            homePage.value = previousHomePage.value
+            previousHomePage.value?.let { homePage.value = it }
             previousHomePage.value = null
             selectedChip.value = null
             return
@@ -1104,7 +1105,9 @@ class HomeViewModel @Inject constructor(
             val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
             val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, true)
             val hideAi = hidesAi()
-            val nextSections = YouTube.home(params = chip.endpoint?.params).getOrNull() ?: return@launch
+            if (context.dataStore.get(OfflineModeKey, false)) return@launch
+            val params = chip.endpoint?.params ?: return@launch
+            val nextSections = YouTube.home(params = params).getOrNull() ?: return@launch
 
             val page = nextSections.copy(
                 chips = homePage.value?.chips,
@@ -1112,13 +1115,13 @@ class HomeViewModel @Inject constructor(
                     nextSections.sections.map { section ->
                         section.copy(
                             items = section.items.filterExplicit(hideExplicit).filterVideoSongs(hideVideoSongs).filterYoutubeShorts(hideYoutubeShorts)
-                                .filterAiGenerated(hideAi).distinctBy { it.id },
+                                .filterAiGenerated(hideAi).distinctBy { it.id }.filterNot { it.id in NotRecommended.songs },
                         )
                     }
                 )
             )
-            if (requestId == feedRequestId.get()) {
-                homePage.value = page
+            if (requestId == feedRequestId.get() && !context.dataStore.get(OfflineModeKey, false)) {
+                homePage.value = page.copy(sections = page.sections.filter { it.items.isNotEmpty() })
                 selectedChip.value = chip
             }
         }
