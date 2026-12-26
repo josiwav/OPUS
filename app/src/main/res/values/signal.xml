@@ -20,4 +20,15 @@
     <string name="signal_default_rate">Android default rate</string>
     <string name="signal_volume">Configured player volume</string>
     <string name="signal_end">Bit accuracy after the device</string>
+    <string name="ceiling_preference">Preferred stream · depends on availability</string>
+    <string name="ceiling_title">BitChord · streaming by network</string>
+    <string name="ceiling_wifi">Unmetered network</string>
+    <string name="ceiling_data">Metered network</string>
+    <string name="ceiling_opus">OPUS default · use provider settings</string>
+    <string name="ceiling_low">Low · YouTube Music at low quality</string>
+    <string name="ceiling_medium">Medium · YouTube Music only</string>
+    <string name="ceiling_high">High · YouTube Music, JioSaavn and Apple Music AAC</string>
+    <string name="ceiling_lossless">Allow lossless · all enabled sources in your order</string>
+    <string name="ceiling_empty">No eligible source. Change the limit or enable a provider.</string>
+    <string name="ceiling_help">Applies to new automatic streams. Auto requests the best YouTube format above Low. Lower manual settings and Data Saver still apply. Lossless depends on the source. Check the playing track in stream info.</string>
 </resources>

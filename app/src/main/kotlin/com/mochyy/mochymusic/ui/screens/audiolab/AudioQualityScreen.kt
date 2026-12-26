@@ -4,8 +4,22 @@ package com.mochyy.mochymusic.ui.screens.audiolab
 
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
-import android.content.Context
-import android.net.ConnectivityManager
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import com.mochyy.mochymusic.constants.MeteredCeilingKey
+import com.mochyy.mochymusic.constants.UnmeteredCeilingKey
+import com.mochyy.mochymusic.playback.StreamCeiling
+import com.mochyy.mochymusic.utils.rememberMeteredConnection
+import com.mochyy.mochymusic.utils.rememberDataSaverActive
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -40,7 +54,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -97,7 +110,11 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
     val order by modules.order.collectAsState()
     val downloadOrder by modules.downloadOrder.collectAsState()
     val youTubeOn by modules.youTubeEnabled.collectAsState()
-    val context = LocalContext.current
+    val (wifi, setWifi) = rememberEnumPreference(UnmeteredCeilingKey, StreamCeiling.OPUS)
+    val (cellular, setCellular) = rememberEnumPreference(MeteredCeilingKey, StreamCeiling.OPUS)
+    val metered = rememberMeteredConnection()
+    val ceiling = StreamCeiling.ceilingFor(wifi, cellular, metered)
+    val saver = rememberDataSaverActive()
     val statusSignIn = stringResource(R.string.aq_status_sign_in)
     val statusSignInAgain = stringResource(R.string.aq_status_sign_in_again)
     val statusOn = stringResource(R.string.aq_status_on)
@@ -111,7 +128,6 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
             else -> statusOffTap
         }
     }
-    val metered = remember { (context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)?.isActiveNetworkMetered == true }
 
     val usable = { id: String ->
         if (id == SourceModules.YouTubeId) youTubeOn
@@ -122,7 +138,7 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
     val shownOrder = order.filter { id -> id == SourceModules.YouTubeId || shownModules.any { it.id == id } }
     val shownDownloadOrder = downloadOrder.filter { id -> id == SourceModules.YouTubeId || shownModules.any { it.id == id } }
     // the first provider in the order that's on plays everything it has
-    val first = order.firstOrNull(usable)
+    val first = order.firstOrNull { ceiling.permits(it) && usable(it) }
     val effective = when (first) {
         null -> Effective(AudioQuality.LOW, stringResource(R.string.aq_nothing_on), stringResource(R.string.aq_turn_provider_on))
         MonochromeModule.Id -> Effective(AudioQuality.LOSSLESS, "Monochrome", "FLAC · lossless")
@@ -136,7 +152,7 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
             Effective(if (pick == JioSaavnModule.Option96) AudioQuality.MEDIUM else AudioQuality.HIGH, "JioSaavn", "AAC $pick")
         }
         SourceModules.YouTubeId -> {
-            val tier = if (quality == AudioQuality.AUTO) (if (metered) AudioQuality.MEDIUM else AudioQuality.HIGH) else quality
+            val tier = ceiling.youtube(quality, metered, saver)
             val option = YouTubeOptions.first { it.quality == tier }
             Effective(tier, stringResource(R.string.aq_youtube_tier, stringResource(option.title)), stringResource(option.format))
         }
@@ -156,7 +172,7 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
         pageTitle = stringResource(R.string.lab_audio_quality),
     ) {
         AudioSummary(
-            label = stringResource(R.string.aq_current_quality),
+            label = stringResource(R.string.ceiling_preference),
             value = effective.format.substringBefore(" · "),
             description = listOf(effective.title, effective.format.substringAfter(" · ", "")).filter { it.isNotBlank() }.joinToString(" · "),
             icon = R.drawable.podium_volume_up,
@@ -202,6 +218,16 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
                 }
             }
         }
+
+        Spacer(Modifier.height(24.dp))
+        LabSheetTitle(stringResource(R.string.ceiling_title))
+        LabGroup {
+            CeilingPicker(R.string.ceiling_wifi, wifi, setWifi, order.filter(usable))
+            HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = SettingsAppearance.divider)
+            CeilingPicker(R.string.ceiling_data, cellular, setCellular, order.filter(usable))
+        }
+        Text(stringResource(R.string.ceiling_help), fontSize = 13.sp,
+            color = LabColors.Secondary, modifier = Modifier.padding(12.dp))
 
         // what a download from youtube is saved as; the download order below picks where each download comes from
         Spacer(Modifier.height(24.dp))
@@ -351,4 +377,56 @@ internal fun QualityRow(title: String, description: String, selected: Boolean, e
             Icon(painterResource(R.drawable.podium_check), null, tint = checkColor, modifier = Modifier.size(17.dp))
         }
     }
+}
+
+@Composable
+private fun CeilingPicker(
+    @StringRes network: Int,
+    current: StreamCeiling,
+    select: (StreamCeiling) -> Unit,
+    available: List<String>,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val title = stringResource(network)
+    val labels = mapOf(
+        StreamCeiling.OPUS to R.string.ceiling_opus,
+        StreamCeiling.LOW to R.string.ceiling_low,
+        StreamCeiling.MEDIUM to R.string.ceiling_medium,
+        StreamCeiling.HIGH to R.string.ceiling_high,
+        StreamCeiling.LOSSLESS to R.string.ceiling_lossless,
+    )
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { expanded = true }
+        .heightIn(min = 48.dp).padding(12.dp)) {
+        Text(title, color = OpusForeground, fontWeight = FontWeight.Bold)
+        Text(stringResource(labels.getValue(current)), color = LabColors.Secondary, fontSize = 13.sp)
+        if (current != StreamCeiling.OPUS && available.none(current::permits)) {
+            Text(stringResource(R.string.ceiling_empty), color = OpusForeground, fontSize = 13.sp)
+        }
+    }
+    if (expanded) AlertDialog(
+        onDismissRequest = { expanded = false },
+        title = { Text(title) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                labels.forEach { (option, label) ->
+                    val enabled = option == StreamCeiling.OPUS || available.any(option::permits)
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .selectable(option == current, enabled, Role.RadioButton) {
+                                select(option)
+                                expanded = false
+                            }.padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = option == current, onClick = null, enabled = enabled)
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(label))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { expanded = false }) { Text(stringResource(android.R.string.cancel)) }
+        },
+    )
 }

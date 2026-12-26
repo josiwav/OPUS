@@ -14,3 +14,5 @@ BitChord component ports for OPUS IA 2
 - PCM packing and float recovery, Copyright 2026 BitChord Project and zarzet/Mornye (LGPL-3.0-only):
   https://github.com/mornyeapp/Mornye
   See licenses/BitChord-PCM-LGPL-3.0.txt.
+- Network selection and provider eligibility adapted from BitChord AppSettings.kt
+  and PlayerEnums.kt (GPL-3.0). OPUS keeps its module order and bitrate tiers.

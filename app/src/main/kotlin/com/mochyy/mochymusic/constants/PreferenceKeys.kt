@@ -162,6 +162,8 @@ val ProfileCardNumberKey = stringPreferencesKey("profileCardNumber")
 val ProfileJoinedEpochDayKey = longPreferencesKey("profileJoinedEpochDay")
 
 val AudioQualityKey = stringPreferencesKey("audioQuality")
+internal val UnmeteredCeilingKey = stringPreferencesKey("unmeteredStreamCeiling")
+internal val MeteredCeilingKey = stringPreferencesKey("meteredStreamCeiling")
 
 // data saver: lighter streams and no canvas or video backgrounds, on mobile data only unless the second switch is off
 val DataSaverKey = booleanPreferencesKey("dataSaver")
