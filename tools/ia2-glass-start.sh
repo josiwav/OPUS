@@ -5,12 +5,15 @@ set -euo pipefail
 export ANDROID_SERIAL=emulator-5554
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 pkg=com.mochyy.mochymusic.ia2experimental
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 stage=setup
 trap 'echo "::error::Failed in $stage on line $LINENO"' ERR
 image='system-images;android-35;google_apis;x86_64'
 sudo chmod a+rw /dev/kvm
 sdkmanager "platform-tools" "emulator" "$image" >/dev/null
 echo no | avdmanager create avd -n opus_ci --device pixel_5 -k "$image"
+test -f "$ANDROID_AVD_HOME/opus_ci.ini" || { find "$HOME" -name opus_ci.ini 2>/dev/null | sed "s|^|::notice::|"; exit 1; }
 stage=boot
 adb start-server
 emulator -avd opus_ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 -cores 2 -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
