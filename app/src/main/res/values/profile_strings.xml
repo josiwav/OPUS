@@ -48,6 +48,8 @@
     <!-- User Profile Page -->
     <string name="profile_tag">PROFILE USR#%1$s</string>
     <string name="profile_edit_button">Edit profile</string>
+    <string name="profile_period_total">Total</string>
+    <string name="profile_period_week">Week</string>
     <string name="profile_total_listens">Total listens</string>
     <plurals name="profile_unit_songs">
         <item quantity="one">Song</item>

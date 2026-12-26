@@ -247,9 +247,11 @@ fun ProfileScreen(navController: NavController) {
         "android.resource://${LocalContext.current.packageName}/${R.drawable.opus_profile_cover}",
     )
     val headerTint = lerp(bannerTone ?: pageBackground, Color(0xFF008FFA), 0.13f)
+    val headerTopColor = lerp(pageBackground, headerTint, 0.44f)
+    val headerMidColor = lerp(pageBackground, headerTint, 0.21f)
     val headerGradient = Brush.verticalGradient(
-        0f to lerp(pageBackground, headerTint, 0.44f),
-        0.52f to lerp(pageBackground, headerTint, 0.21f),
+        0f to headerTopColor,
+        0.52f to headerMidColor,
         1f to pageBackground,
     )
     val context = LocalContext.current
@@ -910,9 +912,11 @@ fun ProfileScreen(navController: NavController) {
                         .align(Alignment.TopCenter)
                         .drawWithCache {
                             val fade = Brush.verticalGradient(
-                                listOf(pageBackground, pageBackground.copy(alpha = 0.85f), Color.Transparent),
+                                0f to headerTopColor,
+                                0.75f to headerMidColor,
+                                1f to headerMidColor.copy(alpha = 0f),
                             )
-                            onDrawBehind { drawRect(fade, alpha = collapseProgress) }
+                            onDrawBehind { drawRect(fade, alpha = (collapseProgress / 0.35f).coerceAtMost(1f)) }
                         },
                 )
             }
@@ -954,7 +958,6 @@ fun ProfileScreen(navController: NavController) {
             state = profile,
             username = accountName,
             photo = photo,
-            cardNumber = cardNumber,
             navController = navController,
             viewModel = profileViewModel,
         )

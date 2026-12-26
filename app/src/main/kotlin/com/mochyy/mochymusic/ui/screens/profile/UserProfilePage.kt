@@ -56,7 +56,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -103,19 +105,6 @@ private val ProfileNameStyleCache = com.mochyy.mochymusic.ui.theme.headingTextSt
 )
 internal val ProfileNameStyle: TextStyle get() = ProfileNameStyleCache.current()
 
-internal val ProfileTagStyle = TextStyle(
-    fontFamily = FontFamily.Monospace,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 11.sp,
-    letterSpacing = (-0.05).em,
-    color = Color(0xFFB5B5B5),
-)
-
-internal fun profileTag(cardNumber: String) = "PROFILE USR#$cardNumber"
-
-private val ProfileBlue: Color
-    @Composable get() = opusColor(Color(0xFFBCD7FB), Color(0xFF285890))
-
 private val EmptyStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
     TextStyle(fontWeight = FontWeight.Medium, fontSize = 13.sp, color = Color.White.copy(alpha = 0.45f)),
 )
@@ -126,10 +115,12 @@ internal fun UserProfilePage(
     state: ProfileMorphState,
     username: String,
     photo: Any?,
-    cardNumber: String,
     nameStyle: TextStyle,
     navController: NavController,
     viewModel: UserProfileViewModel,
+    ink: Color,
+    first: Color,
+    second: Color,
 ) {
     val popup = LocalZoomOutOverlayState.current
     val statusBarTop = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
@@ -141,7 +132,7 @@ internal fun UserProfilePage(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(statusBarTop + 19.dp))
-        val avatarEdge = ProfileBlue.copy(alpha = 0.16f)
+        val avatarEdge = ink.copy(alpha = 0.16f)
         Box(
             Modifier.size(ProfilePhotoSize + 8.dp).border(1.dp, avatarEdge, CircleShape).padding(4.dp),
             contentAlignment = Alignment.Center,
@@ -151,7 +142,7 @@ internal fun UserProfilePage(
                     .onPlaced { state.target.photo = it }
                     .landedOnly(state)
                     .clip(CircleShape)
-                    .background(ProfileBlue.copy(alpha = 0.10f))
+                    .background(ink.copy(alpha = 0.10f))
                     .border(1.dp, avatarEdge, CircleShape)
                     .padding(5.dp)
                     .border(1.dp, avatarEdge, CircleShape)
@@ -166,7 +157,7 @@ internal fun UserProfilePage(
                     )
                 } else {
                     Icon(painterResource(R.drawable.podium_person), stringResource(R.string.profile_picture_cd),
-                        tint = ProfileBlue, modifier = Modifier.size(34.dp))
+                        tint = ink, modifier = Modifier.size(34.dp))
                 }
             }
         }
@@ -182,24 +173,9 @@ internal fun UserProfilePage(
                 .onPlaced { state.target.name = it }.landedOnly(state),
         )
         Spacer(Modifier.height(5.dp))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = HomeContentInset),
-        ) {
-            EditProfilePill(openEditor, Modifier.reveal(state, row = 0))
-            Text(
-                text = stringResource(R.string.profile_tag, cardNumber),
-                style = ProfileTagStyle,
-                color = OpusSecondaryForeground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                onTextLayout = { state.target.numberLayout = it },
-                modifier = Modifier.onPlaced { state.target.number = it }.landedOnly(state),
-            )
-        }
+        EditProfilePill(openEditor, Modifier.reveal(state, row = 0))
         Spacer(Modifier.height(21.dp))
-        ListensRow(state, viewModel, onOpenStats = { navController.navigate("stats") })
+        ListensRow(state, viewModel, ink, first, second, onOpenStats = { navController.navigate("stats") })
         Spacer(Modifier.height(15.dp))
         RecentSection(state, viewModel, navController)
         Spacer(Modifier.height(14.dp))
@@ -233,19 +209,33 @@ private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel, onOpenStats: () -> Unit) {
+private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel, ink: Color, first: Color, second: Color, onOpenStats: () -> Unit) {
     val totals by viewModel.listens.collectAsState()
     val entries = totals ?: ListenTotal.Placeholder
     var selected by rememberSaveable { mutableIntStateOf(0) }
     val total = entries.getOrElse(selected) { entries.first() }
     val (timeValue, timeUnit) = total.timeFigure()
-    val edge = ProfileBlue.copy(alpha = 0.17f)
+    val edge = ink.copy(alpha = 0.17f)
     Column(
-        Modifier.fillMaxWidth().reveal(state, row = 2).padding(horizontal = HomeContentInset)
-            .background(Brush.horizontalGradient(listOf(ProfileBlue.copy(alpha = 0.07f),
-                opusColor(Color(0xFF9D83F2), Color(0xFF8E6ED3)).copy(alpha = 0.15f)))),
+        Modifier.fillMaxWidth().reveal(state, row = 2)
+            .drawBehind {
+                // Two elliptical washes feather the panel into the page on all four edges.
+                val radius = size.width * 0.36f
+                fun wash(x: Float, color: Color) {
+                    val pivot = Offset(size.width * x, size.height / 2f)
+                    scale(1f, size.height * 0.63f / radius, pivot) {
+                        drawCircle(Brush.radialGradient(
+                            0f to color.copy(alpha = 0.22f),
+                            0.54f to color.copy(alpha = 0.15f),
+                            1f to color.copy(alpha = 0f),
+                            center = pivot, radius = radius,
+                        ), radius, pivot)
+                    }
+                }
+                wash(0.31f, first)
+                wash(0.69f, second)
+            }.padding(horizontal = HomeContentInset),
     ) {
-        HorizontalDivider(color = edge)
         Row(
             Modifier.fillMaxWidth().padding(top = 9.dp, start = 2.dp, end = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -259,9 +249,9 @@ private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel
                     Text(
                         profilePeriodLabel(index, scope.label),
                         fontFamily = InterFontFamily, fontSize = 11.sp,
-                        color = if (index == selected) ProfileBlue else OpusSecondaryForeground,
+                        color = if (index == selected) ink else OpusSecondaryForeground,
                         modifier = Modifier.clip(shape)
-                            .background(if (index == selected) ProfileBlue.copy(alpha = 0.14f) else Color.Transparent)
+                            .background(if (index == selected) ink.copy(alpha = 0.14f) else Color.Transparent)
                             .clickable(onClick = { selected = index }).padding(horizontal = 7.dp, vertical = 6.dp),
                     )
                 }
@@ -272,25 +262,24 @@ private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ListensFigure(total.songs.toString(), pluralStringResource(R.plurals.profile_unit_songs, total.songs), Modifier.weight(1f))
+            ListensFigure(ink, total.songs.toString(), pluralStringResource(R.plurals.profile_unit_songs, total.songs), Modifier.weight(1f))
             Box(Modifier.width(1.dp).height(31.dp).background(edge))
-            ListensFigure(timeValue, timeUnit, Modifier.weight(1f))
+            ListensFigure(ink, timeValue, timeUnit, Modifier.weight(1f))
         }
-        HorizontalDivider(color = edge)
     }
 }
 
 @Composable
 private fun profilePeriodLabel(index: Int, fallback: String): String = when (index) {
-    0 -> stringResource(R.string.all_time)
+    0 -> stringResource(R.string.profile_period_total)
     1 -> stringResource(R.string.rc_stats_kind_month)
-    2 -> stringResource(R.string.this_week)
+    2 -> stringResource(R.string.profile_period_week)
     else -> fallback
 }
 
 /** Long counts step down a size to keep space for the unit. */
 @Composable
-private fun ListensFigure(value: String, unit: String, modifier: Modifier = Modifier) {
+private fun ListensFigure(ink: Color, value: String, unit: String, modifier: Modifier = Modifier) {
     val k = when {
         value.length >= 5 -> 0.7f
         value.length == 4 -> 0.8f
@@ -303,7 +292,7 @@ private fun ListensFigure(value: String, unit: String, modifier: Modifier = Modi
             fontSize = figureSp(37f * k),
             fontWeight = FontWeight.Bold,
             fontFamily = InterFontFamily,
-            color = ProfileBlue,
+            color = ink,
             letterSpacing = (-2).sp,
         )
         Text(

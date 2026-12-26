@@ -48,21 +48,23 @@
     <!-- Página de perfil de usuario -->
     <string name="profile_tag">PERFIL USR#%1$s</string>
     <string name="profile_edit_button">Editar perfil</string>
+    <string name="profile_period_total">Total</string>
+    <string name="profile_period_week">Semana</string>
     <string name="profile_total_listens">Escuchas totales</string>
     <plurals name="profile_unit_songs">
-        <item quantity="one">Canción</item>
-        <item quantity="many">Canciones</item>
-        <item quantity="other">Canciones</item>
+        <item quantity="one">canción</item>
+        <item quantity="many">canciones</item>
+        <item quantity="other">canciones</item>
     </plurals>
     <plurals name="profile_unit_minutes">
-        <item quantity="one">Min</item>
-        <item quantity="many">Mins</item>
-        <item quantity="other">Mins</item>
+        <item quantity="one">minuto</item>
+        <item quantity="many">minutos</item>
+        <item quantity="other">minutos</item>
     </plurals>
     <plurals name="profile_unit_hours">
-        <item quantity="one">Hora</item>
-        <item quantity="many">Horas</item>
-        <item quantity="other">Horas</item>
+        <item quantity="one">hora</item>
+        <item quantity="many">horas</item>
+        <item quantity="other">horas</item>
     </plurals>
     <string name="profile_listening_to">Escuchando</string>
     <string name="profile_recent_empty">Las canciones que reproduzcas aparecerán aquí.</string>

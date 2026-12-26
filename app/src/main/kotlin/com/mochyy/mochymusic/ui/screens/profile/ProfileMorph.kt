@@ -1,8 +1,8 @@
 // ProfileMorph.kt
 //
 // The profile page opening out of the ID card on the Mochy page. The Mochy page zooms towards
-// you and fades while the profile page's dotted black comes up behind it, and copies of the card's
-// photo, name and card number fly to the spots the profile page keeps for them. When they land the
+// you and fades while the profile page's photo tint comes up behind it, and copies of the card's
+// photo and name fly to the spots the profile page keeps for them. When they land the
 // page's own ones take over and the rest of the page rises in, one row after another. Back plays it
 // the other way, into the card again.
 //
@@ -13,9 +13,9 @@ package com.mochyy.mochymusic.ui.screens.profile
 
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.extractLikedArtworkColors
 import com.mochyy.mochymusic.ui.theme.OpusForeground
-import com.mochyy.mochymusic.ui.theme.OpusDivider
+import androidx.compose.ui.platform.LocalContext
 import com.mochyy.mochymusic.ui.theme.OpusPage
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -68,7 +68,8 @@ import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.ui.component.HomeContentInset
 import com.mochyy.mochymusic.ui.screens.recap.Emphasized
 import com.mochyy.mochymusic.ui.screens.recap.lerpF
-import com.mochyy.mochymusic.ui.screens.recap.recapDots
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAnchors
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.idCardName
 import com.mochyy.mochymusic.viewmodels.UserProfileViewModel
@@ -92,8 +93,6 @@ private const val RevealRowStep = 0.08f
 private const val RevealCardStep = 0.03f
 private const val RevealLength = 0.5f
 
-private val ProfileDots = Color(0xFF181818)
-
 @Stable
 internal class ProfileMorphState(private val scope: CoroutineScope, startOpen: Boolean) {
     var phase by mutableStateOf(if (startOpen) ProfilePhase.Open else ProfilePhase.Closed)
@@ -110,7 +109,6 @@ internal class ProfileMorphState(private val scope: CoroutineScope, startOpen: B
     /** Each flying part's trip: 0 = on the card, 1 = on the profile page. */
     val photo = Animatable(start)
     val name = Animatable(start)
-    val number = Animatable(start)
 
     /** The rest of the profile page rising in, row by row; see [revealOf]. */
     val content = Animatable(start)
@@ -128,7 +126,7 @@ internal class ProfileMorphState(private val scope: CoroutineScope, startOpen: B
     var heldTiltY = 0f
         private set
 
-    /** The card's photo, name and number: where the copies take off from. */
+    /** The card's photo and name: where the copies take off from. */
     val card = IdCardAnchors()
 
     /** The card's slot on the Mochy page, outside its tilt. */
@@ -137,19 +135,18 @@ internal class ProfileMorphState(private val scope: CoroutineScope, startOpen: B
     /** The Mochy page's own space, inside its zoom. */
     var pageRoot: LayoutCoordinates? = null
 
-    /** The profile page's photo, name and number: where the copies land. Its root is the overlay. */
+    /** The profile page's photo and name: where the copies land. Its root is the overlay. */
     val target = IdCardAnchors()
 
     /** The copies' own text, for lining their baselines up with both ends. */
     var flyingNameLayout: TextLayoutResult? = null
-    var flyingNumberLayout: TextLayoutResult? = null
     var flyingPhotoReady by mutableStateOf(false)
 
     val isActive: Boolean get() = phase != ProfilePhase.Closed
     val isOpen: Boolean get() = phase == ProfilePhase.Open
     val isFlying: Boolean get() = phase == ProfilePhase.Opening || phase == ProfilePhase.Closing
 
-    /** The card's own photo, name and number are hidden, because the copies or the profile page show them. */
+    /** The card's own photo and name are hidden, because the copies or the profile page show them. */
     val coversCard: Boolean get() = phase == ProfilePhase.Opening || phase == ProfilePhase.Open || phase == ProfilePhase.Closing
 
     /**
@@ -164,9 +161,7 @@ internal class ProfileMorphState(private val scope: CoroutineScope, startOpen: B
         if (phase != ProfilePhase.Closed) return
         // last time's measurements may be stale (a new name, a new picture); wait for fresh ones
         target.nameLayout = null
-        target.numberLayout = null
         flyingNameLayout = null
-        flyingNumberLayout = null
         flyingPhotoReady = false
         phase = ProfilePhase.Preparing
         job = scope.launch {
@@ -184,7 +179,6 @@ internal class ProfileMorphState(private val scope: CoroutineScope, startOpen: B
                 launch { backdrop.animateTo(1f, tween(460, easing = LinearOutSlowInEasing)) }
                 launch { photo.animateTo(1f, tween(720, easing = Emphasized)) }
                 launch { name.animateTo(1f, tween(780, delayMillis = 40, easing = Emphasized)) }
-                launch { number.animateTo(1f, tween(760, delayMillis = 110, easing = Emphasized)) }
             }
             phase = ProfilePhase.Open
         }
@@ -206,7 +200,6 @@ internal class ProfileMorphState(private val scope: CoroutineScope, startOpen: B
             launch { cardFollow.animateTo(1f, tween(600, easing = FastOutSlowInEasing)) }
             coroutineScope {
                 launch { content.animateTo(0f, tween(240, easing = FastOutLinearInEasing)) }
-                launch { number.animateTo(0f, tween(600, delayMillis = 40, easing = Emphasized)) }
                 launch { name.animateTo(0f, tween(640, delayMillis = 70, easing = Emphasized)) }
                 launch { photo.animateTo(0f, tween(640, delayMillis = 90, easing = Emphasized)) }
                 launch { pageOut.animateTo(0f, tween(640, delayMillis = 110, easing = Emphasized)) }
@@ -217,8 +210,9 @@ internal class ProfileMorphState(private val scope: CoroutineScope, startOpen: B
     }
 
     private fun partsReady(): Boolean =
-        card.isReady && target.isReady && cardSlot?.isAttached == true && pageRoot?.isAttached == true &&
-            flyingNameLayout != null && flyingNumberLayout != null && flyingPhotoReady
+        card.isReady && cardSlot?.isAttached == true && pageRoot?.isAttached == true &&
+            target.root?.isAttached == true && target.photo?.isAttached == true &&
+            target.name?.isAttached == true && target.nameLayout != null && flyingNameLayout != null && flyingPhotoReady
 
     // ---- where things are, in the overlay's space (the same as the Mochy page's, unzoomed) ----
 
@@ -305,7 +299,6 @@ internal fun ProfileMorphHost(
     state: ProfileMorphState,
     username: String,
     photo: Any?,
-    cardNumber: String,
     navController: NavController,
     viewModel: UserProfileViewModel,
 ) {
@@ -325,9 +318,19 @@ internal fun ProfileMorphHost(
         val name = idCardName(username)
         val nameMaxWidth = maxWidth - HomeContentInset * 2
         val nameStyle = rememberProfileNameStyle(name, nameMaxWidth)
-        ProfileBackdrop(state)
-        UserProfilePage(state, username, photo, cardNumber, nameStyle, navController, viewModel)
-        FlyingParts(state, name, photo, cardNumber, nameStyle, nameMaxWidth)
+        // ProfileStore gives each replacement photo its own path. Never fall back to the player art.
+        val context = LocalContext.current
+        var colors by remember(photo) { mutableStateOf(emptyList<Color>()) }
+        LaunchedEffect(photo) {
+            if (photo != null) colors = extractLikedArtworkColors(context, photo.toString())
+        }
+        val first = colors.firstOrNull() ?: Color(0xFF489DE8)
+        val second = colors.getOrNull(1) ?: if (colors.isEmpty()) Color(0xFF9870D8) else first
+        val ink = if (colors.isEmpty()) opusColor(Color(0xFFBCD7FB), Color(0xFF285890))
+            else lerp(first, OpusForeground, 0.63f)
+        ProfileBackdrop(state, first, second)
+        UserProfilePage(state, username, photo, nameStyle, navController, viewModel, ink, first, second)
+        FlyingParts(state, name, photo, nameStyle, nameMaxWidth)
     }
 }
 
@@ -337,17 +340,23 @@ private fun ProfileBackHandler(state: ProfileMorphState) {
     BackHandler(enabled = state.phase == ProfilePhase.Opening || state.phase == ProfilePhase.Open) { state.close() }
 }
 
-/** Black, then the dots a beat behind it, so the Mochy page's own dots never sit on top of these. */
 @Composable
-private fun ProfileBackdrop(state: ProfileMorphState) {
+private fun ProfileBackdrop(state: ProfileMorphState, first: Color, second: Color) {
     val surface = OpusPage
-    val dots = opusColor(ProfileDots, OpusDivider.copy(alpha = 0.45f))
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .drawBehind { drawRect(surface, alpha = state.backdrop.value) }
-            .recapDots(color = { dots }, alpha = { state.backdrop.value * state.backdrop.value }),
-    )
+    Box(Modifier.fillMaxSize().drawBehind {
+        val alpha = state.backdrop.value
+        drawRect(surface, alpha = alpha)
+        fun glow(color: Color, x: Float, y: Float, strength: Float) {
+            drawRect(Brush.radialGradient(
+                colors = listOf(color.copy(alpha = strength), color.copy(alpha = 0f)),
+                center = Offset(size.width * x, size.height * y),
+                radius = maxOf(size.width * 0.85f, size.height * 0.48f),
+            ), alpha = alpha)
+        }
+        glow(first, 0.03f, 0.12f, 0.27f)
+        glow(second, 0.97f, 0.08f, 0.23f)
+        glow(first, 1f, 0.62f, 0.12f)
+    })
 }
 
 /** The big name: 60sp, smaller when it wouldn't fit on one line, never below 34sp (then it ends in "…"). */
@@ -378,7 +387,6 @@ private fun FlyingParts(
     state: ProfileMorphState,
     name: String,
     photo: Any?,
-    cardNumber: String,
     nameStyle: TextStyle,
     nameMaxWidth: Dp,
 ) {
@@ -424,19 +432,8 @@ private fun FlyingParts(
             modifier = Modifier
                 .widthIn(max = nameMaxWidth)
                 .graphicsLayer {
-                    flyText(state, state.name.value, state.card.name, state.card.nameLayout, state.target.name, state.target.nameLayout, state.flyingNameLayout, leadX = true)
+                    flyText(state, state.name.value, state.card.name, state.card.nameLayout, state.target.name, state.target.nameLayout, state.flyingNameLayout)
                 },
-        )
-        Text(
-            text = profileTag(cardNumber),
-            style = ProfileTagStyle,
-            color = androidx.compose.ui.graphics.lerp(ProfileTagStyle.color, opusColor(ProfileTagStyle.color, OpusSecondaryForeground), state.number.value.coerceIn(0f, 1f)),
-            maxLines = 1,
-            softWrap = false,
-            onTextLayout = { state.flyingNumberLayout = it },
-            modifier = Modifier.graphicsLayer {
-                flyText(state, state.number.value, state.card.number, state.card.numberLayout, state.target.number, state.target.numberLayout, state.flyingNumberLayout, leadX = false)
-            },
         )
     }
 }
@@ -478,7 +475,6 @@ private fun GraphicsLayerScope.flyText(
     toPart: LayoutCoordinates?,
     toLayout: TextLayoutResult?,
     ownLayout: TextLayoutResult?,
-    leadX: Boolean,
 ) {
     if (fromLayout == null || toLayout == null || ownLayout == null) {
         alpha = 0f
@@ -494,7 +490,7 @@ private fun GraphicsLayerScope.flyText(
     }
     val startScale = fromSize.toPx() * state.pageScale / toSize.toPx()
     val scale = lerpF(startScale, 1f, t)
-    translationX = lerpF(from.x, to.x, if (leadX) lead(t) else t)
+    translationX = lerpF(from.x, to.x, lead(t))
     translationY = lerpF(from.y, to.y, t) - ownLayout.firstBaseline * scale
     scaleX = scale
     scaleY = scale
