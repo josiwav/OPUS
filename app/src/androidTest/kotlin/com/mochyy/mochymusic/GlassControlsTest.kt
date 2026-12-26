@@ -43,7 +43,10 @@ class GlassControlsTest {
         fun visit(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
             if (node.text?.toString() == label || node.contentDescription?.toString() == label) {
                 var item: AccessibilityNodeInfo? = node
-                while (item != null && !item.isClickable) item = item.parent
+                // Compose removes ACTION_CLICK on a selected radio button.
+                while (item != null && !item.isClickable && !item.isCheckable && !item.isSelected) {
+                    item = item.parent
+                }
                 return item
             }
             for (i in 0 until node.childCount) {
@@ -52,11 +55,12 @@ class GlassControlsTest {
             }
             return null
         }
+        if (android.os.Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.clearCache()
         return instrumentation.uiAutomation.rootInActiveWindow?.let { visit(it) }
     }
 
     private fun tap(label: String, thumb: Boolean = false) {
-        await(label) { row(label)?.isEnabled == true }
+        await(label) { row(label)?.let { it.isEnabled && it.isClickable } == true }
         val bounds = Rect()
         checkNotNull(row(label)).getBoundsInScreen(bounds)
         val x = if (thumb) bounds.right - 32 * context.resources.displayMetrics.density else bounds.exactCenterX()
@@ -106,7 +110,8 @@ class GlassControlsTest {
             saved("Frost", true)
             tap(title, thumb = true)
             saved("Soft", true)
-            await("both modes") { row(soft) != null && row(deep) != null }
+            await("Rendimiento selected") { row(soft)?.isChecked == true }
+            await("Refraction available") { row(deep)?.isClickable == true }
             tap(deep)
             saved("Deep", true)
             tap(title)
@@ -114,6 +119,7 @@ class GlassControlsTest {
             await("hidden modes") { row(soft) == null && row(deep) == null && row(edge) != null }
             tap(title)
             saved("Deep", true)
+            await("Restored refraction") { row(deep)?.isChecked == true }
             tap(edge)
             saved("Deep", false)
             tap(soft)

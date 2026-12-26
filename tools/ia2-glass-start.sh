@@ -76,8 +76,9 @@ sys.stdout.buffer.write(pref("setupCompleted", b"\x08\x01") +
 PY
   adb shell -T run-as "$pkg" tee files/datastore/settings.preferences_pb < "$RUNNER_TEMP/test.pb" >/dev/null
   adb shell -T run-as "$pkg" cat files/datastore/settings.preferences_pb | cmp - "$RUNNER_TEMP/test.pb"
-  if [[ $scenario == Frost-edge ]]; then
-    # Cover the mini player and the top fade together on a compact viewport.
+  if [[ $scenario == *-edge* || $scenario == *-recovery ]]; then
+    # Give each pair the same paused queue. The second launch restores the
+    # first launch's saved data without rewriting any files between them.
     source tools/ia2-queue-fixture.sh
   fi
   if [[ $scenario == *-recovery ]]; then
@@ -112,7 +113,7 @@ PY
     check_material() {
       if [[ $scenario == *-edge || $scenario == *-recovery ]]; then
         # Recovery can be reported before the service has restored its MediaSession.
-        for poll in {1..15}; do
+        for poll in {1..30}; do
           adb shell dumpsys media_session > "$RUNNER_TEMP/session"
           if grep -q IA2Fixture "$RUNNER_TEMP/session" || ! same_process; then break; fi
           sleep 1
@@ -173,8 +174,8 @@ PY
   done
 done
 echo "::notice::API $TEST_API finished 8 scenarios, $failures failures"
-if (( failures != 0 )); then exit "$failures"; fi
 if (( TEST_API == 34 )); then
+  adb shell am force-stop "$pkg"
   stage="Live switches"
   adb install -t switches/controls.apk
   adb shell am instrument -w -e class com.mochyy.mochymusic.GlassControlsTest \
@@ -185,3 +186,4 @@ if (( TEST_API == 34 )); then
   fi
   echo "::notice::Live switches passed"
 fi
+exit "$failures"
