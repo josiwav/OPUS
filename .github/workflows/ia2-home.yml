@@ -11,6 +11,10 @@ permissions:
   contents: read
 jobs:
   experimental:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [Arm64, Universal]
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
@@ -57,7 +61,7 @@ jobs:
           sed -i 's|storeFile = file(".*.android/debug.keystore")|storeFile = file(System.getenv("IA2_KEY"))|' app/build.gradle.kts
           echo "IA2_KEY=$key" >> "$GITHUB_ENV"
           keytool -genkeypair -keystore "$key" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 365 -dname "CN=OPUS Inicio IA2"
-      - name: Build universal FOSS debug
+      - name: Build ${{ matrix.variant }} FOSS debug
         shell: bash
         run: |
           set -euo pipefail
@@ -76,18 +80,27 @@ jobs:
               }
           }
           GRADLE
-          ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" :app:compileArm64FossDebugKotlin :app:testArm64FossDebugUnitTest \
-            --tests '*.TopPicksTest' --tests '*.PickQueueTest' --tests '*.AppFontSelectionTest' \
-            --tests '*.OpusAppearanceTest' --tests '*.LiquidModeTest' --tests '*.TopResultQueueTest' \
-            :app:assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary 2>&1 | tee "$RUNNER_TEMP/ia2-build.log"
+          # Separate runners avoid retaining the compiler graph of the other ABI.
+          variant=${{ matrix.variant }}
+          tasks=(":app:compile${variant}FossDebugKotlin")
+          if [[ $variant == Universal ]]; then
+            tasks+=(:app:testUniversalFossDebugUnitTest
+              --tests '*.TopPicksTest' --tests '*.PickQueueTest' --tests '*.AppFontSelectionTest'
+              --tests '*.OpusAppearanceTest' --tests '*.LiquidModeTest' --tests '*.TopResultQueueTest'
+              :app:assembleUniversalFossDebug)
+          fi
+          ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" "${tasks[@]}" \
+            -Pkotlin.daemon.jvmargs=-Xmx9g -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --max-workers=2 \
+            --no-configuration-cache --console=plain --warning-mode summary 2>&1 | tee "$RUNNER_TEMP/ia2-build.log"
       - name: Annotate Kotlin compilation errors
         if: failure()
         run: |
           # Keep source locations accessible even when the log archive cannot be downloaded.
           if [[ -f "$RUNNER_TEMP/ia2-build.log" ]]; then
-            grep -E '^e: |^Execution failed|^> Could not |^.* > .* FAILED|^> Task .*FAILED|^.*error: ' "$RUNNER_TEMP/ia2-build.log" | head -20 | sed 's/^e: /::error::/' || true
+            grep -E '^e: |^Execution failed|^> Could not |^.* > .* FAILED|^> Task .*FAILED|^.*error: |^Caused by: |OutOfMemoryError|^File being compiled|^.*Method too large|^FUN name:|^The root cause|^.*Backend Internal error' "$RUNNER_TEMP/ia2-build.log" | cut -c1-230 | head -25 | sed 's/^e: /::error::/' || true
           fi
       - name: Verify package and temporary certificate
+        if: matrix.variant == 'Universal'
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/37.0.0"
@@ -108,55 +121,63 @@ jobs:
           echo "::notice::APK SHA256 $hash, $(stat -c%s OPUS-Inicio-IA2.apk) bytes. All 6 parts verified."
           python3 - <<'PYTEST'
           import glob,xml.etree.ElementTree as ET
-          suites = [ET.parse(x).getroot() for x in glob.glob('../app/build/test-results/testArm64FossDebugUnitTest/TEST-*.xml')]
+          suites = [ET.parse(x).getroot() for x in glob.glob('../app/build/test-results/testUniversalFossDebugUnitTest/TEST-*.xml')]
           assert len(suites) == 6
           assert all(int(x.get(k,'0'))==0 for x in suites for k in ('skipped','errors','failures'))
           count = sum(int(x.get('tests')) for x in suites)
           print(f'::notice::Passed {count} tests in {len(suites)} suites')
           PYTEST
       - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'Universal'
         with:
           archive: false
           path: export/OPUS-Inicio-IA2.apk
           retention-days: 14
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'Universal'
         with:
           archive: false
           path: export/OPUS-Inicio-01.part
           retention-days: 14
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'Universal'
         with:
           archive: false
           path: export/OPUS-Inicio-02.part
           retention-days: 14
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'Universal'
         with:
           archive: false
           path: export/OPUS-Inicio-03.part
           retention-days: 14
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'Universal'
         with:
           archive: false
           path: export/OPUS-Inicio-04.part
           retention-days: 14
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'Universal'
         with:
           archive: false
           path: export/OPUS-Inicio-05.part
           retention-days: 14
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'Universal'
         with:
           archive: false
           path: export/OPUS-Inicio-06.part
           retention-days: 14
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'Universal'
         with:
           archive: false
           path: export/Unir-OPUS.cmd

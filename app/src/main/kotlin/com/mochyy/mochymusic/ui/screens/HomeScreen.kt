@@ -535,6 +535,52 @@ private fun HomeBrand(modifier: Modifier = Modifier) {
 private val HomeTopBarRise = 16.dp
 
 @Composable
+private fun rememberPickPlayback(
+    viewModel: HomeViewModel,
+    navController: NavController,
+    playQueue: (Queue) -> Unit,
+    offline: Boolean,
+    chip: com.music.innertube.pages.HomePage.Chip?,
+    accountName: String,
+    currentSong: () -> String?,
+): Pair<TopPick?, (TopPick, String) -> Unit> {
+    val context = LocalContext.current
+    val latestPlayQueue by androidx.compose.runtime.rememberUpdatedState(playQueue)
+    val latestSong by androidx.compose.runtime.rememberUpdatedState(currentSong)
+    var request by remember { mutableStateOf<Pair<TopPick, String>?>(null) }
+    val openPick: (TopPick, String) -> Unit = { pick, title ->
+        if (pick.kind == TopPickKind.LATEST_RELEASE) {
+            request = null
+            pick.browseId?.let { navController.navigate("album/$it") }
+        } else {
+            request = pick to title
+        }
+    }
+    LaunchedEffect(offline, chip, accountName) {
+        request = null
+        if (offline && chip != null) viewModel.toggleChip(null)
+    }
+    LaunchedEffect(request) {
+        val pending = request ?: return@LaunchedEffect
+        val previous = latestSong()
+        val songs = try {
+            viewModel.homePicks.queue(pending.first)
+        } catch (cancel: kotlinx.coroutines.CancellationException) {
+            throw cancel
+        } catch (_: Exception) { emptyList() }
+        if (request != pending) return@LaunchedEffect
+        request = null
+        if (previous != latestSong()) return@LaunchedEffect
+        if (songs.isEmpty()) {
+            android.widget.Toast.makeText(context, R.string.bc_queue_error, android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            latestPlayQueue(ListQueue(title = pending.second, items = songs.map { it.toMediaItem() }))
+        }
+    }
+    return request?.first to openPick
+}
+
+@Composable
 fun HomeScreen(
     navController: NavController,
     snackbarHostState: SnackbarHostState,
@@ -736,37 +782,9 @@ fun HomeScreen(
     val offline by rememberPreference(OfflineModeKey, false)
     val chip by viewModel.selectedChip.collectAsStateWithLifecycle()
     val chips = homePage?.chips.orEmpty().filter { !it.endpoint?.params.isNullOrBlank() }
-    var request by remember { mutableStateOf<Pair<TopPick, String>?>(null) }
-    val openPick: (TopPick, String) -> Unit = { pick, title ->
-        if (pick.kind == TopPickKind.LATEST_RELEASE) {
-            request = null
-            pick.browseId?.let { navController.navigate("album/$it") }
-        } else {
-            request = pick to title
-        }
-    }
-    LaunchedEffect(offline, chip, accountName) {
-        request = null
-        if (offline && chip != null) viewModel.toggleChip(null)
-    }
-    LaunchedEffect(request) {
-        val pending = request ?: return@LaunchedEffect
-        val previous = mediaMetadataState?.value?.id
-        val songs = try {
-            viewModel.homePicks.queue(pending.first)
-        } catch (cancel: kotlinx.coroutines.CancellationException) {
-            throw cancel
-        } catch (_: Exception) { emptyList() }
-        if (request != pending) return@LaunchedEffect
-        request = null
-        if (previous != mediaMetadataState?.value?.id) return@LaunchedEffect
-        if (songs.isEmpty()) {
-            android.widget.Toast.makeText(context, R.string.bc_queue_error, android.widget.Toast.LENGTH_SHORT).show()
-        } else {
-            playQueue(ListQueue(title = pending.second, items = songs.map { it.toMediaItem() }))
-        }
-    }
-
+    val (pendingPick, openPick) = rememberPickPlayback(
+        viewModel, navController, playQueue, offline, chip, accountName,
+    ) { mediaMetadataState?.value?.id }
 
     val lazylistState = rememberLazyListState()
 
@@ -1442,7 +1460,7 @@ fun HomeScreen(
                 }
                 if (!offline && chip == null && picks.isNotEmpty()) {
                     homeItem("bc_picks", revealSeen, "stations") {
-                        TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, request?.first, playerBottomSheetState?.isExpanded != true)
+                        TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, pendingPick, playerBottomSheetState?.isExpanded != true)
                     }
                 }
                 // Keep the OPUS shortcuts and recent/frequent rows. A chip is a temporary
