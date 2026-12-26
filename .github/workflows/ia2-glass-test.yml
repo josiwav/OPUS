@@ -12,7 +12,7 @@ jobs:
     env:
       TEST_API: ${{ matrix.api }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v5
         with:
@@ -21,5 +21,10 @@ jobs:
         with:
           name: OPUS-Experimental
           path: export
+      - uses: actions/download-artifact@v5
+        if: matrix.api == 34
+        with:
+          name: IA2-UI-test-only
+          path: switches
       - name: Restart with each saved mode
         run: bash tools/ia2-glass-start.sh

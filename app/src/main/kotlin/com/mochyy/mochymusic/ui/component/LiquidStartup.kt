@@ -1,6 +1,10 @@
 package com.mochyy.mochymusic.ui.component
 
+import android.os.Build
 import android.util.Log
+import androidx.compose.ui.platform.LocalView
+import com.mochyy.mochymusic.constants.DisableBlurKey
+import com.mochyy.mochymusic.utils.rememberPreference
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,10 +27,11 @@ import java.io.IOException
 
 internal val LocalGlassRecovery = staticCompositionLocalOf { false }
 
-internal class LiquidStartup {
-    var mode by mutableStateOf(MiniLens.Frost)
-    var recovering by mutableStateOf(false)
-}
+internal data class LiquidStartup(
+    val mode: MiniLens = MiniLens.Frost,
+    val edge: Boolean = false,
+    val recovering: Boolean = false,
+)
 
 /**
  * Restore glass only once the intro has released its layers and a page frame
@@ -35,10 +40,18 @@ internal class LiquidStartup {
 @Composable
 internal fun rememberLiquidStartup(root: GlassState, introDone: Boolean): LiquidStartup {
     val requested = rememberLiquidMode()
-    val state = remember(root, requested) { LiquidStartup() }
-    if (!introDone || requested == MiniLens.Frost) return state
+    val edge = rememberPreference(LiquidEdgeKey, false).value && headerBlurSupported(
+        Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated,
+        !rememberPreference(DisableBlurKey, false).value,
+    )
+    val active = introDone && (requested != MiniLens.Frost || edge)
+    if (!active) return LiquidStartup()
+    // Edge-only starts use the same recovery protection, with a separate Frost
+    // marker. Toggling the edge on a running lens does not remount the lens.
+    var ready by remember(root, requested) { mutableStateOf(false) }
+    var recovering by remember(root, requested) { mutableStateOf(false) }
     val context = LocalContext.current.applicationContext
-    LaunchedEffect(state) {
+    LaunchedEffect(root, requested) {
         snapshotFlow { root.captureEnabled && root.backdropReady }.first { it }
         withFrameNanos { }
         // Native rendering failures can terminate the process without reaching
@@ -50,17 +63,17 @@ internal fun rememberLiquidStartup(root: GlassState, introDone: Boolean): Liquid
                 armed = try { marker.createNewFile() } catch (_: IOException) { false }
             }
             if (!armed) {
-                state.recovering = true
+                recovering = true
                 if (BuildConfig.DEBUG) Log.i("OpusGlass", "Recovery")
                 Toast.makeText(context, R.string.lens_recovery, Toast.LENGTH_LONG).show()
                 return@LaunchedEffect
             }
-            state.mode = requested
+            ready = true
             repeat(6) { withFrameNanos { } }
             if (BuildConfig.DEBUG) Log.i("OpusGlass", "Active ${requested.name}")
         } finally {
             withContext(NonCancellable + Dispatchers.IO) { marker.delete() }
         }
     }
-    return state
+    return if (ready) LiquidStartup(requested, edge) else LiquidStartup(recovering = recovering)
 }

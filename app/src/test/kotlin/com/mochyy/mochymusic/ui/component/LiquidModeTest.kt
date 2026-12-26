@@ -4,6 +4,27 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LiquidModeTest {
+    @Test fun switchingOnDefaultsToPerformanceAndRemembersBothModes() {
+        for (raw in listOf("", "Frost", "unknown")) {
+            assertEquals(MiniLens.Soft, MiniLens.Frost.switched(true, raw))
+        }
+        for (chosen in listOf(MiniLens.Soft, MiniLens.Deep)) {
+            val off = chosen.switched(false, "")
+            assertEquals(MiniLens.Frost, off)
+            assertEquals(chosen, off.switched(true, chosen.name))
+            assertEquals(chosen, chosen.switched(true, ""))
+        }
+    }
+
+    @Test fun headerBlurWorksWithoutALensAndHonorsTheGlobalBlurSwitch() {
+        assertEquals(MiniLens.Frost, MiniLens.Frost.effective(31, true, true, false))
+        assertEquals(true, headerBlurSupported(31, true, true))
+        assertEquals(true, headerBlurSupported(36, true, true))
+        assertEquals(false, headerBlurSupported(30, true, true))
+        assertEquals(false, headerBlurSupported(33, false, true))
+        assertEquals(false, headerBlurSupported(35, true, false))
+    }
+
     @Test fun blurTracksTheVisibleHeaderAndExtendsBeyondItsLastRow() {
         assertEquals(124, headerBlurHeight(84, 0f, 40))
         assertEquals(244, headerBlurHeight(204, 0f, 40))

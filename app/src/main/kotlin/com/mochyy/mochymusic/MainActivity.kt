@@ -1053,6 +1053,7 @@ class MainActivity : ComponentActivity() {
                     LocalGlassState provides glassState,
                     com.mochyy.mochymusic.ui.component.LocalLiquidMode provides liquidStartup.mode,
                     com.mochyy.mochymusic.ui.component.LocalGlassRecovery provides liquidStartup.recovering,
+                    com.mochyy.mochymusic.ui.component.LocalTopFadeEnabled provides liquidStartup.edge,
                     LocalHideAppChrome provides hideAppChrome,
                     LocalVintageLaunch provides openVintage,
                     LocalArtistStatusBackdrop provides artistStatusBackdrop,

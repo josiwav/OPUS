@@ -8,7 +8,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.remember
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import com.mochyy.mochymusic.utils.rememberPreference
+import androidx.compose.runtime.compositionLocalOf
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.foundation.layout.Box
@@ -31,10 +31,11 @@ import dev.chrisbanes.haze.hazeEffect
 
 internal val LiquidEdgeKey = booleanPreferencesKey("liquidTopFade")
 
+internal val LocalTopFadeEnabled = compositionLocalOf { false }
+
 @Composable
 internal fun rememberPageGlass(): GlassState {
-    val enabled = LocalLiquidMode.current != MiniLens.Frost &&
-        rememberPreference(LiquidEdgeKey, false).value
+    val enabled = LocalTopFadeEnabled.current
     return remember(enabled) { GlassState(progressiveEdge = enabled) }
 }
 

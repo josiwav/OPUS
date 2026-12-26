@@ -4,7 +4,7 @@ set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
 export ANDROID_SERIAL=emulator-5554
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-pkg=com.mochyy.mochymusic.ia2edges
+pkg=com.mochyy.mochymusic.ia2switches
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 # Never let an unresponsive emulator hide which command stopped working.
@@ -55,7 +55,7 @@ adb shell run-as "$pkg" mkdir -p no_backup files/datastore
 adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
 source tools/ia2-modern-fixture.sh
 failures=0
-for scenario in Frost Soft Deep Soft-edge Deep-edge Deep-recovery; do
+for scenario in Frost Soft Deep Frost-edge Soft-edge Deep-edge Frost-edge-recovery Deep-recovery; do
   mode=${scenario%%-*}
   effective=$mode
   if [[ $mode == Deep && $TEST_API -lt 33 ]]; then effective=Soft; fi
@@ -72,11 +72,11 @@ def pref(k, v):
 sys.stdout.buffer.write(pref("setupCompleted", b"\x08\x01") +
                         pref("setupLanguageConfirmed", b"\x08\x01") +
                         pref("miniPlayerLens",field(5,sys.argv[1].encode())) +
-                        pref("liquidTopFade",bytes([8,int(sys.argv[2].endswith("-edge"))])))
+                        pref("liquidTopFade",bytes([8,int("-edge" in sys.argv[2])])))
 PY
   adb shell -T run-as "$pkg" tee files/datastore/settings.preferences_pb < "$RUNNER_TEMP/test.pb" >/dev/null
   adb shell -T run-as "$pkg" cat files/datastore/settings.preferences_pb | cmp - "$RUNNER_TEMP/test.pb"
-  if [[ $scenario == Soft-edge ]]; then
+  if [[ $scenario == Frost-edge ]]; then
     # Cover the mini player and the top fade together on a compact viewport.
     source tools/ia2-queue-fixture.sh
   fi
@@ -93,7 +93,7 @@ PY
     adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$pkg/com.mochyy.mochymusic.MainActivity"
     app_pid=$(adb shell pidof -s "$pkg" || true)
     same_process() { [[ -n "$app_pid" && "$app_pid" == "$(adb shell pidof -s "$pkg" || true)" ]]; }
-    if [[ $mode == Frost ]]; then
+    if [[ $scenario == Frost ]]; then
       sleep 10
     else
       # Wait for the six post-activation frames instead of racing first-run
@@ -135,18 +135,24 @@ PY
           echo "::error::Missing mini player draw for $material"; return 1;
         }
       fi
-      if [[ $mode == Frost || $expected == Recovery ]]; then
-        if [[ $expected == Recovery ]]; then grep -Fq Recovery "$RUNNER_TEMP/glass.log" || return 1; fi
+      if [[ $expected == Recovery ]]; then
+        grep -Fq Recovery "$RUNNER_TEMP/glass.log" || return 1
         ! grep -Eq 'Backdrop drawn|Edge drawn' "$RUNNER_TEMP/glass.log"
-      else
+        return
+      fi
+      if [[ $scenario != Frost ]]; then
         grep -Fq "$expected" "$RUNNER_TEMP/glass.log" || return 1
+      fi
+      if [[ $mode == Frost ]]; then
+        if grep -Fq "Backdrop drawn" "$RUNNER_TEMP/glass.log"; then return 1; fi
+      else
         grep -Fq "Backdrop drawn" "$RUNNER_TEMP/glass.log" || return 1
-        if [[ $scenario == *-edge ]]; then
-          # Home must draw more than the legacy 52 + 16 dp and status bar.
-          awk -F'Edge drawn heightDp=' 'NF > 1 && $2+0 >= 100 { ok=1 } END { exit !ok }' "$RUNNER_TEMP/glass.log"
-        else
-          ! grep -Fq "Edge drawn" "$RUNNER_TEMP/glass.log"
-        fi
+      fi
+      if [[ $scenario == *-edge* ]]; then
+        # Home must draw more than the legacy 52 + 16 dp and status bar.
+        awk -F'Edge drawn heightDp=' 'NF > 1 && $2+0 >= 100 { ok=1 } END { exit !ok }' "$RUNNER_TEMP/glass.log"
+      else
+        ! grep -Fq "Edge drawn" "$RUNNER_TEMP/glass.log"
       fi
     }
     if ! check_material ||
@@ -166,5 +172,16 @@ PY
     adb shell am force-stop "$pkg"
   done
 done
-echo "::notice::API $TEST_API finished 6 scenarios, $failures failures"
-exit "$failures"
+echo "::notice::API $TEST_API finished 8 scenarios, $failures failures"
+if (( failures != 0 )); then exit "$failures"; fi
+if (( TEST_API == 34 )); then
+  stage="Live switches"
+  adb install -t switches/controls.apk
+  adb shell am instrument -w -e class com.mochyy.mochymusic.GlassControlsTest \
+    "$pkg.test/androidx.test.runner.AndroidJUnitRunner" > "$RUNNER_TEMP/controls.log"
+  if ! grep -Fq 'OK (1 test)' "$RUNNER_TEMP/controls.log"; then
+    head -25 "$RUNNER_TEMP/controls.log" | cut -c1-220 | sed 's/^/::error::/'
+    exit 1
+  fi
+  echo "::notice::Live switches passed"
+fi

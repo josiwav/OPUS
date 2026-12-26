@@ -6,8 +6,17 @@ import kotlin.math.roundToInt
 internal enum class MiniLens {
     Frost, Soft, Deep;
 
+    // Frost is the existing stored "off" value. Disabling keeps the last
+    // lens in PreviousLensKey, so older preferences and undo still work.
+    fun switched(on: Boolean, previous: String): MiniLens = when {
+        !on -> Frost
+        this != Frost -> this
+        read(previous) == Deep -> Deep
+        else -> Soft
+    }
+
     fun effective(api: Int, accelerated: Boolean, blurEnabled: Boolean, moduleGlass: Boolean): MiniLens = when {
-        this == Frost || api < 31 || !accelerated || !blurEnabled || moduleGlass -> Frost
+        this == Frost || !headerBlurSupported(api, accelerated, blurEnabled) || moduleGlass -> Frost
         api < 33 -> Soft
         else -> this
     }
@@ -16,6 +25,10 @@ internal enum class MiniLens {
         fun read(raw: String) = entries.firstOrNull { it.name == raw } ?: Frost
     }
 }
+
+// Page headers sample their own sibling, independently of the chrome material.
+internal fun headerBlurSupported(api: Int, accelerated: Boolean, blurEnabled: Boolean) =
+    api >= 31 && accelerated && blurEnabled
 
 // BitChord keeps the photograph clear until 55% of the artist header has passed.
 internal fun artistEdgeOpacity(progress: Float): Float =

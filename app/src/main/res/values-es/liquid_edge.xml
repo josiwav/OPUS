@@ -1,4 +1,12 @@
 <resources>
-    <string name="lens_recovery">Liquid Glass se ha pausado durante este inicio. Puedes desactivarlo en Personalización → Desenfoque.</string>
-    <string name="lens_edge">Desenfoque progresivo superior · BitChord</string>
+    <string name="lens_recovery">Los efectos visuales se pausaron durante este inicio. Puedes desactivarlos en Personalización → Desenfoque.</string>
+    <string name="lens_edge">Desenfoque progresivo superior</string>
+    <string name="lens_bar_fade">Degradado de barras</string>
+    <string name="lens_help">El desenfoque de los encabezados funciona con o sin Liquid Glass.</string>
+    <string name="lens_unavailable">Estos efectos requieren tener activo el desenfoque, Android 12 o posterior y aceleración gráfica.</string>
+    <string name="lens_module">Usa el material estándar para activar Liquid Glass. El desenfoque superior sigue disponible.</string>
+    <string name="lens_refraction_api">La refracción requiere Android 13 o posterior. Este dispositivo usa el modo Rendimiento.</string>
+    <string name="lens_soft">Rendimiento</string>
+    <string name="lens_deep">Liquid Glass · Refracción</string>
+    <string name="lens_restore">Restaurar material anterior</string>
 </resources>
