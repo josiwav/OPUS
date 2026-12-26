@@ -485,7 +485,7 @@ internal object SafeAppSettings {
             options = DownloadQuality.entries.map { it.name to it.title },
         ),
         Toggle("preferusbdac", "audio_lab", "Prefer USB DAC", "Route playback to a connected USB DAC", PreferUsbDacKey, default = false),
-        Toggle("hiresoutput", "audio_lab", "Hi-res float output", "Keep 24-bit precision on supported outputs", HiResOutputKey, default = false),
+        Toggle("hiresoutput", "audio_lab", "Hi-res float output", "Keep 24-bit precision on supported outputs", HiResOutputKey, default = true),
         Toggle("hifiresampler", "audio_lab", "Hi-fi resampler", "Use high-quality sinc resampling", HiFiResamplerKey, default = false),
         Toggle("spatialaudio", "audio_lab", "Spatial audio", "Enable spatial audio processing", EnableSpatialAudioKey, default = false),
         Toggle("musichaptics", "audio_lab", "Music haptics", "Tactile vibration synced to playback", MusicHapticsEnabledKey, default = false),

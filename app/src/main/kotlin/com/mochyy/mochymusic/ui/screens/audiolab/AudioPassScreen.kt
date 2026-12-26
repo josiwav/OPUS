@@ -153,7 +153,7 @@ fun AudioPassScreen(navController: NavController) {
         Spacer(Modifier.height(24.dp))
         LabSheetTitle(stringResource(R.string.audiopass_options))
         val (preferUsb, onPreferUsb) = rememberPreference(PreferUsbDacKey, defaultValue = false)
-        val (hiRes, onHiRes) = rememberPreference(HiResOutputKey, defaultValue = false)
+        val (hiRes, onHiRes) = rememberPreference(HiResOutputKey, defaultValue = true)
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OptionTile(stringResource(R.string.audiopass_prefer_usb), preferUsb, onPreferUsb, Modifier.weight(1f).fillMaxHeight())
             OptionTile(stringResource(R.string.audiopass_hires), hiRes, onHiRes, Modifier.weight(1f).fillMaxHeight())

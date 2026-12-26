@@ -180,6 +180,13 @@ class App : Application(), SingletonImageLoader.Factory {
             try {
                 if (dataStore.data.first()[CrossmixDefaultMovedKey] != true) {
                     dataStore.edit { prefs ->
+                        // On first setup, start with continuous playback. The crossmix
+                        // processor would otherwise force 24-bit material down to 16 bits.
+                        // Keep existing installs, old switches and restored choices intact.
+                        if (prefs[SetupCompletedKey] != true && prefs[CrossmixModeKey] == null &&
+                            prefs[CrossfadeEnabledKey] == null && prefs[HiResOutputKey] == null) {
+                            prefs[CrossmixModeKey] = CrossmixMode.OFF.name
+                        }
                         if (prefs[CrossmixModeKey] == CrossmixMode.AUTO_CROSSFADE.name) prefs[CrossmixModeKey] = CrossmixMode.CROSSMIX.name
                         prefs[CrossmixDefaultMovedKey] = true
                     }

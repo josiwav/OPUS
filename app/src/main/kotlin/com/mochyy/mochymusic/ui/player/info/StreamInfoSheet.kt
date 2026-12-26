@@ -203,7 +203,7 @@ private fun rememberStatCards(service: MusicService, mediaId: String, durationMs
     val (normalize) = rememberPreference(AudioNormalizationKey, true)
     val (skipSilence) = rememberPreference(SkipSilenceKey, false)
     val (haptics) = rememberPreference(MusicHapticsEnabledKey, false)
-    val (hiRes) = rememberPreference(HiResOutputKey, false)
+    val (hiRes) = rememberPreference(HiResOutputKey, true)
     val (crossmixMode) = rememberPreference(CrossmixModeKey, DefaultTransitionMode.name)
     val hardware = androidx.compose.runtime.key(details.decoderName) {
         produceState<Boolean?>(null) {

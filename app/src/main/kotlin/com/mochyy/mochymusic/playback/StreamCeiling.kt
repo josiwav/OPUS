@@ -26,6 +26,10 @@ internal enum class StreamCeiling {
     }
 
     companion object {
+        // BitChord defaults both network classes to LOSSLESS. No enabled source is
+        // excluded, and a manually selected lower tier still wins.
+        val Default = LOSSLESS
+
         fun ceilingFor(wifi: StreamCeiling, cellular: StreamCeiling, metered: Boolean?): StreamCeiling =
             if (metered == true) cellular else wifi
     }

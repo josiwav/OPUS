@@ -452,8 +452,8 @@ class MusicService :
     private lateinit var audioQuality: com.mochyy.mochymusic.constants.AudioQuality
     private fun streamCeiling(metered: Boolean = connectivityManager.isActiveNetworkMetered) =
         StreamCeiling.ceilingFor(
-            dataStore.get(UnmeteredCeilingKey).toEnum(StreamCeiling.OPUS),
-            dataStore.get(MeteredCeilingKey).toEnum(StreamCeiling.OPUS),
+            dataStore.get(UnmeteredCeilingKey).toEnum(StreamCeiling.Default),
+            dataStore.get(MeteredCeilingKey).toEnum(StreamCeiling.Default),
             metered,
         )
 
@@ -1820,7 +1820,7 @@ class MusicService :
                 audioOutputs.resampler = resampler
             }
         val wantsFloat = dataStore.data.map { prefs ->
-            (prefs[HiResOutputKey] ?: false) &&
+            (prefs[HiResOutputKey] ?: true) &&
                 !(prefs[SkipSilenceKey] ?: false) &&
                 !(prefs[MusicHapticsEnabledKey] ?: false) &&
                 prefs[TransportEffectKey].toEnum(TransportEffect.OFF) == TransportEffect.OFF &&

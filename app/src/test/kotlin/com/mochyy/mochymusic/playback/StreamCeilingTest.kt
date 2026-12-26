@@ -45,7 +45,17 @@ class StreamCeilingTest {
         assertEquals(AudioQuality.LOW, StreamCeiling.LOW.youtube(AudioQuality.HIGH, false, false))
     }
 
-    @Test fun autoKeepsOriginalBehaviorUntilOptIn() {
+    @Test fun defaultsAllowLosslessOnBothNetworksAndRespectSaver() {
+        for (metered in listOf(true, false)) {
+            val tier = StreamCeiling.ceilingFor(StreamCeiling.Default, StreamCeiling.Default, metered)
+            assertEquals(StreamCeiling.LOSSLESS, tier)
+            assertEquals(order, sources(tier))
+            assertEquals(AudioQuality.HIGH, tier.youtube(AudioQuality.AUTO, metered, false))
+            assertEquals(AudioQuality.LOW, tier.youtube(AudioQuality.AUTO, metered, true))
+        }
+    }
+
+    @Test fun classicStillUsesTheOriginalAutoPolicy() {
         assertEquals(AudioQuality.MEDIUM, StreamCeiling.OPUS.youtube(AudioQuality.AUTO, true, false))
         assertEquals(AudioQuality.HIGH, StreamCeiling.OPUS.youtube(AudioQuality.AUTO, false, false))
         assertEquals(AudioQuality.HIGH, StreamCeiling.MEDIUM.youtube(AudioQuality.AUTO, true, false))
