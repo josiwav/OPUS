@@ -48,7 +48,9 @@ import androidx.navigation.NavController
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.rememberPageGlass
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import kotlinx.coroutines.delay
@@ -100,7 +102,8 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
 
     val page = OpusBackground
     Box(Modifier.fillMaxSize().background(page)) {
-        Box(Modifier.fillMaxSize()) {
+        val edge = rememberPageGlass().topEdge
+        Box(Modifier.fillMaxSize().captureControlBackdrop(edge)) {
             HorizontalPager(
                 state = pagerState,
                 beyondViewportPageCount = 1,
@@ -126,7 +129,9 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
             }
         }
 
-        Box(
+        if (edge != null) {
+            TopFadeBlur(edge, page, Modifier.height(topInset + 72.dp)) { barP }
+        } else Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(topInset + 72.dp)

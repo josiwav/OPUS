@@ -51,7 +51,8 @@ import androidx.compose.ui.unit.IntSize
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
-import com.mochyy.mochymusic.ui.component.GlassState
+import com.mochyy.mochymusic.ui.component.rememberPageGlass
+import com.mochyy.mochymusic.ui.component.captureTopEdge
 import com.mochyy.mochymusic.ui.component.containerTransformTarget
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.LocalLiquidMode
@@ -113,7 +114,7 @@ internal fun PlaylistSideBySide(
     )
     val albumHeaderInset = if (isAlbum && topBarOverride == null) collectionTopBarHeight() else 0.dp
     val liquid = LocalLiquidMode.current != MiniLens.Frost
-    val glassState = remember { GlassState() }
+    val glassState = rememberPageGlass()
     val scope = rememberCoroutineScope()
     val direction = LocalLayoutDirection.current
     val density = LocalDensity.current
@@ -148,7 +149,8 @@ internal fun PlaylistSideBySide(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .glassRoot(glassState, isActive = { liquid || modeBar != null || morph() > 0.01f }),
+                    .glassRoot(glassState, isActive = { liquid || modeBar != null || morph() > 0.01f })
+                    .captureTopEdge(glassState),
             ) {
                 if (field != null) {
                     NowPlayingBackdrop(field, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value * fieldShade })

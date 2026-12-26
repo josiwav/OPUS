@@ -268,7 +268,7 @@ fun AppNavigationBar(
                 .clip(NavBarShape)
                 .drawWithContent {
                     drawContent()
-                    if (moduleGlass?.outline != false) drawChromeOutline(Offset.Zero, size, cornerRadius = 18.dp.toPx(), edgeColor = chromeEdge)
+                    if (moduleGlass?.outline == true) drawChromeOutline(Offset.Zero, size, cornerRadius = 18.dp.toPx(), edgeColor = chromeEdge)
                 }
         ) {
             LiquidTabLayer(pill, tabCount) {

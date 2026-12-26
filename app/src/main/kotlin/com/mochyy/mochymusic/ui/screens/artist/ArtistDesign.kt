@@ -7,6 +7,8 @@
 package com.mochyy.mochymusic.ui.screens.artist
 
 import com.mochyy.mochymusic.ui.component.liquidGlassRim
+import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.component.detail.collectionHeaderGradient
 
@@ -788,6 +790,7 @@ internal fun ArtistMenuItem(text: String, icon: Int, onClick: () -> Unit) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ArtistTopBar(
+    edgeOpacity: () -> Float,
     morph: () -> Float,
     title: String,
     background: State<Color>,
@@ -806,7 +809,10 @@ internal fun ArtistTopBar(
     }
 
     Box(modifier = Modifier.fillMaxWidth()) {
-        if (showChrome) {
+        val edge = LocalControlBackdrop.current?.topEdge
+        if (edge != null) {
+            TopFadeBlur(edge, background.value, Modifier.matchParentSize(), opacity = edgeOpacity)
+        } else if (showChrome) {
             Box(
                 Modifier
                     .fillMaxWidth()

@@ -1752,7 +1752,7 @@ fun HomeScreen(
 
                 val edge = controlGlass?.topEdge
                 if (edge != null) {
-                    TopFadeBlur(edge, OpusBackground) { heroScrollProgress }
+                    TopFadeBlur(edge, OpusBackground, Modifier.matchParentSize()) { heroScrollProgress }
                 } else {
                     Box(Modifier.matchParentSize().background(OpusBackground))
                 }

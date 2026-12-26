@@ -5,6 +5,7 @@ package com.mochyy.mochymusic.ui.component
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import android.os.Build
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -126,18 +127,23 @@ fun FrostedChromeGlass(
     }
     val darkTheme = LocalOpusDarkTheme.current
     val color = chromeBaseColor(pureBlack)
-    // the grain only matters on the finer, high quality glass
+    val shape = if (surface == ChromeSurface.MiniPlayer) MiniPlayerShape else NavBarShape
+    // Both BitChord lens modes already supply their own directional highlight.
     if (liquidAllowed && LocalLiquidMode.current != MiniLens.Frost) {
-        val shape = if (surface == ChromeSurface.MiniPlayer) androidx.compose.foundation.shape.RoundedCornerShape(50) else NavBarShape
         val lens = bitChordGlass(state, shape, color)
         if (lens != null) {
             Box(modifier.then(lens))
             return
         }
     }
+    // Match BitChord MiniPlayer and FloatingBottomBar on the actual frosted
+    // surface, including lens fallback. Modules and the expanded sheet own their edges.
+    val frosted = if (liquidAllowed && moduleGlass == null) {
+        modifier.border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+    } else modifier
     val grain = LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH
     Box(
-        modifier = modifier.drawWithCache {
+        modifier = frosted.drawWithCache {
             val shine = Brush.verticalGradient(
                 0f to Color.White.copy(alpha = 0.11f),
                 0.46f to Color.Transparent,

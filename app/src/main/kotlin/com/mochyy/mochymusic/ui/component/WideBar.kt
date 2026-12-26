@@ -183,7 +183,7 @@ fun WideBarBackground(
                 .clip(NavBarShape)
                 .drawWithContent {
                     drawContent()
-                    if (moduleGlass?.outline != false) drawChromeOutline(Offset.Zero, size, cornerRadius = size.height / 2f, edgeColor = chromeEdge)
+                    if (moduleGlass?.outline == true) drawChromeOutline(Offset.Zero, size, cornerRadius = size.height / 2f, edgeColor = chromeEdge)
                 },
         ) {
             FrostedChromeGlass(

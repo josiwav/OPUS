@@ -229,7 +229,7 @@ fun AudioLabPage(
                     if (edge != null) {
                         val reach = with(LocalDensity.current) { headerHeight - (statusTop + 64.dp).toPx() }
                         val ramp = with(LocalDensity.current) { 48.dp.toPx() }
-                        TopFadeBlur(edge, page) { (scroll.value - reach) / ramp }
+                        TopFadeBlur(edge, page, Modifier.height(statusTop + 64.dp)) { (scroll.value - reach) / ramp }
                     } else {
                         TopScrim(scroll, headerHeight, statusTop)
                     }

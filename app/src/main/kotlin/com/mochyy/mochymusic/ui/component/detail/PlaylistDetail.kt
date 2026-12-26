@@ -1000,7 +1000,7 @@ internal fun PlaylistTopBar(
     Box(modifier = Modifier.fillMaxWidth()) {
         val edge = glassState.topEdge
         if (edge != null && mode !is PlaylistModeBar.Select) {
-            if (showChrome) TopFadeBlur(edge, background.value, morph)
+            if (showChrome) TopFadeBlur(edge, background.value, Modifier.matchParentSize(), opacity = morph)
         } else if (mode !is PlaylistModeBar.Select && albumActions) {
             val layer = Modifier.fillMaxWidth().height(statusBarTop + 69.dp)
             if (headerArtwork != null) {

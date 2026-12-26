@@ -426,7 +426,7 @@ private fun GenreTopBar(
         val showGlass by remember { derivedStateOf { progressProvider() > 0.01f } }
         val edge = backdrop?.topEdge
         if (edge != null) {
-            TopFadeBlur(edge, pageColor, progressProvider)
+            TopFadeBlur(edge, pageColor, Modifier.matchParentSize(), opacity = progressProvider)
         } else if (showGlass) {
             val progressiveBar =
                 com.mochyy.mochymusic.ui.component

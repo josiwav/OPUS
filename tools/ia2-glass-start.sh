@@ -4,7 +4,7 @@ set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
 export ANDROID_SERIAL=emulator-5554
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-pkg=com.mochyy.mochymusic.ia2glass
+pkg=com.mochyy.mochymusic.ia2edges
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 # Never let an unresponsive emulator hide which command stopped working.
@@ -125,7 +125,8 @@ PY
         grep -Fq "$expected" "$RUNNER_TEMP/glass.log" || return 1
         grep -Fq "Backdrop drawn" "$RUNNER_TEMP/glass.log" || return 1
         if [[ $scenario == *-edge ]]; then
-          grep -Fq "Edge drawn" "$RUNNER_TEMP/glass.log"
+          # Home must draw more than the legacy 52 + 16 dp and status bar.
+          awk -F'Edge drawn heightDp=' 'NF > 1 && $2+0 >= 100 { ok=1 } END { exit !ok }' "$RUNNER_TEMP/glass.log"
         else
           ! grep -Fq "Edge drawn" "$RUNNER_TEMP/glass.log"
         fi

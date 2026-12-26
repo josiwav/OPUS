@@ -4,7 +4,6 @@ package com.mochyy.mochymusic.ui.screens.artist
 
 import com.mochyy.mochymusic.ui.component.lightweightLiquidGlass
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
-import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.artistEdgeOpacity
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
@@ -615,14 +614,12 @@ fun ArtistScreen(
             }
         }
 
-        val edge = controlGlass?.topEdge
-        if (edge != null) {
-            TopFadeBlur(edge, background.value) { artistEdgeOpacity(scrollProgress.value) }
-        } else {
+        if (controlGlass?.topEdge == null) {
             ArtistStatusScrim(showStatusScrim, background) { scrollProgress.value }
         }
         androidx.compose.runtime.CompositionLocalProvider(LocalControlBackdrop provides controlGlass) {
             ArtistTopBar(
+                edgeOpacity = { artistEdgeOpacity(scrollProgress.value) },
                 morph = { morph.value },
                 title = name,
                 background = background,

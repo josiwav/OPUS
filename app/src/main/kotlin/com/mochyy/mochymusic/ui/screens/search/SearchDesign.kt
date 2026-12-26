@@ -258,7 +258,11 @@ fun SearchGlassTopBar(
         val showGlass by remember { derivedStateOf { progressProvider() > 0.01f } }
         val edge = controlGlass?.topEdge
         if (edge != null) {
-            TopFadeBlur(edge, pageColor, progressProvider)
+            TopFadeBlur(
+                edge, pageColor, Modifier.matchParentSize(),
+                collapsedByPx = { if (title == null) 0f else titleTravelPx * progressProvider().coerceIn(0f, 1f) },
+                opacity = progressProvider,
+            )
         } else if (showGlass) {
             Box(
                 modifier = Modifier

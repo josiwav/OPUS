@@ -4,6 +4,21 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LiquidModeTest {
+    @Test fun blurTracksTheVisibleHeaderAndExtendsBeyondItsLastRow() {
+        assertEquals(124, headerBlurHeight(84, 0f, 40))
+        assertEquals(244, headerBlurHeight(204, 0f, 40))
+        assertEquals(200, headerBlurHeight(204, 44.2f, 40))
+        assertEquals(124, headerBlurHeight(204, 120f, 40))
+        assertEquals(248, headerBlurHeight(408, 240f, 80))
+    }
+
+    @Test fun blurBoundsSurviveOverscrollAndAnUnmeasuredHeader() {
+        assertEquals(0, headerBlurHeight(0, 0f, 40))
+        assertEquals(124, headerBlurHeight(84, -20f, 40))
+        assertEquals(124, headerBlurHeight(84, Float.NaN, 40))
+        assertEquals(40, headerBlurHeight(84, 100f, 40))
+    }
+
     @Test fun artistPhotoStaysClearBeforeFadeAndThenReachesFullBlur() {
         assertEquals(0f, artistEdgeOpacity(0f), 0f)
         assertEquals(0f, artistEdgeOpacity(0.55f), 0f)

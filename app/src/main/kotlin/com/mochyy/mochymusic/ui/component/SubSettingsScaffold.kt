@@ -175,7 +175,15 @@ fun SubSettingsScaffold(
 
         val edge = controlGlass?.topEdge
         if (edge != null) {
-            TopFadeBlur(edge, pageColor) { collapseProgress }
+            val expanded = totalHeaderHeight + if (searchBar != null) SearchBarHeight else 0.dp
+            val travel = with(androidx.compose.ui.platform.LocalDensity.current) {
+                (expanded - collapsedBarY - BackButtonSize).toPx()
+            }
+            TopFadeBlur(
+                edge, pageColor, Modifier.height(expanded),
+                collapsedByPx = { travel * collapseProgress.coerceIn(0f, 1f) },
+                opacity = { collapseProgress },
+            )
         } else Box(
             modifier = Modifier
                 .fillMaxWidth()
