@@ -29,7 +29,16 @@ internal data class LocalAudioMetadata(
 
 // reads a file's tags; a file without them gets its title and artist from its file name, never from the link android gave us
 internal fun extractAudioMetadata(context: Context, uri: Uri): LocalAudioMetadata {
-    val fromName = LocalFileNames.of(context, uri)?.let(LocalFileNames::guess)
+    val name = LocalFileNames.of(context, uri)
+    val fromName = name?.let(LocalFileNames::guess)
+    if (LocalFileNames.isAiff(name.orEmpty(), runCatching { context.contentResolver.getType(uri) }.getOrNull())) {
+        LocalFileNames.aiff(context, uri)?.let { pcm ->
+            return LocalAudioMetadata(
+                fromName?.title ?: "AIFF", fromName?.artist ?: UnknownLocalArtist, null,
+                (pcm.durationUs / 1_000_000).toInt(), "audio/aiff", pcm.rate * pcm.stride * 8, pcm.rate, null,
+            )
+        }
+    }
     val retriever = MediaMetadataRetriever()
     return try {
         retriever.setDataSource(context, uri)

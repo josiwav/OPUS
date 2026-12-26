@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.ui.component.releaseKindLabel
 import com.mochyy.mochymusic.utils.displayArtwork
 
@@ -282,6 +284,7 @@ fun OnlineSearchResult(
         summary?.let { pickTopResult(it.summaries.flatMap { section -> section.items }, viewModel.query) }
     }
 
+    val controlGlass = rememberControlBackdrop()
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -290,7 +293,7 @@ fun OnlineSearchResult(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                // recorded while scrolling too, so the bar's blur never drops out mid-scroll
+                .captureControlBackdrop(controlGlass)
         ) {
             // wide screens show the results two to a row, so the rows aren't mostly empty space
             val columns = if (maxWidth >= 600.dp) 2 else 1
@@ -445,6 +448,7 @@ fun OnlineSearchResult(
                 )
             }
         } else SearchGlassTopBar(
+            controlGlass = controlGlass,
             progressProvider = progressProvider,
             pureBlack = pureBlack,
             title = stringResource(R.string.search),

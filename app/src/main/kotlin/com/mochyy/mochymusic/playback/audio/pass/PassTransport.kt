@@ -12,6 +12,8 @@ internal interface PassTransport {
     /** the integer container written: 16, 24 (packed) or 32 */
     val bits: Int
     val deviceName: String
+    val readyToReport: Boolean get() = true
+    val significantBits: Int get() = bits
 
     /** how much audio it holds before the dac, in frames */
     val capacityFrames: Long

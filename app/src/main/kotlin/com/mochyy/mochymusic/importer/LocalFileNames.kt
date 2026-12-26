@@ -46,7 +46,22 @@ object LocalFileNames {
         }
     }
 
-    // false for wma, aiff, ape, wavpack and dsd, which the player can't open, so they're left out of an import instead of failing on every play
+    internal fun isAiff(name: String, mime: String?) =
+        name.endsWith(".aif", true) || name.endsWith(".aiff", true) ||
+            mime.equals("audio/aiff", true) || mime.equals("audio/x-aiff", true)
+
+    internal fun aiff(context: Context, uri: Uri) = runCatching {
+        context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { fd ->
+            fd.createInputStream().buffered().use {
+                com.mochyy.mochymusic.playback.audio.AiffPcm.parse(it, fd.length)
+            }
+        }
+    }.getOrNull()
+
+    internal fun canImport(context: Context, uri: Uri, name: String, mime: String?): Boolean =
+        if (isAiff(name, mime)) aiff(context, uri) != null else canPlay(name, mime)
+
+    // Without a readable header, keep AIFF excluded from destructive missing-file decisions.
     fun canPlay(name: String, mime: String? = null): Boolean {
         if (name.substringAfterLast('.', "").lowercase() in UnplayableExtensions) return false
         return mime?.lowercase() !in UnplayableMimeTypes

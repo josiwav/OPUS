@@ -14,7 +14,10 @@ import com.mochyy.mochymusic.ui.component.detail.clipBehindSelection
 import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTopBar
 import com.mochyy.mochymusic.ui.component.glassRoot
-import com.mochyy.mochymusic.ui.component.GlassState
+import com.mochyy.mochymusic.ui.component.LocalLiquidMode
+import com.mochyy.mochymusic.ui.component.MiniLens
+import com.mochyy.mochymusic.ui.component.rememberPageGlass
+import com.mochyy.mochymusic.ui.component.captureTopEdge
 import androidx.compose.foundation.layout.ime
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.layout.onSizeChanged
@@ -213,7 +216,8 @@ internal fun SimilarPage(
             albums = groups.albums.filter { matchesCollectionQuery(text, it.title, it.artists.orEmpty().asSequence().map { artist -> artist.name }) },
         )
     }
-    val glassState = remember { GlassState() }
+    val liquid = LocalLiquidMode.current != MiniLens.Frost
+    val glassState = rememberPageGlass()
 
     val revealSeen = rememberRevealSeenState()
     val scrollProgress = remember(listState, bandHeightPx) {
@@ -271,7 +275,7 @@ internal fun SimilarPage(
 
     CompositionLocalProvider(LocalArtworkForeground provides ink) {
     Box(Modifier.fillMaxSize().background(surface)) {
-        Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { morph.value > 0.01f })) {
+        Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { liquid || morph.value > 0.01f }).captureTopEdge(glassState)) {
         if (hasArtwork) {
             NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize().artistArtworkOpacity(artworkScroll))
             ArtistBanner(

@@ -104,6 +104,8 @@ import com.mochyy.mochymusic.widget.WidgetLyricTracker
 import com.mochyy.mochymusic.constants.AudioNormalizationKey
 import com.mochyy.mochymusic.constants.AudioOffload
 import com.mochyy.mochymusic.constants.AudioQualityKey
+import com.mochyy.mochymusic.constants.UnmeteredCeilingKey
+import com.mochyy.mochymusic.constants.MeteredCeilingKey
 import com.mochyy.mochymusic.constants.AutoDownloadOnLikeKey
 import com.mochyy.mochymusic.constants.AutoLoadMoreKey
 import com.mochyy.mochymusic.constants.AutoSkipNextOnErrorKey
@@ -448,6 +450,20 @@ class MusicService :
     private val isPlayingFlow = MutableStateFlow(false)
 
     private lateinit var audioQuality: com.mochyy.mochymusic.constants.AudioQuality
+    private fun streamCeiling(metered: Boolean = connectivityManager.isActiveNetworkMetered) =
+        StreamCeiling.ceilingFor(
+            dataStore.get(UnmeteredCeilingKey).toEnum(StreamCeiling.Default),
+            dataStore.get(MeteredCeilingKey).toEnum(StreamCeiling.Default),
+            metered,
+        )
+
+    private fun nextStreamQuality(): com.mochyy.mochymusic.constants.AudioQuality {
+        val metered = connectivityManager.isActiveNetworkMetered
+        val ceiling = streamCeiling(metered)
+        if (ceiling == StreamCeiling.OPUS) return audioQuality
+        return ceiling.youtube(audioQuality, metered, com.mochyy.mochymusic.utils.DataSaver.isActive(metered))
+    }
+
     private lateinit var ipVersion: IpVersion
 
     private var currentQueue: Queue = EmptyQueue
@@ -1804,7 +1820,7 @@ class MusicService :
                 audioOutputs.resampler = resampler
             }
         val wantsFloat = dataStore.data.map { prefs ->
-            (prefs[HiResOutputKey] ?: false) &&
+            (prefs[HiResOutputKey] ?: true) &&
                 !(prefs[SkipSilenceKey] ?: false) &&
                 !(prefs[MusicHapticsEnabledKey] ?: false) &&
                 prefs[TransportEffectKey].toEnum(TransportEffect.OFF) == TransportEffect.OFF &&
@@ -4562,13 +4578,16 @@ class MusicService :
 
             if (com.mochyy.mochymusic.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
 
-            Timber.tag("MusicService").i("FETCHING STREAM: $mediaId | quality=$audioQuality")
+            // Bind the choice to a new resolution. Reuse an open stream across network
+            // changes so range requests cannot splice different encodings together.
+            val requestedQuality = nextStreamQuality()
+            Timber.tag("MusicService").i("FETCHING STREAM: $mediaId | quality=$requestedQuality")
             val playbackData = runBlocking(Dispatchers.IO) {
                 if (albumAudio != null) Result.success(
-                    AlbumAudio.resolve(albumAudio, audioQuality, connectivityManager),
+                    AlbumAudio.resolve(albumAudio, requestedQuality, connectivityManager),
                 ) else YTPlayerUtils.playerResponseForPlayback(
                     mediaId,
-                    audioQuality = audioQuality,
+                    audioQuality = requestedQuality,
                     connectivityManager = connectivityManager,
                     preferStudio = studioForVideos,
                 )
@@ -4728,7 +4747,10 @@ class MusicService :
         val skip = failedSources.getOrPut(mediaId) { java.util.concurrent.ConcurrentHashMap.newKeySet() }
         if (!skip.add(failed)) return false
         failedSourcesAt.putIfAbsent(mediaId, System.currentTimeMillis())
-        val next = sourceModules.order.value.firstOrNull { it !in skip && sourceModules.isUsable(it) } ?: return false
+        val ceiling = streamCeiling()
+        val next = sourceModules.order.value.firstOrNull {
+            it !in skip && ceiling.permits(it) && sourceModules.isUsable(it)
+        } ?: return false
         Timber.tag(TAG).i("Force playback: $mediaId failed from $failed, trying $next")
         android.util.Log.i("SourceModules", "Force playback: ${sourceModules.nameOf(failed)} failed on $mediaId, trying ${sourceModules.nameOf(next)}")
         resolvedStreamSources.remove(mediaId)
@@ -4748,7 +4770,7 @@ class MusicService :
     private fun createMediaSourceFactory(): androidx.media3.exoplayer.source.MediaSource.Factory {
         val defaultFactory = DefaultMediaSourceFactory(
             createDataSourceFactory(),
-            androidx.media3.extractor.DefaultExtractorsFactory(),
+            com.mochyy.mochymusic.playback.audio.LocalExtractors(),
         )
 
         return object : androidx.media3.exoplayer.source.MediaSource.Factory by defaultFactory {
@@ -4758,7 +4780,7 @@ class MusicService :
                     mediaSourceFactoryProvider = { drmManager ->
                         val factory = DefaultMediaSourceFactory(
                             createDataSourceFactory(),
-                            androidx.media3.extractor.DefaultExtractorsFactory(),
+                            com.mochyy.mochymusic.playback.audio.LocalExtractors(),
                         )
                         if (drmManager != null) {
                             factory.setDrmSessionManagerProvider { drmManager }
@@ -4816,6 +4838,10 @@ class MusicService :
                 val precisionSink = com.mochyy.mochymusic.playback.audio.PrecisionSink(
                     DefaultAudioSink
                         .Builder(this@MusicService)
+                        .setAudioTrackProvider { config, attributes, session ->
+                            DefaultAudioSink.AudioTrackProvider.DEFAULT
+                                .getAudioTrack(config, attributes, session).also(inspector::observe)
+                        }
                         // float is only ever let through by PrecisionSink, while nothing it would skip is on
                         .setEnableFloatOutput(true)
                         // speed and pitch go to the audio track: through sonic, every change drained and flushed every processor in front of it (equalizer, effects, crossmix), a cut in the sound each time and a crash when a slider was dragged
@@ -5412,11 +5438,16 @@ class MusicService :
     }
 
     private fun isNextItemGapless(): Boolean {
-        val current = player.currentMediaItem?.mediaMetadata ?: return false
+        val current = player.currentMediaItem ?: return false
         val nextIndex = player.nextMediaItemIndex
         if (nextIndex == C.INDEX_UNSET) return false
-        val next = player.getMediaItemAt(nextIndex).mediaMetadata
-        return current.albumTitle != null && current.albumTitle == next.albumTitle
+        val next = player.getMediaItemAt(nextIndex)
+        return preserveBoundary(current.continuityAlbum(), next.continuityAlbum(), null, null)
+    }
+
+    private fun androidx.media3.common.MediaItem.continuityAlbum(): String? {
+        metadata?.album?.id?.takeIf { it.isNotBlank() }?.let { return "id:$it" }
+        return mediaMetadata.albumTitle?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { "title:$it" }
     }
 
     /** the plain fixed-length crossfade (Auto and Manual): two equal-power volume ramps */
@@ -5500,9 +5531,13 @@ class MusicService :
     }
 
     // only songs youtube plays get their start fetched ahead: a source module's stream is found and cached its own way
-    private fun canFetchAhead(): Boolean =
-        !com.mochyy.mochymusic.utils.OfflineMode.isOn &&
-            sourceModules.order.value.firstOrNull { sourceModules.isUsable(it) } == com.mochyy.mochymusic.modules.SourceModules.YouTubeId
+    private fun canFetchAhead(): Boolean {
+        if (com.mochyy.mochymusic.utils.OfflineMode.isOn) return false
+        val ceiling = streamCeiling()
+        return sourceModules.order.value.firstOrNull {
+            ceiling.permits(it) && sourceModules.isUsable(it)
+        } == com.mochyy.mochymusic.modules.SourceModules.YouTubeId
+    }
 
     // an imported file, a download or a song on the linked phone: it starts at once with nothing to fetch
     private fun onThePhone(mediaId: String): Boolean =
@@ -5901,9 +5936,12 @@ class MusicService :
             // the picked provider doesn't have it any more: the usual order takes over
             forcedRoutes.remove(mediaId)
         }
-        val skip = recentFailures(mediaId)
-        // a fresh lookup: a notice from one that never got to play no longer holds
-        if (skip.isEmpty()) decoderNotices.remove(mediaId)
+        val failed = recentFailures(mediaId)
+        if (failed.isEmpty()) decoderNotices.remove(mediaId)
+        // Filter before launching module requests. Never change stored order, source
+        // switches, explicit provider picks or the independent download route.
+        val ceiling = streamCeiling()
+        val skip = failed + sourceModules.order.value.filterNot(ceiling::permits)
         // songs that only YouTube has (and the common case of YouTube first) need no lookup
         val first = sourceModules.order.value.firstOrNull { it !in skip && sourceModules.isUsable(it) }
         if (first == com.mochyy.mochymusic.modules.SourceModules.YouTubeId) return youTubeRoute(mediaId)
@@ -6113,7 +6151,7 @@ class MusicService :
         // not while casting or mid-crossmix, which drive the volume themselves, nor into an untouched dac, where a pause played on at full volume through the fade (issue 191)
         override fun canFade(): Boolean =
             castConnectionHandler?.isCasting?.value != true && !crossmixDirector.isTransitioning && fadingPlayer == null &&
-                audioPass.status.value !is AudioPass.Status.Playing
+                !audioPass.hasTransport
 
         override fun beatMsFor(mediaId: String?): Double? =
             mediaId?.let { crossmixAnalysisRepository.cached(it)?.bpm }?.takeIf { it in 40f..240f }?.let { 60_000.0 / it }
@@ -6280,7 +6318,7 @@ class MusicService :
         // the director only plays them straight through when their audio really does
         override fun albumOf(index: Int): String? {
             if (!crossfadeGapless || index !in 0 until player.mediaItemCount) return null
-            return player.getMediaItemAt(index).mediaMetadata.albumTitle?.toString()?.takeIf { it.isNotBlank() }
+            return player.getMediaItemAt(index).continuityAlbum()
         }
 
         override fun onStatus(status: String) {

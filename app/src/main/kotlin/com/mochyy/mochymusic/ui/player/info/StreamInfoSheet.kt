@@ -2,8 +2,6 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
-import android.content.Context
-import android.media.AudioManager
 import android.media.MediaCodecList
 import android.os.Build
 import androidx.compose.animation.animateContentSize
@@ -77,8 +75,8 @@ fun StreamInfoSheet(onDismiss: () -> Unit) {
     var showForce by remember { mutableStateOf(false) }
     val stack = LocalMenuSheetStack.current ?: rememberMenuSheetStack()
 
-    val from by remember(song.id) { service.playingFrom.map { it[song.id] }.distinctUntilChanged() }.collectAsState(initial = null)
-    val cards = rememberStatCards(service, song.id, song.duration * 1000L)
+    val from by androidx.compose.runtime.key(song.id) { remember(song.id) { service.playingFrom.map { it[song.id] }.distinctUntilChanged() }.collectAsState(initial = null) }
+    val cards = androidx.compose.runtime.key(service, song.id) { rememberStatCards(service, song.id, song.duration * 1000L) }
 
     CompositionLocalProvider(LocalMenuSheetStack provides stack) {
         MenuSheetSurface(onDismiss = onDismiss, halfDetent = 0.72f, fullDetent = 0.94f) { _ ->
@@ -143,9 +141,7 @@ private fun ProviderRow(service: MusicService, from: PlayingFrom?, onForce: () -
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            // larping, the source swears it's handing over the master
-            val larp = com.mochyy.mochymusic.ui.player.rememberLarpMode()
-            val quality = if (larp != null) com.mochyy.mochymusic.ui.player.larpQualityText(larp) else from.quality
+            val quality = from.quality
             quality?.let {
                 Text(text = it, color = InfoMuted, fontSize = 12.sp, lineHeight = 16.sp)
             }
@@ -195,7 +191,6 @@ private fun rememberStatCards(service: MusicService, mediaId: String, durationMs
     val format by playerConnection.currentFormat.collectAsState(initial = null)
     val from by remember(mediaId) { service.playingFrom.map { it[mediaId] } }.collectAsState(initial = null)
     val devices by service.audioOutputs.devices.collectAsState()
-    val mixer by service.audioOutputs.mixer.collectAsState()
     val volume by service.playerVolume.collectAsState()
     val castName by remember { service.castConnectionHandler?.castDeviceName ?: MutableStateFlow(null) }.collectAsState()
     val casting by remember { service.castConnectionHandler?.isCasting ?: MutableStateFlow(false) }.collectAsState()
@@ -208,13 +203,12 @@ private fun rememberStatCards(service: MusicService, mediaId: String, durationMs
     val (normalize) = rememberPreference(AudioNormalizationKey, true)
     val (skipSilence) = rememberPreference(SkipSilenceKey, false)
     val (haptics) = rememberPreference(MusicHapticsEnabledKey, false)
-    val (hiRes) = rememberPreference(HiResOutputKey, false)
+    val (hiRes) = rememberPreference(HiResOutputKey, true)
     val (crossmixMode) = rememberPreference(CrossmixModeKey, DefaultTransitionMode.name)
-    val systemMixerRate = remember {
-        (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull()
-    }
-    val hardware by produceState<Boolean?>(initialValue = null, details.decoderName) {
-        value = details.decoderName?.let { name -> withContext(Dispatchers.Default) { isHardwareDecoder(name) } }
+    val hardware = androidx.compose.runtime.key(details.decoderName) {
+        produceState<Boolean?>(null) {
+            value = details.decoderName?.let { name -> withContext(Dispatchers.Default) { isHardwareDecoder(name) } }
+        }.value
     }
 
     val transitions = when (runCatching { CrossmixMode.valueOf(crossmixMode) }.getOrNull()) {
@@ -222,22 +216,23 @@ private fun rememberStatCards(service: MusicService, mediaId: String, durationMs
         CrossmixMode.AUTO_CROSSFADE, CrossmixMode.MANUAL_CROSSFADE -> stringResource(R.string.pc_stat_crossfade)
         else -> null
     }
-    val activeDevice = devices.firstOrNull { it.isActive }
+    val route = observedRoute(service, casting)
+    val activeDevice = devices.firstOrNull { it.id == route }
+    val local = !casting && details.mediaId == mediaId
     val passthrough = rememberPassthroughStat(service, activeDevice)
     val input = StatsInput(
         mediaId = mediaId,
-        details = details.takeIf { it.mediaId == null || it.mediaId == mediaId } ?: StreamDetails(mediaId = mediaId),
-        facts = facts,
+        details = details.takeIf { local } ?: StreamDetails(mediaId = mediaId),
+        facts = facts.takeIf { local },
         // youtube's record only describes youtube's stream
-        youtubeFormat = format?.takeIf { from?.providerId == com.mochyy.mochymusic.modules.SourceModules.YouTubeId },
+        youtubeFormat = format?.takeIf { local && it.id == mediaId && from?.providerId == com.mochyy.mochymusic.modules.SourceModules.YouTubeId },
         from = from,
         durationMs = durationMs,
         playerVolume = volume,
-        decoderHardware = hardware,
+        decoderHardware = hardware.takeIf { local },
         device = activeDevice,
-        mixer = mixer,
-        systemMixerRate = systemMixerRate,
-        castingTo = castName.takeIf { casting },
+        selected = devices.firstOrNull { it.isChosen && !casting },
+        castingTo = if (casting) castName ?: "Cast" else null,
         effects = EffectsSnapshot(
             equalizerBands = eq.nodes.size.takeIf { eq.enabled },
             spatial = spatial.enabled,
@@ -254,23 +249,21 @@ private fun rememberStatCards(service: MusicService, mediaId: String, durationMs
             hiResWanted = hiRes,
             floatAllowed = service.audioOutputs.floatAllowed,
         ),
-        passthrough = passthrough,
+        passthrough = passthrough.takeIf { local },
     )
     val cards = remember(input) { buildStatCards(context, input) }
-    // larping, the nerds get the level's gear story instead
-    val larp = com.mochyy.mochymusic.ui.player.rememberLarpMode()
-    return if (larp != null) com.mochyy.mochymusic.ui.player.larpStatCards(larp) else cards
+    val larp = com.mochyy.mochymusic.ui.player.rememberLarpMode() ?: return cards
+    val prefix = stringResource(R.string.signal_simulation)
+    return cards + com.mochyy.mochymusic.ui.player.larpStatCards(larp).map { it.copy(title = "$prefix · ${it.title}") }
 }
 
 private val hardwareDecoders = ConcurrentHashMap<String, Boolean>()
 
-// android 10+ says outright; before that a google or c2.android software decoder gives itself away by name
-private fun isHardwareDecoder(name: String): Boolean = hardwareDecoders.getOrPut(name) {
-    val info = runCatching { MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos.firstOrNull { it.name == name } }.getOrNull()
-    if (info != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        info.isHardwareAccelerated
-    } else {
-        val lower = name.lowercase()
-        !(lower.startsWith("omx.google.") || lower.startsWith("c2.android.") || lower.contains(".sw."))
-    }
+private fun isHardwareDecoder(name: String): Boolean? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+    hardwareDecoders[name]?.let { return it }
+    return runCatching {
+        MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos.firstOrNull { it.name == name }
+            ?.isHardwareAccelerated?.also { hardwareDecoders[name] = it }
+    }.getOrNull()
 }

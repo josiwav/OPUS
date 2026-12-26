@@ -53,7 +53,7 @@ object LocalSidecars {
             val name = LocalFileNames.of(context, uri).orEmpty()
             val mime = runCatching { context.contentResolver.getType(uri) }.getOrNull()
             val kind = LocalFileNames.kind(name, mime)
-            if (kind == Kind.Audio && !LocalFileNames.canPlay(name, mime)) {
+            if (kind == Kind.Audio && !LocalFileNames.canImport(context, uri, name, mime)) {
                 unplayable++
                 return@mapNotNull null
             }

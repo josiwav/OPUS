@@ -113,7 +113,7 @@ object LocalFolders {
                             continue
                         }
                         val kind = LocalFileNames.kind(name, mime)
-                        if (kind == LocalFileNames.Kind.Audio && !LocalFileNames.canPlay(name, mime)) {
+                        if (kind == LocalFileNames.Kind.Audio && !LocalFileNames.canImport(context, DocumentsContract.buildDocumentUriUsingTree(tree, id), name, mime)) {
                             unplayable++
                             continue
                         }

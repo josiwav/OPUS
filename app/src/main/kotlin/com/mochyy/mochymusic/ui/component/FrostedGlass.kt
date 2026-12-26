@@ -5,6 +5,7 @@ package com.mochyy.mochymusic.ui.component
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import android.os.Build
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Brush
@@ -94,6 +96,7 @@ fun FrostedChromeGlass(
     pill: ((Size) -> ChromePill?)? = null,
     // enables gpu fallback blur on android 10-11 for module bars while keeping default chrome zero-overhead
     fallbackBlur: Boolean = false,
+    liquidAllowed: Boolean = true,
 ) {
     val moduleGlass = rememberChromeModuleGlass()
     if (moduleGlass != null) {
@@ -125,10 +128,23 @@ fun FrostedChromeGlass(
     }
     val darkTheme = LocalOpusDarkTheme.current
     val color = chromeBaseColor(pureBlack)
-    // the grain only matters on the finer, high quality glass
+    val shape = if (surface == ChromeSurface.MiniPlayer) MiniPlayerShape else NavBarShape
+    // Both BitChord lens modes already supply their own directional highlight.
+    if (liquidAllowed && LocalLiquidMode.current != MiniLens.Frost) {
+        val lens = bitChordGlass(state, shape, color)
+        if (lens != null) {
+            Box(modifier.reportChromeDraw(surface, LocalLiquidMode.current).then(lens))
+            return
+        }
+    }
+    // Match BitChord MiniPlayer and FloatingBottomBar on the actual frosted
+    // surface, including lens fallback. Modules and the expanded sheet own their edges.
+    val frosted = if (liquidAllowed && moduleGlass == null) {
+        modifier.reportChromeDraw(surface, MiniLens.Frost).bitChordFrostEdge(shape)
+    } else modifier
     val grain = LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH
     Box(
-        modifier = modifier.drawWithCache {
+        modifier = frosted.drawWithCache {
             val shine = Brush.verticalGradient(
                 0f to Color.White.copy(alpha = 0.11f),
                 0.46f to Color.Transparent,
@@ -178,6 +194,24 @@ internal fun rememberChromeModuleGlass(): com.mochyy.mochymusic.modules.skin.Act
         else -> glass.shader is TranspiledAgsl && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
     }
     return glass.takeIf { liveSupported || it.fallback != null }
+}
+
+internal fun Modifier.bitChordFrostEdge(shape: Shape): Modifier =
+    border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+
+// Check the actual draw path of each surface on the disposable CI device.
+// The active preference alone cannot distinguish fallback from a working lens.
+@Composable
+private fun Modifier.reportChromeDraw(surface: ChromeSurface, mode: MiniLens): Modifier {
+    if (!com.mochyy.mochymusic.BuildConfig.DEBUG) return this
+    val reported = remember(surface, mode) { booleanArrayOf(false) }
+    return drawWithContent {
+        drawContent()
+        if (!reported[0] && size.minDimension > 0f) {
+            reported[0] = true
+            android.util.Log.i("OpusGlass", "Chrome drawn ${surface.name} ${mode.name}")
+        }
+    }
 }
 
 /** the bars that share the chrome glass; [kind] is the number a look's glass shader gets for each */

@@ -1043,6 +1043,7 @@ class MainActivity : ComponentActivity() {
                     }
                     onDispose { handleLocalVolume = { false } }
                 }
+                val liquidStartup = com.mochyy.mochymusic.ui.component.rememberLiquidStartup(glassState, launchIntro.done)
                 CompositionLocalProvider(
                     LocalPlayerVolumeFeedback provides renderedVolume,
                     LocalDatabase provides database,
@@ -1052,6 +1053,9 @@ class MainActivity : ComponentActivity() {
                     com.mochyy.mochymusic.ui.component.LocalSongPlayback provides
                         com.mochyy.mochymusic.ui.component.rememberSongPlayback(playerConnection),
                     LocalGlassState provides glassState,
+                    com.mochyy.mochymusic.ui.component.LocalLiquidMode provides liquidStartup.mode,
+                    com.mochyy.mochymusic.ui.component.LocalGlassRecovery provides liquidStartup.recovering,
+                    com.mochyy.mochymusic.ui.component.LocalTopFadeEnabled provides liquidStartup.edge,
                     LocalHideAppChrome provides hideAppChrome,
                     LocalVintageLaunch provides openVintage,
                     LocalArtistStatusBackdrop provides artistStatusBackdrop,
@@ -1249,8 +1253,13 @@ class MainActivity : ComponentActivity() {
                                         )
                                         val withPlayerNow = remember(withPlayer) { { withPlayer.value } }
 
+                                        val wideGlass = if (wideBar != null &&
+                                            com.mochyy.mochymusic.ui.component.LocalLiquidMode.current !=
+                                                com.mochyy.mochymusic.ui.component.MiniLens.Frost
+                                        ) com.mochyy.mochymusic.ui.component.backdrop.backdrops.rememberLayerBackdrop() else null
                                         if (wideBar != null) {
                                             com.mochyy.mochymusic.ui.component.WideBarBackground(
+                                                barGlass = wideGlass,
                                                 bar = wideBar,
                                                 withPlayer = withPlayerNow,
                                                 pureBlack = pureBlack,
@@ -1271,6 +1280,7 @@ class MainActivity : ComponentActivity() {
 
                                         if (wideBar != null) {
                                             com.mochyy.mochymusic.ui.component.WideBarTabs(
+                                                barGlass = wideGlass,
                                                 bar = wideBar,
                                                 withPlayer = withPlayerNow,
                                                 navigationItems = navigationItems,

@@ -48,9 +48,12 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
-import com.mochyy.mochymusic.ui.component.GlassState
+import com.mochyy.mochymusic.ui.component.rememberPageGlass
+import com.mochyy.mochymusic.ui.component.captureTopEdge
 import com.mochyy.mochymusic.ui.component.containerTransformTarget
 import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.LocalLiquidMode
+import com.mochyy.mochymusic.ui.component.MiniLens
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import kotlinx.coroutines.launch
@@ -101,7 +104,8 @@ internal fun PlaylistSideBySide(
     val surface = androidx.compose.material3.MaterialTheme.colorScheme.background
     val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
     val albumHeaderInset = if (isAlbum && topBarOverride == null) collectionTopBarHeight() else 0.dp
-    val glassState = remember { GlassState() }
+    val liquid = LocalLiquidMode.current != MiniLens.Frost
+    val glassState = rememberPageGlass()
     val scope = rememberCoroutineScope()
     val direction = LocalLayoutDirection.current
     val density = LocalDensity.current
@@ -131,7 +135,8 @@ internal fun PlaylistSideBySide(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .glassRoot(glassState, isActive = { modeBar != null || morph() > 0.01f }),
+                    .glassRoot(glassState, isActive = { liquid || modeBar != null || morph() > 0.01f })
+                    .captureTopEdge(glassState),
             ) {
                 val fieldLayer = Modifier.matchParentSize().artistArtworkOpacity(artworkScroll)
                 if (field != null) {

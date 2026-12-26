@@ -27,6 +27,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
+import com.mochyy.mochymusic.ui.component.controlGlass
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -139,7 +143,8 @@ fun GenreScreen(
                 .fillMaxSize()
                 .background(SearchColors.page(pureBlack)),
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        val controlGlass = rememberControlBackdrop()
+        Box(modifier = Modifier.fillMaxSize().captureControlBackdrop(controlGlass)) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -281,6 +286,7 @@ fun GenreScreen(
         }
 
         GenreTopBar(
+            backdrop = controlGlass,
             progressProvider = progressProvider,
             title = title,
             pureBlack = pureBlack,
@@ -405,6 +411,7 @@ private fun GenreHeader(
 
 @Composable
 private fun GenreTopBar(
+    backdrop: com.mochyy.mochymusic.ui.component.GlassState?,
     progressProvider: () -> Float,
     title: String,
     pureBlack: Boolean,
@@ -417,7 +424,10 @@ private fun GenreTopBar(
 
     Box(modifier = Modifier.fillMaxWidth()) {
         val showGlass by remember { derivedStateOf { progressProvider() > 0.01f } }
-        if (showGlass) {
+        val edge = backdrop?.topEdge
+        if (edge != null) {
+            TopFadeBlur(edge, pageColor, Modifier.matchParentSize(), opacity = progressProvider)
+        } else if (showGlass) {
             val progressiveBar =
                 com.mochyy.mochymusic.ui.component
                     .rememberProgressiveBlur()
@@ -459,7 +469,7 @@ private fun GenreTopBar(
                     Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.10f))
+                        .controlGlass(Modifier.background(Color.White.copy(alpha = 0.10f)), backdrop)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = RemoteFocus,
@@ -469,8 +479,8 @@ private fun GenreTopBar(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.arrow_back),
-                    contentDescription = null,
-                    tint = Color.White,
+                    contentDescription = stringResource(R.string.back_button_desc),
+                    tint = if (backdrop != null) MaterialTheme.colorScheme.onSurface else Color.White,
                     modifier = Modifier.size(18.dp),
                 )
             }

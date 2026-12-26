@@ -3,6 +3,24 @@
 package com.mochyy.mochymusic.ui.screens.gesture
 
 import com.mochyy.mochymusic.ui.component.opusCardShadow
+import com.mochyy.mochymusic.ui.component.MiniLens
+import com.mochyy.mochymusic.ui.component.MiniLensKey
+import com.mochyy.mochymusic.ui.component.PreviousLensKey
+import android.os.Build
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.mochyy.mochymusic.ui.component.headerBlurSupported
+import com.mochyy.mochymusic.ui.component.LocalGlassRecovery
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.platform.LocalContext
+import androidx.datastore.preferences.core.edit
+import com.mochyy.mochymusic.utils.dataStore
+import kotlinx.coroutines.launch
 
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusBackground
@@ -120,7 +138,7 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
                 onStrength(DefaultBlurStrength)
                 lastTick = (DefaultBlurStrength / 5f).roundToInt()
             },
-            preview = { BlurPreview() },
+            preview = { BlurPreview(com.mochyy.mochymusic.ui.component.LocalLiquidMode.current) },
             previewWidth = BlurPreviewWidth,
         ) {
             Column(
@@ -128,7 +146,7 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
                 modifier = Modifier.graphicsLayer { alpha = if (blurOn) 1f else 0.45f },
             ) {
                 PillSwitchRow(
-                    title = stringResource(R.string.appearance_progressive_blur),
+                    title = stringResource(R.string.lens_bar_fade),
                     checked = progressive,
                     onCheckedChange = onProgressive,
                     enabled = blurOn,
@@ -169,6 +187,107 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
             },
             enabled = blurOn,
         )
+        Spacer(Modifier.height(12.dp))
+        GlassControls()
+    }
+}
+
+@Composable
+internal fun GlassControls() {
+    val blurOn = !rememberPreference(DisableBlurKey, false).value
+    val (edge, setEdge) = rememberPreference(com.mochyy.mochymusic.ui.component.LiquidEdgeKey, false)
+    val (current) = rememberPreference(MiniLensKey, MiniLens.Frost.name)
+    val (previous) = rememberPreference(PreviousLensKey, "")
+    val mode = MiniLens.read(current)
+    val liquidOn = mode != MiniLens.Frost
+    val app = LocalContext.current.applicationContext as com.mochyy.mochymusic.App
+    val store = app.dataStore
+    val edgeAvailable = headerBlurSupported(Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated, blurOn)
+    val module = com.mochyy.mochymusic.ui.component.rememberChromeModuleGlass() != null
+    val available = edgeAvailable && !module
+    val selected = mode.effective(Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated, blurOn, module)
+    fun applyLens(mode: MiniLens) {
+        app.applicationScope.launch {
+            store.edit { preferences ->
+                val old = MiniLens.read(preferences[MiniLensKey].orEmpty())
+                if (mode != old) {
+                    preferences[PreviousLensKey] = old.name
+                    preferences[MiniLensKey] = mode.name
+                }
+            }
+        }
+    }
+    Column(Modifier.fillMaxWidth()) {
+        GlassSwitchRow(
+            title = stringResource(R.string.lens_title),
+            checked = liquidOn,
+            enabled = available || liquidOn,
+            onChange = { applyLens(mode.switched(it, previous)) },
+        )
+        if (liquidOn && available) {
+            Column(Modifier.selectableGroup()) {
+                for (option in listOf(MiniLens.Soft, MiniLens.Deep)) {
+                    val enabled = option == MiniLens.Soft || Build.VERSION.SDK_INT >= 33
+                    val checked = selected == option
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
+                            enabled = enabled,
+                            selected = checked,
+                            role = Role.RadioButton,
+                            onClick = { applyLens(option) },
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(checked, onClick = null, enabled = enabled, modifier = Modifier.size(48.dp))
+                        Text(
+                            stringResource(if (option == MiniLens.Soft) R.string.lens_soft else R.string.lens_deep),
+                            color = if (enabled) OpusForeground else OpusSecondaryForeground,
+                        )
+                    }
+                }
+            }
+            if (Build.VERSION.SDK_INT < 33) {
+                Text(stringResource(R.string.lens_refraction_api), style = CaptionStyle, color = OpusSecondaryForeground)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        GlassSwitchRow(
+            title = stringResource(R.string.lens_edge),
+            checked = edge,
+            enabled = edgeAvailable || edge,
+            onChange = setEdge,
+        )
+        val hint = when {
+            LocalGlassRecovery.current -> R.string.lens_recovery
+            !edgeAvailable -> R.string.lens_unavailable
+            !available -> R.string.lens_module
+            else -> R.string.lens_help
+        }
+        Text(stringResource(hint), style = CaptionStyle, color = OpusSecondaryForeground, modifier = Modifier.padding(top = 8.dp))
+        if (available && previous.isNotEmpty() && MiniLens.read(previous) != mode) {
+            androidx.compose.material3.TextButton(onClick = { applyLens(MiniLens.read(previous)) }) {
+                Text(stringResource(R.string.lens_restore))
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlassSwitchRow(title: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+            .clip(PillShape).background(LabColors.Row)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(start = 14.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold,
+            color = if (enabled) OpusForeground else OpusSecondaryForeground,
+        )
+        // A single switch and accessible name for the entire row.
+        AppSwitch(checked, onCheckedChange = onChange, enabled = enabled, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 

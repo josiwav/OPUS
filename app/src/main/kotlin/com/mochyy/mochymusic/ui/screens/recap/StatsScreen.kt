@@ -98,7 +98,9 @@ import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
 import com.mochyy.mochymusic.ui.component.LocalBottomSheetPageState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
-import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.rememberPageGlass
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
@@ -221,7 +223,8 @@ fun StatsScreen(navController: NavController) {
 
     val page = opusColor(SettingsAppearance.page, Color.White)
     Box(modifier = Modifier.fillMaxSize().background(page)) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        val edge = rememberPageGlass().topEdge
+        Box(modifier = Modifier.fillMaxSize().captureControlBackdrop(edge)) {
             LazyColumn(
                 state = listState,
                 contentPadding = PaddingValues(top = topInset + 82.dp, bottom = 200.dp),
@@ -332,8 +335,10 @@ fun StatsScreen(navController: NavController) {
             }
         }
 
-        // glass bar: a sibling of the glassRoot box, never inside it
-        Box(
+        // Keep the bar outside the recorded list, as on Home.
+        if (edge != null) {
+            TopFadeBlur(edge, page, Modifier.height(topInset + 84.dp)) { collapse }
+        } else Box(
             modifier =
                 Modifier
                     .fillMaxWidth()

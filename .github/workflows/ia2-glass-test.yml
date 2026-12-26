@@ -1,0 +1,30 @@
+name: OPUS IA2 cold start
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  cold-start:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 33, 34, 35, 36]
+    env:
+      TEST_API: ${{ matrix.api }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: OPUS-Experimental
+          path: export
+      - uses: actions/download-artifact@v5
+        if: matrix.api == 34
+        with:
+          name: IA2-UI-test-only
+          path: switches
+      - name: Restart with each saved mode
+        run: bash tools/ia2-glass-start.sh

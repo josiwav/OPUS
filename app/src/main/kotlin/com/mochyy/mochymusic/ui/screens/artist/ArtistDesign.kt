@@ -6,6 +6,10 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.liquidGlassRim
+import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
+import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.component.detail.collectionHeaderGradient
 
 import com.mochyy.mochymusic.ui.utils.collectionBackClick
@@ -496,6 +500,7 @@ private fun SubscribePill(subscribed: Boolean, onClick: () -> Unit) {
             .height(33.dp)
             .clip(RoundedCornerShape(50))
             .drawBehind { drawRect(fill) }
+            .liquidGlassRim(CircleShape)
             .border(1.dp, Color.White.copy(alpha = if (subscribed) 0.22f else 0f), RoundedCornerShape(50))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .animateContentSize(spring(dampingRatio = 0.7f, stiffness = 500f))
@@ -797,6 +802,7 @@ internal fun ArtistMenuItem(text: String, icon: Int, onClick: () -> Unit) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ArtistTopBar(
+    edgeOpacity: () -> Float,
     morph: () -> Float,
     title: String,
     background: State<Color>,
@@ -808,7 +814,10 @@ internal fun ArtistTopBar(
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
     val statusBarTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     Box(modifier = Modifier.fillMaxWidth()) {
-        if (showChrome) {
+        val edge = LocalControlBackdrop.current?.topEdge
+        if (edge != null) {
+            TopFadeBlur(edge, background.value, Modifier.matchParentSize(), opacity = edgeOpacity)
+        } else if (showChrome) {
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -830,10 +839,10 @@ internal fun ArtistTopBar(
                 modifier = Modifier
                     .size(30.dp)
                     .clip(CircleShape)
-                    .drawBehind {
+                    .controlGlass(Modifier.drawBehind {
                         val m = morph().coerceIn(0f, 1f)
                         drawCircle(Color.Black.copy(alpha = 0.28f + 0.1f * m))
-                    }
+                    })
                     .collectionBackClick(onBackClick)
             ) {
                 Icon(

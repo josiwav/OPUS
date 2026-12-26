@@ -111,7 +111,9 @@ internal fun rememberNavPill(selectedIndex: Int): NavPillState {
 /** mochy's own pill behind the lit tab, left out while [drawn] says the look's glass draws it; only read while drawing, so it never recomposes the bar */
 @Composable
 internal fun Modifier.navHighlight(pill: NavPillState, tabCount: Int, drawn: () -> Boolean = { true }): Modifier {
-    val highlight = opusColor(ChromeHighlightColor, OpusSelectionBlue.copy(alpha = 0.24f))
+    val highlight = if (LocalLiquidMode.current != MiniLens.Frost) {
+        opusColor(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.5f))
+    } else opusColor(ChromeHighlightColor, OpusSelectionBlue.copy(alpha = 0.24f))
     return drawBehind {
         if (!drawn()) return@drawBehind
         val rect = pill.rect(size, tabCount, this) ?: return@drawBehind

@@ -61,6 +61,51 @@ class StreamInspector : AnalyticsListener {
     private val _details = MutableStateFlow(StreamDetails())
     val details: StateFlow<StreamDetails> = _details.asStateFlow()
 
+    private var output = java.lang.ref.WeakReference<android.media.AudioTrack>(null)
+    private var playing = false
+    private val route = MutableStateFlow<Int?>(null)
+    val observedDevice = route.asStateFlow()
+    private val routing = android.media.AudioRouting.OnRoutingChangedListener { refreshRoute() }
+
+    // Only the player thread creates tracks. Serialize observation and analytics on the main handler.
+    internal fun observe(track: android.media.AudioTrack) {
+        main.post {
+            detach()
+            output = java.lang.ref.WeakReference(track)
+            runCatching { track.addOnRoutingChangedListener(routing, main) }
+            refreshRoute()
+        }
+    }
+
+    private fun detach() {
+        runCatching { output.get()?.removeOnRoutingChangedListener(routing) }
+        output.clear()
+        route.value = null
+    }
+
+    private fun refreshRoute() {
+        route.value = runCatching {
+            output.get()?.takeIf { playing && it.playState == android.media.AudioTrack.PLAYSTATE_PLAYING }
+                ?.routedDevice?.id
+        }.getOrNull()
+    }
+
+    override fun onIsPlayingChanged(eventTime: AnalyticsListener.EventTime, isPlaying: Boolean) {
+        playing = isPlaying
+        refreshRoute()
+    }
+
+    override fun onAudioTrackReleased(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) {
+        // Media3 can release a previous track asynchronously after its replacement has opened.
+        refreshRoute()
+        if (route.value == null) edit(mediaIdOf(eventTime)) {
+            it.copy(outputEncoding = null, outputSampleRate = null, outputChannelConfig = null,
+                outputBufferBytes = null, offload = false, tunneling = false)
+        }
+    }
+
+    override fun onPlayerReleased(eventTime: AnalyticsListener.EventTime) = detach()
+
     private val songs = LinkedHashMap<String, StreamDetails>()
     private var playingId: String? = null
     // the song the decoder is working on, which the sink's half gets filed under
@@ -69,6 +114,11 @@ class StreamInspector : AnalyticsListener {
     private val main = Handler(Looper.getMainLooper())
 
     override fun onMediaItemTransition(eventTime: AnalyticsListener.EventTime, mediaItem: MediaItem?, reason: Int) {
+        if (playingId != mediaItem?.mediaId) playingId?.let { songs.remove(it) }
+        if (mediaItem == null) {
+            songs.clear()
+            readingId = null
+        }
         playingId = mediaItem?.mediaId
         _details.value = playingId?.let(::entryFor) ?: StreamDetails()
     }
@@ -82,10 +132,10 @@ class StreamInspector : AnalyticsListener {
         readingId = id
         edit(id) { old ->
             old.copy(
-                containerMime = format.containerMimeType ?: old.containerMime,
+                containerMime = format.containerMimeType,
                 sampleMime = format.sampleMimeType,
                 codecs = format.codecs,
-                bitrate = format.averageBitrate.takeIf { it > 0 } ?: format.bitrate.takeIf { it > 0 } ?: old.bitrate,
+                bitrate = format.averageBitrate.takeIf { it > 0 } ?: format.bitrate.takeIf { it > 0 },
                 sampleRate = format.sampleRate.takeIf { it > 0 },
                 channels = format.channelCount.takeIf { it > 0 },
                 sourceBitDepth = com.mochyy.mochymusic.playback.audio.AudioDecoderPolicy.sourceBitDepth(format),
@@ -103,6 +153,7 @@ class StreamInspector : AnalyticsListener {
     }
 
     override fun onAudioTrackInitialized(eventTime: AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) {
+        refreshRoute()
         edit(mediaIdOf(eventTime)) {
             it.copy(
                 outputEncoding = audioTrackConfig.encoding,
@@ -150,7 +201,7 @@ class StreamInspector : AnalyticsListener {
 
     private fun mediaIdOf(eventTime: AnalyticsListener.EventTime): String? {
         val timeline = eventTime.timeline
-        if (timeline.isEmpty || eventTime.windowIndex >= timeline.windowCount) return playingId
+        if (timeline.isEmpty || eventTime.windowIndex !in 0 until timeline.windowCount) return null
         return timeline.getWindow(eventTime.windowIndex, window).mediaItem.mediaId
     }
 
@@ -161,28 +212,9 @@ class StreamInspector : AnalyticsListener {
         if (id == playingId) _details.value = next
     }
 
-    // a song met for the first time starts from the one before: a reused decoder or audio track says nothing new
+    // A reused track may emit no event. Leave its format unknown until confirmed for this item.
     private fun entryFor(id: String): StreamDetails = songs[id] ?: run {
-        val previous = songs.values.lastOrNull()
-        val fresh = StreamDetails(
-            mediaId = id,
-            decoderName = previous?.decoderName,
-            decoderInitMs = previous?.decoderInitMs,
-            decodedEncoding = previous?.decodedEncoding,
-            decodedSampleRate = previous?.decodedSampleRate,
-            decodedChannels = previous?.decodedChannels,
-            outputEncoding = previous?.outputEncoding,
-            outputSampleRate = previous?.outputSampleRate,
-            outputChannelConfig = previous?.outputChannelConfig,
-            outputBufferBytes = previous?.outputBufferBytes,
-            offload = previous?.offload ?: false,
-            tunneling = previous?.tunneling ?: false,
-            resampledFrom = previous?.resampledFrom,
-            resampledTo = previous?.resampledTo,
-            resamplerTaps = previous?.resamplerTaps,
-            resamplerPassbandHz = previous?.resamplerPassbandHz,
-            dithered = previous?.dithered ?: false,
-        )
+        val fresh = StreamDetails(mediaId = id)
         songs[id] = fresh
         while (songs.size > KeptSongs) songs.remove(songs.keys.first())
         fresh

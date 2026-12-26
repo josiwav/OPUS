@@ -250,6 +250,7 @@ fun AppNavigationBar(
     val moduleGlass = rememberChromeModuleGlass()
     val chromeEdge = opusColor(Color.White, Color(0xFF62718C))
     val density = LocalDensity.current
+    val liquid = LocalLiquidMode.current != MiniLens.Frost
     val glassPill = remember(pill, tabCount, density) {
         { bar: Size -> pill.forGlass(bar, with(density) { NavRowPadding.toPx() }, tabCount, density) }
     }
@@ -267,36 +268,38 @@ fun AppNavigationBar(
                 .clip(NavBarShape)
                 .drawWithContent {
                     drawContent()
-                    if (moduleGlass?.outline != false) drawChromeOutline(Offset.Zero, size, cornerRadius = 18.dp.toPx(), edgeColor = chromeEdge)
+                    if (moduleGlass?.outline == true) drawChromeOutline(Offset.Zero, size, cornerRadius = 18.dp.toPx(), edgeColor = chromeEdge)
                 }
         ) {
-            FrostedChromeGlass(
-                state = glassState,
-                pureBlack = pureBlack,
-                modifier = Modifier.fillMaxSize(),
-                pill = glassPill,
-            )
+            LiquidTabLayer(pill, tabCount) {
+                FrostedChromeGlass(
+                    state = glassState,
+                    pureBlack = pureBlack,
+                    modifier = Modifier.fillMaxSize(),
+                    pill = glassPill,
+                )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = NavRowPadding)
-                    .navHighlight(pill, tabCount) { moduleGlass?.drawsPill == false }
-                    .navPillDrag(pill, tabCount, selectedIndex) { index ->
-                        navigationItems.getOrNull(index)?.let { onItemClick(it, index == selectedIndex) }
-                    },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                navigationItems.forEach { screen ->
-                    // lit = the tab this page belongs to. what a tap on it does (scroll to the top
-                    // on the tab's own page, back to that page from deeper in) is the caller's call
-                    NavTab(
-                        screen = screen,
-                        isSelected = screen.route == selectedTabRoute,
-                        onItemClick = onItemClick,
-                        onDoubleTap = onSearchDoubleTap.takeIf { screen == Screens.Search },
-                        showLabel = !slimNav,
-                    )
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = NavRowPadding)
+                        .navHighlight(pill, tabCount) { liquid || moduleGlass?.drawsPill == false }
+                        .navPillDrag(pill, tabCount, selectedIndex) { index ->
+                            navigationItems.getOrNull(index)?.let { onItemClick(it, index == selectedIndex) }
+                        },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    navigationItems.forEach { screen ->
+                        // lit = the tab this page belongs to. what a tap on it does (scroll to the top
+                        // on the tab's own page, back to that page from deeper in) is the caller's call
+                        NavTab(
+                            screen = screen,
+                            isSelected = screen.route == selectedTabRoute,
+                            onItemClick = onItemClick,
+                            onDoubleTap = onSearchDoubleTap.takeIf { screen == Screens.Search },
+                            showLabel = !slimNav,
+                        )
+                    }
                 }
             }
         }

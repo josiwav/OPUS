@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.models.artistCreditText
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -243,6 +245,7 @@ fun SearchScreen(
     val showBrowse by remember { derivedStateOf { activeProgress.value < 0.995f } }
     val showActive by remember { derivedStateOf { activeProgress.value > 0.005f } }
 
+    val controlGlass = rememberControlBackdrop()
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -252,7 +255,7 @@ fun SearchScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                // recorded while scrolling too, so the bar's blur never drops out mid-scroll
+                .captureControlBackdrop(controlGlass)
         ) {
             if (showBrowse) {
                 Box(
@@ -292,6 +295,7 @@ fun SearchScreen(
         }
 
         SearchGlassTopBar(
+            controlGlass = controlGlass,
             progressProvider = progressProvider,
             pureBlack = pureBlack,
             title = stringResource(R.string.search),

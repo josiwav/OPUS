@@ -24,7 +24,7 @@ class PassPcmTest {
         val exact = PassPcm.convert(input, C.ENCODING_PCM_FLOAT, channels = 2, sourceBits = 24, outBits = 32, output = output, muted = false)
         output.flip()
 
-        assertTrue(exact)
+        assertFalse(exact)
         assertEquals(0, output.int)
         assertEquals(0, output.int)
         assertEquals(0, output.int)
@@ -59,8 +59,51 @@ class PassPcmTest {
 
         input.rewind()
         output.clear()
-        assertTrue(PassPcm.convert(input, C.ENCODING_PCM_16BIT, channels = 2, sourceBits = 16, outBits = 24, output = output, muted = true))
+        assertFalse(PassPcm.convert(input, C.ENCODING_PCM_16BIT, channels = 2, sourceBits = 16, outBits = 24, output = output, muted = true))
         output.flip()
         repeat(6) { assertEquals(0, output.get().toInt()) }
+    }
+
+    @Test
+    fun `split PCM retains original silence and adds no frames at the boundary`() {
+        val samples = ByteArray(44100 * 4) { (it * 31).toByte() }
+        samples.fill(0, 88000, 88400)
+        val output = ByteBuffer.allocate(samples.size)
+        for (part in listOf(0 until 88200, 88200 until samples.size)) {
+            val input = ByteBuffer.wrap(samples, part.first, part.last + 1 - part.first)
+            assertTrue(PassPcm.convert(input, C.ENCODING_PCM_16BIT, 2, 16, 16, output, false))
+        }
+        assertEquals(samples.size, output.position())
+        org.junit.Assert.assertArrayEquals(samples, output.array())
+    }
+
+    @Test
+    fun `truncated integer low bits cannot be marked exact`() {
+        val input = ByteBuffer.wrap(byteArrayOf(1, 0, 0, 0))
+        assertFalse(PassPcm.convert(input, C.ENCODING_PCM_32BIT, 1, 24, 24, ByteBuffer.allocate(3), false))
+    }
+
+    @Test
+    fun `BitChord float recovery preserves both decoder scalings`() {
+        val samples = intArrayOf(-8388608, -8388607, -65537, -1, 0, 1, 65537, 8388606, 8388607)
+        for (media3 in listOf(false, true)) {
+            val input = ByteBuffer.allocate(samples.size * 4).order(ByteOrder.LITTLE_ENDIAN)
+            for (sample in samples) {
+                input.putFloat(if (media3) ((1.0 / 0x7FFFFFFF) * (sample shl 8)).toFloat() else sample / 8388608f)
+            }
+            input.flip()
+            val output = ByteBuffer.allocate(samples.size * 4)
+            assertTrue(PassPcm.convert(input, C.ENCODING_PCM_FLOAT, 1, 24, 32, output, false))
+            output.flip()
+            for (sample in samples) assertEquals(sample shl 8, output.int)
+        }
+    }
+
+    @Test
+    fun `BitChord packed big-endian PCM keeps all signed sample bits`() {
+        val input = ByteBuffer.wrap(byteArrayOf(0x80.toByte(), 0x12, 0x34, 0x7f, 0x56, 0x78))
+        val output = ByteBuffer.allocate(6)
+        assertTrue(PassPcm.convert(input, C.ENCODING_PCM_24BIT_BIG_ENDIAN, 1, 24, 24, output, false))
+        org.junit.Assert.assertArrayEquals(byteArrayOf(0x34, 0x12, 0x80.toByte(), 0x78, 0x56, 0x7f), output.array())
     }
 }

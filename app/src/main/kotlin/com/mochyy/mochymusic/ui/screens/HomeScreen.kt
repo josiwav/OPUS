@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.component.controlGlass
+import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.utils.displayArtwork
 
 import com.mochyy.mochymusic.models.artistCreditText
@@ -1299,10 +1304,13 @@ fun HomeScreen(
             val headerInset = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
             val density = androidx.compose.ui.platform.LocalDensity.current
             var measuredHeader by remember { mutableStateOf(0.dp) }
+            val controlGlass = rememberControlBackdrop()
             val bannerTop = maxOf(headerInset + 74.dp, measuredHeader) + 6.dp
 
+            // Capture only the feed. Recording the header here would make each
+            // glass button draw its own RenderNode recursively on RenderThread.
             Box(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize().captureControlBackdrop(controlGlass)
             ) {
                 CompositionLocalProvider(
                     com.mochyy.mochymusic.ui.component.LocalGridItemPadding provides 0.dp
@@ -1737,7 +1745,8 @@ fun HomeScreen(
                 item(key = "bottom_spacer", contentType = "spacer") {
                     Spacer(modifier = Modifier.height(30.dp))
                 }
-            }
+                    }
+                }
             }
 
             Box(
@@ -1745,7 +1754,12 @@ fun HomeScreen(
                     .onSizeChanged { measuredHeader = with(density) { it.height.toDp() } }
             ) {
 
-                Box(Modifier.matchParentSize().background(OpusBackground))
+                val edge = controlGlass?.topEdge
+                if (edge != null) {
+                    TopFadeBlur(edge, OpusBackground, Modifier.matchParentSize()) { heroScrollProgress }
+                } else {
+                    Box(Modifier.matchParentSize().background(OpusBackground))
+                }
 
                 Row(
                     modifier = Modifier
@@ -1809,16 +1823,13 @@ fun HomeScreen(
                             },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        HomeProfileButton {
-                            navController.navigate("settings")
+                        CompositionLocalProvider(LocalControlBackdrop provides controlGlass) {
+                            HomeProfileButton { navController.navigate("settings") }
+                            HomeSettingsButton({ navController.navigate(SettingsListRoute) })
                         }
-                        HomeSettingsButton({ navController.navigate(SettingsListRoute) })
                     }
                 }
             }
-        }
-
-
         }
     }
     }
@@ -1852,7 +1863,7 @@ internal fun HomeSettingsButton(onClick: () -> Unit, size: androidx.compose.ui.u
 @Composable
 private fun HomeHeaderIcon(icon: Int, label: Int) {
     Box(
-        modifier = Modifier.size(HomeHeaderFaceSize).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+        modifier = Modifier.size(HomeHeaderFaceSize).controlGlass(Modifier.background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

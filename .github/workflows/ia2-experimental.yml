@@ -1,0 +1,95 @@
+name: OPUS IA2 integration checks
+on:
+  push:
+    branches: [feat/ia2-audio-materials]
+    paths:
+      - '.github/workflows/ia2-experimental.yml'
+      - 'app/**'
+      - 'tools/ia2-glass-start.sh'
+      - 'tools/ia2-*-fixture.sh'
+      - '.github/workflows/ia2-glass-test.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n1)"
+          fi
+          test -x "$sdkmanager"
+          echo "SDK manager: $sdkmanager"
+          "$sdkmanager" --list > "$RUNNER_TEMP/sdk-list.txt"
+          platform="$(awk -F '|' '$1 ~ /^[[:space:]]*platforms;android-37(\.0)?[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit}' "$RUNNER_TEMP/sdk-list.txt")"
+          if [[ -z "$platform" ]]; then
+            echo "::error::Android API 37 platform is not available on this runner."
+            exit 1
+          fi
+          # Accept Android SDK licenses before installing the unchanged project's requirements.
+          set +o pipefail
+          yes | "$sdkmanager" --licenses > "$RUNNER_TEMP/sdk-licenses.txt"
+          set -o pipefail
+          "$sdkmanager" "$platform" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: Compile and run integration checks without packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/verify.gradle" <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  mavenCentral()
+                  google()
+                  gradlePluginPortal()
+              }
+              settings.pluginManagement.resolutionStrategy.eachPlugin {
+                  if (requested.id.id == 'com.google.dagger.hilt.android') {
+                      useModule("com.google.dagger:hilt-android-gradle-plugin:${requested.version}")
+                  }
+              }
+          }
+          gradle.taskGraph.whenReady { graph ->
+              assert !graph.allTasks.any { t ->
+                  t.path.startsWith(':app:') && (t.name =~ /^(assemble|package.*(Debug|Release)$|install|publish|sign.*Bundle)/)
+              }
+          }
+          GRADLE
+          ./gradlew -I "$RUNNER_TEMP/verify.gradle" :app:compileArm64FossDebugKotlin :app:testArm64FossDebugUnitTest \
+            --tests '*.LiquidModeTest' --tests '*.SignalPolicyTest' --tests '*.StreamCeilingTest' \
+            --tests '*.AiffPcmTest' --tests '*.PassPcmTest' --tests '*.UsbAudioDescriptorsTest' \
+            --tests '*.SkinArchiveTest' --tests '*.AudioDecoderPolicyTest' --tests '*.TopResultQueueTest' \
+            --tests '*.RoundTwoTest' --tests '*.RoundFourTest' --tests '*.RoundFiveTest' \
+            --no-configuration-cache --console=plain --warning-mode summary 2>&1 | tee "$RUNNER_TEMP/verify.log"
+          test -z "$(find app/build -type f -name '*.apk' -print -quit)"
+          python3 - <<'PYTEST'
+          import glob,xml.etree.ElementTree as ET
+          suites = [ET.parse(x).getroot() for x in glob.glob('app/build/test-results/testArm64FossDebugUnitTest/TEST-*.xml')]
+          count = sum(int(x.get('tests')) for x in suites)
+          print(f'::notice::Passed {count} tests in {len(suites)} suites, no APK')
+          assert len(suites) == 12 and count >= 38
+          assert all(int(x.get(k,'0'))==0 for x in suites for k in ('skipped','errors','failures'))
+          PYTEST
+      - name: Show check failures
+        if: failure()
+        run: |
+          grep -E '^e: .*\.kt:[0-9]+:[0-9]+|^> Task .*FAILED|^Execution failed for task|^.* > .* FAILED|^Could not |^> Could not |^> assert |^> There were failing' "$RUNNER_TEMP/verify.log" | head -30 | cut -c1-330 | sed 's/^/::error::/' || true

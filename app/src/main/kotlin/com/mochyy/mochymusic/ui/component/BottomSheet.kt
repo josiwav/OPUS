@@ -134,7 +134,7 @@ private const val PillEdgeFadeEnd = 0.08f
 
 /** The collapsed sheet, the mini player: its corners; how tall it is and how far in from each side are the MiniPillFrame's. */
 private val PillCornerRadius = 17.dp
-private val PillShape = RoundedCornerShape(PillCornerRadius)
+internal val MiniPlayerShape = RoundedCornerShape(PillCornerRadius)
 
 private val PillTiltSpring = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
@@ -330,7 +330,7 @@ fun BottomSheet(
             val pillFrame = LocalMiniPillFrame.current
             // a look's glass that draws its own edge leaves mochy's hairline and shadow off the mini player
             val moduleGlass = rememberChromeModuleGlass()
-    val chromeEdge = opusColor(Color.White, Color(0xFF62718C))
+            val chromeEdge = opusColor(Color.White, Color(0xFF62718C))
             val currentPillFrame by androidx.compose.runtime.rememberUpdatedState(pillFrame)
             // in the wide bar the pill is a stadium like the bar round it, so it lifts out of it cleanly
             val pillCorner = if (pillFrame.merged) pillFrame.height / 2 else PillCornerRadius
@@ -399,7 +399,7 @@ fun BottomSheet(
                             val p = state.progress.coerceIn(0f, 1f)
                             // the pill's hairline fades out as it opens (it used to drop in one frame at 5%); the wide bar draws its own round both halves
                             val edge = 1f - p / PillEdgeFadeEnd
-                            if (edge > 0f && !pillFrame.merged && moduleGlass?.outline != false) {
+                            if (edge > 0f && !pillFrame.merged && moduleGlass?.outline == true) {
                                 val left = androidx.compose.ui.unit.lerp(pillFrame.start, 0.dp, p).toPx()
                                 val right = androidx.compose.ui.unit.lerp(pillFrame.end, 0.dp, p).toPx()
                                 drawChromeOutline(
@@ -785,7 +785,7 @@ private fun BoxScope.PillShadow(state: BottomSheetState, pillPress: PillPress, p
                     .padding(start = pillFrame.start, end = pillFrame.end)
                     .fillMaxWidth()
                     .height(pillFrame.height)
-                    .dropShadow(PillShape, ChromeShadow)
+                    .dropShadow(MiniPlayerShape, ChromeShadow)
             )
         }
     }

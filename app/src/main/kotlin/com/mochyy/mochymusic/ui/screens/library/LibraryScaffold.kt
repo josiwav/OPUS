@@ -5,6 +5,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.ui.graphics.Color
 import com.mochyy.mochymusic.ui.screens.search.searchTopBarHeight
@@ -80,6 +82,7 @@ internal fun LibraryRootScaffold(
     trailingWidth: Dp = com.mochyy.mochymusic.ui.screens.search.AvatarSize,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
+    val controlGlass = rememberControlBackdrop()
     val page = opusColor(Color(0xFF101011), Color(0xFFF2F2F7))
     Box(
         modifier = modifier
@@ -93,7 +96,7 @@ internal fun LibraryRootScaffold(
         // dropping out and coming back when the list settles.
         Box(
             modifier = Modifier
-                .fillMaxSize(),
+                .fillMaxSize().captureControlBackdrop(controlGlass),
         ) {
             LazyColumn(
                 state = listState,
@@ -110,6 +113,7 @@ internal fun LibraryRootScaffold(
         }
 
         SearchGlassTopBar(
+            controlGlass = controlGlass,
             progressProvider = collapseProvider,
             pureBlack = pureBlack,
             title = title,

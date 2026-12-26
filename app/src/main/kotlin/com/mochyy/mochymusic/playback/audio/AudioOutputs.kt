@@ -143,7 +143,7 @@ class AudioOutputs(private val context: Context) {
         return null
     }
 
-    /** where the sound is actually going right now */
+    /** Policy candidate for configuring playback. Only a running track can report its actual route. */
     fun activeDevice(): AudioDeviceInfo? {
         preferredDevice()?.let { return it }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -211,7 +211,7 @@ class AudioOutputs(private val context: Context) {
             }
             // one row per real device: earbuds show up as a2dp and sco under one name, and only a2dp plays music
             .groupBy { it.name to it.kind }
-            .map { (_, same) -> same.minBy { preferenceWithin(it.type) } }
+            .map { (_, same) -> same.firstOrNull { it.isChosen } ?: same.minBy { preferenceWithin(it.type) } }
             .sortedBy { it.kind.ordinal }
         onRouteChanged(preferred)
     }

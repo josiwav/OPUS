@@ -1,0 +1,37 @@
+<resources>
+    <string name="signal_unknown">Unconfirmed</string>
+    <string name="signal_source">Source encoding</string>
+    <string name="signal_lossless">Lossless source</string>
+    <string name="signal_requested">Selected output</string>
+    <string name="signal_observed">AudioTrack route</string>
+    <string name="signal_config">Configured effects</string>
+    <string name="signal_exact">Unchanged PCM sent to %1$s · %2$s kHz · %3$s bit</string>
+    <string name="lens_title">Liquid Glass</string>
+    <string name="lens_recovery">Visual effects paused for this launch. You can turn them off in Customization → Blur.</string>
+    <string name="lens_edge">Progressive header blur</string>
+    <string name="lens_bar_fade">Bar gradient</string>
+    <string name="lens_help">Header blur works with or without Liquid Glass.</string>
+    <string name="lens_unavailable">These effects require Blur, Android 12 or later and hardware acceleration.</string>
+    <string name="lens_module">Use the standard material to enable Liquid Glass. Header blur is still available.</string>
+    <string name="lens_refraction_api">Refraction requires Android 13 or later. Performance is active on this device.</string>
+    <string name="lens_soft">Performance</string>
+    <string name="lens_deep">Liquid Glass · Refraction</string>
+    <string name="lens_restore">Restore previous material</string>
+    <string name="signal_simulation">Simulation</string>
+    <string name="signal_changed">PCM changed before output to %1$s</string>
+    <string name="look_changes">Requested appearance settings</string>
+    <string name="signal_default_rate">Android default rate</string>
+    <string name="signal_volume">Configured player volume</string>
+    <string name="signal_end">Bit accuracy after the device</string>
+    <string name="ceiling_preference">Preferred stream · depends on availability</string>
+    <string name="ceiling_title">BitChord · streaming by network</string>
+    <string name="ceiling_wifi">Unmetered network</string>
+    <string name="ceiling_data">Metered network</string>
+    <string name="ceiling_opus">OPUS classic · use provider settings</string>
+    <string name="ceiling_low">Low · YouTube Music at low quality</string>
+    <string name="ceiling_medium">Medium · YouTube Music only</string>
+    <string name="ceiling_high">High · YouTube Music, JioSaavn and Apple Music AAC</string>
+    <string name="ceiling_lossless">Allow lossless (default) · enabled sources in your order</string>
+    <string name="ceiling_empty">No eligible source. Change the limit or enable a provider.</string>
+    <string name="ceiling_help">Applies to new automatic streams. Auto requests the best YouTube format above Low. Lower manual settings and Data Saver still apply. Lossless depends on the source. Check the playing track in stream info.</string>
+</resources>

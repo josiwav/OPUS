@@ -28,6 +28,8 @@ internal class UsbPass private constructor(
     // samples sit at the top of the slot, so a 24-bit dac in a 4-byte slot gets the song's bits unchanged
     override val bits = plan.subslot * 8
     val validBits = plan.bitResolution
+    override val significantBits get() = validBits
+    override val readyToReport get() = !unplugged
     override val capacityFrames: Long = PassNative.usbCapacity(handle).toLong()
 
     private val transfer = UsbTransfer { type, request, value, index, data ->

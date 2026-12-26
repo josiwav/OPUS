@@ -96,10 +96,9 @@ object DeviceMusicScanner {
                         MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
                     }
                     while (cursor.moveToNext()) {
-                        // wma, aiff and the like would come in and never play, so they aren't offered
-                        if (!LocalFileNames.canPlay(cursor.getString(nameColumn).orEmpty(), cursor.getString(mimeColumn))) continue
                         val id = cursor.getLong(idColumn)
                         val uri = ContentUris.withAppendedId(collection, id)
+                        if (!LocalFileNames.canImport(context, uri, cursor.getString(nameColumn).orEmpty(), cursor.getString(mimeColumn))) continue
                         // also skip if already imported under the generic external volume URI
                         val externalUri = ContentUris.withAppendedId(externalBase, id).toString()
                         if (externalUri in seenUris || !seenUris.add(uri.toString())) continue

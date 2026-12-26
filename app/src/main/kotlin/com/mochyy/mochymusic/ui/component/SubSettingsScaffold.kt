@@ -143,6 +143,7 @@ fun SubSettingsScaffold(
         snapshotFlow { collapse.value < 0.5f }.collect { opened -> if (opened) searchOverlayVisible = false }
     }
 
+    val controlGlass = rememberControlBackdrop()
     val pageColor = OpusBackground
     Box(
         modifier = modifier.fillMaxSize()
@@ -151,6 +152,7 @@ fun SubSettingsScaffold(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .captureControlBackdrop(controlGlass)
                 .verticalScroll(scrollState)
                 .padding(horizontal = PagePadding)
         ) {
@@ -171,7 +173,18 @@ fun SubSettingsScaffold(
             Spacer(modifier = Modifier.height(bottomInset.calculateBottomPadding() + 24.dp))
         }
 
-        Box(
+        val edge = controlGlass?.topEdge
+        if (edge != null) {
+            val expanded = totalHeaderHeight + if (searchBar != null) SearchBarHeight else 0.dp
+            val travel = with(androidx.compose.ui.platform.LocalDensity.current) {
+                (expanded - collapsedBarY - BackButtonSize).toPx()
+            }
+            TopFadeBlur(
+                edge, pageColor, Modifier.height(expanded),
+                collapsedByPx = { travel * collapseProgress.coerceIn(0f, 1f) },
+                opacity = { collapseProgress },
+            )
+        } else Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(totalHeaderHeight)
@@ -203,7 +216,7 @@ fun SubSettingsScaffold(
                     .padding(top = HeaderTopPadding)
                     .size(BackButtonSize)
                     .clip(CircleShape)
-                    .background(opusColor(Color(0xFF2C2C2E), OpusPanel))
+                    .controlGlass(Modifier.background(opusColor(Color(0xFF2C2C2E), OpusPanel)), controlGlass)
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {

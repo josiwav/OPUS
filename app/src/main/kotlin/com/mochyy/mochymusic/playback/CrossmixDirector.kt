@@ -364,10 +364,8 @@ class CrossmixDirector(
                 // an album that runs straight from one track into the next is already continuous: any
                 // mix would only break it, so it plays gapless as recorded
                 val album = host.albumOf(outgoing.currentMediaItemIndex)
-                if (album != null && album == host.albumOf(nextIndex) && outAnalysis != null && inAnalysis != null &&
-                    outAnalysis.complete && outAnalysis.trailingSilenceStartMs >= durationMs - SeamlessMs &&
-                    inAnalysis.leadingSilenceEndMs <= SeamlessMs
-                ) {
+                val tail = outAnalysis?.takeIf { it.complete }?.let { durationMs - it.trailingSilenceStartMs }
+                if (preserveBoundary(album, host.albumOf(nextIndex), tail, inAnalysis?.leadingSilenceEndMs)) {
                     report("Continuous album: playing straight through", quietWhileMixing = true)
                     return
                 }
@@ -961,7 +959,6 @@ class CrossmixDirector(
         /** a speed this far off the one asked for means the phone didn't take it */
         const val SpeedRefusedTolerance = 0.002f
         /** this little silence at a track boundary or less: the two run into each other */
-        const val SeamlessMs = 400L
         /** the test jump lands this long before the next song is prepared */
         const val TestRunUpMs = 4_000.0
 
