@@ -33,6 +33,7 @@ adb shell input keyevent 82
 adb install -g export/OPUS-Experimental.apk
 adb shell run-as "$pkg" mkdir -p no_backup files/datastore
 adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
+source tools/ia2-modern-fixture.sh
 failures=0
 for scenario in Frost Soft Deep Soft-edge Deep-edge Deep-recovery; do
   mode=${scenario%%-*}
@@ -53,21 +54,31 @@ sys.stdout.buffer.write(pref("setupCompleted", b"\x08\x01") +
                         pref("miniPlayerLens",field(5,sys.argv[1].encode())) +
                         pref("liquidTopFade",bytes([8,int(sys.argv[2].endswith("-edge"))])))
 PY
-  adb exec-in run-as "$pkg" tee files/datastore/settings.preferences_pb < "$RUNNER_TEMP/test.pb" >/dev/null
+  adb shell -T run-as "$pkg" tee files/datastore/settings.preferences_pb < "$RUNNER_TEMP/test.pb" >/dev/null
+  adb shell -T run-as "$pkg" cat files/datastore/settings.preferences_pb | cmp - "$RUNNER_TEMP/test.pb"
+  if [[ $scenario == Soft-edge ]]; then
+    # Cover the mini player and the top fade together on a compact viewport.
+    source tools/ia2-queue-fixture.sh
+    adb shell wm size 1080x1340
+  fi
   if [[ $scenario == *-recovery ]]; then
     adb shell run-as "$pkg" touch "no_backup/starting-glass-$effective"
   fi
   for attempt in 1 2; do
     adb logcat -c
     adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$pkg/com.mochyy.mochymusic.MainActivity" || true
-    sleep 10
-    adb shell input swipe 520 1500 520 440 460
+    sleep 12
+    adb shell input swipe 520 950 520 190 460
     sleep 2
     adb logcat -d -s OpusGlass:I > "$RUNNER_TEMP/glass.log"
     expected="Active $effective"
     if [[ $scenario == *-recovery && $attempt == 1 ]]; then expected=Recovery; fi
     adb shell dumpsys activity activities > "$RUNNER_TEMP/activity"
     check_material() {
+      if [[ $scenario == *-edge || $scenario == *-recovery ]]; then
+        adb shell dumpsys media_session > "$RUNNER_TEMP/session"
+        grep -q IA2Fixture "$RUNNER_TEMP/session" || { echo "::error::Queue unconfirmed $scenario"; return 1; }
+      fi
       if [[ $mode == Frost || $expected == Recovery ]]; then
         if [[ $expected == Recovery ]]; then grep -Fq Recovery "$RUNNER_TEMP/glass.log" || return 1; fi
         ! grep -Eq 'Backdrop drawn|Edge drawn' "$RUNNER_TEMP/glass.log"

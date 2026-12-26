@@ -6,6 +6,7 @@ on:
       - '.github/workflows/ia2-experimental.yml'
       - 'app/**'
       - 'tools/ia2-glass-start.sh'
+      - 'tools/ia2-*-fixture.sh'
       - '.github/workflows/ia2-glass-test.yml'
 permissions:
   contents: read
