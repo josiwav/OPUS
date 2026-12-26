@@ -17,19 +17,15 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,7 +61,6 @@ import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSquircle
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.SquircleShape
 import com.mochyy.mochymusic.ui.theme.opusColor
-import kotlin.math.ceil
 
 /** The services the banner flows past - the ones an account can be imported from. */
 private val BannerServices = listOf(
@@ -207,46 +202,31 @@ private fun ImportPromoBanner(onClick: () -> Unit, onDismiss: (() -> Unit)? = nu
     }
 }
 
-/**
- * The services' icons in a row that carries on past both edges of the card, moving left for ever.
- * One set of icons is its own period, so the row is several sets wide and slides one set's width
- * before starting over - with no way to see where it did.
- *
- * Moved in a graphics layer from an infinite transition read there, so it costs a redraw a frame
- * and no recomposition; it stops with the banner, which leaves composition as it scrolls away.
- */
+/** Each service wraps only after its trailing edge has left the visible strip. */
 @Composable
 private fun ProviderMarquee(modifier: Modifier = Modifier) {
-    val tile = 25.dp
-    val gap = 6.dp
-    val setWidth = (tile + gap) * BannerServices.size
-    val setPx = with(LocalDensity.current) { setWidth.toPx() }
-
+    val tile = 56.dp
     val travel = rememberInfiniteTransition(label = "providerMarquee").animateFloat(
         initialValue = 0f,
-        targetValue = setPx,
+        targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(MarqueeMsPerIcon * BannerServices.size, easing = LinearEasing)),
         label = "providerMarqueeTravel",
     )
-
-    // moves for as long as the Library is open: bounded, that repaints the strip and not the whole
-    // screen and both glass bars on every frame
-    BoxWithConstraints(modifier = modifier.fillMaxWidth().height(tile).clipToBounds().damageBoundary()) {
-        // Enough sets to cover the card plus the one that slides out of view.
-        val sets = ceil(maxWidth / setWidth).toInt() + 1
-        Row(
-            modifier = Modifier
-                .wrapContentWidth(align = Alignment.Start, unbounded = true)
-                .graphicsLayer { translationX = -travel.value },
-            horizontalArrangement = Arrangement.spacedBy(gap),
-        ) {
-            repeat(sets) {
-                BannerServices.forEach { service ->
-                    ProviderSquircle(service, size = tile)
-                }
-            }
+    BoxWithConstraints(modifier.fillMaxWidth().height(tile).clipToBounds().damageBoundary()) {
+        val period = with(LocalDensity.current) {
+            maxOf(maxWidth.toPx() + tile.roundToPx(), (tile + 14.dp).toPx() * BannerServices.size)
+        }
+        BannerServices.forEachIndexed { index, service ->
+            ProviderSquircle(service, size = tile, modifier = Modifier.align(Alignment.CenterStart).graphicsLayer {
+                translationX = providerPosition(index, travel.value, period, size.width)
+            })
         }
     }
+}
+
+internal fun providerPosition(index: Int, travel: Float, period: Float, width: Float): Float {
+    val left = ((index.toFloat() / BannerServices.size - travel + 1f) % 1f) * period
+    return if (left >= period - width) left - period else left
 }
 
 /** The banner while an import runs: a white bar and what it is doing. */

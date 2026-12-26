@@ -130,6 +130,7 @@ fun LibraryHomeScreen(
     }
 
     val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
+    val canDismiss by rememberPreference(com.mochyy.mochymusic.constants.PlaylistImportedKey, defaultValue = false)
     val (hideImportBanner, onHideImportBannerChange) = rememberPreference(HideLibraryImportBannerKey, defaultValue = false)
 
     var query by remember { mutableStateOf(TextFieldValue()) }
@@ -228,13 +229,13 @@ fun LibraryHomeScreen(
                         playlists = playlists.size,
                         playlistCovers = playlists.take(2).flatMap { it.thumbnails },
                         likedSongs = likedSongs,
-                        importBanner = if (!hideImportBanner || importProgress.isRunning) {
+                        importBanner = if (!canDismiss || !hideImportBanner || importProgress.isRunning) {
                             {
                                 LibraryImportBanner(
                                     progress = importProgress,
                                     onOpenSheet = openImportSheet,
                                     onOpenProgress = openImportProgress,
-                                    onDismiss = { onHideImportBannerChange(true) },
+                                    onDismiss = if (canDismiss) ({ onHideImportBannerChange(true) }) else null,
                                     modifier = Modifier.padding(horizontal = SearchHorizontalPadding),
                                 )
                             }
@@ -246,30 +247,18 @@ fun LibraryHomeScreen(
                         navController = navController,
                     )
                     item(key = "library_shortcuts") {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding).padding(top = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding).padding(top = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                OpusLibraryShortcut(
-                                    R.drawable.history, stringResource(R.string.history),
-                                    { tab = LibraryTab.History }, Modifier.weight(1f),
-                                )
-                                OpusLibraryShortcut(
-                                    R.drawable.download, stringResource(R.string.lib_transfer_download_title),
-                                    { openTransfer(TransferKind.Downloads) }, Modifier.weight(1f),
-                                )
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                OpusLibraryShortcut(
-                                    R.drawable.playlist_add, stringResource(R.string.import_playlist),
-                                    openImportSheet, Modifier.weight(1f),
-                                )
-                                OpusLibraryShortcut(
-                                    R.drawable.podium_note, stringResource(R.string.library_tab_local),
-                                    { tab = LibraryTab.Local }, Modifier.weight(1f), showChevron = true,
-                                )
-                            }
+                            OpusLibraryShortcut(
+                                R.drawable.history, stringResource(R.string.history),
+                                { tab = LibraryTab.History }, Modifier.weight(1f),
+                            )
+                            OpusLibraryShortcut(
+                                R.drawable.podium_note, stringResource(R.string.opus_vintage_local_music),
+                                { tab = LibraryTab.Local }, Modifier.weight(1f), showChevron = true,
+                            )
                         }
                     }
                 }

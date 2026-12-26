@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -155,7 +154,9 @@ internal fun PlaylistSideBySide(
                         SideCover(coverUrl = coverUrl, cover = cover, background = background, vintageField = fieldUrl != null)
                     }
                 }
-                LazyColumn(
+                CollectionList(
+                    artwork = !coverFillsViewport && (field != null || ambientColors.value.isNotEmpty()),
+                    coverWidth = coverWidth,
                     state = lazyListState,
                     contentPadding = PaddingValues(
                         start = if (coverFillsViewport) 0.dp else coverWidth,

@@ -3,6 +3,10 @@
 package com.mochyy.mochymusic.importer
 
 import android.content.Context
+import androidx.datastore.preferences.core.edit
+import com.mochyy.mochymusic.constants.PlaylistImportedKey
+import com.mochyy.mochymusic.utils.dataStore
+import kotlinx.coroutines.ensureActive
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.ImportSession
 import com.mochyy.mochymusic.extensions.isUserLoggedIn
@@ -51,6 +55,14 @@ class MusicImportService @Inject constructor(
 
     val isRunning: Boolean get() = runningJob?.isActive == true
 
+    // Read legacy imports once, before any new run can write partial rows.
+    private val previousImports = importScope.launch {
+        if (context.dataStore.data.first()[PlaylistImportedKey] == null) {
+            val imported = database.importedPlaylists().first().any { it.lastSyncedAt != null }
+            context.dataStore.edit { if (it[PlaylistImportedKey] == null) it[PlaylistImportedKey] = imported }
+        }
+    }
+
     /** starts an import in the background; false if one is already running */
     fun startImport(parsed: ParsedImport, options: ImportOptions = ImportOptions()): Boolean {
         if (isRunning) return false
@@ -58,8 +70,11 @@ class MusicImportService @Inject constructor(
         _progress.value = ImportProgress(isRunning = true, totalTracks = parsed.totalSongs, source = parsed.provider)
         runningJob = importScope.launch {
             try {
+                previousImports.join()
                 steps.sessionId = database.insert(ImportSession(source = steps.source.key, startedAt = LocalDateTime.now()))
-                steps.runImport(parsed, options)
+                val playlistImported = steps.runImport(parsed, options)
+                ensureActive()
+                if (playlistImported) context.dataStore.edit { it[PlaylistImportedKey] = true }
                 _progress.update { it.copy(isRunning = false, isDone = true, currentLabel = "") }
                 val done = _progress.value
                 ImportNotices.importFinished(context, done.matchedTracks, done.totalTracks)

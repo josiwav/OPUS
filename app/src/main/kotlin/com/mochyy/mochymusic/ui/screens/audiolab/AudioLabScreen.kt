@@ -289,7 +289,7 @@ private fun BigHubCard(
         modifier = modifier
             .pressBounce(interaction, pressedScale = 0.98f)
             .clickable(interaction, null, onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 11.dp),
+            .padding(horizontal = 11.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -297,9 +297,8 @@ private fun BigHubCard(
             Icon(painterResource(R.drawable.podium_chevron_right), null, tint = OpusForeground, modifier = Modifier.size(13.dp))
         }
         StatusLine(status, on)
-        Spacer(Modifier.height(3.dp))
         Box(
-            Modifier.fillMaxWidth().height(108.dp).clip(stageShape)
+            Modifier.fillMaxWidth().height(85.dp).clip(stageShape)
                 .background(SettingsAppearance.field)
                 .border(1.dp, SettingsAppearance.divider, stageShape)
                 .damageBoundary(),
@@ -390,9 +389,9 @@ private fun BoxScope.EqualizerSketch(eq: EqSettings) {
             last[0] = t
         }
         val step = size.width.coerceAtMost(size.height * 1.65f) * 0.29f
-        val top = 4.dp.toPx()
+        val top = 11.dp.toPx()
         val bottom = size.height - top
-        val radius = 7.dp.toPx()
+        val handle = Size(21.dp.toPx(), 12.dp.toPx())
         for (index in 0..2) {
             val gain = when (index) {
                 0 -> low
@@ -407,9 +406,18 @@ private fun BoxScope.EqualizerSketch(eq: EqSettings) {
             }
             val fraction = (resting - gain / 25f + level.punch * 0.04f * sin(t * 9f + index * 2f)).coerceIn(0.15f, 0.85f)
             val y = top + (bottom - top) * fraction
-            drawLine(stroke, Offset(x, top), Offset(x, bottom), 2.dp.toPx(), StrokeCap.Round)
-            drawCircle(fill, radius, Offset(x, y))
-            drawCircle(stroke, radius, Offset(x, y), style = Stroke(2.dp.toPx()))
+            drawLine(stroke.copy(alpha = 0.36f), Offset(x, top), Offset(x, bottom), 3.dp.toPx(), StrokeCap.Round)
+            drawLine(stroke, Offset(x, y), Offset(x, bottom), 3.dp.toPx(), StrokeCap.Round)
+            for (tick in 0..6) {
+                val mark = top + (bottom - top) * tick / 6f
+                val length = if (tick == 3) 6.dp.toPx() else 3.dp.toPx()
+                val right = x - 14.dp.toPx()
+                drawLine(stroke.copy(alpha = 0.6f), Offset(right - length, mark), Offset(right, mark), 1.dp.toPx())
+            }
+            val origin = Offset(x - handle.width / 2, y - handle.height / 2)
+            drawRoundRect(fill, origin, handle, CornerRadius(4.dp.toPx()))
+            drawRoundRect(stroke, origin, handle, CornerRadius(4.dp.toPx()), style = Stroke(1.6.dp.toPx()))
+            drawLine(stroke, Offset(x - 5.dp.toPx(), y), Offset(x + 5.dp.toPx(), y), 2.dp.toPx(), StrokeCap.Round)
         }
     }
 }
@@ -467,48 +475,71 @@ private fun BoxScope.QualitySketch(quality: AudioQuality, firstProvider: String?
     }
     val resolution by animateFloatAsState(fine, tween(600), label = "res")
     val sketch = Sketch
-    Canvas(Modifier.fillMaxHeight().width(80.dp).align(Alignment.CenterEnd).padding(end = 6.dp)) {
-        val step = (5f - 3.6f * resolution).dp.toPx()
-        val levels = (3 + 12 * resolution).roundToInt()
-        var x = 0f
-        while (x < size.width) {
-            val p = x / size.width
-            val a = (0.35f + 0.35f * sin(p * 23f) + 0.3f * sin(p * 57f + 1f)).coerceIn(0f, 1f) * (1f - p * 0.6f)
-            val q = (a * levels).roundToInt() / levels.toFloat()
-            val half = q * size.height * 0.32f
-            drawLine(sketch, Offset(x, size.height / 2 - half), Offset(x, size.height / 2 + half), (step * 0.55f).coerceAtLeast(1.dp.toPx()))
-            x += step
+    Canvas(Modifier.fillMaxSize().padding(horizontal = 7.dp, vertical = 5.dp)) {
+        val count = 9 + 2 * (resolution * 6).roundToInt()
+        val step = size.width / count
+        val pen = step * 0.54f
+        repeat(count) { index ->
+            val x = (index + 0.5f) * step
+            val phase = x / size.width
+            val envelope = sin(phase * kotlin.math.PI.toFloat())
+            val pulse = 0.58f + 0.28f * sin(phase * 21f) + 0.14f * sin(phase * 38f)
+            val half = (0.02f + 0.45f * envelope * pulse) * size.height
+            drawLine(sketch, Offset(x, center.y - half), Offset(x, center.y + half), pen, StrokeCap.Round)
         }
     }
 }
 
-/** a usb-c plug on its cable, brighter while a dac is plugged in */
+/** A wired signal from a plug to the output node. */
 @Composable
 private fun BoxScope.PassSketch(plugged: Boolean) {
     val on by animateFloatAsState(if (plugged) 1f else 0.4f, tween(400), label = "plug")
     val sketch = Sketch
-    Canvas(Modifier.fillMaxHeight().width(56.dp).align(Alignment.CenterEnd).padding(end = 7.dp, top = 5.dp, bottom = 5.dp)) {
-        val mid = size.height / 2f
+    Canvas(Modifier.fillMaxSize().padding(horizontal = 7.dp, vertical = 6.dp)) {
+        val w = size.width
+        val h = size.height
         val color = sketch.copy(alpha = on)
-        val head = Size(size.width * 0.18f, size.height * 0.36f)
-        drawRoundRect(color, Offset(0f, mid - head.height / 2f), head, CornerRadius(1.5.dp.toPx()), style = Stroke(1.6.dp.toPx()))
-        val body = Size(size.width * 0.42f, size.height * 0.62f)
-        drawRoundRect(color, Offset(head.width, mid - body.height / 2f), body, CornerRadius(4.dp.toPx()), style = Stroke(2.dp.toPx()))
-        drawLine(color, Offset(head.width + body.width, mid), Offset(size.width, mid), 2.dp.toPx(), StrokeCap.Round)
+        val pen = 1.9.dp.toPx()
+        val line = Stroke(pen, cap = StrokeCap.Round)
+        drawRoundRect(color, Offset(w * 0.03f, h * 0.42f), Size(w * 0.16f, h * 0.26f),
+            CornerRadius(1.dp.toPx()), style = line)
+        drawRoundRect(color, Offset(w * 0.19f, h * 0.28f), Size(w * 0.25f, h * 0.54f),
+            CornerRadius(3.dp.toPx()), style = line)
+        drawPath(Path().apply {
+            moveTo(w * 0.44f, h * 0.55f)
+            cubicTo(w * 0.68f, h * 0.55f, w * 0.53f, h * 0.25f, w * 0.77f, h * 0.25f)
+        }, color, style = line)
+        drawCircle(color, h * 0.14f, Offset(w * 0.85f, h * 0.25f), style = line)
+        repeat(3) { i ->
+            val x = w * (0.71f + 0.09f * i)
+            val half = h * (if (i == 1) 0.17f else 0.08f)
+            drawLine(color, Offset(x, h * 0.75f - half), Offset(x, h * 0.75f + half), pen, StrokeCap.Round)
+        }
     }
 }
 
-/** two songs' volumes crossing */
+/** The two overlapping gain envelopes of a crossfade. */
 @Composable
 private fun BoxScope.TransitionSketch(active: Boolean) {
     val on by animateFloatAsState(if (active) 1f else 0.4f, tween(400), label = "t")
     val sketch = Sketch
-    Canvas(Modifier.fillMaxHeight().width(48.dp).align(Alignment.CenterEnd).padding(end = 7.dp, top = 6.dp, bottom = 6.dp)) {
+    Canvas(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp)) {
         val w = size.width
         val h = size.height
-        val out = Path().apply { moveTo(0f, 0f); cubicTo(w * 0.5f, 0f, w * 0.5f, h, w, h) }
-        val inn = Path().apply { moveTo(0f, h); cubicTo(w * 0.5f, h, w * 0.5f, 0f, w, 0f) }
-        drawPath(out, sketch.copy(alpha = on), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
-        drawPath(inn, sketch.copy(alpha = on), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+        val color = sketch.copy(alpha = on)
+        for (incoming in listOf(false, true)) {
+            val start = if (incoming) h else 0f
+            val end = h - start
+            val curve = Path().apply {
+                moveTo(0f, start)
+                cubicTo(w * 0.48f, start, w * 0.52f, end, w, end)
+            }
+            drawPath(curve, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+            curve.lineTo(w, h)
+            curve.lineTo(0f, h)
+            curve.close()
+            drawPath(curve, color.copy(alpha = on * 0.19f))
+            drawCircle(color, 2.5.dp.toPx(), Offset(if (incoming) w else 0f, 0f))
+        }
     }
 }

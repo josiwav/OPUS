@@ -160,6 +160,7 @@ fun SearchSidePane(
             },
         ) {
             SearchField(
+                fieldShape = SearchCardShape,
                 value = query,
                 onValueChange = onQueryChange,
                 onSearch = commit,

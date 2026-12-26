@@ -85,7 +85,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -640,7 +639,8 @@ fun PlaylistDetailScaffold(
                 )
             }
 
-            LazyColumn(
+            CollectionList(
+                artwork = !coverFillsViewport && (hasArtworkBackground || headerArtworkUrl != null || presentation == CollectionPresentation.Songs),
                 state = lazyListState,
                 contentPadding = if (albumHeaderInset == 0.dp) listPadding else PaddingValues(
                     start = listPadding.calculateStartPadding(layoutDirection),

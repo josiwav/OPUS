@@ -444,6 +444,7 @@ fun ArtistScreen(
                             Spacer(Modifier.height(14.dp))
                             val isThisQueue = name.isNotEmpty() && queueTitleState.value == name
                             ArtistActions(
+                                albumControls = true,
                                 isPlaying = isThisQueue && isPlayingState.value,
                                 liked = liked,
                                 subscribed = subscribed,

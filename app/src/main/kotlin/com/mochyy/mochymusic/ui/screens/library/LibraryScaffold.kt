@@ -119,6 +119,7 @@ internal fun LibraryRootScaffold(
             trailingWidth = trailingWidth,
         ) {
             SearchField(
+                fieldShape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape,
                 value = query,
                 onValueChange = onQueryChange,
                 onSearch = {},

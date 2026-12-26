@@ -94,6 +94,8 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 val SearchHorizontalPadding = 24.dp
 
 val SearchFieldHeight = 48.dp
+internal val SearchCardShape
+    get() = RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius.coerceIn(0.dp, 16.dp))
 
 val AvatarSize = 36.dp
 

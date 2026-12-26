@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.datastore.preferences.core.edit
+import com.mochyy.mochymusic.constants.PlaylistImportedKey
+import com.mochyy.mochymusic.utils.dataStore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +36,7 @@ fun ImportPlaylistDialog(
     /** The YouTube playlist being copied, so the copy can be re-synced with it later. */
     sourcePlaylistId: String? = null,
 ) {
+    val context = LocalContext.current
     val database = LocalDatabase.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -58,6 +63,7 @@ fun ImportPlaylistDialog(
                             sourcePlaylistId?.let {
                                 PlaylistSourceRecord(database).rememberYouTubeCopy(newPlaylist.id, it, importedSongIds)
                             }
+                            if (importedSongIds.isNotEmpty()) context.dataStore.edit { it[PlaylistImportedKey] = true }
                         }
 
                         newPlaylist.id

@@ -308,6 +308,7 @@ fun SearchScreen(
             },
         ) {
             SearchField(
+                fieldShape = SearchCardShape,
                 value = query,
                 onValueChange = { query = it },
                 onSearch = commit,

@@ -1405,6 +1405,7 @@ val ForceYtBackdropBlur1500Key = booleanPreferencesKey("forceYtBackdropBlur1500"
 val OfflineModeKey = booleanPreferencesKey("offlineMode")
 val DisableAiFilterKey = booleanPreferencesKey("disableAiFilter")
 val SetupImportCompletedKey = booleanPreferencesKey("setupImportCompleted")
+val PlaylistImportedKey = booleanPreferencesKey("playlistImportedSuccessfully")
 val HideLibraryImportBannerKey = booleanPreferencesKey("hideLibraryImportBanner")
 
 val LastKnownVersionNameKey = stringPreferencesKey("lastKnownVersionName")

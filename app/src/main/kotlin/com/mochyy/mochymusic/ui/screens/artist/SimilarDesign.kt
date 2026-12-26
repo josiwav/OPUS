@@ -55,7 +55,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import com.mochyy.mochymusic.ui.component.detail.CollectionList
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
@@ -292,7 +292,8 @@ internal fun SimilarPage(
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val screenWidth = maxWidth
-                LazyColumn(
+                CollectionList(
+                    artwork = hasArtwork,
                     state = listState,
                     contentPadding = PaddingValues(top = if (searching) searchPadding else 0.dp, bottom = bottom),
                     modifier = Modifier.fillMaxSize().clipBehindSelection(searching) { searchBarHeight },
@@ -312,7 +313,7 @@ internal fun SimilarPage(
                         item(key = "loading") {
                             Column(modifier = Modifier.padding(top = 20.dp)) { PlaylistTrackBones(rows = 6) }
                         }
-                        return@LazyColumn
+                        return@CollectionList
                     }
 
                     if (visible.artists.isNotEmpty()) {

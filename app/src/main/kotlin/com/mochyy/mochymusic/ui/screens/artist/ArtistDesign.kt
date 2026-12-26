@@ -107,6 +107,7 @@ import com.mochyy.mochymusic.ui.component.detail.CircleAction
 import com.mochyy.mochymusic.ui.component.detail.PillContent
 import com.mochyy.mochymusic.ui.component.detail.PillFill
 import com.mochyy.mochymusic.ui.component.detail.PlayPill
+import com.mochyy.mochymusic.ui.component.detail.LocalCollectionActions
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
 import com.mochyy.mochymusic.ui.component.detail.PlaylistStatsStyle
 import com.mochyy.mochymusic.ui.component.detail.PlaylistTracking
@@ -427,42 +428,53 @@ internal fun ArtistActions(
     modifier: Modifier = Modifier,
     shuffleSelected: Boolean = false,
     onShuffle: (() -> Unit)? = null,
+    albumControls: Boolean = false,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-        if (showSubscribe) {
-            CircleAction(
-                icon = if (isPlaying) R.drawable.podium_pause else R.drawable.podium_play,
-                contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                onClick = onPlay,
-            )
-        } else {
-            PlayPill(isPlaying = isPlaying, onClick = onPlay)
-        }
-        Spacer(Modifier.width(if (showSubscribe) 4.dp else 9.dp))
-        if (onShuffle != null) {
-            CircleAction(
-                icon = R.drawable.podium_shuffle,
-                contentDescription = stringResource(if (shuffleSelected) R.string.action_shuffle_off else R.string.action_shuffle_on),
-                onClick = onShuffle,
-                spinOnClick = true,
-                selected = shuffleSelected,
-                isToggle = true,
-            )
-            Spacer(Modifier.width(if (showSubscribe) 4.dp else 9.dp))
-        }
-        CircleAction(
-            icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-            contentDescription = stringResource(if (liked) R.string.liked else R.string.like),
-            onClick = onLike,
-        )
-        AnimatedVisibility(
-            visible = showSubscribe,
-            enter = expandHorizontally(spring(dampingRatio = 0.8f, stiffness = 420f)) + fadeIn(tween(160)),
-            exit = shrinkHorizontally(tween(180)) + fadeOut(tween(120)),
+    androidx.compose.runtime.CompositionLocalProvider(LocalCollectionActions provides albumControls) {
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = modifier,
+            itemVerticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row {
-                Spacer(Modifier.width(9.dp))
-                SubscribePill(subscribed = subscribed == true, onClick = onSubscribe)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (showSubscribe && !albumControls) {
+                    CircleAction(
+                        icon = if (isPlaying) R.drawable.podium_pause else R.drawable.podium_play,
+                        contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
+                        onClick = onPlay,
+                    )
+                } else {
+                    PlayPill(isPlaying = isPlaying, onClick = onPlay)
+                }
+                Spacer(Modifier.width(if (showSubscribe && !albumControls) 4.dp else 9.dp))
+                if (onShuffle != null) {
+                    CircleAction(
+                        icon = R.drawable.podium_shuffle,
+                        contentDescription = stringResource(if (shuffleSelected) R.string.action_shuffle_off else R.string.action_shuffle_on),
+                        onClick = onShuffle,
+                        spinOnClick = true,
+                        selected = shuffleSelected,
+                        isToggle = true,
+                    )
+                    Spacer(Modifier.width(if (showSubscribe && !albumControls) 4.dp else 9.dp))
+                }
+                CircleAction(
+                    icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
+                    contentDescription = stringResource(if (liked) R.string.liked else R.string.like),
+                    onClick = onLike,
+                    selected = albumControls && liked,
+                    isToggle = albumControls,
+                )
+            }
+            AnimatedVisibility(
+                visible = showSubscribe,
+                enter = expandHorizontally(spring(dampingRatio = 0.8f, stiffness = 420f)) + fadeIn(tween(160)),
+                exit = shrinkHorizontally(tween(180)) + fadeOut(tween(120)),
+            ) {
+                Row {
+                    Spacer(Modifier.width(9.dp))
+                    SubscribePill(subscribed = subscribed == true, onClick = onSubscribe)
+                }
             }
         }
     }

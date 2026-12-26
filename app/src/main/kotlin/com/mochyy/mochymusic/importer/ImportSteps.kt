@@ -51,7 +51,7 @@ internal class ImportSteps(
     /** a matcher for one run: it uses the versions the user picked and notes what it finds */
     fun newMatcher() = TrackMatcher(ImportMatches.get(context), source)
 
-    suspend fun runImport(parsed: ParsedImport, options: ImportOptions) {
+    suspend fun runImport(parsed: ParsedImport, options: ImportOptions): Boolean {
         val matcher = newMatcher()
         val signedIn = context.isUserLoggedIn()
         val keepOffYouTube = context.dataStore.get(YtExcludeImportsKey, false)
@@ -60,10 +60,14 @@ internal class ImportSteps(
         if (parsed.likedSongs.isNotEmpty()) importLiked(matcher, parsed.likedSongs, mirror)
         if (parsed.librarySongs.isNotEmpty()) importLibrarySongs(matcher, parsed.librarySongs)
 
+        var playlistImported = false
         for ((name, tracks) in parsed.playlists) {
             coroutineContext.ensureActive()
-            importPlaylist(matcher, name, tracks, parsed.playlistCovers[name], parsed.playlistOrigins[name], mirror, signedIn)
+            if (importPlaylist(matcher, name, tracks, parsed.playlistCovers[name], parsed.playlistOrigins[name], mirror, signedIn)) {
+                playlistImported = true
+            }
         }
+        return playlistImported
     }
 
     private suspend fun importLiked(matcher: TrackMatcher, tracks: List<ImportedTrack>, mirror: Boolean) {
@@ -139,7 +143,7 @@ internal class ImportSteps(
         origin: PlaylistOrigin?,
         mirror: Boolean,
         signedIn: Boolean,
-    ) {
+    ): Boolean {
         // importing a playlist again tops up the copy made last time instead of duplicating it
         record.existingCopy(source, name, origin)?.let { existing ->
             // topping up one that has no picture of its own: it gets the source's
@@ -149,13 +153,13 @@ internal class ImportSteps(
             val added = topUp(matcher, existing, fresh, signedIn, intoLibrary = true)
             record.remember(source, existing.id, tracks, origin)
             if (existing.browseId == null && mirror && added.isNotEmpty()) mirrorPlaylist(existing.id, name)
-            return
+            return added.isNotEmpty() || fresh.size < tracks.size
         }
 
         val matched = matchAll(matcher, tracks, playlistName = name, label = name).map { it.item }
         val songIds = matched.map { it.id }.distinct()
         // nothing found: don't leave an empty playlist behind (an intentionally empty one has no tracks at all)
-        if (songIds.isEmpty() && tracks.isNotEmpty()) return
+        if (songIds.isEmpty() && tracks.isNotEmpty()) return false
 
         val playlist = PlaylistEntity(
             name = name,
@@ -187,6 +191,7 @@ internal class ImportSteps(
         fileIntoLibrary(songIds)
         progress.update { it.copy(playlistsCreated = it.playlistsCreated + 1) }
         if (mirror) mirrorPlaylist(playlist.id, name)
+        return true
     }
 
     /** tracks a playlist already had count as found, so the progress still reaches the end */

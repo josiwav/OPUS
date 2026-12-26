@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -104,7 +103,7 @@ fun PlaylistSearchBar(
     val foreground = com.mochyy.mochymusic.ui.theme.artworkForeground(fill.copy(alpha = 1f))
     val placeholderColor = foreground.copy(alpha = 0.78f)
     val focusColor = foreground.copy(alpha = 0.42f)
-    val fieldShape = RoundedCornerShape(50)
+    val fieldShape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape
     // the keyboard comes up with the bar, so typing can start straight away
     LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
     Row(

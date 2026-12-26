@@ -427,6 +427,7 @@ fun OnlineSearchResult(
             },
         ) {
             SearchField(
+                fieldShape = SearchCardShape,
                 value = query,
                 onValueChange = { query = it },
                 onSearch = submit,

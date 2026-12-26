@@ -60,7 +60,7 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
  */
 enum class LibraryTab(val labelRes: Int, val shelf: LibraryShelfKind? = null) {
     All(R.string.library_tab_all),
-    Local(R.string.library_tab_local, LibraryShelfKind.Local),
+    Local(R.string.opus_source_local, LibraryShelfKind.Local),
     Cached(R.string.cached_playlist, LibraryShelfKind.Cached),
     History(R.string.history),
     Genres(R.string.library_tab_genres),
@@ -70,6 +70,8 @@ enum class LibraryTab(val labelRes: Int, val shelf: LibraryShelfKind? = null) {
 internal val LibraryActionInk: Color
     @Composable get() = opusColor(Color(0xFF9DC8FF), Color(0xFF2254AB))
 
+internal val libraryFilters = listOf(LibraryTab.All, LibraryTab.Local, LibraryTab.History, LibraryTab.Genres)
+
 @Composable
 fun LibraryTabChips(
     selected: LibraryTab,
@@ -77,9 +79,9 @@ fun LibraryTabChips(
     modifier: Modifier = Modifier,
 ) {
     com.mochyy.mochymusic.ui.screens.search.SearchCategoryRow(
-        categories = LibraryTab.entries.map { stringResource(it.labelRes) },
-        selectedIndex = selected.ordinal,
-        onSelect = { onSelect(LibraryTab.entries[it]) },
+        categories = libraryFilters.map { stringResource(it.labelRes) },
+        selectedIndex = libraryFilters.indexOf(selected),
+        onSelect = { onSelect(libraryFilters[it]) },
         modifier = modifier,
         segmented = true,
     )
