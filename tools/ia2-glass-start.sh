@@ -26,7 +26,11 @@ echo no | avdmanager create avd -n opus_ci --device pixel_5 -k "$image"
 test -f "$ANDROID_AVD_HOME/opus_ci.ini" || { find "$HOME" -name opus_ci.ini 2>/dev/null | sed "s|^|::notice::|"; exit 1; }
 stage=boot
 adb start-server
-emulator -avd opus_ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 -cores 2 -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
+# API 36 SwiftShader exits the host emulator when the edge is drawn.
+# SwANGLE uses a software GLES path. This is only an AVD setting.
+renderer=swiftshader
+if [[ $TEST_API == 36 || $TEST_API == 34 ]]; then renderer=swangle; fi
+emulator -avd opus_ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$renderer" -memory 2048 -cores 2 -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
 trap 'timeout 5 adb emu kill || true' EXIT
 for tick in {1..100}; do
@@ -43,6 +47,7 @@ echo "::notice::Emulator booted"
 # the host CPU, so render a compact 360 x 540dp phone instead of a full Pixel.
 adb shell wm size 720x1080
 adb shell wm density 320
+if [[ $renderer == swangle ]]; then adb shell setprop debug.hwui.renderer skiagl; fi
 adb shell input keyevent 82
 adb install -g export/OPUS-Experimental.apk
 adb shell run-as "$pkg" mkdir -p no_backup files/datastore
@@ -105,7 +110,12 @@ PY
     adb shell dumpsys activity activities > "$RUNNER_TEMP/activity"
     check_material() {
       if [[ $scenario == *-edge || $scenario == *-recovery ]]; then
-        adb shell dumpsys media_session > "$RUNNER_TEMP/session"
+        # Recovery can be reported before the service has restored its MediaSession.
+        for poll in {1..15}; do
+          adb shell dumpsys media_session > "$RUNNER_TEMP/session"
+          if grep -q IA2Fixture "$RUNNER_TEMP/session" || ! same_process; then break; fi
+          sleep 1
+        done
         grep -q IA2Fixture "$RUNNER_TEMP/session" || { echo "::error::Queue unconfirmed $scenario"; return 1; }
       fi
       if [[ $mode == Frost || $expected == Recovery ]]; then
