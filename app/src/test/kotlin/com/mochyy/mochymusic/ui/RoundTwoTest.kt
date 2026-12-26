@@ -3,7 +3,6 @@ package com.mochyy.mochymusic.ui
 import com.mochyy.mochymusic.db.entities.ImportedPlaylist
 import com.mochyy.mochymusic.importer.ImportSource
 import com.mochyy.mochymusic.importer.wasImportedByUser
-import com.mochyy.mochymusic.ui.component.detail.collectionFadeStart
 import com.mochyy.mochymusic.ui.screens.library.LibraryTab
 import com.mochyy.mochymusic.ui.screens.library.libraryFilters
 import com.mochyy.mochymusic.ui.screens.library.providerPeriod
@@ -47,12 +46,6 @@ class RoundTwoTest {
                 assertTrue(cycle.flatMap { listOf(it[i], it[i] + period) }.any { it in width - 1f..width })
                 assertTrue(cycle.none { it[i] >= 0 && it[i] + period + tile <= width })
             }
-        }
-    }
-
-    @Test fun gradientStartsAtTheSameRelativeHeightRegardlessOfContentAndInsets() {
-        for (height in listOf(500, 1000, 1536, 2400)) {
-            assertEquals(height * (1286f / 1536f), collectionFadeStart(height), 0.01f)
         }
     }
 }

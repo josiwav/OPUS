@@ -264,7 +264,7 @@ fun <T> LibraryCollectionPage(
         sharedElementKey = null,
         coverUrl = null,
         headerArtworkUrl = shown?.coverUrl,
-        modifier = Modifier.libraryCollectionBackdrop(design, shown?.coverUrl),
+        indexBackdrop = libraryCollectionBackdrop(design, shown?.coverUrl),
         lazyListState = listState,
         onBackClick = { navController.navigateUp() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)

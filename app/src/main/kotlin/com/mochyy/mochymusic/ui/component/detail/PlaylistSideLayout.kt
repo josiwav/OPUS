@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.component.ArtistArtworkScroll
+import com.mochyy.mochymusic.ui.component.artistArtworkOpacity
 import androidx.compose.foundation.layout.ime
 
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -27,13 +29,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -46,7 +45,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.IntSize
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
@@ -75,6 +73,7 @@ internal fun PlaylistSideBySide(
     coverUrl: String?,
     cover: (@Composable (Modifier) -> Unit)?,
     background: State<Color>,
+    artworkScroll: ArtistArtworkScroll?,
     artworkBase: State<Color>,
     ambientColors: State<List<Color>>,
     fieldUrl: String?,
@@ -101,11 +100,6 @@ internal fun PlaylistSideBySide(
 ) {
     val surface = androidx.compose.material3.MaterialTheme.colorScheme.background
     val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
-    val useAmbientBackdrop = fieldUrl == null && !coverFillsViewport
-    var viewport by remember { mutableStateOf(IntSize.Zero) }
-    val headerArtwork = collectionHeaderArtwork(
-        field, useAmbientBackdrop, viewport, surface, artworkBase, ambientColors,
-    )
     val albumHeaderInset = if (isAlbum && topBarOverride == null) collectionTopBarHeight() else 0.dp
     val glassState = remember { GlassState() }
     val scope = rememberCoroutineScope()
@@ -120,12 +114,6 @@ internal fun PlaylistSideBySide(
     val selectionHeight = remember { mutableIntStateOf(0) }
     val overrideBarHeight = with(density) { overrideBarHeightPx.intValue.toDp() }
 
-    val fade = rememberCollectionFade(
-        state = lazyListState,
-        enabled = !coverFillsViewport && (field != null || ambientColors.value.isNotEmpty()),
-        searching = topBarOverride != null,
-        background = background,
-    )
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistSideBySide provides true,
@@ -135,13 +123,8 @@ internal fun PlaylistSideBySide(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (field != null || useAmbientBackdrop) Modifier.onSizeChanged { viewport = it } else Modifier)
                 .containerTransformTarget(sharedElementKey)
-                .then(
-                    if (fieldUrl == null) {
-                        Modifier.ambientArtworkBackdrop(artworkBase, ambientColors)
-                    } else Modifier.background(surface)
-                )
+                .background(surface)
                 .then(modifier),
         ) {
             val coverWidth = (maxWidth * SideCoverShare).coerceIn(SideCoverMin, SideCoverMax)
@@ -150,8 +133,11 @@ internal fun PlaylistSideBySide(
                     .fillMaxSize()
                     .glassRoot(glassState, isActive = { modeBar != null || morph() > 0.01f }),
             ) {
+                val fieldLayer = Modifier.matchParentSize().artistArtworkOpacity(artworkScroll)
                 if (field != null) {
-                    NowPlayingBackdrop(field, Modifier.matchParentSize())
+                    NowPlayingBackdrop(field, fieldLayer)
+                } else {
+                    Box(fieldLayer.ambientArtworkBackdrop(artworkBase, ambientColors))
                 }
                 if (coverFillsViewport && cover != null) {
                     cover(Modifier.matchParentSize())
@@ -161,8 +147,7 @@ internal fun PlaylistSideBySide(
                     }
                 }
                 CollectionList(
-                    fade = fade,
-                    coverWidth = coverWidth,
+                    artworkScroll = artworkScroll,
                     state = lazyListState,
                     contentPadding = PaddingValues(
                         start = if (coverFillsViewport) 0.dp else coverWidth,
@@ -191,14 +176,11 @@ internal fun PlaylistSideBySide(
                 }
             } else {
                 PlaylistTopBar(
-                    fade = fade,
-                    coverWidth = coverWidth,
                     glassState = glassState,
                     morph = morph,
                     coverUrl = coverUrl,
                     cover = cover,
                     background = background,
-                    headerArtwork = headerArtwork,
                     untintedGlass = useLibraryHeaderBackdrop && field != null,
                     onBackClick = onBackClick,
                     onMoreClick = onMoreClick,

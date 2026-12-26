@@ -6,7 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.runtime.snapshotFlow
 import com.mochyy.mochymusic.LocalArtistStatusBackdrop
 import com.mochyy.mochymusic.ui.theme.podiumInspiredArtworkTone
-import com.mochyy.mochymusic.ui.component.smoothstep
+import com.mochyy.mochymusic.ui.component.rememberArtistArtworkScroll
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.ClipData
@@ -63,7 +63,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import app.podium.NowPlayingBackdrop
 import app.podium.rememberModernPalette
-import com.mochyy.mochymusic.ui.theme.transitioningArtworkForeground
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -250,29 +249,10 @@ fun ArtistScreen(
     val hasReleaseCard by androidx.compose.runtime.rememberUpdatedState(
         release != null || (showArtistDescription && !bio.isNullOrBlank())
     )
-    val fade = remember(lazyListState, hasReleaseCard) {
-        derivedStateOf {
-            // The banner's own scroll effect can finish while the colour is still behind the shelves.
-            // When there is a release card, its fade starts where the measured header ended.
-            val first = lazyListState.firstVisibleItemIndex
-            val headerEnd = if (hasReleaseCard) 0.78f else 1f
-            val progress = if (first >= 2 || (first == 1 && !hasReleaseCard)) {
-                1f
-            } else {
-                val height = lazyListState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == first }?.size ?: 0
-                val offset = lazyListState.firstVisibleItemScrollOffset / height.coerceAtLeast(1).toFloat()
-                if (first == 0) headerEnd * offset else headerEnd + (1f - headerEnd) * offset
-            }
-            smoothstep(0.18f, 1f, progress)
-        }
-    }
-    val background = remember(chromeTone, fade, surfaceColor) {
-        derivedStateOf { androidx.compose.ui.graphics.lerp(chromeTone, surfaceColor, fade.value) }
-    }
-    val artworkText by remember(artwork != null, background) {
-        derivedStateOf { if (artwork == null) null else transitioningArtworkForeground(background.value) }
-    }
-
+    val artworkScroll = rememberArtistArtworkScroll(lazyListState, chromeTone, surfaceColor, hasReleaseCard)
+    val fade = artworkScroll.fade
+    val background = artworkScroll.background
+    val artworkText = if (artwork == null) null else artworkScroll.foreground.value
 
     // the bar frosts once the name has gone under it, with the playlist bar's spring
     val collapsed by remember(scrollProgress) { derivedStateOf { scrollProgress.value > 0.62f } }

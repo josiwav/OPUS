@@ -26,7 +26,6 @@ import com.mochyy.mochymusic.ui.theme.DarkArtworkSystemBars
 import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.OpusForeground
-import com.mochyy.mochymusic.ui.theme.transitioningArtworkForeground
 import androidx.compose.runtime.CompositionLocalProvider
 import app.podium.rememberModernPalette
 import app.podium.NowPlayingBackdrop
@@ -56,7 +55,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import com.mochyy.mochymusic.ui.component.detail.CollectionList
-import com.mochyy.mochymusic.ui.component.detail.rememberCollectionFade
+import com.mochyy.mochymusic.ui.component.artistArtworkOpacity
+import com.mochyy.mochymusic.ui.component.rememberArtistArtworkScroll
 import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -222,18 +222,11 @@ internal fun SimilarPage(
             else (listState.firstVisibleItemScrollOffset / bandHeightPx).coerceIn(0f, 1f)
         }
     }
-    val background = androidx.compose.runtime.rememberUpdatedState(color)
-    val ink by remember(hasArtwork, background) {
-        derivedStateOf { if (hasArtwork) transitioningArtworkForeground(background.value) else null }
-    }
-    val fade = rememberCollectionFade(
-        state = listState,
-        enabled = hasArtwork,
-        searching = searching,
-        background = background,
-    )
-    val keepLightSystemIcons by remember(hasArtwork, scrollProgress, background, fade) {
-        derivedStateOf { hasArtwork && (scrollProgress.value < 0.45f || (fade?.backdrop(0f)?.luminance() ?: 1f) < 0.18f) }
+    val artworkScroll = if (hasArtwork) rememberArtistArtworkScroll(listState, color, surface) else null
+    val background = artworkScroll?.background ?: androidx.compose.runtime.rememberUpdatedState(surface)
+    val ink = artworkScroll?.foreground?.value
+    val keepLightSystemIcons by remember(hasArtwork, scrollProgress, background) {
+        derivedStateOf { hasArtwork && (scrollProgress.value < 0.45f || background.value.luminance() < 0.18f) }
     }
     DarkArtworkSystemBars(keepLightSystemIcons)
     val edgeBlur = rememberCoverBlurAvailable()
@@ -280,7 +273,7 @@ internal fun SimilarPage(
     Box(Modifier.fillMaxSize().background(surface)) {
         Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { morph.value > 0.01f })) {
         if (hasArtwork) {
-            NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize())
+            NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize().artistArtworkOpacity(artworkScroll))
             ArtistBanner(
                 photoUrl = bandImageUrl,
                 onPhotoError = onBandImageError,
@@ -300,7 +293,7 @@ internal fun SimilarPage(
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val screenWidth = maxWidth
                 CollectionList(
-                    fade = fade,
+                    artworkScroll = artworkScroll,
                     state = listState,
                     contentPadding = PaddingValues(top = if (searching) searchPadding else 0.dp, bottom = bottom),
                     modifier = Modifier.fillMaxSize().clipBehindSelection(searching) { searchBarHeight },
@@ -452,7 +445,6 @@ internal fun SimilarPage(
             Box(Modifier.fillMaxWidth().onSizeChanged { searchBarHeight = it.height }) { searchBar() }
         } else {
             PlaylistTopBar(
-                fade = fade,
                 glassState = glassState, morph = { morph.value }, coverUrl = bandImageUrl, cover = null,
                 background = background, onBackClick = { navController.navigateUp() }, onMoreClick = null,
                 onMiniCoverClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },

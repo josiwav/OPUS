@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.detail.CollectionBackdrop
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -64,18 +65,18 @@ internal fun libraryCollectionAccent(design: LibraryCollectionDesign): Color = w
 }
 
 @Composable
-internal fun Modifier.libraryCollectionBackdrop(design: LibraryCollectionDesign, artworkUrl: String?): Modifier {
+internal fun libraryCollectionBackdrop(design: LibraryCollectionDesign, artworkUrl: String?): CollectionBackdrop {
     val sample = artworkUrl?.let { app.podium.rememberModernPalette(it).top }
-    val accent = libraryCollectionAccent(design)
-    val base = opusColor(Color(0xFF141519), Color(0xFFF5F6F7))
-    val glow = sample ?: accent
-    val top = lerp(base, glow, if (LocalOpusDarkTheme.current) 0.21f else 0.12f)
+    return libraryIndexColors(design, sample ?: libraryCollectionAccent(design), LocalOpusDarkTheme.current)
+}
+
+internal fun libraryIndexColors(design: LibraryCollectionDesign, glow: Color, dark: Boolean): CollectionBackdrop {
+    val base = if (dark) Color(0xFF141519) else Color(0xFFF5F6F7)
+    val top = lerp(base, glow, if (dark) 0.21f else 0.12f)
     val lower = if (design == LibraryCollectionDesign.Songs) {
-        opusColor(Color(0xFF102635), Color(0xFFE8F6F7))
-    } else {
-        base
-    }
-    return background(Brush.linearGradient(listOf(top, base, lower)))
+        if (dark) Color(0xFF102635) else Color(0xFFE8F6F7)
+    } else base
+    return CollectionBackdrop(top, base, lower)
 }
 
 @Composable

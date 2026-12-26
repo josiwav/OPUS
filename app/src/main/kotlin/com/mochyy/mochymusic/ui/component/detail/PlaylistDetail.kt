@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.component.artistArtworkOpacity
+import com.mochyy.mochymusic.ui.component.rememberArtistArtworkScroll
 import com.mochyy.mochymusic.utils.rememberArtistPortrait
 
 import com.mochyy.mochymusic.ui.utils.collectionBackClick
@@ -14,8 +16,6 @@ import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.podiumInspiredArtworkTone
 import app.podium.NowPlayingBackdrop
-import app.podium.PlaybackBackdropFrame
-import app.podium.playbackBackdrop
 import app.podium.rememberPlaybackBackdrop
 import app.podium.rememberModernPalette
 import com.mochyy.mochymusic.LocalPlayerConnection
@@ -363,7 +363,8 @@ fun PlaylistDetailScaffold(
     showBackAction: Boolean = true,
     headerBackStyle: CollectionBackStyle = CollectionBackStyle.Cover,
     headerPortraitUrl: String? = null,
-    /** An artwork source for the bar on index pages, independent of their body. */
+    indexBackdrop: CollectionBackdrop? = null,
+    /** Thumbnail only. The bar uses the same backdrop as the index. */
     headerArtworkUrl: String? = null,
     sideBySide: Boolean = true,
     useLibraryHeaderBackdrop: Boolean = false,
@@ -494,29 +495,25 @@ fun PlaylistDetailScaffold(
             normal * (1f - blend) + search * blend
         }
     }
-    // Scroll collapses the chrome and moves the cover, never the collection color field.
     val useUntintedGlass = useLibraryHeaderBackdrop && !isAlbum && fieldUrl != null
-    val background = vintageChrome?.let { rememberUpdatedState(it) } ?: artworkBase
-    val darkStatusSurface by remember(background) { derivedStateOf { background.value.luminance() < 0.18f } }
     val hasArtworkBackground = fieldUrl != null || coverPalette != null
+    val scrollIndex = headerArtworkUrl != null || presentation == CollectionPresentation.Songs
+    val artworkScroll = if (!coverFillsViewport && (hasArtworkBackground || scrollIndex)) {
+        rememberArtistArtworkScroll(lazyListState, indexBackdrop?.top ?: vintageChrome ?: artworkBase.value, pageSurface)
+    } else null
+    val background = artworkScroll?.background ?: artworkBase
+    val darkStatusSurface by remember(background) { derivedStateOf { background.value.luminance() < 0.18f } }
     val interpolateForeground = interpolateLikedForeground || fadeArtworkToSurface
-    val artworkText by remember(background, ambientColors, coverThemeColor, fieldUrl, interpolateForeground, darkTheme) {
-        derivedStateOf {
-            when {
-                fieldUrl != null && (!interpolateForeground || darkTheme) -> Color.White
-                fieldUrl != null -> transitioningArtworkForeground(background.value)
-                ambientColors.value.isNotEmpty() || coverThemeColor != null -> {
-                    if (interpolateForeground) transitioningArtworkForeground(background.value)
-                    else com.mochyy.mochymusic.ui.theme.artworkForeground(background.value)
-                }
-                else -> null
-            }
-        }
+    val artworkText = artworkScroll?.foreground?.value ?: when {
+        ambientColors.value.isEmpty() && coverThemeColor == null -> null
+        interpolateForeground -> transitioningArtworkForeground(background.value)
+        else -> com.mochyy.mochymusic.ui.theme.artworkForeground(background.value)
     }
 
     // flips once the title has slid under the top bar; a soft spring with a little bounce on the
     // way in, a calmer one on the way out
-    val collapsed by remember(scrollProgress) { derivedStateOf { scrollProgress.value > 0.55f } }
+    val collapseAt = if (artworkScroll != null) 0.62f else 0.55f
+    val collapsed by remember(scrollProgress, collapseAt) { derivedStateOf { scrollProgress.value > collapseAt } }
     val morph = remember { Animatable(0f) }
     LaunchedEffect(collapsed) {
         morph.animateTo(
@@ -540,6 +537,7 @@ fun PlaylistDetailScaffold(
                 coverUrl = coverUrl,
                 cover = cover,
                 background = background,
+                artworkScroll = artworkScroll,
                 artworkBase = artworkBase,
                 ambientColors = ambientColors,
                 fieldUrl = fieldUrl,
@@ -570,22 +568,9 @@ fun PlaylistDetailScaffold(
 
     val surfaceColor = pageSurface
     val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
-    val barField = if (headerArtworkUrl == null) field else rememberPlaybackBackdrop(headerArtworkUrl)
-    val useAmbientBackdrop = coverPalette != null && !coverFillsViewport
     var viewport by remember { mutableStateOf(IntSize.Zero) }
-    val headerArtwork = collectionHeaderArtwork(
-        barField, useAmbientBackdrop, viewport, surfaceColor, artworkBase, ambientColors,
-    )
-    val fade = rememberCollectionFade(
-        state = lazyListState,
-        enabled = !coverFillsViewport && (hasArtworkBackground || headerArtworkUrl != null || presentation == CollectionPresentation.Songs),
-        searching = searchBarUp,
-        background = background,
-    )
-    val darkHeader by remember(fade, background) {
-        derivedStateOf { (fade?.backdrop(0f) ?: background.value).luminance() < 0.18f }
-    }
-    DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkHeader))
+    val indexBrush = remember(indexBackdrop, viewport) { indexBackdrop?.brush(viewport) }
+    DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkStatusSurface))
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistFramedCover provides framedCover,
@@ -601,19 +586,9 @@ fun PlaylistDetailScaffold(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .then(if (barField != null || useAmbientBackdrop) Modifier.onSizeChanged { viewport = it } else Modifier)
+            .then(if (indexBackdrop != null) Modifier.onSizeChanged { viewport = it } else Modifier)
             .containerTransformTarget(sharedElementKey)
-            .then(
-                if (coverFillsViewport) {
-                    Modifier.background(surfaceColor)
-                } else if (coverPalette != null) {
-                    Modifier.ambientArtworkBackdrop(
-                        artworkBase, ambientColors,
-                    )
-                } else {
-                    Modifier.background(surfaceColor)
-                }
-            )
+            .background(surfaceColor)
             .then(modifier)
     ) {
         // the frosted top bar samples the cover and the list together. it sits beside this box,
@@ -623,8 +598,11 @@ fun PlaylistDetailScaffold(
                 .fillMaxSize()
                 .glassRoot(glassState, isActive = { pillNeedsGlass.value || morph.value > 0.01f })
         ) {
-            if (field != null) {
-                NowPlayingBackdrop(field, Modifier.matchParentSize())
+            val fieldLayer = Modifier.matchParentSize().artistArtworkOpacity(artworkScroll)
+            when {
+                indexBrush != null -> Spacer(fieldLayer.background(indexBrush))
+                field != null -> NowPlayingBackdrop(field, fieldLayer)
+                coverPalette != null && !coverFillsViewport -> Spacer(fieldLayer.ambientArtworkBackdrop(artworkBase, ambientColors))
             }
             if (coverFillsViewport && cover != null) {
                 cover(Modifier.matchParentSize())
@@ -650,7 +628,7 @@ fun PlaylistDetailScaffold(
             }
 
             CollectionList(
-                fade = fade,
+                artworkScroll = artworkScroll,
                 state = lazyListState,
                 contentPadding = if (albumHeaderInset == 0.dp) listPadding else PaddingValues(
                     start = listPadding.calculateStartPadding(layoutDirection),
@@ -677,14 +655,19 @@ fun PlaylistDetailScaffold(
             }
         } else {
             PlaylistTopBar(
-                fade = fade,
                 glassState = glassState,
                 morph = { morph.value },
                 coverUrl = headerArtworkUrl ?: coverUrl,
                 cover = cover,
                 background = background,
                 artworkBehindBar = hasArtworkBackground,
-                headerArtwork = headerArtwork,
+                headerArtwork = indexBrush?.let { brush ->
+                    { layer ->
+                        Box(layer.background(surfaceColor)) {
+                            Spacer(Modifier.matchParentSize().artistArtworkOpacity(artworkScroll).background(brush))
+                        }
+                    }
+                },
                 untintedGlass = useUntintedGlass,
                 onBackClick = onBackClick,
                 onMoreClick = onMoreClick,
@@ -740,30 +723,6 @@ private fun albumHeaderBrush(color: Color, height: Float, length: Float): Brush 
         t to color.copy(alpha = color.alpha * (1f - smoothstep(0f, 1f, t)))
     }
     return Brush.verticalGradient(*stops, startY = height - length.coerceAtMost(height), endY = height)
-}
-
-/** Paint the page's own colour field at the same scale, without its covers or rows. */
-internal fun collectionHeaderArtwork(
-    field: PlaybackBackdropFrame?,
-    hasAmbientBackdrop: Boolean,
-    viewport: IntSize,
-    surface: Color,
-    base: State<Color>,
-    palette: State<List<Color>>,
-): (@Composable (Modifier) -> Unit)? {
-    if (viewport.width <= 0 || viewport.height <= 0 || (field == null && !hasAmbientBackdrop)) return null
-    return { modifier ->
-        if (field != null) {
-            Box(modifier.background(surface)) {
-                Spacer(
-                    Modifier.matchParentSize()
-                        .playbackBackdrop(field, viewport = viewport),
-                )
-            }
-        } else {
-            Spacer(modifier.ambientArtworkBackdrop(base, palette, viewport))
-        }
-    }
 }
 
 private fun Modifier.fadeCollectionHeaderBottom(album: Boolean): Modifier =
@@ -931,8 +890,6 @@ private fun PlaylistClassicBackdrop(
 
 @Composable
 internal fun PlaylistTopBar(
-    fade: CollectionFade? = null,
-    coverWidth: Dp = 0.dp,
     glassState: GlassState,
     morph: () -> Float,
     coverUrl: String?,
@@ -969,7 +926,6 @@ internal fun PlaylistTopBar(
         .then(if (mode is PlaylistModeBar.Select) Modifier else Modifier.height(47.dp))
         .padding(horizontal = 12.dp + safeSide)
 
-    val titleInk = fade?.ink()?.primary
     val album = albumActions && mode !is PlaylistModeBar.Select
     val layer = Modifier.fillMaxWidth().height(statusBarTop + if (album) 69.dp else 96.dp)
     Box(modifier = Modifier.fillMaxWidth()) {
@@ -995,10 +951,8 @@ internal fun PlaylistTopBar(
         if (album || (showChrome && mode !is PlaylistModeBar.Select)) {
             val backdrop = layer.graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
                 .fadeCollectionHeaderBottom(album)
-                .collectionWash(fade, coverWidth, above = true)
             when {
                 headerArtwork != null -> headerArtwork(backdrop)
-                fade != null -> Box(backdrop.background(background.value))
                 album -> Box(layer.albumHeaderGradient(background, morph))
                 else -> Box(layer.collectionHeaderGradient(background, morph))
             }
@@ -1018,7 +972,7 @@ internal fun PlaylistTopBar(
             modifier = when (mode) {
                 is PlaylistModeBar.Select -> Modifier.onSizeChanged { onSelectionHeightChanged(it.height) }
                 null -> Modifier
-                else -> Modifier.collectionWash(fade, coverWidth, above = true).background(background.value)
+                else -> Modifier.background(background.value)
             },
         ) { shownMode ->
             if (shownMode != null) {
@@ -1032,7 +986,7 @@ internal fun PlaylistTopBar(
                 )
             } else {
                 PlaylistNormalBarRow(
-                    titleInk = titleInk ?: OpusForeground,
+                    titleInk = OpusForeground,
                     modifier = barModifier,
                     morph = morph,
                     glassState = glassState,
@@ -1474,7 +1428,7 @@ fun PlaylistHeader(
             if (opusCollection || presentation == CollectionPresentation.Songs) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = collectionActionArrangement(presentation),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     actionsStart?.invoke()
@@ -1911,7 +1865,7 @@ fun PlaylistTrackRow(
         else -> text?.primary ?: controlColor
     }
     val metadataColor = text?.secondary
-    val subtitleStyle = text?.let { TrackSubtitleStyle.copy(shadow = it.shadow) } ?: TrackSubtitleStyle
+    val subtitleStyle = TrackSubtitleStyle
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -1969,7 +1923,7 @@ fun PlaylistTrackRow(
             com.mochyy.mochymusic.ui.component.TitleWithMarks(
                 text = title,
                 songId = songId,
-                style = text?.let { TrackTitleStyle.copy(shadow = it.shadow) } ?: TrackTitleStyle,
+                style = TrackTitleStyle,
                 explicit = explicit,
                 color = titleColor,
                 showFileFormat = !LocalAlbumArtwork.current,
@@ -2214,9 +2168,8 @@ fun FeaturedArtistsRow(
 internal fun Modifier.ambientArtworkBackdrop(
     base: State<Color>,
     palette: State<List<Color>>,
-    viewport: IntSize? = null,
 ): Modifier = drawWithCache {
-    val fieldSize = viewport?.let { Size(it.width.toFloat(), it.height.toFloat()) } ?: size
+    val fieldSize = size
     val root = base.value
     val colors = palette.value
     val foreground = com.mochyy.mochymusic.ui.theme.artworkForeground(root)

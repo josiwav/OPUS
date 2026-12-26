@@ -153,7 +153,8 @@ fun LibrarySongsScreen(
 
     GeneratedPlaylistPage(
         presentation = CollectionPresentation.Songs,
-        modifier = modifier.libraryCollectionBackdrop(
+        modifier = modifier,
+        indexBackdrop = libraryCollectionBackdrop(
             LibraryCollectionDesign.Songs,
             songs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,
         ),

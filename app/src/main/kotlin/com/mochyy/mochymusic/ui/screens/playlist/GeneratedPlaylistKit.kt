@@ -8,6 +8,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.component.detail.CollectionBackdrop
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -108,6 +109,7 @@ fun GeneratedPlaylistPage(
     overlay: @Composable BoxScope.() -> Unit = {},
     useLibraryHeaderBackdrop: Boolean = false,
     presentation: CollectionPresentation = CollectionPresentation.Existing,
+    indexBackdrop: CollectionBackdrop? = null,
     rows: LazyListScope.() -> Unit,
 ) {
     var internalSearchOpen by rememberSaveable { mutableStateOf(false) }
@@ -120,6 +122,7 @@ fun GeneratedPlaylistPage(
     PlaylistDetailScaffold(
         useLibraryHeaderBackdrop = useLibraryHeaderBackdrop,
         presentation = presentation,
+        indexBackdrop = indexBackdrop,
         sideBySide = presentation != CollectionPresentation.Songs,
         headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
