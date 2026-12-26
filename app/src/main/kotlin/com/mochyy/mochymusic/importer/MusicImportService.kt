@@ -5,12 +5,12 @@ package com.mochyy.mochymusic.importer
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import com.mochyy.mochymusic.constants.PlaylistImportedKey
-import com.mochyy.mochymusic.utils.dataStore
-import kotlinx.coroutines.ensureActive
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.ImportSession
+import com.mochyy.mochymusic.db.entities.ImportedPlaylist
 import com.mochyy.mochymusic.extensions.isUserLoggedIn
 import com.mochyy.mochymusic.importer.account.AccountImportException
+import com.mochyy.mochymusic.utils.dataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +29,11 @@ import timber.log.Timber
 import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
+
+// File imports commit the playlist and its songs together without scheduling a sync.
+// Passive account syncs can create placeholders, so their presence alone is insufficient.
+internal fun ImportedPlaylist.wasImportedByUser(): Boolean =
+    lastSyncedAt != null || (source == ImportSource.OTHER.key && sessionId != null)
 
 @Singleton
 class MusicImportService @Inject constructor(
@@ -58,7 +64,7 @@ class MusicImportService @Inject constructor(
     // Read legacy imports once, before any new run can write partial rows.
     private val previousImports = importScope.launch {
         if (context.dataStore.data.first()[PlaylistImportedKey] == null) {
-            val imported = database.importedPlaylists().first().any { it.lastSyncedAt != null }
+            val imported = database.importedPlaylists().first().any { it.wasImportedByUser() }
             context.dataStore.edit { if (it[PlaylistImportedKey] == null) it[PlaylistImportedKey] = imported }
         }
     }

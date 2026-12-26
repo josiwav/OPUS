@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import androidx.datastore.preferences.core.edit
+import com.mochyy.mochymusic.constants.PlaylistImportedKey
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.ArtistEntity
 import com.mochyy.mochymusic.db.entities.ImportSession
@@ -16,6 +18,7 @@ import com.mochyy.mochymusic.db.entities.SongArtistMap
 import com.mochyy.mochymusic.db.entities.SongEntity
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.utils.OfflineMode
+import com.mochyy.mochymusic.utils.dataStore
 import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import kotlinx.coroutines.CancellationException
@@ -200,6 +203,7 @@ internal class PlaylistFileImport(private val context: Context, private val data
             }
             added = existing.size
         }
+        if (added > 0) context.dataStore.edit { it[PlaylistImportedKey] = true }
         return added
     }
 }
