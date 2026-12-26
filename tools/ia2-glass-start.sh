@@ -8,7 +8,15 @@ pkg=com.mochyy.mochymusic.ia2glass
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 # Never let an unresponsive emulator hide which command stopped working.
-adb() { timeout 60 "$ANDROID_HOME/platform-tools/adb" "$@"; }
+adb() {
+  local result=0
+  timeout 60 "$ANDROID_HOME/platform-tools/adb" "$@" || result=$?
+  if [[ $result == 124 ]]; then
+    echo "::error::ADB timed out in $stage ($1 ${2:-})" >&2
+    if ! kill -0 "$pid" 2>/dev/null; then echo "::error::Emulator process stopped" >&2; fi
+  fi
+  return "$result"
+}
 stage=setup
 trap 'echo "::error::Failed in $stage on line $LINENO"' ERR
 image="system-images;android-$TEST_API;google_apis;x86_64"

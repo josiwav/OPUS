@@ -33,7 +33,10 @@ import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.utils.rememberPreference
 
 @Stable
-class GlassState(internal val topEdge: dev.chrisbanes.haze.HazeState? = null) {
+class GlassState(progressiveEdge: Boolean = false) {
+    internal val topEdge: GlassState? = if (progressiveEdge) this else null
+    internal val edgeHaze = if (progressiveEdge && Build.VERSION.SDK_INT < 35) dev.chrisbanes.haze.HazeState() else null
+
     /**
      * The backdrop render node, deliberately typed [Any].
      *

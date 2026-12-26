@@ -27,7 +27,7 @@ import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeEffectScope
 import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeProgressive
-import dev.chrisbanes.haze.HazeState
+import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.hazeEffect
 
 internal val LiquidEdgeKey = booleanPreferencesKey("liquidTopFade")
@@ -36,11 +36,11 @@ internal val LiquidEdgeKey = booleanPreferencesKey("liquidTopFade")
 internal fun rememberPageGlass(): GlassState {
     val enabled = LocalLiquidMode.current != MiniLens.Frost &&
         rememberPreference(LiquidEdgeKey, false).value
-    return remember(enabled) { GlassState(if (enabled) HazeState() else null) }
+    return remember(enabled) { GlassState(progressiveEdge = enabled) }
 }
 
 internal fun Modifier.captureTopEdge(state: GlassState): Modifier =
-    state.topEdge?.let { hazeSource(it) } ?: this
+    state.edgeHaze?.let { hazeSource(it) } ?: this
 
 private val FADE_RUN = 16.dp
 
@@ -68,8 +68,8 @@ private val FootFade = Brush.verticalGradient(
     },
 )
 
-// Android 15 and 16 stalled under SwiftShader with Haze's two 150-tap
-// shader loops. Use native blur layers there, keeping BitChord's curve.
+// On Android 15 and 16 SwiftShader stalled with both progressive and
+// masked Haze layers. Read the existing OPUS display list directly there.
 // Each pass covers the weaker one completely above its band and fades into
 // it below. The layers use the same source and never sample each other.
 private const val EDGE_PASSES = 3
@@ -97,11 +97,12 @@ private fun HazeEffectScope.edgeDefaults(pageColor: Color) {
 @OptIn(ExperimentalHazeApi::class)
 @Composable
 internal fun TopFadeBlur(
-    hazeState: HazeState,
+    state: GlassState,
     pageColor: Color,
     opacity: () -> Float = { 1f },
 ) {
-    val drawReported = remember(hazeState) { booleanArrayOf(false) }
+    val hazeState = state.edgeHaze
+    val drawReported = remember(state) { booleanArrayOf(false) }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -123,15 +124,20 @@ internal fun TopFadeBlur(
                 }
             }
     ) {
-        if (Build.VERSION.SDK_INT >= 35) {
+        if (hazeState == null && Build.VERSION.SDK_INT >= 35) {
+            val radius = with(LocalDensity.current) { BLUR_MAX.toPx() }
             repeat(EDGE_PASSES) { pass ->
-                Box(Modifier.matchParentSize().hazeEffect(state = hazeState) {
-                    edgeDefaults(pageColor)
-                    blurRadius = BLUR_MAX * ((pass + 1f) / EDGE_PASSES)
-                    mask = edgeMasks[pass]
-                })
+                GlassPillBackground(
+                    state = state,
+                    blurRadius = { radius * (pass + 1f) / EDGE_PASSES },
+                    foundationColor = pageColor,
+                    mask = edgeMasks[pass],
+                    tileMode = android.graphics.Shader.TileMode.CLAMP,
+                    coarseSampling = true,
+                    modifier = Modifier.matchParentSize(),
+                )
             }
-        } else {
+        } else if (hazeState != null) {
             Box(Modifier.matchParentSize().hazeEffect(state = hazeState) {
                 edgeDefaults(pageColor)
                 blurRadius = BLUR_MAX
