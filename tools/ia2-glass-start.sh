@@ -55,6 +55,7 @@ PY
     if ! adb shell pidof -s "$pkg" || ! grep -Ei '(topResumedActivity|mResumedActivity).*'"$pkg" "$RUNNER_TEMP/activity" ||
         adb logcat -d -b crash | grep -qF "$pkg"; then
       echo "::error::$mode failed on launch $attempt"
+      adb shell run-as "$pkg" cat files/last_crash.txt | grep -E 'Exception|Error|Caused by|at (com.mochyy|androidx.compose|android.graphics)' | head -16 | cut -c1-230 | sed 's/^/::error::/' || true
       adb logcat -d -b crash | grep -E 'Exception|Caused by|FATAL|Fatal signal|at (com.mochyy|androidx.compose|android.graphics)' | head -22 | cut -c1-260 | sed 's/^/::error::/' || true
       failures=$((failures+1))
       break
