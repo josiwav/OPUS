@@ -9,12 +9,23 @@ stage=setup
 trap 'echo "::error::Failed in $stage on line $LINENO"' ERR
 image='system-images;android-35;google_apis;x86_64'
 sudo chmod a+rw /dev/kvm
-sdkmanager "emulator" "$image" >/dev/null
+sdkmanager "platform-tools" "emulator" "$image" >/dev/null
 echo no | avdmanager create avd -n opus_ci --device pixel_5 -k "$image"
 stage=boot
-emulator -avd opus_ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-trap 'adb emu kill || true' EXIT
-timeout 180 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 2; done'
+adb start-server
+emulator -avd opus_ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 -cores 2 -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
+pid=$!
+trap 'timeout 5 adb emu kill || true' EXIT
+for tick in {1..100}; do
+  if ! kill -0 "$pid" || [[ $tick == 100 ]]; then
+    tail -20 "$RUNNER_TEMP/emulator.log" | sed 's/^/::error::/'
+    adb devices | sed 's/^/::notice::/'
+    exit 1
+  fi
+  if adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+  sleep 2
+done
+echo "::notice::Emulator booted"
 adb shell input keyevent 82
 adb install -g export/OPUS-Experimental.apk
 adb shell run-as "$pkg" mkdir -p no_backup files/datastore
