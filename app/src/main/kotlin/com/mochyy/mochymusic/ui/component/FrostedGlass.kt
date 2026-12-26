@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Brush
@@ -132,14 +133,14 @@ fun FrostedChromeGlass(
     if (liquidAllowed && LocalLiquidMode.current != MiniLens.Frost) {
         val lens = bitChordGlass(state, shape, color)
         if (lens != null) {
-            Box(modifier.then(lens))
+            Box(modifier.reportChromeDraw(surface, LocalLiquidMode.current).then(lens))
             return
         }
     }
     // Match BitChord MiniPlayer and FloatingBottomBar on the actual frosted
     // surface, including lens fallback. Modules and the expanded sheet own their edges.
     val frosted = if (liquidAllowed && moduleGlass == null) {
-        modifier.border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+        modifier.reportChromeDraw(surface, MiniLens.Frost).bitChordFrostEdge(shape)
     } else modifier
     val grain = LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH
     Box(
@@ -193,6 +194,24 @@ internal fun rememberChromeModuleGlass(): com.mochyy.mochymusic.modules.skin.Act
         else -> glass.shader is TranspiledAgsl && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
     }
     return glass.takeIf { liveSupported || it.fallback != null }
+}
+
+internal fun Modifier.bitChordFrostEdge(shape: Shape): Modifier =
+    border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+
+// Check the actual draw path of each surface on the disposable CI device.
+// The active preference alone cannot distinguish fallback from a working lens.
+@Composable
+private fun Modifier.reportChromeDraw(surface: ChromeSurface, mode: MiniLens): Modifier {
+    if (!com.mochyy.mochymusic.BuildConfig.DEBUG) return this
+    val reported = remember(surface, mode) { booleanArrayOf(false) }
+    return drawWithContent {
+        drawContent()
+        if (!reported[0] && size.minDimension > 0f) {
+            reported[0] = true
+            android.util.Log.i("OpusGlass", "Chrome drawn ${surface.name} ${mode.name}")
+        }
+    }
 }
 
 /** the bars that share the chrome glass; [kind] is the number a look's glass shader gets for each */

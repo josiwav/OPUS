@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.bitChordFrostEdge
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -121,14 +122,15 @@ internal fun BlurPreview(lens: com.mochyy.mochymusic.ui.component.MiniLens? = nu
                 .padding(bottom = 26.dp)
                 .size(width = 80.dp, height = 20.dp),
         ) {
-            val port = com.mochyy.mochymusic.ui.component.bitChordGlass(glass, RoundedCornerShape(50), FrameFill, lens)
+            val barShape = RoundedCornerShape(6.dp)
+            val port = com.mochyy.mochymusic.ui.component.bitChordGlass(glass, barShape, FrameFill, lens)
             if (port != null) Box(Modifier.fillMaxSize().then(port)) else GlassPillBackground(
                 state = glass,
                 blurRadius = { GlassChromeBlurRadius },
                 tint = opusColor(GlassChromeColor.copy(alpha = 0.45f), Color.White.copy(alpha = 0.68f)),
                 neutralBackdrop = true,
-                shape = RoundedCornerShape(50),
-                modifier = Modifier.fillMaxSize(),
+                shape = barShape,
+                modifier = Modifier.fillMaxSize().bitChordFrostEdge(barShape),
             )
         }
     }

@@ -118,6 +118,22 @@ PY
         done
         grep -q IA2Fixture "$RUNNER_TEMP/session" || { echo "::error::Queue unconfirmed $scenario"; return 1; }
       fi
+      local material=$effective
+      if [[ $expected == Recovery ]]; then material=Frost; fi
+      grep -Fq "Chrome drawn NavBar $material" "$RUNNER_TEMP/glass.log" || {
+        echo "::error::Missing navigation draw for $material"; return 1;
+      }
+      if [[ $scenario == *-edge || $scenario == *-recovery ]]; then
+        # A restored session may become visible several frames after activation.
+        for poll in {1..10}; do
+          if grep -Fq "Chrome drawn MiniPlayer $material" "$RUNNER_TEMP/glass.log" || ! same_process; then break; fi
+          sleep 1
+          adb logcat -d -s OpusGlass:I > "$RUNNER_TEMP/glass.log"
+        done
+        grep -Fq "Chrome drawn MiniPlayer $material" "$RUNNER_TEMP/glass.log" || {
+          echo "::error::Missing mini player draw for $material"; return 1;
+        }
+      fi
       if [[ $mode == Frost || $expected == Recovery ]]; then
         if [[ $expected == Recovery ]]; then grep -Fq Recovery "$RUNNER_TEMP/glass.log" || return 1; fi
         ! grep -Eq 'Backdrop drawn|Edge drawn' "$RUNNER_TEMP/glass.log"
@@ -139,7 +155,7 @@ PY
         adb logcat -d -b crash | grep -F "$pkg"; then
       echo "::error::$scenario failed on launch $attempt, swipe=$scrolled, PID=$app_pid, now=$(adb shell pidof -s "$pkg" || true)"
       adb logcat -d -b events | grep -E "am_(anr|crash).*$pkg" | cut -c1-140 | sed 's/^/::error::/' || true
-      grep -F OpusGlass "$RUNNER_TEMP/glass.log" | head -5 | sed 's/^/::notice::/' || true
+      grep -F OpusGlass "$RUNNER_TEMP/glass.log" | head -15 | sed 's/^/::notice::/' || true
       adb shell run-as "$pkg" cat files/last_crash.txt | grep -E 'Exception|Error|Caused by|at (com.mochyy|androidx.compose|android.graphics)' | head -16 | cut -c1-230 | sed 's/^/::error::/' || true
       adb logcat -d -b crash | grep -E 'Exception|Caused by|FATAL|Fatal signal|at (com.mochyy|androidx.compose|android.graphics)' | head -22 | cut -c1-260 | sed 's/^/::error::/' || true
       failures=$((failures+1))
