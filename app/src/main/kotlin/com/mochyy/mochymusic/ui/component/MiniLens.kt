@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -139,7 +140,9 @@ private class OpusBackdrop(private val state: GlassState, private val foundation
         coordinates: LayoutCoordinates?,
         layerBlock: (GraphicsLayerScope.() -> Unit)?,
     ) {
-        drawRect(foundation)
+        // This layer is already scaled and padded. Fill its entire clip, including
+        // the blur margin, so transparent pages cannot leak sharp text through it.
+        drawIntoCanvas { it.nativeCanvas.drawColor(foundation.toArgb()) }
         if (Build.VERSION.SDK_INT < 31 || coordinates == null || !coordinates.isAttached ||
             !state.captureEnabled || !state.backdropReady) return
         val node = state.renderNode ?: return
