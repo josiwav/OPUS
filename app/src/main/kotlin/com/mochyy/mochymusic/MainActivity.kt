@@ -1049,6 +1049,8 @@ class MainActivity : ComponentActivity() {
                     com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState provides playerBottomSheetState,
 
                     LocalPlayerConnection provides playerConnection,
+                    com.mochyy.mochymusic.ui.component.LocalSongPlayback provides
+                        com.mochyy.mochymusic.ui.component.rememberSongPlayback(playerConnection),
                     LocalGlassState provides glassState,
                     LocalHideAppChrome provides hideAppChrome,
                     LocalVintageLaunch provides openVintage,

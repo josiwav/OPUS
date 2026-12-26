@@ -40,6 +40,15 @@ private val OpusLightPanel = Color(0xFFE8E8E8)
 private val OpusInk = Color(0xFF0B0F1A)
 internal val OpusAccent = Color(0xFF65B9F2)
 
+@Composable
+internal fun rememberOpusAccent(): Color {
+    val (selected) = com.mochyy.mochymusic.utils.rememberPreference(
+        com.mochyy.mochymusic.constants.SelectedThemeColorKey, defaultValue = OpusAccent.toArgb(),
+    )
+    return Color(selected)
+}
+
+
 internal val OpusAccentForeground: Color
     get() = OpusAccent
 

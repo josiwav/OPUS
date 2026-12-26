@@ -10,6 +10,7 @@
 
     <!-- Encabezado de perfil y tarjeta de ID -->
     <string name="profile_joined_at">unido el %1$s</string>
+    <string name="profile_view_personal">Ver perfil</string>
     <string name="profile_listening_recap">Resumen de escucha</string>
     <string name="profile_pull_down_cd">Deslizar hacia abajo</string>
     <string name="profile_swipe_down_hint">¡¡desliza hacia abajo aquí!!</string>

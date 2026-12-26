@@ -59,6 +59,7 @@ internal fun ProfileCover(
     avatarSize: Dp,
     anchors: IdCardAnchors,
     partsAlpha: () -> Float,
+    onViewProfile: () -> Unit,
     onRecap: () -> Unit,
 ) {
     val shape = RoundedCornerShape(11.dp)
@@ -147,27 +148,39 @@ internal fun ProfileCover(
                         .onPlaced { anchors.name = it }
                         .graphicsLayer { alpha = partsAlpha() },
                 )
-                Icon(
-                    painterResource(R.drawable.edit),
-                    null,
-                    tint = OpusForeground,
-                    modifier = Modifier.size(16.dp).graphicsLayer { alpha = partsAlpha() },
-                )
+
             }
             Text(joinedText, color = OpusSecondaryForeground, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val chip = opusColor(Color(0xFF313134), Color(0xFFE2E2E4))
-            Box(
-                Modifier
-                    .padding(top = 5.dp)
-                    .heightIn(min = 34.dp)
-                    .clip(CircleShape)
-                    .background(chip)
-                    .border(1.dp, avatarRim.copy(alpha = 0.32f), CircleShape)
-                    .clickable(onClick = onRecap)
-                    .padding(horizontal = 14.dp, vertical = 4.dp),
-                contentAlignment = Alignment.Center,
+            Row(
+                Modifier.fillMaxWidth().padding(top = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.profile_listening_recap), color = OpusForeground, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
+                @Composable
+                fun Action(label: Int, weight: Float, click: () -> Unit) {
+                    Box(
+                        Modifier.weight(weight).heightIn(min = 34.dp)
+                            .clip(CircleShape).background(chip)
+                            .border(1.dp, avatarRim.copy(alpha = 0.32f), CircleShape)
+                            .clickable(onClick = click).padding(horizontal = 6.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        androidx.compose.foundation.text.BasicText(
+                            text = stringResource(label),
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontFamily = InterFontFamily, color = OpusForeground, fontWeight = FontWeight.Bold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            ),
+                            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                                minFontSize = 10.sp, maxFontSize = 12.sp,
+                            ),
+                            maxLines = 2,
+                        )
+                    }
+                }
+                Action(R.string.profile_view_personal, 0.39f, onViewProfile)
+                Action(R.string.profile_listening_recap, 0.61f, onRecap)
             }
         }
 

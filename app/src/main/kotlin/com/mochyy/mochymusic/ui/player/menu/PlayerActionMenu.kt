@@ -104,8 +104,6 @@ import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusAccent
-import androidx.compose.ui.graphics.toArgb
-import com.mochyy.mochymusic.constants.SelectedThemeColorKey
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 
 /**
@@ -472,8 +470,7 @@ internal fun PlayerQuickAction(
     enabled: Boolean,
     selected: Boolean = false,
 ) {
-    val selectedAccent by rememberPreference(SelectedThemeColorKey, defaultValue = OpusAccent.toArgb())
-    val accent = Color(selectedAccent)
+    val accent = com.mochyy.mochymusic.ui.theme.rememberOpusAccent()
     val surface = if (selected) {
         val base = com.mochyy.mochymusic.ui.theme.artworkForeground(accent)
         com.mochyy.mochymusic.ui.theme.readableArtworkColor(

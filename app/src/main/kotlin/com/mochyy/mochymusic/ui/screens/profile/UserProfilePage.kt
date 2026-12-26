@@ -219,21 +219,21 @@ private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel
     Column(
         Modifier.fillMaxWidth().reveal(state, row = 2)
             .drawBehind {
-                // Two elliptical washes feather the panel into the page on all four edges.
-                val radius = size.width * 0.36f
-                fun wash(x: Float, color: Color) {
-                    val pivot = Offset(size.width * x, size.height / 2f)
-                    scale(1f, size.height * 0.63f / radius, pivot) {
-                        drawCircle(Brush.radialGradient(
-                            0f to color.copy(alpha = 0.22f),
-                            0.54f to color.copy(alpha = 0.15f),
-                            1f to color.copy(alpha = 0f),
-                            center = pivot, radius = radius,
-                        ), radius, pivot)
+                // One soft field spanning the figures and period controls.
+                val radius = size.width * 0.56f
+                if (radius > 0f) {
+                    val tint = androidx.compose.ui.graphics.lerp(first, second, 0.5f)
+                    scale(1f, size.height * 0.64f / radius, center) {
+                        drawCircle(
+                            Brush.radialGradient(
+                                0f to tint.copy(alpha = 0.23f),
+                                0.54f to tint.copy(alpha = 0.17f),
+                                1f to tint.copy(alpha = 0f),
+                                center = center, radius = radius,
+                            ), radius, center,
+                        )
                     }
                 }
-                wash(0.31f, first)
-                wash(0.69f, second)
             }.padding(horizontal = HomeContentInset),
     ) {
         Row(
@@ -352,8 +352,8 @@ private fun RecentSection(state: ProfileMorphState, viewModel: UserProfileViewMo
     val playerConnection = LocalPlayerConnection.current ?: return
     val menuState = LocalMenuState.current
     val haptic = LocalHapticFeedback.current
-    val playing by playerConnection.mediaMetadata.collectAsState()
-    val isPlaying by playerConnection.isPlaying.collectAsState()
+    val playing by playerConnection.activeRecordingIds.collectAsState()
+    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
 
     HomeSectionTitle(stringResource(R.string.profile_listening_to), modifier = Modifier.reveal(state, row = 3))
     val recent = songs
@@ -370,7 +370,7 @@ private fun RecentSection(state: ProfileMorphState, viewModel: UserProfileViewMo
         ) {
             itemsIndexed(recent.chunked(3), key = { _, group -> group.first().id }) { _, group ->
                 val click: (Song) -> Unit = { song ->
-                    if (song.id == playing?.id) playerConnection.togglePlayPause()
+                    if (song.id in playing) playerConnection.togglePlayPause()
                     else playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
                 }
                 val menu: (Song) -> Unit = { song ->
@@ -382,8 +382,8 @@ private fun RecentSection(state: ProfileMorphState, viewModel: UserProfileViewMo
                     Column(
                         Modifier.weight(1.03f).combinedClickable(onClick = { click(lead) }, onLongClick = { menu(lead) }),
                     ) {
-                        ProfileTrackCover(lead, Modifier.fillMaxWidth().aspectRatio(1.4f), active = isPlaying && lead.id == playing?.id)
-                        ProfileItemText(lead.title, lead.artists.joinToString(", ") { it.name })
+                        ProfileTrackCover(lead, Modifier.fillMaxWidth().aspectRatio(1.4f), active = isPlaying && lead.id in playing)
+                        ProfileItemText(lead.title, lead.artists.joinToString(", ") { it.name }, active = lead.id in playing)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         group.drop(1).forEach { song ->
@@ -392,8 +392,8 @@ private fun RecentSection(state: ProfileMorphState, viewModel: UserProfileViewMo
                                 horizontalArrangement = Arrangement.spacedBy(7.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                ProfileTrackCover(song, Modifier.size(54.dp), active = isPlaying && song.id == playing?.id)
-                                ProfileItemText(song.title, song.artists.joinToString(", ") { it.name }, Modifier.weight(1f))
+                                ProfileTrackCover(song, Modifier.size(54.dp), active = isPlaying && song.id in playing)
+                                ProfileItemText(song.title, song.artists.joinToString(", ") { it.name }, Modifier.weight(1f), active = song.id in playing)
                             }
                         }
                     }
@@ -422,10 +422,10 @@ private fun ProfileTrackCover(song: Song, modifier: Modifier, active: Boolean) {
 }
 
 @Composable
-private fun ProfileItemText(title: String, subtitle: String, modifier: Modifier = Modifier) {
+private fun ProfileItemText(title: String, subtitle: String, modifier: Modifier = Modifier, active: Boolean = false) {
     Column(modifier) {
         Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-            color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            color = com.mochyy.mochymusic.ui.component.songTitleColor(active, OpusForeground), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(subtitle, fontFamily = InterFontFamily, fontSize = 11.sp, color = OpusSecondaryForeground,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

@@ -57,7 +57,7 @@ enum class PasscodeChange { Set, Change, Remove }
 /** setting, changing or removing a profile's passcode; changing and removing ask for the current one first */
 fun PopupSheetState.showPasscodeSheet(profileId: String, change: PasscodeChange) {
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(themedSurface = { Onb.Page }) {
+    sheet = showWithHandle(themedSurface = { Onb.Page }, hidePrevious = true) {
         PasscodeContent(profileId, change, onDone = { sheet?.dismiss() })
     }
 }

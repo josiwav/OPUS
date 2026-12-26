@@ -724,6 +724,12 @@ fun ProfileScreen(navController: NavController) {
                                     avatarSize = avatarSize,
                                     anchors = profile.card,
                                     partsAlpha = { if (profile.coversCard) 0f else 1f },
+                                    onViewProfile = {
+                                        if (stage == HeaderStage.Collapsed && expand <= 0f) {
+                                            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                            profile.open()
+                                        }
+                                    },
                                     onRecap = ::expandFully,
                                 )
                             } else if (!showBack) {
@@ -922,35 +928,39 @@ fun ProfileScreen(navController: NavController) {
             }
 
             // ---- logo, and the greeting sliding into the bar beside it ----
-            Icon(
-                painter = painterResource(R.drawable.opus_isotipo),
-                contentDescription = stringResource(R.string.app_name),
-                tint = Color.Unspecified,
-                modifier = Modifier
-                    .padding(start = HomeContentInset, top = statusBarTop + TopBarLogoTop)
-                    .size(width = 31.dp, height = 34.dp)
-                    .graphicsLayer {
-                        val k = 1f - collapseProgress * 0.18f
-                        scaleX = k
-                        scaleY = k
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                    },
-            )
-            val showTopBarGreeting by remember { derivedStateOf { collapseProgress > 0.01f } }
-            if (showTopBarGreeting) {
-                Text(
-                    text = stringResource(R.string.profile_greeting_format, stringResource(MochyGreeting.currentRes), accountName.ifBlank { stringResource(R.string.profile_greeting_fallback) }),
-                    style = PageTitle.copy(fontSize = 18.sp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = HomeContentInset).padding(top = statusBarTop + TopBarLogoTop),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.opus_isotipo),
+                    contentDescription = stringResource(R.string.app_name),
+                    tint = Color.Unspecified,
                     modifier = Modifier
-                        .padding(start = HomeContentInset + 40.dp, end = HomeContentInset, top = statusBarTop + 37.dp)
+                        .size(width = 34.dp, height = 37.dp)
                         .graphicsLayer {
-                            val p = ((collapseProgress - 0.35f) / 0.65f).coerceIn(0f, 1f)
-                            alpha = easeOutCubic(p)
-                            translationY = (1f - easeOutCubic(p)) * 12.dp.toPx()
+                            val k = 1f - collapseProgress * 0.10f
+                            scaleX = k
+                            scaleY = k
+                            transformOrigin = TransformOrigin(0f, 0.5f)
                         },
                 )
+                val showTopBarGreeting by remember { derivedStateOf { collapseProgress > 0.01f } }
+                if (showTopBarGreeting) {
+                    Text(
+                        text = stringResource(R.string.profile_greeting_format, stringResource(MochyGreeting.currentRes), accountName.ifBlank { stringResource(R.string.profile_greeting_fallback) }),
+                        style = PageTitle.copy(fontSize = 18.sp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .graphicsLayer {
+                                val p = ((collapseProgress - 0.35f) / 0.65f).coerceIn(0f, 1f)
+                                alpha = easeOutCubic(p)
+                                translationY = (1f - easeOutCubic(p)) * 12.dp.toPx()
+                            },
+                    )
+                }
             }
         }
 
@@ -1003,7 +1013,7 @@ fun ProfileScreen(navController: NavController) {
 }
 
 private const val CardTopDp = 54f
-private val TopBarLogoTop = 22.dp
+private val TopBarLogoTop = 12.dp
 
 // on its side: the card's pane takes this share of the width, the card starts under the logo and keeps room under it for the hint
 private const val LandscapePaneShare = 0.46f

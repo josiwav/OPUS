@@ -171,6 +171,7 @@ class PopupSheetState {
         val themedSurface: (@Composable () -> Color)?,
         // false for a sheet whose art runs up to its top edge on purpose, the fade would only muddy it
         val topFade: Boolean,
+        val hidePrevious: Boolean,
         val content: @Composable ColumnScope.() -> Unit,
     ) {
         /** Shown unlocked = keeps its handle row even while [locked], so locking can't shift the content. */
@@ -238,6 +239,7 @@ class PopupSheetState {
         surface: Color? = null,
         topFade: Boolean = true,
         themedSurface: (@Composable () -> Color)? = null,
+        hidePrevious: Boolean = false,
         content: @Composable ColumnScope.() -> Unit,
     ): PopupSheetHandle {
         // A frame already on its way out stays on top until it's gone, so the new one slides in
@@ -245,7 +247,7 @@ class PopupSheetState {
         var index = frames.size
         while (index > 0 && frames[index - 1].closing) index--
         val covered = frames.getOrNull(index - 1)
-        val frame = Frame(locked, buttonBar, fullBleed, covered?.heightPx ?: 0f, onClosed, surface, themedSurface, topFade, content)
+        val frame = Frame(locked, buttonBar, fullBleed, covered?.heightPx ?: 0f, onClosed, surface, themedSurface, topFade, hidePrevious, content)
         frames.add(index, frame)
         return PopupSheetHandle(this, frame)
     }
@@ -810,7 +812,9 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
                 val scale = 1f - (1f - RecedeScale) * depth.coerceAtMost(2f)
                 scaleX = scale
                 scaleY = scale
-                alpha = 1f - (depth - 1f).coerceIn(0f, 1f)
+                // A passcode page temporarily hides the stack without disposing the editor.
+                val hidden = (index + 1..frames.lastIndex).any { frames[it].hidePrevious }
+                alpha = if (hidden) 0f else 1f - (depth - 1f).coerceIn(0f, 1f)
                 transformOrigin = TransformOrigin(0.5f, 0f)
                 this.shape = shape
                 clip = true
