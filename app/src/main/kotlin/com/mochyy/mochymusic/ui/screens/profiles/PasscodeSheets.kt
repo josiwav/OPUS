@@ -95,6 +95,7 @@ private fun PasscodeContent(profileId: String, change: PasscodeChange, onDone: (
                 PasscodeStep.Current -> PasscodeEntry(
                     profile,
                     title = stringResource(R.string.profiles_passcode_current),
+                    titleColor = Onb.Title,
                     onUnlocked = {
                         if (change == PasscodeChange.Remove) {
                             scope.launch {
@@ -148,7 +149,7 @@ private fun NewCode(title: String, note: String?, onCode: (String) -> Unit) {
         keyboard?.show()
     }
     Column(Modifier.fillMaxWidth()) {
-        ProfileTitle(title)
+        ProfileTitle(title, color = Onb.Title)
         Spacer(Modifier.height(18.dp))
         CodeBoxes(code = code, focus = focus, splitAfter = 3, boxColor = ProfileLook.CodeBox, onCode = { typed ->
             code = typed

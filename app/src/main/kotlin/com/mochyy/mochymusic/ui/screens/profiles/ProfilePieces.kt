@@ -107,10 +107,10 @@ internal fun ProfileCircle(
 
 /** the big white title the profile pages start with */
 @Composable
-internal fun ProfileTitle(text: String, modifier: Modifier = Modifier, center: Boolean = false) {
+internal fun ProfileTitle(text: String, modifier: Modifier = Modifier, center: Boolean = false, color: Color = Color.White) {
     Text(
         text,
-        color = Color.White,
+        color = color,
         fontSize = 30.sp,
         lineHeight = 34.sp,
         fontWeight = FontWeight.Bold,
@@ -171,6 +171,7 @@ internal fun PasscodeEntry(
     onForgot: (() -> Unit)? = null,
     // false leaves out the picture and the title, for a page that already says whose passcode it is
     header: Boolean = true,
+    titleColor: Color = Color.White,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -226,7 +227,7 @@ internal fun PasscodeEntry(
         if (header) {
             ProfileCircle(profile, size = 62.dp)
             Spacer(Modifier.height(20.dp))
-            ProfileTitle(title)
+            ProfileTitle(title, color = titleColor)
             Spacer(Modifier.height(18.dp))
         }
         CodeBoxes(
