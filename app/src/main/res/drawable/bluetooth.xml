@@ -1,7 +1,10 @@
-<!-- BitChord 7709344, GPL-3.0, adapted for OPUS -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24.0" android:viewportHeight="24.0">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M7.0,8.0 L17.0,16.0 L12.0,21.0 L12.0,3.0 L17.0,8.0 L7.0,16.0" />
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineJoin="miter" android:strokeLineCap="round"
-        android:pathData="M4.0,8.0 C1.2,10.0,1.2,14.0,4.0,16.0 M20.0,8.0 C22.8,10.0,22.8,14.0,20.0,16.0" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M17.71,7.71L12,2h-1v7.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L11,14.41V22h1l5.71-5.71L13.41,12L17.71,7.71z M13,5.83l1.88,1.88L13,9.59V5.83z M13,18.17v-3.76l1.88,1.88L13,18.17z"/>
 </vector>

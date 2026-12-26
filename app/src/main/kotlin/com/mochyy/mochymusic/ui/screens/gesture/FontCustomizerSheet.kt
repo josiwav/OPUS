@@ -91,6 +91,7 @@ import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
 import com.mochyy.mochymusic.ui.theme.AppFonts
 import com.mochyy.mochymusic.ui.theme.FollowGlobalFontId
 import com.mochyy.mochymusic.ui.theme.FontCapabilities
+import com.mochyy.mochymusic.ui.theme.DisplayStyle
 import com.mochyy.mochymusic.ui.theme.FontOption
 import com.mochyy.mochymusic.ui.theme.FontRole
 import com.mochyy.mochymusic.ui.theme.ResolvedFonts
@@ -335,7 +336,7 @@ private fun FontRoleCards(
         val config = fontState.config.roleConfig(role)
         val roleResolved = resolved.forRole(role)
         val effectiveId = AppFonts.effectiveFontId(role, fontState.config)
-        val optionName = fontState.options.firstOrNull { it.id == effectiveId }?.name ?: "Inter Display"
+        val optionName = fontState.options.firstOrNull { it.id == effectiveId }?.displayLabel() ?: "Inter Display"
         val dropdownLabel = if (role != FontRole.GLOBAL && config.fontId == FollowGlobalFontId) {
             stringResource(R.string.customise_font_following_value, optionName)
         } else {
@@ -659,7 +660,7 @@ private fun RoleFontPickerContent(
     val fontState = AppFonts.state
     val currentRoleConfig = fontState.config.roleConfig(role)
     val roleLabel = stringResource(role.labelRes)
-    val globalOptionName = fontState.options.firstOrNull { it.id == fontState.config.global.fontId }?.name ?: "Inter Display"
+    val globalOptionName = fontState.options.firstOrNull { it.id == fontState.config.global.fontId }?.displayLabel() ?: "Inter Display"
 
     Column(
         modifier = Modifier
@@ -711,7 +712,7 @@ private fun RoleFontPickerContent(
             fontState.options.forEach { option ->
                 val isSelected = currentRoleConfig.fontId == option.id
                 FontOptionPickerRow(
-                    name = option.name,
+                    name = option.displayLabel(),
                     subtitle = optionSubtitle(option),
                     family = AppFonts.familyForOption(option.id),
                     selected = isSelected,
@@ -806,6 +807,13 @@ private fun FontOptionPickerRow(
             SheetIcon(R.drawable.podium_check, size = 18.dp)
         }
     }
+}
+
+@Composable
+internal fun FontOption.displayLabel(): String = when (displayStyle) {
+    DisplayStyle.DEFAULT -> "$name · ${stringResource(R.string.default_style)}"
+    DisplayStyle.CLASSIC -> "$name · ${stringResource(R.string.ps_ipod_classic)}"
+    null -> name
 }
 
 @Composable

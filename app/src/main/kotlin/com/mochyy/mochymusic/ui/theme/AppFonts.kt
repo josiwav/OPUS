@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.AndroidFont
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontLoadingStrategy
 import androidx.compose.ui.text.font.FontStyle
@@ -67,6 +66,8 @@ internal object AppFonts {
         val familyKey: String,
         val faces: List<CustomFaceRecord>,
     ) {
+        val isDisplay get() = familyKey == "sf pro display"
+
         fun capabilities(): FontCapabilities {
             var light = false
             var bold = false
@@ -166,7 +167,8 @@ internal object AppFonts {
         private set
 
     private val lock = Mutex()
-    private val loadedFamilies = HashMap<String, Pair<String, FontFamily>>()
+    private data class LoadedFamily(val signature: String, val standard: FontFamily, val classic: FontFamily? = null)
+    private val loadedFamilies = HashMap<String, LoadedFamily>()
     private var probedSystemCaps: BuiltinSystemCaps? = null
 
     // cached resolved bundle keyed on state + look font so composition reads do zero allocations
@@ -326,14 +328,15 @@ internal object AppFonts {
         }
     }
 
-    suspend fun deleteCustomFont(context: Context, fontId: String): Error? = operate {
+    suspend fun deleteCustomFont(context: Context, optionId: String): Error? = operate {
+        val fontId = optionId.removeSuffix(ClassicSuffix)
         val store = context.dataStore
         val current = resolveConfig(context, store.data.first().storedSnapshot())
         val remaining = current.customFonts.filterNot { it.id == fontId }
         val next = current.copy(
-            global = if (current.global.fontId == fontId) RoleFontConfig(BuiltinDisplayId) else current.global,
-            heading = if (current.heading.fontId == fontId) RoleFontConfig(FollowGlobalFontId) else current.heading,
-            subheading = if (current.subheading.fontId == fontId) RoleFontConfig(FollowGlobalFontId) else current.subheading,
+            global = if (current.global.fontId.removeSuffix(ClassicSuffix) == fontId) RoleFontConfig(BuiltinDisplayId) else current.global,
+            heading = if (current.heading.fontId.removeSuffix(ClassicSuffix) == fontId) RoleFontConfig(FollowGlobalFontId) else current.heading,
+            subheading = if (current.subheading.fontId.removeSuffix(ClassicSuffix) == fontId) RoleFontConfig(FollowGlobalFontId) else current.subheading,
             customFonts = remaining,
         )
         currentCoroutineContext().ensureActive()
@@ -371,8 +374,9 @@ internal object AppFonts {
             val cleanRecord = record.copy(faces = existingFaces)
             val family = loadFamily(context, cleanRecord) ?: continue
             validCustom.add(cleanRecord)
-            families[cleanRecord.id] = family
+            families[cleanRecord.id] = family.standard
             activeIds.add(cleanRecord.id)
+            family.classic?.let { families[cleanRecord.id + ClassicSuffix] = it }
         }
         loadedFamilies.keys.retainAll(activeIds)
 
@@ -380,16 +384,17 @@ internal object AppFonts {
         val options = buildList {
             addAll(defaultBuiltinOptions(caps))
             validCustom.forEach { rec ->
-                add(
-                    FontOption(
-                        id = rec.id,
-                        name = rec.displayName,
-                        capabilities = rec.capabilities(),
-                        isCustom = true,
-                        isVariable = rec.isVariable,
-                        faceCount = rec.faces.size,
-                    ),
+                val option = FontOption(
+                    id = rec.id,
+                    name = rec.displayName,
+                    capabilities = rec.capabilities(),
+                    isCustom = true,
+                    isVariable = rec.isVariable,
+                    faceCount = rec.faces.size,
+                    displayStyle = if (rec.isDisplay) DisplayStyle.DEFAULT else null,
                 )
+                add(option)
+                if (rec.isDisplay) add(option.copy(id = rec.id + ClassicSuffix, displayStyle = DisplayStyle.CLASSIC))
             }
         }
         state = State(
@@ -420,7 +425,7 @@ internal object AppFonts {
     ): ResolvedRoleFont {
         val followingGlobal = roleConfig.fontId == FollowGlobalFontId
         val effectiveId = if (followingGlobal) globalConfig.fontId else roleConfig.fontId
-        val caps = current.options.firstOrNull { it.id == effectiveId }?.capabilities ?: InterCaps
+        val option = current.options.firstOrNull { it.id == effectiveId }
         val family = familyForId(effectiveId, current.families, lookFamily)
         val weight = if (followingGlobal && roleConfig.weight == RoleWeight.AUTO) globalConfig.weight else roleConfig.weight
         val italic = if (followingGlobal && roleConfig.italic == null) (globalConfig.italic == true) else (roleConfig.italic == true)
@@ -431,7 +436,8 @@ internal object AppFonts {
             boldFamily = if (isInter && lookFamily == null) InterBoldOverride else null,
             weight = weight,
             italic = italic,
-            capabilities = caps,
+            capabilities = option?.capabilities ?: InterCaps,
+            displayStyle = option?.displayStyle?.takeUnless { effectiveId == BuiltinDisplayId && lookFamily != null },
             isDefaultInter = isInter,
         )
     }
@@ -439,6 +445,7 @@ internal object AppFonts {
     private fun familyForId(fontId: String, customFamilies: Map<String, FontFamily>, lookFamily: FontFamily?): FontFamily =
         when (fontId) {
             BuiltinDisplayId -> lookFamily ?: BundledDisplay
+            BuiltinDisplayClassicId -> BundledDisplayClassic
             BuiltinInterId -> lookFamily ?: BundledInter
             BuiltinSystemId -> FontFamily.Default
             BuiltinSerifId -> FontFamily.Serif
@@ -447,13 +454,13 @@ internal object AppFonts {
             else -> customFamilies[fontId] ?: lookFamily ?: BundledInter
         }
 
-    private fun loadFamily(context: Context, record: CustomFontRecord): FontFamily? {
-        val signature = record.faces.joinToString(",") { "${it.fileId}.${it.ext}" }
+    private fun loadFamily(context: Context, record: CustomFontRecord): LoadedFamily? {
+        val signature = record.faces.joinToString(",", prefix = record.familyKey + ":") { "${it.fileId}.${it.ext}" }
         val cached = loadedFamilies[record.id]
-        if (cached != null && cached.first == signature) return cached.second
+        if (cached != null && cached.signature == signature) return cached
 
         val dir = directory(context)
-        val fonts = ArrayList<Font>()
+        val fonts = ArrayList<ImportedFont>()
         for (face in record.faces) {
             val file = File(dir, "${face.fileId}.${face.ext}")
             if (!file.isFile) continue
@@ -461,15 +468,18 @@ internal object AppFonts {
             fonts.addAll(built)
         }
         if (fonts.isEmpty()) return null
-        val family = FontFamily(fonts)
-        loadedFamilies[record.id] = signature to family
+        val family = if (record.isDisplay) {
+            // Two selectable styles, one set of files. Never read a face twice.
+            LoadedFamily(signature, FontFamily(fonts.flatMap { it.displayCuts() }), FontFamily(fonts))
+        } else LoadedFamily(signature, FontFamily(fonts))
+        loadedFamilies[record.id] = family
         return family
     }
 
-    private fun buildAndroidFonts(file: File, face: CustomFaceRecord): List<Font> {
+    private fun buildAndroidFonts(file: File, face: CustomFaceRecord): List<ImportedFont> {
         val isVar = face.varWeightMin != null || face.varItalic || face.varSlant != null
         if (isVar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val result = ArrayList<Font>(8)
+            val result = ArrayList<ImportedFont>(8)
             val minW = face.varWeightMin ?: face.weight.toFloat()
             val maxW = face.varWeightMax ?: face.weight.toFloat()
             val targetWeights = buildList {
@@ -481,7 +491,7 @@ internal object AppFonts {
                 if (maxW >= 780f) add(800)
             }.distinct()
 
-            fun buildVariation(w: Int, italic: Boolean): Font? {
+            fun buildVariation(w: Int, italic: Boolean): ImportedFont? {
                 val clamped = w.toFloat().coerceIn(minW, maxW)
                 val settings = buildList {
                     if (face.varWeightMin != null) add("'wght' ${clamped.toInt()}")
@@ -615,7 +625,8 @@ internal object AppFonts {
     }
 
     private fun defaultBuiltinOptions(caps: BuiltinSystemCaps): List<FontOption> = listOf(
-        FontOption(BuiltinDisplayId, "Inter Display", InterCaps),
+        FontOption(BuiltinDisplayId, "Inter Display", InterCaps, displayStyle = DisplayStyle.DEFAULT),
+        FontOption(BuiltinDisplayClassicId, "Inter Display", InterCaps, displayStyle = DisplayStyle.CLASSIC),
         FontOption(BuiltinInterId, "Inter", InterCaps),
         FontOption(BuiltinSystemId, "System", caps.system),
         FontOption(BuiltinSerifId, "Serif", caps.serif),
@@ -629,7 +640,12 @@ internal object AppFonts {
         config: Config,
         caps: BuiltinSystemCaps = probedSystemCaps ?: DefaultSystemCaps,
     ): RoleFontConfig {
-        val validCustomIds = config.customFonts.mapTo(HashSet()) { it.id }
+        val validCustomIds = buildSet {
+            for (record in config.customFonts) {
+                add(record.id)
+                if (record.isDisplay) add(record.id + ClassicSuffix)
+            }
+        }
         val allowed = BuiltinIds + validCustomIds
         val fontId = when {
             role != FontRole.GLOBAL && roleConfig.fontId == FollowGlobalFontId -> FollowGlobalFontId
@@ -638,12 +654,12 @@ internal object AppFonts {
         }
         val effectiveId = if (fontId == FollowGlobalFontId) config.global.fontId else fontId
         val fontCaps = when (effectiveId) {
-            BuiltinDisplayId, BuiltinInterId -> InterCaps
+            BuiltinDisplayId, BuiltinDisplayClassicId, BuiltinInterId -> InterCaps
             BuiltinSystemId -> caps.system
             BuiltinSerifId -> caps.serif
             BuiltinMonoId -> caps.mono
             BuiltinBbhBartleId -> BbhBartleCaps
-            else -> config.customFonts.firstOrNull { it.id == effectiveId }?.capabilities() ?: InterCaps
+            else -> config.customFonts.firstOrNull { it.id == effectiveId.removeSuffix(ClassicSuffix) }?.capabilities() ?: InterCaps
         }
         val weight = when (roleConfig.weight) {
             RoleWeight.BOLD -> if (fontCaps.supportsBold) RoleWeight.BOLD else RoleWeight.AUTO
@@ -855,6 +871,8 @@ internal object AppFonts {
         override val weight: FontWeight,
         override val style: FontStyle,
     ) : AndroidFont(FontLoadingStrategy.Blocking, Loader, FontVariation.Settings()) {
+        fun displayCuts() = displayWeights(weight.weight).map { ImportedFont(typeface, FontWeight(it), style) }
+
         private object Loader : TypefaceLoader {
             override fun loadBlocking(context: Context, font: AndroidFont) = (font as ImportedFont).typeface
             override suspend fun awaitLoad(context: Context, font: AndroidFont): Typeface =
@@ -864,6 +882,6 @@ internal object AppFonts {
 
     private class InvalidFontException : IOException()
 
-    private val BuiltinIds = setOf(BuiltinDisplayId, BuiltinInterId, BuiltinSystemId, BuiltinSerifId, BuiltinMonoId, BuiltinBbhBartleId)
+    private val BuiltinIds = setOf(BuiltinDisplayId, BuiltinDisplayClassicId, BuiltinInterId, BuiltinSystemId, BuiltinSerifId, BuiltinMonoId, BuiltinBbhBartleId)
     private val FontIdRegex = Regex("[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}")
 }

@@ -1,9 +1,11 @@
 <!-- Lucide / Feather, adapted for OPUS. See assets/licenses/lucide.txt -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M12 19v3" />
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M19 10v2a7 7 0 0 1-14 0v-2" />
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M12.0,2.0h0.0q3.0,0 3.0,3.0v7.0q0,3.0 -3.0,3.0h0.0q-3.0,0 -3.0,-3.0v-7.0q0,-3.0 3.0,-3.0Z" />
+    <group android:scaleX="0.879638" android:scaleY="0.879638" android:translateX="1.444344" android:translateY="1.444344">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M12 19v3" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M19 10v2a7 7 0 0 1-14 0v-2" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M12.0,2.0h0.0q3.0,0 3.0,3.0v7.0q0,3.0 -3.0,3.0h0.0q-3.0,0 -3.0,-3.0v-7.0q0,-3.0 3.0,-3.0Z" />
+    </group>
 </vector>

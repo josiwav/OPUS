@@ -1,5 +1,7 @@
 <!-- BitChord 7709344, GPL-3.0, adapted for OPUS -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24.0" android:viewportHeight="24.0">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M9.6,8.4 a3.4,3.4,0.0,1,1,6.8,0.0 a3.4,3.4,0.0,1,1,-6.8,0.0 M10.8,10.8 L5.6,19.6" />
+    <group android:scaleX="1.157143" android:scaleY="1.157143" android:translateX="-0.728571" android:translateY="-2.232857">
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineJoin="round" android:strokeLineCap="round"
+            android:pathData="M9.6,8.4 a3.4,3.4,0.0,1,1,6.8,0.0 a3.4,3.4,0.0,1,1,-6.8,0.0 M10.8,10.8 L5.6,19.6" />
+    </group>
 </vector>

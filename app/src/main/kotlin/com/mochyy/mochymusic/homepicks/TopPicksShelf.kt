@@ -2,6 +2,7 @@
 // Kept OPUS branding, Coil images and playback. No external motion-video services.
 package com.mochyy.mochymusic.homepicks
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
@@ -257,7 +258,7 @@ private fun TopPickCard(
     Box(
         modifier = modifier
             .aspectRatio(TOP_PICK_RATIO)
-            .clip(TopPickShape)
+            .homeArtwork(TopPickShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(role = Role.Button) { onClick(pick, text.title) },
     ) {
@@ -1355,7 +1356,7 @@ private fun MoodTile(mood: TopPickMood, onClick: (TopPickMood, String) -> Unit, 
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp)),
+                .homeArtwork(RoundedCornerShape(12.dp)),
         ) {
             // Still. A shelf of tiles each breathing on its own loop kept the
             // page under the glass bars redrawing — and the bars' blur with
@@ -1432,7 +1433,7 @@ private fun ArtistCollageArt(
             val circle = Modifier
                 .offset(x = w * cx - diameter / 2, y = h * cy - diameter / 2)
                 .size(diameter)
-                .clip(CircleShape)
+                .homeArtwork(CircleShape)
             AsyncImage(
                 model = url.croppedAt(if (d > 0.5f) HEADER_ART_PX else CARD_ART_PX),
                 contentDescription = null,

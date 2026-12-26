@@ -128,6 +128,7 @@ internal fun MenuItemRow(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(SheetIconSize),
+                propagateMinConstraints = true,
             ) {
                 CompositionLocalProvider(
                     LocalContentColor provides OpusForeground.copy(alpha = contentAlpha),

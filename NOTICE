@@ -27,6 +27,7 @@ BitChord component ports for OPUS IA 2
 - BitChord (https://github.com/TeamBitChord/BitChord, 7709344e7a1210945693155a7d61649e04b7bb0e,
   GPL-3.0). BitChordIcons and ic_player vectors converted to Android drawables.
   TopPicks, mood illustrations and Home shelves adapted for OPUS and its own provider.
+  Home artwork edges and classic type scale adapted from SongText.kt and Theme.kt.
 - Lucide and Feather vectors adapted for Android controls (ISC/MIT).
   https://github.com/lucide-icons/lucide at d12716834ef2abe45c351e72f023ab69b6738fe2
   License and notices in app/src/main/assets/licenses/lucide.txt.

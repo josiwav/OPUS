@@ -1,7 +1,7 @@
-<!-- BitChord 7709344, GPL-3.0, adapted for OPUS -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24.0" android:viewportHeight="24.0">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.0" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M6.0,3.5 L18.0,3.5 Q21.0,3.5,21.0,6.5 L21.0,15.0 Q21.0,18.0,18.0,18.0 L10.0,18.0 L6.0,21.0 L6.0,18.0 Q3.0,18.0,3.0,15.0 L3.0,6.5 Q3.0,3.5,6.0,3.5 Z" />
-    <path android:fillColor="#FFFFFFFF"
-        android:pathData="M7.6,8.0 L10.6,8.0 L10.6,11.1 Q10.6,13.2,8.1,13.7 L8.1,12.3 Q9.3,12.0,9.3,11.0 L7.6,11.0 Z M12.8,8.0 L15.8,8.0 L15.8,11.1 Q15.8,13.2,13.3,13.7 L13.3,12.3 Q14.5,12.0,14.5,11.0 L12.8,11.0 Z" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:scaleX="0.90909091" android:scaleY="0.90909091" android:translateX="1.09090909" android:translateY="0.64086364">
+        <path android:pathData="M14 14a2 2 0 0 0 2-2V8h-2" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.0" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeMiterLimit="4.0" />
+        <path android:pathData="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.0" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeMiterLimit="4.0" />
+        <path android:pathData="M8 14a2 2 0 0 0 2-2V8H8" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.0" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeMiterLimit="4.0" />
+    </group>
 </vector>

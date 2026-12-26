@@ -238,7 +238,7 @@ fun HomeCoverCard(
             modifier = Modifier
                 .size(size)
                 .homeSharedElement(sharedElementKey, coverUrl = thumbnailUrl)
-                .clip(shape)
+                .homeArtwork(shape)
                 .background(BoneColor),
         ) {
             if (cover != null) {
@@ -330,7 +330,7 @@ fun HomeVideoCard(
         modifier = modifier
             .width(width)
             .height(width / HomeVideoCardAspect)
-            .clip(shape)
+            .homeArtwork(shape)
             .background(BoneColor),
     ) {
         AsyncImage(
@@ -448,7 +448,7 @@ fun HomeTrackRow(
         Box(
             modifier = coverModifier
                 .size(coverSize)
-                .clip(coverShape)
+                .homeArtwork(coverShape)
                 .background(BoneColor),
         ) {
             ItemThumbnail(
@@ -572,7 +572,7 @@ fun HomeHopInCard(
             modifier = Modifier
                 .size(HopInCardHeight)
                 .homeSharedElement(sharedElementKey, coverUrl = thumbnailUrl)
-                .clip(shape)
+                .homeArtwork(shape)
                 .background(BoneColor),
         ) {
             if (cover != null) {

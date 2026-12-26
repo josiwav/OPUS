@@ -1,7 +1,9 @@
 <!-- Lucide / Feather, adapted for OPUS. See assets/licenses/lucide.txt -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M18 6 6 18" />
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="m6 6 12 12" />
+    <group android:scaleX="1.378723" android:scaleY="1.378723" android:translateX="-4.544681" android:translateY="-4.544681">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M18 6 6 18" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="m6 6 12 12" />
+    </group>
 </vector>

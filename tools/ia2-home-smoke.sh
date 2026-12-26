@@ -1,26 +1,36 @@
 #!/usr/bin/env bash
-# This test seeds only the setup marker in a disposable hosted emulator.
+# This test seeds setup markers and a typography choice in a disposable hosted emulator.
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
 [[ $(adb get-serialno) == emulator-* ]]
-pkg=com.mochyy.mochymusic.ia2home
+pkg=com.mochyy.mochymusic.ia2home2
 adb install -g "$(find export -type f -print -quit)"
 adb shell run-as "$pkg" mkdir -p no_backup files/datastore shared_prefs
 adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
 printf '%s\n' '<map><boolean name="vintage" value="false" /></map>' | adb shell -T run-as "$pkg" tee shared_prefs/opus_interface_mode.xml >/dev/null
-python3 - <<'PY' | adb shell -T run-as "$pkg" tee files/datastore/settings.preferences_pb >/dev/null
+seed_home() {
+python3 - "$1" <<'PY' | adb shell -T run-as "$pkg" tee files/datastore/settings.preferences_pb >/dev/null
 import sys
 def field(n, data):
     return bytes([8*n+2,len(data)])+data
 for key in ['setupCompleted', 'setupLanguageConfirmed']:
     sys.stdout.buffer.write(field(1, field(1, key.encode()) + field(2, b"\x08\x01")))
+if sys.argv[1] == "classic":
+    config = b'{"global":{"fontId":"builtin:inter_display_classic"}}'
+    sys.stdout.buffer.write(field(1, field(1, b"fontCustomizerConfig") + field(2, field(5, config))))
 PY
+}
+seed_home default
 adb shell wm size 720x1560
 adb shell wm density 320
 adb shell setprop debug.hwui.renderer skiagl
 adb shell input keyevent 82
 adb logcat -c
 for attempt in 1 2; do
+  if [[ "$attempt" == 2 ]]; then
+    # Only inject the classic setting into the disposable, stopped emulator app.
+    seed_home classic
+  fi
   adb shell am start -W -n "$pkg/com.mochyy.mochymusic.MainActivity"
   pid=$(adb shell pidof -s "$pkg")
   sleep 15
@@ -45,7 +55,7 @@ for attempt in 1 2; do
     exit 1
   fi
   adb shell dumpsys activity activities > "$RUNNER_TEMP/activity"
-  grep -E '(mResumedActivity|topResumedActivity).*ia2home.*MainActivity' "$RUNNER_TEMP/activity"
+  grep -E '(mResumedActivity|topResumedActivity).*ia2home2.*MainActivity' "$RUNNER_TEMP/activity"
   echo "::notice::Launch $attempt and two gestures, same foreground process on Android 14"
   adb shell am force-stop "$pkg"
 done

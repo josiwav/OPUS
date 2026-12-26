@@ -13,6 +13,24 @@ import org.junit.Test
 
 class AppFontSelectionTest {
     @Test
+    fun classicIsAnExplicitChoiceAndKeepsBodyTrackingNeutral() {
+        assertFalse(RoleFontConfig(BuiltinDisplayClassicId).isDefaultFor(FontRole.GLOBAL))
+        assertEquals(-0.8f, classicSpacing(34, FontWeight.ExtraBold), 0f)
+        assertEquals(-0.4f, classicSpacing(22, FontWeight.Bold), 0f)
+        assertEquals(-0.2f, classicSpacing(16, FontWeight.SemiBold), 0f)
+        assertEquals(0f, classicSpacing(16, FontWeight.Normal), 0f)
+        assertEquals(0f, classicSpacing(12, FontWeight.SemiBold), 0f)
+    }
+
+    @Test
+    fun currentDisplayMapsLighterCutsWithoutChangingTheOriginalWeights() {
+        assertEquals(listOf(400, 500), displayWeights(400))
+        assertEquals(listOf(600), displayWeights(500))
+        assertEquals(listOf(700), displayWeights(600))
+        assertEquals(listOf(800), displayWeights(700))
+    }
+
+    @Test
     fun displayIsTheGlobalResetTargetWhileSpecificChoicesAreRetained() {
         assertTrue(RoleFontConfig(BuiltinDisplayId).isDefaultFor(FontRole.GLOBAL))
         assertFalse(RoleFontConfig(BuiltinInterId).isDefaultFor(FontRole.GLOBAL))

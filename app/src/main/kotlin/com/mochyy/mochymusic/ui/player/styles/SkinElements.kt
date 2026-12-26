@@ -511,7 +511,7 @@ internal fun iconForButton(kind: ButtonKind, on: Boolean = false): Int = when (k
     ButtonKind.Forward, ButtonKind.Forward30 -> R.drawable.forward
     ButtonKind.Rewind, ButtonKind.Rewind30, ButtonKind.Restart -> R.drawable.replay
     ButtonKind.OtherMenu -> R.drawable.podium_more
-    ButtonKind.Artist -> R.drawable.podium_person
+    ButtonKind.Artist -> R.drawable.artist_vocal
     ButtonKind.Album -> R.drawable.podium_album
     ButtonKind.Menu -> R.drawable.podium_more
     ButtonKind.Customise, ButtonKind.EditPlayer -> R.drawable.tune
@@ -570,7 +570,7 @@ internal fun iconForSheet(kind: SheetKind): Int = when (kind) {
     SheetKind.LyricsEditor, SheetKind.SongEdit -> R.drawable.edit
     SheetKind.Customise, SheetKind.EditPlayer -> R.drawable.tune
     SheetKind.SongMenu, SheetKind.PlaylistMenu -> R.drawable.podium_queue
-    SheetKind.ArtistMenu -> R.drawable.podium_person
+    SheetKind.ArtistMenu -> R.drawable.artist_vocal
     SheetKind.VideoQuality, SheetKind.CanvasQuality, SheetKind.VideoPicker -> R.drawable.podium_play
     SheetKind.ModulePage -> R.drawable.puzzle
 }

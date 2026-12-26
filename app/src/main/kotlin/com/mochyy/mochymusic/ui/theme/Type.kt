@@ -25,6 +25,15 @@ internal val BundledDisplay = FontFamily(
     Font(R.font.inter_display_extrabold, FontWeight.Black),
 )
 
+internal val BundledDisplayClassic = FontFamily(
+    Font(R.font.inter_display_light, FontWeight.Light),
+    Font(R.font.inter_display_regular, FontWeight.Normal),
+    Font(R.font.inter_display_medium, FontWeight.Medium),
+    Font(R.font.inter_display_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_display_bold, FontWeight.Bold),
+    Font(R.font.inter_display_extrabold, FontWeight.ExtraBold),
+)
+
 internal val BundledInter = FontFamily(
     Font(R.font.inter_thin, FontWeight.Thin),
     Font(R.font.inter_extralight, FontWeight.ExtraLight),
@@ -128,10 +137,14 @@ internal fun appTypography(resolved: ResolvedFonts): Typography {
 
     // Change the scale only for roles that actually use the new face.
     fun display(role: ResolvedRoleFont, original: TextStyle, size: Int, weight: FontWeight, spacing: Double): TextStyle {
-        if (role.family !== BundledDisplay) return original
+        val tracking = when (role.displayStyle) {
+            DisplayStyle.DEFAULT -> spacing.toFloat()
+            DisplayStyle.CLASSIC -> classicSpacing(size, weight)
+            null -> return original
+        }
         return role.applyTo(original.copy(
             fontWeight = weight, fontSize = size.sp, lineHeight = (size + 6).sp,
-            letterSpacing = spacing.toFloat().sp,
+            letterSpacing = tracking.sp,
         ))
     }
 
