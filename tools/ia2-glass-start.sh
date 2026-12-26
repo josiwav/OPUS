@@ -26,10 +26,11 @@ echo no | avdmanager create avd -n opus_ci --device pixel_5 -k "$image"
 test -f "$ANDROID_AVD_HOME/opus_ci.ini" || { find "$HOME" -name opus_ci.ini 2>/dev/null | sed "s|^|::notice::|"; exit 1; }
 stage=boot
 adb start-server
-# API 36 SwiftShader exits the host emulator when the edge is drawn.
+# SwiftShader can terminate the host emulator with the progressive edge
+# and a restored queue on Android 13+. Keep the Android 12 control.
 # SwANGLE uses a software GLES path. This is only an AVD setting.
 renderer=swiftshader
-if [[ $TEST_API == 36 || $TEST_API == 34 ]]; then renderer=swangle; fi
+if (( TEST_API >= 33 )); then renderer=swangle; fi
 emulator -avd opus_ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$renderer" -memory 2048 -cores 2 -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
 trap 'timeout 5 adb emu kill || true' EXIT
