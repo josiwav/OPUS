@@ -12,6 +12,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppFontSelectionTest {
+    @Test
+    fun displayIsTheGlobalResetTargetWhileSpecificChoicesAreRetained() {
+        assertTrue(RoleFontConfig(BuiltinDisplayId).isDefaultFor(FontRole.GLOBAL))
+        assertFalse(RoleFontConfig(BuiltinInterId).isDefaultFor(FontRole.GLOBAL))
+        assertTrue(RoleFontConfig().isDefaultFor(FontRole.HEADING))
+    }
+
     private val look = FontFamily.Serif
     private val imported = FontFamily.Monospace
     private val bundled = FontFamily.SansSerif

@@ -100,7 +100,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val PAGE_GUTTER = 20.dp
+private val PAGE_GUTTER = 16.dp
 private val SHELF_CARD_WIDTH = 150.dp
 private const val HEADER_ART_PX = 640
 private const val CARD_ART_PX = 360
@@ -114,7 +114,7 @@ private fun SectionHeader(title: String, onShowAll: (() -> Unit)? = null) {
             .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+        Text(title, style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp), fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f, fill = false))
         if (onShowAll != null) Icon(painterResource(R.drawable.podium_chevron_right), null,
             modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -165,10 +165,11 @@ internal fun TopPicksShelf(
     onClick: (TopPick, String) -> Unit,
     page: ScrollableState,
     pending: TopPick?,
+    visible: Boolean,
 ) {
     val row = rememberLazyListState()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
-    val motion = lifecycle == Lifecycle.State.RESUMED &&
+    val motion = visible && lifecycle == Lifecycle.State.RESUMED &&
         (android.os.Build.VERSION.SDK_INT < 26 || android.animation.ValueAnimator.areAnimatorsEnabled())
     CompositionLocalProvider(LocalArtworkMotion provides motion) {
         Column(Modifier.padding(bottom = 12.dp)) {

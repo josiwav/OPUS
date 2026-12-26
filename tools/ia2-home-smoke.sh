@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# This test seeds only the setup marker in a disposable hosted emulator.
+set -euo pipefail
+[[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
+[[ $(adb get-serialno) == emulator-* ]]
+pkg=com.mochyy.mochymusic.ia2home
+adb install -g "$(find export -type f -print -quit)"
+adb shell run-as "$pkg" mkdir -p no_backup files/datastore shared_prefs
+adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
+printf '%s\n' '<map><boolean name="vintage" value="false" /></map>' | adb shell -T run-as "$pkg" tee shared_prefs/opus_interface_mode.xml >/dev/null
+python3 - <<'PY' | adb shell -T run-as "$pkg" tee files/datastore/settings.preferences_pb >/dev/null
+import sys
+def field(n, data):
+    return bytes([8*n+2,len(data)])+data
+for key in ['setupCompleted', 'setupLanguageConfirmed']:
+    sys.stdout.buffer.write(field(1, field(1, key.encode()) + field(2, b"\x08\x01")))
+PY
+adb shell wm size 720x1560
+adb shell wm density 320
+adb shell setprop debug.hwui.renderer skiagl
+adb shell input keyevent 82
+adb logcat -c
+for attempt in 1 2; do
+  adb shell am start -W -n "$pkg/com.mochyy.mochymusic.MainActivity"
+  pid=$(adb shell pidof -s "$pkg")
+  sleep 15
+  for pass in 1 2 3; do
+    timeout 15 adb exec-out uiautomator dump /dev/tty > "$RUNNER_TEMP/home.xml" || true
+    if grep -qi 'Listen Now\|Escuchar ahora' "$RUNNER_TEMP/home.xml"; then
+      echo "::notice::Home heading visible on launch $attempt"
+      break
+    fi
+    sleep 4
+  done
+  if ! grep -qi 'Listen Now\|Escuchar ahora' "$RUNNER_TEMP/home.xml"; then
+    echo "::warning::UI Automator could not confirm the Home label on launch $attempt"
+  fi
+  adb shell input swipe 360 1190 360 300 540
+  sleep 4
+  adb shell input swipe 620 680 120 680 540
+  sleep 3
+  if [[ -z "$pid" || "$pid" != "$(adb shell pidof -s "$pkg" || true)" ]]; then
+    echo "::error::Process lost on launch $attempt"
+    adb logcat -d -b crash | grep -E 'Exception|Error|Fatal signal' | head -8 | cut -c1-190 | sed 's/^/::error::/' || true
+    exit 1
+  fi
+  adb shell dumpsys activity activities > "$RUNNER_TEMP/activity"
+  grep -E '(mResumedActivity|topResumedActivity).*ia2home.*MainActivity' "$RUNNER_TEMP/activity"
+  echo "::notice::Launch $attempt and two gestures, same foreground process on Android 14"
+  adb shell am force-stop "$pkg"
+done

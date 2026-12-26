@@ -65,7 +65,11 @@ private class Provider(
         when (item) {
             is PlaylistItem -> ShelfItem("VL" + item.id.removePrefix("VL"), item.title, item.author?.name.orEmpty(), item.thumbnail)
             is AlbumItem -> ShelfItem(item.browseId, item.title,
-                listOfNotNull(item.releaseKind.name.lowercase().replaceFirstChar { it.uppercase() }, item.year).joinToString(" · "), item.thumbnail)
+                listOfNotNull(when (item.releaseKind) {
+                    ReleaseKind.EP -> "EP"
+                    ReleaseKind.SINGLE -> "Single"
+                    else -> null
+                }, item.year).joinToString(" · "), item.thumbnail)
             is ArtistItem -> ShelfItem(item.id, item.title, "", item.thumbnail)
             else -> null
         }
@@ -110,11 +114,25 @@ internal class HomePicks(
     context: Context,
     private val database: MusicDatabase,
     scope: CoroutineScope,
-    private val home: StateFlow<HomePage?>,
     private val artist: suspend (String) -> com.music.innertube.pages.ArtistPage?,
 ) {
     private val cache = File(context.cacheDir, "home-picks-v1.json")
     private val policies = context.dataStore.data.map { it.policy() }.distinctUntilChanged()
+
+    // Reuse only a fresh matching feed. The disk preview and chips can belong to
+    // an earlier account or another category, so they must never seed stations.
+    private val mixes = MutableStateFlow<Pair<String, List<HomeShelf>>?>(null)
+    suspend fun listenerKey() = policies.first().key
+
+    suspend fun acceptHome(key: String, page: HomePage) {
+        val policy = policies.first()
+        if (policy.key != key || policy.offline) return
+        val source = Provider(policy, database, artist)
+        val rows = page.sections.map { section ->
+            source.shelf(section.title, section.items.filterIsInstance<PlaylistItem>())
+        }.filter { it.items.isNotEmpty() }
+        mixes.value = key to rows
+    }
 
     private suspend fun taste(policy: Policy, now: LocalDateTime): TopPicks.LocalTaste {
         val month = now.toLocalDate().withDayOfMonth(1).atStartOfDay()
@@ -151,8 +169,10 @@ internal class HomePicks(
                 val built = try {
                     withTimeoutOrNull(25_000L) {
                         val local = taste(policy, now)
-                        val rows = withTimeoutOrNull(8_000L) { home.filterNotNull().first() }?.sections.orEmpty()
-                        TopPicks.build(source, rows.map { source.shelf(it.title, it.items) }, local, now,
+                        val rows = if (policy.account) withTimeoutOrNull(8_000L) {
+                            mixes.filterNotNull().first { it.first == key }.second
+                        }.orEmpty() else emptyList()
+                        TopPicks.build(source, rows, local, now,
                             old?.affinity.orEmpty(), old?.recent.orEmpty())
                     }
                 } catch (cancel: CancellationException) {
@@ -176,7 +196,9 @@ internal class HomePicks(
 
     suspend fun queue(pick: TopPick): List<SongItem> = withContext(Dispatchers.IO) {
         val policy = policies.first()
-        if (policy.offline) return@withContext emptyList()
+        if (policy.offline || (pick.kind != TopPickKind.MOOD && pick !in cards.value)) {
+            return@withContext emptyList()
+        }
         val songs = withTimeoutOrNull(25_000L) {
             TopPicks.queue(Provider(policy, database, artist), pick).getOrNull()
         }.orEmpty()

@@ -42,7 +42,7 @@ internal data class RoleFontConfig(
     val italic: Boolean? = null,
 ) {
     fun isDefaultFor(role: FontRole): Boolean {
-        val defaultId = if (role == FontRole.GLOBAL) BuiltinInterId else FollowGlobalFontId
+        val defaultId = if (role == FontRole.GLOBAL) BuiltinDisplayId else FollowGlobalFontId
         return fontId == defaultId && weight == RoleWeight.AUTO && italic == null
     }
 }

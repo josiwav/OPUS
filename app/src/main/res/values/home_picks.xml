@@ -1,4 +1,5 @@
 <resources>
+    <string name="bc_listen_now">Listen Now</string>
     <string name="bc_top_picks_for_you">Top Picks for You</string>
     <string name="bc_top_pick_made_for_you">Made for You</string>
     <string name="bc_top_pick_mood_for_you">Mood for You</string>

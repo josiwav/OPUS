@@ -216,7 +216,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private val recommender = HomeRecommender(database, ::artistPage)
-    internal val homePicks = com.mochyy.mochymusic.homepicks.HomePicks(context, database, viewModelScope, homePage, ::artistPage)
+    internal val homePicks = com.mochyy.mochymusic.homepicks.HomePicks(context, database, viewModelScope, ::artistPage)
     private val signals = ListeningSignals(context)
 
     val allLocalItems = MutableStateFlow<List<LocalItem>>(emptyList())
@@ -921,6 +921,7 @@ class HomeViewModel @Inject constructor(
         val hideAi = hidesAi()
         val hidden = NotRecommended.songs
 
+        val listener = homePicks.listenerKey()
         YouTube.home().onSuccess { page ->
             val sections = page.sections.mapNotNull { section ->
                 if (isCommunityOrTrendingSection(section.title)) return@mapNotNull null
@@ -930,6 +931,7 @@ class HomeViewModel @Inject constructor(
                 section.copy(items = items).takeIf { items.isNotEmpty() }
             }
             if (requestId != feedRequestId.get()) return@onSuccess
+            homePicks.acceptHome(listener, page)
             // Playable songs, albums and playlists can appear before alternate song versions
             // resolve. Keep an existing feed if the preview would have no populated section.
             val preview = page.copy(continuation = null, sections = sections.mapNotNull { section ->
@@ -1120,8 +1122,16 @@ class HomeViewModel @Inject constructor(
                     }
                 )
             )
-            if (requestId == feedRequestId.get() && !context.dataStore.get(OfflineModeKey, false)) {
-                homePage.value = page.copy(sections = page.sections.filter { it.items.isNotEmpty() })
+            val prefs = context.dataStore.data.first()
+            if (requestId == feedRequestId.get() && prefs[OfflineModeKey] != true) {
+                homePage.value = page.copy(sections = page.sections.mapNotNull { section ->
+                    val items = section.items.filterExplicit(prefs[HideExplicitKey] == true)
+                        .filterVideoSongs(prefs[HideVideoSongsKey] == true)
+                        .filterYoutubeShorts(prefs[HideYoutubeShortsKey] != false)
+                        .filterAiGenerated(prefs[DisableAiFilterKey] != true)
+                        .filterNot { it.id in NotRecommended.songs }.distinctBy { it.id }
+                    section.copy(items = items).takeIf { items.isNotEmpty() }
+                })
                 selectedChip.value = chip
             }
         }

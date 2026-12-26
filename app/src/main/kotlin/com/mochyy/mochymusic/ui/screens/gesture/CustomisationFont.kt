@@ -179,7 +179,7 @@ internal fun FontSection(state: FontSectionState) {
     val fontState = AppFonts.state
     val interaction = remember { MutableInteractionSource() }
     val globalName = remember(fontState.config.global.fontId, fontState.options) {
-        fontState.options.firstOrNull { it.id == fontState.config.global.fontId }?.name ?: "Inter"
+        fontState.options.firstOrNull { it.id == fontState.config.global.fontId }?.name ?: "Inter Display"
     }
     val hasRoleOverrides = !fontState.config.heading.isDefaultFor(FontRole.HEADING) ||
         !fontState.config.subheading.isDefaultFor(FontRole.SUBHEADING)

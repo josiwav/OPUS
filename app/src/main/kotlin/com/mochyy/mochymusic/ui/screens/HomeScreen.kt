@@ -301,9 +301,10 @@ private fun <T> HomeTrackGrid(
     rowSpacing: Dp,
     columnWidth: Dp,
     key: (Int, T) -> Any,
+    stationLayout: Boolean = false,
     content: @Composable (index: Int, item: T) -> Unit,
 ) {
-    val rows = min(3, items.size)
+    val rows = min(if (stationLayout) 4 else 3, items.size)
     val snapLayoutInfoProvider = remember(state) {
         SnapLayoutInfoProvider(lazyGridState = state, positionInLayout = { _, _ -> 0f })
     }
@@ -312,7 +313,7 @@ private fun <T> HomeTrackGrid(
         rows = GridCells.Fixed(rows),
         flingBehavior = rememberSnapFlingBehavior(snapLayoutInfoProvider),
         contentPadding = PaddingValues(horizontal = HomeContentInset),
-        horizontalArrangement = Arrangement.spacedBy(39.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (stationLayout) 12.dp else 39.dp),
         verticalArrangement = Arrangement.spacedBy(rowSpacing),
         modifier = Modifier
             .fillMaxWidth()
@@ -1013,6 +1014,7 @@ fun HomeScreen(
 
     val ytItemCard: @Composable (YTItem) -> Unit = { item ->
         HomeCoverCard(
+            recommendation = true,
             songId = (item as? SongItem)?.id,
             title = item.title,
             subtitle = when (item) {
@@ -1193,6 +1195,14 @@ fun HomeScreen(
             if (recentlyPlayed?.isNotEmpty() == true) list.add(HomeSection.RecentlyPlayed)
             if (pinnedItems.isNotEmpty()) list.add(HomeSection.Pinned)
             if (mostPlayedSongsForHome?.isNotEmpty() == true) list.add(HomeSection.MostPlayed)
+            // youtube's live and video shelves sit in the rows above, and its speed dial behind the hero when there is one
+            val homePageSections = homePage?.sections.orEmpty()
+                .mapIndexed { index, section -> index to section }
+                .filter { (index, section) ->
+                    feedVideoKinds[index] != FeedVideoKind.Live && feedVideoKinds[index] != FeedVideoKind.MusicVideos &&
+                        !(section.isSpeedDial && homeStyle == HomeStyle.HOP_IN)
+                }
+            homePageSections.take(3).forEach { (index, section) -> list.add(HomeSection.HomePageSection(index, section.title)) }
             addCategories()
             if (communityPlaylists?.isNotEmpty() == true) list.add(HomeSection.FromTheCommunity)
             if (recentHistorySongs?.isNotEmpty() == true) list.add(HomeSection.History)
@@ -1209,16 +1219,8 @@ fun HomeScreen(
             if (musicVideoRow?.isNotEmpty() == true) list.add(HomeSection.MusicVideos)
             addCategories(categories.size)
 
-            // youtube's live and video shelves sit in the rows above, and its speed dial behind the hero when there is one
-            val homePageSections = homePage?.sections.orEmpty()
-                .mapIndexed { index, section -> index to section }
-                .filter { (index, section) ->
-                    feedVideoKinds[index] != FeedVideoKind.Live && feedVideoKinds[index] != FeedVideoKind.MusicVideos &&
-                        !(section.isSpeedDial && homeStyle == HomeStyle.HOP_IN)
-                }
-            homePageSections.firstOrNull()?.let { (index, section) -> list.add(HomeSection.HomePageSection(index, section.title)) }
             if (allTimeHits?.isNotEmpty() == true) list.add(HomeSection.AllTimeHits)
-            homePageSections.drop(1).forEach { (index, section) ->
+            homePageSections.drop(3).forEach { (index, section) ->
                 list.add(HomeSection.HomePageSection(index, section.title))
             }
 
@@ -1263,6 +1265,7 @@ fun HomeScreen(
             contentAlignment = Alignment.TopStart
         ) {
             // a song column is 304 of 401 in the Figma, so the next one peeks in from the edge
+            val stationColumnWidth = minOf(maxWidth * 0.88f, 400.dp)
             val trackColumnWidth = if (maxWidth * 0.475f >= 320.dp) maxWidth * 0.475f else maxWidth * 0.76f
             // a video banner is 314 of 402, so the next one peeks in the same way
             val videoCardWidth = minOf(maxWidth * 0.78f, 340.dp)
@@ -1363,6 +1366,14 @@ fun HomeScreen(
                             bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
                         )
                     ) {
+                item(key = "bc_home_heading") {
+                    Text(
+                        stringResource(R.string.bc_listen_now),
+                        style = MaterialTheme.typography.displayLarge,
+                        color = OpusForeground,
+                        modifier = Modifier.padding(start = HomeContentInset, end = HomeContentInset, top = bannerTop, bottom = 10.dp),
+                    )
+                }
                 item(key = "opus_home_favorites", contentType = "hero_compact") {
                     val database = com.mochyy.mochymusic.LocalDatabase.current
                     val count by remember(database) { database.likedSongsCount() }.collectAsState(initial = null)
@@ -1372,7 +1383,6 @@ fun HomeScreen(
                         modifier = Modifier.padding(
                             start = HomeContentInset,
                             end = HomeContentInset,
-                            top = bannerTop,
                             bottom = 10.dp,
                         ),
                     )
@@ -1432,7 +1442,7 @@ fun HomeScreen(
                 }
                 if (!offline && chip == null && picks.isNotEmpty()) {
                     homeItem("bc_picks", revealSeen, "stations") {
-                        TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, request?.first)
+                        TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, request?.first, playerBottomSheetState?.isExpanded != true)
                     }
                 }
                 // Keep the OPUS shortcuts and recent/frequent rows. A chip is a temporary
@@ -1441,6 +1451,11 @@ fun HomeScreen(
                     .mapIndexed { index, section -> HomeSection.HomePageSection(index, section.title) }
                 if (!offline && chip == null && feed.isEmpty()) {
                     homeItem("bc_moods", revealSeen, "moods") { MoodStations(openPick) }
+                }
+                if (chip != null && feed.isEmpty()) {
+                    item(key = "bc_empty") {
+                        Text(stringResource(R.string.no_results_found), modifier = Modifier.padding(HomeContentInset))
+                    }
                 }
                 feed.forEachIndexed { index, section ->
                     when (section) {
@@ -1730,7 +1745,33 @@ fun HomeScreen(
                                             content = videoRowCard,
                                         )
                                     } else {
-                                        HomeCardRow("home_section_${section.id}", sectionData.items, revealSeen, key = { it.id }, content = ytItemCard)
+                                        val tracks = sectionData.items.filterIsInstance<SongItem>()
+                                        if (tracks.isNotEmpty() && tracks.size == sectionData.items.size) {
+                                            HomeTrackGrid(
+                                                items = tracks,
+                                                state = rememberTrackGridState(),
+                                                rowSpacing = 6.dp,
+                                                columnWidth = stationColumnWidth,
+                                                key = { _, song -> song.id },
+                                                stationLayout = true,
+                                            ) { _, song ->
+                                                HomeTrackRow(
+                                                    thumbnailUrl = song.displayArtwork(),
+                                                    title = song.title,
+                                                    subtitle = song.artistCreditText(),
+                                                    songId = song.id,
+                                                    coverShape = RoundedCornerShape(7.dp),
+                                                    coverSize = 48.dp,
+                                                    isActive = song.id in activeRecordingIds?.value.orEmpty(),
+                                                    isPlaying = isPlayingNow,
+                                                    onClick = { playQueue(YouTubeQueue.forSong(song.endpoint, song.toMediaMetadata())) },
+                                                    onLongClick = { showYtItemMenu(song) },
+                                                    onMoreClick = { showYtItemMenu(song) },
+                                                )
+                                            }
+                                        } else {
+                                            HomeCardRow("home_section_${section.id}", sectionData.items, revealSeen, key = { it.id }, content = ytItemCard)
+                                        }
                                     }
                                 }
                             }

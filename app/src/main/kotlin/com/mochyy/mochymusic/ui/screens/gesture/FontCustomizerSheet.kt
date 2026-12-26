@@ -335,7 +335,7 @@ private fun FontRoleCards(
         val config = fontState.config.roleConfig(role)
         val roleResolved = resolved.forRole(role)
         val effectiveId = AppFonts.effectiveFontId(role, fontState.config)
-        val optionName = fontState.options.firstOrNull { it.id == effectiveId }?.name ?: "Inter"
+        val optionName = fontState.options.firstOrNull { it.id == effectiveId }?.name ?: "Inter Display"
         val dropdownLabel = if (role != FontRole.GLOBAL && config.fontId == FollowGlobalFontId) {
             stringResource(R.string.customise_font_following_value, optionName)
         } else {
@@ -659,7 +659,7 @@ private fun RoleFontPickerContent(
     val fontState = AppFonts.state
     val currentRoleConfig = fontState.config.roleConfig(role)
     val roleLabel = stringResource(role.labelRes)
-    val globalOptionName = fontState.options.firstOrNull { it.id == fontState.config.global.fontId }?.name ?: "Inter"
+    val globalOptionName = fontState.options.firstOrNull { it.id == fontState.config.global.fontId }?.name ?: "Inter Display"
 
     Column(
         modifier = Modifier
