@@ -113,6 +113,7 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
     val haptic = LocalHapticFeedback.current
     var lastTick by remember { mutableIntStateOf((strength / 5f).roundToInt()) }
     val blurOn = !disableBlur
+    val (edge, setEdge) = rememberPreference(com.mochyy.mochymusic.ui.component.LiquidEdgeKey, false)
     val (current) = rememberPreference(MiniLensKey, MiniLens.Frost.name)
     val (previous) = rememberPreference(PreviousLensKey, "")
     var draft by remember(current) { androidx.compose.runtime.mutableStateOf(MiniLens.read(current)) }
@@ -224,6 +225,14 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
             }
             androidx.compose.material3.TextButton(onClick = { applyLens(draft) }, enabled = draft != MiniLens.read(current)) {
                 Text(stringResource(R.string.lens_apply))
+            }
+            if (com.mochyy.mochymusic.ui.component.LocalLiquidMode.current != MiniLens.Frost) {
+                PillSwitchRow(
+                    title = stringResource(R.string.lens_edge),
+                    checked = edge,
+                    onCheckedChange = setEdge,
+                    enabled = blurOn,
+                )
             }
             if (previous.isNotEmpty()) {
                 androidx.compose.material3.TextButton(onClick = { applyLens(MiniLens.read(previous)) }) {

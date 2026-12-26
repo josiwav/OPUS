@@ -1043,6 +1043,7 @@ class MainActivity : ComponentActivity() {
                     }
                     onDispose { handleLocalVolume = { false } }
                 }
+                val liquidStartup = com.mochyy.mochymusic.ui.component.rememberLiquidStartup(glassState, launchIntro.done)
                 CompositionLocalProvider(
                     LocalPlayerVolumeFeedback provides renderedVolume,
                     LocalDatabase provides database,
@@ -1050,8 +1051,8 @@ class MainActivity : ComponentActivity() {
 
                     LocalPlayerConnection provides playerConnection,
                     LocalGlassState provides glassState,
-                    com.mochyy.mochymusic.ui.component.LocalLiquidMode provides
-                        com.mochyy.mochymusic.ui.component.rememberLiquidMode(),
+                    com.mochyy.mochymusic.ui.component.LocalLiquidMode provides liquidStartup.mode,
+                    com.mochyy.mochymusic.ui.component.LocalGlassRecovery provides liquidStartup.recovering,
                     LocalHideAppChrome provides hideAppChrome,
                     LocalVintageLaunch provides openVintage,
                     LocalArtistStatusBackdrop provides artistStatusBackdrop,

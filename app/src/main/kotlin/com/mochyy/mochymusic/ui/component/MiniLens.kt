@@ -100,10 +100,10 @@ internal fun rememberLiquidMode(): MiniLens {
 
 @Composable
 internal fun rememberControlBackdrop(): GlassState? =
-    if (LocalLiquidMode.current == MiniLens.Frost) null else remember { GlassState() }
+    if (LocalLiquidMode.current == MiniLens.Frost) null else rememberPageGlass()
 
 internal fun Modifier.captureControlBackdrop(state: GlassState?): Modifier =
-    if (state == null) this else glassRoot(state)
+    if (state == null) this else glassRoot(state).captureTopEdge(state)
 
 @Composable
 internal fun Modifier.controlGlass(
@@ -141,7 +141,7 @@ internal fun bitChordGlass(
     preview: MiniLens? = null,
 ): Modifier? {
     val (disabled) = rememberPreference(DisableBlurKey, false)
-    if (disabled || Build.VERSION.SDK_INT < 31 || !LocalView.current.isHardwareAccelerated ||
+    if (LocalGlassRecovery.current || disabled || Build.VERSION.SDK_INT < 31 || !LocalView.current.isHardwareAccelerated ||
         !state.captureEnabled || !state.backdropReady) return null
     val mode = preview ?: LocalLiquidMode.current
     if (mode == MiniLens.Frost) return null
@@ -187,6 +187,7 @@ internal fun bitChordGlass(
 /** BitChord's effect samples the existing OPUS display list in window coordinates. */
 private class OpusBackdrop(private val state: GlassState, private val foundation: Color) : Backdrop {
     override val isCoordinatesDependent = true
+    private var loggedDraw = false
 
     override fun DrawScope.drawBackdrop(
         density: Density,
@@ -203,7 +204,13 @@ private class OpusBackdrop(private val state: GlassState, private val foundation
         if (!offset.x.isFinite() || !offset.y.isFinite()) return
         translate(-offset.x, -offset.y) {
             drawIntoCanvas { canvas ->
-                if (canvas.nativeCanvas.isHardwareAccelerated) canvas.nativeCanvas.drawGlassNode(node)
+                if (canvas.nativeCanvas.isHardwareAccelerated) {
+                    canvas.nativeCanvas.drawGlassNode(node)
+                    if (com.mochyy.mochymusic.BuildConfig.DEBUG && !loggedDraw) {
+                        loggedDraw = true
+                        android.util.Log.i("OpusGlass", "Backdrop drawn")
+                    }
+                }
             }
         }
     }

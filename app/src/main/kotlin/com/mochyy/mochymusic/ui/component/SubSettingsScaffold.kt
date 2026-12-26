@@ -173,7 +173,10 @@ fun SubSettingsScaffold(
             Spacer(modifier = Modifier.height(bottomInset.calculateBottomPadding() + 24.dp))
         }
 
-        Box(
+        val edge = controlGlass?.topEdge
+        if (edge != null) {
+            TopFadeBlur(edge, pageColor) { collapseProgress }
+        } else Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(totalHeaderHeight)

@@ -4,12 +4,12 @@ set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
 export ANDROID_SERIAL=emulator-5554
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-pkg=com.mochyy.mochymusic.ia2experimental
+pkg=com.mochyy.mochymusic.ia2glass
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 stage=setup
 trap 'echo "::error::Failed in $stage on line $LINENO"' ERR
-image='system-images;android-35;google_apis;x86_64'
+image="system-images;android-$TEST_API;google_apis;x86_64"
 sudo chmod a+rw /dev/kvm
 sdkmanager "platform-tools" "emulator" "$image" >/dev/null
 echo no | avdmanager create avd -n opus_ci --device pixel_5 -k "$image"
@@ -34,11 +34,14 @@ adb install -g export/OPUS-Experimental.apk
 adb shell run-as "$pkg" mkdir -p no_backup files/datastore
 adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
 failures=0
-for mode in Frost Soft Deep; do
-  stage=$mode
+for scenario in Frost Soft Deep Soft-edge Deep-edge Deep-recovery; do
+  mode=${scenario%%-*}
+  effective=$mode
+  if [[ $mode == Deep && $TEST_API -lt 33 ]]; then effective=Soft; fi
+  stage=$scenario
   adb shell am force-stop "$pkg"
   # AndroidX Preferences protobuf. Short, synthetic fields only, in a disposable AVD.
-  python3 - "$mode" > "$RUNNER_TEMP/test.pb" <<'PY'
+  python3 - "$mode" "$scenario" > "$RUNNER_TEMP/test.pb" <<'PY'
 import sys
 def field(n, data):
     assert len(data) < 128
@@ -47,23 +50,48 @@ def pref(k, v):
     return field(1,field(1,k.encode())+field(2,v))
 sys.stdout.buffer.write(pref("setupCompleted", b"\x08\x01") +
                         pref("setupLanguageConfirmed", b"\x08\x01") +
-                        pref("miniPlayerLens",field(5,sys.argv[1].encode())))
+                        pref("miniPlayerLens",field(5,sys.argv[1].encode())) +
+                        pref("liquidTopFade",bytes([8,int(sys.argv[2].endswith("-edge"))])))
 PY
   adb exec-in run-as "$pkg" tee files/datastore/settings.preferences_pb < "$RUNNER_TEMP/test.pb" >/dev/null
+  if [[ $scenario == *-recovery ]]; then
+    adb shell run-as "$pkg" touch "no_backup/starting-glass-$effective"
+  fi
   for attempt in 1 2; do
     adb logcat -c
     adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$pkg/com.mochyy.mochymusic.MainActivity" || true
     sleep 10
+    adb shell input swipe 520 1500 520 440 460
+    sleep 2
+    adb logcat -d -s OpusGlass:I > "$RUNNER_TEMP/glass.log"
+    expected="Active $effective"
+    if [[ $scenario == *-recovery && $attempt == 1 ]]; then expected=Recovery; fi
     adb shell dumpsys activity activities > "$RUNNER_TEMP/activity"
-    if ! adb shell pidof -s "$pkg" || ! grep -Ei '(topResumedActivity|mResumedActivity).*'"$pkg" "$RUNNER_TEMP/activity" ||
+    check_material() {
+      if [[ $mode == Frost || $expected == Recovery ]]; then
+        if [[ $expected == Recovery ]]; then grep -Fq Recovery "$RUNNER_TEMP/glass.log" || return 1; fi
+        ! grep -Eq 'Backdrop drawn|Edge drawn' "$RUNNER_TEMP/glass.log"
+      else
+        grep -Fq "$expected" "$RUNNER_TEMP/glass.log" || return 1
+        grep -Fq "Backdrop drawn" "$RUNNER_TEMP/glass.log" || return 1
+        if [[ $scenario == *-edge ]]; then
+          grep -Fq "Edge drawn" "$RUNNER_TEMP/glass.log"
+        else
+          ! grep -Fq "Edge drawn" "$RUNNER_TEMP/glass.log"
+        fi
+      fi
+    }
+    if ! check_material ||
+        ! adb shell pidof -s "$pkg" || ! grep -Ei '(topResumedActivity|mResumedActivity).*'"$pkg" "$RUNNER_TEMP/activity" ||
         adb logcat -d -b crash | grep -qF "$pkg"; then
-      echo "::error::$mode failed on launch $attempt"
+      echo "::error::$scenario failed on launch $attempt"
+      grep -F OpusGlass "$RUNNER_TEMP/glass.log" | head -5 | sed 's/^/::notice::/' || true
       adb shell run-as "$pkg" cat files/last_crash.txt | grep -E 'Exception|Error|Caused by|at (com.mochyy|androidx.compose|android.graphics)' | head -16 | cut -c1-230 | sed 's/^/::error::/' || true
       adb logcat -d -b crash | grep -E 'Exception|Caused by|FATAL|Fatal signal|at (com.mochyy|androidx.compose|android.graphics)' | head -22 | cut -c1-260 | sed 's/^/::error::/' || true
       failures=$((failures+1))
       break
     fi
-    echo "::notice::$mode launch $attempt resumed"
+    echo "::notice::$scenario launch $attempt resumed"
     adb shell am force-stop "$pkg"
   done
 done

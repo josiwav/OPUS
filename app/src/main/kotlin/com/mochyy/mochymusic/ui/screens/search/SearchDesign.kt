@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
 import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
@@ -255,7 +256,10 @@ fun SearchGlassTopBar(
     Box(modifier = modifier.fillMaxWidth()) {
 
         val showGlass by remember { derivedStateOf { progressProvider() > 0.01f } }
-        if (showGlass) {
+        val edge = controlGlass?.topEdge
+        if (edge != null) {
+            TopFadeBlur(edge, pageColor, progressProvider)
+        } else if (showGlass) {
             Box(
                 modifier = Modifier
                     .matchParentSize()

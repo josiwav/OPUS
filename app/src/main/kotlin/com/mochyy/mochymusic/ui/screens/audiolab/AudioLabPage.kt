@@ -8,6 +8,7 @@ import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.component.LocalRedesignedSettings
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.ui.component.controlGlass
@@ -224,7 +225,14 @@ fun AudioLabPage(
                             }
                         }
                     }
-                    TopScrim(scroll, headerHeight, statusTop)
+                    val edge = controlGlass?.topEdge
+                    if (edge != null) {
+                        val reach = with(LocalDensity.current) { headerHeight - (statusTop + 64.dp).toPx() }
+                        val ramp = with(LocalDensity.current) { 48.dp.toPx() }
+                        TopFadeBlur(edge, page) { (scroll.value - reach) / ramp }
+                    } else {
+                        TopScrim(scroll, headerHeight, statusTop)
+                    }
                     LabBackButton(onBack, Modifier.padding(start = inset, top = statusTop + 14.dp), controlGlass)
                 }
             }.map { it.measure(constraints) }

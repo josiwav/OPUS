@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.ui.screens
 
 import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.utils.displayArtwork
@@ -1746,7 +1747,12 @@ fun HomeScreen(
                     .onSizeChanged { measuredHeader = with(density) { it.height.toDp() } }
             ) {
 
-                Box(Modifier.matchParentSize().background(OpusBackground))
+                val edge = controlGlass?.topEdge
+                if (edge != null) {
+                    TopFadeBlur(edge, OpusBackground) { heroScrollProgress }
+                } else {
+                    Box(Modifier.matchParentSize().background(OpusBackground))
+                }
 
                 Row(
                     modifier = Modifier

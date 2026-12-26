@@ -1,24 +1,25 @@
 name: OPUS IA2 cold start
 on:
-  push:
-    branches: [feat/ia2-audio-materials]
-    paths: ['.github/workflows/ia2-glass-test.yml', 'tools/ia2-glass-start.sh']
+  workflow_call:
 permissions:
   contents: read
-  actions: read
 jobs:
   cold-start:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 35]
+    env:
+      TEST_API: ${{ matrix.api }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: OPUS-Experimental
-          github-token: ${{ github.token }}
-          run-id: 51878632913
           path: export
       - name: Restart with each saved mode
         run: bash tools/ia2-glass-start.sh

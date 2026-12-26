@@ -33,7 +33,7 @@ import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.utils.rememberPreference
 
 @Stable
-class GlassState {
+class GlassState(internal val topEdge: dev.chrisbanes.haze.HazeState? = null) {
     /**
      * The backdrop render node, deliberately typed [Any].
      *

@@ -494,6 +494,7 @@ dependencies {
     // Original PODIUM Vintage glass and offline sticker cutout.
     implementation("androidx.navigation3:navigation3-runtime:1.1.0")
     implementation("androidx.navigation3:navigation3-ui:1.1.0")
+    implementation("dev.chrisbanes.haze:haze:1.3.1")
     implementation("io.github.kyant0:backdrop:2.0.0-alpha03")
     implementation("io.github.kyant0:shapes:1.2.0")
     implementation("com.google.ai.edge.litert:litert:2.3.0")

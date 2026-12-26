@@ -1,0 +1,110 @@
+// BitChord TopFadeBlur.kt and MainActivity.kt, GPL-3.0. See NOTICE.
+// Adapted to OPUS insets and a page-local sibling source, below interactive controls.
+package com.mochyy.mochymusic.ui.component
+
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.runtime.remember
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import com.mochyy.mochymusic.ui.utils.stableStatusBars
+import com.mochyy.mochymusic.utils.rememberPreference
+import dev.chrisbanes.haze.hazeSource
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.HazeInputScale
+import dev.chrisbanes.haze.HazeProgressive
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+
+internal val LiquidEdgeKey = booleanPreferencesKey("liquidTopFade")
+
+@Composable
+internal fun rememberPageGlass(): GlassState {
+    val enabled = LocalLiquidMode.current != MiniLens.Frost &&
+        rememberPreference(LiquidEdgeKey, false).value
+    return remember(enabled) { GlassState(if (enabled) HazeState() else null) }
+}
+
+internal fun Modifier.captureTopEdge(state: GlassState): Modifier =
+    state.topEdge?.let { hazeSource(it) } ?: this
+
+private val FADE_RUN = 16.dp
+
+/**
+ * The blur along the very top edge, where it is at its strongest: enough that
+ * whatever scrolls under the status bar reads as frosted rather than legible.
+ */
+private val BLUR_MAX = 24.dp
+
+/**
+ * Where down the strip it starts handing over to the page beneath, as a
+ * fraction of its height. By here the blur is under half strength.
+ */
+private const val FOOT_FADE_START = 0.6f
+
+/** Enough stops that the eased fade does not band across a near-flat colour. */
+private const val FOOT_FADE_STOPS = 8
+
+/** The strip's opacity: whole down to [FOOT_FADE_START], then eased out to none at its foot. */
+private val FootFade = Brush.verticalGradient(
+    colorStops = Array(FOOT_FADE_STOPS + 1) { i ->
+        val t = i / FOOT_FADE_STOPS.toFloat()
+        val at = FOOT_FADE_START + (1f - FOOT_FADE_START) * t
+        at to Color.Black.copy(alpha = 1f - EaseInOut.transform(t))
+    },
+)
+
+@OptIn(ExperimentalHazeApi::class)
+@Composable
+internal fun TopFadeBlur(
+    hazeState: HazeState,
+    pageColor: Color,
+    opacity: () -> Float = { 1f },
+) {
+    val drawReported = remember(hazeState) { booleanArrayOf(false) }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding() + 52.dp + FADE_RUN)
+            // The strip is a third-resolution copy of the page, softer than the
+            // page itself even where the blur has run out, so ending it outright
+            // left a line across whatever text it ended on. Its last stretch
+            // fades out instead, handing over to the page underneath.
+            .graphicsLayer {
+                alpha = opacity().coerceIn(0f, 1f)
+                compositingStrategy = CompositingStrategy.Offscreen
+            }
+            .drawWithContent {
+                drawContent()
+                drawRect(FootFade, blendMode = BlendMode.DstIn)
+                if (com.mochyy.mochymusic.BuildConfig.DEBUG && !drawReported[0]) {
+                    drawReported[0] = true
+                    android.util.Log.i("OpusGlass", "Edge drawn")
+                }
+            }
+            .hazeEffect(state = hazeState) {
+                backgroundColor = pageColor
+                tints = emptyList()
+                blurRadius = BLUR_MAX
+                noiseFactor = 0f
+                inputScale = HazeInputScale.Fixed(0.33f)
+                progressive = HazeProgressive.verticalGradient(
+                    easing = EaseInOut,
+                    startIntensity = 1f,
+                    endIntensity = 0f,
+                )
+            },
+    )
+}

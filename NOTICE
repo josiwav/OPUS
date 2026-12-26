@@ -19,3 +19,6 @@ BitChord component ports for OPUS IA 2
 - Floating controls, selection lens and lightweight detail treatments adapted
   from BitChord LiquidGlass.kt, GlassSelectionPill.kt and DetailScreen.kt
   (GPL-3.0). OPUS keeps its own navigation gestures and spring animation.
+- TopFadeBlur and artist scroll thresholds adapted from BitChord TopFadeBlur.kt
+  and MainActivity.kt (GPL-3.0), using Haze 1.3.1 by Chris Banes (Apache-2.0).
+  https://github.com/chrisbanes/haze

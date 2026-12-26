@@ -14,3 +14,7 @@ internal enum class MiniLens {
         fun read(raw: String) = entries.firstOrNull { it.name == raw } ?: Frost
     }
 }
+
+// BitChord keeps the photograph clear until 55% of the artist header has passed.
+internal fun artistEdgeOpacity(progress: Float): Float =
+    ((progress - 0.55f) / 0.30f).coerceIn(0f, 1f)

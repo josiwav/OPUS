@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.ui.component.controlGlass
@@ -423,7 +424,10 @@ private fun GenreTopBar(
 
     Box(modifier = Modifier.fillMaxWidth()) {
         val showGlass by remember { derivedStateOf { progressProvider() > 0.01f } }
-        if (showGlass) {
+        val edge = backdrop?.topEdge
+        if (edge != null) {
+            TopFadeBlur(edge, pageColor, progressProvider)
+        } else if (showGlass) {
             val progressiveBar =
                 com.mochyy.mochymusic.ui.component
                     .rememberProgressiveBlur()

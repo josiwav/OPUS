@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/ia2-experimental.yml'
       - 'app/**'
+      - 'tools/ia2-glass-start.sh'
+      - '.github/workflows/ia2-glass-test.yml'
 permissions:
   contents: read
 jobs:
@@ -49,8 +51,8 @@ jobs:
           set -o pipefail
           "$sdkmanager" "$platform" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
           # Isolate the package, launcher name and key in this disposable checkout.
-          sed -i 's/applicationIdSuffix = ".debug"/applicationIdSuffix = ".ia2experimental"/' app/build.gradle.kts
-          sed -i 's/>OPUS</>OPUS Experimental</' app/src/debug/res/values/app_name.xml
+          sed -i 's/applicationIdSuffix = ".debug"/applicationIdSuffix = ".ia2glass"/' app/build.gradle.kts
+          sed -i 's/>OPUS</>OPUS Glass IA2</' app/src/debug/res/values/app_name.xml
           key="$RUNNER_TEMP/ia2.keystore"
           sed -i 's|storeFile = file(".*.android/debug.keystore")|storeFile = file(System.getenv("IA2_KEY"))|' app/build.gradle.kts
           echo "IA2_KEY=$key" >> "$GITHUB_ENV"
@@ -90,8 +92,8 @@ jobs:
           cp app/build/outputs/apk/universalFoss/debug/*.apk export/OPUS-Experimental.apk
           cd export
           "$tools/aapt2" dump badging OPUS-Experimental.apk > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='com.mochyy.mochymusic.ia2experimental'" "$RUNNER_TEMP/badging.txt"
-          grep -F "application-label:'OPUS Experimental'" "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='com.mochyy.mochymusic.ia2glass'" "$RUNNER_TEMP/badging.txt"
+          grep -F "application-label:'OPUS Glass IA2'" "$RUNNER_TEMP/badging.txt"
           "$tools/apksigner" verify --print-certs OPUS-Experimental.apk > certificate.txt
           digest=$(keytool -exportcert -keystore "$IA2_KEY" -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1)
           grep -F "certificate SHA-256 digest: $digest" certificate.txt
@@ -103,3 +105,6 @@ jobs:
           retention-days: 5
           compression-level: 0
           if-no-files-found: error
+  cold-start:
+    needs: experimental
+    uses: ./.github/workflows/ia2-glass-test.yml

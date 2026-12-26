@@ -4,6 +4,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LiquidModeTest {
+    @Test fun artistPhotoStaysClearBeforeFadeAndThenReachesFullBlur() {
+        assertEquals(0f, artistEdgeOpacity(0f), 0f)
+        assertEquals(0f, artistEdgeOpacity(0.55f), 0f)
+        assertEquals(0.5f, artistEdgeOpacity(0.70f), 0.0001f)
+        assertEquals(1f, artistEdgeOpacity(0.85f), 0.0001f)
+        assertEquals(1f, artistEdgeOpacity(1.2f), 0f)
+    }
+
     @Test fun optInOnly() {
         for (raw in listOf("", "Frost", "unknown")) {
             assertEquals(MiniLens.Frost, MiniLens.read(raw).effective(35, true, true, false))

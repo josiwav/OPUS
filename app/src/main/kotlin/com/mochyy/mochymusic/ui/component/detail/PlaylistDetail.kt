@@ -173,6 +173,9 @@ import com.mochyy.mochymusic.ui.component.ScrollAwayCover
 import com.mochyy.mochymusic.ui.component.containerTransformCover
 import com.mochyy.mochymusic.ui.component.containerTransformTarget
 import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.rememberPageGlass
+import com.mochyy.mochymusic.ui.component.captureTopEdge
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.LocalLiquidMode
 import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
@@ -544,7 +547,7 @@ fun PlaylistDetailScaffold(
         )
     }
     val liquid = LocalLiquidMode.current != MiniLens.Frost
-    val glassState = remember { GlassState() }
+    val glassState = rememberPageGlass()
     val scope = rememberCoroutineScope()
     // the Edit order pill is frosted even with the cover still showing, so the glass has to run
     // before the bar collapses
@@ -635,6 +638,7 @@ fun PlaylistDetailScaffold(
             modifier = Modifier
                 .fillMaxSize()
                 .glassRoot(glassState, isActive = { liquid || pillNeedsGlass.value || morph.value > 0.01f })
+                .captureTopEdge(glassState)
         ) {
             if (headerTint != null) {
                 Box(Modifier.matchParentSize().drawWithCache {
@@ -994,7 +998,10 @@ internal fun PlaylistTopBar(
         .padding(horizontal = 12.dp + safeSide)
 
     Box(modifier = Modifier.fillMaxWidth()) {
-        if (mode !is PlaylistModeBar.Select && albumActions) {
+        val edge = glassState.topEdge
+        if (edge != null && mode !is PlaylistModeBar.Select) {
+            if (showChrome) TopFadeBlur(edge, background.value, morph)
+        } else if (mode !is PlaylistModeBar.Select && albumActions) {
             val layer = Modifier.fillMaxWidth().height(statusBarTop + 69.dp)
             if (headerArtwork != null) {
                 headerArtwork(layer.graphicsLayer { alpha = morph().coerceIn(0f, 1f) }.fadeCollectionHeaderBottom(album = true))
