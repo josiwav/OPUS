@@ -1,0 +1,41 @@
+name: IA2 verify saved material on Android 15 and 16
+on:
+  push:
+    branches: [feat/ia2-audio-materials]
+    paths: ['.github/workflows/ia2-recheck.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  restart:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [35, 36]
+        scenario: [Soft-edge, Deep-edge, Deep-recovery]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: OPUS-Experimental
+          github-token: ${{ github.token }}
+          run-id: 51924720545
+          path: export
+      - name: Restart using the same APK and an isolated AVD
+        env:
+          TEST_API: ${{ matrix.api }}
+          CASE: ${{ matrix.scenario }}
+        run: |
+          sed -e 's/for scenario in Frost .*/for scenario in "$CASE"; do/' \
+              -e 's/if \[\[ $scenario == Soft-edge \]\]; then/if true; then/' \
+              -e '/^failures=0/i adb() { timeout 45 "$ANDROID_HOME/platform-tools/adb" "$@"; }' \
+              -e '/source tools\/ia2-queue-fixture.sh/a\    echo "::notice::Queue prepared"' \
+              -e '/^    app_pid=/a\    echo "::notice::Started attempt $attempt PID $app_pid"' \
+              -e '/^    scrolled=false/a\    echo "::notice::Checking $expected after ${tick:-0} polls"' \
+              -e '/^    sleep 4/a\    echo "::notice::Swipe $scrolled"' \
+              tools/ia2-glass-start.sh > "$RUNNER_TEMP/isolated.sh"
+          bash "$RUNNER_TEMP/isolated.sh"
