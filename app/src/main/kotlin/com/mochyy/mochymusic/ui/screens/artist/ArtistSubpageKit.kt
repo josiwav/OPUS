@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
+import com.mochyy.mochymusic.ui.component.detail.CollectionText
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -116,7 +118,7 @@ internal fun ArtistSubpageHeader(
                 Text(
                     text = title,
                     style = PlaylistTitleStyle,
-                    color = OpusForeground,
+                    color = CollectionText,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -138,7 +140,7 @@ internal fun ArtistSubpageHeader(
                 Text(
                     text = subtitle,
                     style = PlaylistStatsStyle,
-                    color = OpusForeground.copy(alpha = 0.62f),
+                    color = LocalCollectionText.current?.secondary ?: OpusForeground.copy(alpha = 0.62f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

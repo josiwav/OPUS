@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.models.displayArtists
 
@@ -629,7 +630,7 @@ private fun LikedSourceSeparator(source: ImportSource?, modifier: Modifier = Mod
         Text(
             text = source?.label?.replaceFirstChar { it.uppercase() } ?: "OPUS",
             style = PlaylistStatsStyle,
-            color = com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground,
+            color = LocalCollectionText.current?.secondary ?: com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground,
             maxLines = 1,
         )
         Spacer(Modifier.width(10.dp))

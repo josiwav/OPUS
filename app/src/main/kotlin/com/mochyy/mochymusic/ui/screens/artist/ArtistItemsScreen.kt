@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.db.matchesCollectionQuery
 import com.mochyy.mochymusic.ui.component.detail.collectionSearchBar
@@ -492,7 +493,7 @@ private fun ItemsRetry(onRetry: () -> Unit) {
         Text(
             text = stringResource(R.string.supplemental_items_retry),
             style = PlaylistStatsStyle,
-            color = OpusForeground.copy(alpha = 0.7f),
+            color = LocalCollectionText.current?.secondary ?: OpusForeground.copy(alpha = 0.7f),
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
                 .clickable(onClick = onRetry)

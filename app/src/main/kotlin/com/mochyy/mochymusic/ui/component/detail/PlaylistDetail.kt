@@ -1895,7 +1895,7 @@ fun PlaylistTrackRow(
     val playback = com.mochyy.mochymusic.ui.component.rowPlayback(songId, isActive, isPlaying)
     val presentation = LocalCollectionPresentation.current
     val opusCollection = LocalOpusCollection.current
-    val rowRule = OpusForeground.copy(alpha = 0.09f)
+    val rowRule = CollectionText.copy(alpha = 0.09f)
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
     val accented = playback.active && presentation != CollectionPresentation.Existing && presentation != CollectionPresentation.Liked
@@ -2014,7 +2014,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(R.drawable.podium_more),
                     contentDescription = stringResource(R.string.more_options),
-                    tint = OpusForeground.copy(alpha = 0.78f),
+                    tint = CollectionText.copy(alpha = 0.78f),
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -2100,7 +2100,7 @@ fun PlaylistEndOfLine(songCount: Int, totalSeconds: Int) {
 
 @Composable
 private fun ReceiptRule(modifier: Modifier = Modifier) {
-    val ruleColor = OpusForeground.copy(alpha = 0.24f)
+    val ruleColor = CollectionText.copy(alpha = 0.24f)
     Box(
         modifier = modifier
             .fillMaxWidth()

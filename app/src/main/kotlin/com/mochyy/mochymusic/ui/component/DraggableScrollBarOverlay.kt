@@ -30,7 +30,8 @@ import androidx.compose.ui.unit.dp
 
 /** Prefix lengths in content coordinates. Unseen items use the repeating row height,
  * while covers, headings and footers retain their own measured lengths. */
-internal class ScrollLengths(private val count: Int) {
+internal class ScrollLengths {
+    private var count = 0
     private val measured = HashMap<Int, Int>()
     private val corrections = java.util.TreeMap<Int, Int>()
     private var row = 0
@@ -39,7 +40,13 @@ internal class ScrollLengths(private val count: Int) {
     private var viewport = 0
 
     fun update(layout: LazyListLayoutInfo, headers: Int) {
-        if (layout.totalItemsCount != count) return
+        if (layout.totalItemsCount != count) {
+            // Inserts can shift any row or footer. Preserve the measured cover even if
+            // a track is removed while the list is scrolled far past it.
+            count = layout.totalItemsCount
+            measured.keys.removeAll { it >= headers }
+            corrections.tailMap(headers).clear()
+        }
         viewport = layout.viewportSize.height
         spacing = layout.mainAxisItemSpacing
         padding = layout.beforeContentPadding + layout.afterContentPadding
@@ -97,7 +104,7 @@ fun DraggableScrollbar(
 ) {
     val count by remember(scrollState) { derivedStateOf { scrollState.layoutInfo.totalItemsCount } }
     val viewport by remember(scrollState) { derivedStateOf { scrollState.layoutInfo.viewportSize } }
-    val lengths = remember(scrollState, count, viewport, headerItems) { ScrollLengths(count) }
+    val lengths = remember(scrollState, viewport, headerItems) { ScrollLengths() }
     if (count - headerItems <= minItemCountForScroll ||
         (!scrollState.canScrollForward && !scrollState.canScrollBackward)) return
 
@@ -105,7 +112,7 @@ fun DraggableScrollbar(
     val heightPx = with(LocalDensity.current) { thumbHeight.toPx() }
     Box(
         modifier = modifier.width(trackWidth).fillMaxHeight()
-            .pointerInput(scrollState, lengths, heightPx) {
+            .pointerInput(scrollState, lengths, count, heightPx) {
                 detectDragGestures(
                     onDragStart = { isDragging = true },
                     onDragEnd = { isDragging = false },

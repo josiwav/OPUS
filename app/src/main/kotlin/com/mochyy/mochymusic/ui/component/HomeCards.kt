@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
+import com.mochyy.mochymusic.ui.component.detail.CollectionText
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -253,7 +255,7 @@ fun HomeCoverCard(
         Text(
             text = title,
             style = HomeCardTitleStyle,
-            color = songTitleColor(songId != null && isActive, OpusForeground),
+            color = songTitleColor(songId != null && isActive, CollectionText),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (circular) TextAlign.Center else TextAlign.Start,
@@ -265,7 +267,7 @@ fun HomeCoverCard(
                 Text(
                     text = subtitle,
                     style = HomeCardSubtitleStyle,
-                    color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+                    color = LocalCollectionText.current?.secondary ?: opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
