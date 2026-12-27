@@ -57,7 +57,6 @@ val ChromeShadow = Shadow(radius = 6.3.dp, color = Color.Black.copy(alpha = 0.12
 val ChromeHighlightColor = Color.White.copy(alpha = 0.1f)
 
 // BitChord 7709344 MiniPlayer and FloatingBottomBar. See NOTICE.
-@OptIn(ExperimentalHazeMaterialsApi::class, dev.chrisbanes.haze.ExperimentalHazeApi::class)
 @Composable
 fun FrostedChromeGlass(
     state: GlassState,
@@ -114,6 +113,19 @@ fun FrostedChromeGlass(
     val frosted = if (liquidAllowed && moduleGlass == null) {
         modifier.reportChromeDraw(surface, MiniLens.Frost).bitChordFrostEdge(shape)
     } else modifier
+    ChromeFrost(state, surface, shape, color, frosted)
+}
+
+// Both the live preview and the actual controls sit beside the source they read.
+@OptIn(ExperimentalHazeMaterialsApi::class, dev.chrisbanes.haze.ExperimentalHazeApi::class)
+@Composable
+internal fun ChromeFrost(
+    state: GlassState,
+    surface: ChromeSurface,
+    shape: Shape,
+    color: Color,
+    modifier: Modifier,
+) {
     val (disabled) = rememberPreference(DisableBlurKey, false)
     val container = androidx.compose.material3.MaterialTheme.colorScheme.surface
     val style = if (surface == ChromeSurface.MiniPlayer) HazeMaterials.thin(container)
@@ -124,7 +136,7 @@ fun FrostedChromeGlass(
         }
     }
     val accelerated = androidx.compose.ui.platform.LocalView.current.isHardwareAccelerated
-    val clipped = frosted.clip(shape)
+    val clipped = modifier.clip(shape)
     Box(
         if (disabled || !accelerated || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !sourceReady) {
             clipped.background(if (disabled) color else container)

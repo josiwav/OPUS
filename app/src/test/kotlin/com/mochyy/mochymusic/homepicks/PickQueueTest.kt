@@ -31,6 +31,22 @@ class PickQueueTest {
         override suspend fun playlist(id: String) = Result.success(listOf(song(id), song(id)))
     }
 
+    @Test fun firstPlayUnlocksPersonalRadioWithoutAccountMixes() = runBlocking {
+        val signedOut = object : PickSource by Source() {
+            override suspend fun recentHistory() = Result.success(emptyList<SongItem>())
+            override suspend fun mixedForYou() = Result.success(emptyList<ShelfItem>())
+        }
+        val fresh = TopPicks.build(signedOut, emptyList(), TopPicks.LocalTaste(), stationsOnly = true)
+        assertEquals(TopPickKind.MOOD, fresh.picks.single().kind)
+        val local = TopPicks.LocalTaste(songs = listOf(song("first")))
+        val played = TopPicks.build(signedOut, emptyList(), local, stationsOnly = true)
+        val personal = played.picks.single { it.kind == TopPickKind.PERSONAL_STATION }
+        assertEquals("RDAMVMfirst", personal.watch?.playlistId)
+        val queue = TopPicks.queue(signedOut, personal).getOrThrow().map { it.id }
+        assertEquals(setOf("heard", "seed", "fresh"), queue.toSet())
+        assertEquals(3, queue.size)
+    }
+
     @Test fun stationShelfHasNoReleasesOrRepeatedTargets() = runBlocking {
         val picks = TopPicks.build(Source(), emptyList(), TopPicks.LocalTaste(), stationsOnly = true).picks
         assertEquals(setOf(TopPickKind.PERSONAL_STATION, TopPickKind.DISCOVERY_STATION,

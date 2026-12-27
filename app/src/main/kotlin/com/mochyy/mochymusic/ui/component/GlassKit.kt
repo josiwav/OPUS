@@ -181,7 +181,10 @@ fun Modifier.damageBoundary(): Modifier =
     }
 
 fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): Modifier = this
-    .hazeSource(state.hazeState)
+    // Each captured backdrop sits below its sibling controls, even inside
+    // another capture. Haze adds z-indices down the tree. A source still
+    // cannot draw itself or its ancestors (strictly lower z is required).
+    .hazeSource(state.hazeState, zIndex = -1f)
     .onGloballyPositioned { state.rootPosition = it.localToWindow(Offset.Zero) }
     .drawWithCache {
         val width = size.width.toInt()
@@ -488,7 +491,7 @@ fun GlassPillBackground(
     Box(clipped.optimizedHazeEffect(state.hazeState) {
         val radiusPx = blurRadius()
         backgroundColor = base
-        if (disabled || radiusPx <= 0f) blurEnabled = false
+        blurEnabled = !disabled && radiusPx > 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         this.mask = mask
         this.blurRadius = with(density) { radiusPx.coerceAtLeast(0f).toDp() }
         noiseFactor = 0f

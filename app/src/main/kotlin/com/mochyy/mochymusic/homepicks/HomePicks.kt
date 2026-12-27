@@ -54,6 +54,10 @@ private fun Song.seed() = SongItem(
     thumbnail = thumbnailUrl.orEmpty(), explicit = song.explicit,
 )
 
+private fun MusicDatabase.stationHistory(policy: Policy) = recentEvents(200).map { events ->
+    policy.allow(events.map { it.song }.filterNot { it.song.isLocal }.map { it.seed() })
+}
+
 private fun WatchEndpoint.target() = playlistId?.let { WatchTarget(it, videoId, params) }
 
 private class Provider(
@@ -78,10 +82,10 @@ private class Provider(
     override suspend fun recentHistory(): Result<List<SongItem>> {
         if (policy.remoteHistory) {
             val history = YouTube.musicHistory().getOrNull()?.sections.orEmpty().flatMap { it.songs }
-            if (history.isNotEmpty()) return Result.success(policy.allow(history))
+            val allowed = policy.allow(history)
+            if (allowed.isNotEmpty()) return Result.success(allowed)
         }
-        val events = database.recentEvents(200).first().map { it.song }
-        return Result.success(policy.allow(events.filterNot { it.song.isLocal }.map { it.seed() }))
+        return Result.success(database.stationHistory(policy).first())
     }
 
     override suspend fun mixedForYou(): Result<List<ShelfItem>> {
@@ -190,7 +194,17 @@ internal class HomePicks(
                     }
                 }
             }
-            delay(if (old?.day == hour) 60_000L else 120_000L)
+            val shown = old
+            if (shown?.day == hour && shown.picks.all { it.kind == TopPickKind.MOOD }) {
+                // The parallel APK starts with an empty library. Don't cache the
+                // cold-start mood alone for an hour after the first eligible play.
+                val hasSeed = withTimeoutOrNull(60_000L) {
+                    database.stationHistory(policy).first { it.isNotEmpty() }
+                } != null
+                if (hasSeed) old = shown.copy(day = "")
+            } else {
+                delay(if (shown?.day == hour) 60_000L else 120_000L)
+            }
         }
     }.flowOn(Dispatchers.IO).stateIn(scope, SharingStarted.WhileSubscribed(0, 0), emptyList())
 

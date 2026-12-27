@@ -47,6 +47,9 @@ for attempt in 1 2; do
     echo "::error::UI Automator could not confirm the Home label on launch $attempt"
     exit 1
   fi
+  if grep -qi "Top Picks for You\|Lo mejor para ti" "$RUNNER_TEMP/home.xml" && grep -qi "Mood for You\|Para tu estado de ánimo" "$RUNNER_TEMP/home.xml"; then
+    echo "::notice::Station visible on fresh Home without history, launch $attempt"
+  fi
   if grep -qi 'Listen Now\|Escuchar ahora' "$RUNNER_TEMP/home.xml"; then exit 1; fi
   if [[ "$attempt" == 2 ]]; then
     adb logcat -d -s OpusGlass:I "*:S" > "$RUNNER_TEMP/edge"

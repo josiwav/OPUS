@@ -95,9 +95,6 @@ internal fun TopFadeBlur(
                 }
             }
             .hazeEffect(state = hazeState) {
-                // The feed is a sibling, never this strip's enclosing page source.
-                // An outer capture at the same z-index must not discard the feed.
-                canDrawArea = { true }
                 blurEnabled = true
                 backgroundColor = pageColor
                 tints = emptyList()

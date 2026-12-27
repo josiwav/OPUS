@@ -64,9 +64,9 @@ import com.mochyy.mochymusic.lyrics.LyricsEntry
 import com.mochyy.mochymusic.lyrics.WordTimestamp
 import com.mochyy.mochymusic.ui.component.BlurDirection
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
-import com.mochyy.mochymusic.ui.component.GlassChromeBlurRadius
-import com.mochyy.mochymusic.ui.component.GlassChromeColor
-import com.mochyy.mochymusic.ui.component.GlassPillBackground
+import com.mochyy.mochymusic.ui.component.ChromeFrost
+import com.mochyy.mochymusic.ui.component.ChromeSurface
+import com.mochyy.mochymusic.ui.component.LocalTopFadeEnabled
 import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.damageBoundary
@@ -99,7 +99,9 @@ internal fun BlurPreview(lens: com.mochyy.mochymusic.ui.component.MiniLens? = nu
     Box(Modifier.fillMaxSize().damageBoundary()) {
         // only the page sits in the glass root, the bars are its siblings so they never capture themselves
         Box(Modifier.fillMaxSize().glassRoot(glass)) { BlurPreviewPage() }
-        ProgressiveGlassBackground(
+        if (LocalTopFadeEnabled.current) {
+            com.mochyy.mochymusic.ui.component.TopFadeBlur(glass, FrameFill, Modifier.fillMaxWidth().height(40.dp))
+        } else ProgressiveGlassBackground(
             state = glass,
             maxBlurRadius = { 24f },
             foundationColor = FrameFill,
@@ -124,13 +126,9 @@ internal fun BlurPreview(lens: com.mochyy.mochymusic.ui.component.MiniLens? = nu
         ) {
             val barShape = RoundedCornerShape(6.dp)
             val port = com.mochyy.mochymusic.ui.component.bitChordGlass(glass, barShape, FrameFill, lens)
-            if (port != null) Box(Modifier.fillMaxSize().then(port)) else GlassPillBackground(
-                state = glass,
-                blurRadius = { GlassChromeBlurRadius },
-                tint = opusColor(GlassChromeColor.copy(alpha = 0.45f), Color.White.copy(alpha = 0.68f)),
-                neutralBackdrop = true,
-                shape = barShape,
-                modifier = Modifier.fillMaxSize().bitChordFrostEdge(barShape),
+            if (port != null) Box(Modifier.fillMaxSize().then(port)) else ChromeFrost(
+                glass, ChromeSurface.MiniPlayer, barShape, FrameFill,
+                Modifier.fillMaxSize().bitChordFrostEdge(barShape),
             )
         }
     }
