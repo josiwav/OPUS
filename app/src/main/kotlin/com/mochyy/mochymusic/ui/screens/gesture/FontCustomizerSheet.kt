@@ -93,6 +93,7 @@ import com.mochyy.mochymusic.ui.theme.FollowGlobalFontId
 import com.mochyy.mochymusic.ui.theme.FontCapabilities
 import com.mochyy.mochymusic.ui.theme.DisplayStyle
 import com.mochyy.mochymusic.ui.theme.FontOption
+import com.mochyy.mochymusic.ui.theme.SfDisplayName
 import com.mochyy.mochymusic.ui.theme.FontRole
 import com.mochyy.mochymusic.ui.theme.ResolvedFonts
 import com.mochyy.mochymusic.ui.theme.ResolvedRoleFont
@@ -336,7 +337,7 @@ private fun FontRoleCards(
         val config = fontState.config.roleConfig(role)
         val roleResolved = resolved.forRole(role)
         val effectiveId = AppFonts.effectiveFontId(role, fontState.config)
-        val optionName = fontState.options.firstOrNull { it.id == effectiveId }?.displayLabel() ?: "Inter Display"
+        val optionName = fontState.options.firstOrNull { it.id == effectiveId }?.displayLabel() ?: SfDisplayName
         val dropdownLabel = if (role != FontRole.GLOBAL && config.fontId == FollowGlobalFontId) {
             stringResource(R.string.customise_font_following_value, optionName)
         } else {
@@ -660,7 +661,7 @@ private fun RoleFontPickerContent(
     val fontState = AppFonts.state
     val currentRoleConfig = fontState.config.roleConfig(role)
     val roleLabel = stringResource(role.labelRes)
-    val globalOptionName = fontState.options.firstOrNull { it.id == fontState.config.global.fontId }?.displayLabel() ?: "Inter Display"
+    val globalOptionName = fontState.options.firstOrNull { it.id == fontState.config.global.fontId }?.displayLabel() ?: SfDisplayName
 
     Column(
         modifier = Modifier
@@ -775,7 +776,7 @@ private fun FontOptionPickerRow(
             Text(
                 text = name,
                 style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = OpusForeground),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
@@ -811,7 +812,7 @@ private fun FontOptionPickerRow(
 
 @Composable
 internal fun FontOption.displayLabel(): String = when (displayStyle) {
-    DisplayStyle.DEFAULT -> "$name · ${stringResource(R.string.default_style)}"
+    DisplayStyle.DEFAULT -> if (name == "Inter Display") name else "$name · ${stringResource(R.string.default_style)}"
     DisplayStyle.CLASSIC -> "$name · ${stringResource(R.string.ps_ipod_classic)}"
     null -> name
 }

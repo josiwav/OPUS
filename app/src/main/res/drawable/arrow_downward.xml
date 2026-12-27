@@ -1,9 +1,8 @@
-<!-- Lucide / Feather, adapted for OPUS. See assets/licenses/lucide.txt -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24.0dip" android:height="24.0dip" android:viewportWidth="24" android:viewportHeight="24">
-    <group android:scaleX="1.207453" android:scaleY="1.207453" android:translateX="-2.489441" android:translateY="-2.489441">
-        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-            android:pathData="M12 5v14" />
-        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-            android:pathData="m19 12-7 7-7-7" />
+<!-- SFArrowDown / Jetpack_SF_Symbols 1.1.1, BitChord SfIcons.bold. See NOTICE. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24.0dip" android:height="24.0dip" android:viewportWidth="31" android:viewportHeight="31">
+    <group android:translateX="5.4162" android:translateY="3.2092" android:scaleX="1" android:scaleY="1">
+        <group android:translateX="0.45" android:translateY="0.45">
+            <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="0.9" android:strokeLineJoin="round" android:pathData="M9.45312 23.6816C9.7168 23.6816 9.96094 23.5742 10.166 23.3594L18.6133 14.9121C18.8184 14.6973 18.9062 14.4824 18.9062 14.2285C18.9062 13.6914 18.5156 13.291 17.9883 13.291C17.7344 13.291 17.4805 13.3789 17.3145 13.5449L13.8477 16.9727L9.44336 21.7383L5.05859 16.9727L1.5918 13.5449C1.42578 13.3789 1.17188 13.291 0.917969 13.291C0.390625 13.291 0 13.6914 0 14.2285C0 14.4824 0.0878906 14.6973 0.292969 14.9121L8.74023 23.3594C8.94531 23.5742 9.18945 23.6816 9.45312 23.6816ZM9.45312 22.5C9.95117 22.5 10.293 22.1484 10.293 21.6504L10.4004 18.1152L10.4004 0.9375C10.4004 0.390625 10.0098 0 9.45312 0C8.89648 0 8.50586 0.390625 8.50586 0.9375L8.50586 18.1152L8.61328 21.6602C8.61328 22.1484 8.95508 22.5 9.45312 22.5Z" />
+        </group>
     </group>
 </vector>

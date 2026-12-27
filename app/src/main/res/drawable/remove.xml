@@ -1,9 +1,9 @@
-<!-- Lucide / Feather, adapted for OPUS. See assets/licenses/lucide.txt -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24.0dip" android:height="24.0dip" android:viewportWidth="24" android:viewportHeight="24">
-    <group android:scaleX="0.879638" android:scaleY="0.879638" android:translateX="1.444344" android:translateY="1.444344">
-        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-            android:pathData="M2.0,12.0a10.0,10.0 0 1 0 20.0,0a10.0,10.0 0 1 0 -20.0,0Z" />
-        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-            android:pathData="M8 12h8" />
+<!-- SFMinusCircle / Jetpack_SF_Symbols 1.1.1, BitChord SfIcons.bold. See NOTICE. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24.0dip" android:height="24.0dip" android:viewportWidth="31" android:viewportHeight="31">
+    <group android:translateX="2.1496" android:translateY="2.3205" android:scaleX="1" android:scaleY="1">
+        <group android:translateX="0.45" android:translateY="0.45">
+            <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="0.9" android:strokeLineJoin="round" android:pathData="M12.7148 25.4395C19.7363 25.4395 25.4395 19.7461 25.4395 12.7246C25.4395 5.70312 19.7363 0 12.7148 0C5.69336 0 0 5.70312 0 12.7246C0 19.7461 5.69336 25.4395 12.7148 25.4395ZM12.7148 23.623C6.68945 23.623 1.81641 18.75 1.81641 12.7246C1.81641 6.69922 6.68945 1.82617 12.7148 1.82617C18.7402 1.82617 23.6133 6.69922 23.6133 12.7246C23.6133 18.75 18.7402 23.623 12.7148 23.623Z" />
+            <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="0.9" android:strokeLineJoin="round" android:pathData="M7.54883 13.6426L17.8711 13.6426C18.4668 13.6426 18.8867 13.3105 18.8867 12.7539C18.8867 12.1777 18.4961 11.8359 17.8711 11.8359L7.54883 11.8359C6.93359 11.8359 6.5332 12.1777 6.5332 12.7539C6.5332 13.3105 6.95312 13.6426 7.54883 13.6426Z" />
+        </group>
     </group>
 </vector>

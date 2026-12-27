@@ -3,7 +3,7 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
 [[ $(adb get-serialno) == emulator-* ]]
-pkg=com.mochyy.mochymusic.ia2home2
+pkg=com.mochyy.mochymusic.ia2home3
 adb install -g "$(find export -type f -print -quit)"
 adb shell run-as "$pkg" mkdir -p no_backup files/datastore shared_prefs
 adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
@@ -16,7 +16,7 @@ def field(n, data):
 for key in ['setupCompleted', 'setupLanguageConfirmed']:
     sys.stdout.buffer.write(field(1, field(1, key.encode()) + field(2, b"\x08\x01")))
 if sys.argv[1] == "classic":
-    config = b'{"global":{"fontId":"builtin:inter_display_classic"}}'
+    config = b'{"global":{"fontId":"builtin:sf_pro_display_classic"}}'
     sys.stdout.buffer.write(field(1, field(1, b"fontCustomizerConfig") + field(2, field(5, config))))
 PY
 }
@@ -55,7 +55,7 @@ for attempt in 1 2; do
     exit 1
   fi
   adb shell dumpsys activity activities > "$RUNNER_TEMP/activity"
-  grep -E '(mResumedActivity|topResumedActivity).*ia2home2.*MainActivity' "$RUNNER_TEMP/activity"
+  grep -E '(mResumedActivity|topResumedActivity).*ia2home3.*MainActivity' "$RUNNER_TEMP/activity"
   echo "::notice::Launch $attempt and two gestures, same foreground process on Android 14"
   adb shell am force-stop "$pkg"
 done

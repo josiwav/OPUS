@@ -7,6 +7,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 
 internal const val FollowGlobalFontId = ""
+internal const val BuiltinSfDisplayId = "builtin:sf_pro_display"
+internal const val BuiltinSfDisplayClassicId = "builtin:sf_pro_display_classic"
+internal const val SfDisplayName = "SF Pro Display"
 internal const val BuiltinDisplayId = "builtin:inter_display"
 internal const val BuiltinDisplayClassicId = "builtin:inter_display_classic"
 internal const val ClassicSuffix = ":classic"
@@ -63,7 +66,7 @@ internal data class RoleFontConfig(
     val italic: Boolean? = null,
 ) {
     fun isDefaultFor(role: FontRole): Boolean {
-        val defaultId = if (role == FontRole.GLOBAL) BuiltinDisplayId else FollowGlobalFontId
+        val defaultId = if (role == FontRole.GLOBAL) BuiltinSfDisplayId else FollowGlobalFontId
         return fontId == defaultId && weight == RoleWeight.AUTO && italic == null
     }
 }

@@ -15,6 +15,22 @@ import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 
 // BitChord 7709344 uses a lighter cut for weights 500 through 800.
+internal val BundledSfDisplay = FontFamily(
+    Font(R.font.sf_pro_display_regular, FontWeight.Normal),
+    Font(R.font.sf_pro_display_regular, FontWeight.Medium),
+    Font(R.font.sf_pro_display_medium, FontWeight.SemiBold),
+    Font(R.font.sf_pro_display_semibold, FontWeight.Bold),
+    Font(R.font.sf_pro_display_bold, FontWeight.ExtraBold),
+)
+
+internal val BundledSfDisplayClassic = FontFamily(
+    Font(R.font.sf_pro_display_regular, FontWeight.Normal),
+    Font(R.font.sf_pro_display_medium, FontWeight.Medium),
+    Font(R.font.sf_pro_display_semibold, FontWeight.SemiBold),
+    Font(R.font.sf_pro_display_bold, FontWeight.Bold),
+    Font(R.font.sf_pro_display_heavy, FontWeight.ExtraBold),
+)
+
 internal val BundledDisplay = FontFamily(
     Font(R.font.inter_display_light, FontWeight.Light),
     Font(R.font.inter_display_regular, FontWeight.Normal),

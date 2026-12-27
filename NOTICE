@@ -25,7 +25,7 @@ BitChord component ports for OPUS IA 2
 - Frosted edge and liquid highlight selection from BitChord MiniPlayer.kt,
   FloatingBottomBar.kt, GlassNavBar.kt and LiquidGlass.kt (GPL-3.0).
 - BitChord (https://github.com/TeamBitChord/BitChord, 7709344e7a1210945693155a7d61649e04b7bb0e,
-  GPL-3.0). BitChordIcons and ic_player vectors converted to Android drawables.
+  GPL-3.0). BitChordIcons vectors converted to Android drawables.
   TopPicks, mood illustrations and Home shelves adapted for OPUS and its own provider.
   Home artwork edges and classic type scale adapted from SongText.kt and Theme.kt.
 - Lucide and Feather vectors adapted for Android controls (ISC/MIT).
@@ -34,3 +34,11 @@ BitChord component ports for OPUS IA 2
 - Inter Display (The Inter Project Authors, SIL OFL 1.1) converted from WOFF2
   at https://github.com/rsms/inter/tree/353b61b9f4430d5f420d56605a6e7993e0941470/docs/font-files
   with the type scale adapted from BitChord Theme.kt. See app/src/main/assets/licenses/inter-display.txt.
+- SF Pro Display, © 2015–2020 Apple Inc. All rights reserved.
+  Original Regular, Medium, Semibold, Bold and Heavy files from the Android
+  resources of BitChord 7709344. These fonts are distributed under separate
+  permission for OPUS and are not covered by the project's GPL license.
+- SF Symbols glyphs © Apple Inc., used under separate permission for OPUS.
+  Jetpack_SF_Symbols 1.1.1 https://github.com/cosmictaserdev-creator/Jetpack_SF_Symbols
+  See app/src/main/assets/licenses/sf-symbols-compose.txt. Android vectors use the
+  original monochrome paths with the canvas and stroke of BitChord SfIcons.kt.

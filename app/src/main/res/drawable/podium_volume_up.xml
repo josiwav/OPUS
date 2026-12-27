@@ -1,11 +1,10 @@
-<!-- Lucide / Feather, adapted for OPUS. See assets/licenses/lucide.txt -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <group android:scaleX="0.879635" android:scaleY="0.879635" android:translateX="1.444347" android:translateY="1.443502">
-        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-            android:pathData="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
-        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-            android:pathData="M16 9a5 5 0 0 1 0 6" />
-        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
-            android:pathData="M19.364 18.364a9 9 0 0 0 0-12.728" />
+<!-- SFSpeakerWave2 / Jetpack_SF_Symbols 1.1.1, BitChord SfIcons.bold. See NOTICE. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="31" android:viewportHeight="31">
+    <group android:translateX="1.02655" android:translateY="4.0783" android:scaleX="1" android:scaleY="1">
+        <group android:translateX="0.45" android:translateY="0.45">
+            <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="0.9" android:strokeLineJoin="round" android:pathData="M23.916 19.5801C24.3164 19.8535 24.8145 19.7656 25.0977 19.3555C26.7188 17.168 27.6855 14.0918 27.6855 10.9668C27.6855 7.83203 26.7285 4.73633 25.0977 2.57812C24.8145 2.16797 24.3164 2.07031 23.916 2.34375C23.5254 2.61719 23.457 3.11523 23.7695 3.56445C25.2051 5.55664 26.0156 8.20312 26.0156 10.9668C26.0156 13.7305 25.1855 16.3672 23.7695 18.3691C23.4668 18.8086 23.5254 19.3164 23.916 19.5801Z" />
+            <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="0.9" android:strokeLineJoin="round" android:pathData="M19.4043 16.2891C19.7754 16.543 20.2832 16.4551 20.5664 16.0449C21.5332 14.7754 22.1387 12.9297 22.1387 10.9668C22.1387 8.99414 21.5332 7.1582 20.5664 5.87891C20.2832 5.46875 19.7754 5.39062 19.4043 5.64453C18.9746 5.94727 18.9062 6.47461 19.2383 6.92383C20.0391 8.01758 20.4688 9.41406 20.4688 10.9668C20.4688 12.5098 20.0293 13.8965 19.2383 15.0098C18.916 15.459 18.9746 15.9766 19.4043 16.2891Z" />
+            <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="0.9" android:strokeLineJoin="round" android:pathData="M2.34375 15.9277L6.03516 15.9277C6.16211 15.9277 6.2793 15.9766 6.37695 16.0645L12.168 21.2305C12.6855 21.6992 13.1152 21.9434 13.6621 21.9434C14.4043 21.9434 14.9414 21.3867 14.9414 20.6445L14.9414 1.35742C14.9414 0.615234 14.4043 0 13.6426 0C13.0957 0 12.7344 0.273438 12.168 0.771484L6.37695 5.94727C6.2793 6.03516 6.16211 6.06445 6.03516 6.06445L2.34375 6.06445C0.771484 6.06445 0 6.86523 0 8.52539L0 13.4863C0 15.1562 0.771484 15.9277 2.34375 15.9277ZM2.41211 14.3555C1.89453 14.3555 1.67969 14.1309 1.67969 13.6133L1.67969 8.38867C1.67969 7.87109 1.89453 7.64648 2.41211 7.64648L6.42578 7.64648C6.76758 7.64648 7.02148 7.58789 7.31445 7.32422L12.8418 2.28516C12.9199 2.2168 12.9883 2.1582 13.0859 2.1582C13.1836 2.1582 13.2617 2.23633 13.2617 2.35352L13.2617 19.5801C13.2617 19.707 13.1836 19.7754 13.0859 19.7754C13.0176 19.7754 12.9395 19.7461 12.8516 19.6582L7.31445 14.6875C7.02148 14.4238 6.76758 14.3555 6.42578 14.3555Z" />
+        </group>
     </group>
 </vector>

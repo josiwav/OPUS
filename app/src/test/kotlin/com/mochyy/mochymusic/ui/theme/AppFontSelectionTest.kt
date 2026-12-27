@@ -31,8 +31,22 @@ class AppFontSelectionTest {
     }
 
     @Test
-    fun displayIsTheGlobalResetTargetWhileSpecificChoicesAreRetained() {
-        assertTrue(RoleFontConfig(BuiltinDisplayId).isDefaultFor(FontRole.GLOBAL))
+    fun freshInstallUsesSfProAndExplicitInterSurvivesSwitchingHeadings() {
+        val defaults = AppFonts.Config()
+        assertEquals("builtin:sf_pro_display", defaults.global.fontId)
+        assertEquals(FollowGlobalFontId, defaults.heading.fontId)
+        assertEquals(FollowGlobalFontId, defaults.subheading.fontId)
+        val custom = defaults.withRole(FontRole.GLOBAL, RoleFontConfig(BuiltinDisplayId))
+            .withRole(FontRole.HEADING, RoleFontConfig(BuiltinSfDisplayClassicId))
+        assertEquals("builtin:inter_display", custom.global.fontId)
+        assertEquals("builtin:sf_pro_display_classic", custom.heading.fontId)
+    }
+
+    @Test
+    fun sfProDisplayIsTheGlobalResetTargetWhileSpecificChoicesAreRetained() {
+        assertTrue(RoleFontConfig(BuiltinSfDisplayId).isDefaultFor(FontRole.GLOBAL))
+        assertFalse(RoleFontConfig(BuiltinSfDisplayClassicId).isDefaultFor(FontRole.GLOBAL))
+        assertFalse(RoleFontConfig(BuiltinDisplayId).isDefaultFor(FontRole.GLOBAL))
         assertFalse(RoleFontConfig(BuiltinInterId).isDefaultFor(FontRole.GLOBAL))
         assertTrue(RoleFontConfig().isDefaultFor(FontRole.HEADING))
     }
