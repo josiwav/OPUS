@@ -199,7 +199,9 @@ class VerseDeviceTest {
                         listOf(lines.title to widths.first, lines.credits to widths.second).forEachIndexed { j, line ->
                             PlayerMarquee(line.first, Modifier.width(100.dp)) {
                                 Box(Modifier.width(line.second.dp).height(26.dp).onGloballyPositioned {
-                                    positions.set(2 * i + j, it.positionInRoot().x.toInt())
+                                    // The entering copy is to the right of the origin.
+                                    val x = it.positionInRoot().x.toInt()
+                                    if (x <= 0) positions.set(2 * i + j, x)
                                 })
                             }
                         }
@@ -209,25 +211,26 @@ class VerseDeviceTest {
             activity.addContentView(view, android.view.ViewGroup.LayoutParams(-1, -1))
         }
         try {
-            val order = mutableListOf<Int>()
-            val seen = IntArray(6)
-            val until = android.os.SystemClock.elapsedRealtime() + 18000
-            while (order.size < 3 && android.os.SystemClock.elapsedRealtime() < until) {
-                android.os.SystemClock.sleep(40)
-                for (i in seen.indices) seen[i] = minOf(seen[i], positions.get(i))
-                val title = positions.get(0) < -4
-                val credits = positions.get(1) < -4
-                assertFalse("both lines travelling", title && credits)
-                if (title || credits) {
-                    val line = if (title) 0 else 1
-                    if (order.lastOrNull() != line) order.add(line)
-                }
-            }
-            assertEquals(listOf(0, 1, 0), order)
             val density = activity.resources.displayMetrics.density
-            listOf(36, 48, 0, 32, 32, 0).forEachIndexed { i, dp ->
-                assertEquals("line $i", dp * density, -seen[i].toFloat(), 2f)
+            val until = android.os.SystemClock.elapsedRealtime() + 18000
+            fun waitFor(condition: () -> Boolean) {
+                while (!condition() && android.os.SystemClock.elapsedRealtime() < until) {
+                    android.os.SystemClock.sleep(40)
+                }
+                assertTrue(condition())
             }
+            waitFor { positions.get(0) < -4 }
+            assertEquals(0, positions.get(1))
+            waitFor { positions.get(1) < -4 }
+            assertEquals(-36 * density, positions.get(0).toFloat(), 2f)
+            assertEquals(0, positions.get(2))
+            assertEquals(0, positions.get(5))
+            // Each overflowing single line can already be in its next pass.
+            assertTrue(positions.get(3) < 0 && positions.get(4) < 0)
+            waitFor { positions.get(0) < -40 * density }
+            assertEquals(-48 * density, positions.get(1).toFloat(), 2f)
+            waitFor { positions.get(0) > -30 * density }
+            assertEquals(-48 * density, positions.get(1).toFloat(), 2f)
         } finally { inst.runOnMainSync { activity.finish() } }
     }
 

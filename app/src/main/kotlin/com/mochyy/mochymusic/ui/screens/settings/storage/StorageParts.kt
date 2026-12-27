@@ -222,7 +222,7 @@ internal fun StepSlider(
     val pillPx = with(density) { SliderHeight.toPx() }
     val track = StorageTrack
     val grip = StorageCard
-    val fillColor = opusColor(Color.White, OpusAccent)
+    val fillColor = OpusAccent
     val dotColor = OpusForeground.copy(alpha = 0.35f)
 
     // where along the pill a finger is, with the grip's half-width kept clear at both ends

@@ -424,7 +424,7 @@ private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> 
     val bg by animateColorAsState(
         if (rectangular) {
             if (selected) OpusAccent else LabColors.Row
-        } else if (selected) opusColor(Color.White, OpusAccent) else LabColors.Chip,
+        } else if (selected) OpusAccent else LabColors.Chip,
         tween(180),
         label = "chipBg",
     )
@@ -491,7 +491,7 @@ fun LabSegmented(
                 .fillMaxHeight()
                 .then(if (rectangular) Modifier.opusCardShadow(RoundedCornerShape(6.dp), radius = 3.dp, offset = 1.dp) else Modifier)
                 .clip(RoundedCornerShape(if (rectangular) 6.dp else height / 2))
-                .background(if (rectangular) SettingsAppearance.card else opusColor(Color.White, OpusAccent))
+                .background(if (rectangular) SettingsAppearance.card else OpusAccent)
         )
         Row(Modifier.fillMaxWidth().fillMaxHeight().selectableGroup()) {
             options.forEachIndexed { index, label ->

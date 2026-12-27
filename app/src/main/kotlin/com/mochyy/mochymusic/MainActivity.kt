@@ -995,7 +995,6 @@ class MainActivity : ComponentActivity() {
                     !(pauseListenHistory && !hasEvents)
                 }
 
-
                 val cropAlbumArt by rememberPreference(CropAlbumArtKey, false)
                 val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
                 val blurQuality by rememberEnumPreference(

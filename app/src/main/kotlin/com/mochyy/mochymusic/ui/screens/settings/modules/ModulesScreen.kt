@@ -162,7 +162,7 @@ private fun ThirdPartyCard(onDocs: () -> Unit) {
     ) {
         TwoPhones(Modifier.padding(start = 26.dp, top = 12.dp).width(84.dp).fillMaxHeight())
         Spacer(Modifier.width(18.dp))
-        val linkColor = opusColor(Color.White, androidx.compose.material3.MaterialTheme.colorScheme.primary)
+        val linkColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
         val docs = stringResource(R.string.modules_third_party_docs)
         Text(
             buildAnnotatedString {

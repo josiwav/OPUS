@@ -221,9 +221,9 @@ private fun CardPill(action: BrowserAction, fetching: Boolean, getLabel: Boolean
         BrowserAction.Open -> R.string.module_browser_open
         BrowserAction.View -> R.string.module_browser_view
     }
-    // an update stands out in white; added and locked step back
+    // an update uses the accent; added and locked step back
     val (fill, ink) = when (action) {
-        BrowserAction.Update -> opusColor(Color.White, MaterialTheme.colorScheme.primary) to opusColor(Color.Black, Color.White)
+        BrowserAction.Update -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
         BrowserAction.Added, BrowserAction.Locked -> BrowserPillQuiet to BrowserSoft
         else -> BrowserPill to opusColor(Color.White.copy(alpha = 0.85f), OpusForeground)
     }
@@ -338,8 +338,8 @@ internal fun ActionPill(action: BrowserAction, fetching: Boolean, getLabel: Bool
         BrowserAction.Open -> R.string.module_browser_open
         BrowserAction.View -> R.string.module_browser_view
     }
-    val brightFill = opusColor(Color.White, MaterialTheme.colorScheme.primary)
-    val ink = if (action.isBright) opusColor(Color.Black, Color.White)
+    val brightFill = MaterialTheme.colorScheme.primary
+    val ink = if (action.isBright) MaterialTheme.colorScheme.onPrimary
         else opusColor(Color.White.copy(alpha = 0.8f), OpusForeground)
     Box(
         modifier = Modifier

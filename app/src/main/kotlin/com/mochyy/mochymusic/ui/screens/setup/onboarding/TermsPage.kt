@@ -182,7 +182,7 @@ private fun AgreeTick(checked: Boolean, onToggle: () -> Unit) {
                     .clip(CircleShape)
                     .background(Onb.Action),
             ) {
-                Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
             }
         }
         Spacer(Modifier.width(12.dp))

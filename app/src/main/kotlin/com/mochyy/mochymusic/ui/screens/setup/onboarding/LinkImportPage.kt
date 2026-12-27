@@ -107,7 +107,7 @@ private fun LinkField(link: String, onLinkChange: (String) -> Unit, onDone: () -
             val showPaste = link.isEmpty()
             Text(
                 text = stringResource(if (showPaste) R.string.onb_link_paste else R.string.onb_link_clear),
-                color = Color.White,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
@@ -190,7 +190,7 @@ private fun AuthorRow(author: PlaylistAuthor) {
                 .clip(CircleShape)
                 .background(Onb.ButtonPrimary),
         ) {
-            Text(author.name.take(1).uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(author.name.take(1).uppercase(), color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             if (author.avatarUrl != null) {
                 AsyncImage(model = author.avatarUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }

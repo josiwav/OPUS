@@ -80,11 +80,11 @@ internal object Onb {
     val Refined: Boolean
         @Composable get() = LocalSetupStyle.current
     val SetupSurface: Color
-        @Composable get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF141416) else Color(0xFFF2F2F7)
+        @Composable get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color.Black else Color(0xFFF2F2F7)
     val Action: Color
-        @Composable get() = opusColor(Color(0xFF146ED5), Color(0xFF0065CB))
+        @Composable get() = OpusAccentForeground
     val Page: Color
-        @Composable get() = if (Refined) SetupSurface else opusColor(Color(0xFF1C1C1C), Color(0xFFFFFFFF))
+        @Composable get() = if (Refined) SetupSurface else opusColor(Color.Black, Color.White)
     val Card: Color
         @Composable get() = if (Refined) opusColor(Color(0xFF242426), Color.White) else opusColor(Color(0xFF2C2C2C), OpusPanel)
     val CardPressed: Color
@@ -100,7 +100,7 @@ internal object Onb {
     val Faint: Color
         @Composable get() = if (Refined) opusColor(Color(0xFFA6A6AC), Color(0xFF596171)) else opusColor(Color(0xFF6A6A6A), Color(0xFF637085))
     val ButtonPrimary: Color
-        @Composable get() = if (Refined) Action else opusColor(Color(0xFF5E5E5E), OpusAccentForeground)
+        @Composable get() = Action
     val ButtonSecondary: Color
         @Composable get() = if (Refined) Card else opusColor(Color(0xFF353535), OpusPanel)
     val Badge: Color
@@ -244,7 +244,7 @@ internal fun OnbButton(
             text = text,
             color = when {
                 refined && !enabled -> Onb.Faint
-                style == OnbButtonStyle.Primary -> Color.White
+                style == OnbButtonStyle.Primary -> MaterialTheme.colorScheme.onPrimary
                 refined -> Onb.Title
                 else -> Onb.Muted
             },

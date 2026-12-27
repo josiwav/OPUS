@@ -1630,7 +1630,7 @@ internal fun CircleAction(
     val interaction = remember { MutableInteractionSource() }
     val styled = LocalCollectionActions.current
     val fill = when {
-        selected -> opusColor(Color(0xFF70BFFF), OpusAccent)
+        selected -> OpusAccent
         styled -> OpusForeground.copy(alpha = 0.07f)
         else -> PillFill
     }

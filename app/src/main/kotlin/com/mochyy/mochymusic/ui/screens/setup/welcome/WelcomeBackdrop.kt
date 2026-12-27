@@ -40,7 +40,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.ceil
 
 internal object WelcomeColors {
-    val Page = Color(0xFF1C1C1C)
+    val Page = Color.Black
     val Dot = Color(0xFF2F2F2F)
     val Outline = Color(0xFF343434)
 }
