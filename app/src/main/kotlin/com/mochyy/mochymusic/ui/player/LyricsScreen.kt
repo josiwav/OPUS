@@ -71,6 +71,9 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import com.mochyy.mochymusic.ui.player.share.verse.VerseBar
+import com.mochyy.mochymusic.ui.player.share.verse.VersePicker
+import com.mochyy.mochymusic.ui.player.share.verse.VerseSheet
 import com.mochyy.mochymusic.ui.player.share.LyricsShareSession
 import com.mochyy.mochymusic.ui.player.share.song.LyricsSongShare
 import com.mochyy.mochymusic.ui.player.share.ShareFlightSource
@@ -283,6 +286,10 @@ fun LyricsScreen(
     }
     val lines = parsedLyrics.first
     val unsynced = parsedLyrics.second
+    val picker = remember(mediaMetadata?.id, lines) { VersePicker() }
+    val picking = picker.active
+    val canShare = lines.isNotEmpty() && mediaMetadata != null && lyricsEntity?.id == mediaMetadata?.id
+    androidx.activity.compose.BackHandler(enabled = picking && picker.request == null) { picker.cancel() }
 
     // romanisation and translation, shared with the player styles that perform the lyrics
     LyricsReadings(lines, mediaMetadata?.id, viewModel.database, lyricsEntity)
@@ -370,8 +377,8 @@ fun LyricsScreen(
         }
     }
 
-    LaunchedEffect(followPlayback, listState) {
-        if (followPlayback) return@LaunchedEffect
+    LaunchedEffect(followPlayback, listState, picking) {
+        if (picking || followPlayback) return@LaunchedEffect
         snapshotFlow { userScrollingState.value }.collectLatest { scrolling ->
             if (!scrolling) {
                 delay(IdleRecenterDelayMs)
@@ -382,8 +389,8 @@ fun LyricsScreen(
 
     var immersive by remember { mutableStateOf(false) }
 
-    LaunchedEffect(immersive, listState) {
-        if (immersive) return@LaunchedEffect
+    LaunchedEffect(immersive, listState, picking) {
+        if (picking || immersive) return@LaunchedEffect
         snapshotFlow { userScrollingState.value }.collectLatest { scrolling ->
             if (!scrolling) {
                 delay(ImmersiveDelayMs)
@@ -418,8 +425,8 @@ fun LyricsScreen(
     )
 
     // collected rather than keyed on the line: a key is read in composition and recomposed the whole page on every line change
-    LaunchedEffect(followPlayback, lines, motionStyle) {
-        if (!followPlayback) return@LaunchedEffect
+    LaunchedEffect(followPlayback, lines, motionStyle, picking) {
+        if (picking || !followPlayback) return@LaunchedEffect
         snapshotFlow { anchorIndex }.collectLatest { target ->
         if (target !in lines.indices) return@collectLatest
         val targetRow = rowOfLine[target]
@@ -537,7 +544,7 @@ fun LyricsScreen(
     // Holding a line opens the lyrics share with that line picked. Each line's place is kept (a
     // reference, no work) so the share can lift the line out of exactly where it sits, and fly it
     // back there when the share closes.
-    var shareSession by remember { mutableStateOf<LyricsShareSession?>(null) }
+    var shareSession by remember(mediaMetadata?.id, lines) { mutableStateOf<LyricsShareSession?>(null) }
     val lineCoords = remember(lines) { HashMap<Int, LayoutCoordinates>() }
     val haptic = LocalHapticFeedback.current
     val lineBaseStyle = MaterialTheme.typography.headlineSmall
@@ -617,6 +624,11 @@ fun LyricsScreen(
             // slot next to the seek bar (BottomSheetPlayer), within reach of the thumb.
         }
 
+        if (picking && canShare) {
+            VerseBar(picker) {
+                mediaMetadata?.let { picker.prepare(it, lines, !unsynced, lyricsOffsetMs.value.toLong()) }
+            }
+        }
         val listPadding = remember { LyricsListPadding() }
         Box(
             modifier = Modifier
@@ -760,8 +772,8 @@ fun LyricsScreen(
                                         lineLook(index, currentIndex, anchorIndex, unsynced, activeInterlude != NoInterlude)
                                     }
                                 }
-                                val state = look.state
-                                val blurStage = if (!lineBlurAllowed) 0 else look.blurStage
+                                val state = if (picking) LyricsLineState.ACTIVE else look.state
+                                val blurStage = if (picking || !lineBlurAllowed) 0 else look.blurStage
 
                                 val shown = rememberShownLyric(entry)
                                 val rowIndex = rowOfLine[index]
@@ -813,6 +825,7 @@ fun LyricsScreen(
                                             if (!flew) applyPageRowEnter(e, rowIndex - cardLineRow.coerceAtLeast(0))
                                             // the line held for sharing is out flying; no copy stays behind
                                             shareSession?.let { alpha *= it.lyricsLineAlpha(index) }
+                                            if (picker.active) alpha = if (index in picker.choices) 1f else 0.48f
                                             // a buffer here would cut the soft light off from the background while the row fades in
                                             if (blend != null) compositingStrategy = CompositingStrategy.ModulateAlpha
                                         }
@@ -847,17 +860,32 @@ fun LyricsScreen(
                                     blend = blend,
                                     onClick = {
                                         // Untimed lines have nowhere to seek to.
-                                        if (!unsynced) {
+                                        if (picking) {
+                                            picker.toggle(context, index, shown)
+                                        } else if (!unsynced) {
                                             playerConnection.player.seekTo(entry.time)
                                             followPlayback = true
                                         }
                                     },
-                                    onLongClick = { startShare(index, look.state, lineAlignment) },
+                                    onLongClick = {
+                                        if (canShare) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            picker.toggle(context, index, shown)
+                                        }
+                                    },
                                 )
                             }
                         }
                     }
 
+                    if (canShare && !picking) {
+                        item(key = "verse_share") {
+                            androidx.compose.material3.TextButton(
+                                modifier = Modifier.padding(horizontal = LyricsHeaderArtX),
+                                onClick = { picker.open() },
+                            ) { Text(stringResource(R.string.share_lyrics)) }
+                        }
+                    }
                     // Where the lyrics came from, after the last line. "Unknown" and "no
                     // connection" aren't sources, so there's nothing to credit for them.
                     if (provider != null) {
@@ -888,7 +916,17 @@ fun LyricsScreen(
 
     }
 
-    // holding a line opens the song share on its line picker, the same share the menus open
+    if (canShare) picker.request?.let { request ->
+        mediaMetadata?.let { song ->
+            VerseSheet(song, request, onDismiss = picker::back, onEditor = {
+                picker.choices.keys.minOrNull()?.let { index ->
+                    startShare(index, LyricsLineState.ACTIVE, alignmentFor(lines[index], useAgentAlignment, mirrored))
+                }
+                picker.cancel()
+            })
+        }
+    }
+    // Keep the original contiguous-line editor available as a separate action.
     shareSession?.let { pick ->
         mediaMetadata?.let { song -> LyricsSongShare(song, pick, lines, onDismiss = { shareSession = null }) }
     }

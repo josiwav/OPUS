@@ -86,8 +86,8 @@ jobs:
           if [[ $variant == Universal ]]; then
             tasks+=(:app:testUniversalFossDebugUnitTest
               --tests '*.TopPicksTest' --tests '*.PickQueueTest' --tests '*.AppFontSelectionTest' --tests '*.FontMetadataParserTest'
-              --tests '*.OpusAppearanceTest' --tests '*.LiquidModeTest' --tests '*.TopResultQueueTest'
-              :app:assembleUniversalFossDebug)
+              --tests '*.OpusAppearanceTest' --tests '*.LiquidModeTest' --tests '*.TopResultQueueTest' --tests '*.VerseSelectionTest'
+              :app:assembleUniversalFossDebug :app:assembleUniversalFossDebugAndroidTest)
           fi
           ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" "${tasks[@]}" \
             -Pkotlin.daemon.jvmargs=-Xmx9g -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --max-workers=2 \
@@ -127,7 +127,7 @@ jobs:
           python3 - <<'PYTEST'
           import glob,xml.etree.ElementTree as ET
           suites = [ET.parse(x).getroot() for x in glob.glob('../app/build/test-results/testUniversalFossDebugUnitTest/TEST-*.xml')]
-          assert len(suites) == 7
+          assert len(suites) == 8
           assert all(int(x.get(k,'0'))==0 for x in suites for k in ('skipped','errors','failures'))
           count = sum(int(x.get('tests')) for x in suites)
           print(f'::notice::Passed {count} tests in {len(suites)} suites')
@@ -188,6 +188,13 @@ jobs:
           path: export/Unir-OPUS.cmd
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'Universal'
+        with:
+          name: instrumentation
+          path: app/build/outputs/apk/androidTest/**/*.apk
+          retention-days: 1
+          if-no-files-found: error
   smoke:
     needs: experimental
     runs-on: ubuntu-24.04
@@ -201,6 +208,10 @@ jobs:
           name: OPUS-Inicio-IA2.apk
           path: export
           skip-decompress: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: instrumentation
+          path: probe
       - name: Enable KVM on the hosted runner
         run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808

@@ -42,3 +42,7 @@ BitChord component ports for OPUS IA 2
   Jetpack_SF_Symbols 1.1.1 https://github.com/cosmictaserdev-creator/Jetpack_SF_Symbols
   See app/src/main/assets/licenses/sf-symbols-compose.txt. Android vectors use the
   original monochrome paths with the canvas and stroke of BitChord SfIcons.kt.
+- BitChord 7709344 (GPL-3.0). The lyric picker, timing and card painter
+  adapt LyricsShare.kt, LyricLine.kt, LyricsShareCard.kt, ReplayPoster.kt,
+  AndroidLyricsShareSheet.kt and LyricsShareVideo.kt to OPUS and its local
+  media export pipeline.

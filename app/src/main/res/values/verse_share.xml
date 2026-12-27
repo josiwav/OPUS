@@ -1,0 +1,13 @@
+<resources>
+    <string name="verse_limit">Select up to 250 characters.</string>
+    <string name="verse_error">Export failed. Try a still image or a different background.</string>
+    <string name="verse_render_error">Unable to draw this card. Try fewer lines.</string>
+    <string name="verse_video">Video</string>
+    <string name="verse_image">Image</string>
+    <string name="verse_story">Story (9:16)</string>
+    <string name="verse_logo">Show OPUS logo</string>
+    <string name="verse_sound">Include local audio</string>
+    <string name="verse_silent">Silent video. Audio requires a local song and timed lyrics.</string>
+    <string name="verse_canvas">Animated cover</string>
+    <string name="verse_editor">Open first line in OPUS editor</string>
+</resources>

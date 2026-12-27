@@ -1,0 +1,13 @@
+<resources>
+    <string name="verse_limit">Selecciona hasta 250 caracteres.</string>
+    <string name="verse_error">No se pudo exportar. Prueba con una imagen o un fondo distinto.</string>
+    <string name="verse_render_error">No se pudo dibujar la tarjeta. Prueba con menos versos.</string>
+    <string name="verse_video">Vídeo</string>
+    <string name="verse_image">Imagen</string>
+    <string name="verse_story">Historia (9:16)</string>
+    <string name="verse_logo">Mostrar el logo de OPUS</string>
+    <string name="verse_sound">Incluir audio local</string>
+    <string name="verse_silent">Vídeo sin sonido. El audio requiere una canción local y letra sincronizada.</string>
+    <string name="verse_canvas">Portada animada</string>
+    <string name="verse_editor">Abrir el primer verso en el editor de OPUS</string>
+</resources>
