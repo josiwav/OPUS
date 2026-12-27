@@ -76,16 +76,9 @@ fun SongShareHost() {
 
 // holding a lyric line: the same share, opening on the line picker with the held line flying in, and no link page
 @Composable
-internal fun LyricsSongShare(song: MediaMetadata, pick: LyricsShareSession, lyrics: List<LyricsEntry>, onDismiss: () -> Unit) {
-    SongShareDialog(song, onDismiss, pick = pick, heldLyrics = lyrics)
-}
-
-@Composable
 private fun SongShareDialog(
     song: MediaMetadata,
     onDismiss: () -> Unit,
-    pick: LyricsShareSession? = null,
-    heldLyrics: List<LyricsEntry>? = null,
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -103,11 +96,6 @@ private fun SongShareDialog(
         val playerConnection = LocalPlayerConnection.current
         val session = remember {
             SongShareSession(song).also { started ->
-                if (pick != null && heldLyrics != null) {
-                    started.kind = SongShareKind.Lyrics
-                    started.pick = pick
-                    started.lyrics = Fetched.Found(heldLyrics)
-                }
                 started.readingChoice = startingReadingChoice(context)
             }
         }
@@ -116,17 +104,10 @@ private fun SongShareDialog(
         ReadLyricsLook(session)
         ShareLyricReadings(session)
 
+        val picker = remember(song.id) { com.mochyy.mochymusic.ui.player.share.verse.VersePicker() }
         LaunchedEffect(Unit) {
-            if (pick != null) {
-                // the held line's own picker comes first; closing it plays the opening backwards, back into the lyrics
-                pick.onLinesPicked = { popup -> session.choseLines(popup) }
-                val picker = sheets.showLinePicker(pick)
-                snapshotFlow { picker.isClosing }.first { it }
-                pick.choreography.playBackward()
-            } else {
-                val first = sheets.showKindPage(session)
-                snapshotFlow { first.isClosing }.first { it }
-            }
+            val first = sheets.showKindPage(session, picker::open)
+            snapshotFlow { first.isClosing }.first { it }
             snapshotFlow { sheets.isVisible }.first { !it }
             onDismiss()
         }
@@ -134,11 +115,7 @@ private fun SongShareDialog(
             launch { loadShareArt(context, session) }
             launch { loadAnimatedCover(context, session) }
             launch { findMusicVideo(session) }
-            if (heldLyrics == null) {
-                loadShareLyrics(session, database, playerConnection?.service?.lyricsHelper)
-            } else {
-                loadLyricsOffset(session, database)
-            }
+            loadShareLyrics(session, database, playerConnection?.service?.lyricsHelper)
             val playing = playerConnection?.player?.takeIf { it.currentMediaItem?.mediaId == song.id }?.currentPosition
             pickStartingMoment(session, playing)
         }
@@ -169,7 +146,11 @@ private fun SongShareDialog(
 
         Box(Modifier.fillMaxSize()) {
             PopupSheetHost(states = listOf(sheets)) {}
-            if (pick != null) ShareFlight(pick)
+            if (picker.active) {
+                com.mochyy.mochymusic.ui.player.share.verse.MenuVersePicker(
+                    picker, song, session.lyrics.found.orEmpty(), session.lyricsSynced, session.lyricsOffsetMs,
+                )
+            }
             // never drawn by the window: export frames are drawn from here by hand, at full size
             AndroidView(
                 factory = { FrameLayout(it).apply { visibility = View.INVISIBLE }.also { host -> session.offscreenHost = host } },

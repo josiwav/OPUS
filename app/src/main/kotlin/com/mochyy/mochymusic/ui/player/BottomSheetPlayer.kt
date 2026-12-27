@@ -1407,8 +1407,13 @@ private fun PlayerSheet(
                     onSwitchSource = { showLyricsSource = true },
                     onCoverBackdrop = opusPortrait || backgroundStyle.takesSoftLight,
                     header = if (opusPortrait) {
-                        {
+                        { share ->
                             OpusLyricsHeader(track = trackInfo, onBack = { transition.close() }) {
+                                if (share != null) OpusPlayerAction(
+                                    icon = R.drawable.podium_share,
+                                    label = stringResource(R.string.share_lyrics),
+                                    onClick = share,
+                                )
                                 OpusPlayerAction(
                                     icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                                     label = stringResource(if (trackInfo.liked) R.string.action_remove_like else R.string.action_like),

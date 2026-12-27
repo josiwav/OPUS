@@ -56,9 +56,16 @@ internal suspend fun exportVerses(
         val tracks = mutableListOf(EditedMediaItemSequence.Builder(carrier).build())
         if (clip != null) {
             val bg = MediaItem.Builder().setUri(clip).setMimeType(canvasMimeType(clip)).build()
-            val crop = Presentation.createForWidthAndHeight(width, height, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP)
+            // BitChord LyricsShareVideo.clipEffects, before the lyric layer.
+            fun fit(w: Int, h: Int) = Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP)
             val moving = EditedMediaItem.Builder(bg).setRemoveAudio(true)
-                .setEffects(Effects(emptyList(), listOf(crop))).build()
+                .setEffects(Effects(emptyList(), listOf(
+                    fit((width / 4) and 1.inv(), (height / 4) and 1.inv()),
+                    androidx.media3.effect.GaussianBlur(12f),
+                    fit(width, height),
+                    androidx.media3.effect.RgbAdjustment.Builder()
+                        .setRedScale(0.6f).setGreenScale(0.6f).setBlueScale(0.6f).build(),
+                ))).build()
             tracks.add(EditedMediaItemSequence.Builder(moving).setIsLooping(true).build())
         }
         if (timeline != null && localAudio != null) {

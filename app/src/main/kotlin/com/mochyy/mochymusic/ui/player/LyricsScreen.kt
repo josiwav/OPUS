@@ -71,14 +71,10 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import com.mochyy.mochymusic.ui.player.share.verse.VerseBar
+import com.mochyy.mochymusic.ui.player.share.verse.LyricsPickBar
+import dev.chrisbanes.haze.hazeSource
 import com.mochyy.mochymusic.ui.player.share.verse.VersePicker
 import com.mochyy.mochymusic.ui.player.share.verse.VerseSheet
-import com.mochyy.mochymusic.ui.player.share.LyricsShareSession
-import com.mochyy.mochymusic.ui.player.share.song.LyricsSongShare
-import com.mochyy.mochymusic.ui.player.share.ShareFlightSource
-import com.mochyy.mochymusic.ui.player.share.fullBoundsInWindow
-import com.mochyy.mochymusic.ui.player.share.ShareSong
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -240,7 +236,7 @@ fun LyricsScreen(
     onCoverBackdrop: Boolean = false,
 
     modifier: Modifier = Modifier,
-    header: (@Composable () -> Unit)? = null,
+    header: (@Composable ((() -> Unit)?) -> Unit)? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val viewModel: LyricsScreenViewModel = hiltViewModel()
@@ -541,50 +537,19 @@ fun LyricsScreen(
 
     val accent = accentColor ?: MaterialTheme.colorScheme.primary
 
-    // Holding a line opens the lyrics share with that line picked. Each line's place is kept (a
-    // reference, no work) so the share can lift the line out of exactly where it sits, and fly it
-    // back there when the share closes.
-    var shareSession by remember(mediaMetadata?.id, lines) { mutableStateOf<LyricsShareSession?>(null) }
-    val lineCoords = remember(lines) { HashMap<Int, LayoutCoordinates>() }
     val haptic = LocalHapticFeedback.current
-    val lineBaseStyle = MaterialTheme.typography.headlineSmall
-    // held as updated state, so the rows' long-press lambdas stay the same object and the rows can skip recomposing
-    val startShare by rememberUpdatedState { index: Int, state: LyricsLineState, alignment: LyricsAlignment ->
-        val meta = mediaMetadata ?: return@rememberUpdatedState
-        val shareable = lines.mapIndexedNotNull { i, e -> e.text.trim().takeIf { it.isNotEmpty() }?.let { i to it } }
-        val held = shareable.indexOfFirst { it.first == index }
-        if (held < 0) return@rememberUpdatedState
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        val bounds = { lineCoords[index]?.takeIf { it.isAttached }?.fullBoundsInWindow() }
-        shareSession = LyricsShareSession(
-            song = ShareSong(meta.title, meta.artists.joinToString { it.name }, meta.thumbnailUrl),
-            lines = shareable.map { it.second },
-            entries = shareable.map { lines[it.first] },
-            held = held,
-            flightSource = bounds()?.let {
-                ShareFlightSource(
-                    lyricIndex = index,
-                    text = shareable[held].second,
-                    style = restingLineStyle(lineBaseStyle, active = state == LyricsLineState.ACTIVE, letterMotion = cascade),
-                    alignment = alignment,
-                    insets = lyricsLineInsets(alignment),
-                    scale = restingScaleOf(state),
-                    alpha = restingAlphaOf(state),
-                    bounds = bounds,
-                )
-            },
-        )
-    }
-
+    val verseHaze = remember { dev.chrisbanes.haze.HazeState() }
     val provider = lyricsEntity?.provider?.takeUnless {
         it == "Unknown" || it == com.mochyy.mochymusic.lyrics.LyricsHelper.NoConnectionProvider
     }
-    val pageModifier = if (header != null) modifier.opusTrackBackdrop(mediaMetadata?.thumbnailUrl, lyrics = true) else modifier
+    Box(modifier.fillMaxSize()) {
+    val source = if (picking) Modifier.hazeSource(verseHaze) else Modifier
+    val pageModifier = if (header != null) source.opusTrackBackdrop(mediaMetadata?.thumbnailUrl, lyrics = true) else source
     val pageInk = if (header != null) Color.White else LocalArtworkForeground.current
     CompositionLocalProvider(LocalArtworkForeground provides pageInk) {
     Column(modifier = pageModifier.fillMaxSize()) {
         if (header != null) {
-            header()
+            header(if (canShare && !picking) picker::open else null)
             androidx.compose.material3.HorizontalDivider(
                 modifier = Modifier.padding(horizontal = LyricsHeaderArtX),
                 color = OpusForeground.copy(alpha = 0.22f),
@@ -624,11 +589,6 @@ fun LyricsScreen(
             // slot next to the seek bar (BottomSheetPlayer), within reach of the thumb.
         }
 
-        if (picking && canShare) {
-            VerseBar(picker) {
-                mediaMetadata?.let { picker.prepare(it, lines, !unsynced, lyricsOffsetMs.value.toLong()) }
-            }
-        }
         val listPadding = remember { LyricsListPadding() }
         Box(
             modifier = Modifier
@@ -823,13 +783,10 @@ fun LyricsScreen(
                                                 cardToPage = CardToPageLyricScale,
                                             )
                                             if (!flew) applyPageRowEnter(e, rowIndex - cardLineRow.coerceAtLeast(0))
-                                            // the line held for sharing is out flying; no copy stays behind
-                                            shareSession?.let { alpha *= it.lyricsLineAlpha(index) }
                                             if (picker.active) alpha = if (index in picker.choices) 1f else 0.48f
                                             // a buffer here would cut the soft light off from the background while the row fades in
                                             if (blend != null) compositingStrategy = CompositingStrategy.ModulateAlpha
-                                        }
-                                        .onPlaced { lineCoords[index] = it },
+                                        },
                                     entry = shown.entry,
                                     state = state,
                                     blurStage = blurStage,
@@ -878,14 +835,6 @@ fun LyricsScreen(
                         }
                     }
 
-                    if (canShare && !picking) {
-                        item(key = "verse_share") {
-                            androidx.compose.material3.TextButton(
-                                modifier = Modifier.padding(horizontal = LyricsHeaderArtX),
-                                onClick = { picker.open() },
-                            ) { Text(stringResource(R.string.share_lyrics)) }
-                        }
-                    }
                     // Where the lyrics came from, after the last line. "Unknown" and "no
                     // connection" aren't sources, so there's nothing to credit for them.
                     if (provider != null) {
@@ -916,19 +865,21 @@ fun LyricsScreen(
 
     }
 
-    if (canShare) picker.request?.let { request ->
-        mediaMetadata?.let { song ->
-            VerseSheet(song, request, onDismiss = picker::back, onEditor = {
-                picker.choices.keys.minOrNull()?.let { index ->
-                    startShare(index, LyricsLineState.ACTIVE, alignmentFor(lines[index], useAgentAlignment, mirrored))
-                }
-                picker.cancel()
-            })
+    if (canShare && picking) {
+        val song = mediaMetadata ?: return
+        val request = picker.request
+        if (request == null) {
+            LyricsPickBar(
+                shareEnabled = picker.choices.isNotEmpty(),
+                onCancel = picker::cancel,
+                onShare = { picker.prepare(song, lines, !unsynced, lyricsOffsetMs.value.toLong()) },
+                hazeState = verseHaze,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = contentBottomInset),
+            )
+        } else {
+            VerseSheet(song, verseHaze, request, onDismiss = picker::back)
         }
     }
-    // Keep the original contiguous-line editor available as a separate action.
-    shareSession?.let { pick ->
-        mediaMetadata?.let { song -> LyricsSongShare(song, pick, lines, onDismiss = { shareSession = null }) }
     }
 }
 

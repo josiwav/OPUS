@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.ui.player
 
 import android.content.Context
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -172,4 +173,37 @@ internal fun normalizeCanvasArtistName(raw: String): String {
             ).firstOrNull().orEmpty()
 
     return first.replace(Regex("\\s+"), " ").trim()
+}
+
+// BitChord shareClipsFor exposes each available background independently. The normal
+// player keeps its priority-ordered lookup. Only request explicitly enabled providers.
+internal suspend fun shareClipsFor(
+    context: Context,
+    song: com.mochyy.mochymusic.models.MediaMetadata,
+    credit: String,
+    onClip: (CanvasSource, String) -> Unit,
+) = kotlinx.coroutines.coroutineScope {
+    val title = normalizeCanvasSongTitle(song.title)
+    val artist = normalizeCanvasArtistName(credit)
+    if (title.length < 2 || artist.length < 2 ||
+        context.dataStore.get(com.mochyy.mochymusic.constants.OfflineModeKey, false)) return@coroutineScope
+    val duration = song.duration.takeIf { it > 0 }
+    val order = context.dataStore[CanvasOrderKey].toEnum(CanvasOrder.APPLE_TIDAL_SPOTIFY)
+    val spotify = context.dataStore.get(SpotifyCanvasKey, false)
+    order.sources.forEach { source ->
+        launch {
+            val found = try {
+                withContext(Dispatchers.IO) {
+                    when (source) {
+                        CanvasSource.APPLE_MUSIC -> AppleMusicCanvasProvider.getBySongArtist(title, artist, song.album?.title, "us", duration)
+                        CanvasSource.TIDAL -> MonochromeApiCanvas.getBySongArtist(title, artist, song.album?.title, duration)
+                        CanvasSource.SPOTIFY -> if (spotify) SpotifyCanvasProvider.getBySongArtist(context, title, artist, duration) else null
+                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) { null }
+            found?.preferredAnimationUrl?.takeIf { it.isNotBlank() }?.let { onClip(source, it) }
+        }
+    }
 }
