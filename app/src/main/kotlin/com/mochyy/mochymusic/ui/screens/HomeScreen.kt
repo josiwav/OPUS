@@ -1354,20 +1354,27 @@ fun HomeScreen(
                     LazyColumn(
                         state = lazylistState,
                         contentPadding = PaddingValues(
-                            top = bannerTop,
                             bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
                         )
                     ) {
-                if (likedCount > 0) item(key = "opus_home_favorites", contentType = "hero_compact") {
-                    OpusFavoritesBanner(
-                        count = likedCount,
-                        onClick = { openLocalPlaylist("liked") },
-                        modifier = Modifier.padding(
-                            start = HomeContentInset,
-                            end = HomeContentInset,
-                            bottom = 10.dp,
-                        ),
-                    )
+                // This first key must survive both a cold load and the first/last
+                // like. Otherwise LazyColumn keeps the old first row in view and
+                // the newly inserted favorites or stations can land above it.
+                item(key = "opus_home_top", contentType = "hero_compact") {
+                    Column(Modifier.fillMaxWidth()) {
+                        Spacer(Modifier.height(bannerTop))
+                        if (likedCount > 0) {
+                            OpusFavoritesBanner(
+                                count = likedCount,
+                                onClick = { openLocalPlaylist("liked") },
+                                modifier = Modifier.padding(
+                                    start = HomeContentInset,
+                                    end = HomeContentInset,
+                                    bottom = 10.dp,
+                                ),
+                            )
+                        }
+                    }
                 }
                 when (homeStyle) {
                     HomeStyle.HOP_IN -> {

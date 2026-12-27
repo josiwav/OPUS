@@ -27,6 +27,7 @@ adb shell wm density 320
 adb shell setprop debug.hwui.renderer skiagl
 adb shell input keyevent 82
 adb logcat -c
+home_failures=0
 for attempt in 1 2; do
   if [[ "$attempt" == 2 ]]; then
     # Only inject the classic setting into the disposable, stopped emulator app.
@@ -42,9 +43,15 @@ for attempt in 1 2; do
     fi
     sleep 4
   done
-  if ! grep -qi 'Top Picks for You\|Lo mejor para ti' "$RUNNER_TEMP/home.xml" || grep -qi 'Liked\|Canciones que me gustan' "$RUNNER_TEMP/home.xml"; then
-    echo "::error::Expected stations and no empty favorites banner on launch $attempt"
-    exit 1
+  if ! grep -qi 'Top Picks for You\|Lo mejor para ti' "$RUNNER_TEMP/home.xml"; then
+    echo "::warning::Station heading not found on launch $attempt"
+    adb logcat -d -b crash | grep -E 'Exception|Error|Fatal signal|at com.mochyy' | head -12 | cut -c1-190 | sed 's/^/::error::/' || true
+    grep -oE 'text="[^"]+"' "$RUNNER_TEMP/home.xml" | head -10 | cut -c1-75 | sed 's/^/::notice::Emulator label /' || true
+    home_failures=1
+  fi
+  if grep -qiE 'text="(Liked|Canciones que me gustan)("|&#10;)' "$RUNNER_TEMP/home.xml"; then
+    echo "::error::Unexpected empty favorites banner on launch $attempt"
+    home_failures=1
   fi
   if grep -qi "Top Picks for You\|Lo mejor para ti" "$RUNNER_TEMP/home.xml" && grep -qi "Mood for You\|Para tu estado de ánimo" "$RUNNER_TEMP/home.xml"; then
     echo "::notice::Station visible on fresh Home without history, launch $attempt"
@@ -78,4 +85,5 @@ if ! grep -q 'OK (9 tests)' "$RUNNER_TEMP/verse-results"; then
   grep -E 'Tests run:|Exception|Error|VerseDeviceTest|Caused by|INSTRUMENTATION' "$RUNNER_TEMP/verse-results" | head -25 | cut -c1-220 | sed 's/^/::error::/' || true
   exit 1
 fi
+[[ "$home_failures" == 0 ]] || exit 1
 echo "::notice::Verse picker and drawer, artist cards and header, alternating title and credits, first and last like, frost tint in both themes, mood art, SF Pro fonts and switching, PNG story/card, MP4 with local silent WAV passed on Android 14"

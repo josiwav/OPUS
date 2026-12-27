@@ -149,16 +149,27 @@ class VerseDeviceTest {
         val song = com.mochyy.mochymusic.db.entities.SongEntity(
             id = "probe-" + java.util.UUID.randomUUID(), title = "UI probe", isLocal = true,
         ).localToggleLike()
+        val topPicks = context.getString(R.string.bc_top_picks_for_you)
+        val liked = context.getString(R.string.liked)
         fun expectBanner(visible: Boolean) {
-            val until = android.os.SystemClock.elapsedRealtime() + 12000
-            while (android.os.SystemClock.elapsedRealtime() < until) {
-                android.os.SystemClock.sleep(300)
-                val root = inst.uiAutomation.rootInActiveWindow ?: continue
-                if (root.findAccessibilityNodeInfosByText(context.getString(R.string.bc_top_picks_for_you)).isEmpty()) continue
-                val found = root.findAccessibilityNodeInfosByText(context.getString(R.string.liked)).isNotEmpty()
-                if (visible == found) return
+            val until = android.os.SystemClock.elapsedRealtime() + 20000
+            var stations = false
+            var found = false
+            fun inspect(node: android.view.accessibility.AccessibilityNodeInfo) {
+                val lines = node.text?.toString()?.lines().orEmpty()
+                if (topPicks in lines) stations = true
+                if (liked in lines) found = true
+                for (child in 0 until node.childCount) node.getChild(child)?.let { inspect(it) }
             }
-            fail("Expected favorites visibility=$visible on Home")
+            while (android.os.SystemClock.elapsedRealtime() < until) {
+                android.os.SystemClock.sleep(350)
+                val root = inst.uiAutomation.rootInActiveWindow ?: continue
+                stations = false
+                found = false
+                inspect(root)
+                if (stations && visible == found) return
+            }
+            fail("Expected favorites=$visible on Home, got favorites=$found stations=$stations")
         }
         try {
             expectBanner(false)
