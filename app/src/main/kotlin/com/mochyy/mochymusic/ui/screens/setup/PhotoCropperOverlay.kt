@@ -303,13 +303,13 @@ fun PhotoCropperContainer(
                             }
                         },
                         enabled = androidBitmap != null,
-                        colors = ButtonDefaults.buttonColors(containerColor = if (dark) Color(0xFF146ED5) else Color(0xFF0065CB)),
+                        colors = ButtonDefaults.buttonColors(containerColor = Onb.Action),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 50.dp)
                     ) {
-                        Text(stringResource(R.string.onb_done), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(stringResource(R.string.onb_done), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
             }

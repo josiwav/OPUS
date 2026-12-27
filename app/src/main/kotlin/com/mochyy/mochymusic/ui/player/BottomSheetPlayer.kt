@@ -1407,8 +1407,13 @@ private fun PlayerSheet(
                     onSwitchSource = { showLyricsSource = true },
                     onCoverBackdrop = opusPortrait || backgroundStyle.takesSoftLight,
                     header = if (opusPortrait) {
-                        {
+                        { share ->
                             OpusLyricsHeader(track = trackInfo, onBack = { transition.close() }) {
+                                if (share != null) OpusPlayerAction(
+                                    icon = R.drawable.podium_share,
+                                    label = stringResource(R.string.share_lyrics),
+                                    onClick = share,
+                                )
                                 OpusPlayerAction(
                                     icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                                     label = stringResource(if (trackInfo.liked) R.string.action_remove_like else R.string.action_like),
@@ -1673,6 +1678,12 @@ private fun PlayerSheet(
                             onChevronPlaced = { if (!studio.editing) studioAnchors.capture(studioAnchors.chevron, it) },
                             sideModifier = Modifier.studioPiece(studioPieces, com.mochyy.mochymusic.ui.player.studio.StudioPieces.SIDE),
                             chevronModifier = Modifier.studioPiece(studioPieces, com.mochyy.mochymusic.ui.player.studio.StudioPieces.CHEVRON),
+                            onArtistClick = { id ->
+                                if (!studioEngaged) {
+                                    navController.navigate("artist/$id")
+                                    state.collapseSoft()
+                                }
+                            },
                             onSongInfoClick = { if (!studioEngaged) showSongDetails = true },
                             onStreamInfoClick = { if (!studioEngaged) showStreamInfo = true },
                             // the header's title is this one moving, so it hides as that takes over

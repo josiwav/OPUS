@@ -1,9 +1,8 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-  <path
-      android:fillColor="@android:color/white"
-      android:pathData="M7,14c-1.66,0 -3,-1.34 -3,-3 0,-1.66 1.34,-3 3,-3 1.66,0 3,1.34 3,3 0,1.66 -1.34,3 -3,3zM18.8,3H5.2C4.04,3 3,4.04 3,5.2v13.6C3,19.96 4.04,21 5.2,21h13.6c1.16,0 2.2,-1.04 2.2,-2.2V5.2C21,4.04 19.96,3 18.8,3zM7,15c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM18,17h-7v-2h7V17z" />
+<!-- SFKey / Jetpack_SF_Symbols 1.1.1, BitChord SfIcons.bold. See NOTICE. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="31" android:viewportHeight="31">
+    <group android:translateX="6.9310243" android:translateY="0.0" android:scaleX="0.96628597" android:scaleY="0.96628597">
+        <group android:translateX="0.45" android:translateY="0.45">
+            <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="0.9" android:strokeLineJoin="round" android:pathData="M7.5 30.7227C7.93945 31.1035 8.54492 31.1523 8.97461 30.7324L12.8613 26.8457C13.291 26.416 13.2715 25.7715 12.8516 25.3613L10.7715 23.291L13.75 20.3125C14.1602 19.9121 14.1504 19.2578 13.7305 18.8281L10.9082 15.9863C14.4629 14.375 16.4746 11.5625 16.4746 8.21289C16.4746 3.66211 12.793 0 8.23242 0C3.66211 0 0 3.65234 0 8.21289C0 11.5527 1.94336 14.5215 5 15.8105L5 27.7832C5 28.1543 5.11719 28.5742 5.44922 28.8672ZM8.23242 29.0137L6.73828 27.5195L6.73828 14.5605C3.76953 13.8477 1.71875 11.2695 1.71875 8.21289C1.71875 4.62891 4.62891 1.73828 8.23242 1.73828C11.8359 1.73828 14.7363 4.61914 14.7363 8.21289C14.7363 11.2402 12.6758 13.8477 9.32617 14.6973L9.32617 16.8945L12.0215 19.5898L9.18945 22.3828L9.18945 24.1602L11.1328 26.084ZM8.23242 7.75391C9.3457 7.75391 10.2441 6.85547 10.2441 5.75195C10.2441 4.63867 9.3457 3.75 8.23242 3.75C7.11914 3.75 6.24023 4.63867 6.24023 5.75195C6.24023 6.85547 7.12891 7.75391 8.23242 7.75391Z" />
+        </group>
+    </group>
 </vector>

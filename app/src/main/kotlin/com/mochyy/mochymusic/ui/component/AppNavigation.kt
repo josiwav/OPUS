@@ -2,10 +2,9 @@
 
 package com.mochyy.mochymusic.ui.component
 
-import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -197,10 +196,10 @@ class TabOwnership(private val navigationItems: List<Screens>) {
 /** The bar itself, a stadium the mini player's 64dp matches. */
 internal val NavBarHeight = 60.dp
 internal val OpusSelectionBlue: Color
-    get() = OpusAccent
+    @Composable get() = OpusAccent
 
 internal val OpusSelectionInk: Color
-    get() = Color.Black
+    @Composable get() = MaterialTheme.colorScheme.onPrimary
 internal val NavBarShape = RoundedCornerShape(18.dp)
 
 /** How bright an unlit tab's icon is. */
@@ -376,7 +375,11 @@ internal fun RowScope.NavTab(
             if (showLabel) {
                 Text(
                     text = stringResource(screen.titleId),
-                    color = if (isSelected) OpusAccentForeground else OpusForeground,
+                    color = when {
+                        !isSelected -> MaterialTheme.colorScheme.onSurfaceVariant
+                        screen == Screens.Library -> MaterialTheme.colorScheme.onSurface
+                        else -> OpusAccent
+                    },
                     fontSize = 11.sp,
                     lineHeight = 13.sp,
                     maxLines = 1,
@@ -400,7 +403,7 @@ private fun TabIcons(
         Icon(
             painter = unlitIcon,
             contentDescription = stringResource(screen.titleId),
-            tint = OpusForeground,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {
@@ -411,7 +414,7 @@ private fun TabIcons(
         Icon(
             painter = litIcon,
             contentDescription = null,
-            tint = OpusAccentForeground,
+            tint = if (screen == Screens.Library) MaterialTheme.colorScheme.onSurface else OpusAccent,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {

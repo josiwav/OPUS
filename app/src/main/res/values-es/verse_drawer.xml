@@ -1,0 +1,15 @@
+<resources>
+    <string name="couldnt_draw_picture">No se pudo crear la imagen</string>
+    <string name="lyrics_share_title">Compartir la letra</string>
+    <string name="lyrics_share_description">Las líneas que elegiste, maquetadas en una tarjeta con la portada.</string>
+    <string name="lyrics_share_story">Convertir en historia</string>
+    <string name="lyrics_share_story_revert">Convertir en tarjeta</string>
+    <string name="lyrics_share_canvas">Canvas</string>
+    <string name="lyrics_share_video">Vídeo</string>
+    <string name="lyrics_share_image">Imagen</string>
+    <string name="lyrics_share_saving">Guardando…</string>
+    <string name="lyrics_share_gradient">Degradado</string>
+    <string name="lyrics_share_show_logo">Mostrar logo de OPUS</string>
+    <string name="saved_bang">¡Guardado!</string>
+    <string name="your_lyrics_card">Tu tarjeta de letra</string>
+</resources>

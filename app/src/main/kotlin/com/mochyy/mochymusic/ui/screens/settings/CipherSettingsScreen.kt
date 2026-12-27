@@ -147,7 +147,7 @@ fun CipherSettingsScreen(navController: NavController) {
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             colors =
                 CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    containerColor = MaterialTheme.colorScheme.background,
                 ),
         ) {
             Column(modifier = Modifier.padding(16.dp)) {

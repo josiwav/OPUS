@@ -2,14 +2,11 @@
 // Adapted to OPUS insets and a page-local sibling source, below interactive controls.
 package com.mochyy.mochymusic.ui.component
 
-import android.os.Build
-import androidx.compose.animation.core.Easing
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.remember
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.compose.runtime.compositionLocalOf
-import dev.chrisbanes.haze.hazeSource
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,10 +20,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.ExperimentalHazeApi
-import dev.chrisbanes.haze.HazeEffectScope
 import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeProgressive
-import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.hazeEffect
 
 internal val LiquidEdgeKey = booleanPreferencesKey("liquidTopFade")
@@ -39,15 +34,7 @@ internal fun rememberPageGlass(): GlassState {
     return remember(enabled) { GlassState(progressiveEdge = enabled) }
 }
 
-internal fun Modifier.captureTopEdge(state: GlassState): Modifier =
-    state.edgeHaze?.let { hazeSource(it) } ?: this
-
-// Keep a strong blur under the controls. The last 40 dp are painted below
-// the measured header without adding padding or enlarging its hit targets.
-private val FADE_RUN = 40.dp
-private val HeaderEasing = Easing { y ->
-    EaseInOut.transform(((y - 0.45f) / 0.55f).coerceIn(0f, 1f))
-}
+private val FADE_RUN = 16.dp
 
 /**
  * The blur along the very top edge, where it is at its strongest: enough that
@@ -55,7 +42,12 @@ private val HeaderEasing = Easing { y ->
  */
 private val BLUR_MAX = 24.dp
 
-private const val FOOT_FADE_START = 0.75f
+// Keep a full-strength area behind the glyphs. The old gradient was nearly
+// clear by the title baseline, even with the strip measured to the right size.
+private const val FOOT_FADE_START = 0.84f
+private val HeaderFalloff = androidx.compose.animation.core.Easing { y ->
+    EaseInOut.transform(((y - 0.72f) / 0.28f).coerceIn(0f, 1f))
+}
 
 /** Enough stops that the eased fade does not band across a near-flat colour. */
 private const val FOOT_FADE_STOPS = 8
@@ -69,32 +61,6 @@ private val FootFade = Brush.verticalGradient(
     },
 )
 
-// On Android 15 and 16 SwiftShader stalled with both progressive and
-// masked Haze layers. Read the existing OPUS display list directly there.
-// Each pass covers the weaker one completely above its band and fades into
-// it below. The layers use the same source and never sample each other.
-private const val EDGE_PASSES = 3
-private val edgeMasks = List(EDGE_PASSES) { pass ->
-    Brush.verticalGradient(
-        colorStops = Array(17) { stop ->
-            val y = stop / 16f
-            val weight = (1f - HeaderEasing.transform(y)) * EDGE_PASSES - pass
-            y to Color.Black.copy(alpha = weight.coerceIn(0f, 1f))
-        },
-    )
-}
-
-@OptIn(ExperimentalHazeApi::class)
-private fun HazeEffectScope.edgeDefaults(pageColor: Color) {
-    // Haze 1.3.1 defaults to a tint on API 31. OPUS has already checked
-    // hardware acceleration, Android 12+ and the user's blur preference.
-    blurEnabled = true
-    backgroundColor = pageColor
-    tints = emptyList()
-    noiseFactor = 0f
-    inputScale = HazeInputScale.Fixed(0.33f)
-}
-
 @OptIn(ExperimentalHazeApi::class)
 @Composable
 internal fun TopFadeBlur(
@@ -104,7 +70,7 @@ internal fun TopFadeBlur(
     collapsedByPx: () -> Float = { 0f },
     opacity: () -> Float = { 1f },
 ) {
-    val hazeState = state.edgeHaze
+    val hazeState = state.hazeState
     val drawReported = remember(state) { booleanArrayOf(false) }
     Box(
         modifier = modifier
@@ -133,30 +99,18 @@ internal fun TopFadeBlur(
                     android.util.Log.i("OpusGlass", "Edge drawn heightDp=${(size.height / density).toInt()}")
                 }
             }
-    ) {
-        if (hazeState == null && Build.VERSION.SDK_INT >= 35) {
-            val radius = with(LocalDensity.current) { BLUR_MAX.toPx() }
-            repeat(EDGE_PASSES) { pass ->
-                GlassPillBackground(
-                    state = state,
-                    blurRadius = { radius * (pass + 1f) / EDGE_PASSES },
-                    foundationColor = pageColor,
-                    mask = edgeMasks[pass],
-                    tileMode = android.graphics.Shader.TileMode.CLAMP,
-                    coarseSampling = true,
-                    modifier = Modifier.matchParentSize(),
-                )
-            }
-        } else if (hazeState != null) {
-            Box(Modifier.matchParentSize().hazeEffect(state = hazeState) {
-                edgeDefaults(pageColor)
+            .hazeEffect(state = hazeState) {
+                blurEnabled = true
+                backgroundColor = pageColor
+                tints = emptyList()
                 blurRadius = BLUR_MAX
+                noiseFactor = 0f
+                inputScale = HazeInputScale.Fixed(0.33f)
                 progressive = HazeProgressive.verticalGradient(
-                    easing = HeaderEasing,
+                    easing = HeaderFalloff,
                     startIntensity = 1f,
                     endIntensity = 0f,
                 )
-            })
-        }
-    }
+            },
+    )
 }

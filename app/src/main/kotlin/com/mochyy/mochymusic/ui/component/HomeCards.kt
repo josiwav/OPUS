@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -210,7 +211,7 @@ fun HomeCoverCard(
     badges: @Composable RowScope.() -> Unit = {},
     cover: (@Composable (Dp) -> Unit)? = null,
 ) = HomeCoverCard(
-    title, subtitle, thumbnailUrl, modifier, circular, isActive, { isPlaying }, sharedElementKey, null, badges, cover,
+    title, subtitle, thumbnailUrl, modifier, circular, isActive, { isPlaying }, sharedElementKey, null, badges, cover = cover,
 )
 
 // isPlaying is read only inside the cover's indicator, so a play or pause doesn't recompose every card
@@ -226,17 +227,18 @@ fun HomeCoverCard(
     sharedElementKey: String? = null,
     songId: String? = null,
     badges: @Composable RowScope.() -> Unit = {},
+    recommendation: Boolean = false,
     cover: (@Composable (Dp) -> Unit)? = null,
 ) {
-    val size = homeCardSize()
-    val shape = if (circular) CircleShape else RoundedCornerShape(HomeCardCornerRadius)
+    val size = if (recommendation && LocalGridItemSize.current == GridItemSize.BIG) 150.dp else homeCardSize()
+    val shape = if (circular) CircleShape else RoundedCornerShape(if (recommendation) 12.dp else HomeCardCornerRadius)
 
     Column(modifier = modifier.width(size)) {
         Box(
             modifier = Modifier
                 .size(size)
                 .homeSharedElement(sharedElementKey, coverUrl = thumbnailUrl)
-                .clip(shape)
+                .homeArtwork(shape)
                 .background(BoneColor),
         ) {
             if (cover != null) {
@@ -251,10 +253,10 @@ fun HomeCoverCard(
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(if (recommendation) 10.dp else 8.dp))
         Text(
             text = title,
-            style = HomeCardTitleStyle,
+            style = if (recommendation) MaterialTheme.typography.titleMedium else HomeCardTitleStyle,
             color = songTitleColor(songId != null && isActive, CollectionText),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -266,7 +268,7 @@ fun HomeCoverCard(
                 badges()
                 Text(
                     text = subtitle,
-                    style = HomeCardSubtitleStyle,
+                    style = if (recommendation) MaterialTheme.typography.bodyMedium else HomeCardSubtitleStyle,
                     color = LocalCollectionText.current?.secondary ?: opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -328,7 +330,7 @@ fun HomeVideoCard(
         modifier = modifier
             .width(width)
             .height(width / HomeVideoCardAspect)
-            .clip(shape)
+            .homeArtwork(shape)
             .background(BoneColor),
     ) {
         AsyncImage(
@@ -446,7 +448,7 @@ fun HomeTrackRow(
         Box(
             modifier = coverModifier
                 .size(coverSize)
-                .clip(coverShape)
+                .homeArtwork(coverShape)
                 .background(BoneColor),
         ) {
             ItemThumbnail(
@@ -570,7 +572,7 @@ fun HomeHopInCard(
             modifier = Modifier
                 .size(HopInCardHeight)
                 .homeSharedElement(sharedElementKey, coverUrl = thumbnailUrl)
-                .clip(shape)
+                .homeArtwork(shape)
                 .background(BoneColor),
         ) {
             if (cover != null) {

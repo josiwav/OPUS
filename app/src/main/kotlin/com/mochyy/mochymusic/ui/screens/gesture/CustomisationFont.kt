@@ -70,6 +70,7 @@ import com.mochyy.mochymusic.ui.screens.audiolab.trackOnScreen
 import com.mochyy.mochymusic.ui.theme.AppFonts
 import com.mochyy.mochymusic.ui.theme.BundledBbhBartle
 import com.mochyy.mochymusic.ui.theme.BundledInter
+import com.mochyy.mochymusic.ui.theme.SfDisplayName
 import com.mochyy.mochymusic.ui.theme.FontRole
 import com.mochyy.mochymusic.ui.theme.RoleFontConfig
 import com.mochyy.mochymusic.ui.utils.AppMotion
@@ -178,9 +179,8 @@ internal fun FontSection(state: FontSectionState) {
     val sheets = LocalMenuState.current
     val fontState = AppFonts.state
     val interaction = remember { MutableInteractionSource() }
-    val globalName = remember(fontState.config.global.fontId, fontState.options) {
-        fontState.options.firstOrNull { it.id == fontState.config.global.fontId }?.name ?: "Inter"
-    }
+    val globalName = fontState.options.firstOrNull { it.id == fontState.config.global.fontId }
+        ?.displayLabel() ?: SfDisplayName
     val hasRoleOverrides = !fontState.config.heading.isDefaultFor(FontRole.HEADING) ||
         !fontState.config.subheading.isDefaultFor(FontRole.SUBHEADING)
     val summaryText = if (hasRoleOverrides) {

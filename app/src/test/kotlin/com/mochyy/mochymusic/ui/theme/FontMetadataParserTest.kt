@@ -11,6 +11,21 @@ import org.junit.Test
 
 class FontMetadataParserTest {
     @Test
+    fun displayFacesWithIdenticalWeightFieldsRemainDistinct() {
+        fun weight(family: String, cut: String): Int {
+            val sfnt = buildSfnt(mapOf(
+                "OS/2" to buildOs2(weight = 600, italic = false),
+                "name" to buildNameTable(mapOf(16 to family, 17 to cut)),
+            ))
+            return FontMetadataParser.parseBytes(sfnt).weight
+        }
+        assertEquals(600, weight("SF Pro Display", "Semibold"))
+        assertEquals(700, weight("SF Pro Display", "Bold"))
+        assertEquals(800, weight("SF Pro Display", "Heavy"))
+        assertEquals(600, weight("Other", "Bold"))
+    }
+
+    @Test
     fun parsesNameWeightItalicAndVariableAxes() {
         val sfnt = buildSfnt(
             mapOf(

@@ -2,11 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
-import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -61,7 +60,7 @@ import java.io.File
 
 /** the darker card a module's row and the empty slots sit on, the mock's #131313 */
 internal val ModuleRowColor: Color
-    @Composable get() = opusColor(Color(0xFF131314), OpusPanel)
+    @Composable get() = MaterialTheme.colorScheme.surfaceVariant
 
 /** green on, grey off, amber when it needs something (signing in, a server that didn't answer) */
 internal val StatusOn = Color(0xFF30D158)
@@ -242,10 +241,10 @@ internal fun ModuleSectionTitle(title: String, subtitle: String? = null, showDon
 private fun DonePill(onClick: () -> Unit) {
     Text(
         stringResource(R.string.done), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-        color = Color.Black, maxLines = 1,
+        color = MaterialTheme.colorScheme.onPrimary, maxLines = 1,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.primary)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
     )

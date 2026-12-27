@@ -2,9 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
-import com.mochyy.mochymusic.ui.theme.opusColor
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusDivider
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import android.os.Build
@@ -166,7 +165,7 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
                     Spacer(Modifier.height(14.dp))
                     Text(
                         stringResource(R.string.module_apple_limits), fontFamily = InterFontFamily, fontSize = 12.sp,
-                        lineHeight = 17.sp, color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground), modifier = Modifier.padding(horizontal = 6.dp),
+                        lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 6.dp),
                     )
                 }
                 Spacer(Modifier.height(bottom + 40.dp))

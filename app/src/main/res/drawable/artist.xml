@@ -1,9 +1,8 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="960.0"
-    android:viewportHeight="960.0">
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M740,400h140v80h-80v220q0,42 -29,71t-71,29q-42,0 -71,-29t-29,-71q0,-42 29,-71t71,-29q8,0 18,1.5t22,6.5v-208ZM120,800v-112q0,-35 17.5,-63t46.5,-43q62,-31 126,-46.5T440,520q42,0 83.5,6.5T607,546q-20,12 -36,29t-28,37q-26,-6 -51.5,-9t-51.5,-3q-57,0 -112,14t-108,40q-9,5 -14.5,14t-5.5,20v32h321q2,20 9.5,40t20.5,40L120,800ZM440,480q-66,0 -113,-47t-47,-113q0,-66 47,-113t113,-47q66,0 113,47t47,113q0,66 -47,113t-113,47ZM440,400q33,0 56.5,-23.5T520,320q0,-33 -23.5,-56.5T440,240q-33,0 -56.5,23.5T360,320q0,33 23.5,56.5T440,400ZM440,320ZM440,720Z" />
+<!-- SFMusicMicrophone / Jetpack_SF_Symbols 1.1.1, BitChord SfIcons.bold. See NOTICE. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="31" android:viewportHeight="31">
+    <group android:translateX="2.42845" android:translateY="1.84635" android:scaleX="1" android:scaleY="1">
+        <group android:translateX="0.45" android:translateY="0.45">
+            <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="0.9" android:strokeLineJoin="round" android:pathData="M12.7241 25.4937C13.3198 25.4937 13.7788 25.0347 13.7788 24.4488L13.7788 15.064L17.5776 11.5484C19.0327 11.773 20.5854 11.1577 21.9819 9.76125L15.1167 2.88625C13.7104 4.28274 13.1538 5.77688 13.3881 7.24172L1.65963 19.8784C1.19088 20.396 1.16158 21.0503 1.76705 21.6558L0.0971318 23.7652C-0.0395869 23.9312-0.0395869 24.1753 0.14596 24.3706L0.517054 24.732C0.702601 24.9175 0.92721 24.9273 1.12252 24.7808L3.2319 23.0913C3.7983 23.7066 4.49166 23.6675 4.98971 23.1988L11.6596 17.0269L11.6596 24.4488C11.6596 25.0347 12.1284 25.4937 12.7241 25.4937ZM2.72408 20.8159L13.9741 8.85305C14.1987 9.26321 14.4819 9.65383 14.8237 10.0445C15.1655 10.4155 15.5561 10.728 15.937 10.9429L4.06198 22.1636ZM16.2592 1.74367L23.1245 8.61867C25.3803 6.37258 25.4682 3.62844 23.3393 1.51906C21.2397-0.570779 18.5053-0.512186 16.2592 1.74367Z" />
+        </group>
+    </group>
 </vector>

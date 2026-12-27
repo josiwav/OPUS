@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.player.menu.profileIdFor
+import com.mochyy.mochymusic.ui.player.menu.rememberCreditedTrack
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -98,8 +100,9 @@ fun SongInfoRow(
     /** On the two round buttons themselves: the editor lifts them off the row to edit them. */
     sideModifier: Modifier = Modifier,
     chevronModifier: Modifier = Modifier,
-    /** A tap on the title and artist: the song's details sheet (its artists, album, about). */
+    /** A tap on the title: the song's details sheet (its artists, album, about). */
     onSongInfoClick: (() -> Unit)? = null,
+    onArtistClick: ((String) -> Unit)? = null,
     /** A tap on the format badge: the playing stream's info, straight away. */
     onStreamInfoClick: (() -> Unit)? = null,
     /**
@@ -131,16 +134,6 @@ fun SongInfoRow(
             modifier = Modifier
                 .weight(1f)
                 .onGloballyPositioned { onTitlePositioned(it.boundsInRoot()) }
-                .then(
-                    if (onSongInfoClick != null) {
-                        Modifier.clickable(
-                            interactionSource = null,
-                            indication = RemoteFocus,
-                            onClick = onSongInfoClick,
-                        )
-                    } else Modifier
-                )
-
                 // Only the last few dp fade here, softening what slides past the edge on a song
                 // change; each line fades its own overflow, so the format badge after the title
                 // stays crisp. The left edge fades too, only while a title is crossing it: cut
@@ -161,13 +154,14 @@ fun SongInfoRow(
                     )
                     onDrawWithContent {
                         drawContent()
-                        drawRect(brush = fade, blendMode = BlendMode.DstIn)
+
                         val crossing = carousel?.let { row ->
                             // strongest half way between two songs, none at either end
                             val between = row.position - kotlin.math.floor(row.position)
                             (minOf(between, 1f - between) * 8f).coerceIn(0f, 1f)
                         } ?: 0f
                         if (crossing > 0f) {
+                            drawRect(brush = fade, blendMode = BlendMode.DstIn)
                             drawRect(
                                 brush = leftFade,
                                 size = androidx.compose.ui.geometry.Size(leftFadeWidth, size.height),
@@ -189,7 +183,7 @@ fun SongInfoRow(
                         showSampleRate = showSampleRate,
                         infoAlpha = infoAlpha,
                         badgeTuck = badgeTuck,
-                        onBadgeClick = onStreamInfoClick,
+                        onBadgeClick = onStreamInfoClick, onTitle = onSongInfoClick, onArtist = onArtistClick,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
@@ -203,7 +197,7 @@ fun SongInfoRow(
                                 showSampleRate = showSampleRate,
                                 infoAlpha = infoAlpha,
                                 badgeTuck = badgeTuck,
-                                onBadgeClick = onStreamInfoClick,
+                                onBadgeClick = onStreamInfoClick, onTitle = onSongInfoClick, onArtist = onArtistClick,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .carouselText(carousel, slot),
@@ -372,10 +366,17 @@ private fun SongLines(
     infoAlpha: () -> Float,
     badgeTuck: () -> Float,
     onBadgeClick: (() -> Unit)?,
+    onTitle: (() -> Unit)?,
+    onArtist: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     Column(modifier = modifier) {
+        val current by playerConnection.mediaMetadata.collectAsState()
+        val song = current?.takeIf { it.id == mediaId }?.let { rememberCreditedTrack(it) }
+        val names = song?.artists.orEmpty().filter { it.name.isNotBlank() }
+        val lines = rememberPlayerMarquee(mediaId to title, names.map { it.name }.ifEmpty { listOf(artist) },
+            names.isNotEmpty() || artist.isNotBlank())
         // each song keeps its own badge through the slide
         val facts by remember(mediaId) {
             playerConnection.streamFacts(mediaId)
@@ -394,16 +395,17 @@ private fun SongLines(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            // A long title gives way to the badge: it ends short of it, fades out where
-            // it's cut and scrolls by, as it did against the buttons.
-            FadingOverflowText(
-                text = title,
-                style = androidx.compose.material3.MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = OpusForeground,
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .graphicsLayer { alpha = infoAlpha() },
-            )
+            val active by playerConnection.mediaMetadata.collectAsState()
+            PlayerMarquee(lines.title, Modifier.weight(1f, fill = false).graphicsLayer { alpha = infoAlpha() }) {
+                Text(
+                    text = title, maxLines = 1, softWrap = false,
+                    style = androidx.compose.material3.MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = OpusForeground,
+                    modifier = if (onTitle != null && active?.id == mediaId)
+                        Modifier.clickable { if (playerConnection.mediaMetadata.value?.id == mediaId) onTitle() }
+                    else Modifier,
+                )
+            }
             // toward the title's end, which is the right side on an rtl title
             val tuckSide = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else -1f
             AnimatedVisibility(
@@ -434,19 +436,23 @@ private fun SongLines(
                 }
             }
         }
-        if (artist.isNotBlank()) {
-            Text(
-                text = artist,
-                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                color = OpusForeground.copy(alpha = 0.7f),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer { alpha = infoAlpha() }
-                    .trailingFade()
-                    .basicMarquee(iterations = 1, initialDelayMillis = 3000, velocity = 30.dp)
-            )
+        if (names.isNotEmpty() || artist.isNotBlank()) {
+            val style = androidx.compose.material3.MaterialTheme.typography.titleMedium
+            val color = OpusForeground.copy(alpha = 0.7f)
+            PlayerMarquee(lines.credits,
+                Modifier.fillMaxWidth().graphicsLayer { alpha = infoAlpha() }) {
+                if (names.isEmpty()) Text(artist, style = style, color = color, maxLines = 1)
+                names.forEachIndexed { index, credit ->
+                    if (index > 0) Text(", ", style = style, color = color)
+                    val id = song?.profileIdFor(credit)
+                    Text(
+                        credit.name, style = style, color = color, maxLines = 1, softWrap = false,
+                        modifier = if (id != null && onArtist != null) Modifier.clickable {
+                            if (playerConnection.mediaMetadata.value?.id == mediaId) onArtist(id)
+                        } else Modifier,
+                    )
+                }
+            }
         }
     }
 }

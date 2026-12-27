@@ -2,13 +2,13 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.ui.theme.OpusPage
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.foundation.layout.heightIn
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
-import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.component.navigateToTab
@@ -80,13 +80,13 @@ import com.mochyy.mochymusic.utils.rememberPreference
 internal val BubbleColor: Color
         @Composable get() = com.mochyy.mochymusic.ui.theme.OpusPanel
 private val SelectedBubbleColor: Color
-        @Composable get() = opusColor(Color(0xFF3A3A3E), Color(0xFFDFE9FF))
+        @Composable get() = SettingsAppearance.edge
 
 // the header holds the Opus mark with the big "Settings" under it, taller than search's title-only header
 private val SettingsTitleBlockHeight = 74.dp
 private val SettingsMarkSize = 27.dp
 internal val IconBgColor: Color
-        @Composable get() = opusColor(Color(0xFF333338), Color(0xFFEDEDEF))
+        @Composable get() = SettingsAppearance.iconPlate
 
 @Composable
 fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null) {
@@ -217,7 +217,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                             text = (entry.pageRes ?: LocalizedSettingsPages[entry.page])?.let { stringResource(it) } ?: entry.page,
                                             fontFamily = InterFontFamily,
                                             fontSize = 12.sp,
-                                            color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground)
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }

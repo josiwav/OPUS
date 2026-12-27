@@ -36,77 +36,67 @@ val DefaultThemeColor = Color(0xFF8E8E8E)
 
 internal val LocalOpusDarkTheme = compositionLocalOf { true }
 
-private val OpusLightPanel = Color(0xFFE8E8E8)
-private val OpusInk = Color(0xFF0B0F1A)
-internal val OpusAccent = Color(0xFF65B9F2)
+// TeamBitChord/BitChord 7709344, ui/theme/Theme.kt (GPL-3.0, see NOTICE).
+// The same surface colour is also the tint input to HazeMaterials.
+private val OpusInk = Color.Black
+internal val OpusAccent: Color
+    @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.primary
 
 @Composable
 internal fun rememberOpusAccent(): Color {
     val (selected) = com.mochyy.mochymusic.utils.rememberPreference(
         com.mochyy.mochymusic.constants.SelectedThemeColorKey, defaultValue = OpusAccent.toArgb(),
     )
-    return Color(selected)
+    return if (LocalLibraryPalette.current) OpusAccent else Color(selected)
 }
 
 
-internal val OpusAccentForeground: Color
-    get() = OpusAccent
+// Active playback glyphs need a distinct colour beside white transport controls.
+internal val OpusAccentForeground = Color(0xFF65B9F2)
 
-internal val DarkOpusScheme = darkColorScheme(
-    primary = OpusAccent,
-    onPrimary = Color.Black,
-    primaryContainer = Color(0xFF333333),
-    onPrimaryContainer = Color.White,
-    secondary = Color(0xFFB0B0B0),
-    onSecondary = Color.Black,
-    secondaryContainer = Color(0xFF2C2C2C),
-    onSecondaryContainer = Color.White,
-    background = Color.Black,
-    onBackground = Color.White,
-    surface = Color.Black,
-    onSurface = Color.White,
-    surfaceVariant = Color(0xFF1A1A1A),
-    onSurfaceVariant = Color.White,
-    surfaceTint = Color.Black
-)
+// Keep Library neutral, including shared filters and the active song. The
+// player and sheets outside the destination retain the global appearance.
+private val LocalLibraryPalette = staticCompositionLocalOf { false }
 
-internal val LightOpusScheme = lightColorScheme(
-    primary = OpusAccent,
-    onPrimary = OpusInk,
-    primaryContainer = Color(0xFFE4EBFF),
-    onPrimaryContainer = Color(0xFF102C83),
-    secondary = Color(0xFF475569),
-    onSecondary = Color.White,
-    secondaryContainer = OpusLightPanel,
-    onSecondaryContainer = OpusInk,
-    tertiary = OpusAccent,
-    onTertiary = OpusInk,
-    tertiaryContainer = Color(0xFFD8F5FF),
-    onTertiaryContainer = Color(0xFF003748),
-    background = Color.White,
-    onBackground = OpusInk,
-    surface = Color.White,
-    onSurface = OpusInk,
-    surfaceVariant = OpusLightPanel,
-    onSurfaceVariant = Color(0xFF475366),
-    surfaceDim = Color(0xFFD8D8D8),
-    surfaceBright = Color.White,
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF1F1F1),
-    surfaceContainer = OpusLightPanel,
-    surfaceContainerHigh = Color(0xFFE2E2E2),
-    surfaceContainerHighest = Color(0xFFD8D8D8),
-    outline = Color(0xFF68758A),
-    outlineVariant = Color(0xFFCDD5E1),
-    inverseSurface = Color(0xFF252A35),
-    inverseOnSurface = Color(0xFFF0F3F8),
-    inversePrimary = Color(0xFFAEC5FF),
-    surfaceTint = OpusAccent,
-    error = Color(0xFFB3261E),
-    onError = Color.White,
-    errorContainer = Color(0xFFFCE8E6),
-    onErrorContainer = Color(0xFF601410),
-)
+internal fun ColorScheme.libraryPalette() = copy(primary = onBackground, onPrimary = background)
+
+@Composable
+internal fun LibraryPalette(content: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    CompositionLocalProvider(LocalLibraryPalette provides true) {
+        MaterialTheme(colorScheme = remember(scheme) { scheme.libraryPalette() }, content = content)
+    }
+}
+
+private fun opusScheme(dark: Boolean): ColorScheme {
+    val background = if (dark) Color.Black else Color.White
+    val foreground = if (dark) Color.White else Color.Black
+    val surface = if (dark) Color(0xFF0D0D0F) else Color(0xFFF7F7F9)
+    val panel = if (dark) Color(0xFF1C1C1E) else Color(0xFFF2F2F7)
+    val secondaryInk = if (dark) Color(0xFF8E8E93) else Color(0xFF6E6E73)
+    val line = if (dark) Color(0xFF2C2C2E) else Color(0xFFE5E5EA)
+    val base = if (dark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = OpusAccentForeground, onPrimary = Color.Black,
+        primaryContainer = panel, onPrimaryContainer = foreground,
+        secondary = secondaryInk, onSecondary = background,
+        secondaryContainer = panel, onSecondaryContainer = foreground,
+        tertiary = foreground, onTertiary = background,
+        tertiaryContainer = panel, onTertiaryContainer = foreground,
+        background = background, onBackground = foreground,
+        surface = surface, onSurface = foreground, surfaceTint = surface,
+        surfaceVariant = panel, onSurfaceVariant = secondaryInk,
+        surfaceContainerLowest = background, surfaceContainerLow = surface,
+        surfaceContainer = surface, surfaceContainerHigh = panel, surfaceContainerHighest = panel,
+        surfaceBright = if (dark) panel else background,
+        surfaceDim = if (dark) background else panel,
+        outline = line, outlineVariant = line, inversePrimary = background,
+        inverseSurface = foreground, inverseOnSurface = background,
+    )
+}
+
+internal val DarkOpusScheme = opusScheme(true)
+internal val LightOpusScheme = opusScheme(false)
 
 @Composable
 @ReadOnlyComposable
@@ -127,7 +117,7 @@ internal fun DarkArtworkSystemBars(active: Boolean) {
         onDispose { entries.remove(entry.id) }
     }
 }
-private val LocalOpusSecondaryInk = compositionLocalOf { Color(0xFFAAAAAE) }
+private val LocalOpusSecondaryInk = compositionLocalOf { DarkOpusScheme.onSurfaceVariant }
 
 /** Readable foreground chosen from the actual artwork, not the app's theme. */
 internal fun transitioningArtworkForeground(backdrop: Color, lightInk: Color = OpusInk): Color {
@@ -151,14 +141,14 @@ internal val OpusPage: Color
     @Composable @ReadOnlyComposable get() = OpusBackground
 
 internal val OpusPanel: Color
-    @Composable @ReadOnlyComposable get() = opusColor(Color(0xFF1B1B1D), OpusLightPanel)
+    @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.surfaceVariant
 
 internal val OpusDivider: Color
-    @Composable @ReadOnlyComposable get() = opusColor(Color(0xFF37373B), Color(0xFFCDCDCD))
+    @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.outline
 
 /** Keep the artwork hue while leaving room for dark text and controls over light surfaces. */
 internal fun lightArtworkTint(artwork: Color, surface: Color): Color =
-    artwork.copy(alpha = 0.18f).compositeOver(surface)
+    readableArtworkColor(artwork.copy(alpha = 0.18f).compositeOver(surface), surface, LightOpusScheme.onSurfaceVariant)
 
 /** Give a dynamic backdrop as much artwork colour as its foreground contrast allows. */
 internal fun readableArtworkColor(artwork: Color, surface: Color, foreground: Color, ratio: Float = 4.5f): Color {
@@ -202,7 +192,7 @@ internal fun ProvideOpusColors(scheme: ColorScheme, darkTheme: Boolean, content:
             LocalOpusDarkTheme provides darkTheme,
             LocalArtworkForeground provides null,
             LocalContentColor provides scheme.onSurface,
-            LocalOpusSecondaryInk provides (if (darkTheme) Color(0xFFAAAAAE) else scheme.onSurfaceVariant),
+            LocalOpusSecondaryInk provides scheme.onSurfaceVariant,
             content = content,
         )
     }
@@ -221,7 +211,7 @@ fun MochyTheme(
     val page = animateColorAsState(target.background, transition, label = "Theme background").value
     val surface = animateColorAsState(target.surface, transition, label = "Theme surface").value
     val secondary = animateColorAsState(
-        if (darkTheme) Color(0xFFAAAAAE) else target.onSurfaceVariant,
+        target.onSurfaceVariant,
         transition,
         label = "Theme secondary text",
     ).value

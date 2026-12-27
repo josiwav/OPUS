@@ -63,7 +63,7 @@ import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 // from a menu: the song on a card, its lyrics, or just the link
-internal fun PopupSheetState.showKindPage(session: SongShareSession): PopupSheetHandle {
+internal fun PopupSheetState.showKindPage(session: SongShareSession, onVerses: () -> Unit): PopupSheetHandle {
     val popup = this
     return showWithHandle(buttonBar = { GoBackButton(popup::dismiss) }) {
         val context = LocalContext.current
@@ -88,8 +88,8 @@ internal fun PopupSheetState.showKindPage(session: SongShareSession): PopupSheet
                         else -> R.string.song_share_lyrics_unsynced
                     },
                 ),
-                enabled = lyrics is Fetched.Found,
-                onClick = { session.startLyrics(popup) },
+                enabled = session.lyrics.found?.any { it.text.isNotBlank() } == true,
+                onClick = onVerses,
             ) { TilePicture(session, SongShareKind.Lyrics, ShareStyle.Card) }
             ChoiceTile(
                 title = stringResource(R.string.song_share_type_link),
@@ -111,25 +111,6 @@ internal fun PopupSheetState.showKindPage(session: SongShareSession): PopupSheet
             }
         }
     }
-}
-
-// lyrics from a menu: the line picker opens on the line at the share's moment, like holding it on the lyrics page
-private fun SongShareSession.startLyrics(popup: PopupSheetState) {
-    val sung = lyrics.found?.filter { it.text.isNotBlank() }.orEmpty()
-    if (sung.isEmpty()) return
-    val chosen = pick ?: LyricsShareSession(
-        song = share,
-        lines = sung.map { it.text.trim() },
-        entries = sung,
-        held = LyricsUtils.findCurrentLineIndex(sung, windowStartMs + lyricsOffsetMs).coerceIn(0, sung.lastIndex),
-        flightSource = null,
-    ).also { fresh ->
-        fresh.palette = palette
-        fresh.onLinesPicked = { next -> choseLines(next) }
-    }
-    pick = chosen
-    kind = SongShareKind.Lyrics
-    popup.showLinePicker(chosen)
 }
 
 // after the lines: on a card, or the cinematic words straight on the picture; a style that can't hold that many words shakes

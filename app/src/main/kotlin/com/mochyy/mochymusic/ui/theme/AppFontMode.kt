@@ -7,6 +7,31 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 
 internal const val FollowGlobalFontId = ""
+internal const val BuiltinSfDisplayId = "builtin:sf_pro_display"
+internal const val BuiltinSfDisplayClassicId = "builtin:sf_pro_display_classic"
+internal const val SfDisplayName = "SF Pro Display"
+internal const val BuiltinDisplayId = "builtin:inter_display"
+internal const val BuiltinDisplayClassicId = "builtin:inter_display_classic"
+internal const val ClassicSuffix = ":classic"
+
+internal enum class DisplayStyle { DEFAULT, CLASSIC }
+
+internal fun classicSpacing(size: Int, weight: FontWeight): Float = when {
+    size >= 34 -> -0.8f
+    size >= 30 -> -0.7f
+    size >= 22 -> -0.4f
+    size >= 20 -> -0.3f
+    size == 16 && weight == FontWeight.SemiBold -> -0.2f
+    else -> 0f
+}
+
+// Match a lighter cut to each requested weight, reusing the same imported typeface.
+internal fun displayWeights(cut: Int): List<Int> = when (cut) {
+    400 -> listOf(400, 500)
+    500, 600, 700, 800 -> listOf(cut + 100)
+    else -> listOf(cut)
+}
+
 internal const val BuiltinInterId = "builtin:inter"
 internal const val BuiltinSystemId = "builtin:system"
 internal const val BuiltinSerifId = "builtin:serif"
@@ -41,7 +66,7 @@ internal data class RoleFontConfig(
     val italic: Boolean? = null,
 ) {
     fun isDefaultFor(role: FontRole): Boolean {
-        val defaultId = if (role == FontRole.GLOBAL) BuiltinInterId else FollowGlobalFontId
+        val defaultId = if (role == FontRole.GLOBAL) BuiltinSfDisplayId else FollowGlobalFontId
         return fontId == defaultId && weight == RoleWeight.AUTO && italic == null
     }
 }
@@ -54,6 +79,7 @@ internal data class FontOption(
     val isCustom: Boolean = false,
     val isVariable: Boolean = false,
     val faceCount: Int = 1,
+    val displayStyle: DisplayStyle? = null,
 )
 
 @Immutable
@@ -65,6 +91,7 @@ internal data class ResolvedRoleFont(
     val italic: Boolean = false,
     val capabilities: FontCapabilities = FontCapabilities(),
     val isDefaultInter: Boolean = false,
+    val displayStyle: DisplayStyle? = null,
 ) {
     val effectiveWeight: RoleWeight
         get() = when (weight) {

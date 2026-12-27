@@ -1,3 +1,7 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M3.1 10.6L11.1 3.4Q12 2.6 12.9 3.4L21 10.6L19.1 10.6L19.1 20.1Q19.1 21 18.2 21L14.5 21L14.5 14L9.5 14L9.5 21L5.8 21Q4.9 21 4.9 20.1L4.9 10.6Z" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8428571428571427" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeMiterLimit="4" />
+<!-- BitChord 7709344, GPL-3.0, adapted for OPUS -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24.0" android:viewportHeight="24.0">
+    <group android:scaleX="1.123699" android:scaleY="1.123699" android:translateX="-1.484393" android:translateY="-1.315838">
+        <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineJoin="round" android:strokeLineCap="round"
+            android:pathData="M12.0,4.05 L19.75,11.35 L19.75,19.65 L14.95,19.65 L14.95,15.6 L9.05,15.6 L9.05,19.65 L4.25,19.65 L4.25,11.35 Z" />
+    </group>
 </vector>

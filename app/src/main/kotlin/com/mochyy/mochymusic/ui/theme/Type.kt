@@ -14,6 +14,42 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 
+// BitChord 7709344 uses a lighter cut for weights 500 through 800.
+internal val BundledSfDisplay = FontFamily(
+    Font(R.font.sf_pro_display_regular, FontWeight.Normal),
+    Font(R.font.sf_pro_display_regular, FontWeight.Medium),
+    Font(R.font.sf_pro_display_medium, FontWeight.SemiBold),
+    Font(R.font.sf_pro_display_semibold, FontWeight.Bold),
+    Font(R.font.sf_pro_display_bold, FontWeight.ExtraBold),
+)
+
+internal val BundledSfDisplayClassic = FontFamily(
+    Font(R.font.sf_pro_display_regular, FontWeight.Normal),
+    Font(R.font.sf_pro_display_medium, FontWeight.Medium),
+    Font(R.font.sf_pro_display_semibold, FontWeight.SemiBold),
+    Font(R.font.sf_pro_display_bold, FontWeight.Bold),
+    Font(R.font.sf_pro_display_heavy, FontWeight.ExtraBold),
+)
+
+internal val BundledDisplay = FontFamily(
+    Font(R.font.inter_display_light, FontWeight.Light),
+    Font(R.font.inter_display_regular, FontWeight.Normal),
+    Font(R.font.inter_display_regular, FontWeight.Medium),
+    Font(R.font.inter_display_medium, FontWeight.SemiBold),
+    Font(R.font.inter_display_semibold, FontWeight.Bold),
+    Font(R.font.inter_display_bold, FontWeight.ExtraBold),
+    Font(R.font.inter_display_extrabold, FontWeight.Black),
+)
+
+internal val BundledDisplayClassic = FontFamily(
+    Font(R.font.inter_display_light, FontWeight.Light),
+    Font(R.font.inter_display_regular, FontWeight.Normal),
+    Font(R.font.inter_display_medium, FontWeight.Medium),
+    Font(R.font.inter_display_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_display_bold, FontWeight.Bold),
+    Font(R.font.inter_display_extrabold, FontWeight.ExtraBold),
+)
+
 internal val BundledInter = FontFamily(
     Font(R.font.inter_thin, FontWeight.Thin),
     Font(R.font.inter_extralight, FontWeight.ExtraLight),
@@ -115,21 +151,34 @@ internal fun appTypography(resolved: ResolvedFonts): Typography {
         ),
     )
 
+    // Change the scale only for roles that actually use the new face.
+    fun display(role: ResolvedRoleFont, original: TextStyle, size: Int, weight: FontWeight, spacing: Double): TextStyle {
+        val tracking = when (role.displayStyle) {
+            DisplayStyle.DEFAULT -> spacing.toFloat()
+            DisplayStyle.CLASSIC -> classicSpacing(size, weight)
+            null -> return original
+        }
+        return role.applyTo(original.copy(
+            fontWeight = weight, fontSize = size.sp, lineHeight = (size + 6).sp,
+            letterSpacing = tracking.sp,
+        ))
+    }
+
     return Typography(
-        displayLarge = heading(57, 64),
-        displayMedium = heading(45, 52),
-        displaySmall = heading(36, 44),
-        headlineLarge = heading(32, 40),
-        headlineMedium = heading(28, 36),
-        headlineSmall = heading(24, 32),
-        titleLarge = heading(22, 28),
-        titleMedium = subheading(16, 24),
-        titleSmall = subheading(14, 20),
-        bodyLarge = body(16, 24),
-        bodyMedium = body(14, 20),
-        bodySmall = body(12, 16),
-        labelLarge = body(14, 20),
-        labelMedium = body(12, 16),
-        labelSmall = body(11, 16),
+        displayLarge = display(resolved.heading, heading(57, 64), 34, FontWeight.ExtraBold, -0.5),
+        displayMedium = display(resolved.heading, heading(45, 52), 32, FontWeight.ExtraBold, -0.45),
+        displaySmall = display(resolved.heading, heading(36, 44), 30, FontWeight.ExtraBold, -0.4),
+        headlineLarge = display(resolved.heading, heading(32, 40), 30, FontWeight.ExtraBold, -0.4),
+        headlineMedium = display(resolved.heading, heading(28, 36), 22, FontWeight.Bold, -0.25),
+        headlineSmall = display(resolved.heading, heading(24, 32), 21, FontWeight.Bold, -0.2),
+        titleLarge = display(resolved.heading, heading(22, 28), 20, FontWeight.Bold, -0.2),
+        titleMedium = display(resolved.subheading, subheading(16, 24), 16, FontWeight.SemiBold, 0.05),
+        titleSmall = display(resolved.subheading, subheading(14, 20), 14, FontWeight.SemiBold, 0.2),
+        bodyLarge = display(resolved.global, body(16, 24), 16, FontWeight.Normal, 0.2),
+        bodyMedium = display(resolved.global, body(14, 20), 14, FontWeight.Normal, 0.3),
+        bodySmall = display(resolved.global, body(12, 16), 12, FontWeight.Normal, 0.3),
+        labelLarge = display(resolved.global, body(14, 20), 14, FontWeight.SemiBold, 0.2),
+        labelMedium = display(resolved.global, body(12, 16), 12, FontWeight.SemiBold, 0.25),
+        labelSmall = display(resolved.global, body(11, 16), 11, FontWeight.SemiBold, 0.3),
     )
 }

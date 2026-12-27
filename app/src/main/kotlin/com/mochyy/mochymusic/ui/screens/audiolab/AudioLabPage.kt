@@ -86,7 +86,7 @@ import com.mochyy.mochymusic.ui.utils.stableStatusBars
 
 /** the backdrop behind the sheet, and the sheet itself */
 private val PageBackdrop: Color
-    @Composable get() = opusColor(Color(0xFF141416), Color(0xFFF0F3F7))
+    @Composable get() = opusColor(Color.Black, Color(0xFFF0F3F7))
 private val SheetCorner = 40.dp
 private val SheetShape = RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner)
 

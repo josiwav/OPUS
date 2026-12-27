@@ -2,9 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
-import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
-import com.mochyy.mochymusic.ui.theme.OpusPanel
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.os.Build
 import androidx.compose.foundation.background
@@ -52,10 +50,10 @@ import java.util.Date
 
 /** a card on a module's page: a lighter wash over whatever colour the page took, so it reads on any banner */
 internal val PageCardColor: Color
-    @Composable get() = opusColor(Color.White.copy(alpha = 0.10f), OpusPanel)
+    @Composable get() = MaterialTheme.colorScheme.surfaceVariant
 internal val PageCardShape = RoundedCornerShape(22.dp)
 internal val PageSoftText: Color
-    @Composable get() = opusColor(Color.White.copy(alpha = 0.62f), OpusSecondaryForeground)
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
 internal fun PageCard(modifier: Modifier = Modifier, padding: Int = 16, content: @Composable ColumnScope.() -> Unit) {
@@ -89,10 +87,10 @@ internal fun EnableCard(entry: ModuleEntry, onChange: (Boolean) -> Unit) {
             modifier = Modifier.clickable(enabled = signedIn) { onChange(!on) },
         ) {
             Box(
-                Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = if (on) 0.9f else 0.35f)),
+                Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = if (on) 0.9f else 0.35f)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (on) Icon(painterResource(R.drawable.podium_check), null, tint = Color.Black, modifier = Modifier.size(15.dp))
+                if (on) Icon(painterResource(R.drawable.podium_check), null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(15.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(
@@ -226,8 +224,8 @@ internal fun DataSaverCard(entry: ModuleEntry) {
     Spacer(Modifier.height(10.dp))
     PageCard(padding = 14) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.speed), null, tint = Color.Black, modifier = Modifier.size(14.dp))
+            Box(Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.speed), null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.module_data_saver_on), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = OpusForeground)
@@ -258,13 +256,13 @@ internal fun PillButton(
             .fillMaxWidth()
             .height(46.dp)
             .clip(RoundedCornerShape(23.dp))
-            .background(if (filled && enabled) Color.White else PageCardColor)
+            .background(if (filled && enabled) MaterialTheme.colorScheme.primary else PageCardColor)
             .clickable(enabled = enabled && !busy, onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {
         val ink = when {
             !enabled -> OpusForeground.copy(alpha = 0.45f)
-            filled -> Color.Black
+            filled -> MaterialTheme.colorScheme.onPrimary
             else -> OpusForeground
         }
         if (busy) {

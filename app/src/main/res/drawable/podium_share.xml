@@ -1,4 +1,5 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M7 11L17 5M7 13L17 19" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8428571428571427" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeMiterLimit="4" />
-    <path android:pathData="M8 12C8 13.65685425 6.65685425 15 5 15C3.34314575 15 2 13.65685425 2 12C2 10.34314575 3.34314575 9 5 9C6.65685425 9 8 10.34314575 8 12ZM22 4C22 5.65685425 20.65685425 7 19 7C17.34314575 7 16 5.65685425 16 4C16 2.34314575 17.34314575 1 19 1C20.65685425 1 22 2.34314575 22 4ZM22 20C22 21.65685425 20.65685425 23 19 23C17.34314575 23 16 21.65685425 16 20C16 18.34314575 17.34314575 17 19 17C20.65685425 17 22 18.34314575 22 20Z" android:fillColor="#FFFFFFFF" />
+<!-- BitChord 7709344, GPL-3.0, adapted for OPUS -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24.0" android:viewportHeight="24.0">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.6" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M9.0,9.2 L7.6,9.2 C6.3,9.2,5.3,10.2,5.3,11.5 L5.3,18.4 C5.3,19.7,6.3,20.7,7.6,20.7 L16.4,20.7 C17.7,20.7,18.7,19.7,18.7,18.4 L18.7,11.5 C18.7,10.2,17.7,9.2,16.4,9.2 L15.0,9.2 M12.0,14.6 L12.0,3.6 M8.9,6.7 L12.0,3.6 L15.1,6.7" />
 </vector>

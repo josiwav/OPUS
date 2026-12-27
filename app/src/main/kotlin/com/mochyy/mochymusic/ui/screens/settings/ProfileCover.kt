@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,7 +45,6 @@ import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAnchors
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
-import com.mochyy.mochymusic.ui.theme.opusColor
 
 internal const val ProfileCoverAspect = 2.775f
 
@@ -63,8 +63,8 @@ internal fun ProfileCover(
     onRecap: () -> Unit,
 ) {
     val shape = RoundedCornerShape(11.dp)
-    val surface = opusColor(Color(0xFF222224), Color(0xFFFAFAFA))
-    val avatarRim = opusColor(Color(0xFF8B8B8E), Color(0xFFC8C8CA))
+    val surface = MaterialTheme.colorScheme.surfaceVariant
+    val avatarRim = MaterialTheme.colorScheme.outline
     Box(Modifier.fillMaxSize().onPlaced { anchors.root = it }) {
         Image(
             painter = painterResource(R.drawable.opus_profile_cover),
@@ -151,7 +151,7 @@ internal fun ProfileCover(
 
             }
             Text(joinedText, color = OpusSecondaryForeground, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val chip = opusColor(Color(0xFF313134), Color(0xFFE2E2E4))
+            val chip = MaterialTheme.colorScheme.surface
             Row(
                 Modifier.fillMaxWidth().padding(top = 5.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),

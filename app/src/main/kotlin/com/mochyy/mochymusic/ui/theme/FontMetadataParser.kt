@@ -142,7 +142,19 @@ internal object FontMetadataParser {
         }
 
         val familyName = tables["name"]?.let { (off, len) ->
-            if (len in 6..MaxNameTableBytes) parseFamilyName(readSlice(off, len)) else null
+            if (len !in 6..MaxNameTableBytes) return@let null
+            val names = readSlice(off, len)
+            val family = parseName(names, 16, 1)
+            // Some static Display cuts share an OS/2 weight. Keep Bold and Semibold distinct.
+            if (family.equals("SF Pro Display", ignoreCase = true)) {
+                weight = when (parseName(names, 17, 2)?.lowercase()?.removeSuffix(" italic")) {
+                    "semibold" -> 600
+                    "bold" -> 700
+                    "heavy" -> 800
+                    else -> weight
+                }
+            }
+            family
         }
 
         return ParsedFontMetadata(
@@ -156,7 +168,7 @@ internal object FontMetadataParser {
         )
     }
 
-    private fun parseFamilyName(data: ByteArray): String? {
+    private fun parseName(data: ByteArray, primary: Int, legacy: Int): String? {
         val count = readU16(data, 2)
         val stringOffset = readU16(data, 4)
         if (count <= 0 || 6 + count * 12 > data.size || stringOffset >= data.size) return null
@@ -170,7 +182,7 @@ internal object FontMetadataParser {
             val platformId = readU16(data, pos)
             val languageId = readU16(data, pos + 4)
             val nameId = readU16(data, pos + 6)
-            if (nameId != 1 && nameId != 16) continue
+            if (nameId != legacy && nameId != primary) continue
             val length = readU16(data, pos + 8)
             val offset = readU16(data, pos + 10)
             val start = stringOffset + offset
@@ -184,7 +196,7 @@ internal object FontMetadataParser {
             if (decoded.isEmpty()) continue
 
             val isEnglish = (platformId == 3 && languageId == 0x0409) || (platformId == 1 && languageId == 0) || platformId == 0
-            if (nameId == 16) {
+            if (nameId == primary) {
                 if (isEnglish) preferredTypographic = decoded
                 else if (preferredTypographic == null) preferredTypographic = decoded
             } else {

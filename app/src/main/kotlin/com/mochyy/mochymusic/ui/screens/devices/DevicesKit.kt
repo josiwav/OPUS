@@ -151,7 +151,7 @@ internal fun PillButton(text: String, modifier: Modifier = Modifier, bright: Boo
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         color = when {
-            bright -> opusColor(Color.Black, Color.White)
+            bright -> MaterialTheme.colorScheme.onPrimary
             enabled -> OpusForeground
             else -> OpusForeground.copy(alpha = 0.45f)
         },
@@ -159,7 +159,7 @@ internal fun PillButton(text: String, modifier: Modifier = Modifier, bright: Boo
         modifier = modifier
             .pressBounce(interaction, pressedScale = 0.95f)
             .clip(CircleShape)
-            .background(if (bright) opusColor(Color.White, MaterialTheme.colorScheme.primary) else opusColor(Color.White.copy(alpha = 0.12f), OpusPanel))
+            .background(if (bright) MaterialTheme.colorScheme.primary else opusColor(Color.White.copy(alpha = 0.12f), OpusPanel))
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
     )
@@ -174,11 +174,11 @@ internal fun SheetButton(text: String, modifier: Modifier = Modifier, bright: Bo
             .pressBounce(interaction, pressedScale = 0.97f)
             .height(50.dp)
             .clip(CircleShape)
-            .background(if (bright) opusColor(Color.White, MaterialTheme.colorScheme.primary) else opusColor(Color.White.copy(alpha = 0.26f), OpusPanel))
+            .background(if (bright) MaterialTheme.colorScheme.primary else opusColor(Color.White.copy(alpha = 0.26f), OpusPanel))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, color = if (bright) opusColor(Color.Black, Color.White) else OpusForeground)
+        Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, color = if (bright) MaterialTheme.colorScheme.onPrimary else OpusForeground)
     }
 }
 

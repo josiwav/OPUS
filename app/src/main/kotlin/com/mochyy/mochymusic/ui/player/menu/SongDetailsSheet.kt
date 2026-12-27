@@ -80,16 +80,15 @@ import java.util.concurrent.ConcurrentHashMap
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
-/** tapping the player's title opens this: the song, a few lines about it, its artists and album, then about song and stream info */
+internal fun MediaMetadata.profileIdFor(artist: MediaMetadata.Artist): String? =
+    artist.id?.takeIf { id ->
+        id.isNotBlank() && (!isProviderRecording(this.id, localUri) ||
+            id.isYouTubeArtistProfileId() || id.startsWith("FEmusic_library_privately_owned_artist"))
+    }
+
 @Composable
-fun SongDetailsSheet(
-    onDismiss: () -> Unit,
-    onOpenArtist: (String) -> Unit,
-    onOpenAlbum: (String) -> Unit,
-) {
-    val playerConnection = LocalPlayerConnection.current ?: return
-    val metadata by playerConnection.mediaMetadata.collectAsState()
-    val track = rememberRecordingPresentation(metadata ?: return)
+internal fun rememberCreditedTrack(metadata: MediaMetadata): MediaMetadata {
+    val track = rememberRecordingPresentation(metadata)
     val database = LocalDatabase.current
     val resolved = key(track.id) {
         remember(track.id) { ResolvedSongCredits.follow(track.id) }.collectAsState(initial = null).value
@@ -102,11 +101,28 @@ fun SongDetailsSheet(
             val saved = stored?.takeIf { it.id == track.id }?.artists.orEmpty().map { Artist(it.name, it.id) }
             // A later performer response may supply names without browse IDs. Keep the exact
             // recording's known profile links and keep an unlinked credit visible.
-            linkPerformerProfiles(resolved?.artists.orEmpty().ifEmpty { current }.ifEmpty { saved }, current + saved)
+            val playing = track.artists.map { Artist(it.name, it.id) }
+            val performers = com.music.innertube.pages.mergeSongCredits(
+                resolved?.artists.orEmpty().ifEmpty { current }, playing,
+            )
+            linkPerformerProfiles(performers.ifEmpty { saved }, current + playing + saved)
                 .map { MediaMetadata.Artist(it.id, it.name) }
         }
     }
-    val song = track.copy(artists = credits)
+    return track.copy(artists = credits)
+}
+
+/** tapping the player's title opens this: the song, a few lines about it, its artists and album, then about song and stream info */
+@Composable
+fun SongDetailsSheet(
+    onDismiss: () -> Unit,
+    onOpenArtist: (String) -> Unit,
+    onOpenAlbum: (String) -> Unit,
+) {
+    val playerConnection = LocalPlayerConnection.current ?: return
+    val metadata by playerConnection.mediaMetadata.collectAsState()
+    val song = rememberCreditedTrack(metadata ?: return)
+    val database = LocalDatabase.current
     // stream info is about the song really playing: until a stream is found for it there's nothing to show
     val streaming by remember(song.id) {
         playerConnection.service.playingFrom.map { it.containsKey(song.id) }.distinctUntilChanged()
@@ -136,16 +152,13 @@ fun SongDetailsSheet(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     song.artists.forEach { artist ->
-                        val artistId = artist.id?.takeIf { id ->
-                            id.isNotBlank() && (!isProviderRecording(song.id, song.localUri) ||
-                                id.isYouTubeArtistProfileId() || id.startsWith("FEmusic_library_privately_owned_artist"))
-                        }
+                        val artistId = song.profileIdFor(artist) ?: return@forEach
                         key(artistId, artist.name) {
-                            val avatar = artistId?.let { rememberArtistAvatar(it, artist.name) }
+                            val avatar = rememberArtistAvatar(artistId, artist.name)
                             DetailRow(
-                                title = if (artistId == null) artist.name else stringResource(R.string.opus_go_artist_profile, artist.name),
-                                enabled = artistId != null,
-                                onClick = { artistId?.let(onOpenArtist) },
+                                title = stringResource(R.string.opus_go_artist_profile, artist.name),
+                                enabled = true,
+                                onClick = { onOpenArtist(artistId) },
                             ) {
                                 DetailImage(url = avatar, shape = CircleShape, placeholder = R.drawable.podium_person)
                             }

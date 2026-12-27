@@ -337,7 +337,7 @@ fun YouTubeSongMenu(
                             title = { Text(text = stringResource(R.string.view_artist)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.podium_person),
+                                    painter = painterResource(R.drawable.artist_vocal),
                                     contentDescription = null,
                                 )
                             },

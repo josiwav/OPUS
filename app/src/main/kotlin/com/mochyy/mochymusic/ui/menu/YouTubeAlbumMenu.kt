@@ -354,7 +354,7 @@ fun YouTubeAlbumMenu(
                         NewAction(
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.podium_person),
+                                    painter = painterResource(R.drawable.artist_vocal),
                                     contentDescription = null,
                                 )
                             },

@@ -17,7 +17,6 @@ import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.LocalLiquidMode
 import com.mochyy.mochymusic.ui.component.MiniLens
 import com.mochyy.mochymusic.ui.component.rememberPageGlass
-import com.mochyy.mochymusic.ui.component.captureTopEdge
 import androidx.compose.foundation.layout.ime
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.layout.onSizeChanged
@@ -275,7 +274,7 @@ internal fun SimilarPage(
 
     CompositionLocalProvider(LocalArtworkForeground provides ink) {
     Box(Modifier.fillMaxSize().background(surface)) {
-        Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { liquid || morph.value > 0.01f }).captureTopEdge(glassState)) {
+        Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { liquid || morph.value > 0.01f })) {
         if (hasArtwork) {
             NowPlayingBackdrop(bandImageUrl, Modifier.matchParentSize().artistArtworkOpacity(artworkScroll))
             ArtistBanner(

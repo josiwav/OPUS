@@ -71,10 +71,10 @@ internal fun libraryCollectionBackdrop(design: LibraryCollectionDesign, artworkU
 }
 
 internal fun libraryIndexColors(design: LibraryCollectionDesign, glow: Color, dark: Boolean): CollectionBackdrop {
-    val base = if (dark) Color(0xFF141519) else Color(0xFFF5F6F7)
+    val base = if (dark) Color.Black else Color(0xFFF5F6F7)
     val top = lerp(base, glow, if (dark) 0.21f else 0.12f)
     val lower = if (design == LibraryCollectionDesign.Songs) {
-        if (dark) Color(0xFF102635) else Color(0xFFE8F6F7)
+        if (dark) base else Color(0xFFE8F6F7)
     } else base
     return CollectionBackdrop(top, base, lower)
 }

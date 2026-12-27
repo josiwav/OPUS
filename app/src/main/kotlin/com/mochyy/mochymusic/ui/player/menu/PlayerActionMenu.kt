@@ -296,7 +296,7 @@ fun PlayerActionMenu(
                     val artistId = currentMetadata?.artists?.firstOrNull()?.id
                     if (artistId != null && onOpenRoute != null) {
                         PlayerMenuDivider()
-                        MenuRow(R.drawable.podium_person, stringResource(R.string.view_artist), onClick = {
+                        MenuRow(R.drawable.artist_vocal, stringResource(R.string.view_artist), onClick = {
                             onDismiss()
                             onOpenRoute("artist/$artistId")
                         })

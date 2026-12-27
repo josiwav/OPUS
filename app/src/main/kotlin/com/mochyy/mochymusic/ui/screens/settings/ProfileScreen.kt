@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.em
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -241,12 +242,12 @@ private enum class HeaderStage { Collapsed, Pulling, Expanding, Expanded, Scanni
 
 @Composable
 fun ProfileScreen(navController: NavController) {
-    val pageBackground = opusColor(Color(0xFF0B0B0C), Color(0xFFFDFDFD))
+    val pageBackground = OpusBackground
     val expandedBackground = opusColor(StoryDark, OpusPanel)
     val bannerTone by com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor(
         "android.resource://${LocalContext.current.packageName}/${R.drawable.opus_profile_cover}",
     )
-    val headerTint = lerp(bannerTone ?: pageBackground, Color(0xFF008FFA), 0.13f)
+    val headerTint = bannerTone ?: pageBackground
     val headerTopColor = lerp(pageBackground, headerTint, 0.44f)
     val headerMidColor = lerp(pageBackground, headerTint, 0.21f)
     val headerGradient = Brush.verticalGradient(
@@ -1089,14 +1090,14 @@ private fun Modifier.profileSummarySurface(): Modifier {
     val shape = RoundedCornerShape(18.dp)
     val surface = Brush.verticalGradient(
         listOf(
-            opusColor(Color(0xFF181819), Color(0xFFF5F5F5)),
-            opusColor(Color(0xFF131314), Color(0xFFEEEEEF)),
+            MaterialTheme.colorScheme.surfaceVariant,
+            MaterialTheme.colorScheme.surface,
         ),
     )
     return opusCardShadow(shape, radius = 5.dp, offset = 2.dp, opacity = 0.04f)
         .clip(shape)
         .background(surface)
-        .border(1.dp, opusColor(Color(0xFF373738), Color(0xFFD3D3D4)), shape)
+        .border(1.dp, MaterialTheme.colorScheme.outline, shape)
 }
 
 @Composable
@@ -1132,7 +1133,7 @@ private fun ListeningTimeCard(totalMs: Long, onViewStats: () -> Unit) {
             }
         }
         Spacer(Modifier.height(14.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(opusColor(Color(0xFF343435), Color(0xFFD4D4D5))))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outline))
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
@@ -1223,9 +1224,9 @@ private fun VersionCard(
 private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
     val shown = if (update) stringResource(R.string.profile_capsule_update) else stringResource(R.string.profile_capsule_about)
     val surface = if (update) {
-        opusColor(Color(0xFF4D4D4D), Color(0xFFDFE9FF))
+        MaterialTheme.colorScheme.outline
     } else {
-        opusColor(Color(0xFF3D3D3F), Color(0xFFDDDDDF))
+        MaterialTheme.colorScheme.surfaceVariant
     }
 
     // the pop: a quick squash, then a spring that carries past full size and settles

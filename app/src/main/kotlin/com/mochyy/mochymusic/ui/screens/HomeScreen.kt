@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
 import com.mochyy.mochymusic.ui.component.TopFadeBlur
@@ -86,6 +87,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mochyy.mochymusic.constants.OfflineModeKey
+import com.mochyy.mochymusic.homepicks.TopPicksShelf
+import com.mochyy.mochymusic.homepicks.MoodStations
+import com.mochyy.mochymusic.homepicks.TopPick
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -212,8 +218,6 @@ import kotlinx.coroutines.withContext
 
 sealed class HomeSection(val id: String) {
     data object RecentlyPlayed : HomeSection("recently_played")
-    data object MostPlayed : HomeSection("most_played")
-    data object History : HomeSection("history")
     data object DontForgetTheseSongs : HomeSection("dont_forget_these_songs")
     data object AccountPlaylists : HomeSection("account_playlists")
     data object Pinned : HomeSection("pinned")
@@ -294,9 +298,10 @@ private fun <T> HomeTrackGrid(
     rowSpacing: Dp,
     columnWidth: Dp,
     key: (Int, T) -> Any,
+    stationLayout: Boolean = false,
     content: @Composable (index: Int, item: T) -> Unit,
 ) {
-    val rows = min(3, items.size)
+    val rows = min(if (stationLayout) 4 else 3, items.size)
     val snapLayoutInfoProvider = remember(state) {
         SnapLayoutInfoProvider(lazyGridState = state, positionInLayout = { _, _ -> 0f })
     }
@@ -305,7 +310,7 @@ private fun <T> HomeTrackGrid(
         rows = GridCells.Fixed(rows),
         flingBehavior = rememberSnapFlingBehavior(snapLayoutInfoProvider),
         contentPadding = PaddingValues(horizontal = HomeContentInset),
-        horizontalArrangement = Arrangement.spacedBy(39.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (stationLayout) 12.dp else 39.dp),
         verticalArrangement = Arrangement.spacedBy(rowSpacing),
         modifier = Modifier
             .fillMaxWidth()
@@ -412,7 +417,7 @@ fun CommunityPlaylistCard(
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(84.dp)
-                                        .clip(CommunityThumbShape)
+                                        .homeArtwork(CommunityThumbShape)
                                 )
                             }
                         }
@@ -424,7 +429,7 @@ fun CommunityPlaylistCard(
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(84.dp)
-                                        .clip(CommunityThumbShape)
+                                        .homeArtwork(CommunityThumbShape)
                                 )
                             }
                         }
@@ -479,7 +484,7 @@ fun AllTimeHitsCard(
     Box(
         modifier = modifier
             .height(160.dp)
-            .clip(RoundedCornerShape(HomeCardCornerRadius))
+            .homeArtwork(RoundedCornerShape(HomeCardCornerRadius))
     ) {
         AsyncImage(
             model = item.thumbnail?.resize(320, 320),
@@ -525,6 +530,44 @@ private fun HomeBrand(modifier: Modifier = Modifier) {
     )
 }
 private val HomeTopBarRise = 16.dp
+
+@Composable
+private fun rememberPickPlayback(
+    viewModel: HomeViewModel,
+    playQueue: (Queue) -> Unit,
+    offline: Boolean,
+    accountName: String,
+    currentSong: () -> String?,
+): Pair<TopPick?, (TopPick, String) -> Unit> {
+    val context = LocalContext.current
+    val latestPlayQueue by androidx.compose.runtime.rememberUpdatedState(playQueue)
+    val latestSong by androidx.compose.runtime.rememberUpdatedState(currentSong)
+    var request by remember { mutableStateOf<Pair<TopPick, String>?>(null) }
+    val openPick: (TopPick, String) -> Unit = { pick, title ->
+        request = pick to title
+    }
+    LaunchedEffect(offline, accountName) {
+        request = null
+    }
+    LaunchedEffect(request) {
+        val pending = request ?: return@LaunchedEffect
+        val previous = latestSong()
+        val songs = try {
+            viewModel.homePicks.queue(pending.first)
+        } catch (cancel: kotlinx.coroutines.CancellationException) {
+            throw cancel
+        } catch (_: Exception) { emptyList() }
+        if (request != pending) return@LaunchedEffect
+        request = null
+        if (previous != latestSong()) return@LaunchedEffect
+        if (songs.isEmpty()) {
+            android.widget.Toast.makeText(context, R.string.bc_queue_error, android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            latestPlayQueue(ListQueue(title = pending.second, items = songs.map { it.toMediaItem() }))
+        }
+    }
+    return request?.first to openPick
+}
 
 @Composable
 fun HomeScreen(
@@ -677,7 +720,6 @@ fun HomeScreen(
     }
 
     val startListeningGridState = rememberTrackGridState()
-    val quickPicksLazyGridState = rememberTrackGridState()
     val forgottenFavoritesLazyGridState = rememberTrackGridState()
     val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.HOP_IN)
 
@@ -692,15 +734,8 @@ fun HomeScreen(
             .take(18)
     }
 
-    val hopInLocalItems = remember(recentlyPlayed, keepListening, localPlaylists, mostPlayedSongsForHome) {
-        buildList<LocalItem> {
-            recentlyPlayed?.forEach { add(it) }
-            keepListening?.forEach { add(it) }
-            localPlaylists?.filter { it.songCount > 0 }?.forEach { add(it) }
-            mostPlayedSongsForHome?.forEach { add(it) }
-        }
-            .distinctBy { "${it.javaClass.simpleName}_${it.id}" }
-            .take(6)
+    val hopInLocalItems = remember(recentlyPlayed, keepListening, localPlaylists, mostPlayedSongsForHome, recentHistorySongs) {
+        homeShortcuts(recentlyPlayed, keepListening, localPlaylists, mostPlayedSongsForHome, recentHistorySongs)
     }
 
     val accountName by viewModel.accountName.collectAsState()
@@ -724,6 +759,12 @@ fun HomeScreen(
 
 
     val scope = rememberCoroutineScope()
+    // Only this row uses BitChord stations. The rest of Home keeps OPUS ranking.
+    val picks by viewModel.homePicks.cards.collectAsStateWithLifecycle()
+    val offline by rememberPreference(OfflineModeKey, false)
+    val (pendingPick, openPick) = rememberPickPlayback(
+        viewModel, playQueue, offline, accountName,
+    ) { mediaMetadataState?.value?.id }
 
     val lazylistState = rememberLazyListState()
 
@@ -969,8 +1010,25 @@ fun HomeScreen(
         }
     }
 
+    fun openHomeItem(item: YTItem) {
+        when (item) {
+            is SongItem -> playQueue(
+                YouTubeQueue.forSong(item.endpoint, item.toMediaMetadata())
+            )
+            is AlbumItem -> navController.navigate("album/${item.id}")
+            is ArtistItem -> navController.navigate("artist/${item.id}")
+            is PlaylistItem -> when {
+                item.id == "liked" -> navController.navigate("auto_playlist/liked")
+                // a pinned library playlist keeps its local id but has no author
+                item.author?.name == "Local Playlist" || item.id.startsWith("LP") -> navController.navigate("local_playlist/${item.id}")
+                else -> navController.navigate("online_playlist/${item.id}")
+            }
+        }
+    }
+
     val ytItemCard: @Composable (YTItem) -> Unit = { item ->
         HomeCoverCard(
+            recommendation = true,
             songId = (item as? SongItem)?.id,
             title = item.title,
             subtitle = when (item) {
@@ -993,19 +1051,7 @@ fun HomeScreen(
                 interactionSource = null,
                 indication = HomeCardHighlight,
                 onClick = {
-                    when (item) {
-                        is SongItem -> playQueue(
-                            YouTubeQueue.forSong(item.endpoint, item.toMediaMetadata())
-                        )
-                        is AlbumItem -> navController.navigate("album/${item.id}")
-                        is ArtistItem -> navController.navigate("artist/${item.id}")
-                        is PlaylistItem -> when {
-                            item.id == "liked" -> navController.navigate("auto_playlist/liked")
-                            // a pinned library playlist keeps its local id but has no author
-                            item.author?.name == "Local Playlist" || item.id.startsWith("LP") -> navController.navigate("local_playlist/${item.id}")
-                            else -> navController.navigate("online_playlist/${item.id}")
-                        }
-                    }
+                    openHomeItem(item)
                 },
                 onLongClick = { showYtItemMenu(item) }
             ),
@@ -1103,22 +1149,6 @@ fun HomeScreen(
         )
     }
 
-    // the song rows of the paged grids: Most Played numbers them, History and Don't Forget don't
-    val rankedTrackRow: @Composable (Int, Song) -> Unit = { index, song ->
-        HomeTrackRow(
-            thumbnailUrl = song.song.thumbnailUrl,
-            songId = song.id,
-            title = song.song.title,
-            subtitle = song.artistCreditText(),
-            isActive = song.id in activeRecordingIds?.value.orEmpty(),
-            isPlaying = isPlayingNow,
-            rank = index + 1,
-            onClick = { playSong(song) },
-            onLongClick = { showSongMenu(song) },
-            onMoreClick = { showSongMenu(song) },
-        )
-    }
-
     val trackRow: @Composable (Int, Song) -> Unit = { _, song ->
         HomeTrackRow(
             thumbnailUrl = song.song.thumbnailUrl,
@@ -1150,10 +1180,16 @@ fun HomeScreen(
 
             if (recentlyPlayed?.isNotEmpty() == true) list.add(HomeSection.RecentlyPlayed)
             if (pinnedItems.isNotEmpty()) list.add(HomeSection.Pinned)
-            if (mostPlayedSongsForHome?.isNotEmpty() == true) list.add(HomeSection.MostPlayed)
+            // youtube's live and video shelves sit in the rows above, and its speed dial behind the hero when there is one
+            val homePageSections = homePage?.sections.orEmpty()
+                .mapIndexed { index, section -> index to section }
+                .filter { (index, section) ->
+                    feedVideoKinds[index] != FeedVideoKind.Live && feedVideoKinds[index] != FeedVideoKind.MusicVideos &&
+                        !(section.isSpeedDial && homeStyle == HomeStyle.HOP_IN)
+                }
+            homePageSections.take(3).forEach { (index, section) -> list.add(HomeSection.HomePageSection(index, section.title)) }
             addCategories()
             if (communityPlaylists?.isNotEmpty() == true) list.add(HomeSection.FromTheCommunity)
-            if (recentHistorySongs?.isNotEmpty() == true) list.add(HomeSection.History)
             addCategories()
             // the two video banners sit apart, so the big frames break the feed up instead of piling up
             if (liveRow?.isNotEmpty() == true) list.add(HomeSection.LiveShows)
@@ -1167,16 +1203,8 @@ fun HomeScreen(
             if (musicVideoRow?.isNotEmpty() == true) list.add(HomeSection.MusicVideos)
             addCategories(categories.size)
 
-            // youtube's live and video shelves sit in the rows above, and its speed dial behind the hero when there is one
-            val homePageSections = homePage?.sections.orEmpty()
-                .mapIndexed { index, section -> index to section }
-                .filter { (index, section) ->
-                    feedVideoKinds[index] != FeedVideoKind.Live && feedVideoKinds[index] != FeedVideoKind.MusicVideos &&
-                        !(section.isSpeedDial && homeStyle == HomeStyle.HOP_IN)
-                }
-            homePageSections.firstOrNull()?.let { (index, section) -> list.add(HomeSection.HomePageSection(index, section.title)) }
             if (allTimeHits?.isNotEmpty() == true) list.add(HomeSection.AllTimeHits)
-            homePageSections.drop(1).forEach { (index, section) ->
+            homePageSections.drop(3).forEach { (index, section) ->
                 list.add(HomeSection.HomePageSection(index, section.title))
             }
 
@@ -1184,17 +1212,14 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(mostPlayedSongsForHome) {
-        quickPicksLazyGridState.scrollToItem(0)
-    }
-
     LaunchedEffect(forgottenFavorites) {
         forgottenFavoritesLazyGridState.scrollToItem(0)
     }
 
     val baseTypography = MaterialTheme.typography
-    val homeTypography = remember(baseTypography) {
-        val tightenSp = 0.6f
+    val displayStyle = com.mochyy.mochymusic.ui.theme.AppFonts.resolvedFonts().global.displayStyle
+    val homeTypography = remember(baseTypography, displayStyle) {
+        val tightenSp = if (displayStyle != null) 0f else 0.6f
         fun tighten(style: androidx.compose.ui.text.TextStyle) =
             style.copy(letterSpacing = (style.letterSpacing.value - tightenSp).sp)
         baseTypography.copy(
@@ -1221,6 +1246,7 @@ fun HomeScreen(
             contentAlignment = Alignment.TopStart
         ) {
             // a song column is 304 of 401 in the Figma, so the next one peeks in from the edge
+            val stationColumnWidth = minOf(maxWidth * 0.88f, 400.dp)
             val trackColumnWidth = if (maxWidth * 0.475f >= 320.dp) maxWidth * 0.475f else maxWidth * 0.76f
             // a video banner is 314 of 402, so the next one peeks in the same way
             val videoCardWidth = minOf(maxWidth * 0.78f, 340.dp)
@@ -1305,7 +1331,8 @@ fun HomeScreen(
             val density = androidx.compose.ui.platform.LocalDensity.current
             var measuredHeader by remember { mutableStateOf(0.dp) }
             val controlGlass = rememberControlBackdrop()
-            val bannerTop = maxOf(headerInset + 74.dp, measuredHeader) + 6.dp
+            val likedCount by viewModel.likedCount.collectAsStateWithLifecycle()
+            val bannerTop = maxOf(headerInset + HomeHeaderActionSize + 8.dp, measuredHeader) + 6.dp
 
             // Capture only the feed. Recording the header here would make each
             // glass button draw its own RenderNode recursively on RenderThread.
@@ -1313,6 +1340,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize().captureControlBackdrop(controlGlass)
             ) {
                 CompositionLocalProvider(
+                    com.mochyy.mochymusic.ui.component.LocalHomeArtwork provides true,
                     com.mochyy.mochymusic.ui.component.LocalGridItemPadding provides 0.dp
                 ) {
                     LazyColumn(
@@ -1321,30 +1349,33 @@ fun HomeScreen(
                             bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
                         )
                     ) {
-                item(key = "opus_home_favorites", contentType = "hero_compact") {
-                    val database = com.mochyy.mochymusic.LocalDatabase.current
-                    val count by remember(database) { database.likedSongsCount() }.collectAsState(initial = null)
-                    OpusFavoritesBanner(
-                        count = count,
-                        onClick = { openLocalPlaylist("liked") },
-                        modifier = Modifier.padding(
-                            start = HomeContentInset,
-                            end = HomeContentInset,
-                            top = bannerTop,
-                            bottom = 10.dp,
-                        ),
-                    )
-                }
-                when (homeStyle) {
-                    HomeStyle.HOP_IN -> {
-                        if (hopInLocalItems.isNotEmpty()) {
-                            item(key = "opus_home_shortcuts", contentType = "hero_compact") {
+                // This first key must survive both a cold load and the first/last
+                // like. Otherwise LazyColumn keeps the old first row in view and
+                // the newly inserted favorites or stations can land above it.
+                item(key = "opus_home_top", contentType = "hero_compact") {
+                    Column(Modifier.fillMaxWidth()) {
+                        Spacer(Modifier.height(bannerTop))
+                        if (likedCount > 0) {
+                            OpusFavoritesBanner(
+                                count = likedCount,
+                                onClick = { openLocalPlaylist("liked") },
+                                modifier = Modifier.padding(
+                                    start = HomeContentInset,
+                                    end = HomeContentInset,
+                                    bottom = 10.dp,
+                                ),
+                            )
+                        }
+                        // One permanent lazy anchor for all three rows. An asynchronous
+                        // insert must not move shortcuts or stations above the viewport.
+                        when (homeStyle) {
+                            HomeStyle.HOP_IN -> if (hopInLocalItems.isNotEmpty()) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth()
                                         .padding(start = HomeContentInset, end = HomeContentInset, bottom = 14.dp),
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    hopInLocalItems.take(4).chunked(2).forEach { rowItems ->
+                                    hopInLocalItems.chunked(2).forEach { rowItems ->
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1355,38 +1386,41 @@ fun HomeScreen(
                                     }
                                 }
                             }
-                        }
-                    }
-                    HomeStyle.LISTEN_NOW -> {
-                        item(key = "hero_listen_now", contentType = "hero_compact") {
-                            // no glow under the launch bones; it fades in with the songs
-                            val glowCoverUrls = remember(startListeningSongs, launchHold) {
-                                if (launchHold) emptyList() else startListeningSongs.mapNotNull { it.thumbnailUrl }.take(2)
-                            }
-                            HomeCompactTop(glowCoverUrls, topGlowVisibility) {
-                                if (isFirstLoad && startListeningSongs.isEmpty()) {
-                                    BonesHost {
-                                        HomeCompactTopBones(isHopIn = false)
+                            HomeStyle.LISTEN_NOW -> {
+                                // no glow under the launch bones; it fades in with the songs
+                                val glowCoverUrls = remember(startListeningSongs, launchHold) {
+                                    if (launchHold) emptyList() else startListeningSongs.mapNotNull { it.thumbnailUrl }.take(2)
+                                }
+                                HomeCompactTop(glowCoverUrls, topGlowVisibility) {
+                                    if (isFirstLoad && startListeningSongs.isEmpty()) {
+                                        BonesHost {
+                                            HomeCompactTopBones(isHopIn = false)
+                                        }
+                                    } else if (startListeningSongs.isNotEmpty()) {
+                                        HomeSectionTitle(title = stringResource(R.string.home_start_listening))
+                                        HomeTrackGrid(
+                                            items = startListeningSongs,
+                                            state = startListeningGridState,
+                                            rowSpacing = 6.dp,
+                                            columnWidth = trackColumnWidth,
+                                            key = { _, song -> "listen_now_${song.id}" },
+                                            content = trackRow,
+                                        )
                                     }
-                                } else if (startListeningSongs.isNotEmpty()) {
-                                    HomeSectionTitle(title = stringResource(R.string.home_start_listening))
-                                    HomeTrackGrid(
-                                        items = startListeningSongs,
-                                        state = startListeningGridState,
-                                        rowSpacing = 6.dp,
-                                        columnWidth = trackColumnWidth,
-                                        key = { _, song -> "listen_now_${song.id}" },
-                                        content = trackRow,
-                                    )
                                 }
                             }
                         }
+                        if (!offline && picks.isNotEmpty()) {
+                            TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, pendingPick,
+                                playerBottomSheetState?.isExpanded != true)
+                        }
                     }
-
                 }
-
-                // nothing but bones while the launch intro plays; the rows reveal once it lands
-                homeSections.forEach { section ->
+                val feed = homeSections
+                if (!offline && feed.isEmpty()) {
+                    homeItem("bc_moods", revealSeen, "moods") { MoodStations(openPick) }
+                }
+                feed.forEachIndexed { index, section ->
                     when (section) {
                         HomeSection.Pinned -> {
                             pinnedItems.takeIf { it.isNotEmpty() }?.let { items ->
@@ -1408,46 +1442,6 @@ fun HomeScreen(
                                 }
                                 homeItem("recently_played_list", revealSeen, "cardRow") {
                                     HomeCardRow("recently_played", items, revealSeen, key = { it.id }, content = localItemCard)
-                                }
-                            }
-                        }
-                        HomeSection.MostPlayed -> {
-                            mostPlayedSongsForHome?.takeIf { it.isNotEmpty() }?.let { mostPlayed ->
-                                homeItem("most_played_title", revealSeen, "title") {
-                                    HomeSectionTitle(
-                                        title = stringResource(R.string.home_most_played),
-                                        onClick = { navController.navigate("section_detail/most_played") },
-                                    )
-                                }
-                                homeItem("most_played_list", revealSeen, "trackGrid") {
-                                    HomeTrackGrid(
-                                        items = mostPlayed,
-                                        state = quickPicksLazyGridState,
-                                        rowSpacing = 6.dp,
-                                        columnWidth = trackColumnWidth,
-                                        key = { _, song -> song.id },
-                                        content = rankedTrackRow,
-                                    )
-                                }
-                            }
-                        }
-                        HomeSection.History -> {
-                            recentHistorySongs?.takeIf { it.isNotEmpty() }?.let { history ->
-                                homeItem("history_title", revealSeen, "title") {
-                                    HomeSectionTitle(
-                                        title = stringResource(R.string.home_history),
-                                        onClick = { navController.navigate("history") }
-                                    )
-                                }
-                                homeItem("history_list", revealSeen, "trackGrid") {
-                                    HomeTrackGrid(
-                                        items = history,
-                                        state = rememberTrackGridState(),
-                                        rowSpacing = 6.dp,
-                                        columnWidth = trackColumnWidth,
-                                        key = { index, song -> "history_${index}_${song.id}" },
-                                        content = trackRow,
-                                    )
                                 }
                             }
                         }
@@ -1526,7 +1520,7 @@ fun HomeScreen(
                                                     contentScale = ContentScale.Crop,
                                                     modifier = Modifier
                                                         .size(30.dp)
-                                                        .clip(
+                                                        .homeArtwork(
                                                             if (category.kind == HomeCategory.Kind.MoreLikeArtist) {
                                                                 CircleShape
                                                             } else {
@@ -1569,7 +1563,7 @@ fun HomeScreen(
                                                         contentScale = ContentScale.Crop,
                                                         modifier = Modifier
                                                             .size(30.dp)
-                                                            .clip(CircleShape)
+                                                            .homeArtwork(CircleShape)
                                                     )
                                                 } else {
                                                     Icon(
@@ -1644,7 +1638,7 @@ fun HomeScreen(
                                                     contentDescription = null,
                                                     modifier = Modifier
                                                         .size(30.dp)
-                                                        .clip(shape)
+                                                        .homeArtwork(shape)
                                                 )
                                             }
                                         },
@@ -1674,13 +1668,42 @@ fun HomeScreen(
                                             content = videoRowCard,
                                         )
                                     } else {
-                                        HomeCardRow("home_section_${section.id}", sectionData.items, revealSeen, key = { it.id }, content = ytItemCard)
+                                        val tracks = sectionData.items.filterIsInstance<SongItem>()
+                                        if (tracks.isNotEmpty() && tracks.size == sectionData.items.size) {
+                                            HomeTrackGrid(
+                                                items = tracks,
+                                                state = rememberTrackGridState(),
+                                                rowSpacing = 6.dp,
+                                                columnWidth = stationColumnWidth,
+                                                key = { _, song -> song.id },
+                                                stationLayout = true,
+                                            ) { _, song ->
+                                                HomeTrackRow(
+                                                    thumbnailUrl = song.displayArtwork(),
+                                                    title = song.title,
+                                                    subtitle = song.artistCreditText(),
+                                                    songId = song.id,
+                                                    coverShape = RoundedCornerShape(7.dp),
+                                                    coverSize = 48.dp,
+                                                    isActive = song.id in activeRecordingIds?.value.orEmpty(),
+                                                    isPlaying = isPlayingNow,
+                                                    onClick = { playQueue(YouTubeQueue.forSong(song.endpoint, song.toMediaMetadata())) },
+                                                    onLongClick = { showYtItemMenu(song) },
+                                                    onMoreClick = { showYtItemMenu(song) },
+                                                )
+                                            }
+                                        } else {
+                                            HomeCardRow("home_section_${section.id}", sectionData.items, revealSeen, key = { it.id }, content = ytItemCard)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
 
+                    if (index == 0 && !offline) {
+                        homeItem("bc_moods", revealSeen, "moods") { MoodStations(openPick) }
+                    }
                     item(key = "section_spacer_${section.id}", contentType = "spacer") {
                         Spacer(modifier = Modifier.height(34.dp))
                     }
@@ -1756,7 +1779,7 @@ fun HomeScreen(
 
                 val edge = controlGlass?.topEdge
                 if (edge != null) {
-                    TopFadeBlur(edge, OpusBackground, Modifier.matchParentSize()) { heroScrollProgress }
+                    TopFadeBlur(edge, OpusBackground, Modifier.matchParentSize())
                 } else {
                     Box(Modifier.matchParentSize().background(OpusBackground))
                 }
@@ -1766,8 +1789,8 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.End))
                         .padding(
-                            top = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 14.dp,
-                            bottom = 16.dp,
+                            top = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 4.dp,
+                            bottom = 4.dp,
                             start = HomeContentInset,
                             end = HomeHeaderEndInset
                         ),
@@ -1876,10 +1899,10 @@ private fun HomeHeaderIcon(icon: Int, label: Int) {
 }
 
 @Composable
-private fun OpusFavoritesBanner(count: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun OpusFavoritesBanner(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .homeArtwork(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
     ) {
         LikedCover(modifier = Modifier.matchParentSize(), showHeart = false)
@@ -1908,13 +1931,11 @@ private fun OpusFavoritesBanner(count: Int?, onClick: () -> Unit, modifier: Modi
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                 )
-                if (count != null) {
-                    Text(
-                        text = pluralStringResource(R.plurals.n_song, count, count),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.88f),
-                    )
-                }
+                Text(
+                    text = pluralStringResource(R.plurals.n_song, count, count),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.88f),
+                )
             }
         }
     }

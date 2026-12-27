@@ -173,7 +173,6 @@ import com.mochyy.mochymusic.ui.component.containerTransformCover
 import com.mochyy.mochymusic.ui.component.containerTransformTarget
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.rememberPageGlass
-import com.mochyy.mochymusic.ui.component.captureTopEdge
 import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.LocalLiquidMode
 import com.mochyy.mochymusic.ui.component.controlGlass
@@ -606,7 +605,6 @@ fun PlaylistDetailScaffold(
             modifier = Modifier
                 .fillMaxSize()
                 .glassRoot(glassState, isActive = { liquid || pillNeedsGlass.value || morph.value > 0.01f })
-                .captureTopEdge(glassState)
         ) {
             val fieldLayer = Modifier.matchParentSize().artistArtworkOpacity(artworkScroll)
             when {
@@ -1632,7 +1630,7 @@ internal fun CircleAction(
     val interaction = remember { MutableInteractionSource() }
     val styled = LocalCollectionActions.current
     val fill = when {
-        selected -> opusColor(Color(0xFF70BFFF), OpusAccent)
+        selected -> OpusAccent
         styled -> OpusForeground.copy(alpha = 0.07f)
         else -> PillFill
     }
@@ -1870,7 +1868,7 @@ fun PlaylistTrackRow(
     val playback = com.mochyy.mochymusic.ui.component.rowPlayback(songId, isActive, isPlaying)
     val presentation = LocalCollectionPresentation.current
     val opusCollection = LocalOpusCollection.current
-    val rowRule = CollectionText.copy(alpha = 0.09f)
+    val rowRule = CollectionText.copy(alpha = 0.22f)
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
     val accented = playback.active && presentation != CollectionPresentation.Existing && presentation != CollectionPresentation.Liked
@@ -1971,7 +1969,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(if (liked) R.drawable.opus_collection_heart_filled else R.drawable.opus_collection_heart),
                     contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
-                    tint = if (liked) OpusAccent else opusColor(Color.Unspecified, controlColor),
+                    tint = if (liked) com.mochyy.mochymusic.ui.theme.OpusAccentForeground else opusColor(Color.Unspecified, controlColor),
                     modifier = Modifier.size(20.dp),
                 )
             }

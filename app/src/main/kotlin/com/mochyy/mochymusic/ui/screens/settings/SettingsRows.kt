@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -78,7 +77,7 @@ internal fun ValueTitle(title: String, value: String) {
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp,
-            color = opusColor(Color.White.copy(alpha = 0.70f), OpusSecondaryForeground),
+            color = OpusSecondaryForeground,
         )
     }
 }
@@ -134,7 +133,7 @@ internal fun linkItem(
 
 @Composable
 internal fun NextArrow(enabled: Boolean = true) {
-    val tint = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground)
+    val tint = OpusSecondaryForeground
     Icon(
         painter = painterResource(R.drawable.podium_chevron_right),
         contentDescription = null,

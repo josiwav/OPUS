@@ -380,7 +380,7 @@ private fun cardFrost(session: SongShareSession, width: Int, height: Int): CardF
 }
 
 // the 60 fps clock under a video: a black picture nobody sees, there so the output has a frame for every 60th of a second whatever the video's own rate
-private class CarrierUnderVideo(private val size: Size) : VideoCompositorSettings {
+internal class CarrierUnderVideo(private val size: Size) : VideoCompositorSettings {
     private val hidden = StaticOverlaySettings.Builder().setAlphaScale(0f).build()
     private val shown = StaticOverlaySettings.Builder().build()
 
@@ -389,7 +389,7 @@ private class CarrierUnderVideo(private val size: Size) : VideoCompositorSetting
     override fun getOverlaySettings(inputId: Int, presentationTimeUs: Long): OverlaySettings = if (inputId == 0) hidden else shown
 }
 
-private fun carrierImage(context: Context): File {
+internal fun carrierImage(context: Context): File {
     val file = File(exportDir(context), "carrier.png")
     if (!file.exists()) {
         val black = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.BLACK) }
@@ -407,12 +407,12 @@ private fun newExportFile(context: Context, extension: String): File {
     return File(dir, "mochy-${System.currentTimeMillis()}.$extension")
 }
 
-private fun webSources(context: Context, headers: Map<String, String>): MediaSource.Factory {
+internal fun webSources(context: Context, headers: Map<String, String>): MediaSource.Factory {
     val http = OkHttpDataSource.Factory(com.mochyy.mochymusic.utils.AppProxy.sharedClient).setDefaultRequestProperties(headers)
     return DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http))
 }
 
-private suspend fun runTransformer(
+internal suspend fun runTransformer(
     context: Context,
     composition: Composition,
     out: File,

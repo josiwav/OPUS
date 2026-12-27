@@ -146,11 +146,42 @@ class HomeViewModel @Inject constructor(
     val selectedChip = MutableStateFlow<HomePage.Chip?>(null)
     private val previousHomePage = MutableStateFlow<HomePage?>(null)
 
-    val recentlyPlayed = MutableStateFlow<List<LocalItem>?>(null)
+    // These rows must be live even if loading the remote feed fails or is cancelled.
+    private val homeSharing = SharingStarted.WhileSubscribed(5_000L)
+    val likedCount = database.likedSongsCount().stateIn(viewModelScope, homeSharing, 0)
+    val recentlyPlayed: StateFlow<List<LocalItem>?> = combine(
+        database.recentlyPlayedSongs(limit = 8),
+        database.recentlyPlayedAlbums(limit = 6),
+        database.recentlyPlayedPlaylists(limit = 6),
+        likedCount,
+    ) { songs, albums, playlists, likedCount ->
+        val merged = mutableListOf<LocalItem>()
+        val maxLen = maxOf(songs.size, albums.size, playlists.size)
+        for (i in 0 until maxLen) {
+            songs.getOrNull(i)?.let { merged.add(it) }
+            albums.getOrNull(i)?.let { merged.add(it) }
+            playlists.getOrNull(i)?.let { merged.add(it) }
+        }
+
+        val lastPlayedLikedSongs = context.dataStore.get(LastPlayedLikedSongsTimeKey, 0L)
+        if (System.currentTimeMillis() - lastPlayedLikedSongs < 86400000L * 7) {
+            val likedPlaylistEntity = com.mochyy.mochymusic.db.entities.Playlist(
+                playlist = com.mochyy.mochymusic.db.entities.PlaylistEntity(id = "liked", name = context.getString(R.string.liked), thumbnailUrl = likedCoverImage()),
+                songCount = likedCount,
+                songThumbnails = listOf()
+            )
+            merged.removeAll { it.id == "liked" }
+            merged.add(0, likedPlaylistEntity)
+        }
+
+        merged.distinctBy { it.id }.take(15)
+    }.flowOn(Dispatchers.IO).stateIn(viewModelScope, homeSharing, null)
 
     val mostPlayedSongsForHome = MutableStateFlow<List<Song>?>(null)
 
-    val recentHistorySongs = MutableStateFlow<List<Song>?>(null)
+    val recentHistorySongs: StateFlow<List<Song>?> = database.recentEvents(15)
+        .map { events -> events.map { it.song }.distinctBy { it.id } }
+        .flowOn(Dispatchers.Default).stateIn(viewModelScope, homeSharing, null)
 
     val artistListItems = MutableStateFlow<List<ArtistGroup>?>(null)
 
@@ -216,6 +247,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private val recommender = HomeRecommender(database, ::artistPage)
+    internal val homePicks = com.mochyy.mochymusic.homepicks.HomePicks(context, database, viewModelScope, ::artistPage)
     private val signals = ListeningSignals(context)
 
     val allLocalItems = MutableStateFlow<List<LocalItem>>(emptyList())
@@ -520,34 +552,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private suspend fun loadRecentlyPlayed() {
-        val songs = database.recentlyPlayedSongs(limit = 8).first()
-        val albums = database.recentlyPlayedAlbums(limit = 6).first()
-        val playlists = database.recentlyPlayedPlaylists(limit = 6).first()
-
-        val merged = mutableListOf<LocalItem>()
-        val maxLen = maxOf(songs.size, albums.size, playlists.size)
-        for (i in 0 until maxLen) {
-            songs.getOrNull(i)?.let { merged.add(it) }
-            albums.getOrNull(i)?.let { merged.add(it) }
-            playlists.getOrNull(i)?.let { merged.add(it) }
-        }
-
-        val lastPlayedLikedSongs = context.dataStore.get(LastPlayedLikedSongsTimeKey, 0L)
-        if (System.currentTimeMillis() - lastPlayedLikedSongs < 86400000L * 7) {
-            val likedCount = database.likedSongsCount().first()
-            val likedPlaylistEntity = com.mochyy.mochymusic.db.entities.Playlist(
-                playlist = com.mochyy.mochymusic.db.entities.PlaylistEntity(id = "liked", name = context.getString(R.string.liked), thumbnailUrl = likedCoverImage()),
-                songCount = likedCount,
-                songThumbnails = listOf()
-            )
-            merged.removeAll { it.id == "liked" }
-            merged.add(0, likedPlaylistEntity)
-        }
-
-        recentlyPlayed.value = merged.distinctBy { it.id }.take(15)
-    }
-
     private suspend fun loadMostPlayedForHome() {
         val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
         val thirtyDaysAgo = System.currentTimeMillis() - 86400000L * 30L
@@ -556,10 +560,6 @@ class HomeViewModel @Inject constructor(
             .filterVideoSongs(hideVideoSongs)
             .distinctBy { it.id }
             .take(20)
-    }
-
-    private suspend fun loadRecentHistory() {
-        recentHistorySongs.value = database.recentEvents(15).first().map { it.song }.distinctBy { it.id }
     }
 
     private suspend fun loadAllTimeHits() {
@@ -679,9 +679,7 @@ class HomeViewModel @Inject constructor(
         val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
 
         getQuickPicks()
-        loadRecentlyPlayed()
         loadMostPlayedForHome()
-        loadRecentHistory()
 
         forgottenFavorites.value = database.forgottenFavorites().first().distinctBy { it.id }
             .filterVideoSongs(hideVideoSongs).shuffled().take(20)
@@ -920,6 +918,7 @@ class HomeViewModel @Inject constructor(
         val hideAi = hidesAi()
         val hidden = NotRecommended.songs
 
+        val listener = homePicks.listenerKey()
         YouTube.home().onSuccess { page ->
             val sections = page.sections.mapNotNull { section ->
                 if (isCommunityOrTrendingSection(section.title)) return@mapNotNull null
@@ -929,6 +928,7 @@ class HomeViewModel @Inject constructor(
                 section.copy(items = items).takeIf { items.isNotEmpty() }
             }
             if (requestId != feedRequestId.get()) return@onSuccess
+            homePicks.acceptHome(listener, page)
             // Playable songs, albums and playlists can appear before alternate song versions
             // resolve. Keep an existing feed if the preview would have no populated section.
             val preview = page.copy(continuation = null, sections = sections.mapNotNull { section ->
@@ -1089,7 +1089,7 @@ class HomeViewModel @Inject constructor(
     fun toggleChip(chip: HomePage.Chip?) {
         val requestId = feedRequestId.incrementAndGet()
         if (chip == null || chip == selectedChip.value && previousHomePage.value != null) {
-            homePage.value = previousHomePage.value
+            previousHomePage.value?.let { homePage.value = it }
             previousHomePage.value = null
             selectedChip.value = null
             return
@@ -1104,7 +1104,9 @@ class HomeViewModel @Inject constructor(
             val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
             val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, true)
             val hideAi = hidesAi()
-            val nextSections = YouTube.home(params = chip.endpoint?.params).getOrNull() ?: return@launch
+            if (context.dataStore.get(OfflineModeKey, false)) return@launch
+            val params = chip.endpoint?.params ?: return@launch
+            val nextSections = YouTube.home(params = params).getOrNull() ?: return@launch
 
             val page = nextSections.copy(
                 chips = homePage.value?.chips,
@@ -1112,13 +1114,21 @@ class HomeViewModel @Inject constructor(
                     nextSections.sections.map { section ->
                         section.copy(
                             items = section.items.filterExplicit(hideExplicit).filterVideoSongs(hideVideoSongs).filterYoutubeShorts(hideYoutubeShorts)
-                                .filterAiGenerated(hideAi).distinctBy { it.id },
+                                .filterAiGenerated(hideAi).distinctBy { it.id }.filterNot { it.id in NotRecommended.songs },
                         )
                     }
                 )
             )
-            if (requestId == feedRequestId.get()) {
-                homePage.value = page
+            val prefs = context.dataStore.data.first()
+            if (requestId == feedRequestId.get() && prefs[OfflineModeKey] != true) {
+                homePage.value = page.copy(sections = page.sections.mapNotNull { section ->
+                    val items = section.items.filterExplicit(prefs[HideExplicitKey] == true)
+                        .filterVideoSongs(prefs[HideVideoSongsKey] == true)
+                        .filterYoutubeShorts(prefs[HideYoutubeShortsKey] != false)
+                        .filterAiGenerated(prefs[DisableAiFilterKey] != true)
+                        .filterNot { it.id in NotRecommended.songs }.distinctBy { it.id }
+                    section.copy(items = items).takeIf { items.isNotEmpty() }
+                })
                 selectedChip.value = chip
             }
         }

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.component.opusCardShadow
@@ -76,9 +77,9 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 internal val StorageCard: Color
         @Composable get() = SettingsAppearance.card
 internal val StorageTrack: Color
-        @Composable get() = opusColor(Color(0xFF3A3A3C), Color(0xFFDBE2EC))
+        @Composable get() = MaterialTheme.colorScheme.outline
 internal val StorageMuted: Color
-        @Composable get() = opusColor(Color(0xFF8E8E93), Color(0xFF4D5B6E))
+        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 internal val StorageDanger: Color
         @Composable get() = opusColor(Color(0xFFF07A70), Color(0xFFB3261E))
 
@@ -221,7 +222,7 @@ internal fun StepSlider(
     val pillPx = with(density) { SliderHeight.toPx() }
     val track = StorageTrack
     val grip = StorageCard
-    val fillColor = opusColor(Color.White, OpusAccent)
+    val fillColor = OpusAccent
     val dotColor = OpusForeground.copy(alpha = 0.35f)
 
     // where along the pill a finger is, with the grip's half-width kept clear at both ends

@@ -41,10 +41,10 @@ class RoundFiveTest {
         for (dark in listOf(true, false)) {
             for (design in LibraryCollectionDesign.entries) {
                 val field = libraryIndexColors(design, Color.Red, dark)
-                val base = if (dark) Color(0xFF141519) else Color(0xFFF5F6F7)
+                val base = if (dark) Color.Black else Color(0xFFF5F6F7)
                 assertEquals(base, field.base)
                 assertEquals(lerp(base, Color.Red, if (dark) 0.21f else 0.12f), field.top)
-                if (design != LibraryCollectionDesign.Songs) assertEquals(base, field.lower)
+                if (dark || design != LibraryCollectionDesign.Songs) assertEquals(base, field.lower)
                 assertNotEquals(field.brush(viewport), field.brush(IntSize(1080, 220)))
                 assertNotEquals(field.brush(viewport), libraryIndexColors(design, Color.Blue, dark).brush(viewport))
             }

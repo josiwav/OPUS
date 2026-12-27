@@ -131,10 +131,10 @@ private fun caption(context: Context, session: SongShareSession): String {
     return session.link?.let { "$line\n$it" } ?: line
 }
 
-private fun uriOf(context: Context, file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.FileProvider", file)
+internal fun uriOf(context: Context, file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.FileProvider", file)
 
 // the shared folders only take files without a permission from android 10 on
-private suspend fun saveToGallery(context: Context, file: ShareFile): Boolean = withContext(Dispatchers.IO) {
+internal suspend fun saveToGallery(context: Context, file: ShareFile): Boolean = withContext(Dispatchers.IO) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return@withContext false
     runCatching {
         val video = file.mimeType.startsWith("video")

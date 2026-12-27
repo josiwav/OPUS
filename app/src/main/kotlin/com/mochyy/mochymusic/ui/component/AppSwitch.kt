@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.animation.animateColorAsState
@@ -43,8 +44,8 @@ fun AppSwitch(
     val trackHeight = if (redesigned) 24.dp else TrackHeight
     val thumbSize = if (redesigned) 18.dp else ThumbSize
     val thumbInset = (trackHeight - thumbSize) / 2
-    val checkedTrack = checkedTrackColor ?: if (redesigned) opusColor(Color(0xFF326FDE), Color(0xFF1C56C5)) else opusColor(Grey, OpusAccent)
-    val idleTrack = if (redesigned) opusColor(Color(0xFF414146), Color(0xFFDBDBE0)) else Color.Transparent
+    val checkedTrack = checkedTrackColor ?: OpusAccent
+    val idleTrack = if (redesigned) MaterialTheme.colorScheme.outline else Color.Transparent
     val idleThumb = if (redesigned) opusColor(Color(0xFFC6C6CC), Color.White) else opusColor(Grey, Color(0xFF68758A))
     val idleOutline = if (redesigned) opusColor(Color(0xFF56565B), Color(0xFFC6C6CE)) else idleThumb.copy(alpha = 0.45f)
     val alpha = if (enabled) 1f else 0.38f
@@ -73,7 +74,7 @@ fun AppSwitch(
     val thumbColor by animateColorAsState(
         targetValue = when {
             redesigned && !enabled -> disabledThumb
-            checked -> Color.White.copy(alpha = alpha)
+            checked -> (if (checkedTrackColor == null) MaterialTheme.colorScheme.onPrimary else Color.White).copy(alpha = alpha)
             else -> idleThumb.copy(alpha = alpha)
         },
         animationSpec = animSpec,

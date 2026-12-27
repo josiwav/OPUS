@@ -1101,7 +1101,7 @@ private fun TvHeroArt(item: HeroCarouselItem, art: @Composable (Modifier) -> Uni
                 .padding(end = TvCoverEndInset)
                 .size(coverSize)
                 .dropShadow(TvCoverShape, TvCoverShadow)
-                .clip(TvCoverShape)
+                .homeArtwork(TvCoverShape)
         )
     }
 }
@@ -1259,7 +1259,7 @@ private fun HeroLabelLine(label: HeroLabel) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(18.dp)
-                    .clip(if (label.roundCover) CircleShape else RoundedCornerShape(5.dp))
+                    .homeArtwork(if (label.roundCover) CircleShape else RoundedCornerShape(5.dp))
                     .background(BoneColor),
             )
         }

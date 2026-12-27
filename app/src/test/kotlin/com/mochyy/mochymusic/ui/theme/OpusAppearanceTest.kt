@@ -17,6 +17,23 @@ class OpusAppearanceTest {
     }
 
     @Test
+    fun dayAndNightUseReferenceRoles() {
+        for ((dark, scheme) in listOf(true to DarkOpusScheme, false to LightOpusScheme)) {
+            val ink = if (dark) Color.White else Color.Black
+            val base = if (dark) Color.Black else Color.White
+            assertTrue(scheme.primary == Color(0xFF65B9F2) && scheme.onPrimary == Color.Black)
+            val library = scheme.libraryPalette()
+            assertTrue(library.primary == ink && library.onPrimary == base)
+            assertTrue(library.surfaceVariant == scheme.surfaceVariant && library.background == base)
+            assertTrue(scheme.background == base && scheme.onSurface == ink && scheme.onBackground == ink)
+            assertTrue(scheme.surface == if (dark) Color(0xFF0D0D0F) else Color(0xFFF7F7F9))
+            assertTrue(scheme.surfaceVariant == if (dark) Color(0xFF1C1C1E) else Color(0xFFF2F2F7))
+            assertTrue(scheme.onSurfaceVariant == if (dark) Color(0xFF8E8E93) else Color(0xFF6E6E73))
+            assertTrue(scheme.outline == if (dark) Color(0xFF2C2C2E) else Color(0xFFE5E5EA))
+        }
+    }
+
+    @Test
     fun contentAndActionColorsHaveReadableContrast() {
         for (scheme in listOf(LightOpusScheme, DarkOpusScheme)) {
             assertContrast(scheme.onBackground, scheme.background)

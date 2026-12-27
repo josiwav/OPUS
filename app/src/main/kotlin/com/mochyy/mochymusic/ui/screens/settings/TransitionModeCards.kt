@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -107,8 +108,8 @@ internal fun TransitionModeCard(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val selectedLabel = stringResource(R.string.transition_selected)
-    val selection = opusColor(Color(0xFF292D3C), Color(0xFFEEF2FE))
-    val outline = if (selected) opusColor(Color(0xFF424D67), Color(0xFFD4DDF4)) else SettingsAppearance.edge
+    val selection = MaterialTheme.colorScheme.surface
+    val outline = if (selected) MaterialTheme.colorScheme.primary else SettingsAppearance.edge
     Layout(
         contents = listOf(
             { CardHeader(title, selectedLabel, opened) },

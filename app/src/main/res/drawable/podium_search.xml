@@ -1,5 +1,5 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <group android:scaleX="0.04818685" android:scaleY="0.04818685" android:translateX="-0.31296877" android:translateY="-0.31296877">
-        <path android:pathData="M456.69 421.39 362.6 327.3a173.8 173.8 0 0 0 34.84-104.58C397.44 126.38 319.06 48 222.72 48S48 126.38 48 222.72s78.38 174.72 174.72 174.72A173.8 173.8 0 0 0 327.3 362.6l94.09 94.09a25 25 0 0 0 35.3-35.3M97.92 222.72a124.8 124.8 0 1 1 124.8 124.8 124.95 124.95 0 0 1-124.8-124.8" android:fillColor="#FFFFFFFF" />
-    </group>
+<!-- BitChord 7709344, GPL-3.0, adapted for OPUS -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="512.0" android:viewportHeight="512.0">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M219.0,374.24 Q151.0,374.24,102.5,325.74 Q54.0,277.24,54.0,209.24 Q54.0,141.24,102.5,92.74 Q151.0,44.24,219.0,44.24 Q287.0,44.24,335.5,92.74 Q384.0,141.24,384.0,209.24 Q384.0,264.24,350.0,309.24 L451.0,410.24 Q458.0,417.24,458.0,427.24 Q458.0,438.24,451.0,445.24 Q444.0,452.24,434.0,452.24 Q423.0,452.24,416.0,445.24 L315.0,343.24 Q271.0,374.24,219.0,374.24 Z M128.0,300.24 Q166.0,338.24,219.0,338.24 Q272.0,338.24,310.0,300.24 Q348.0,262.24,348.0,209.24 Q348.0,156.24,310.0,118.24 Q272.0,80.24,219.0,80.24 Q166.0,80.24,128.0,118.24 Q90.0,156.24,90.0,209.24 Q90.0,262.24,128.0,300.24 Z" />
 </vector>
