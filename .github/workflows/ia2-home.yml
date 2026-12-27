@@ -80,7 +80,7 @@ jobs:
             tasks+=(:app:testUniversalFossDebugUnitTest
               --tests '*.OpusShelfTest' --tests '*.SavedQueueCreditsTest' --tests '*.TopPicksTest' --tests '*.PickQueueTest' --tests '*.AppFontSelectionTest' --tests '*.FontMetadataParserTest'
               --tests '*.OpusAppearanceTest' --tests '*.LiquidModeTest' --tests '*.TopResultQueueTest' --tests '*.VerseSelectionTest'
-              --tests '*.PlayerLoopTest' --tests '*.HomeRowsTest' --tests '*.RoundFiveTest')
+              --tests '*.PlayerLoopTest' --tests '*.HomeRowsTest' --tests '*.RoundFiveTest' --tests '*.OpusUpdate04Test')
           fi
           ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" "${tasks[@]}" \
             -Pkotlin.daemon.jvmargs=-Xmx9g -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --max-workers=2 \

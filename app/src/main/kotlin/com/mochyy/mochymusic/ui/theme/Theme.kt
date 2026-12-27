@@ -52,8 +52,7 @@ internal fun rememberOpusAccent(): Color {
 
 
 // Active playback glyphs need a distinct colour beside white transport controls.
-internal val OpusAccentForeground: Color
-    @Composable @ReadOnlyComposable get() = OpusAccent
+internal val OpusAccentForeground = Color(0xFF65B9F2)
 
 // Keep Library neutral, including shared filters and the active song. The
 // player and sheets outside the destination retain the global appearance.
@@ -78,7 +77,7 @@ private fun opusScheme(dark: Boolean): ColorScheme {
     val line = if (dark) Color(0xFF2C2C2E) else Color(0xFFE5E5EA)
     val base = if (dark) darkColorScheme() else lightColorScheme()
     return base.copy(
-        primary = Color(0xFF65B9F2), onPrimary = Color.Black,
+        primary = OpusAccentForeground, onPrimary = Color.Black,
         primaryContainer = panel, onPrimaryContainer = foreground,
         secondary = secondaryInk, onSecondary = background,
         secondaryContainer = panel, onSecondaryContainer = foreground,
