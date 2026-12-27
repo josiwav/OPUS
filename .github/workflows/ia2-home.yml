@@ -85,7 +85,7 @@ jobs:
           tasks=(":app:compile${variant}FossDebugKotlin")
           if [[ $variant == Universal ]]; then
             tasks+=(:app:testUniversalFossDebugUnitTest
-              --tests '*.TopPicksTest' --tests '*.PickQueueTest' --tests '*.AppFontSelectionTest' --tests '*.FontMetadataParserTest'
+              --tests '*.OpusShelfTest' --tests '*.SavedQueueCreditsTest' --tests '*.TopPicksTest' --tests '*.PickQueueTest' --tests '*.AppFontSelectionTest' --tests '*.FontMetadataParserTest'
               --tests '*.OpusAppearanceTest' --tests '*.LiquidModeTest' --tests '*.TopResultQueueTest' --tests '*.VerseSelectionTest'
               :app:assembleUniversalFossDebug :app:assembleUniversalFossDebugAndroidTest)
           fi

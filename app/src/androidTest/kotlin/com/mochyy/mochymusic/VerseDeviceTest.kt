@@ -1,6 +1,15 @@
 package com.mochyy.mochymusic
 
 import android.graphics.BitmapFactory
+import com.mochyy.mochymusic.homepicks.*
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.*
+import com.mochyy.mochymusic.ui.player.PlayerMarquee
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
@@ -88,6 +97,73 @@ class VerseDeviceTest {
             }
         } finally {
             source.delete()
+        }
+    }
+
+    @Test fun renderEveryStationInBothFrames() {
+        val scope = CanvasDrawScope()
+        for (mood in TopPickMood.entries) {
+            val cache = EmblemCache()
+            for (h in listOf(216, 288)) {
+                val bitmap = android.graphics.Bitmap.createBitmap(216, h, android.graphics.Bitmap.Config.ARGB_8888)
+                val canvas = androidx.compose.ui.graphics.Canvas(bitmap.asImageBitmap())
+                for (phase in listOf(0f, .35f, .78f)) {
+                    scope.draw(androidx.compose.ui.unit.Density(2f), androidx.compose.ui.unit.LayoutDirection.Ltr,
+                        canvas, androidx.compose.ui.geometry.Size(216f, h.toFloat())) {
+                        drawMoodTile(mood, h == 216, phase, cache)
+                    }
+                    val pixels = IntArray(216 * h)
+                    bitmap.getPixels(pixels, 0, 216, 0, 0, 216, h)
+                    assertTrue("Missing drawing for $mood at $phase", pixels.count { it != pixels[0] } > 40)
+                }
+                bitmap.recycle()
+            }
+        }
+    }
+
+    @Test fun twoPlayerLinesCompleteIndependentTrips() {
+        assumeTrue(context.packageName.endsWith(".ia2home4"))
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        android.os.SystemClock.sleep(4500)
+        val positions = java.util.concurrent.atomic.AtomicIntegerArray(3)
+        inst.runOnMainSync {
+            val view = androidx.compose.ui.platform.ComposeView(activity)
+            view.setContent {
+                Column(Modifier.padding(top = 48.dp)) {
+                    // At 32 dp/s, 16 dp overflows twice while 192 dp is still travelling.
+                    listOf(116, 292, 48).forEachIndexed { i, width ->
+                        PlayerMarquee(i, Modifier.width(100.dp)) {
+                            Box(Modifier.width(width.dp).height(32.dp).onGloballyPositioned {
+                                positions.set(i, it.positionInRoot().x.toInt())
+                            })
+                        }
+                    }
+                }
+            }
+            activity.addContentView(view, android.view.ViewGroup.LayoutParams(-1, -1))
+        }
+        try {
+            var returns = 0
+            var departed = false
+            var previousLong = 0
+            val until = android.os.SystemClock.elapsedRealtime() + 14000
+            while (returns < 2 && android.os.SystemClock.elapsedRealtime() < until) {
+                android.os.SystemClock.sleep(50)
+                val long = positions.get(1)
+                if (positions.get(0) < -6) departed = true
+                if (departed && positions.get(0) == 0) {
+                    assertTrue("long line must continue moving", long < previousLong)
+                    previousLong = long
+                    departed = false
+                    returns++
+                }
+                assertEquals(0, positions.get(2))
+            }
+            assertEquals(2, returns)
+        } finally {
+            inst.runOnMainSync { activity.finish() }
         }
     }
 }

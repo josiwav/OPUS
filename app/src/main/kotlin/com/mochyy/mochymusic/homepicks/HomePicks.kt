@@ -9,12 +9,6 @@ import com.mochyy.mochymusic.utils.NotRecommended
 import com.mochyy.mochymusic.utils.dataStore
 import com.music.innertube.YouTube
 import com.music.innertube.models.*
-import com.music.innertube.pages.HomePage
-import java.io.File
-import java.security.MessageDigest
-import java.time.LocalDateTime
-import java.time.ZoneOffset
-import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -33,10 +27,6 @@ private data class Policy(
         return items.filterExplicit(explicit).filterVideoSongs(videos).filterYoutubeShorts(shorts)
             .filterAiGenerated(ai).filterNot { it.id in hidden }
     }
-
-    // Neither account identifiers nor credentials are written to the cache.
-    val key: String get() = MessageDigest.getInstance("SHA-256")
-        .digest(toString().toByteArray()).joinToString("") { "%02x".format(it) }
 }
 
 private fun Preferences.policy(): Policy {
@@ -129,3 +119,11 @@ internal class HomePicks(
         if (policies.first() != policy) emptyList() else policy.allow(songs)
     }
 }
+
+// A display adapter, not a ranker. Never mix a stale second feed into a non-empty one.
+internal fun opusShelf(
+    daily: List<YTItem>,
+    similar: () -> List<YTItem>,
+    home: () -> List<YTItem>,
+): Map<String, YTItem> = daily.ifEmpty(similar).ifEmpty(home)
+    .distinctBy { it.id }.take(10).associateBy { it.id }

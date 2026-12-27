@@ -74,7 +74,6 @@ fun SongShareHost() {
     key(song.id) { SongShareDialog(song, onDismiss = SongShare::close) }
 }
 
-// holding a lyric line: the same share, opening on the line picker with the held line flying in, and no link page
 @Composable
 private fun SongShareDialog(
     song: MediaMetadata,

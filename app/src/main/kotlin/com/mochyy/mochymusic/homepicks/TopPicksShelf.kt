@@ -87,7 +87,6 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.PathMeasure
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -620,15 +619,7 @@ private val DiscoveryInnerArrow = Color(0xFF3C1981).copy(alpha = 0.35f)
 
 // ---- Mood for You -------------------------------------------------------------
 
-/**
- * Apple Music's moods as they look now: a flat colour and one pale outline
- * emblem that moves. The seven Find Your Mood emblems are Apple's own — the
- * bolt strobes, the stones sway, the spiral unwinds, the star twists, the
- * rings ripple in, the dashed heart's dashes march and the heart beats, each
- * on the loop length of Apple's clip. Apple draws its other activities as
- * photographs, which this app can't use, so they get emblems in the same
- * hand instead.
- */
+/** OPUS emblems keep the BitChord palettes and motion periods. */
 private class MoodStyle(
     val background: Color,
     val stroke: Color,
@@ -756,21 +747,26 @@ private fun MoodArt(
     val loop = if (still) null else loopPhase(style.periodMs)
     val cache = remember(mood) { EmblemCache() }
     Canvas(if (still) modifier else modifier.then(RetainedArt)) {
-        drawRect(style.background)
-        val w = size.width
-        val h = size.height
-        val f = if (square) {
-            val side = w * 0.70f
-            Frame(left = (w - side) / 2f, top = (h - side) / 2f, side = side)
-        } else {
-            // Most of the card's width, but never down into the caption: the
-            // emblem keeps to the card's top two thirds whatever its proportions.
-            val side = minOf(w * 0.84f, h * 0.62f)
-            Frame(left = (w - side) / 2f, top = h * 0.37f - side / 2f, side = side)
-        }
-        val stroke = cache.stroke((if (square) 2.dp else 2.5.dp).toPx())
-        drawEmblem(mood, f, loop?.value ?: mood.stillPhase(), style.stroke, stroke, cache)
+        drawMoodTile(mood, square, loop?.value ?: mood.stillPhase(), cache)
     }
+}
+
+internal fun DrawScope.drawMoodTile(mood: TopPickMood, square: Boolean, phase: Float, cache: EmblemCache) {
+    val style = mood.style()
+    drawRect(style.background)
+    val w = size.width
+    val h = size.height
+    val f = if (square) {
+        val side = w * 0.70f
+        Frame(left = (w - side) / 2f, top = (h - side) / 2f, side = side)
+    } else {
+        // Most of the card's width, but never down into the caption: the
+        // emblem keeps to the card's top two thirds whatever its proportions.
+        val side = minOf(w * 0.84f, h * 0.62f)
+        Frame(left = (w - side) / 2f, top = h * 0.37f - side / 2f, side = side)
+    }
+    val stroke = cache.stroke((f.side * 0.035f).coerceIn(1.65.dp.toPx(), 4.dp.toPx()))
+    drawEmblem(mood, f, phase, style.stroke, stroke, cache)
 }
 
 /**
@@ -791,10 +787,10 @@ private val TAU = 2f * PI.toFloat()
 /**
  * One mood card's drawing state, kept across frames: the emblem's fixed
  * outline is built once per card size instead of on every frame of its loop
- * (the spiral alone is 320 points and a path measure), along with the stroke.
+ * along with the stroke and any path measure.
  * [scratch] is for the parts that genuinely change frame to frame.
  */
-private class EmblemCache {
+internal class EmblemCache {
     private var builtFor = Size.Unspecified
     private val outline = Path()
     val scratch = Path()
@@ -839,6 +835,15 @@ private fun DrawScope.drawEmblem(
     val side = f.side
     val path = cache.scratch
     val segment = cache.segment
+    // Two ink weights and a translucent fill, in the station's own colours.
+    val wash = color.copy(alpha = 0.20f)
+    val fine = stroke.width * 0.56f
+    fun mark(x: Float, y: Float, x2: Float, y2: Float) =
+        drawLine(color, f.at(x, y), f.at(x2, y2), fine, StrokeCap.Round)
+    fun ink(shape: Path) {
+        drawPath(shape, wash)
+        drawPath(shape, color, style = stroke)
+    }
     when (mood) {
         TopPickMood.ENERGY -> {
             val path = cache.outline(size) { bolt(it, f) }
@@ -850,7 +855,7 @@ private fun DrawScope.drawEmblem(
                 translate(left = side * 0.07f * flash) { drawPath(path, color.copy(alpha = 0.55f * flash), style = stroke) }
                 translate(left = -side * 0.05f * flash) { drawPath(path, color.copy(alpha = 0.35f * flash), style = stroke) }
             }
-            drawPath(path, color, style = stroke)
+            ink(path)
         }
         TopPickMood.RELAX -> {
             // Three stones, balanced and swaying a little out of step.
@@ -863,6 +868,11 @@ private fun DrawScope.drawEmblem(
                 val sway = wave(phase, index * 0.22f)
                 val center = Offset(f.x(0.5f + 0.015f * sway), f.y(cy))
                 rotate(degrees = 4f * sway, pivot = center) {
+                    val corner = Offset(center.x - side * width / 2f, center.y - side * height / 2f)
+                    val bounds = Size(side * width, side * height)
+                    drawOval(color.copy(alpha = 0.12f + index * 0.11f), corner, bounds)
+                    drawArc(color, 202f, 58f, false, corner + Offset(side * 0.045f, side * 0.045f),
+                        Size(bounds.width - side * 0.09f, bounds.height - side * 0.09f), style = Stroke(fine, cap = StrokeCap.Round))
                     drawOval(
                         color = color,
                         topLeft = Offset(center.x - side * width / 2f, center.y - side * height / 2f),
@@ -873,19 +883,20 @@ private fun DrawScope.drawEmblem(
             }
         }
         TopPickMood.FEELING_BLUE -> {
-            cache.outline(size, measured = true) { spiral(it, f) }
-            val length = cache.length
-            // Whole, then unwinding from the top, then drawn back in.
-            val from: Float
-            val to: Float
-            when {
-                phase < 0.35f -> { from = 0f; to = length }
-                phase < 0.8f -> { from = length * easeInOut((phase - 0.35f) / 0.45f); to = length }
-                else -> { from = 0f; to = length * easeInOut((phase - 0.8f) / 0.2f) }
+            // A rain cloud with three descending strokes, always readable at rest.
+            val cloud = cache.outline(size) { out ->
+                out.moveTo(f.x(.24f), f.y(.6f))
+                out.cubicTo(f.x(-.02f), f.y(.6f), f.x(-.02f), f.y(.25f), f.x(.25f), f.y(.26f))
+                out.cubicTo(f.x(.32f), f.y(-.04f), f.x(.73f), f.y(.02f), f.x(.74f), f.y(.28f))
+                out.cubicTo(f.x(1.02f), f.y(.23f), f.x(1.03f), f.y(.6f), f.x(.78f), f.y(.6f))
+                out.close()
             }
-            segment.reset()
-            if (to > from) cache.measure.getSegment(from, to, segment, true)
-            drawPath(segment, color, style = stroke)
+            ink(cloud)
+            repeat(3) { k ->
+                val y = .69f + .055f * wave(phase, k * .33f)
+                val x = .35f + k * .18f
+                drawLine(color, f.at(x, y), f.at(x - .07f, y + if (k == 1) .23f else .15f), stroke.width, StrokeCap.Round)
+            }
         }
         TopPickMood.FEEL_GOOD -> {
             val path = cache.outline(size) { star(it, f) }
@@ -893,9 +904,10 @@ private fun DrawScope.drawEmblem(
             withTransform({
                 rotate(8f * wave(phase, 0f), f.center)
                 scale(pulse, pulse, f.center)
-            }) { drawPath(path, color, style = stroke) }
+            }) { ink(path) }
         }
         TopPickMood.FOCUS -> {
+            drawCircle(color, side * .045f, f.center)
             // Rings drawn in toward the centre: each one shrinks, the innermost
             // fades away and a new one fades in at the edge.
             for (i in 0 until 4) {
@@ -904,19 +916,27 @@ private fun DrawScope.drawEmblem(
             }
         }
         TopPickMood.HEARTBREAK -> {
-            val path = cache.outline(size) { heart(it, f) }
-            val dash = side * 0.075f
-            val gap = side * 0.055f
-            drawPath(
-                path,
-                color,
-                style = Stroke(
-                    width = stroke.width,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, gap), -phase * (dash + gap) * 2f),
-                ),
-            )
+            // The two edges of the fracture move apart, without a dashed contour.
+            val half = cache.outline(size) { out ->
+                out.moveTo(f.x(.50f), f.y(.22f))
+                out.cubicTo(f.x(.27f), f.y(-.14f), f.x(-.08f), f.y(.20f), f.x(.14f), f.y(.49f))
+                out.lineTo(f.x(.5f), f.y(.91f))
+                out.lineTo(f.x(.42f), f.y(.58f))
+                out.lineTo(f.x(.55f), f.y(.47f))
+                out.lineTo(f.x(.44f), f.y(.37f))
+                out.close()
+            }
+            val gap = .035f + .016f * wave(phase, 0f)
+            translate(left = -gap * side) { ink(half) }
+            path.reset()
+            path.moveTo(f.x(.5f), f.y(.22f))
+            path.cubicTo(f.x(.73f), f.y(-.14f), f.x(1.08f), f.y(.20f), f.x(.86f), f.y(.49f))
+            path.lineTo(f.x(.50f), f.y(.91f))
+            path.lineTo(f.x(.42f), f.y(.58f))
+            path.lineTo(f.x(.55f), f.y(.47f))
+            path.lineTo(f.x(.44f), f.y(.37f))
+            path.close()
+            translate(left = gap * side) { ink(path) }
         }
         TopPickMood.LOVE -> {
             val path = cache.outline(size) { heart(it, f) }
@@ -926,10 +946,10 @@ private fun DrawScope.drawEmblem(
                 return exp(-d * d)
             }
             val beat = 1f + 0.07f * (bump(0.15f) + 0.7f * bump(0.38f))
-            scale(beat, beat, f.center) { drawPath(path, color, style = stroke) }
+            scale(beat, beat, f.center) { ink(path) }
         }
         TopPickMood.AFTER_HOURS -> {
-            drawPath(cache.outline(size) { crescent(it, f, 0.42f, 0.52f, 0.34f) }, color, style = stroke)
+            ink(cache.outline(size) { crescent(it, f, 0.42f, 0.52f, 0.34f) })
             listOf(Triple(0.80f, 0.22f, 0.07f), Triple(0.86f, 0.58f, 0.05f), Triple(0.68f, 0.82f, 0.04f))
                 .forEachIndexed { index, (x, y, r) ->
                     val twinkle = 0.25f + 0.75f * (0.5f + 0.5f * wave(phase, index / 3f))
@@ -938,6 +958,7 @@ private fun DrawScope.drawEmblem(
                 }
         }
         TopPickMood.ALONE_TIME -> {
+            drawCircle(wash, side * .09f, f.at(.5f,.55f))
             // A drop's ripples spreading out across still water.
             val center = f.at(0.5f, 0.55f)
             for (i in 0 until 4) {
@@ -952,6 +973,7 @@ private fun DrawScope.drawEmblem(
             }
         }
         TopPickMood.CHILL -> {
+            drawCircle(color, side * .082f, f.at(.7f,.135f))
             // Three waves rolling slowly sideways.
             clipRect(f.left, f.top, f.x(1f), f.y(1f)) {
                 listOf(0.32f, 0.5f, 0.68f).forEachIndexed { row, y ->
@@ -966,6 +988,12 @@ private fun DrawScope.drawEmblem(
             }
         }
         TopPickMood.COMMUTING -> {
+            path.reset()
+            path.moveTo(f.x(.06f),f.y(.95f))
+            path.lineTo(f.x(.44f),f.y(.14f))
+            path.lineTo(f.x(.56f),f.y(.14f))
+            path.lineTo(f.x(.94f),f.y(.95f))
+            drawPath(path, wash)
             // A road to the horizon, its centre line rushing toward you.
             drawLine(color, f.at(0.06f, 0.95f), f.at(0.44f, 0.14f), stroke.width, StrokeCap.Round)
             drawLine(color, f.at(0.94f, 0.95f), f.at(0.56f, 0.14f), stroke.width, StrokeCap.Round)
@@ -981,7 +1009,8 @@ private fun DrawScope.drawEmblem(
             // A bowl with steam curling up off it.
             path.reset()
             path.arcTo(Rect(f.x(0.12f), f.y(0.25f), f.x(0.88f), f.y(0.95f)), 0f, 180f, true)
-            drawPath(path, color, style = stroke)
+            ink(path)
+            mark(.39f,.98f,.61f,.98f)
             drawLine(color, f.at(0.05f, 0.6f), f.at(0.95f, 0.6f), stroke.width, StrokeCap.Round)
             listOf(0.36f, 0.5f, 0.64f).forEachIndexed { index, x ->
                 val rise = (phase + index / 3f) % 1f
@@ -1000,6 +1029,7 @@ private fun DrawScope.drawEmblem(
             val horizon = 0.62f
             val sink = 0.1f * (0.5f - 0.5f * cos(TAU * phase))
             clipRect(f.left - side, f.top - side, f.x(2f), f.y(horizon)) {
+                drawCircle(wash, side * .26f, f.at(.5f, horizon - .02f + sink))
                 drawCircle(color, radius = side * 0.26f, center = f.at(0.5f, horizon - 0.02f + sink), style = stroke)
             }
             drawLine(color, f.at(0.04f, horizon), f.at(0.96f, horizon), stroke.width, StrokeCap.Round)
@@ -1012,7 +1042,7 @@ private fun DrawScope.drawEmblem(
                 listOf(0f to 0.55f, 0.28f to 0.55f, 0.36f to 0.42f, 0.44f to 0.76f, 0.52f to 0.18f, 0.6f to 0.84f, 0.67f to 0.55f, 1f to 0.55f)
                     .forEachIndexed { index, (x, y) -> if (index == 0) out.moveTo(f.x(x), f.y(y)) else out.lineTo(f.x(x), f.y(y)) }
             }
-            drawPath(trace, color.copy(alpha = 0.3f), style = stroke)
+            drawPath(trace, color.copy(alpha = 0.62f), style = stroke)
             val length = cache.length
             val head = phase * 1.4f * length
             segment.reset()
@@ -1020,18 +1050,20 @@ private fun DrawScope.drawEmblem(
             drawPath(segment, color, style = stroke)
         }
         TopPickMood.GAMING -> {
-            // Squares inside squares, turning against each other.
-            listOf(0.9f, 0.62f, 0.34f).forEachIndexed { index, size ->
-                val turn = (if (index % 2 == 0) 1f else -1f) * phase * 90f
-                rotate(turn, f.center) {
-                    drawRect(
-                        color,
-                        topLeft = f.at(0.5f - size / 2f, 0.5f - size / 2f),
-                        size = Size(side * size, side * size),
-                        style = stroke,
-                    )
-                }
+            val pad = cache.outline(size) { out ->
+                out.moveTo(f.x(.28f),f.y(.22f))
+                out.lineTo(f.x(.72f),f.y(.22f))
+                out.cubicTo(f.x(.94f),f.y(.22f),f.x(1.05f),f.y(.86f),f.x(.85f),f.y(.82f))
+                out.lineTo(f.x(.67f),f.y(.65f))
+                out.lineTo(f.x(.33f),f.y(.65f))
+                out.lineTo(f.x(.15f),f.y(.82f))
+                out.cubicTo(f.x(-.05f),f.y(.86f),f.x(.06f),f.y(.22f),f.x(.28f),f.y(.22f))
             }
+            ink(pad)
+            mark(.21f,.44f,.4f,.44f)
+            mark(.305f,.345f,.305f,.535f)
+            drawCircle(color, side * .048f, f.at(.64f,.48f))
+            drawCircle(color, side * (.046f + .012f * wave(phase,0f)), f.at(.76f,.38f))
         }
         TopPickMood.HOME -> {
             val house = cache.outline(size) { out ->
@@ -1039,7 +1071,7 @@ private fun DrawScope.drawEmblem(
                     .forEachIndexed { index, (x, y) -> if (index == 0) out.moveTo(f.x(x), f.y(y)) else out.lineTo(f.x(x), f.y(y)) }
                 out.close()
             }
-            drawPath(house, color, style = stroke)
+            ink(house)
             drawRect(color, topLeft = f.at(0.41f, 0.66f), size = Size(side * 0.18f, side * 0.26f), style = stroke)
             // A lamp coming on and off in the window.
             val glow = 0.5f + 0.5f * wave(phase, 0f)
@@ -1051,6 +1083,7 @@ private fun DrawScope.drawEmblem(
             val horizon = 0.72f
             val sun = f.at(0.5f, horizon - 0.03f - 0.05f * (0.5f + 0.5f * wave(phase, 0f)))
             clipRect(f.left - side, f.top - side, f.x(2f), f.y(horizon)) {
+                drawCircle(wash, side * .2f, sun)
                 drawCircle(color, radius = side * 0.2f, center = sun, style = stroke)
                 for (k in 0 until 9) {
                     val angle = PI.toFloat() + (k + 0.5f) * PI.toFloat() / 9f + phase * 0.35f
@@ -1070,6 +1103,7 @@ private fun DrawScope.drawEmblem(
                 path.moveTo(f.x(0.22f), f.y(y + 0.17f))
                 path.lineTo(f.x(0.5f), f.y(y))
                 path.lineTo(f.x(0.78f), f.y(y + 0.17f))
+                drawPath(path, wash.copy(alpha = .24f * sin(PI.toFloat() * u)))
                 drawPath(path, color.copy(alpha = sin(PI.toFloat() * u)), style = stroke)
             }
         }
@@ -1078,7 +1112,7 @@ private fun DrawScope.drawEmblem(
                 listOf(0.02f to 0.86f, 0.36f to 0.36f, 0.55f to 0.62f, 0.7f to 0.44f, 0.98f to 0.86f)
                     .forEachIndexed { index, (x, y) -> if (index == 0) out.moveTo(f.x(x), f.y(y)) else out.lineTo(f.x(x), f.y(y)) }
             }
-            drawPath(ridge, color, style = stroke)
+            ink(ridge)
             drawLine(color, f.at(0.02f, 0.86f), f.at(0.98f, 0.86f), stroke.width, StrokeCap.Round)
             drawCircle(color, radius = side * 0.09f, center = f.at(0.78f + 0.02f * wave(phase, 0.25f), 0.2f + 0.02f * wave(phase, 0f)), style = stroke)
         }
@@ -1094,10 +1128,13 @@ private fun DrawScope.drawEmblem(
                 withTransform({
                     rotate(spin, f.at(x, y))
                     scale(pop, pop, f.at(x, y))
-                }) { drawPath(path, color, style = stroke) }
+                }) { ink(path) }
             }
         }
         TopPickMood.SLEEP -> {
+            sparkle(path, f.at(.65f,.17f), side * .09f)
+            ink(path)
+            drawCircle(color, side * .026f, f.at(.42f,.25f))
             // A closed eye, breathing.
             val breath = 1f + 0.04f * wave(phase, 0f)
             scale(breath, breath, f.center) {
@@ -1115,10 +1152,13 @@ private fun DrawScope.drawEmblem(
         TopPickMood.SOCIAL -> {
             // Two circles drifting together and apart.
             val gap = 0.12f + 0.07f * wave(phase, 0f)
+            drawCircle(wash, side * .27f, f.at(.5f - gap,.5f))
+            drawCircle(wash, side * .27f, f.at(.5f + gap,.5f))
             drawCircle(color, radius = side * 0.27f, center = f.at(0.5f - gap, 0.5f), style = stroke)
             drawCircle(color, radius = side * 0.27f, center = f.at(0.5f + gap, 0.5f), style = stroke)
         }
         TopPickMood.SPORTS -> {
+            drawCircle(wash, side * .44f, f.center)
             // A ball, spinning.
             val r = side * 0.44f
             drawCircle(color, radius = r, center = f.center, style = stroke)
@@ -1132,6 +1172,7 @@ private fun DrawScope.drawEmblem(
             }
         }
         TopPickMood.SUMMERTIME -> {
+            drawCircle(wash, side * .22f, f.center)
             drawCircle(color, radius = side * 0.22f, center = f.center, style = stroke)
             rotate(phase * 30f, f.center) {
                 for (k in 0 until 12) {
@@ -1147,6 +1188,7 @@ private fun DrawScope.drawEmblem(
             }
         }
         TopPickMood.HOLIDAY -> {
+            drawCircle(wash, side * .13f, f.center)
             // A snowflake, turning.
             rotate(phase * 60f, f.center) {
                 for (k in 0 until 6) {
@@ -1165,6 +1207,7 @@ private fun DrawScope.drawEmblem(
             }
         }
         TopPickMood.WEEKEND -> {
+            drawCircle(wash, side * .16f, f.center)
             // A record spinning.
             drawCircle(color, radius = side * 0.46f, center = f.center, style = stroke)
             drawCircle(color, radius = side * 0.16f, center = f.center, style = stroke)
@@ -1187,11 +1230,12 @@ private fun DrawScope.drawEmblem(
                     path.moveTo(base.x, base.y)
                     path.quadraticTo(f.x(0.66f), f.y(0.52f), f.x(0.5f), f.y(0.14f + (1f - open) * 0.3f))
                     path.quadraticTo(f.x(0.34f), f.y(0.52f), base.x, base.y)
-                    drawPath(path, color, style = stroke)
+                    ink(path)
                 }
             }
         }
         TopPickMood.WORK -> {
+            drawRect(wash, f.at(.16f,.18f), Size(side * .68f, side * .48f))
             // A laptop, a line of text being typed and the cursor blinking.
             drawRoundRect(
                 color,
@@ -1286,22 +1330,6 @@ private fun heart(path: Path, f: Frame) {
     path.arcTo(Rect(f.x(0.28f - r), f.y(0.30f - r), f.x(0.28f + r), f.y(0.30f + r)), 135f, 195f, false)
     path.arcTo(Rect(f.x(0.72f - r), f.y(0.30f - r), f.x(0.72f + r), f.y(0.30f + r)), 210f, 195f, false)
     path.close()
-}
-
-/** A coil that narrows as it falls, like Apple's Feeling Blue twister. */
-private fun spiral(path: Path, f: Frame) {
-    val turns = 5.5f
-    val steps = 320
-    path.reset()
-    for (k in 0..steps) {
-        val t = k.toFloat() / steps
-        val angle = PI.toFloat() + t * turns * TAU
-        val rx = 0.38f * (1f - 0.72f * t)
-        val ry = 0.075f * (1f - 0.55f * t)
-        val x = f.x(0.5f + rx * cos(angle))
-        val y = f.y(0.10f + 0.78f * t + ry * sin(angle))
-        if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
-    }
 }
 
 // ---- Find Your Mood -----------------------------------------------------------

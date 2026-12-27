@@ -61,10 +61,11 @@ for attempt in 1 2; do
   adb shell am force-stop "$pkg"
 done
 adb install -t "$(find probe -name '*.apk' -print -quit)"
+adb shell settings put global animator_duration_scale 1
 adb shell am instrument -w -e class com.mochyy.mochymusic.VerseDeviceTest \
   "$pkg.test/androidx.test.runner.AndroidJUnitRunner" | tee "$RUNNER_TEMP/verse-results"
-if ! grep -q 'OK (3 tests)' "$RUNNER_TEMP/verse-results"; then
+if ! grep -q 'OK (5 tests)' "$RUNNER_TEMP/verse-results"; then
   grep -E 'Tests run:|Exception|Error|VerseDeviceTest|Caused by|INSTRUMENTATION' "$RUNNER_TEMP/verse-results" | head -25 | cut -c1-220 | sed 's/^/::error::/' || true
   exit 1
 fi
-echo "::notice::SF Pro fonts and switching, PNG story/card, MP4 with local silent WAV passed on Android 14"
+echo "::notice::Independent scroll, mood art, SF Pro fonts and switching, PNG story/card, MP4 with local silent WAV passed on Android 14"

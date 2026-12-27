@@ -537,3 +537,4 @@ private const val CLIP_SCRIM = 0.4f
 
 /** About the blur the export draws, at the preview's size. */
 private val PREVIEW_BLUR = 10.dp
+private val PlainFill = Color.White.copy(alpha = 0.10f)

@@ -776,10 +776,11 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     // Preserve OPUS ordering and sparse-feed fallback. The shelf only supplies the artwork.
     val recommendations = remember(dailyDiscover, similarRecommendations, homePage) {
-        dailyDiscover.orEmpty().map { it.recommendation }
-            .ifEmpty { similarRecommendations.orEmpty().flatMap { it.items } }
-            .ifEmpty { homePage?.sections.orEmpty().flatMap { it.items } }
-            .distinctBy { it.id }.take(10).associateBy { it.id }
+        com.mochyy.mochymusic.homepicks.opusShelf(
+            dailyDiscover.orEmpty().map { it.recommendation },
+            { similarRecommendations.orEmpty().flatMap { it.items } },
+            { homePage?.sections.orEmpty().flatMap { it.items } },
+        )
     }
     val picks = remember(recommendations) {
         recommendations.values.map { item ->
