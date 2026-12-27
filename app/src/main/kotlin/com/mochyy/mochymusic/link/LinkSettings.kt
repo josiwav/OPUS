@@ -81,6 +81,7 @@ internal class LinkSettings(context: Context) {
                     CrossmixMode.AUTO_CROSSFADE.name to context.getString(R.string.link_transition_auto),
                     CrossmixMode.MANUAL_CROSSFADE.name to context.getString(R.string.link_transition_manual),
                     CrossmixMode.CROSSMIX.name to context.getString(R.string.link_transition_crossmix),
+                    CrossmixMode.AUTOMIX.name to context.getString(R.string.transition_automix),
                 )
             },
             read = { prefs, _ -> transitionOf(prefs).name },

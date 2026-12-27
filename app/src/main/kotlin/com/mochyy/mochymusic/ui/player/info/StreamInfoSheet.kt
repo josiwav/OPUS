@@ -213,6 +213,7 @@ private fun rememberStatCards(service: MusicService, mediaId: String, durationMs
 
     val transitions = when (runCatching { CrossmixMode.valueOf(crossmixMode) }.getOrNull()) {
         CrossmixMode.CROSSMIX -> stringResource(R.string.pc_stat_crossmix)
+        CrossmixMode.AUTOMIX -> stringResource(R.string.transition_automix)
         CrossmixMode.AUTO_CROSSFADE, CrossmixMode.MANUAL_CROSSFADE -> stringResource(R.string.pc_stat_crossfade)
         else -> null
     }

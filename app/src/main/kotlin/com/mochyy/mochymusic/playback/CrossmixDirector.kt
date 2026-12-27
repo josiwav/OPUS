@@ -68,6 +68,12 @@ class CrossmixDirector(
         fun crossmixBlocker(hasCustomTransition: Boolean = false): String?
         /** user-crafted Mix It transition for this pair in the active playlist, or null if unconfigured */
         fun customTransition(outMediaId: String, inMediaId: String): PlaylistTransition? = null
+        fun usesAutomix(): Boolean = false
+        suspend fun planAutomix(
+            outgoing: MediaItem, incoming: MediaItem, durationMs: Long,
+            outAlbum: String?, inAlbum: String?, minStartMs: Double,
+            analysisBudgetMs: Long, tempoMatch: Boolean,
+        ): CrossmixPlan? = null
         fun nextIndex(): Int
         /** the song after [index] in the current play order, for pre-warming chained custom transitions */
         fun nextIndexAfter(index: Int): Int = C.INDEX_UNSET
@@ -299,97 +305,26 @@ class CrossmixDirector(
             }
         }
 
-        val startedAt = System.currentTimeMillis()
-        // lyrics come over the network while the audio is analysed (only needed for auto planning)
-        val outLyrics = if (custom == null) scope.async { host.lyrics(item) } else null
-        val inLyrics = if (custom == null) scope.async { host.lyrics(next) } else null
-        var plan = try {
-            val inNeedsWholeTrack = custom != null && custom.inStartMs > 110_000L
-            val (outAnalysis, inAnalysis) = if (custom != null) {
-                // Custom transitions must never blow past outStartMs waiting on slow network decoding:
-                // read disk cache fast or bound the analysis wait by the remaining runway before outStartMs.
-                val budgetMs = customAnalysisBudgetMs(
-                    outStartMs = custom.outStartMs,
-                    currentPositionMs = outgoing.currentPosition,
-                    speed = outgoing.playbackParameters.speed,
-                    testJump = testJump,
-                )
-                val cachedOut = analyses.cached(item.mediaId)?.takeIf { it.complete }
-                val cachedIn = analyses.cached(next.mediaId)?.takeIf { !inNeedsWholeTrack || it.complete }
-                if (cachedOut != null && cachedIn != null) {
-                    cachedOut to cachedIn
-                } else {
-                    coroutineScope {
-                        val outJob = async {
-                            cachedOut
-                                ?: (if (budgetMs > 0L) withTimeoutOrNull(budgetMs) { analyses.analyze(item, wholeTrack = true) } else null)
-                                ?: withContext(Dispatchers.IO) { analyses.cachedFromDisk(item.mediaId) }
-                        }
-                        val inJob = async {
-                            cachedIn
-                                ?: (if (budgetMs > 0L) withTimeoutOrNull(budgetMs) { analyses.analyze(next, wholeTrack = inNeedsWholeTrack) } else null)
-                                ?: withContext(Dispatchers.IO) { analyses.cachedFromDisk(next.mediaId) }
-                        }
-                        outJob.await() to inJob.await()
-                    }
-                }
-            } else {
-                coroutineScope {
-                    val outJob = async { analyses.analyze(item, wholeTrack = true) }
-                    val inJob = async { analyses.analyze(next, wholeTrack = false) }
-                    outJob.await() to inJob.await()
-                }
+        val planAutomix = custom == null && host.usesAutomix()
+        var plan = if (planAutomix) {
+            val roomMs = durationMs - outgoing.currentPosition
+            val speed = outgoing.playbackParameters.speed.coerceAtLeast(0.25f)
+            // Analysis never holds up transport. Leave a window for buffering and a fallback blend.
+            val budgetMs = if (testJump) 45_000L else
+                (roomMs / speed - ArmLeadMs - 20_000).toLong().coerceIn(0L, 45_000L)
+            host.planAutomix(
+                item, next, durationMs, host.albumOf(outgoing.currentMediaItemIndex), host.albumOf(nextIndex),
+                if (testJump) 0.0 else outgoing.currentPosition + MinArmLeadMs * speed + 500,
+                budgetMs, !trackSpeedRefused && baseTempoCanStretch(),
+            ) ?: run {
+                report("AutoMix · playing straight through", quietWhileMixing = true)
+                return
             }
-            val took = (System.currentTimeMillis() - startedAt) / 1_000f
-            android.util.Log.i(
-                Tag,
-                "analysed in %.1f s: this %s bpm (%.2f), next %s bpm (%.2f)".format(
-                    took, outAnalysis?.bpm?.let { "%.1f".format(it) } ?: "?", outAnalysis?.bpmConfidence ?: 0f,
-                    inAnalysis?.bpm?.let { "%.1f".format(it) } ?: "?", inAnalysis?.bpmConfidence ?: 0f,
-                ) + (analyses.lastFailure(item.mediaId)?.let { " · this failed: $it" } ?: "") +
-                    (analyses.lastFailure(next.mediaId)?.let { " · next failed: $it" } ?: ""),
-            )
-
-            if (custom != null) {
-                withContext(Dispatchers.Default) {
-                    MixItPlanner.buildPlan(
-                        transition = custom,
-                        outDurationMs = durationMs,
-                        inDurationMs = inAnalysis?.analyzedMs?.takeIf { inAnalysis.complete } ?: 0L,
-                        outAnalysis = outAnalysis,
-                        inAnalysis = inAnalysis,
-                    )
-                }
-            } else {
-                // an album that runs straight from one track into the next is already continuous: any
-                // mix would only break it, so it plays gapless as recorded
-                val album = host.albumOf(outgoing.currentMediaItemIndex)
-                val tail = outAnalysis?.takeIf { it.complete }?.let { durationMs - it.trailingSilenceStartMs }
-                if (preserveBoundary(album, host.albumOf(nextIndex), tail, inAnalysis?.leadingSilenceEndMs)) {
-                    report("Continuous album: playing straight through", quietWhileMixing = true)
-                    return
-                }
-
-                val outText = outLyrics?.await()
-                val inText = inLyrics?.await()
-                val settings = plannerSettings()
-                android.util.Log.i(
-                    Tag,
-                    "voices from: this ${voiceSource(outText, outAnalysis)}, next ${voiceSource(inText, inAnalysis)}; settings $settings",
-                )
-                // a few thousand candidate mixes are scored, so off the main thread
-                withContext(Dispatchers.Default) {
-                    CrossmixPlanner.plan(
-                        outgoing = CrossmixTrackInput(item.mediaId, durationMs, outAnalysis, outText),
-                        incoming = CrossmixTrackInput(next.mediaId, 0L, inAnalysis, inText),
-                        settings = settings,
-                    )
-                }
-            }
-        } finally {
-            outLyrics?.cancel()
-            inLyrics?.cancel()
+        } else {
+            planCrossmix(outgoing, item, next, nextIndex, durationMs, testJump, custom) ?: return
         }
+        if (!stillCurrent(outgoing, item)) return
+
         // Preserve the listener's true speed/pitch across chained transitions (T1 -> T2 -> ...)
         // instead of reading T1's temporarily beat-matched incoming speed as the user's base.
         val base = running?.base ?: userBaseParameters ?: host.baseParameters().also { userBaseParameters = it }
@@ -400,7 +335,7 @@ class CrossmixDirector(
         val settings = host.settings()
         report(
             "${plan.displayLabel} at ${clock(plan.outStartMs.toDouble())}" +
-                (if (custom != null) ", Mix It" else if (settings.style != null && plan.style == settings.style) ", your pick" else "") +
+                (if (custom != null) ", Mix It" else if (!planAutomix && settings.style != null && plan.style == settings.style) ", your pick" else "") +
                 (if (plan.beatMatched) ", beat-matched" else "") +
                 (if (plan.yieldAmount > 0f) ", voices kept apart" else "") +
                 (if (plan.inCueMs > 1_000) ", landing on ${clock(plan.inCueMs.toDouble())} of the next" else ""),
@@ -464,6 +399,106 @@ class CrossmixDirector(
         } finally {
             // called off at any point before the mix took this song over: it plays on at the listener's own speed
             if (running?.outgoing !== outgoing) restoreSpeed()
+        }
+    }
+
+    private fun baseTempoCanStretch(): Boolean =
+        (running?.base ?: userBaseParameters ?: host.baseParameters()).speed in 0.57f..1.78f
+
+    private suspend fun planCrossmix(
+        outgoing: ExoPlayer, item: MediaItem, next: MediaItem, nextIndex: Int,
+        durationMs: Long, testJump: Boolean, custom: PlaylistTransition?,
+    ): CrossmixPlan? {
+        val startedAt = System.currentTimeMillis()
+        // lyrics come over the network while the audio is analysed (only needed for auto planning)
+        val outLyrics = if (custom == null) scope.async { host.lyrics(item) } else null
+        val inLyrics = if (custom == null) scope.async { host.lyrics(next) } else null
+        return try {
+            val inNeedsWholeTrack = custom != null && custom.inStartMs > 110_000L
+            val (outAnalysis, inAnalysis) = if (custom != null) {
+                // Custom transitions must never blow past outStartMs waiting on slow network decoding:
+                // read disk cache fast or bound the analysis wait by the remaining runway before outStartMs.
+                val budgetMs = customAnalysisBudgetMs(
+                    outStartMs = custom.outStartMs,
+                    currentPositionMs = outgoing.currentPosition,
+                    speed = outgoing.playbackParameters.speed,
+                    testJump = testJump,
+                )
+                val cachedOut = analyses.cached(item.mediaId)?.takeIf { it.complete }
+                val cachedIn = analyses.cached(next.mediaId)?.takeIf { !inNeedsWholeTrack || it.complete }
+                if (cachedOut != null && cachedIn != null) {
+                    cachedOut to cachedIn
+                } else {
+                    coroutineScope {
+                        val outJob = async {
+                            cachedOut
+                                ?: (if (budgetMs > 0L) withTimeoutOrNull(budgetMs) { analyses.analyze(item, wholeTrack = true) } else null)
+                                ?: withContext(Dispatchers.IO) { analyses.cachedFromDisk(item.mediaId) }
+                        }
+                        val inJob = async {
+                            cachedIn
+                                ?: (if (budgetMs > 0L) withTimeoutOrNull(budgetMs) { analyses.analyze(next, wholeTrack = inNeedsWholeTrack) } else null)
+                                ?: withContext(Dispatchers.IO) { analyses.cachedFromDisk(next.mediaId) }
+                        }
+                        outJob.await() to inJob.await()
+                    }
+                }
+            } else {
+                coroutineScope {
+                    val outJob = async { analyses.analyze(item, wholeTrack = true) }
+                    val inJob = async { analyses.analyze(next, wholeTrack = false) }
+                    outJob.await() to inJob.await()
+                }
+            }
+            val took = (System.currentTimeMillis() - startedAt) / 1_000f
+            android.util.Log.i(
+                Tag,
+                "analysed in %.1f s: this %s bpm (%.2f), next %s bpm (%.2f)".format(
+                    took, outAnalysis?.bpm?.let { "%.1f".format(it) } ?: "?", outAnalysis?.bpmConfidence ?: 0f,
+                    inAnalysis?.bpm?.let { "%.1f".format(it) } ?: "?", inAnalysis?.bpmConfidence ?: 0f,
+                ) + (analyses.lastFailure(item.mediaId)?.let { " · this failed: $it" } ?: "") +
+                    (analyses.lastFailure(next.mediaId)?.let { " · next failed: $it" } ?: ""),
+            )
+
+            if (custom != null) {
+                withContext(Dispatchers.Default) {
+                    MixItPlanner.buildPlan(
+                        transition = custom,
+                        outDurationMs = durationMs,
+                        inDurationMs = inAnalysis?.analyzedMs?.takeIf { inAnalysis.complete } ?: 0L,
+                        outAnalysis = outAnalysis,
+                        inAnalysis = inAnalysis,
+                    )
+                }
+            } else {
+                // an album that runs straight from one track into the next is already continuous: any
+                // mix would only break it, so it plays gapless as recorded
+                val album = host.albumOf(outgoing.currentMediaItemIndex)
+                val tail = outAnalysis?.takeIf { it.complete }?.let { durationMs - it.trailingSilenceStartMs }
+                if (preserveBoundary(album, host.albumOf(nextIndex), tail, inAnalysis?.leadingSilenceEndMs)) {
+                    report("Continuous album: playing straight through", quietWhileMixing = true)
+                    return null
+                }
+
+                val outText = outLyrics?.await()
+                val inText = inLyrics?.await()
+                val settings = plannerSettings()
+                android.util.Log.i(
+                    Tag,
+                    "voices from: this ${voiceSource(outText, outAnalysis)}, next ${voiceSource(inText, inAnalysis)}; settings $settings",
+                )
+                // a few thousand candidate mixes are scored, so off the main thread
+                withContext(Dispatchers.Default) {
+                    CrossmixPlanner.plan(
+                        outgoing = CrossmixTrackInput(item.mediaId, durationMs, outAnalysis, outText),
+                        incoming = CrossmixTrackInput(next.mediaId, 0L, inAnalysis, inText),
+                        settings = settings,
+                    )
+                }
+            }
+        } finally {
+            outLyrics?.cancel()
+            inLyrics?.cancel()
         }
     }
 
@@ -620,7 +655,8 @@ class CrossmixDirector(
         // off any previous transition T1: keeps T1 undisturbed up to T2's exact boundary and stops
         // pausing while armed from shifting outProcessor's calibration clock.
         val estimatedPlayAt = computePlayAtMs(effectivePlan, initialDelayMs, startLatencyMs, base.speed, outProcessor.currentDelayMs)
-        if (!waitForOutgoing(outgoing, item, estimatedPlayAt - ArmOutBeforePlayMs, requirePlaying = true)) {
+        val armAt = if (effectivePlan.automix == null) estimatedPlayAt else min(estimatedPlayAt, effectivePlan.outStartMs.toDouble())
+        if (!waitForOutgoing(outgoing, item, armAt - ArmOutBeforePlayMs, requirePlaying = true)) {
             return giveUp(incoming)
         }
 
@@ -886,6 +922,7 @@ class CrossmixDirector(
             yieldAmount = plan.yieldAmount,
             swapBeat = plan.effectiveSwapBeat,
             mixIt = plan.mixIt,
+            automix = plan.automix,
         )
 
     private fun stillCurrent(player: ExoPlayer, item: MediaItem): Boolean =

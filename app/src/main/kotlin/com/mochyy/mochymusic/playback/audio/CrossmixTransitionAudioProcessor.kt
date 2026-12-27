@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.playback.audio
 
+import com.mochyy.mochymusic.automix.AutomixBlend
+import com.music.bitchord.playback.TransitionFilter
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
@@ -72,6 +74,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         val transportLengthMs: Float = 0f,
         // user-crafted Mix It transition curves and per-track effects
         val mixIt: MixItSpec? = null,
+        val automix: AutomixBlend? = null,
     )
 
     private class ArmedScript(
@@ -353,6 +356,8 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
         private var echoLowR = 0f
 
         private val reverb = Reverb()
+        private val automixFilter = TransitionFilter()
+        private var automixEchoActive = false
         private val highPassL = Svf(); private val highPassR = Svf()
         private val lowPassL = Svf(); private val lowPassR = Svf()
         private val bandLowL = Svf(); private val bandLowR = Svf()
@@ -417,6 +422,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             val flangerFrames = (sampleRate * 0.02f).toInt() + 4
             flangerL = FloatArray(flangerFrames); flangerR = FloatArray(flangerFrames)
             reverb.setup(sampleRate)
+            automixFilter.configure(2, sampleRate)
             clearState()
         }
 
@@ -426,6 +432,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             echoL = FloatArray(0); echoR = FloatArray(0)
             flangerL = FloatArray(0); flangerR = FloatArray(0)
             reverb.release()
+            automixFilter.reset()
         }
 
         fun clearState() {
@@ -435,6 +442,9 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             echoCursor = 0
             echoToneL = 0f; echoToneR = 0f; echoLowL = 0f; echoLowR = 0f
             reverb.clear()
+            automixFilter.open()
+            automixFilter.flush()
+            automixEchoActive = false
             for (f in arrayOf(highPassL, highPassR, lowPassL, lowPassR, bandLowL, bandLowR, bandHighL, bandHighR, noiseFilter)) f.clear()
             for (f in arrayOf(bassCutL1, bassCutL2, bassCutR1, bassCutR2)) f.clear()
             bassCutOn = false
@@ -458,6 +468,9 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             echoCursor = 0
             echoToneL = 0f; echoToneR = 0f; echoLowL = 0f; echoLowR = 0f
             reverb.clear()
+            automixFilter.open()
+            automixFilter.flush()
+            automixEchoActive = false
             for (f in arrayOf(highPassL, highPassR, lowPassL, lowPassR, bandLowL, bandLowR, bandHighL, bandHighR, noiseFilter)) f.clear()
             for (f in arrayOf(bassCutL1, bassCutL2, bassCutR1, bassCutR2)) f.clear()
             bassCutOn = false
@@ -491,7 +504,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             val sr = rate.toDouble()
             var processed = 0
             while (processed < frames) {
-                val block = min(BlockFrames, frames - processed)
+                val block = min(if (s.automix == null) BlockFrames else TransitionFilter.GLIDE_FRAMES, frames - processed)
                 if (clockValid && !calibrated) calibrate(s, sr)
                 val beat = if (clockValid) {
                     val heardFrame = if (s.role == CrossmixRole.Outgoing && delayFrames > 0.0) mediaFrame - delayFrames else mediaFrame
@@ -506,6 +519,7 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
                 } else {
                     val move = s.transport
                     val custom = s.mixIt
+                    val automix = s.automix
                     if (move != null) {
                         move.evaluate(s.role, beat / s.lengthBeats, s.transportLengthMs, params)
                     } else if (custom != null) {
@@ -513,6 +527,11 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
                         val other = if (s.role == CrossmixRole.Outgoing) CrossmixRole.Incoming else CrossmixRole.Outgoing
                         MixItScriptEvaluator.evaluate(custom, other, beat, s.lengthBeats, s.swapBeat, otherParams)
                         params.gain *= headroom(params.gain, otherParams.gain)
+                    } else if (automix != null) {
+                        automix.evaluate(s.role, beat, s.lengthBeats, s.musicalBeatMs, params)
+                        val other = if (s.role == CrossmixRole.Outgoing) CrossmixRole.Incoming else CrossmixRole.Outgoing
+                        automix.evaluate(other, beat, s.lengthBeats, s.musicalBeatMs, otherParams)
+                        params.gain /= (params.gain + otherParams.gain).coerceAtLeast(1f)
                     } else {
                         s.style.evaluate(s.role, beat, s.lengthBeats, s.swapBeat, s.variation, params)
                         val other = if (s.role == CrossmixRole.Outgoing) CrossmixRole.Incoming else CrossmixRole.Outgoing
@@ -588,8 +607,13 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
             val panT = (params.pan + orbitAngle).coerceIn(-1f, 1f)
 
             // a sweep resting at its 20 Hz end is "off": nothing is engaged until it really moves
-            val hpOn = params.lowCutHz > 21f
-            val lpOn = params.highCutHz < 19_000f
+            val bitChordFilter = s.automix?.style?.usesFilters == true
+            val hpOn = s.automix == null && params.lowCutHz > 21f
+            val lpOn = s.automix == null && params.highCutHz < 19_000f
+            if (bitChordFilter) {
+                automixFilter.setCutoffs(params.highCutHz, params.lowCutHz)
+                automixFilter.advance()
+            }
             if (hpOn) { highPassL.set(params.lowCutHz, params.resonance, sr); highPassR.copyCoefficients(highPassL) }
             if (lpOn) { lowPassL.set(params.highCutHz, params.resonance, sr); lowPassR.copyCoefficients(lowPassL) }
             val isolate = lowT != 1f || midT != 1f || highT != 1f ||
@@ -614,12 +638,16 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
 
             val echoFrames = (params.echoBeats * musicalBeatFrames).coerceIn(32.0, echoL.size - 2.0).toInt()
             val feedback = params.echoFeedback.coerceIn(0f, 0.92f)
+            if (s.automix != null && echoT > 0f) automixEchoActive = true
             // fed so the repeats settle at the song's own level whatever the feedback; at full send and 0.72 feedback they used to pile up to over three times as loud
             val echoInput = sqrt(1f - feedback * feedback)
             val attack = 1f - exp(-1f / (0.001f * sr))
             val release = 1f - exp(-1f / (0.15f * sr))
             val partner = JointLevel.partnerOf(s.role)
             val toneCoefficient = 0.08f + 0.85f * params.echoTone
+            // BitChord's tape echo uses the same poles and wet signal as its Android renderer.
+            val automixEchoLow = if (automixEchoActive) 1f - exp(-2f * PI.toFloat() * 3_500f / sr) else 0f
+            val automixEchoHigh = if (automixEchoActive) 1f - exp(-2f * PI.toFloat() * 250f / sr) else 0f
             reverb.configure(params.reverbSize, params.reverbFreeze)
 
             // gate: on for the first part of each step, with 2 ms edges
@@ -712,6 +740,10 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
                     l = lowL * lowBand + midL * midBand + highL * highBand
                     r = lowR * lowBand + midR * midBand + highR * highBand
                 }
+                if (bitChordFilter && automixFilter.active) {
+                    l = automixFilter.filter(0, l)
+                    r = automixFilter.filter(1, r)
+                }
                 if (hpOn) { l = highPassL.highPass(l); r = highPassR.highPass(r) }
                 if (lpOn) { l = lowPassL.lowPass(l); r = lowPassR.lowPass(r) }
                 if (bassCutOn) {
@@ -757,7 +789,19 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
                 var mixR = r * gain * gate
 
                 // beat-synced echo: dark or bright repeats, optionally bouncing side to side
-                if (echoSend > 0.0005f || echoL.isNotEmpty() && abs(echoToneL) > 1e-6f) {
+                if (automixEchoActive) {
+                    val read = (echoCursor - echoFrames + echoL.size) % echoL.size
+                    val delayedL = echoL[read]; val delayedR = echoR[read]
+                    echoToneL += automixEchoLow * (delayedL - echoToneL)
+                    echoToneR += automixEchoLow * (delayedR - echoToneR)
+                    echoLowL += automixEchoHigh * (echoToneL - echoLowL)
+                    echoLowR += automixEchoHigh * (echoToneR - echoLowR)
+                    echoL[echoCursor] = sendL * echoSend + (echoToneL - echoLowL) * feedback
+                    echoR[echoCursor] = sendR * echoSend + (echoToneR - echoLowR) * feedback
+                    echoCursor = (echoCursor + 1) % echoL.size
+                    mixL += delayedL * 0.5f
+                    mixR += delayedR * 0.5f
+                } else if (echoSend > 0.0005f || echoL.isNotEmpty() && abs(echoToneL) > 1e-6f) {
                     val read = (echoCursor - echoFrames + echoL.size) % echoL.size
                     val el = echoL[read]; val er = echoR[read]
                     echoToneL += toneCoefficient * (el - echoToneL); echoToneR += toneCoefficient * (er - echoToneR)

@@ -440,6 +440,7 @@ internal object SafeAppSettings {
             default = CrossmixMode.CROSSMIX.name,
             options = listOf(
                 CrossmixMode.CROSSMIX.name to "Crossmix",
+                CrossmixMode.AUTOMIX.name to "AutoMix",
                 CrossmixMode.AUTO_CROSSFADE.name to "Auto crossfade",
                 CrossmixMode.MANUAL_CROSSFADE.name to "Manual crossfade",
                 CrossmixMode.OFF.name to "Off",

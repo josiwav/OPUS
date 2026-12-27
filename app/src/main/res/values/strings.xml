@@ -510,4 +510,6 @@
     <string name="mixit_clear_all">Reset all %1$d custom transitions</string>
     <string name="mixit_clear_all_confirm">Tap again to reset all %1$d custom transitions</string>
     <string name="mixit_need_two_songs">Add at least 2 songs to customize transitions</string>
+    <string name="transition_automix" translatable="false">AutoMix</string>
+    <string name="transition_automix_desc">BitChord analyzes the music on your device to choose how tracks blend. The analysis models download when AutoMix is enabled.</string>
 </resources>

@@ -5,6 +5,17 @@ project(mochypass LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Original BitChord tempo, structure, log-mel and vocal analysis (see NOTICE).
+add_library(bitchord_analysis SHARED
+    automix/analyzer/audio_analysis.cpp automix/analyzer/tempo_analysis.cpp
+    automix/analyzer/resampler.cpp automix/analyzer/mel_spectrogram.cpp
+    automix/analyzer/vocal_spectrogram.cpp automix/jni/analysis_jni.cpp
+    automix/jni/mel_jni.cpp automix/jni/vocal_jni.cpp)
+target_include_directories(bitchord_analysis PRIVATE automix)
+target_compile_options(bitchord_analysis PRIVATE -O3 -fvisibility=hidden)
+target_link_libraries(bitchord_analysis log)
+target_link_options(bitchord_analysis PRIVATE "-Wl,-z,max-page-size=16384")
+
 # libusb (third_party/libusb, LGPL-2.1) is the second way to the dac, picked in audio pass's settings; only its linux backend, without device discovery
 add_library(usb1 STATIC
     third_party/libusb/libusb/core.c third_party/libusb/libusb/descriptor.c third_party/libusb/libusb/hotplug.c

@@ -156,6 +156,7 @@ internal data class VintageTransition(val seconds: Float, val description: Strin
 internal fun vintageTransition(prefs: Preferences): VintageTransition = when (transitionModeOf(prefs)) {
     CrossmixMode.AUTO_CROSSFADE -> VintageTransition(5f, "Auto (5 s)")
     CrossmixMode.CROSSMIX -> VintageTransition(0f, "Crossmix")
+    CrossmixMode.AUTOMIX -> VintageTransition(0f, "AutoMix")
     CrossmixMode.OFF -> VintageTransition(0f)
     CrossmixMode.MANUAL_CROSSFADE -> {
         val duration = (prefs[CrossfadeDurationKey] ?: 5f).coerceIn(1f, 30f)

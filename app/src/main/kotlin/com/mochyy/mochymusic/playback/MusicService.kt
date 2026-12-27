@@ -142,7 +142,10 @@ import com.mochyy.mochymusic.constants.CrossmixStyleAuto
 import com.mochyy.mochymusic.constants.CrossmixStyleKey
 import com.mochyy.mochymusic.constants.CrossmixTempoMatch
 import com.mochyy.mochymusic.constants.CrossmixTempoMatchKey
+import com.mochyy.mochymusic.automix.AutomixAnalysisRepository
+import com.mochyy.mochymusic.automix.planAutomix as buildAutomixPlan
 import com.mochyy.mochymusic.crossmix.CrossmixAnalysisRepository
+import com.mochyy.mochymusic.crossmix.CrossmixPlan
 import com.mochyy.mochymusic.crossmix.CrossmixRole
 import com.mochyy.mochymusic.crossmix.CrossmixSettings
 import com.mochyy.mochymusic.crossmix.CrossmixStyle
@@ -275,6 +278,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import com.music.bitchord.playback.smart.TrackAnalysis as AutomixTrackAnalysis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -670,6 +674,17 @@ class MusicService :
         crossmixAnalysisInit = true
         CrossmixAnalysisRepository(applicationContext) { createDataSourceFactory() }
     }
+    private val automixRepository = lazy {
+        AutomixAnalysisRepository(applicationContext) { createDataSourceFactory() }
+    }
+    private var automixModelsJob: Job? = null
+
+    private fun prepareAutomixModels() {
+        if (automixModelsJob?.isActive != true) {
+            automixModelsJob = scope.launch { automixRepository.value.prepareModels() }
+        }
+    }
+
     private var crossmixDirectorInit = false
     private val crossmixDirector by lazy {
         crossmixDirectorInit = true
@@ -1560,6 +1575,7 @@ class MusicService :
                 CrossmixMode.AUTO_CROSSFADE -> 5f
                 CrossmixMode.MANUAL_CROSSFADE -> (prefs[CrossfadeDurationKey] ?: 5f).coerceIn(1f, 30f)
                 CrossmixMode.CROSSMIX -> (prefs[CrossfadeDurationKey] ?: 12f).coerceIn(8f, 20f)
+                CrossmixMode.AUTOMIX -> 8f
                 CrossmixMode.OFF -> prefs[CrossfadeDurationKey] ?: 5f
             }
             CrossfadeConfig(mode, enabled, duration, prefs[CrossfadeGaplessKey] ?: true)
@@ -1576,6 +1592,12 @@ class MusicService :
                 crossfadeGapless = config.disableForGaplessAlbums
                 if (changed) {
                     crossmixDirector.onSettingsChanged()
+                    if (config.mode == CrossmixMode.AUTOMIX) {
+                        prepareAutomixModels()
+                    } else {
+                        automixModelsJob?.cancel()
+                        if (automixRepository.isInitialized()) automixRepository.value.releaseModelSessions()
+                    }
                     scheduleCrossfade()
                 }
             }
@@ -1824,7 +1846,7 @@ class MusicService :
                 !(prefs[SkipSilenceKey] ?: false) &&
                 !(prefs[MusicHapticsEnabledKey] ?: false) &&
                 prefs[TransportEffectKey].toEnum(TransportEffect.OFF) == TransportEffect.OFF &&
-                transitionModeOf(prefs) != CrossmixMode.CROSSMIX
+                !transitionModeOf(prefs).usesSmartMix
         }
         combine(
             wantsFloat,
@@ -5147,6 +5169,8 @@ class MusicService :
         playerCrossmixProcessors.clear()
         playerEqProcessors.clear()
         playerSpectra.clear()
+        automixModelsJob?.cancel()
+        if (automixRepository.isInitialized()) automixRepository.value.release()
         if (crossmixAnalysisInit) crossmixAnalysisRepository.release()
         if (videoAudioSyncInit) videoAudioSync.release()
         if (lyricsAutoSyncInit) lyricsAutoSync.release()
@@ -5416,7 +5440,7 @@ class MusicService :
             com.mochyy.mochymusic.mixit.MixItFallbackMode.OFF -> CrossmixMode.OFF
             com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT -> crossmixMode
         }
-        if (effectiveMode == CrossmixMode.CROSSMIX || effectiveMode == CrossmixMode.OFF) return
+        if (effectiveMode.usesSmartMix || effectiveMode == CrossmixMode.OFF) return
         val effectiveDuration = if (effectiveMode == CrossmixMode.AUTO_CROSSFADE) 5_000f else crossfadeDuration
         if (effectiveFallback == com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT && !crossfadeEnabled) return
         if (player.duration == C.TIME_UNSET || player.duration <= effectiveDuration) return
@@ -6169,6 +6193,36 @@ class MusicService :
     private inner class CrossmixHost : CrossmixDirector.Host {
         override val currentPlayer: ExoPlayer get() = player
 
+        override fun usesAutomix(): Boolean = crossmixMode == CrossmixMode.AUTOMIX &&
+            (!activePlaylistMixItEnabled || activePlaylistFallback == com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT)
+
+        override suspend fun planAutomix(
+            outgoing: MediaItem, incoming: MediaItem, durationMs: Long,
+            outAlbum: String?, inAlbum: String?, minStartMs: Double,
+            analysisBudgetMs: Long, tempoMatch: Boolean,
+        ): CrossmixPlan? {
+            prepareAutomixModels()
+            val repository = automixRepository.value
+            var outgoingAnalysis: AutomixTrackAnalysis? = null
+            var incomingAnalysis: AutomixTrackAnalysis? = null
+            if (analysisBudgetMs > 0) {
+                withTimeoutOrNull(analysisBudgetMs) {
+                    outgoingAnalysis = repository.analyze(outgoing, wholeTrack = true)
+                    incomingAnalysis = repository.analyze(incoming, wholeTrack = false)
+                }
+            }
+            val earliestMs = minStartMs.takeIf { it <= 0 } ?: maxOf(
+                minStartMs, player.currentPosition + 3_000.0 * player.playbackParameters.speed,
+            )
+            return withContext(Dispatchers.Default) {
+                buildAutomixPlan(
+                    outgoingAnalysis ?: AutomixTrackAnalysis(trackId = outgoing.mediaId),
+                    incomingAnalysis ?: AutomixTrackAnalysis(trackId = incoming.mediaId),
+                    durationMs, outAlbum, inAlbum, earliestMs, tempoMatch,
+                )
+            }
+        }
+
         override fun processorFor(player: Player): CrossmixTransitionAudioProcessor? = playerCrossmixProcessors[player]
 
         override fun createIncoming(index: Int, positionMs: Long, parameters: PlaybackParameters): ExoPlayer {
@@ -6309,7 +6363,7 @@ class MusicService :
             }
             return when {
                 !crossfadeEnabled -> "Crossfade is off"
-                crossmixMode != CrossmixMode.CROSSMIX -> "Crossfade is set to ${crossmixMode.name.lowercase()}, not Crossmix"
+                !crossmixMode.usesSmartMix -> "Crossfade is set to ${crossmixMode.name.lowercase()}"
                 else -> null
             }
         }

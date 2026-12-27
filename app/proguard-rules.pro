@@ -171,3 +171,9 @@
 -keepclasseswithmembers class com.music.shazamkit.models.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# The original AutoMix libraries look up Java and Kotlin entry points from native code.
+-keep class ai.onnxruntime.** { *; }
+-keepclasseswithmembers,includedescriptorclasses class com.music.bitchord.playback.smart.** {
+    native <methods>;
+}

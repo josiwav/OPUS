@@ -492,6 +492,9 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 
 dependencies {
+    // BitChord's reduced ONNX Runtime, built for its original beat and vocal models.
+    implementation(files("libs/onnxruntime-android-1.28.0-automix.aar"))
+
     implementation(libs.guava)
     implementation(libs.coroutines.guava)
     implementation(libs.concurrent.futures)

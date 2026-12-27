@@ -67,6 +67,7 @@ internal fun fallbackDisplayLabel(
     MixItFallbackMode.OFF -> "No transition"
     MixItFallbackMode.APP_DEFAULT -> when (appMode) {
         CrossmixMode.CROSSMIX -> "CrossMix"
+        CrossmixMode.AUTOMIX -> "AutoMix"
         CrossmixMode.AUTO_CROSSFADE -> "Auto Crossfade"
         CrossmixMode.MANUAL_CROSSFADE -> "Crossfade · ${manualCrossfadeSeconds}s"
         CrossmixMode.OFF -> "No transition"

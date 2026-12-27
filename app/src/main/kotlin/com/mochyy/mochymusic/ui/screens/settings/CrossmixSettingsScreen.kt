@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -85,7 +86,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
         }
     }
 
-    val crossmixTools = crossmixTestItems(isVisible = testTools && selectedMode == CrossmixMode.CROSSMIX)
+    val crossmixTools = crossmixTestItems(isVisible = testTools && selectedMode.usesSmartMix)
     val manualSeconds = crossfadeDuration.coerceIn(ManualMinSeconds, ManualMaxSeconds)
 
     // the crossmix picture glows with the music
@@ -146,11 +147,26 @@ fun CrossmixSettingsScreen(navController: NavController) {
                 ) {
                     CardNote(stringResource(R.string.crossmix_desc), hideDescriptions)
                     CrossmixControls()
-                    LabCollapsible(crossmixTools.any { it.isVisible }) {
+                    LabCollapsible(selected && crossmixTools.any { it.isVisible }) {
                         Spacer(Modifier.height(8.dp))
                         SettingsGroup(style = SettingsGroupStyle.Grouped, items = crossmixTools)
                     }
                 }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        val autoMix = selectedMode == CrossmixMode.AUTOMIX
+        TransitionModeCard(
+            title = stringResource(R.string.transition_automix),
+            selected = autoMix,
+            opened = animateFloatAsState(if (autoMix) 1f else 0f, label = "autoMixOpen"),
+            onSelect = { selectMode(CrossmixMode.AUTOMIX) },
+            picture = { TransitionPicture(TransitionStyle.CrossMix, overlap = 0.42f, active = autoMix) },
+        ) {
+            CardNote(stringResource(R.string.transition_automix_desc), hideDescriptions)
+            LabCollapsible(crossmixTools.any { it.isVisible }) {
+                Spacer(Modifier.height(8.dp))
+                SettingsGroup(style = SettingsGroupStyle.Grouped, items = crossmixTools)
             }
         }
         Spacer(Modifier.height(12.dp))

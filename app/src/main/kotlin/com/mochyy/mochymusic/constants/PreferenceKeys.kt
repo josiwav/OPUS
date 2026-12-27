@@ -281,6 +281,9 @@ enum class CrossmixMode {
     OFF,
     MANUAL_CROSSFADE,
     CROSSMIX,
+    AUTOMIX;
+
+    val usesSmartMix: Boolean get() = this == CROSSMIX || this == AUTOMIX
 }
 
 // crossmix unless someone picked otherwise: the old default was a plain 5 s crossfade that never mixed anything

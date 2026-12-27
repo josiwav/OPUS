@@ -126,7 +126,7 @@ internal object StreamPcmDecoder {
  * response's Content-Range, or from the cache when it served the whole remainder.
  */
 @UnstableApi
-private class Media3MediaDataSource(
+internal class Media3MediaDataSource(
     private val factory: DataSource.Factory,
     private val uri: Uri,
     private val key: String,

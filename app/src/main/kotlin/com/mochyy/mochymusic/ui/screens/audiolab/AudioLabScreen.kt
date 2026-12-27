@@ -189,6 +189,7 @@ fun AudioLabScreen(
                             CrossmixMode.AUTO_CROSSFADE -> stringResource(R.string.lab_transition_auto)
                             CrossmixMode.MANUAL_CROSSFADE -> stringResource(R.string.lab_transition_manual)
                             CrossmixMode.CROSSMIX -> stringResource(R.string.lab_transition_crossmix)
+                            CrossmixMode.AUTOMIX -> stringResource(R.string.transition_automix)
                         },
                         onClick = { navController.navigate("crossmix_settings") },
                         modifier = modifier,
