@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -136,14 +135,8 @@ fun MorphingSongInfo(
                     )
                 }
         ) {
-            Text(
-                text = trackInfo.title,
-                style = titleStyle,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                softWrap = false,
-                color = Color.White,
-                // as wide as the header holds once shrunk, so a title too long for it still scrolls
+            PlayerMarquee(
+                lines.title,
                 modifier = Modifier
                     .width(headerWidth / titleEndScale)
                     .graphicsLayer {
@@ -151,16 +144,20 @@ fun MorphingSongInfo(
                         scaleX = scale
                         scaleY = scale
                         transformOrigin = TransformOrigin(0f, 0f)
-                    }
-                    .horizontalScroll(lines.title, enabled = false),
-            )
-            if (trackInfo.artist.isNotBlank()) {
+                    },
+            ) {
                 Text(
-                    text = trackInfo.artist,
-                    style = artistStyle,
+                    text = trackInfo.title,
+                    style = titleStyle,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     softWrap = false,
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = Color.White,
+                )
+            }
+            if (trackInfo.artist.isNotBlank()) {
+                PlayerMarquee(
+                    lines.credits,
                     modifier = Modifier
                         .width(headerWidth / artistEndScale)
                         .graphicsLayer {
@@ -169,9 +166,16 @@ fun MorphingSongInfo(
                             scaleX = scale
                             scaleY = scale
                             transformOrigin = TransformOrigin(0f, 0f)
-                        }
-                        .horizontalScroll(lines.credits, enabled = false),
-                )
+                        },
+                ) {
+                    Text(
+                        text = trackInfo.artist,
+                        style = artistStyle,
+                        maxLines = 1,
+                        softWrap = false,
+                        color = Color.White.copy(alpha = 0.7f),
+                    )
+                }
             }
         }
     }

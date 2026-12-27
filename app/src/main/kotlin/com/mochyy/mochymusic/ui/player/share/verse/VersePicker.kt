@@ -196,7 +196,7 @@ internal fun MenuVersePicker(picker: VersePicker, song: MediaMetadata, lines: Li
     val context = androidx.compose.ui.platform.LocalContext.current
     val haze = remember { HazeState() }
     androidx.activity.compose.BackHandler { picker.back() }
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).systemBarsPadding()) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding()) {
         androidx.compose.foundation.lazy.LazyColumn(
             Modifier.fillMaxSize().hazeSource(haze), contentPadding = PaddingValues(20.dp, 24.dp, 20.dp, 112.dp),
         ) {

@@ -539,7 +539,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.PosterText(
 
 @Composable
 private fun CreditLine(
-    scroll: androidx.compose.foundation.ScrollState, text: String, color: Color,
+    scroll: com.mochyy.mochymusic.ui.player.PlayerLine, text: String, color: Color,
     style: androidx.compose.ui.text.TextStyle, modifier: Modifier = Modifier,
 ) {
     val rtl = remember(text) { isRtlText(text) }

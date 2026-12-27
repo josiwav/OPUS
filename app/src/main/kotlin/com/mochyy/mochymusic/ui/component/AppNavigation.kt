@@ -375,7 +375,11 @@ internal fun RowScope.NavTab(
             if (showLabel) {
                 Text(
                     text = stringResource(screen.titleId),
-                    color = if (isSelected) OpusAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = when {
+                        !isSelected -> MaterialTheme.colorScheme.onSurfaceVariant
+                        screen == Screens.Library -> MaterialTheme.colorScheme.onSurface
+                        else -> OpusAccent
+                    },
                     fontSize = 11.sp,
                     lineHeight = 13.sp,
                     maxLines = 1,
@@ -410,7 +414,7 @@ private fun TabIcons(
         Icon(
             painter = litIcon,
             contentDescription = null,
-            tint = OpusAccent,
+            tint = if (screen == Screens.Library) MaterialTheme.colorScheme.onSurface else OpusAccent,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {

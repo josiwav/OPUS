@@ -379,7 +379,7 @@ fun OnlineSearchScreen(
                             }
                         }
                     )
-                    .background(if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface)
+                    .background(MaterialTheme.colorScheme.background)
                     .animateItem()
             )
         }

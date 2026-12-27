@@ -734,15 +734,8 @@ fun HomeScreen(
             .take(18)
     }
 
-    val hopInLocalItems = remember(recentlyPlayed, keepListening, localPlaylists, mostPlayedSongsForHome) {
-        buildList<LocalItem> {
-            recentlyPlayed?.forEach { add(it) }
-            keepListening?.forEach { add(it) }
-            localPlaylists?.filter { it.songCount > 0 }?.forEach { add(it) }
-            mostPlayedSongsForHome?.forEach { add(it) }
-        }
-            .distinctBy { "${it.javaClass.simpleName}_${it.id}" }
-            .take(6)
+    val hopInLocalItems = remember(recentlyPlayed, keepListening, localPlaylists, mostPlayedSongsForHome, recentHistorySongs) {
+        homeShortcuts(recentlyPlayed, keepListening, localPlaylists, mostPlayedSongsForHome, recentHistorySongs)
     }
 
     val accountName by viewModel.accountName.collectAsState()
@@ -1338,8 +1331,7 @@ fun HomeScreen(
             val density = androidx.compose.ui.platform.LocalDensity.current
             var measuredHeader by remember { mutableStateOf(0.dp) }
             val controlGlass = rememberControlBackdrop()
-            val database = com.mochyy.mochymusic.LocalDatabase.current
-            val likedCount by remember(database) { database.likedSongsCount() }.collectAsStateWithLifecycle(initialValue = 0)
+            val likedCount by viewModel.likedCount.collectAsStateWithLifecycle()
             val bannerTop = maxOf(headerInset + HomeHeaderActionSize + 8.dp, measuredHeader) + 6.dp
 
             // Capture only the feed. Recording the header here would make each
@@ -1374,18 +1366,16 @@ fun HomeScreen(
                                 ),
                             )
                         }
-                    }
-                }
-                when (homeStyle) {
-                    HomeStyle.HOP_IN -> {
-                        if (hopInLocalItems.isNotEmpty()) {
-                            item(key = "opus_home_shortcuts", contentType = "hero_compact") {
+                        // One permanent lazy anchor for all three rows. An asynchronous
+                        // insert must not move shortcuts or stations above the viewport.
+                        when (homeStyle) {
+                            HomeStyle.HOP_IN -> if (hopInLocalItems.isNotEmpty()) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth()
                                         .padding(start = HomeContentInset, end = HomeContentInset, bottom = 14.dp),
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    hopInLocalItems.take(4).chunked(2).forEach { rowItems ->
+                                    hopInLocalItems.chunked(2).forEach { rowItems ->
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1396,39 +1386,34 @@ fun HomeScreen(
                                     }
                                 }
                             }
-                        }
-                    }
-                    HomeStyle.LISTEN_NOW -> {
-                        item(key = "hero_listen_now", contentType = "hero_compact") {
-                            // no glow under the launch bones; it fades in with the songs
-                            val glowCoverUrls = remember(startListeningSongs, launchHold) {
-                                if (launchHold) emptyList() else startListeningSongs.mapNotNull { it.thumbnailUrl }.take(2)
-                            }
-                            HomeCompactTop(glowCoverUrls, topGlowVisibility) {
-                                if (isFirstLoad && startListeningSongs.isEmpty()) {
-                                    BonesHost {
-                                        HomeCompactTopBones(isHopIn = false)
+                            HomeStyle.LISTEN_NOW -> {
+                                // no glow under the launch bones; it fades in with the songs
+                                val glowCoverUrls = remember(startListeningSongs, launchHold) {
+                                    if (launchHold) emptyList() else startListeningSongs.mapNotNull { it.thumbnailUrl }.take(2)
+                                }
+                                HomeCompactTop(glowCoverUrls, topGlowVisibility) {
+                                    if (isFirstLoad && startListeningSongs.isEmpty()) {
+                                        BonesHost {
+                                            HomeCompactTopBones(isHopIn = false)
+                                        }
+                                    } else if (startListeningSongs.isNotEmpty()) {
+                                        HomeSectionTitle(title = stringResource(R.string.home_start_listening))
+                                        HomeTrackGrid(
+                                            items = startListeningSongs,
+                                            state = startListeningGridState,
+                                            rowSpacing = 6.dp,
+                                            columnWidth = trackColumnWidth,
+                                            key = { _, song -> "listen_now_${song.id}" },
+                                            content = trackRow,
+                                        )
                                     }
-                                } else if (startListeningSongs.isNotEmpty()) {
-                                    HomeSectionTitle(title = stringResource(R.string.home_start_listening))
-                                    HomeTrackGrid(
-                                        items = startListeningSongs,
-                                        state = startListeningGridState,
-                                        rowSpacing = 6.dp,
-                                        columnWidth = trackColumnWidth,
-                                        key = { _, song -> "listen_now_${song.id}" },
-                                        content = trackRow,
-                                    )
                                 }
                             }
                         }
-                    }
-
-                }
-
-                if (!offline && picks.isNotEmpty()) {
-                    homeItem("bc_picks", revealSeen, "stations") {
-                        TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, pendingPick, playerBottomSheetState?.isExpanded != true)
+                        if (!offline && picks.isNotEmpty()) {
+                            TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, pendingPick,
+                                playerBottomSheetState?.isExpanded != true)
+                        }
                     }
                 }
                 val feed = homeSections

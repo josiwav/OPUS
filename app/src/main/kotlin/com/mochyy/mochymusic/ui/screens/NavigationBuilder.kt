@@ -106,6 +106,7 @@ import com.mochyy.mochymusic.ui.screens.search.SearchScreen
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.ui.screens.settings.ProfileScreen
+import com.mochyy.mochymusic.ui.theme.LibraryPalette
 import com.mochyy.mochymusic.ui.screens.library.LibraryAlbumsScreen
 import com.mochyy.mochymusic.ui.screens.SectionDetailScreen
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -298,15 +299,19 @@ fun NavGraphBuilder.navigationBuilder(
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
         val useDarkTheme = LocalOpusDarkTheme.current
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-            com.mochyy.mochymusic.ui.screens.library.LibraryHomeScreen(
-                navController = navController,
-                pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme },
-            )
+            LibraryPalette {
+                com.mochyy.mochymusic.ui.screens.library.LibraryHomeScreen(
+                    navController = navController,
+                    pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme },
+                )
+            }
         }
     }
 
     coverSourceComposable("library/songs") {
-        com.mochyy.mochymusic.ui.screens.library.LibrarySongsScreen(navController = navController)
+        LibraryPalette {
+            com.mochyy.mochymusic.ui.screens.library.LibrarySongsScreen(navController = navController)
+        }
     }
 
     composable(
@@ -316,12 +321,16 @@ fun NavGraphBuilder.navigationBuilder(
     ) {
         // the scope a playlist's cover needs to grow into its page, as on Home
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-            com.mochyy.mochymusic.ui.screens.library.LibraryPlaylistsScreen(navController = navController)
+            LibraryPalette {
+                com.mochyy.mochymusic.ui.screens.library.LibraryPlaylistsScreen(navController = navController)
+            }
         }
     }
 
     coverSourceComposable("library/added") {
-        com.mochyy.mochymusic.ui.screens.library.LibraryRecentlyAddedScreen(navController = navController)
+        LibraryPalette {
+            com.mochyy.mochymusic.ui.screens.library.LibraryRecentlyAddedScreen(navController = navController)
+        }
     }
 
     // one genre from the Library's Genres tab: the songs on the phone tagged with it
@@ -329,22 +338,30 @@ fun NavGraphBuilder.navigationBuilder(
         route = "local_genre/{name}",
         arguments = listOf(navArgument("name") { type = NavType.StringType }),
     ) {
-        com.mochyy.mochymusic.ui.screens.library.LibraryGenreScreen(navController = navController)
+        LibraryPalette {
+            com.mochyy.mochymusic.ui.screens.library.LibraryGenreScreen(navController = navController)
+        }
     }
 
     // The Library's Local and Cached tabs open these: the same pages again, counting only that
     // tab's songs. "library/local/albums", "library/cached/albums" and so on.
     com.mochyy.mochymusic.viewmodels.LibraryShelfKind.entries.forEach { shelf ->
         coverSourceComposable("library/${shelf.key}/added") {
-            com.mochyy.mochymusic.ui.screens.library.LibraryRecentlyAddedScreen(navController = navController, shelf = shelf)
+            LibraryPalette {
+                com.mochyy.mochymusic.ui.screens.library.LibraryRecentlyAddedScreen(navController = navController, shelf = shelf)
+            }
         }
 
         coverSourceComposable("library/${shelf.key}/albums") {
-            com.mochyy.mochymusic.ui.screens.library.LibraryAlbumsScreen(navController = navController, shelf = shelf)
+            LibraryPalette {
+                com.mochyy.mochymusic.ui.screens.library.LibraryAlbumsScreen(navController = navController, shelf = shelf)
+            }
         }
 
         coverSourceComposable("library/${shelf.key}/artists") {
-            com.mochyy.mochymusic.ui.screens.library.LibraryArtistsScreen(navController = navController, shelf = shelf)
+            LibraryPalette {
+                com.mochyy.mochymusic.ui.screens.library.LibraryArtistsScreen(navController = navController, shelf = shelf)
+            }
         }
 
         composable(
@@ -353,7 +370,9 @@ fun NavGraphBuilder.navigationBuilder(
             popEnterTransition = { libraryReturnFrom(initialState.destination.route) },
         ) {
             CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-                com.mochyy.mochymusic.ui.screens.library.LibraryPlaylistsScreen(navController = navController, shelf = shelf)
+                LibraryPalette {
+                    com.mochyy.mochymusic.ui.screens.library.LibraryPlaylistsScreen(navController = navController, shelf = shelf)
+                }
             }
         }
     }
@@ -363,7 +382,9 @@ fun NavGraphBuilder.navigationBuilder(
         route = "library/imported/{source}",
         arguments = listOf(navArgument("source") { type = NavType.StringType }),
     ) {
-        com.mochyy.mochymusic.ui.screens.library.LibraryImportedScreen(navController = navController)
+        LibraryPalette {
+            com.mochyy.mochymusic.ui.screens.library.LibraryImportedScreen(navController = navController)
+        }
     }
 
     // The Imported tab's Playlists cards: the playlists one service brought in.
@@ -374,10 +395,12 @@ fun NavGraphBuilder.navigationBuilder(
         popEnterTransition = { libraryReturnFrom(initialState.destination.route) },
     ) { entry ->
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-            com.mochyy.mochymusic.ui.screens.library.LibraryPlaylistsScreen(
-                navController = navController,
-                source = com.mochyy.mochymusic.importer.ImportSource.fromKey(entry.arguments?.getString("source")),
-            )
+            LibraryPalette {
+                com.mochyy.mochymusic.ui.screens.library.LibraryPlaylistsScreen(
+                    navController = navController,
+                    source = com.mochyy.mochymusic.importer.ImportSource.fromKey(entry.arguments?.getString("source")),
+                )
+            }
         }
     }
 
@@ -386,10 +409,12 @@ fun NavGraphBuilder.navigationBuilder(
         route = "library/imported/{source}/albums",
         arguments = listOf(navArgument("source") { type = NavType.StringType }),
     ) {
-        com.mochyy.mochymusic.ui.screens.library.LibraryAlbumsScreen(
-            navController = navController,
-            source = com.mochyy.mochymusic.importer.ImportSource.fromKey(it.arguments?.getString("source")),
-        )
+        LibraryPalette {
+            com.mochyy.mochymusic.ui.screens.library.LibraryAlbumsScreen(
+                navController = navController,
+                source = com.mochyy.mochymusic.importer.ImportSource.fromKey(it.arguments?.getString("source")),
+            )
+        }
     }
 
     composable(Screens.Settings.route) {
@@ -900,10 +925,14 @@ fun NavGraphBuilder.navigationBuilder(
     }
 
     coverSourceComposable("library/albums") {
-        com.mochyy.mochymusic.ui.screens.library.LibraryAlbumsScreen(navController = navController)
+        LibraryPalette {
+            com.mochyy.mochymusic.ui.screens.library.LibraryAlbumsScreen(navController = navController)
+        }
     }
 
     coverSourceComposable("library/artists") {
-        com.mochyy.mochymusic.ui.screens.library.LibraryArtistsScreen(navController = navController)
+        LibraryPalette {
+            com.mochyy.mochymusic.ui.screens.library.LibraryArtistsScreen(navController = navController)
+        }
     }
 }

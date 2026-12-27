@@ -2,9 +2,6 @@
 
 package com.mochyy.mochymusic.ui.player
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.ScrollState
-import androidx.compose.runtime.LaunchedEffect
 import com.mochyy.mochymusic.ui.player.menu.profileIdFor
 import com.mochyy.mochymusic.ui.player.menu.rememberCreditedTrack
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -458,49 +455,6 @@ private fun SongLines(
             }
         }
     }
-}
-
-// One sequence per visible song. The real ScrollStates keep individual credits
-// clickable at their current positions and measure overflow after the badge.
-internal class PlayerLines {
-    val title = ScrollState(0)
-    val credits = ScrollState(0)
-}
-
-@Composable
-internal fun rememberPlayerMarquee(identity: Any, artists: Any, hasCredits: Boolean): PlayerLines {
-    val lines = remember(identity, artists, hasCredits) { PlayerLines() }
-    val titleEnd = lines.title.maxValue
-    val creditsEnd = if (hasCredits) lines.credits.maxValue else 0
-    val speed = with(androidx.compose.ui.platform.LocalDensity.current) { 32.dp.toPx() }
-    LaunchedEffect(lines, titleEnd, creditsEnd, speed) {
-        if (titleEnd == Int.MAX_VALUE || creditsEnd == Int.MAX_VALUE) return@LaunchedEffect
-        lines.title.scrollTo(0)
-        if (hasCredits) lines.credits.scrollTo(0)
-        if (titleEnd <= 0 && creditsEnd <= 0) return@LaunchedEffect
-        suspend fun travel(scroll: ScrollState, distance: Int) {
-            if (distance <= 0) return
-            kotlinx.coroutines.delay(1200L)
-            val duration = (1000f * distance / speed).toInt().coerceAtLeast(1)
-            scroll.animateScrollTo(distance, tween(duration, easing = androidx.compose.animation.core.LinearEasing))
-            kotlinx.coroutines.delay(750L)
-            scroll.scrollTo(0)
-        }
-        while (true) {
-            travel(lines.title, titleEnd)
-            travel(lines.credits, creditsEnd)
-        }
-    }
-    return lines
-}
-
-@Composable
-internal fun PlayerMarquee(
-    scroll: ScrollState,
-    modifier: Modifier,
-    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-) {
-    Row(modifier.clipToBounds().horizontalScroll(scroll, enabled = false), content = content)
 }
 
 /** How much of the song info's right edge fades, softening what slides past it. */

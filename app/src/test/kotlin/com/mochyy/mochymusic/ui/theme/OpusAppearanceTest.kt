@@ -21,7 +21,10 @@ class OpusAppearanceTest {
         for ((dark, scheme) in listOf(true to DarkOpusScheme, false to LightOpusScheme)) {
             val ink = if (dark) Color.White else Color.Black
             val base = if (dark) Color.Black else Color.White
-            assertTrue(scheme.primary == ink && scheme.onPrimary == base)
+            assertTrue(scheme.primary == Color(0xFF65B9F2) && scheme.onPrimary == Color.Black)
+            val library = scheme.libraryPalette()
+            assertTrue(library.primary == ink && library.onPrimary == base)
+            assertTrue(library.surfaceVariant == scheme.surfaceVariant && library.background == base)
             assertTrue(scheme.background == base && scheme.onSurface == ink && scheme.onBackground == ink)
             assertTrue(scheme.surface == if (dark) Color(0xFF0D0D0F) else Color(0xFFF7F7F9))
             assertTrue(scheme.surfaceVariant == if (dark) Color(0xFF1C1C1E) else Color(0xFFF2F2F7))

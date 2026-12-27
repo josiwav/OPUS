@@ -146,11 +146,42 @@ class HomeViewModel @Inject constructor(
     val selectedChip = MutableStateFlow<HomePage.Chip?>(null)
     private val previousHomePage = MutableStateFlow<HomePage?>(null)
 
-    val recentlyPlayed = MutableStateFlow<List<LocalItem>?>(null)
+    // These rows must be live even if loading the remote feed fails or is cancelled.
+    private val homeSharing = SharingStarted.WhileSubscribed(5_000L)
+    val likedCount = database.likedSongsCount().stateIn(viewModelScope, homeSharing, 0)
+    val recentlyPlayed: StateFlow<List<LocalItem>?> = combine(
+        database.recentlyPlayedSongs(limit = 8),
+        database.recentlyPlayedAlbums(limit = 6),
+        database.recentlyPlayedPlaylists(limit = 6),
+        likedCount,
+    ) { songs, albums, playlists, likedCount ->
+        val merged = mutableListOf<LocalItem>()
+        val maxLen = maxOf(songs.size, albums.size, playlists.size)
+        for (i in 0 until maxLen) {
+            songs.getOrNull(i)?.let { merged.add(it) }
+            albums.getOrNull(i)?.let { merged.add(it) }
+            playlists.getOrNull(i)?.let { merged.add(it) }
+        }
+
+        val lastPlayedLikedSongs = context.dataStore.get(LastPlayedLikedSongsTimeKey, 0L)
+        if (System.currentTimeMillis() - lastPlayedLikedSongs < 86400000L * 7) {
+            val likedPlaylistEntity = com.mochyy.mochymusic.db.entities.Playlist(
+                playlist = com.mochyy.mochymusic.db.entities.PlaylistEntity(id = "liked", name = context.getString(R.string.liked), thumbnailUrl = likedCoverImage()),
+                songCount = likedCount,
+                songThumbnails = listOf()
+            )
+            merged.removeAll { it.id == "liked" }
+            merged.add(0, likedPlaylistEntity)
+        }
+
+        merged.distinctBy { it.id }.take(15)
+    }.flowOn(Dispatchers.IO).stateIn(viewModelScope, homeSharing, null)
 
     val mostPlayedSongsForHome = MutableStateFlow<List<Song>?>(null)
 
-    val recentHistorySongs = MutableStateFlow<List<Song>?>(null)
+    val recentHistorySongs: StateFlow<List<Song>?> = database.recentEvents(15)
+        .map { events -> events.map { it.song }.distinctBy { it.id } }
+        .flowOn(Dispatchers.Default).stateIn(viewModelScope, homeSharing, null)
 
     val artistListItems = MutableStateFlow<List<ArtistGroup>?>(null)
 
@@ -521,34 +552,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private suspend fun loadRecentlyPlayed() {
-        val songs = database.recentlyPlayedSongs(limit = 8).first()
-        val albums = database.recentlyPlayedAlbums(limit = 6).first()
-        val playlists = database.recentlyPlayedPlaylists(limit = 6).first()
-
-        val merged = mutableListOf<LocalItem>()
-        val maxLen = maxOf(songs.size, albums.size, playlists.size)
-        for (i in 0 until maxLen) {
-            songs.getOrNull(i)?.let { merged.add(it) }
-            albums.getOrNull(i)?.let { merged.add(it) }
-            playlists.getOrNull(i)?.let { merged.add(it) }
-        }
-
-        val lastPlayedLikedSongs = context.dataStore.get(LastPlayedLikedSongsTimeKey, 0L)
-        if (System.currentTimeMillis() - lastPlayedLikedSongs < 86400000L * 7) {
-            val likedCount = database.likedSongsCount().first()
-            val likedPlaylistEntity = com.mochyy.mochymusic.db.entities.Playlist(
-                playlist = com.mochyy.mochymusic.db.entities.PlaylistEntity(id = "liked", name = context.getString(R.string.liked), thumbnailUrl = likedCoverImage()),
-                songCount = likedCount,
-                songThumbnails = listOf()
-            )
-            merged.removeAll { it.id == "liked" }
-            merged.add(0, likedPlaylistEntity)
-        }
-
-        recentlyPlayed.value = merged.distinctBy { it.id }.take(15)
-    }
-
     private suspend fun loadMostPlayedForHome() {
         val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
         val thirtyDaysAgo = System.currentTimeMillis() - 86400000L * 30L
@@ -557,10 +560,6 @@ class HomeViewModel @Inject constructor(
             .filterVideoSongs(hideVideoSongs)
             .distinctBy { it.id }
             .take(20)
-    }
-
-    private suspend fun loadRecentHistory() {
-        recentHistorySongs.value = database.recentEvents(15).first().map { it.song }.distinctBy { it.id }
     }
 
     private suspend fun loadAllTimeHits() {
@@ -680,9 +679,7 @@ class HomeViewModel @Inject constructor(
         val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
 
         getQuickPicks()
-        loadRecentlyPlayed()
         loadMostPlayedForHome()
-        loadRecentHistory()
 
         forgottenFavorites.value = database.forgottenFavorites().first().distinctBy { it.id }
             .filterVideoSongs(hideVideoSongs).shuffled().take(20)

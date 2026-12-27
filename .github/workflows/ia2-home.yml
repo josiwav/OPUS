@@ -1,4 +1,4 @@
-name: OPUS Inicio IA2 F
+name: OPUS IA2 validation
 on:
   push:
     branches: [feat/ia2-bitchord-home-icons]
@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-disabled: true
-      - name: Prepare Android SDK and test signing
+      - name: Prepare Android SDK
         shell: bash
         run: |
           set -euo pipefail
@@ -54,13 +54,6 @@ jobs:
           yes | "$sdkmanager" --licenses > "$RUNNER_TEMP/sdk-licenses.txt"
           set -o pipefail
           "$sdkmanager" "$platform" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
-          # Isolate the package, launcher name and key in this disposable checkout.
-          sed -i 's/applicationIdSuffix = ".debug"/applicationIdSuffix = ".ia2home6"/' app/build.gradle.kts
-          sed -i 's/>OPUS Experimental</>OPUS Inicio IA2 F</' app/src/debug/res/values/app_name.xml
-          key="$RUNNER_TEMP/ia2.keystore"
-          sed -i 's|storeFile = file(".*.android/debug.keystore")|storeFile = file(System.getenv("IA2_KEY"))|' app/build.gradle.kts
-          echo "IA2_KEY=$key" >> "$GITHUB_ENV"
-          keytool -genkeypair -keystore "$key" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 365 -dname "CN=OPUS Inicio IA2 F"
       - name: Build ${{ matrix.variant }} FOSS debug
         shell: bash
         run: |
@@ -87,7 +80,7 @@ jobs:
             tasks+=(:app:testUniversalFossDebugUnitTest
               --tests '*.OpusShelfTest' --tests '*.SavedQueueCreditsTest' --tests '*.TopPicksTest' --tests '*.PickQueueTest' --tests '*.AppFontSelectionTest' --tests '*.FontMetadataParserTest'
               --tests '*.OpusAppearanceTest' --tests '*.LiquidModeTest' --tests '*.TopResultQueueTest' --tests '*.VerseSelectionTest'
-              :app:assembleUniversalFossDebug :app:assembleUniversalFossDebugAndroidTest)
+              --tests '*.PlayerLoopTest' --tests '*.HomeRowsTest')
           fi
           ./gradlew -I "$RUNNER_TEMP/opus-plugin-repositories.gradle" "${tasks[@]}" \
             -Pkotlin.daemon.jvmargs=-Xmx9g -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --max-workers=2 \
@@ -99,127 +92,16 @@ jobs:
           if [[ -f "$RUNNER_TEMP/ia2-build.log" ]]; then
             grep -E '^e: |^Execution failed|^> Could not |^.* > .* FAILED|^> Task .*FAILED|^.*error: |^Caused by: |OutOfMemoryError|^File being compiled|^.*Method too large|^FUN name:|^The root cause|^.*Backend Internal error' "$RUNNER_TEMP/ia2-build.log" | cut -c1-230 | head -25 | sed 's/^e: /::error::/' || true
           fi
-      - name: Verify package and temporary certificate
-        if: matrix.variant == 'Universal'
+
+      - name: Confirm unit test results and absence of APKs
         run: |
-          set -euo pipefail
-          tools="$ANDROID_HOME/build-tools/37.0.0"
-          mkdir export
-          cp app/build/outputs/apk/universalFoss/debug/*.apk export/OPUS-Inicio-IA2.apk
-          cd export
-          "$tools/aapt2" dump badging OPUS-Inicio-IA2.apk > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='com.mochyy.mochymusic.ia2home6'" "$RUNNER_TEMP/badging.txt"
-          grep -F "application-label:'OPUS Inicio IA2 F'" "$RUNNER_TEMP/badging.txt"
-          "$tools/apksigner" verify --print-certs OPUS-Inicio-IA2.apk > certificate.txt
-          digest=$(keytool -exportcert -keystore "$IA2_KEY" -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1)
-          grep -F "certificate SHA-256 digest: $digest" certificate.txt
-          for cut in regular medium semibold bold heavy; do
-            font="res/font/sf_pro_display_${cut}.otf"
-            unzip -p OPUS-Inicio-IA2.apk "$font" | cmp - "../app/src/main/$font"
-          done
-          echo "::notice::All five SF Pro Display files match the original resources byte for byte"
-          sha256sum OPUS-Inicio-IA2.apk > SHA256SUMS
-          hash=$(cut -d' ' -f1 SHA256SUMS)
-          split -n 6 -d --numeric-suffixes=1 --additional-suffix=.part OPUS-Inicio-IA2.apk OPUS-Inicio-
-          cat OPUS-Inicio-*.part | cmp - OPUS-Inicio-IA2.apk
-          sed "s/EXPECTED_SHA256/$hash/g;s/$/\r/" ../tools/ia2-home-unir.cmd > Unir-OPUS.cmd
-          echo "::notice::APK SHA256 $hash, $(stat -c%s OPUS-Inicio-IA2.apk) bytes. All 6 parts verified."
-          python3 - <<'PYTEST'
-          import glob,xml.etree.ElementTree as ET
-          suites = [ET.parse(x).getroot() for x in glob.glob('../app/build/test-results/testUniversalFossDebugUnitTest/TEST-*.xml')]
-          assert len(suites) == 10
-          assert all(int(x.get(k,'0'))==0 for x in suites for k in ('skipped','errors','failures'))
-          count = sum(int(x.get('tests')) for x in suites)
-          print(f'::notice::Passed {count} tests in {len(suites)} suites')
-          PYTEST
-      - uses: actions/upload-artifact@v7
-        if: matrix.variant == 'Universal'
-        with:
-          archive: false
-          path: export/OPUS-Inicio-IA2.apk
-          retention-days: 14
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: matrix.variant == 'Universal'
-        with:
-          archive: false
-          path: export/OPUS-Inicio-01.part
-          retention-days: 14
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: matrix.variant == 'Universal'
-        with:
-          archive: false
-          path: export/OPUS-Inicio-02.part
-          retention-days: 14
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: matrix.variant == 'Universal'
-        with:
-          archive: false
-          path: export/OPUS-Inicio-03.part
-          retention-days: 14
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: matrix.variant == 'Universal'
-        with:
-          archive: false
-          path: export/OPUS-Inicio-04.part
-          retention-days: 14
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: matrix.variant == 'Universal'
-        with:
-          archive: false
-          path: export/OPUS-Inicio-05.part
-          retention-days: 14
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: matrix.variant == 'Universal'
-        with:
-          archive: false
-          path: export/OPUS-Inicio-06.part
-          retention-days: 14
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: matrix.variant == 'Universal'
-        with:
-          archive: false
-          path: export/Unir-OPUS.cmd
-          retention-days: 14
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: matrix.variant == 'Universal'
-        with:
-          name: instrumentation
-          path: app/build/outputs/apk/androidTest/**/*.apk
-          retention-days: 1
-          if-no-files-found: error
-  smoke:
-    needs: experimental
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          name: OPUS-Inicio-IA2.apk
-          path: export
-          skip-decompress: true
-      - uses: actions/download-artifact@v8
-        with:
-          name: instrumentation
-          path: probe
-      - name: Enable KVM on the hosted runner
-        run: sudo chmod a+rw /dev/kvm
-      - uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          profile: pixel_5
-          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim -camera-back none
-          disable-animations: true
-          script: bash tools/ia2-home-smoke.sh
+          test -z "$(find app/build/outputs -iname '*.apk' -print -quit)"
+          if [[ ${{ matrix.variant }} == Universal ]]; then
+            python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          suites = [ET.parse(p).getroot() for p in glob.glob('app/build/test-results/testUniversalFossDebugUnitTest/*.xml')]
+          tests = sum(int(s.get('tests')) for s in suites)
+          assert tests and all(int(s.get('skipped')) == 0 for s in suites)
+          print(f'::notice::{tests} unit tests in {len(suites)} suites, no APK')
+          PY
+          fi

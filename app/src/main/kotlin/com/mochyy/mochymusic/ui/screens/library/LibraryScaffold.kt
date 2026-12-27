@@ -83,7 +83,7 @@ internal fun LibraryRootScaffold(
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val controlGlass = rememberControlBackdrop()
-    val page = opusColor(Color(0xFF101011), Color(0xFFF2F2F7))
+    val page = opusColor(Color.Black, Color(0xFFF2F2F7))
     Box(
         modifier = modifier
             .fillMaxSize()

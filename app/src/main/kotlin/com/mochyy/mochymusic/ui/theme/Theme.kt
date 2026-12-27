@@ -47,12 +47,27 @@ internal fun rememberOpusAccent(): Color {
     val (selected) = com.mochyy.mochymusic.utils.rememberPreference(
         com.mochyy.mochymusic.constants.SelectedThemeColorKey, defaultValue = OpusAccent.toArgb(),
     )
-    return Color(selected)
+    return if (LocalLibraryPalette.current) OpusAccent else Color(selected)
 }
 
 
 // Active playback glyphs need a distinct colour beside white transport controls.
-internal val OpusAccentForeground = Color(0xFFFA2D48)
+internal val OpusAccentForeground: Color
+    @Composable @ReadOnlyComposable get() = OpusAccent
+
+// Keep Library neutral, including shared filters and the active song. The
+// player and sheets outside the destination retain the global appearance.
+private val LocalLibraryPalette = staticCompositionLocalOf { false }
+
+internal fun ColorScheme.libraryPalette() = copy(primary = onBackground, onPrimary = background)
+
+@Composable
+internal fun LibraryPalette(content: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    CompositionLocalProvider(LocalLibraryPalette provides true) {
+        MaterialTheme(colorScheme = remember(scheme) { scheme.libraryPalette() }, content = content)
+    }
+}
 
 private fun opusScheme(dark: Boolean): ColorScheme {
     val background = if (dark) Color.Black else Color.White
@@ -63,7 +78,7 @@ private fun opusScheme(dark: Boolean): ColorScheme {
     val line = if (dark) Color(0xFF2C2C2E) else Color(0xFFE5E5EA)
     val base = if (dark) darkColorScheme() else lightColorScheme()
     return base.copy(
-        primary = foreground, onPrimary = background,
+        primary = Color(0xFF65B9F2), onPrimary = Color.Black,
         primaryContainer = panel, onPrimaryContainer = foreground,
         secondary = secondaryInk, onSecondary = background,
         secondaryContainer = panel, onSecondaryContainer = foreground,

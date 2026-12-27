@@ -157,13 +157,15 @@ internal class HomePicks(
     // Tie requests to the visible Home screen. Cancel all old work on account/filter changes.
     @OptIn(ExperimentalCoroutinesApi::class)
     val cards = policies.transformLatest { policy ->
-        emit(emptyList<TopPick>())
-        if (policy.offline) return@transformLatest
+        if (policy.offline) {
+            emit(emptyList<TopPick>())
+            return@transformLatest
+        }
         val key = policy.key
         val canCache = policy.owner.isNotBlank()
         var old = runCatching {
             if (canCache && cache.isFile && cache.length() <= 512_000) TopPicks.decode(cache.readText()) else null
-        }.getOrNull()?.takeIf { it.listener == key }
+        }.getOrNull()?.takeIf { it.listener == key && it.picks.isNotEmpty() }
         emit(old?.picks ?: listOf(TopPicks.moodStation(TopPicks.moodFor(LocalDateTime.now()))))
         while (currentCoroutineContext().isActive) {
             val now = LocalDateTime.now()
@@ -206,7 +208,7 @@ internal class HomePicks(
                 delay(if (shown?.day == hour) 60_000L else 120_000L)
             }
         }
-    }.flowOn(Dispatchers.IO).stateIn(scope, SharingStarted.WhileSubscribed(0, 0), emptyList())
+    }.flowOn(Dispatchers.IO).stateIn(scope, SharingStarted.WhileSubscribed(5_000L, 0), emptyList())
 
     suspend fun queue(pick: TopPick): List<SongItem> = withContext(Dispatchers.IO) {
         val policy = policies.first()
