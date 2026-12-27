@@ -745,7 +745,7 @@ private fun QueueSongRow(
             .size(RowArtPx)
             .build()
     }
-    val rowRule = OpusForeground.copy(alpha = 0.12f)
+    val rowRule = OpusForeground.copy(alpha = 0.22f)
     val interactionSource = remember { MutableInteractionSource() }
 
     Row(

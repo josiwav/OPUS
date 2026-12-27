@@ -103,7 +103,7 @@ internal fun rememberControlBackdrop(): GlassState? =
     if (LocalLiquidMode.current == MiniLens.Frost && !LocalTopFadeEnabled.current) null else rememberPageGlass()
 
 internal fun Modifier.captureControlBackdrop(state: GlassState?): Modifier =
-    if (state == null) this else glassRoot(state).captureTopEdge(state)
+    if (state == null) this else glassRoot(state)
 
 @Composable
 internal fun Modifier.controlGlass(

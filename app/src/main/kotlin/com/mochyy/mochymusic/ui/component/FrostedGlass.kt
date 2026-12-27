@@ -2,7 +2,10 @@
 
 package com.mochyy.mochymusic.ui.component
 
-import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import dev.chrisbanes.haze.materials.HazeMaterials
+import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import com.mochyy.mochymusic.ui.theme.opusColor
 import android.os.Build
 import androidx.compose.foundation.border
@@ -42,10 +45,6 @@ import com.mochyy.mochymusic.utils.rememberPreference
  * Both bars use what's here, so they can't drift apart.
  */
 
-/** How much of the chrome colour covers the blurred app. */
-private const val FrostTintAlphaDark = 0.40f
-private const val FrostTintAlphaLight = 0.25f
-
 /** The hairline is 2 real pixels on every screen, not 2dp: any thicker and it reads as a border. */
 private const val ChromeOutlineWidthPx = 2f
 
@@ -57,34 +56,8 @@ val ChromeShadow = Shadow(radius = 6.3.dp, color = Color.Black.copy(alpha = 0.12
 /** The lit tab's pill in the nav bar, and the round press behind the mini player's buttons. */
 val ChromeHighlightColor = Color.White.copy(alpha = 0.1f)
 
-/**
- * A faint grain over the glass. A dark blur only has a few shades to work with, so without it the
- * glass shows bands; this breaks them up and is too faint to see as grain.
- */
-private const val FrostGrainAlpha = 0.035f
-private const val FrostGrainTileSize = 64
-
-/** A small tile of grain, half lighter and half darker pixels, repeated over the glass. Made once. */
-private val FrostGrainBrush: ShaderBrush by lazy {
-    val random = java.util.Random(0x6A55)
-    val pixels = IntArray(FrostGrainTileSize * FrostGrainTileSize) {
-        val alpha = random.nextInt(256) shl 24
-        if (random.nextBoolean()) alpha or 0xFFFFFF else alpha
-    }
-    val tile = android.graphics.Bitmap.createBitmap(
-        pixels, FrostGrainTileSize, FrostGrainTileSize, android.graphics.Bitmap.Config.ARGB_8888,
-    )
-    ShaderBrush(ImageShader(tile.asImageBitmap(), TileMode.Repeated, TileMode.Repeated))
-}
-
-/**
- * The frosted glass behind the nav bar and the mini player.
- *
- * The blur reads a margin of the app around the glass (see `bleed` on [GlassPillBackground]). It
- * used to see only what was right under the glass and repeat the edge row past it, so anything
- * bright touching an edge was smeared across the whole bar: streaks while scrolling, and a flash
- * of glow each time a cover or a title crossed in. The parent has to clip it to its shape.
- */
+// BitChord 7709344 MiniPlayer and FloatingBottomBar. See NOTICE.
+@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun FrostedChromeGlass(
     state: GlassState,
@@ -126,7 +99,6 @@ fun FrostedChromeGlass(
             return
         }
     }
-    val darkTheme = LocalOpusDarkTheme.current
     val color = chromeBaseColor(pureBlack)
     val shape = if (surface == ChromeSurface.MiniPlayer) MiniPlayerShape else NavBarShape
     // Both BitChord lens modes already supply their own directional highlight.
@@ -142,39 +114,12 @@ fun FrostedChromeGlass(
     val frosted = if (liquidAllowed && moduleGlass == null) {
         modifier.reportChromeDraw(surface, MiniLens.Frost).bitChordFrostEdge(shape)
     } else modifier
-    val grain = LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH
-    Box(
-        modifier = frosted.drawWithCache {
-            val shine = Brush.verticalGradient(
-                0f to Color.White.copy(alpha = 0.11f),
-                0.46f to Color.Transparent,
-                1f to Color.Black.copy(alpha = if (darkTheme) 0.14f else 0.035f),
-            )
-            onDrawWithContent {
-                drawContent()
-                drawRect(shine)
-                if (grain) drawRect(brush = FrostGrainBrush, alpha = FrostGrainAlpha)
-            }
-        }
-    ) {
-        GlassPillBackground(
-            state = state,
-            blurRadius = { GlassChromeBlurRadius },
-            tint = color.copy(alpha = if (darkTheme) FrostTintAlphaDark else FrostTintAlphaLight),
-            // The captured layer can have holes where the page lets the window background show.
-            // Fill holes before sampling the page, so sharp pixels from the live page cannot
-            // leak through the blurred copy. This backing is only used with a captured frame.
-            foundationColor = color,
-            missingBackdropColor = color.copy(alpha = 0.94f),
-            // Only reaches the margin's outer edge now, too far out to show.
-            tileMode = android.graphics.Shader.TileMode.CLAMP,
-            bleed = true,
-            bleedInLowQuality = true,
-            coarseSampling = true,
-            fallbackBlur = fallbackBlur,
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
+    val (disabled) = rememberPreference(DisableBlurKey, false)
+    val container = androidx.compose.material3.MaterialTheme.colorScheme.surface
+    val style = if (surface == ChromeSurface.MiniPlayer) HazeMaterials.thin(container)
+        else HazeMaterials.regular(container)
+    Box(if (disabled) frosted.background(color) else
+        frosted.clip(shape).optimizedHazeEffect(state.hazeState, style))
 }
 
 @Composable

@@ -6,6 +6,10 @@ import com.mochyy.mochymusic.ui.component.lightweightLiquidGlass
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
 import com.mochyy.mochymusic.ui.component.artistEdgeOpacity
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.GlassState
+import com.mochyy.mochymusic.ui.component.LocalLiquidMode
+import com.mochyy.mochymusic.ui.component.MiniLens
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.runtime.snapshotFlow
@@ -369,25 +373,30 @@ fun ArtistScreen(
             .fillMaxSize()
             .background(surfaceColor)
     ) {
-        if (artwork != null) {
-            NowPlayingBackdrop(artwork, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value })
-        }
+        // Sibling backdrop only. Sampling controlGlass from inside the list would
+        // recursively include the cards in their own lens.
+        val cardGlass = if (LocalLiquidMode.current == MiniLens.Frost) null else remember { GlassState() }
         val controlGlass = rememberControlBackdrop()
         Box(
             modifier = Modifier
                 .fillMaxSize().captureControlBackdrop(controlGlass)
         ) {
-            ArtistBanner(
-                photoUrl = photo,
-                onPhotoError = { url -> unavailablePhotos = unavailablePhotos + url },
-                stillUrl = null,
-                motionUrl = null,
-                playMotion = { false },
-                edgeBlur = edgeBlur,
-                height = bannerHeight,
-                scrollProgress = { scrollProgress.value },
-                background = background,
-            )
+            Box(Modifier.matchParentSize().then(if (cardGlass == null) Modifier else Modifier.glassRoot(cardGlass))) {
+                if (artwork != null) {
+                    NowPlayingBackdrop(artwork, Modifier.matchParentSize().graphicsLayer { alpha = 1f - fade.value })
+                }
+                ArtistBanner(
+                    photoUrl = photo,
+                    onPhotoError = { url -> unavailablePhotos = unavailablePhotos + url },
+                    stillUrl = null,
+                    motionUrl = null,
+                    playMotion = { false },
+                    edgeBlur = edgeBlur,
+                    height = bannerHeight,
+                    scrollProgress = { scrollProgress.value },
+                    background = background,
+                )
+            }
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val screenWidth = maxWidth
@@ -459,35 +468,37 @@ fun ArtistScreen(
                             (releaseAlbum != null && nowPlaying?.album?.id == releaseAlbum.browseId) ||
                                 (releaseSong != null && containsActiveSong(releaseSong.id))
                             )
-                        ArtistReleasePager(
-                            release = release,
-                            bio = bio?.takeIf { showArtistDescription },
-                            artistName = name,
-                            releaseSaved = releaseSaved,
-                            isReleasePlaying = releasePlaying,
-                            onReleaseClick = {
-                                when {
-                                    releaseAlbum != null -> navController.navigate("album/${releaseAlbum.browseId}")
-                                    releaseSong != null -> playSong(releaseSong)
-                                }
-                            },
-                            onReleasePlay = {
-                                when {
-                                    releasePlaying -> playerConnection.togglePlayPause()
-                                    releaseAlbum != null -> playerConnection.playQueue(YouTubeAlbumRadio(releaseAlbum))
-                                    releaseSong != null -> playSong(releaseSong)
-                                }
-                            },
-                            onReleaseSave = viewModel::toggleReleaseSaved,
-                            onBioClick = {
-                                coroutineScope.launch {
-                                    // the bio is the last thing before the bottom spacer
-                                    val target = (lazyListState.layoutInfo.totalItemsCount - 2).coerceAtLeast(0)
-                                    lazyListState.animateScrollToItem(target)
-                                }
-                            },
-                            modifier = Modifier.padding(top = 20.dp),
-                        )
+                        androidx.compose.runtime.CompositionLocalProvider(LocalControlBackdrop provides cardGlass) {
+                            ArtistReleasePager(
+                                release = release,
+                                bio = bio?.takeIf { showArtistDescription },
+                                artistName = name,
+                                releaseSaved = releaseSaved,
+                                isReleasePlaying = releasePlaying,
+                                onReleaseClick = {
+                                    when {
+                                        releaseAlbum != null -> navController.navigate("album/${releaseAlbum.browseId}")
+                                        releaseSong != null -> playSong(releaseSong)
+                                    }
+                                },
+                                onReleasePlay = {
+                                    when {
+                                        releasePlaying -> playerConnection.togglePlayPause()
+                                        releaseAlbum != null -> playerConnection.playQueue(YouTubeAlbumRadio(releaseAlbum))
+                                        releaseSong != null -> playSong(releaseSong)
+                                    }
+                                },
+                                onReleaseSave = viewModel::toggleReleaseSaved,
+                                onBioClick = {
+                                    coroutineScope.launch {
+                                        // the bio is the last thing before the bottom spacer
+                                        val target = (lazyListState.layoutInfo.totalItemsCount - 2).coerceAtLeast(0)
+                                        lazyListState.animateScrollToItem(target)
+                                    }
+                                },
+                                modifier = Modifier.padding(top = 20.dp),
+                            )
+                        }
                     }
 
                     if (page == null && !isLocalArtist) {
@@ -652,10 +663,18 @@ private fun LazyListScope.artistShelves(
             )
         }
         itemsIndexed(items = songs, key = { _, song -> "popular_${song.id}" }, contentType = { _, _ -> "track" }) { index, song ->
+            val rule = OpusForeground.copy(alpha = 0.22f)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = PlaylistInset)
+                    .drawBehind {
+                        if (index < songs.lastIndex) {
+                            val y = size.height - 1.5.dp.toPx()
+                            drawLine(rule, androidx.compose.ui.geometry.Offset(22.dp.toPx(), y),
+                                androidx.compose.ui.geometry.Offset(size.width, y), 0.5.dp.toPx())
+                        }
+                    }
                     .padding(bottom = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

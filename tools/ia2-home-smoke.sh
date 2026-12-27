@@ -3,7 +3,7 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
 [[ $(adb get-serialno) == emulator-* ]]
-pkg=com.mochyy.mochymusic.ia2home3
+pkg=com.mochyy.mochymusic.ia2home4
 adb install -g "$(find export -type f -print -quit)"
 adb shell run-as "$pkg" mkdir -p no_backup files/datastore shared_prefs
 adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
@@ -36,15 +36,16 @@ for attempt in 1 2; do
   sleep 15
   for pass in 1 2 3; do
     timeout 15 adb exec-out uiautomator dump /dev/tty > "$RUNNER_TEMP/home.xml" || true
-    if grep -qi 'Listen Now\|Escuchar ahora' "$RUNNER_TEMP/home.xml"; then
-      echo "::notice::Home heading visible on launch $attempt"
+    if grep -qi 'Liked\|Canciones que me gustan' "$RUNNER_TEMP/home.xml"; then
+      echo "::notice::Favorites banner visible on launch $attempt"
       break
     fi
     sleep 4
   done
-  if ! grep -qi 'Listen Now\|Escuchar ahora' "$RUNNER_TEMP/home.xml"; then
+  if ! grep -qi 'Liked\|Canciones que me gustan' "$RUNNER_TEMP/home.xml"; then
     echo "::warning::UI Automator could not confirm the Home label on launch $attempt"
   fi
+  if grep -qi 'Listen Now\|Escuchar ahora' "$RUNNER_TEMP/home.xml"; then exit 1; fi
   adb shell input swipe 360 1190 360 300 540
   sleep 4
   adb shell input swipe 620 680 120 680 540
@@ -55,7 +56,7 @@ for attempt in 1 2; do
     exit 1
   fi
   adb shell dumpsys activity activities > "$RUNNER_TEMP/activity"
-  grep -E '(mResumedActivity|topResumedActivity).*ia2home3.*MainActivity' "$RUNNER_TEMP/activity"
+  grep -E '(mResumedActivity|topResumedActivity).*ia2home4.*MainActivity' "$RUNNER_TEMP/activity"
   echo "::notice::Launch $attempt and two gestures, same foreground process on Android 14"
   adb shell am force-stop "$pkg"
 done

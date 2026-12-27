@@ -216,7 +216,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private val recommender = HomeRecommender(database, ::artistPage)
-    internal val homePicks = com.mochyy.mochymusic.homepicks.HomePicks(context, database, viewModelScope, ::artistPage)
+    internal val homePicks = com.mochyy.mochymusic.homepicks.HomePicks(context, database, ::artistPage)
     private val signals = ListeningSignals(context)
 
     val allLocalItems = MutableStateFlow<List<LocalItem>>(emptyList())
@@ -921,7 +921,6 @@ class HomeViewModel @Inject constructor(
         val hideAi = hidesAi()
         val hidden = NotRecommended.songs
 
-        val listener = homePicks.listenerKey()
         YouTube.home().onSuccess { page ->
             val sections = page.sections.mapNotNull { section ->
                 if (isCommunityOrTrendingSection(section.title)) return@mapNotNull null
@@ -931,7 +930,6 @@ class HomeViewModel @Inject constructor(
                 section.copy(items = items).takeIf { items.isNotEmpty() }
             }
             if (requestId != feedRequestId.get()) return@onSuccess
-            homePicks.acceptHome(listener, page)
             // Playable songs, albums and playlists can appear before alternate song versions
             // resolve. Keep an existing feed if the preview would have no populated section.
             val preview = page.copy(continuation = null, sections = sections.mapNotNull { section ->

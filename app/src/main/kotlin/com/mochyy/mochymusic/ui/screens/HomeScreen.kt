@@ -539,7 +539,6 @@ private fun rememberPickPlayback(
     navController: NavController,
     playQueue: (Queue) -> Unit,
     offline: Boolean,
-    chip: com.music.innertube.pages.HomePage.Chip?,
     accountName: String,
     currentSong: () -> String?,
 ): Pair<TopPick?, (TopPick, String) -> Unit> {
@@ -555,9 +554,8 @@ private fun rememberPickPlayback(
             request = pick to title
         }
     }
-    LaunchedEffect(offline, chip, accountName) {
+    LaunchedEffect(offline, accountName) {
         request = null
-        if (offline && chip != null) viewModel.toggleChip(null)
     }
     LaunchedEffect(request) {
         val pending = request ?: return@LaunchedEffect
@@ -776,12 +774,31 @@ fun HomeScreen(
 
 
     val scope = rememberCoroutineScope()
-    val picks by viewModel.homePicks.cards.collectAsStateWithLifecycle()
+    // Preserve OPUS ordering and sparse-feed fallback. The shelf only supplies the artwork.
+    val recommendations = remember(dailyDiscover, similarRecommendations, homePage) {
+        dailyDiscover.orEmpty().map { it.recommendation }
+            .ifEmpty { similarRecommendations.orEmpty().flatMap { it.items } }
+            .ifEmpty { homePage?.sections.orEmpty().flatMap { it.items } }
+            .distinctBy { it.id }.take(10).associateBy { it.id }
+    }
+    val picks = remember(recommendations) {
+        recommendations.values.map { item ->
+            TopPick(
+                kind = TopPickKind.NEW_RELEASE_MIX,
+                title = item.title, browseId = item.id,
+                images = listOfNotNull(item.thumbnail),
+                subtitle = when (item) {
+                    is SongItem -> item.artists.joinToString(", ") { it.name }
+                    is AlbumItem -> item.artists.orEmpty().joinToString(", ") { it.name }
+                    is PlaylistItem -> item.author?.name.orEmpty()
+                    is ArtistItem -> ""
+                },
+            )
+        }
+    }
     val offline by rememberPreference(OfflineModeKey, false)
-    val chip by viewModel.selectedChip.collectAsStateWithLifecycle()
-    val chips = homePage?.chips.orEmpty().filter { !it.endpoint?.params.isNullOrBlank() }
     val (pendingPick, openPick) = rememberPickPlayback(
-        viewModel, navController, playQueue, offline, chip, accountName,
+        viewModel, navController, playQueue, offline, accountName,
     ) { mediaMetadataState?.value?.id }
 
     val lazylistState = rememberLazyListState()
@@ -1028,6 +1045,22 @@ fun HomeScreen(
         }
     }
 
+    fun openHomeItem(item: YTItem) {
+        when (item) {
+            is SongItem -> playQueue(
+                YouTubeQueue.forSong(item.endpoint, item.toMediaMetadata())
+            )
+            is AlbumItem -> navController.navigate("album/${item.id}")
+            is ArtistItem -> navController.navigate("artist/${item.id}")
+            is PlaylistItem -> when {
+                item.id == "liked" -> navController.navigate("auto_playlist/liked")
+                // a pinned library playlist keeps its local id but has no author
+                item.author?.name == "Local Playlist" || item.id.startsWith("LP") -> navController.navigate("local_playlist/${item.id}")
+                else -> navController.navigate("online_playlist/${item.id}")
+            }
+        }
+    }
+
     val ytItemCard: @Composable (YTItem) -> Unit = { item ->
         HomeCoverCard(
             recommendation = true,
@@ -1053,19 +1086,7 @@ fun HomeScreen(
                 interactionSource = null,
                 indication = HomeCardHighlight,
                 onClick = {
-                    when (item) {
-                        is SongItem -> playQueue(
-                            YouTubeQueue.forSong(item.endpoint, item.toMediaMetadata())
-                        )
-                        is AlbumItem -> navController.navigate("album/${item.id}")
-                        is ArtistItem -> navController.navigate("artist/${item.id}")
-                        is PlaylistItem -> when {
-                            item.id == "liked" -> navController.navigate("auto_playlist/liked")
-                            // a pinned library playlist keeps its local id but has no author
-                            item.author?.name == "Local Playlist" || item.id.startsWith("LP") -> navController.navigate("local_playlist/${item.id}")
-                            else -> navController.navigate("online_playlist/${item.id}")
-                        }
-                    }
+                    openHomeItem(item)
                 },
                 onLongClick = { showYtItemMenu(item) }
             ),
@@ -1345,7 +1366,7 @@ fun HomeScreen(
             val density = androidx.compose.ui.platform.LocalDensity.current
             var measuredHeader by remember { mutableStateOf(0.dp) }
             val controlGlass = rememberControlBackdrop()
-            val bannerTop = maxOf(headerInset + 74.dp, measuredHeader) + 6.dp
+            val bannerTop = maxOf(headerInset + HomeHeaderActionSize + 8.dp, measuredHeader) + 6.dp
 
             // Capture only the feed. Recording the header here would make each
             // glass button draw its own RenderNode recursively on RenderThread.
@@ -1362,14 +1383,6 @@ fun HomeScreen(
                             bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
                         )
                     ) {
-                item(key = "bc_home_heading") {
-                    Text(
-                        stringResource(R.string.bc_listen_now),
-                        style = MaterialTheme.typography.displayLarge,
-                        color = OpusForeground,
-                        modifier = Modifier.padding(start = HomeContentInset, end = HomeContentInset, top = bannerTop, bottom = 10.dp),
-                    )
-                }
                 item(key = "opus_home_favorites", contentType = "hero_compact") {
                     val database = com.mochyy.mochymusic.LocalDatabase.current
                     val count by remember(database) { database.likedSongsCount() }.collectAsState(initial = null)
@@ -1377,6 +1390,7 @@ fun HomeScreen(
                         count = count,
                         onClick = { openLocalPlaylist("liked") },
                         modifier = Modifier.padding(
+                            top = bannerTop,
                             start = HomeContentInset,
                             end = HomeContentInset,
                             bottom = 10.dp,
@@ -1433,25 +1447,16 @@ fun HomeScreen(
 
                 }
 
-                if (!offline && chips.isNotEmpty()) {
-                    item(key = "bc_chips") { HomeChipRow(chips, chip, viewModel::toggleChip) }
-                }
-                if (!offline && chip == null && picks.isNotEmpty()) {
+                if (!offline && picks.isNotEmpty()) {
                     homeItem("bc_picks", revealSeen, "stations") {
-                        TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, pendingPick, playerBottomSheetState?.isExpanded != true)
+                        TopPicksShelf(picks, speedDialOwner, { pick, _ ->
+                            recommendations[pick.browseId]?.let(::openHomeItem)
+                        }, lazylistState, pendingPick, playerBottomSheetState?.isExpanded != true)
                     }
                 }
-                // Keep the OPUS shortcuts and recent/frequent rows. A chip is a temporary
-                // category feed, so it only contains the provider's own shelves.
-                val feed = if (chip == null) homeSections else homePage?.sections.orEmpty()
-                    .mapIndexed { index, section -> HomeSection.HomePageSection(index, section.title) }
-                if (!offline && chip == null && feed.isEmpty()) {
+                val feed = homeSections
+                if (!offline && feed.isEmpty()) {
                     homeItem("bc_moods", revealSeen, "moods") { MoodStations(openPick) }
-                }
-                if (chip != null && feed.isEmpty()) {
-                    item(key = "bc_empty") {
-                        Text(stringResource(R.string.no_results_found), modifier = Modifier.padding(HomeContentInset))
-                    }
                 }
                 feed.forEachIndexed { index, section ->
                     when (section) {
@@ -1734,7 +1739,7 @@ fun HomeScreen(
                         }
                     }
 
-                    if (index == 0 && chip == null && !offline) {
+                    if (index == 0 && !offline) {
                         homeItem("bc_moods", revealSeen, "moods") { MoodStations(openPick) }
                     }
                     item(key = "section_spacer_${section.id}", contentType = "spacer") {
@@ -1822,8 +1827,8 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.End))
                         .padding(
-                            top = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 14.dp,
-                            bottom = 16.dp,
+                            top = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding() + 4.dp,
+                            bottom = 4.dp,
                             start = HomeContentInset,
                             end = HomeHeaderEndInset
                         ),

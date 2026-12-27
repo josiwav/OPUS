@@ -92,7 +92,7 @@ fun DetailTrackRow(
         if (showDivider) {
 
             HorizontalDivider(
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f),
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
         }

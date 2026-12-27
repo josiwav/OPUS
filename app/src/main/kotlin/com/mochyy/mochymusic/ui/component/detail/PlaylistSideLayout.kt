@@ -49,7 +49,6 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.ui.component.rememberPageGlass
-import com.mochyy.mochymusic.ui.component.captureTopEdge
 import com.mochyy.mochymusic.ui.component.containerTransformTarget
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.LocalLiquidMode
@@ -135,8 +134,7 @@ internal fun PlaylistSideBySide(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .glassRoot(glassState, isActive = { liquid || modeBar != null || morph() > 0.01f })
-                    .captureTopEdge(glassState),
+                    .glassRoot(glassState, isActive = { liquid || modeBar != null || morph() > 0.01f }),
             ) {
                 val fieldLayer = Modifier.matchParentSize().artistArtworkOpacity(artworkScroll)
                 if (field != null) {

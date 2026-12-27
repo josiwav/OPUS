@@ -26,7 +26,7 @@ class VerseDeviceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test fun fontsAndRestoration() = runBlocking {
-        assumeTrue(context.packageName.endsWith(".ia2home3"))
+        assumeTrue(context.packageName.endsWith(".ia2home4"))
         val faces = listOf(R.font.sf_pro_display_regular, R.font.sf_pro_display_medium,
             R.font.sf_pro_display_semibold, R.font.sf_pro_display_bold, R.font.sf_pro_display_heavy)
         faces.forEach { assertNotNull(ResourcesCompat.getFont(context, it)) }

@@ -572,8 +572,11 @@ private fun ArtistCard(onClick: () -> Unit, content: @Composable BoxScope.() -> 
             .fillMaxWidth()
             .height(98.dp)
             .clip(ArtistCardShape)
-            .background(OpusForeground.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.13f), ArtistCardShape)
+            .controlGlass(
+                fallback = Modifier.background(OpusForeground.copy(alpha = 0.08f))
+                    .border(1.dp, Color.White.copy(alpha = 0.13f), ArtistCardShape),
+                shape = ArtistCardShape,
+            )
             .clickable(onClick = onClick)
             .padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         content = content,

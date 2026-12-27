@@ -1673,6 +1673,12 @@ private fun PlayerSheet(
                             onChevronPlaced = { if (!studio.editing) studioAnchors.capture(studioAnchors.chevron, it) },
                             sideModifier = Modifier.studioPiece(studioPieces, com.mochyy.mochymusic.ui.player.studio.StudioPieces.SIDE),
                             chevronModifier = Modifier.studioPiece(studioPieces, com.mochyy.mochymusic.ui.player.studio.StudioPieces.CHEVRON),
+                            onArtistClick = { id ->
+                                if (!studioEngaged) {
+                                    navController.navigate("artist/$id")
+                                    state.collapseSoft()
+                                }
+                            },
                             onSongInfoClick = { if (!studioEngaged) showSongDetails = true },
                             onStreamInfoClick = { if (!studioEngaged) showStreamInfo = true },
                             // the header's title is this one moving, so it hides as that takes over

@@ -173,7 +173,6 @@ import com.mochyy.mochymusic.ui.component.containerTransformCover
 import com.mochyy.mochymusic.ui.component.containerTransformTarget
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.rememberPageGlass
-import com.mochyy.mochymusic.ui.component.captureTopEdge
 import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.LocalLiquidMode
 import com.mochyy.mochymusic.ui.component.controlGlass
@@ -606,7 +605,6 @@ fun PlaylistDetailScaffold(
             modifier = Modifier
                 .fillMaxSize()
                 .glassRoot(glassState, isActive = { liquid || pillNeedsGlass.value || morph.value > 0.01f })
-                .captureTopEdge(glassState)
         ) {
             val fieldLayer = Modifier.matchParentSize().artistArtworkOpacity(artworkScroll)
             when {
@@ -1870,7 +1868,7 @@ fun PlaylistTrackRow(
     val playback = com.mochyy.mochymusic.ui.component.rowPlayback(songId, isActive, isPlaying)
     val presentation = LocalCollectionPresentation.current
     val opusCollection = LocalOpusCollection.current
-    val rowRule = CollectionText.copy(alpha = 0.09f)
+    val rowRule = CollectionText.copy(alpha = 0.22f)
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
     val accented = playback.active && presentation != CollectionPresentation.Existing && presentation != CollectionPresentation.Liked

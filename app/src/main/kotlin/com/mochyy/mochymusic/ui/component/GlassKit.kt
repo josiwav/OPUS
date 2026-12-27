@@ -1,5 +1,9 @@
 package com.mochyy.mochymusic.ui.component
 
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.HazeProgressive
+import dev.chrisbanes.haze.HazeTint
+import androidx.compose.animation.core.EaseInOut
 import android.graphics.RenderNode
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -35,7 +39,7 @@ import com.mochyy.mochymusic.utils.rememberPreference
 @Stable
 class GlassState(progressiveEdge: Boolean = false) {
     internal val topEdge: GlassState? = if (progressiveEdge) this else null
-    internal val edgeHaze = if (progressiveEdge && Build.VERSION.SDK_INT < 35) dev.chrisbanes.haze.HazeState() else null
+    internal val hazeState = dev.chrisbanes.haze.HazeState()
 
     /**
      * The backdrop render node, deliberately typed [Any].
@@ -177,6 +181,7 @@ fun Modifier.damageBoundary(): Modifier =
     }
 
 fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): Modifier = this
+    .hazeSource(state.hazeState)
     .onGloballyPositioned { state.rootPosition = it.localToWindow(Offset.Zero) }
     .drawWithCache {
         val width = size.width.toInt()
@@ -425,6 +430,7 @@ internal fun DownscaledBlur(
     }
 }
 
+@OptIn(dev.chrisbanes.haze.ExperimentalHazeApi::class)
 @Composable
 fun GlassPillBackground(
     state: GlassState,
@@ -472,80 +478,31 @@ fun GlassPillBackground(
     missingBackdropColor: Color? = null,
     modifier: Modifier = Modifier
 ) {
-    var position by remember { mutableStateOf(Offset.Zero) }
-
-    val (disableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
-    val (blurStrengthPx) = rememberPreference(com.mochyy.mochymusic.constants.BlurStrengthPxKey, defaultValue = com.mochyy.mochymusic.constants.DefaultBlurStrength)
-
-    val currentBlurRadius by rememberUpdatedState(blurRadius)
-
-    // The blur actually applied, clamped the way BlurEffectCache clamps it.
-    val radius = {
-        if (disableBlur) 0f
-        else BlurEffectCache.effectiveRadius(currentBlurRadius() * (blurStrengthPx / 25f))
-    }
-
-    if (fallbackBlur && !disableBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-        FallbackGlassBlur(
-            state = state,
-            radius = radius,
-            tint = tint,
-            foundationColor = missingBackdropColor ?: foundationColor,
-            accentWash = accentWash,
-            neutralBackdrop = neutralBackdrop,
-            progressive = progressive,
-            progressiveRamp = progressiveRamp,
-            maskMode = fallbackMaskMode,
-            maskParam = fallbackMaskParam,
-            modifier = modifier.then(if (shape != null) Modifier.clip(shape) else Modifier),
-        )
-        return
-    }
-
-    DownscaledBlur(
-        radius = radius,
-        tileMode = tileMode,
-        mask = mask,
-        growDown = progressive?.let { it == BlurDirection.TopToBottom },
-        growRamp = progressiveRamp,
-        coarseSampling = coarseSampling,
-        neutralBackdrop = neutralBackdrop,
-        modifier = modifier
-            .then(if (shape != null) Modifier.clip(shape) else Modifier)
-            .then(
-                if (bleed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    (bleedInLowQuality || LocalBlurQuality.current == com.mochyy.mochymusic.constants.BlurQuality.HIGH)
-                ) {
-                    Modifier.bleed { kotlin.math.ceil(radius()).toInt() }
-                } else Modifier
+    val (disabled) = rememberPreference(DisableBlurKey, false)
+    val surface = androidx.compose.material3.MaterialTheme.colorScheme.surface
+    val base = foundationColor ?: surface
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val clipped = if (shape != null) modifier.clip(shape) else modifier
+    // OPUS skins and artwork seams supply their own pixel radius and mask.
+    // One Haze effect owns both the sampling and the fade.
+    Box(clipped.optimizedHazeEffect(state.hazeState) {
+        val radiusPx = blurRadius()
+        backgroundColor = base
+        if (disabled || radiusPx <= 0f) blurEnabled = false
+        this.mask = mask
+        this.blurRadius = with(density) { radiusPx.coerceAtLeast(0f).toDp() }
+        noiseFactor = 0f
+        tints = listOfNotNull(HazeTint(tint), accentWash?.invoke()?.let { HazeTint(it) })
+        fallbackTint = HazeTint(missingBackdropColor ?: if (radiusPx <= 0f) tint else base)
+        if (progressive != null) {
+            val top = progressive == BlurDirection.BottomToTop
+            this.progressive = HazeProgressive.verticalGradient(
+                easing = EaseInOut,
+                startIntensity = if (top) 1f else 0f,
+                endIntensity = if (top) 0f else 1f,
             )
-            .onGloballyPositioned { position = it.localToWindow(Offset.Zero) },
-    ) { fullSize ->
-        val node = state.renderNode
-        val wantsBackdrop = !disableBlur && (!(neutralBackdrop || missingBackdropColor != null) || radius() > 0.5f)
-        if (wantsBackdrop && position.x.isFinite() && position.y.isFinite() &&
-            state.rootPosition.x.isFinite() && state.rootPosition.y.isFinite() &&
-            node != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            drawContext.canvas.nativeCanvas.isHardwareAccelerated &&
-            (missingBackdropColor == null || state.backdropReady) && glassNodeHasContent(node)
-        ) {
-            foundationColor?.let { drawRect(color = it, size = fullSize) }
-            val relX = position.x - state.rootPosition.x
-            val relY = position.y - state.rootPosition.y
-            translate(left = -relX, top = -relY) {
-                drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
-            }
-        } else {
-            (missingBackdropColor ?: foundationColor)?.let { drawRect(color = it, size = fullSize) }
         }
-        if (tint != Color.Transparent) {
-            drawRect(color = tint, size = fullSize)
-        }
-        val wash = accentWash?.invoke()
-        if (wash != null && wash.alpha > 0f) {
-            drawRect(color = wash, size = fullSize)
-        }
-    }
+    })
 }
 
 enum class BlurDirection { TopToBottom, BottomToTop }
@@ -601,91 +558,8 @@ fun ProgressiveGlassBackground(
         }
         return
     }
-    // android 10-11 opt-in module progressive blur runs in one kawase + ramp pass instead of stacking 5 layers
-    if (fallbackBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-        val fade = 1f / steps.coerceAtLeast(1)
-        Box(modifier = modifier) {
-            GlassPillBackground(
-                state = state,
-                blurRadius = maxBlurRadius,
-                tint = tint,
-                foundationColor = foundationColor,
-                progressive = direction,
-                fallbackBlur = true,
-                fallbackMaskMode = if (direction == BlurDirection.TopToBottom) 1 else 2,
-                fallbackMaskParam = fade,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        return
-    }
-    // low quality too: its stacked steps each drew and blurred the list again, three to five times per scroll frame
-    val smooth = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    if (smooth) {
-        // one pass whose radius grows row by row, faded in where the first step used to fade in (low draws it in one band, see BandPlan)
-        val fade = 1f / steps.coerceAtLeast(1)
-        val mask = remember(direction, fade) {
-            if (direction == BlurDirection.TopToBottom) {
-                Brush.verticalGradient(0f to Color.Transparent, fade to Color.Black, 1f to Color.Black)
-            } else {
-                Brush.verticalGradient(0f to Color.Black, (1f - fade) to Color.Black, 1f to Color.Transparent)
-            }
-        }
-        Box(modifier = modifier) {
-            GlassPillBackground(
-                state = state,
-                blurRadius = maxBlurRadius,
-                tint = tint,
-                foundationColor = foundationColor,
-                mask = mask,
-                progressive = direction,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        return
-    }
-    Box(modifier = modifier) {
-        for (i in 1..steps) {
-            val fraction = i.toFloat() / steps
-
-            val radiusProvider = { maxBlurRadius() * (fraction * fraction) }
-
-            val fadeStart = (i - 1).toFloat() / steps
-            val heightFraction = 1f - fadeStart
-
-            if (heightFraction > 0f) {
-                val internalFadeDistance = (1f / steps) / heightFraction
-                // Each step fades in over its first slice. The mask used to be DstIn-ed over the
-                // step in an offscreen layer of its own - one more full-width buffer per step,
-                // every frame the bar's backdrop moved; it now runs inside the step's blur.
-                val mask = remember(direction, internalFadeDistance) {
-                    if (direction == BlurDirection.TopToBottom) {
-                        Brush.verticalGradient(
-                            0f to Color.Transparent,
-                            internalFadeDistance to Color.Black,
-                            1f to Color.Black
-                        )
-                    } else {
-                        Brush.verticalGradient(
-                            0f to Color.Black,
-                            (1f - internalFadeDistance) to Color.Black,
-                            1f to Color.Transparent
-                        )
-                    }
-                }
-
-                GlassPillBackground(
-                    state = state,
-                    blurRadius = radiusProvider,
-                    tint = tint,
-                    foundationColor = foundationColor,
-                    mask = mask,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight(heightFraction)
-                        .align(if (direction == BlurDirection.TopToBottom) androidx.compose.ui.Alignment.BottomCenter else androidx.compose.ui.Alignment.TopCenter)
-                )
-            }
-        }
-    }
+    GlassPillBackground(
+        state = state, blurRadius = maxBlurRadius, tint = tint,
+        foundationColor = foundationColor, progressive = direction, modifier = modifier,
+    )
 }
