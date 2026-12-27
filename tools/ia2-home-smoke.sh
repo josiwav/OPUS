@@ -43,7 +43,8 @@ for attempt in 1 2; do
     sleep 4
   done
   if ! grep -qi 'Liked\|Canciones que me gustan' "$RUNNER_TEMP/home.xml"; then
-    echo "::warning::UI Automator could not confirm the Home label on launch $attempt"
+    echo "::error::UI Automator could not confirm the Home label on launch $attempt"
+    exit 1
   fi
   if grep -qi 'Listen Now\|Escuchar ahora' "$RUNNER_TEMP/home.xml"; then exit 1; fi
   adb shell input swipe 360 1190 360 300 540
@@ -64,8 +65,8 @@ adb install -t "$(find probe -name '*.apk' -print -quit)"
 adb shell settings put global animator_duration_scale 1
 adb shell am instrument -w -e class com.mochyy.mochymusic.VerseDeviceTest \
   "$pkg.test/androidx.test.runner.AndroidJUnitRunner" | tee "$RUNNER_TEMP/verse-results"
-if ! grep -q 'OK (5 tests)' "$RUNNER_TEMP/verse-results"; then
+if ! grep -q 'OK (7 tests)' "$RUNNER_TEMP/verse-results"; then
   grep -E 'Tests run:|Exception|Error|VerseDeviceTest|Caused by|INSTRUMENTATION' "$RUNNER_TEMP/verse-results" | head -25 | cut -c1-220 | sed 's/^/::error::/' || true
   exit 1
 fi
-echo "::notice::Independent scroll, mood art, SF Pro fonts and switching, PNG story/card, MP4 with local silent WAV passed on Android 14"
+echo "::notice::Verse picker and drawer, artist cards and header, independent scroll, mood art, SF Pro fonts and switching, PNG story/card, MP4 with local silent WAV passed on Android 14"

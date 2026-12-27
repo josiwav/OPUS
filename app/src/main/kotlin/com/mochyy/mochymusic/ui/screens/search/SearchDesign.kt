@@ -850,13 +850,13 @@ fun SearchOverflowDots(onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SearchRule(modifier: Modifier = Modifier, horizontalPadding: Dp = SearchHorizontalPadding) {
+fun SearchRule(modifier: Modifier = Modifier, horizontalPadding: Dp = SearchHorizontalPadding, song: Boolean = false) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = horizontalPadding)
             .height(1.dp)
-            .background(SearchColors.Divider)
+            .background(if (song) SearchColors.Primary.copy(alpha = 0.22f) else SearchColors.Divider)
     )
 }
 

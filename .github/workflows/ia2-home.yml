@@ -127,7 +127,7 @@ jobs:
           python3 - <<'PYTEST'
           import glob,xml.etree.ElementTree as ET
           suites = [ET.parse(x).getroot() for x in glob.glob('../app/build/test-results/testUniversalFossDebugUnitTest/TEST-*.xml')]
-          assert len(suites) == 8
+          assert len(suites) == 10
           assert all(int(x.get(k,'0'))==0 for x in suites for k in ('skipped','errors','failures'))
           count = sum(int(x.get('tests')) for x in suites)
           print(f'::notice::Passed {count} tests in {len(suites)} suites')

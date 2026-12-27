@@ -162,7 +162,7 @@ private fun layoutCard(
 
     val bitmap = Bitmap.createBitmap(CARD_W, ((cardH.roundToInt() + 1) / 2) * 2, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
-    if (!transparent) drawPlayerBackdrop(canvas, cover, cardH) else canvas.drawColor(0x66000000)
+    if (!transparent) drawPlayerBackdrop(canvas, cover, cardH)
 
     if (showLogo) {
         val brand = type.heading(46f, 0xE6FFFFFF.toInt()).apply {
@@ -200,7 +200,7 @@ private fun layoutStory(
     val height = MAX_CARD_H
     val bitmap = Bitmap.createBitmap(CARD_W, height.roundToInt(), Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
-    if (!transparent) drawPlayerBackdrop(canvas, cover, height) else canvas.drawColor(0x66000000)
+    if (!transparent) drawPlayerBackdrop(canvas, cover, height)
 
     val left = (CARD_W - STORY_PANEL_W) / 2f
     val contentW = STORY_PANEL_W - STORY_PAD * 2

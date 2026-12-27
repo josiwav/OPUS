@@ -82,9 +82,9 @@ import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
 internal fun MediaMetadata.profileIdFor(artist: MediaMetadata.Artist): String? =
     artist.id?.takeIf { id ->
-    id.isNotBlank() && (!isProviderRecording(this.id, localUri) ||
-        id.isYouTubeArtistProfileId() || id.startsWith("FEmusic_library_privately_owned_artist"))
-}
+        id.isNotBlank() && (!isProviderRecording(this.id, localUri) ||
+            id.isYouTubeArtistProfileId() || id.startsWith("FEmusic_library_privately_owned_artist"))
+    }
 
 @Composable
 internal fun rememberCreditedTrack(metadata: MediaMetadata): MediaMetadata {
@@ -101,7 +101,11 @@ internal fun rememberCreditedTrack(metadata: MediaMetadata): MediaMetadata {
             val saved = stored?.takeIf { it.id == track.id }?.artists.orEmpty().map { Artist(it.name, it.id) }
             // A later performer response may supply names without browse IDs. Keep the exact
             // recording's known profile links and keep an unlinked credit visible.
-            linkPerformerProfiles(resolved?.artists.orEmpty().ifEmpty { current }.ifEmpty { saved }, current + saved)
+            val playing = track.artists.map { Artist(it.name, it.id) }
+            val performers = com.music.innertube.pages.mergeSongCredits(
+                resolved?.artists.orEmpty().ifEmpty { current }, playing,
+            )
+            linkPerformerProfiles(performers.ifEmpty { saved }, current + playing + saved)
                 .map { MediaMetadata.Artist(it.id, it.name) }
         }
     }

@@ -818,7 +818,7 @@ private fun ResultRow(
         } else {
             row()
         }
-        SearchRule(horizontalPadding = horizontalPadding)
+        SearchRule(horizontalPadding = horizontalPadding, song = item is SongItem)
     }
 }
 

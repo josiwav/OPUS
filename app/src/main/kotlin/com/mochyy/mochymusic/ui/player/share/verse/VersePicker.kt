@@ -41,36 +41,44 @@ internal class VersePicker {
     var request by mutableStateOf<LyricsShareRequest?>(null)
         private set
 
-    val size get() = choices.values.sumOf { it.entry.text.length }
+    private var overBudget by mutableStateOf(false)
+    val canSend get() = choices.isNotEmpty() && !overBudget
+    private val size get() = choices.values.sumOf { it.entry.text.length }
 
     fun open() { active = true }
 
     fun toggle(context: Context, index: Int, line: ShownLyric) {
         open()
+        overBudget = false
         when {
             index in choices -> choices = choices - index
             fitsOnCard(size, line.entry.text) -> choices = choices + (index to line)
-            else -> Toast.makeText(context, R.string.verse_limit, Toast.LENGTH_SHORT).show()
+            else -> {
+                overBudget = true
+                Toast.makeText(context, R.string.verse_limit, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     fun cancel() {
         active = false
+        overBudget = false
         choices = emptyMap()
         request = null
     }
 
-    fun back() {
-        if (request == null) cancel() else request = null
-    }
+    // BitChord leaves selection when handing a completed card to the drawer.
+    fun back() = cancel()
 
     fun prepare(meta: MediaMetadata, lines: List<LyricsEntry>, synced: Boolean, offset: Long) {
+        if (!canSend) return
         val source = lines.mapIndexed { i, line ->
             choices[i]?.entry?.forShare(offset) ?: LyricLine(line.time - offset, line.text)
         }
         val subs = choices.mapValues { (_, shown) -> shown.translation ?: shown.subLine }
         val picked = selectedVerses(source, subs, choices.keys, synced)
         if (picked.isNotEmpty()) {
+            choices = emptyMap()
             request = LyricsShareRequest(ShareSong(meta.title, meta.artists.joinToString { it.name }, meta.thumbnailUrl), picked)
         }
     }
@@ -203,7 +211,7 @@ internal fun MenuVersePicker(picker: VersePicker, song: MediaMetadata, lines: Li
             }
         }
         val request = picker.request
-        if (request == null) LyricsPickBar(picker.choices.isNotEmpty(), picker::cancel,
+        if (request == null) LyricsPickBar(picker.canSend, picker::cancel,
             { picker.prepare(song, lines, synced, offset) }, haze, Modifier.align(Alignment.BottomCenter))
         else VerseSheet(song, haze, request, picker::back)
     }

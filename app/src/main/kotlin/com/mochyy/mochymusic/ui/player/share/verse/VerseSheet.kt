@@ -141,7 +141,7 @@ internal fun VerseSheet(
     // preview runs it on the song's own clock, so what is shared is what was
     // seen. [image] is the still card, for the frame's shape and for a PNG.
     var painter by remember(request) { mutableStateOf<LyricsCardPainter?>(null) }
-    LaunchedEffect(request, story, showLogo, background, asVideo) {
+    LaunchedEffect(request, story, showLogo, clip, asVideo) {
         image = null
         painter = null
         failed = false
@@ -270,7 +270,6 @@ internal fun VerseSheet(
                 ),
                 selectedIndex = if (asVideo && videoPossible) 0 else 1,
                 onSelect = {
-                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                     asVideo = it == 0
                 },
                 disabled = if (videoPossible) emptySet() else setOf(0),
@@ -415,6 +414,7 @@ internal fun VerseSheet(
                     },
                     progress = if (saving) exportProgress else null,
                     onClick = {
+                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                         send(true)
                     },
                 )
@@ -432,6 +432,7 @@ internal fun VerseSheet(
                     },
                     progress = if (exporting && !saving) exportProgress else null,
                     onClick = {
+                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                         send(false)
                     },
                 )

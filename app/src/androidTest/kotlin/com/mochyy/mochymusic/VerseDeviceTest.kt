@@ -1,6 +1,17 @@
 package com.mochyy.mochymusic
 
 import android.graphics.BitmapFactory
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
+import com.mochyy.mochymusic.ui.component.GlassState
+import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.component.LocalLiquidMode
+import com.mochyy.mochymusic.ui.component.MiniLens
+import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
+import com.mochyy.mochymusic.ui.screens.artist.ArtistReleasePager
+import com.mochyy.mochymusic.viewmodels.ArtistRelease
 import com.mochyy.mochymusic.homepicks.*
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.asImageBitmap
@@ -165,5 +176,113 @@ class VerseDeviceTest {
         } finally {
             inst.runOnMainSync { activity.finish() }
         }
+    }
+
+    @Test fun realArtistCardsAndHeaderDrawInBothThemesAcrossModes() {
+        assumeTrue(context.packageName.endsWith(".ia2home4"))
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        android.os.SystemClock.sleep(4500)
+        val glass = GlassState(progressiveEdge = true)
+        val release = ArtistRelease("Test", thumbnailUrl = null, dateLabel = null)
+        val mode = androidx.compose.runtime.mutableStateOf(MiniLens.Frost)
+        val dark = androidx.compose.runtime.mutableStateOf(false)
+        val drawn = java.util.concurrent.atomic.AtomicInteger()
+        inst.runOnMainSync {
+            val view = androidx.compose.ui.platform.ComposeView(activity)
+            view.setContent {
+                val selected = mode.value
+                val night = dark.value
+                val scheme = if (night) androidx.compose.material3.darkColorScheme() else androidx.compose.material3.lightColorScheme()
+                androidx.compose.material3.MaterialTheme(colorScheme = scheme) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        LocalLiquidMode provides selected, LocalControlBackdrop provides glass,
+                    ) {
+                        Box(Modifier.fillMaxSize()) {
+                            Box(Modifier.matchParentSize().glassRoot(glass).background(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(scheme.surface, scheme.primary))))
+                            TopFadeBlur(glass, scheme.surface, Modifier.fillMaxWidth().height(82.dp))
+                            Column(Modifier.padding(top = 100.dp)) {
+                                repeat(2) { page ->
+                                    ArtistReleasePager(
+                                        release = release.takeIf { page == 0 }, bio = "Bio".takeIf { page == 1 },
+                                        artistName = "Test", releaseSaved = false, isReleasePlaying = false,
+                                        onReleaseClick = {}, onReleasePlay = {}, onReleaseSave = {}, onBioClick = {},
+                                        modifier = Modifier.drawWithContent {
+                                            drawContent()
+                                            if (glass.backdropReady && size.minDimension > 0f) {
+                                                val bit = (if (night) 6 else 0) + selected.ordinal * 2 + page
+                                                drawn.getAndUpdate { it or (1 shl bit) }
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            activity.addContentView(view, android.view.ViewGroup.LayoutParams(-1, -1))
+        }
+        try {
+            for (night in listOf(false, true)) {
+                for (style in listOf(MiniLens.Soft, MiniLens.Deep, MiniLens.Frost)) {
+                    inst.runOnMainSync { dark.value = night; mode.value = style }
+                    val expected = 3 shl ((if (night) 6 else 0) + style.ordinal * 2)
+                    val limit = android.os.SystemClock.uptimeMillis() + 7000
+                    while ((drawn.get() and expected) != expected && android.os.SystemClock.uptimeMillis() < limit)
+                        android.os.SystemClock.sleep(100)
+                    assertEquals("Both cards, dark=$night, $style", expected, drawn.get() and expected)
+                }
+            }
+        } finally { inst.runOnMainSync { activity.finish() } }
+    }
+
+    @Test fun actualPickerLimitsAndDrawer() {
+        assumeTrue(context.packageName.endsWith(".ia2home4"))
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        android.os.SystemClock.sleep(4500)
+        val meta = com.mochyy.mochymusic.models.MediaMetadata("local", "X", emptyList(), 4)
+        val picker = VersePicker()
+        val lines = listOf("A", "B".repeat(250), "C").mapIndexed { index, text ->
+            com.mochyy.mochymusic.lyrics.LyricsEntry(index * 1500L, text)
+        }
+        val drew = java.util.concurrent.atomic.AtomicBoolean()
+        try {
+            inst.runOnMainSync {
+                fun toggle(i: Int) = picker.toggle(context, i,
+                    com.mochyy.mochymusic.ui.player.ShownLyric(lines[i], null, null, null))
+                toggle(0)
+                assertTrue(picker.canSend)
+                toggle(1)
+                assertFalse(picker.canSend)
+                assertEquals(setOf(0), picker.choices.keys)
+                toggle(2)
+                assertTrue(picker.canSend)
+                picker.prepare(meta, lines, true, 0L)
+                val card = checkNotNull(picker.request)
+                assertTrue(card.lines[1].isGap)
+                val view = androidx.compose.ui.platform.ComposeView(activity)
+                view.setContent {
+                    val source = androidx.compose.runtime.remember { GlassState() }
+                    Box(Modifier.fillMaxSize()) {
+                        Box(Modifier.matchParentSize().glassRoot(source).background(Color.DarkGray))
+                        VerseSheet(meta, source.hazeState, card, picker::back, Modifier.drawWithContent {
+                            drawContent()
+                            if (size.minDimension > 0f) drew.set(true)
+                        })
+                    }
+                }
+                activity.addContentView(view, android.view.ViewGroup.LayoutParams(-1, -1))
+            }
+            android.os.SystemClock.sleep(3500)
+            assertTrue("No drawer draw", drew.get())
+            inst.runOnMainSync { picker.back() }
+            assertFalse(picker.active)
+            assertNull(picker.request)
+        } finally { inst.runOnMainSync { activity.finish() } }
     }
 }

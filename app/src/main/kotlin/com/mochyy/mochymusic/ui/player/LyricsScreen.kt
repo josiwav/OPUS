@@ -870,7 +870,7 @@ fun LyricsScreen(
         val request = picker.request
         if (request == null) {
             LyricsPickBar(
-                shareEnabled = picker.choices.isNotEmpty(),
+                shareEnabled = picker.canSend,
                 onCancel = picker::cancel,
                 onShare = { picker.prepare(song, lines, !unsynced, lyricsOffsetMs.value.toLong()) },
                 hazeState = verseHaze,
