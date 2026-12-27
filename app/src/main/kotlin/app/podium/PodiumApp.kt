@@ -610,6 +610,7 @@ private fun PodiumAppContent(
             haptics = hapticEngine, profile = hapticProfile,
         )
         var spacePage by remember { mutableStateOf(SpacePage.MAIN) }
+        var stickerQuery by rememberSaveable(guideVisible) { mutableStateOf("") }
         var openSticker by remember { mutableStateOf<String?>(null) }
         var makingFrom by remember { mutableStateOf<android.net.Uri?>(null) }
         var turningOff by remember { mutableStateOf(false) }
@@ -798,6 +799,8 @@ private fun PodiumAppContent(
                         stickers = {
                             StickerGallery(
                                 store,
+                                query = stickerQuery,
+                                onQueryChange = { stickerQuery = it },
                                 onAdd = {
                                     val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                     if (practiceSpace && guideStep != null && guidePracticing) {

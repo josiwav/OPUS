@@ -59,7 +59,7 @@ class StickerStore(
     private val assets: AssetManager? = null,
     private val transient: Boolean = false,
 ) {
-    private val _stickers = MutableStateFlow(if (assets == null) emptyList() else Bundled)
+    private val _stickers = MutableStateFlow(if (assets == null) emptyList() else ArtistStickers.stickers)
     val stickers: StateFlow<List<Sticker>> = _stickers.asStateFlow()
 
     private val _placements = MutableStateFlow<List<StickerPlacement>>(emptyList())
@@ -131,7 +131,7 @@ class StickerStore(
     }
 
     /** The sticker and everywhere it's stuck. */
-    fun isBundled(id: String): Boolean = assets != null && Bundled.any { it.id == id }
+    fun isBundled(id: String): Boolean = assets != null && id in bundledPaths
 
     fun deleteSticker(id: String) {
         if (isBundled(id)) return
@@ -153,7 +153,7 @@ class StickerStore(
         val builtIn = isBundled(id)
         if (!builtIn && !file.exists()) return null
         fun decode(options: BitmapFactory.Options): Bitmap? = if (builtIn) {
-            assets?.open("podium_stickers/$id.webp")?.use { BitmapFactory.decodeStream(it, null, options) }
+            assets?.open(bundledPaths.getValue(id))?.use { BitmapFactory.decodeStream(it, null, options) }
         } else BitmapFactory.decodeFile(file.path, options)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         decode(bounds)
@@ -197,7 +197,7 @@ class StickerStore(
                     scale = o.optDouble("scale", DEFAULT_SCALE.toDouble()).toFloat(),
                     rotation = o.optDouble("rotation", 0.0).toFloat(),
                     z = o.optInt("z"),
-                ).takeIf { it.stickerId in known }
+                ).takeIf { it.stickerId in known || isBundled(it.stickerId) }
             }
             selectedPlacement = root.optString("selectedPlacement").takeIf { id -> _placements.value.any { it.id == id } }
         } catch (e: Exception) {
@@ -265,21 +265,11 @@ class StickerStore(
             rotation = ((placement.rotation % 360f) + 360f) % 360f,
         )
 
-        private val Bundled = listOf(
-        Sticker("podium-sticker-01", StickerBorder.NONE, 0f, 365, 461, 0L),
-        Sticker("podium-sticker-02", StickerBorder.NONE, 0f, 428, 411, 0L),
-        Sticker("podium-sticker-03", StickerBorder.NONE, 0f, 502, 717, 0L),
-        Sticker("podium-sticker-04", StickerBorder.NONE, 0f, 637, 391, 0L),
-        Sticker("podium-sticker-05", StickerBorder.NONE, 0f, 1114, 1001, 0L),
-        Sticker("podium-sticker-06", StickerBorder.NONE, 0f, 674, 612, 0L),
-        Sticker("podium-sticker-07", StickerBorder.NONE, 0f, 429, 329, 0L),
-        Sticker("podium-sticker-08", StickerBorder.NONE, 0f, 1244, 1063, 0L),
-        Sticker("podium-sticker-09", StickerBorder.NONE, 0f, 367, 230, 0L),
-        Sticker("podium-sticker-10", StickerBorder.NONE, 0f, 446, 477, 0L),
-        Sticker("podium-sticker-11", StickerBorder.NONE, 0f, 564, 184, 0L),
-        Sticker("podium-sticker-12", StickerBorder.NONE, 0f, 495, 519, 0L),
-        Sticker("podium-sticker-13", StickerBorder.NONE, 0f, 363, 362, 0L),
-        )
+        // Old designs stay resolvable by saved layouts but are absent from the picker.
+        private val bundledPaths = ArtistStickers.paths + (1..13).associate { number ->
+            val id = "podium-sticker-${number.toString().padStart(2, '0')}"
+            id to "podium_stickers/$id.webp"
+        }
 
         private const val TAG = "PodiumStickers"
         private const val INDEX = "stickers.json"

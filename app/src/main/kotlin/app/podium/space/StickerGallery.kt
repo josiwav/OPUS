@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,10 +21,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +42,9 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -46,11 +52,18 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.podium.core.designsystem.component.KeyboardAction
+import app.podium.core.designsystem.component.KeyboardStyle
+import app.podium.core.designsystem.component.LocalKeyboardStyle
+import app.podium.core.designsystem.component.PodiumTextField
+import app.podium.core.designsystem.symbol.PodiumSymbol
+import app.podium.core.designsystem.symbol.Symbol
 import app.podium.core.designsystem.theme.CarbonColors
 import app.podium.core.designsystem.theme.PodiumTheme
 import app.podium.core.designsystem.theme.Spacing
 import app.podium.core.designsystem.tonal.ContinuousShape
 import app.podium.core.designsystem.type.PodiumText
+import app.podium.stickers.ArtistStickers
 import app.podium.stickers.Sticker
 import app.podium.stickers.StickerStore
 import kotlinx.coroutines.Dispatchers
@@ -58,13 +71,12 @@ import kotlinx.coroutines.withContext
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/**
- * The sticker gallery (D-55): every sticker the listener has made, newest first, behind an "Add a
- * sticker" tile; a dot marks the ones stuck on the Podium. A tile opens that sticker.
- */
+/** Personal cutouts stay first. Artist designs are grouped separately and never copied to storage. */
 @Composable
 fun ColumnScope.StickerGallery(
     store: StickerStore,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onAdd: () -> Unit,
     onOpen: (Sticker) -> Unit,
     onArrange: () -> Unit,
@@ -74,33 +86,95 @@ fun ColumnScope.StickerGallery(
     val stickers by store.stickers.collectAsStateWithLifecycle()
     val placements by store.placements.collectAsStateWithLifecycle()
     val stuck = remember(placements) { placements.mapTo(HashSet()) { it.stickerId } }
-    val newestFirst = remember(stickers) { stickers.sortedByDescending { it.createdAt } }
-    if (stickers.isEmpty()) {
-        PodiumText(
-            uiText("Make a sticker from any picture: Podium keeps its subject, on this phone, and you stick it anywhere on your Podium."),
-            PodiumTheme.type.caption,
-            ink.labelTertiary,
-            Modifier.padding(bottom = Spacing.s),
-            maxLines = 4,
-        )
+    val personal = remember(store, stickers) {
+        stickers.filterNot { store.isBundled(it.id) }.sortedByDescending { it.createdAt }
     }
+    val packs = remember(store, query) { ArtistStickers.search(query).filter { store.isBundled(it.stickers.first().id) } }
+    val grid = rememberLazyGridState()
+    val focus = LocalFocusManager.current
+    ArtistSearch(query, onQueryChange)
+    Spacer(Modifier.height(Spacing.s))
     LazyVerticalGrid(
+        state = grid,
         columns = GridCells.Adaptive(minSize = TileMin),
         modifier = Modifier.weight(1f).fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        item(key = "add") { AddTile(onAdd) }
-        items(newestFirst, key = { it.id }) { sticker ->
-            StickerTile(
-                store, sticker, stuck = sticker.id in stuck,
-                modifier = if (sticker.id == newestFirst.firstOrNull()?.id) firstStickerModifier else Modifier,
-            ) { onOpen(sticker) }
+        if (query.isBlank()) {
+            item(key = "add") { AddTile(onAdd) }
+            items(personal, key = { it.id }) { sticker ->
+                StickerTile(
+                    store, sticker, stuck = sticker.id in stuck,
+                    modifier = if (sticker == personal.first()) firstStickerModifier else Modifier,
+                ) { onOpen(sticker) }
+            }
+        } else if (packs.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                PodiumText(uiText("No results"), PodiumTheme.type.caption, ink.labelSecondary)
+            }
+        }
+        packs.forEach { pack ->
+            item(key = pack.slug, span = { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    PodiumText(pack.name, PodiumTheme.type.row, ink.labelPrimary, Modifier.semantics { heading() })
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        pack.stickers.forEachIndexed { index, sticker ->
+                            val first = personal.isEmpty() && pack == packs.first() && index == 0
+                            StickerTile(
+                                store, sticker, stuck = sticker.id in stuck,
+                                modifier = Modifier.weight(1f).then(if (first) firstStickerModifier else Modifier),
+                                label = "${pack.name} ${index + 1}",
+                            ) {
+                                focus.clearFocus()
+                                onOpen(sticker)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
+    LaunchedEffect(query) { grid.scrollToItem(0) }
     if (placements.isNotEmpty()) {
         Spacer(Modifier.height(Spacing.xs))
         PanelRow("Arrange stickers", "Move, resize, turn or take them off", onClick = onArrange)
+    }
+}
+
+@Composable
+private fun ArtistSearch(query: String, onChange: (String) -> Unit) {
+    val ink = CarbonColors
+    val focus = LocalFocusManager.current
+    val clear = uiText("Clear search")
+    Row(
+        Modifier.fillMaxWidth().background(ink.canvas, TileShape).padding(start = Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Symbol(PodiumSymbol.Search, ink.labelSecondary, size = 18.dp)
+        Box(Modifier.weight(1f).padding(Spacing.s)) {
+            if (query.isEmpty()) PodiumText(uiText("Search artist"), PodiumTheme.type.caption, ink.labelSecondary)
+            // The wheel is miniaturised while the outer sticker panel is active.
+            CompositionLocalProvider(LocalKeyboardStyle provides KeyboardStyle.PHONE) {
+                PodiumTextField(
+                    value = query,
+                    onValueChange = onChange,
+                    textStyle = PodiumTheme.type.row.copy(color = ink.labelPrimary),
+                    description = "Search artist",
+                    modifier = Modifier.fillMaxWidth(),
+                    action = KeyboardAction.SEARCH,
+                    onAction = { focus.clearFocus() },
+                    cursorColor = ink.highlightText,
+                )
+            }
+        }
+        if (query.isNotEmpty()) {
+            Box(
+                Modifier.size(40.dp).clickable(role = Role.Button) { onChange("") }
+                    .semantics { contentDescription = clear },
+                contentAlignment = Alignment.Center,
+            ) { Symbol(PodiumSymbol.Close, ink.labelSecondary, size = 18.dp) }
+        }
     }
 }
 
@@ -197,7 +271,7 @@ private fun AddTile(onAdd: () -> Unit) {
 }
 
 @Composable
-private fun StickerTile(store: StickerStore, sticker: Sticker, stuck: Boolean, modifier: Modifier, onOpen: () -> Unit) {
+private fun StickerTile(store: StickerStore, sticker: Sticker, stuck: Boolean, modifier: Modifier, label: String? = null, onOpen: () -> Unit) {
     val language = LocalAppLanguage.current
     val ink = CarbonColors
     Column(
@@ -206,7 +280,8 @@ private fun StickerTile(store: StickerStore, sticker: Sticker, stuck: Boolean, m
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onOpen)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
-                contentDescription = language.text(if (stuck) "Sticker, on your Podium" else "Sticker")
+                val status = language.text(if (stuck) "Sticker, on your Podium" else "Sticker")
+                contentDescription = if (label == null) status else "$label, $status"
             },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -221,7 +296,7 @@ private fun StickerTile(store: StickerStore, sticker: Sticker, stuck: Boolean, m
             if (stuck) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(6.dp).background(ink.highlightText, CircleShape))
         }
         // Keeps tiles the same height as the Add tile's label row.
-        Spacer(Modifier.height(TileLabel))
+        if (label == null) Spacer(Modifier.height(TileLabel))
     }
 }
 
