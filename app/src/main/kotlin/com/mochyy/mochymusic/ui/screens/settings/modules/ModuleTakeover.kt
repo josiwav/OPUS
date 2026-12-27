@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -133,15 +134,15 @@ private fun ModuleSafetyBanner(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF141417))
+            .background(MaterialTheme.colorScheme.surface)
             .stableStatusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        Icon(painterResource(R.drawable.puzzle), null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
+        Icon(painterResource(R.drawable.puzzle), null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
         Text(
             stringResource(R.string.module_settings_styled_by, moduleName),
             fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp,
-            color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         SafetyChip(stringResource(R.string.module_settings_open_modules), onOpenModules)
@@ -154,12 +155,12 @@ private fun SafetyChip(label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.12f))
-            .border(0.75.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(0.75.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
-        Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = Color.White, maxLines = 1)
+        Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
     }
 }
 

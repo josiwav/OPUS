@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.core.Animatable
@@ -113,7 +114,7 @@ internal fun rememberNavPill(selectedIndex: Int): NavPillState {
 internal fun Modifier.navHighlight(pill: NavPillState, tabCount: Int, drawn: () -> Boolean = { true }): Modifier {
     val highlight = if (LocalLiquidMode.current != MiniLens.Frost) {
         opusColor(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.5f))
-    } else androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+    } else MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
     return drawBehind {
         if (!drawn()) return@drawBehind
         val rect = pill.rect(size, tabCount, this) ?: return@drawBehind

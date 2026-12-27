@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -20,18 +21,18 @@ internal val DevSideInset = 34.dp
 internal val DevCardCorner = 24.dp
 internal val DevCardPad = 20.dp
 
-internal val DevCard: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
-internal val DevRow: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
-internal val DevMuted: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-internal val DevPill: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
-internal val DevRule: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
-internal val DevLinkText: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+internal val DevCard: Color @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+internal val DevRow: Color @Composable get() = MaterialTheme.colorScheme.surface
+internal val DevMuted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+internal val DevPill: Color @Composable get() = MaterialTheme.colorScheme.outline
+internal val DevRule: Color @Composable get() = MaterialTheme.colorScheme.outline
+internal val DevLinkText: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
 internal fun devText(
     size: Float,
     weight: FontWeight = FontWeight.Bold,
-    color: Color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+    color: Color = MaterialTheme.colorScheme.onSurface,
     tracking: Float = -0.4f,
 ) = TextStyle(fontFamily = InterFontFamily, fontWeight = weight, fontSize = size.sp, letterSpacing = tracking.sp, color = color)
 

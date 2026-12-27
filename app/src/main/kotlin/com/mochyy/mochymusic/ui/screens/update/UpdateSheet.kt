@@ -159,7 +159,7 @@ internal fun SheetPrimaryButton(text: String, onClick: () -> Unit, blue: Boolean
             fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.4).sp,
-            color = if (blue) androidx.compose.material3.MaterialTheme.colorScheme.onPrimary else Color.Unspecified,
+            color = if (blue) MaterialTheme.colorScheme.onPrimary else Color.Unspecified,
         )
     }
 }

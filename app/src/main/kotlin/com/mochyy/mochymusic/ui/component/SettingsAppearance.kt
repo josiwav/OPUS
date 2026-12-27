@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -17,19 +18,19 @@ internal val LocalRedesignedSettings = staticCompositionLocalOf { false }
 
 internal object SettingsAppearance {
     val page: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.background
+        @Composable get() = MaterialTheme.colorScheme.background
     val card: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+        @Composable get() = MaterialTheme.colorScheme.surfaceVariant
     val field: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        @Composable get() = MaterialTheme.colorScheme.surface
     val iconPlate: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        @Composable get() = MaterialTheme.colorScheme.surface
     val divider: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
+        @Composable get() = MaterialTheme.colorScheme.outline
     val edge: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
+        @Composable get() = MaterialTheme.colorScheme.outline
     val selected: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.primary
+        @Composable get() = MaterialTheme.colorScheme.primary
 }
 
 @Composable

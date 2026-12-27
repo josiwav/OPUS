@@ -178,7 +178,7 @@ internal fun ProvideOpusColors(scheme: ColorScheme, darkTheme: Boolean, content:
             LocalOpusDarkTheme provides darkTheme,
             LocalArtworkForeground provides null,
             LocalContentColor provides scheme.onSurface,
-            LocalOpusSecondaryInk provides (scheme.onSurfaceVariant),
+            LocalOpusSecondaryInk provides scheme.onSurfaceVariant,
             content = content,
         )
     }

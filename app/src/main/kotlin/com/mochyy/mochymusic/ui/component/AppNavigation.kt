@@ -2,9 +2,9 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -199,7 +199,7 @@ internal val OpusSelectionBlue: Color
     @Composable get() = OpusAccent
 
 internal val OpusSelectionInk: Color
-    @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
+    @Composable get() = MaterialTheme.colorScheme.onPrimary
 internal val NavBarShape = RoundedCornerShape(18.dp)
 
 /** How bright an unlit tab's icon is. */
@@ -375,7 +375,7 @@ internal fun RowScope.NavTab(
             if (showLabel) {
                 Text(
                     text = stringResource(screen.titleId),
-                    color = if (isSelected) OpusAccent else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (isSelected) OpusAccent else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                     lineHeight = 13.sp,
                     maxLines = 1,
@@ -399,7 +399,7 @@ private fun TabIcons(
         Icon(
             painter = unlitIcon,
             contentDescription = stringResource(screen.titleId),
-            tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {

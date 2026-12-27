@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import dev.chrisbanes.haze.materials.HazeMaterials
@@ -132,7 +133,7 @@ internal fun ChromeFrost(
     modifier: Modifier,
 ) {
     val (disabled) = rememberPreference(DisableBlurKey, false)
-    val container = androidx.compose.material3.MaterialTheme.colorScheme.surface
+    val container = MaterialTheme.colorScheme.surface
     val style = chromeMaterial(surface, container)
     val sourceReady by remember(state) {
         androidx.compose.runtime.derivedStateOf {

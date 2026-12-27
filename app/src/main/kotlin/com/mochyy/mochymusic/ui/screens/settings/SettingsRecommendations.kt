@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.content.Context
@@ -52,7 +53,6 @@ import androidx.datastore.preferences.core.Preferences
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.component.opusCardShadow
-import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.constants.AudioQualityKey
 import com.mochyy.mochymusic.constants.BlurQualityKey
 import com.mochyy.mochymusic.constants.CanvasThumbnailAnimationKey
@@ -329,9 +329,9 @@ internal fun pickRecommendations(context: Context, count: Int = 2): List<Recomme
 internal fun RecommendedCard(recommendations: List<RecommendedSetting>, open: (String) -> Unit) {
     if (recommendations.isEmpty()) return
     val shape = RoundedCornerShape(18.dp)
-    val headerStart = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
-    val headerEnd = androidx.compose.material3.MaterialTheme.colorScheme.surface
-    val dots = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.13f)
+    val headerStart = MaterialTheme.colorScheme.surfaceVariant
+    val headerEnd = MaterialTheme.colorScheme.surface
+    val dots = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.13f)
     Column(
         Modifier.fillMaxWidth()
             .padding(horizontal = 20.dp)

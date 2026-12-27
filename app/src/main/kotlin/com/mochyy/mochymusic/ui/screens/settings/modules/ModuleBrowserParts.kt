@@ -4,8 +4,6 @@ package com.mochyy.mochymusic.ui.screens.settings.modules
 
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.text.format.Formatter
 import androidx.compose.foundation.background
@@ -53,19 +51,19 @@ import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 
 internal val BrowserCard: Color
-    @Composable get() = opusColor(Color(0xFF292929), OpusPanel)
+    @Composable get() = MaterialTheme.colorScheme.surfaceVariant
 internal val BrowserChipOn: Color
-    @Composable get() = opusColor(Color(0xFF525252), MaterialTheme.colorScheme.primary)
+    @Composable get() = MaterialTheme.colorScheme.primary
 internal val BrowserSoft: Color
-    @Composable get() = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground)
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 private val BrowserRaised: Color
-    @Composable get() = opusColor(Color(0xFF3E3E3E), OpusPanel)
+    @Composable get() = MaterialTheme.colorScheme.surface
 private val BrowserBone: Color
-    @Composable get() = opusColor(Color(0xFF4A4A4A), Color(0xFFC9C9C9))
+    @Composable get() = MaterialTheme.colorScheme.outline
 private val BrowserPill: Color
-    @Composable get() = opusColor(Color(0xFF5C5C5C), Color(0xFFD5D5D5))
+    @Composable get() = MaterialTheme.colorScheme.outline
 private val BrowserPillQuiet: Color
-    @Composable get() = opusColor(Color(0xFF3A3A3A), Color(0xFFDEDEDE))
+    @Composable get() = MaterialTheme.colorScheme.surface
 private val BrowserOnline: Color
     @Composable get() = opusColor(Color(0xFF7CFF5A), Color(0xFF257815))
 
@@ -102,7 +100,7 @@ internal fun AccountChip(person: FeedPerson, modifier: Modifier = Modifier) {
                 Text(person.name.take(1).uppercase(), color = OpusForeground, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
-        Box(Modifier.padding(horizontal = 10.dp).width(1.dp).height(20.dp).background(opusColor(Color.White.copy(alpha = 0.35f), Color(0xFFAEAEAE))))
+        Box(Modifier.padding(horizontal = 10.dp).width(1.dp).height(20.dp).background(MaterialTheme.colorScheme.outline))
         Box(Modifier.padding(end = 4.dp).size(12.dp).clip(CircleShape).background(if (person.member) BrowserOnline else BrowserSoft))
     }
 }

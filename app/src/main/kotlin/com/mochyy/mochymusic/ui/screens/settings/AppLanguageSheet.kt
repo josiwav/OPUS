@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.text.font.FontWeight
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
@@ -121,7 +122,7 @@ internal fun AppLanguagePicker(
         } else SheetLabel(stringResource(R.string.app_language), Modifier.padding(start = 4.dp))
         if (!setup) Text(
             text = stringResource(R.string.app_language_incomplete),
-            color = Color.White.copy(alpha = 0.55f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 13.sp,
             lineHeight = 18.sp,
             modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 14.dp),
@@ -141,7 +142,7 @@ internal fun AppLanguagePicker(
             SheetSearchField(query, { query = it }, stringResource(R.string.app_language_search), Modifier.weight(1f))
             if (query.isNotEmpty()) {
                 IconButton(onClick = { query = "" }) {
-                    Icon(painterResource(R.drawable.close), stringResource(R.string.settings_clear_search), tint = Color.White)
+                    Icon(painterResource(R.drawable.close), stringResource(R.string.settings_clear_search), tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
@@ -151,7 +152,7 @@ internal fun AppLanguagePicker(
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
             if (needle.isNotEmpty() && !showSystem && filtered.isEmpty()) {
-                item { Text(stringResource(R.string.no_results_found), Modifier.padding(12.dp), color = if (setup) Onb.Subtitle else Color.White) }
+                item { Text(stringResource(R.string.no_results_found), Modifier.padding(12.dp), color = if (setup) Onb.Subtitle else MaterialTheme.colorScheme.onSurface) }
             }
             if (showSystem) {
                 item(key = SYSTEM_DEFAULT, contentType = "language") {

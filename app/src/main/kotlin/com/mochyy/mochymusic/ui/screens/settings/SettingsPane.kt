@@ -1,7 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
-import com.mochyy.mochymusic.ui.theme.opusColor
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
@@ -141,7 +140,7 @@ fun SettingsPanePlaceholder() {
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 15.sp,
-                color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }

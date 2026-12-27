@@ -264,7 +264,7 @@ private fun StoreChip(label: String, on: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 15.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = if (on) Color.White else BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+        Text(label, color = if (on) MaterialTheme.colorScheme.onPrimary else BrowserSoft, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
     }
 }
 

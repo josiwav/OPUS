@@ -2,8 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
-import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
-import com.mochyy.mochymusic.ui.theme.opusColor
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusBackground
@@ -85,7 +84,7 @@ private val TileShape = RoundedCornerShape(TileSize * 0.27f)
 private val TileRing: Color
     @Composable get() = OpusDivider
 private val TileRingPicked: Color
-    @Composable get() = opusColor(Color.White.copy(alpha = 0.9f), OpusAccentForeground)
+    @Composable get() = MaterialTheme.colorScheme.primary
 
 // the custom colours sit in two rows of six, which fit across any phone
 private val SwatchSize = 30.dp

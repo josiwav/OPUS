@@ -7,7 +7,6 @@ import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
 import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.foundation.border
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -108,21 +107,21 @@ val SearchTopClearance = 18.dp
 
 object SearchColors {
     val Field: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+        @Composable get() = MaterialTheme.colorScheme.surfaceVariant
     val FieldFocused: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        @Composable get() = MaterialTheme.colorScheme.surface
     val Tile: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        @Composable get() = MaterialTheme.colorScheme.surface
     val TileHigh: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+        @Composable get() = MaterialTheme.colorScheme.surfaceVariant
     val Divider: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
+        @Composable get() = MaterialTheme.colorScheme.outline
     val Primary: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+        @Composable get() = MaterialTheme.colorScheme.onSurface
     val Secondary: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
     val Placeholder: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
     @Composable
     fun page(pureBlack: Boolean): Color = if (pureBlack) Color.Black else OpusBackground

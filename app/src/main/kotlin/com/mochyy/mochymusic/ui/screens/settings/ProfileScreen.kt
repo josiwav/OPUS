@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.em
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -1089,14 +1090,14 @@ private fun Modifier.profileSummarySurface(): Modifier {
     val shape = RoundedCornerShape(18.dp)
     val surface = Brush.verticalGradient(
         listOf(
-            androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
-            androidx.compose.material3.MaterialTheme.colorScheme.surface,
+            MaterialTheme.colorScheme.surfaceVariant,
+            MaterialTheme.colorScheme.surface,
         ),
     )
     return opusCardShadow(shape, radius = 5.dp, offset = 2.dp, opacity = 0.04f)
         .clip(shape)
         .background(surface)
-        .border(1.dp, androidx.compose.material3.MaterialTheme.colorScheme.outline, shape)
+        .border(1.dp, MaterialTheme.colorScheme.outline, shape)
 }
 
 @Composable
@@ -1132,7 +1133,7 @@ private fun ListeningTimeCard(totalMs: Long, onViewStats: () -> Unit) {
             }
         }
         Spacer(Modifier.height(14.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(androidx.compose.material3.MaterialTheme.colorScheme.outline))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outline))
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
@@ -1223,9 +1224,9 @@ private fun VersionCard(
 private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
     val shown = if (update) stringResource(R.string.profile_capsule_update) else stringResource(R.string.profile_capsule_about)
     val surface = if (update) {
-        androidx.compose.material3.MaterialTheme.colorScheme.outline
+        MaterialTheme.colorScheme.outline
     } else {
-        androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+        MaterialTheme.colorScheme.surfaceVariant
     }
 
     // the pop: a quick squash, then a spring that carries past full size and settles

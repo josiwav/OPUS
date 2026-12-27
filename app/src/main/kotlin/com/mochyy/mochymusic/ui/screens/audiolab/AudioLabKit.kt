@@ -2,10 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import androidx.compose.foundation.selection.selectableGroup
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -105,25 +105,25 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 object LabColors {
     val Card: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+        @Composable get() = MaterialTheme.colorScheme.surfaceVariant
     val Stage: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        @Composable get() = MaterialTheme.colorScheme.surface
     val StageLine: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
+        @Composable get() = MaterialTheme.colorScheme.outline
     val Row: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        @Composable get() = MaterialTheme.colorScheme.surface
     val RowSelected: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
+        @Composable get() = MaterialTheme.colorScheme.outline
     val Chip: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        @Composable get() = MaterialTheme.colorScheme.surface
     val Primary: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+        @Composable get() = MaterialTheme.colorScheme.onSurface
     val Secondary: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
     val Faint: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
     val Ink: Color
-        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
     /** the equalizer's node colours, soft enough to sit on mochy's greys and apart enough to tell */
     val Nodes = listOf(
@@ -428,7 +428,7 @@ private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> 
         tween(180),
         label = "chipBg",
     )
-    val fg by animateColorAsState(if (selected) androidx.compose.material3.MaterialTheme.colorScheme.onPrimary else LabColors.Primary, tween(180), label = "chipFg")
+    val fg by animateColorAsState(if (selected) MaterialTheme.colorScheme.onPrimary else LabColors.Primary, tween(180), label = "chipFg")
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(if (rectangular) 7.dp else 19.dp)
     Row(
@@ -495,7 +495,7 @@ fun LabSegmented(
         )
         Row(Modifier.fillMaxWidth().fillMaxHeight().selectableGroup()) {
             options.forEachIndexed { index, label ->
-                val color by animateColorAsState(if (index == selectedIndex && !rectangular) androidx.compose.material3.MaterialTheme.colorScheme.onPrimary else LabColors.Primary, tween(160), label = "segText")
+                val color by animateColorAsState(if (index == selectedIndex && !rectangular) MaterialTheme.colorScheme.onPrimary else LabColors.Primary, tween(160), label = "segText")
                 Box(
                     modifier = Modifier
                         .weight(1f)

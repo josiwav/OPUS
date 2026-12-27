@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
@@ -140,7 +141,7 @@ internal fun RepoFiguresCard(
                 Icon(
                     painter = painterResource(R.drawable.podium_chevron_right),
                     contentDescription = null,
-                    tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -162,14 +163,14 @@ internal fun RepoFiguresCard(
                                 .padding(top = (figureDp * 0.2f).dp)
                                 .width(divider)
                                 .height((figureDp * 0.7f).dp)
-                                .background(androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)),
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)),
                         )
                     }
                     Column(Modifier.width(cell).padding(start = if (i == 0) 0.dp else 12.dp, end = 4.dp)) {
                         OdometerNumber(
                             value = value?.toString() ?: if (settled) "–" else "0",
                             fontSize = devFigureSp(figureDp),
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                            color = MaterialTheme.colorScheme.onSurface,
                             letterSpacing = (-1.5).sp,
                         )
                         Text(label, style = devText(9.5f, FontWeight.Medium, DevMuted, 0f), maxLines = 2)
@@ -275,12 +276,12 @@ private fun FilterChips(
             val label = stringResource(f.labelRes)
             Text(
                 text = if (n > 0) "$label $n" else label,
-                style = devText(13f, FontWeight.SemiBold, if (on) androidx.compose.material3.MaterialTheme.colorScheme.background else androidx.compose.material3.MaterialTheme.colorScheme.onSurface, -0.2f),
+                style = devText(13f, FontWeight.SemiBold, if (on) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface, -0.2f),
                 maxLines = 1,
                 modifier =
                     Modifier
                         .clip(CircleShape)
-                        .background(if (on) androidx.compose.material3.MaterialTheme.colorScheme.onSurface else DevPill)
+                        .background(if (on) MaterialTheme.colorScheme.onSurface else DevPill)
                         .clickable { onSelect(f) }
                         .padding(horizontal = 14.dp, vertical = 7.dp),
             )
@@ -301,7 +302,7 @@ private fun IssueList(
         if (!showAll && issues.size > IssueRowsShown) {
             Text(
                 stringResource(R.string.dev_show_all_issues, issues.size),
-                style = devText(13f, FontWeight.SemiBold, androidx.compose.material3.MaterialTheme.colorScheme.onSurface, -0.2f),
+                style = devText(13f, FontWeight.SemiBold, MaterialTheme.colorScheme.onSurface, -0.2f),
                 modifier =
                     Modifier
                         .align(Alignment.CenterHorizontally)
@@ -387,11 +388,11 @@ private fun RetryNote(
         Spacer(Modifier.width(10.dp))
         Text(
             stringResource(R.string.dev_try_again),
-            style = devText(13f, FontWeight.SemiBold, androidx.compose.material3.MaterialTheme.colorScheme.background, -0.2f),
+            style = devText(13f, FontWeight.SemiBold, MaterialTheme.colorScheme.background, -0.2f),
             modifier =
                 Modifier
                     .clip(CircleShape)
-                    .background(androidx.compose.material3.MaterialTheme.colorScheme.onSurface)
+                    .background(MaterialTheme.colorScheme.onSurface)
                     .clickable(onClick = onRetry)
                     .padding(horizontal = 14.dp, vertical = 7.dp),
         )
