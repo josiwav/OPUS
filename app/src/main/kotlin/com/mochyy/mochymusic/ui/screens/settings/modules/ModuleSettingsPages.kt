@@ -34,8 +34,8 @@ import coil3.compose.SubcomposeAsyncImage
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 
-private val BubbleColor = Color(0xFF1C1C1E)
-private val SelectedBubbleColor = Color(0xFF3A3A3E)
+private val BubbleColor: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+private val SelectedBubbleColor: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
 
 @Composable
 fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewModel: ModulesViewModel = hiltViewModel()) {
@@ -61,7 +61,7 @@ fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewMo
                 .clickable { open(row.route) }
                 .padding(horizontal = 16.dp),
         ) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF333338)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(androidx.compose.material3.MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
                 if (row.icon != null) {
                     SubcomposeAsyncImage(
                         model = artModel(row.icon), contentDescription = null, contentScale = ContentScale.Crop,
@@ -73,8 +73,8 @@ fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewMo
             }
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(row.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(row.subtitle, fontFamily = InterFontFamily, fontSize = 12.sp, color = Color.White.copy(alpha = 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(row.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(row.subtitle, fontFamily = InterFontFamily, fontSize = 12.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

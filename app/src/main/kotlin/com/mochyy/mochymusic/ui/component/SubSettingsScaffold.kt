@@ -182,7 +182,6 @@ fun SubSettingsScaffold(
             TopFadeBlur(
                 edge, pageColor, Modifier.height(expanded),
                 collapsedByPx = { travel * collapseProgress.coerceIn(0f, 1f) },
-                opacity = { collapseProgress },
             )
         } else Box(
             modifier = Modifier

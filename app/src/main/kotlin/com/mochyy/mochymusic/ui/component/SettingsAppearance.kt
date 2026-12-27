@@ -17,19 +17,19 @@ internal val LocalRedesignedSettings = staticCompositionLocalOf { false }
 
 internal object SettingsAppearance {
     val page: Color
-        @Composable get() = opusColor(Color(0xFF121213), Color(0xFFF2F2F4))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.background
     val card: Color
-        @Composable get() = opusColor(Color(0xFF1F1F22), Color.White)
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
     val field: Color
-        @Composable get() = opusColor(Color(0xFF2A2A2E), Color(0xFFEBEBEE))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
     val iconPlate: Color
-        @Composable get() = opusColor(Color(0xFF2E2E32), Color(0xFFEDEDF0))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
     val divider: Color
-        @Composable get() = opusColor(Color(0xFF38383C), Color(0xFFDDDDDF))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
     val edge: Color
-        @Composable get() = opusColor(Color(0xFF3A3A3E), Color(0xFFE5E5E8))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
     val selected: Color
-        @Composable get() = opusColor(Color(0xFF3767DB), Color(0xFF2155C7))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.primary
 }
 
 @Composable

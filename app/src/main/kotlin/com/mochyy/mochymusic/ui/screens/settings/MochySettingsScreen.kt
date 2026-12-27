@@ -80,13 +80,13 @@ import com.mochyy.mochymusic.utils.rememberPreference
 internal val BubbleColor: Color
         @Composable get() = com.mochyy.mochymusic.ui.theme.OpusPanel
 private val SelectedBubbleColor: Color
-        @Composable get() = opusColor(Color(0xFF3A3A3E), Color(0xFFDFE9FF))
+        @Composable get() = SettingsAppearance.edge
 
 // the header holds the Opus mark with the big "Settings" under it, taller than search's title-only header
 private val SettingsTitleBlockHeight = 74.dp
 private val SettingsMarkSize = 27.dp
 internal val IconBgColor: Color
-        @Composable get() = opusColor(Color(0xFF333338), Color(0xFFEDEDEF))
+        @Composable get() = SettingsAppearance.iconPlate
 
 @Composable
 fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null) {

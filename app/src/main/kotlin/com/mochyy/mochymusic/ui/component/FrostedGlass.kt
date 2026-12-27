@@ -113,8 +113,14 @@ fun FrostedChromeGlass(
     val frosted = if (liquidAllowed && moduleGlass == null) {
         modifier.reportChromeDraw(surface, MiniLens.Frost).bitChordFrostEdge(shape)
     } else modifier
-    ChromeFrost(state, surface, shape, color, frosted)
+    ChromeFrost(state, surface, shape, frosted)
 }
+
+@OptIn(ExperimentalHazeMaterialsApi::class)
+@Composable
+internal fun chromeMaterial(surface: ChromeSurface, container: Color) =
+    if (surface == ChromeSurface.MiniPlayer) HazeMaterials.thin(container)
+    else HazeMaterials.regular(container)
 
 // Both the live preview and the actual controls sit beside the source they read.
 @OptIn(ExperimentalHazeMaterialsApi::class, dev.chrisbanes.haze.ExperimentalHazeApi::class)
@@ -123,13 +129,11 @@ internal fun ChromeFrost(
     state: GlassState,
     surface: ChromeSurface,
     shape: Shape,
-    color: Color,
     modifier: Modifier,
 ) {
     val (disabled) = rememberPreference(DisableBlurKey, false)
     val container = androidx.compose.material3.MaterialTheme.colorScheme.surface
-    val style = if (surface == ChromeSurface.MiniPlayer) HazeMaterials.thin(container)
-        else HazeMaterials.regular(container)
+    val style = chromeMaterial(surface, container)
     val sourceReady by remember(state) {
         androidx.compose.runtime.derivedStateOf {
             state.hazeState.areas.any { it.contentLayer?.isReleased == false }
@@ -139,7 +143,7 @@ internal fun ChromeFrost(
     val clipped = modifier.clip(shape)
     Box(
         if (disabled || !accelerated || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !sourceReady) {
-            clipped.background(if (disabled) color else container)
+            clipped.background(container)
         } else {
             clipped.optimizedHazeEffect(state.hazeState, style) {
                 // The player has its own capture layer. Only sample the sibling page,

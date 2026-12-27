@@ -127,7 +127,7 @@ internal fun BlurPreview(lens: com.mochyy.mochymusic.ui.component.MiniLens? = nu
             val barShape = RoundedCornerShape(6.dp)
             val port = com.mochyy.mochymusic.ui.component.bitChordGlass(glass, barShape, FrameFill, lens)
             if (port != null) Box(Modifier.fillMaxSize().then(port)) else ChromeFrost(
-                glass, ChromeSurface.MiniPlayer, barShape, FrameFill,
+                glass, ChromeSurface.MiniPlayer, barShape,
                 Modifier.fillMaxSize().bitChordFrostEdge(barShape),
             )
         }

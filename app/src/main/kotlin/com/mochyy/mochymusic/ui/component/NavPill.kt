@@ -113,7 +113,7 @@ internal fun rememberNavPill(selectedIndex: Int): NavPillState {
 internal fun Modifier.navHighlight(pill: NavPillState, tabCount: Int, drawn: () -> Boolean = { true }): Modifier {
     val highlight = if (LocalLiquidMode.current != MiniLens.Frost) {
         opusColor(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.5f))
-    } else opusColor(ChromeHighlightColor, OpusSelectionBlue.copy(alpha = 0.24f))
+    } else androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
     return drawBehind {
         if (!drawn()) return@drawBehind
         val rect = pill.rect(size, tabCount, this) ?: return@drawBehind

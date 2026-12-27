@@ -1969,7 +1969,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(if (liked) R.drawable.opus_collection_heart_filled else R.drawable.opus_collection_heart),
                     contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
-                    tint = if (liked) OpusAccent else opusColor(Color.Unspecified, controlColor),
+                    tint = if (liked) com.mochyy.mochymusic.ui.theme.OpusAccentForeground else opusColor(Color.Unspecified, controlColor),
                     modifier = Modifier.size(20.dp),
                 )
             }

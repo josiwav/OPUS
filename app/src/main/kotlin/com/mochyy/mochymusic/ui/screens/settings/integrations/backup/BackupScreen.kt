@@ -150,7 +150,7 @@ fun BackupScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(Modifier.size(62.dp).background(SettingsAppearance.selected, RoundedCornerShape(17.dp)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.backup), null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(32.dp))
+                Icon(painterResource(R.drawable.backup), null, tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(32.dp))
             }
             Spacer(Modifier.height(10.dp))
             Text(

@@ -3,7 +3,7 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
 [[ $(adb get-serialno) == emulator-* ]]
-pkg=com.mochyy.mochymusic.ia2home5
+pkg=com.mochyy.mochymusic.ia2home6
 adb install -g "$(find export -type f -print -quit)"
 adb shell run-as "$pkg" mkdir -p no_backup files/datastore shared_prefs
 adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
@@ -37,14 +37,13 @@ for attempt in 1 2; do
   sleep 15
   for pass in 1 2 3; do
     timeout 15 adb exec-out uiautomator dump /dev/tty > "$RUNNER_TEMP/home.xml" || true
-    if grep -qi 'Liked\|Canciones que me gustan' "$RUNNER_TEMP/home.xml"; then
-      echo "::notice::Favorites banner visible on launch $attempt"
+    if grep -qi 'Top Picks for You\|Lo mejor para ti' "$RUNNER_TEMP/home.xml"; then
       break
     fi
     sleep 4
   done
-  if ! grep -qi 'Liked\|Canciones que me gustan' "$RUNNER_TEMP/home.xml"; then
-    echo "::error::UI Automator could not confirm the Home label on launch $attempt"
+  if ! grep -qi 'Top Picks for You\|Lo mejor para ti' "$RUNNER_TEMP/home.xml" || grep -qi 'Liked\|Canciones que me gustan' "$RUNNER_TEMP/home.xml"; then
+    echo "::error::Expected stations and no empty favorites banner on launch $attempt"
     exit 1
   fi
   if grep -qi "Top Picks for You\|Lo mejor para ti" "$RUNNER_TEMP/home.xml" && grep -qi "Mood for You\|Para tu estado de ánimo" "$RUNNER_TEMP/home.xml"; then
@@ -66,7 +65,7 @@ for attempt in 1 2; do
     exit 1
   fi
   adb shell dumpsys activity activities > "$RUNNER_TEMP/activity"
-  grep -E '(mResumedActivity|topResumedActivity).*ia2home5.*MainActivity' "$RUNNER_TEMP/activity"
+  grep -E '(mResumedActivity|topResumedActivity).*ia2home6.*MainActivity' "$RUNNER_TEMP/activity"
   echo "::notice::Launch $attempt and two gestures, same foreground process on Android 14"
   adb shell am force-stop "$pkg"
 done
@@ -75,8 +74,8 @@ adb shell settings put global animator_duration_scale 1
 adb shell am instrument -w -e class com.mochyy.mochymusic.VerseDeviceTest \
   "$pkg.test/androidx.test.runner.AndroidJUnitRunner" | tee "$RUNNER_TEMP/verse-results"
 adb logcat -d -s OpusBlurTest:I "*:S" | sed "s/^/::notice::/"
-if ! grep -q 'OK (8 tests)' "$RUNNER_TEMP/verse-results"; then
+if ! grep -q 'OK (9 tests)' "$RUNNER_TEMP/verse-results"; then
   grep -E 'Tests run:|Exception|Error|VerseDeviceTest|Caused by|INSTRUMENTATION' "$RUNNER_TEMP/verse-results" | head -25 | cut -c1-220 | sed 's/^/::error::/' || true
   exit 1
 fi
-echo "::notice::Verse picker and drawer, artist cards and header, independent scroll, mood art, SF Pro fonts and switching, PNG story/card, MP4 with local silent WAV passed on Android 14"
+echo "::notice::Verse picker and drawer, artist cards and header, alternating title and credits, first and last like, frost tint in both themes, mood art, SF Pro fonts and switching, PNG story/card, MP4 with local silent WAV passed on Android 14"

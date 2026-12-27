@@ -1372,28 +1372,16 @@ private fun MiniSongInfo(
                 alpha = (1f - (progressProvider() / 0.5f)).coerceIn(0f, 1f)
 
                 compositingStrategy = CompositingStrategy.Offscreen
-            }
-            .drawWithCache {
-
-                val fade = Brush.horizontalGradient(
-                    0f to Color.Black,
-                    0.82f to Color.Black,
-                    1f to Color.Transparent,
-                )
-                onDrawWithContent {
-                    drawContent()
-                    drawRect(brush = fade, blendMode = BlendMode.DstIn)
-                }
             },
         contentAlignment = Alignment.CenterStart,
     ) {
         // the leaving and arriving songs' lines ride the row with the cover
         if (carousel == null) {
-            MiniSongLines(trackInfo.title, trackInfo.artist, Modifier)
+            MiniSongLines(trackInfo.mediaId, trackInfo.title, trackInfo.artist, Modifier)
         } else {
             for (slot in rememberTextSlots(carousel)) {
                 key(slot.uid) {
-                    MiniSongLines(slot.title, slot.artist, Modifier.carouselText(carousel, slot))
+                    MiniSongLines(slot.mediaId, slot.title, slot.artist, Modifier.carouselText(carousel, slot))
                 }
             }
         }
@@ -1401,29 +1389,26 @@ private fun MiniSongInfo(
 }
 
 @Composable
-private fun MiniSongLines(title: String, artist: String, modifier: Modifier) {
+internal fun MiniSongLines(mediaId: String, title: String, artist: String, modifier: Modifier) {
+    val lines = rememberPlayerMarquee(mediaId to title, artist, artist.isNotBlank())
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .wrapContentHeight(Alignment.CenterVertically),
+        modifier = modifier.fillMaxWidth().wrapContentHeight(Alignment.CenterVertically),
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            softWrap = false,
-        )
-        if (artist.isNotBlank()) {
+        PlayerMarquee(lines.title, Modifier.fillMaxWidth()) {
             Text(
-                text = artist,
-                style = MaterialTheme.typography.bodySmall,
-                color = com.mochyy.mochymusic.ui.theme.opusColor(Color(0xFFB7B7B7), Color(0xFF494949)),
-                maxLines = 1,
-                softWrap = false,
+                text = title, style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1, softWrap = false,
             )
+        }
+        if (artist.isNotBlank()) {
+            PlayerMarquee(lines.credits, Modifier.fillMaxWidth()) {
+                Text(
+                    text = artist, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false,
+                )
+            }
         }
     }
 }

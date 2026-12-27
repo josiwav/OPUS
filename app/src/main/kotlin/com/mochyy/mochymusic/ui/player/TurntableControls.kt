@@ -338,6 +338,7 @@ private fun TitleLines(mediaId: String, title: String, artist: String, modifier:
     val connection = LocalPlayerConnection.current ?: return
     val (showBadge) = rememberPreference(ShowFormatBadgeKey, defaultValue = true)
     val (showSampleRate) = rememberPreference(ShowFormatSampleRateKey, defaultValue = false)
+    val lines = rememberPlayerMarquee(mediaId to title, artist, artist.isNotBlank())
     Column(modifier = modifier) {
         val facts by remember(mediaId) { connection.streamFacts(mediaId) }.collectAsState(initial = null)
         val larp = rememberLarpMode()
@@ -347,18 +348,19 @@ private fun TitleLines(mediaId: String, title: String, artist: String, modifier:
             else -> null
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            FadingOverflowText(
-                text = title,
-                style = TextStyle(
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 27.sp,
-                    lineHeight = 31.sp,
-                    letterSpacing = (-0.035).em,
-                ),
-                color = Color.White,
-                modifier = Modifier.weight(1f, fill = false),
-            )
+            PlayerMarquee(lines.title, Modifier.weight(1f, fill = false)) {
+                Text(
+                    text = title, maxLines = 1, softWrap = false,
+                    style = TextStyle(
+                        fontFamily = InterFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 27.sp,
+                        lineHeight = 31.sp,
+                        letterSpacing = (-0.035).em,
+                    ),
+                    color = Color.White,
+                )
+            }
             if (badge != null) {
                 Spacer(Modifier.width(8.dp))
                 StreamFormatBadge(
@@ -371,19 +373,21 @@ private fun TitleLines(mediaId: String, title: String, artist: String, modifier:
             }
         }
         if (artist.isNotBlank()) {
-            Text(
-                text = artist,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = TextStyle(
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 17.sp,
-                    lineHeight = 20.sp,
-                    letterSpacing = (-0.02).em,
-                    color = Color.White.copy(alpha = 0.55f),
-                ),
-            )
+            PlayerMarquee(lines.credits, Modifier.fillMaxWidth()) {
+                Text(
+                    text = artist,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(
+                        fontFamily = InterFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 17.sp,
+                        lineHeight = 20.sp,
+                        letterSpacing = (-0.02).em,
+                        color = Color.White.copy(alpha = 0.55f),
+                    ),
+                )
+            }
         }
     }
 }

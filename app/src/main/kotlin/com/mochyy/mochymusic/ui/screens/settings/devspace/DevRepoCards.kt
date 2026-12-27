@@ -140,13 +140,13 @@ internal fun RepoFiguresCard(
                 Icon(
                     painter = painterResource(R.drawable.podium_chevron_right),
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.6f),
+                    tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     modifier = Modifier.size(20.dp),
                 )
             }
         }
         if (subtitle != null) {
-            Text(subtitle, style = devText(13f, FontWeight.Medium, Color(0xFFE5E5EA), -0.1f))
+            Text(subtitle, style = devText(13f, FontWeight.Medium, DevMuted, -0.1f))
         }
         Spacer(Modifier.height(14.dp))
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -162,16 +162,17 @@ internal fun RepoFiguresCard(
                                 .padding(top = (figureDp * 0.2f).dp)
                                 .width(divider)
                                 .height((figureDp * 0.7f).dp)
-                                .background(Color.White.copy(alpha = 0.7f)),
+                                .background(androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)),
                         )
                     }
                     Column(Modifier.width(cell).padding(start = if (i == 0) 0.dp else 12.dp, end = 4.dp)) {
                         OdometerNumber(
                             value = value?.toString() ?: if (settled) "–" else "0",
                             fontSize = devFigureSp(figureDp),
+                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
                             letterSpacing = (-1.5).sp,
                         )
-                        Text(label, style = devText(9.5f, FontWeight.Medium, Color(0xFFD1D1D6), 0f), maxLines = 2)
+                        Text(label, style = devText(9.5f, FontWeight.Medium, DevMuted, 0f), maxLines = 2)
                     }
                 }
             }
@@ -274,12 +275,12 @@ private fun FilterChips(
             val label = stringResource(f.labelRes)
             Text(
                 text = if (n > 0) "$label $n" else label,
-                style = devText(13f, FontWeight.SemiBold, if (on) Color.Black else Color.White, -0.2f),
+                style = devText(13f, FontWeight.SemiBold, if (on) androidx.compose.material3.MaterialTheme.colorScheme.background else androidx.compose.material3.MaterialTheme.colorScheme.onSurface, -0.2f),
                 maxLines = 1,
                 modifier =
                     Modifier
                         .clip(CircleShape)
-                        .background(if (on) Color.White else DevPill)
+                        .background(if (on) androidx.compose.material3.MaterialTheme.colorScheme.onSurface else DevPill)
                         .clickable { onSelect(f) }
                         .padding(horizontal = 14.dp, vertical = 7.dp),
             )
@@ -300,7 +301,7 @@ private fun IssueList(
         if (!showAll && issues.size > IssueRowsShown) {
             Text(
                 stringResource(R.string.dev_show_all_issues, issues.size),
-                style = devText(13f, FontWeight.SemiBold, Color.White, -0.2f),
+                style = devText(13f, FontWeight.SemiBold, androidx.compose.material3.MaterialTheme.colorScheme.onSurface, -0.2f),
                 modifier =
                     Modifier
                         .align(Alignment.CenterHorizontally)
@@ -340,7 +341,7 @@ private fun IssueRow(
             val bug = issue.isBug
             Text(
                 tag,
-                style = devText(11f, FontWeight.SemiBold, if (bug) BugText else Color(0xFFD1D1D6), 0f),
+                style = devText(11f, FontWeight.SemiBold, if (bug) BugText else DevMuted, 0f),
                 maxLines = 1,
                 modifier =
                     Modifier
@@ -386,11 +387,11 @@ private fun RetryNote(
         Spacer(Modifier.width(10.dp))
         Text(
             stringResource(R.string.dev_try_again),
-            style = devText(13f, FontWeight.SemiBold, Color.Black, -0.2f),
+            style = devText(13f, FontWeight.SemiBold, androidx.compose.material3.MaterialTheme.colorScheme.background, -0.2f),
             modifier =
                 Modifier
                     .clip(CircleShape)
-                    .background(Color.White)
+                    .background(androidx.compose.material3.MaterialTheme.colorScheme.onSurface)
                     .clickable(onClick = onRetry)
                     .padding(horizontal = 14.dp, vertical = 7.dp),
         )

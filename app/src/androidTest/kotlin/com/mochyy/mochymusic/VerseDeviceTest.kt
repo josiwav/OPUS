@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.*
 import com.mochyy.mochymusic.ui.player.PlayerMarquee
+import com.mochyy.mochymusic.ui.player.rememberPlayerMarquee
+import com.mochyy.mochymusic.ui.component.chromeMaterial
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
@@ -52,7 +54,7 @@ class VerseDeviceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test fun fontsAndRestoration() = runBlocking {
-        assumeTrue(context.packageName.endsWith(".ia2home5"))
+        assumeTrue(context.packageName.endsWith(".ia2home6"))
         val faces = listOf(R.font.sf_pro_display_regular, R.font.sf_pro_display_medium,
             R.font.sf_pro_display_semibold, R.font.sf_pro_display_bold, R.font.sf_pro_display_heavy)
         faces.forEach { assertNotNull(ResourcesCompat.getFont(context, it)) }
@@ -138,23 +140,57 @@ class VerseDeviceTest {
         }
     }
 
-    @Test fun twoPlayerLinesCompleteIndependentTrips() {
-        assumeTrue(context.packageName.endsWith(".ia2home5"))
+    @Test fun homeFavoritesFollowFirstAndLastLike() {
+        assumeTrue(context.packageName.endsWith(".ia2home6"))
         val inst = InstrumentationRegistry.getInstrumentation()
         val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-        android.os.SystemClock.sleep(4500)
-        val positions = java.util.concurrent.atomic.AtomicIntegerArray(3)
+        val db = (context.applicationContext as App).musicDatabase
+        val song = com.mochyy.mochymusic.db.entities.SongEntity(
+            id = "probe-" + java.util.UUID.randomUUID(), title = "UI probe", isLocal = true,
+        ).localToggleLike()
+        fun expectBanner(visible: Boolean) {
+            val until = android.os.SystemClock.elapsedRealtime() + 12000
+            while (android.os.SystemClock.elapsedRealtime() < until) {
+                android.os.SystemClock.sleep(300)
+                val root = inst.uiAutomation.rootInActiveWindow ?: continue
+                if (root.findAccessibilityNodeInfosByText(context.getString(R.string.bc_top_picks_for_you)).isEmpty()) continue
+                val found = root.findAccessibilityNodeInfosByText(context.getString(R.string.liked)).isNotEmpty()
+                if (visible == found) return
+            }
+            fail("Expected favorites visibility=$visible on Home")
+        }
+        try {
+            expectBanner(false)
+            assertTrue(db.insert(song) != -1L)
+            expectBanner(true)
+            db.update(song.localToggleLike())
+            expectBanner(false)
+        } finally {
+            db.delete(song)
+            inst.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun titleThenCreditsSkipShortLinesAndLoop() {
+        assumeTrue(context.packageName.endsWith(".ia2home6"))
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        android.os.SystemClock.sleep(3500)
+        val positions = java.util.concurrent.atomic.AtomicIntegerArray(6)
         inst.runOnMainSync {
             val view = androidx.compose.ui.platform.ComposeView(activity)
             view.setContent {
                 Column(Modifier.padding(top = 48.dp)) {
-                    // At 32 dp/s, 16 dp overflows twice while 192 dp is still travelling.
-                    listOf(116, 292, 48).forEachIndexed { i, width ->
-                        PlayerMarquee(i, Modifier.width(100.dp)) {
-                            Box(Modifier.width(width.dp).height(32.dp).onGloballyPositioned {
-                                positions.set(i, it.positionInRoot().x.toInt())
-                            })
+                    listOf(136 to 148, 44 to 132, 132 to 48).forEachIndexed { i, widths ->
+                        val lines = rememberPlayerMarquee(i, widths, true)
+                        listOf(lines.title to widths.first, lines.credits to widths.second).forEachIndexed { j, line ->
+                            PlayerMarquee(line.first, Modifier.width(100.dp)) {
+                                Box(Modifier.width(line.second.dp).height(26.dp).onGloballyPositioned {
+                                    positions.set(2 * i + j, it.positionInRoot().x.toInt())
+                                })
+                            }
                         }
                     }
                 }
@@ -162,32 +198,32 @@ class VerseDeviceTest {
             activity.addContentView(view, android.view.ViewGroup.LayoutParams(-1, -1))
         }
         try {
-            var returns = 0
-            var departed = false
-            var previousLong = 0
-            val until = android.os.SystemClock.elapsedRealtime() + 14000
-            while (returns < 2 && android.os.SystemClock.elapsedRealtime() < until) {
-                android.os.SystemClock.sleep(50)
-                val long = positions.get(1)
-                if (positions.get(0) < -6) departed = true
-                if (departed && positions.get(0) == 0) {
-                    assertTrue("long line must continue moving", long < previousLong)
-                    previousLong = long
-                    departed = false
-                    returns++
+            val order = mutableListOf<Int>()
+            val seen = IntArray(6)
+            val until = android.os.SystemClock.elapsedRealtime() + 18000
+            while (order.size < 3 && android.os.SystemClock.elapsedRealtime() < until) {
+                android.os.SystemClock.sleep(40)
+                for (i in seen.indices) seen[i] = minOf(seen[i], positions.get(i))
+                val title = positions.get(0) < -4
+                val credits = positions.get(1) < -4
+                assertFalse("both lines travelling", title && credits)
+                if (title || credits) {
+                    val line = if (title) 0 else 1
+                    if (order.lastOrNull() != line) order.add(line)
                 }
-                assertEquals(0, positions.get(2))
             }
-            assertEquals(2, returns)
-        } finally {
-            inst.runOnMainSync { activity.finish() }
-        }
+            assertEquals(listOf(0, 1, 0), order)
+            val density = activity.resources.displayMetrics.density
+            listOf(36, 48, 0, 32, 32, 0).forEachIndexed { i, dp ->
+                assertEquals("line $i", dp * density, -seen[i].toFloat(), 2f)
+            }
+        } finally { inst.runOnMainSync { activity.finish() } }
     }
 
     // A draw callback alone cannot detect Haze rejecting every area. Exercise
     // both nested captures and measure spatial contrast and live colour transfer.
     @Test fun frostedPlayerAndSwitchableHeaderSampleSiblingPixels() {
-        assumeTrue(context.packageName.endsWith(".ia2home5"))
+        assumeTrue(context.packageName.endsWith(".ia2home6"))
         val inst = InstrumentationRegistry.getInstrumentation()
         val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -246,7 +282,8 @@ class VerseDeviceTest {
                 return RowSample(values[values.size * 9 / 10] - values[values.size / 10], values.average().toInt())
             }
             return try {
-                listOf(row((density * 45).toInt()), row((density * 108).toInt()), row(bitmap.height / 2))
+                listOf(row((density * 45).toInt()), row((density * 108).toInt()), row(bitmap.height / 2),
+                    row((density * 89).toInt()))
             } finally { bitmap.recycle() }
         }
         try {
@@ -259,14 +296,14 @@ class VerseDeviceTest {
             assertTrue("baseline $stats", off[0].contrast > 180 && restored[0].contrast > 180)
             assertTrue("mini $stats", listOf(off, red, blueRows, restored).all { it[2].contrast < 100 })
             assertTrue("header $stats", listOf(red, blueRows).all {
-                it[0].contrast < 100 && it[1].contrast > it[0].contrast + 80
+                it[0].contrast < 100 && it[3].contrast < 100 && it[1].contrast > it[3].contrast + 80
             })
             assertTrue("live $stats", red[0].tint - blueRows[0].tint > 70 && red[2].tint - blueRows[2].tint > 35)
         } finally { inst.runOnMainSync { activity.finish() } }
     }
 
     @Test fun realArtistCardsAndHeaderDrawInBothThemesAcrossModes() {
-        assumeTrue(context.packageName.endsWith(".ia2home5"))
+        assumeTrue(context.packageName.endsWith(".ia2home6"))
         val inst = InstrumentationRegistry.getInstrumentation()
         val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -281,7 +318,14 @@ class VerseDeviceTest {
             view.setContent {
                 val selected = mode.value
                 val night = dark.value
-                val scheme = if (night) androidx.compose.material3.darkColorScheme() else androidx.compose.material3.lightColorScheme()
+                val scheme = if (night) DarkOpusScheme else LightOpusScheme
+                val expected = if (night) Color(0xFF0D0D0F) else Color(0xFFF7F7F9)
+                val thin = chromeMaterial(ChromeSurface.MiniPlayer, scheme.surface)
+                val regular = chromeMaterial(ChromeSurface.NavBar, scheme.surface)
+                check(thin.blurRadius == 24.dp && regular.blurRadius == 24.dp)
+                check(thin.backgroundColor == expected && regular.backgroundColor == expected)
+                check(thin.tints.single().color == expected.copy(alpha = if (night) .65f else .60f))
+                check(regular.tints.single().color == expected.copy(alpha = if (night) .80f else .73f))
                 androidx.compose.material3.MaterialTheme(colorScheme = scheme) {
                     androidx.compose.runtime.CompositionLocalProvider(
                         LocalLiquidMode provides selected, LocalControlBackdrop provides glass,
@@ -327,7 +371,7 @@ class VerseDeviceTest {
     }
 
     @Test fun actualPickerLimitsAndDrawer() {
-        assumeTrue(context.packageName.endsWith(".ia2home5"))
+        assumeTrue(context.packageName.endsWith(".ia2home6"))
         val inst = InstrumentationRegistry.getInstrumentation()
         val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))

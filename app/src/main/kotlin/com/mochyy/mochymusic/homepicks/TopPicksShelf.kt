@@ -6,7 +6,7 @@ import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.draw.blur
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.semantics.Role
@@ -102,7 +102,6 @@ import kotlin.math.sin
 
 private val PAGE_GUTTER = 16.dp
 private val SHELF_CARD_WIDTH = 150.dp
-private const val HEADER_ART_PX = 640
 private const val CARD_ART_PX = 360
 private const val MOTION_FRAME_GAP_MS = 40L
 
@@ -153,7 +152,7 @@ private const val TOP_PICK_FRACTION = 0.60f
 /** Held back on a tablet, so a card doesn't blow up into a poster. */
 private val TOP_PICK_MAX_WIDTH = 280.dp
 
-private val TopPickShape = RoundedCornerShape(12.dp)
+private val TopPickShape = RoundedCornerShape(18.dp)
 
 private fun topPickWidth(available: Dp): Dp = minOf(available * TOP_PICK_FRACTION, TOP_PICK_MAX_WIDTH)
 
@@ -261,77 +260,109 @@ private fun TopPickCard(
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(role = Role.Button) { onClick(pick, text.title) },
     ) {
-        val eyebrowColor: Color
-        val branded: Boolean
-        when (pick.kind) {
-            TopPickKind.PERSONAL_STATION -> {
-                PersonalStationArt(Modifier.fillMaxSize())
-                eyebrowColor = Color(0xFFFFD2DA)
-                branded = true
-            }
-            TopPickKind.DISCOVERY_STATION -> {
-                DiscoveryStationArt(Modifier.fillMaxSize())
-                eyebrowColor = Color(0xFFCDBDFF)
-                branded = true
-            }
-            TopPickKind.MOOD -> {
-                val style = (pick.mood ?: TopPickMood.FEEL_GOOD).style()
-                MoodArt(pick.mood ?: TopPickMood.FEEL_GOOD, style, Modifier.fillMaxSize())
-                eyebrowColor = style.eyebrow
-                branded = true
-            }
-            TopPickKind.ARTIST_AND_SIMILAR -> {
-                val palette = collagePalette(pick.artistName.orEmpty())
-                ArtistCollageArt(pick.images, palette, Modifier.fillMaxSize())
-                eyebrowColor = palette.eyebrow
-                branded = true
-            }
-            TopPickKind.LATEST_RELEASE, TopPickKind.NEW_RELEASE_MIX -> {
-                ReleaseArt(
-                    pick.images.firstOrNull(),
-                    Modifier.fillMaxSize(),
-                )
-                eyebrowColor = PhotoEyebrow
-                branded = false
-            }
-            TopPickKind.FEATURED_ARTIST -> {
-                AsyncImage(
-                    model = pick.images.firstOrNull().croppedAt(HEADER_ART_PX * 3 / 4, HEADER_ART_PX),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                // The caption sits on the picture's own darkened foot, as on
-                // Apple's photo cards, rather than on a band of flat black.
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0.45f to Color.Transparent,
-                                0.72f to Color.Black.copy(alpha = 0.45f),
-                                1f to Color.Black.copy(alpha = 0.82f),
-                            ),
-                        ),
-                )
-                eyebrowColor = PhotoEyebrow
-                branded = false
-            }
-        }
-        if (branded) {
-            Icon(
-                painter = painterResource(R.drawable.opus_adaptive_reduced_light),
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 12.dp, end = 12.dp)
-                    .height(15.dp)
-                    .aspectRatio(1f),
+        val hue = radioHue(pick)
+        RadioSleeve(pick, hue)
+        Icon(
+            painter = painterResource(R.drawable.opus_adaptive_reduced_light),
+            contentDescription = null, tint = Color.White,
+            modifier = Modifier.align(Alignment.TopStart).padding(15.dp).height(16.dp).aspectRatio(1f),
+        )
+        CardCaption(text, lerp(hue, Color.White, .64f), Modifier.align(Alignment.BottomStart))
+    }
+}
+
+private val RecordInks = listOf(
+    Color(0xFF86ACFF), Color(0xFFF68C63), Color(0xFF41CCB1),
+    Color(0xFFDE80B4), Color(0xFFEAC16F), Color(0xFFAE97FF),
+)
+
+private fun radioHue(pick: TopPick): Color = when (pick.kind) {
+    TopPickKind.PERSONAL_STATION -> Color(0xFFFF845D)
+    TopPickKind.DISCOVERY_STATION -> Color(0xFF54CBE6)
+    TopPickKind.MOOD -> (pick.mood ?: TopPickMood.FEEL_GOOD).style().background
+    else -> RecordInks[(pick.artistName.orEmpty().hashCode() and Int.MAX_VALUE) % RecordInks.size]
+}
+
+// OPUS record sleeves. The portrait stays upright while light travels around
+// the grooves. One clock drives the whole card and pauses during a scroll.
+@Composable
+private fun RadioSleeve(pick: TopPick, hue: Color) {
+    val time = loopPhase(if (pick.kind == TopPickKind.DISCOVERY_STATION) 8800 else 11200)
+    val moodCache = remember(pick.mood) { EmblemCache() }
+    val paper = remember(hue) {
+        Brush.verticalGradient(
+            0f to lerp(hue, Color.Black, .56f),
+            .42f to lerp(hue, Color.Black, .25f),
+            .76f to lerp(hue, Color(0xFF0B0B12), .86f),
+            1f to Color(0xFF0B0B12),
+        )
+    }
+    val record = remember(hue) {
+        SizeCache { size ->
+            val sheen = lerp(Color(0xFF555564), hue, .33f)
+            val black = Color(0xFF101017)
+            Brush.sweepGradient(
+                listOf(black, sheen, black, black, black, sheen, black, black, black),
+                Offset(size.width * .60f, size.height * .33f),
             )
         }
-        CardCaption(text, eyebrowColor, Modifier.align(Alignment.BottomStart))
     }
+    Canvas(Modifier.fillMaxSize().background(paper).then(RetainedArt)) {
+        val phase = time.value
+        val center = Offset(size.width * .60f, size.height * .33f)
+        val radius = size.width * .47f
+        val label = size.width * .212f
+        drawCircle(Color.Black.copy(alpha = .17f), radius * 1.02f, center + Offset(0f, radius * .045f))
+        rotate(360f * phase, center) {
+            drawCircle(record.get(size), radius, center)
+            repeat(21) { i ->
+                val r = radius * (.50f + i * .024f)
+                val ink = if (i % 7 == 0) hue.copy(alpha = .44f) else Color.White.copy(alpha = .12f)
+                drawCircle(ink, r, center, style = Stroke(.55.dp.toPx()))
+            }
+            drawCircle(Color.White.copy(alpha = .44f), radius, center, style = Stroke(.7.dp.toPx()))
+            drawCircle(Color.White, 1.8.dp.toPx(), center + Offset(radius * .90f, 0f))
+        }
+        drawCircle(hue, label, center)
+        drawCircle(Color.White.copy(alpha = .55f), label, center, style = Stroke(.75.dp.toPx()))
+        val ink = Color(0xFF17131E)
+        val mood = pick.mood
+        if (mood != null) {
+            val side = label * 1.34f
+            val frame = Frame(center.x - side / 2, center.y - side / 2, side)
+            drawEmblem(mood, frame, phase, mood.style().stroke, moodCache.stroke(side * .042f), moodCache)
+        } else if (pick.kind == TopPickKind.DISCOVERY_STATION) {
+            rotate(24f * wave(phase, 0f) - 28f, center) {
+                repeat(8) { i ->
+                    rotate(i * 45f, center) {
+                        val length = if (i % 2 == 0) .72f else .42f
+                        drawLine(ink, center, center - Offset(0f, label * length), label * .095f, StrokeCap.Round)
+                    }
+                }
+                drawCircle(hue, label * .14f, center)
+            }
+        } else {
+            repeat(9) { i ->
+                val x = center.x + label * (i - 4) * .15f
+                val length = label * (.17f + (.28f + .22f * wave(phase * 3, i * .21f)) * (1f - kotlin.math.abs(i - 4) / 5f))
+                drawLine(ink, Offset(x, center.y - length), Offset(x, center.y + length), label * .085f, StrokeCap.Round)
+            }
+        }
+    }
+    if (pick.kind == TopPickKind.ARTIST_AND_SIMILAR || pick.kind == TopPickKind.FEATURED_ARTIST) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val diameter = maxWidth * .414f
+            AsyncImage(
+                model = pick.images.firstOrNull().croppedAt(CARD_ART_PX),
+                contentDescription = null, contentScale = ContentScale.Crop,
+                modifier = Modifier.absoluteOffset(maxWidth * .60f - diameter / 2, maxHeight * .33f - diameter / 2)
+                    .size(diameter).clip(CircleShape),
+            )
+        }
+    }
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+        .46f to Color.Transparent, .71f to Color.Black.copy(alpha = .45f), 1f to Color.Black.copy(alpha = .12f),
+    )))
 }
 
 @Composable
@@ -351,9 +382,9 @@ private fun CardCaption(text: CardText, eyebrowColor: Color, modifier: Modifier)
         Text(
             text = text.title,
             style = MaterialTheme.typography.titleMedium.copy(
-                fontSize = 17.sp,
-                lineHeight = 21.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 21.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight.Bold,
             ),
             color = Color.White,
             maxLines = 2,
@@ -368,23 +399,6 @@ private fun CardCaption(text: CardText, eyebrowColor: Color, modifier: Modifier)
                 overflow = TextOverflow.Ellipsis,
             )
         }
-    }
-}
-
-/** The line above the title on a photo card: white, let through, as on Apple Music's phone app. */
-private val PhotoEyebrow = Color.White.copy(alpha = 0.62f)
-
-
-@Composable
-private fun ReleaseArt(url: String?, modifier: Modifier) {
-    Box(modifier.background(Color.Black)) {
-        AsyncImage(model = url.croppedAt(160), contentDescription = null, contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().blur(20.dp))
-        AsyncImage(model = url.croppedAt(HEADER_ART_PX), contentDescription = null,
-            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(1f))
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            0.50f to Color.Transparent, 0.78f to Color.Black.copy(alpha = 0.55f), 1f to Color.Black.copy(alpha = 0.78f),
-        )))
     }
 }
 
@@ -475,147 +489,6 @@ private class SizeCache<T : Any>(private val build: (Size) -> T) {
         return build(current).also { value = it }
     }
 }
-
-/** Outermost to innermost: where each arrow's tip rests, and its fold's two tones. */
-private val PersonalLayers = listOf(
-    Triple(1.00f, Color(0xFFFE5E83), Color(0xFFFA6196)),
-    Triple(0.66f, Color(0xFFFE5065), Color(0xFFFC657C)),
-    Triple(0.43f, Color(0xFFFB594C), Color(0xFFFC776D)),
-    Triple(0.21f, Color(0xFFFB6729), Color(0xFFF98A48)),
-)
-
-private class PersonalBrushes(val background: Brush, val layers: List<Brush>)
-
-/**
- * The personal station: arrows nested inside one another, all on the left
- * edge and pointing right, warm orange in the middle out to pink. Their tips
- * drift in and out of step, so the stack seems to fold and unfold.
- */
-@Composable
-private fun PersonalStationArt(modifier: Modifier) {
-    val phase by loopPhase(STATION_PERIOD_MS)
-    val path = remember { Path() }
-    val brushes = remember {
-        SizeCache { size ->
-            PersonalBrushes(
-                background = Brush.horizontalGradient(
-                    0f to Color(0xFFF7334F),
-                    0.38f to Color(0xFFFA6094),
-                    0.75f to Color(0xFFF02A4A),
-                    1f to Color(0xFFEE213D),
-                ),
-                // Each fold's shading runs to where its tip rests; the tip's
-                // swing is small enough that the shading needn't chase it.
-                layers = PersonalLayers.map { (rest, deep, light) ->
-                    Brush.horizontalGradient(listOf(deep, light), startX = 0f, endX = size.width * rest)
-                },
-            )
-        }
-    }
-    Canvas(modifier.then(RetainedArt)) {
-        val w = size.width
-        val h = size.height
-        val cached = brushes.get(size)
-        drawRect(cached.background)
-        PersonalLayers.forEachIndexed { index, (rest, _, _) ->
-            // The outer arrow is pinned to the card's edge; the inner ones swing.
-            val tip = if (index == 0) rest else rest + 0.07f * wave(phase, index * 0.19f)
-            path.reset()
-            path.moveTo(0f, 0f)
-            path.lineTo(w * tip, h / 2f)
-            path.lineTo(0f, h)
-            path.close()
-            drawPath(path, cached.layers[index])
-        }
-    }
-}
-
-private val DiscoveryTopColors = listOf(
-    Color(0xFF3A2496), Color(0xFF2F4FB0), Color(0xFF3B30A0),
-    Color(0xFF2E7FB8), Color(0xFF27988A), Color(0xFF3C8DA8),
-)
-private val DiscoveryBottomColors = listOf(
-    Color(0xFF3A2496), Color(0xFF333EA4), Color(0xFF2F62B6),
-    Color(0xFF288B99), Color(0xFF3477BA), Color(0xFF42A296),
-)
-
-/** Where each shard meets the edge, as a share of the width; the inner ones swing. */
-private val DiscoveryEdges = listOf(0f, 0.24f, 0.44f, 0.62f, 0.78f, 0.91f, 1.02f)
-
-private class DiscoveryBrushes(val background: Brush, val top: List<Brush>, val bottom: List<Brush>, val arrow: Brush)
-
-/**
- * The discovery station: a violet arrow across the card with a fan of blue,
- * indigo and teal shards opening around its tip, which sweep slowly to and fro.
- */
-@Composable
-private fun DiscoveryStationArt(modifier: Modifier) {
-    val phase by loopPhase(STATION_PERIOD_MS)
-    val path = remember { Path() }
-    val brushes = remember {
-        SizeCache { size ->
-            val apex = Offset(size.width, size.height / 2f)
-            fun shards(edgeY: Float, colors: List<Color>) = (0 until DiscoveryEdges.lastIndex).map { i ->
-                val mid = size.width * (DiscoveryEdges[i] + DiscoveryEdges[i + 1]) / 2f
-                val base = colors[i % colors.size]
-                Brush.linearGradient(listOf(lerp(base, Color.White, 0.10f), base), start = apex, end = Offset(mid, edgeY))
-            }
-            DiscoveryBrushes(
-                background = Brush.linearGradient(
-                    listOf(Color(0xFF2A869F), Color(0xFF3477BA)),
-                    Offset.Zero,
-                    Offset(size.width, size.height),
-                ),
-                top = shards(0f, DiscoveryTopColors),
-                bottom = shards(size.height, DiscoveryBottomColors),
-                arrow = Brush.horizontalGradient(
-                    0f to Color(0xFF502798),
-                    0.55f to Color(0xFF421C88),
-                    1f to Color(0xFF4A2292),
-                ),
-            )
-        }
-    }
-    Canvas(modifier.then(RetainedArt)) {
-        val w = size.width
-        val h = size.height
-        val cached = brushes.get(size)
-        drawRect(cached.background)
-        fun fan(edgeY: Float, shards: List<Brush>, offset: Float) {
-            var previous = DiscoveryEdges[0]
-            for (i in 1..DiscoveryEdges.lastIndex) {
-                val rest = DiscoveryEdges[i]
-                val edge = if (i == DiscoveryEdges.lastIndex) rest else rest + 0.06f * wave(phase, offset + i * 0.11f)
-                path.reset()
-                path.moveTo(w, h / 2f)
-                path.lineTo(w * previous, edgeY)
-                path.lineTo(w * edge, edgeY)
-                path.close()
-                drawPath(path, shards[i - 1])
-                previous = edge
-            }
-        }
-        fan(0f, cached.top, 0f)
-        fan(h, cached.bottom, 0.5f)
-
-        // The arrow itself, with a darker inner arrow that breathes.
-        path.reset()
-        path.moveTo(0f, 0f)
-        path.lineTo(w, h / 2f)
-        path.lineTo(0f, h)
-        path.close()
-        drawPath(path, cached.arrow)
-        val inner = 0.08f + 0.04f * wave(phase, 0.25f)
-        path.reset()
-        path.moveTo(0f, h * inner)
-        path.lineTo(w * (0.9f - inner), h / 2f)
-        path.lineTo(0f, h * (1f - inner))
-        path.close()
-        drawPath(path, DiscoveryInnerArrow)
-    }
-}
-
-private val DiscoveryInnerArrow = Color(0xFF3C1981).copy(alpha = 0.35f)
 
 // ---- Mood for You -------------------------------------------------------------
 
@@ -1410,65 +1283,6 @@ private fun MoodTile(mood: TopPickMood, onClick: (TopPickMood, String) -> Unit, 
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-// ---- Featuring … & Similar Artists ----------------------------------------------
-
-private class CollagePalette(val top: Color, val bottom: Color, val eyebrow: Color)
-
-/** Vivid backdrops, one per artist and the same one every day. */
-private val CollagePalettes = listOf(
-    CollagePalette(Color(0xFF8F3F00), Color(0xFFFF6A0F), Color(0xFFFFC48A)),
-    CollagePalette(Color(0xFF2D8A20), Color(0xFF4FD22C), Color(0xFFCBFFA3)),
-    CollagePalette(Color(0xFF173E9E), Color(0xFF2F7BFF), Color(0xFFC0D8FF)),
-    CollagePalette(Color(0xFF4A1E99), Color(0xFF8A4BFF), Color(0xFFDCC8FF)),
-    CollagePalette(Color(0xFF0B6E6E), Color(0xFF14B8A6), Color(0xFFB5FFF3)),
-    CollagePalette(Color(0xFF8E1426), Color(0xFFF0364F), Color(0xFFFFC4CC)),
-)
-
-private fun collagePalette(name: String): CollagePalette = CollagePalettes[(name.hashCode() and Int.MAX_VALUE) % CollagePalettes.size]
-
-/**
- * The artist in a large circle, with up to two related artists in smaller
- * ones beneath it, on a colour that brightens toward the caption.
- *
- * Still, unlike the single-artist photo card: an artist's clip is shot for a
- * full portrait frame, and cut down to a circle among other faces it reads as
- * a small moving tile rather than the artist.
- */
-@Composable
-private fun ArtistCollageArt(
-    images: List<String>,
-    palette: CollagePalette,
-    modifier: Modifier,
-) {
-    BoxWithConstraints(
-        modifier.background(Brush.verticalGradient(listOf(palette.top, palette.bottom))),
-    ) {
-        val w = maxWidth
-        val h = maxHeight
-        // Centre x, centre y (as shares of the card) and diameter (of its width).
-        val slots = when (images.size) {
-            0 -> emptyList()
-            1 -> listOf(Triple(0.5f, 0.34f, 0.66f))
-            2 -> listOf(Triple(0.40f, 0.28f, 0.60f), Triple(0.72f, 0.52f, 0.36f))
-            else -> listOf(Triple(0.37f, 0.257f, 0.594f), Triple(0.76f, 0.48f, 0.333f), Triple(0.457f, 0.608f, 0.29f))
-        }
-        slots.zip(images).forEach { (slot, url) ->
-            val (cx, cy, d) = slot
-            val diameter = w * d
-            val circle = Modifier
-                .offset(x = w * cx - diameter / 2, y = h * cy - diameter / 2)
-                .size(diameter)
-                .homeArtwork(CircleShape)
-            AsyncImage(
-                model = url.croppedAt(if (d > 0.5f) HEADER_ART_PX else CARD_ART_PX),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = circle.background(Color.Black.copy(alpha = 0.18f)),
-            )
-        }
     }
 }
 

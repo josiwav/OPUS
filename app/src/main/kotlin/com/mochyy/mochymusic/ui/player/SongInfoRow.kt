@@ -375,6 +375,11 @@ private fun SongLines(
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     Column(modifier = modifier) {
+        val current by playerConnection.mediaMetadata.collectAsState()
+        val song = current?.takeIf { it.id == mediaId }?.let { rememberCreditedTrack(it) }
+        val names = song?.artists.orEmpty().filter { it.name.isNotBlank() }
+        val lines = rememberPlayerMarquee(lines.title, names.map { it.name }.ifEmpty { listOf(artist) },
+            names.isNotEmpty() || artist.isNotBlank())
         // each song keeps its own badge through the slide
         val facts by remember(mediaId) {
             playerConnection.streamFacts(mediaId)
@@ -394,7 +399,7 @@ private fun SongLines(
             modifier = Modifier.fillMaxWidth(),
         ) {
             val active by playerConnection.mediaMetadata.collectAsState()
-            PlayerMarquee(mediaId to title, Modifier.weight(1f, fill = false).graphicsLayer { alpha = infoAlpha() }) {
+            PlayerMarquee(lines.title, Modifier.weight(1f, fill = false).graphicsLayer { alpha = infoAlpha() }) {
                 Text(
                     text = title, maxLines = 1, softWrap = false,
                     style = androidx.compose.material3.MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
@@ -434,13 +439,10 @@ private fun SongLines(
                 }
             }
         }
-        val current by playerConnection.mediaMetadata.collectAsState()
-        val song = current?.takeIf { it.id == mediaId }?.let { rememberCreditedTrack(it) }
-        val names = song?.artists.orEmpty().filter { it.name.isNotBlank() }
         if (names.isNotEmpty() || artist.isNotBlank()) {
             val style = androidx.compose.material3.MaterialTheme.typography.titleMedium
             val color = OpusForeground.copy(alpha = 0.7f)
-            PlayerMarquee(mediaId to names.map { it.name }.ifEmpty { listOf(artist) },
+            PlayerMarquee(lines.credits,
                 Modifier.fillMaxWidth().graphicsLayer { alpha = infoAlpha() }) {
                 if (names.isEmpty()) Text(artist, style = style, color = color, maxLines = 1)
                 names.forEachIndexed { index, credit ->
@@ -458,29 +460,46 @@ private fun SongLines(
     }
 }
 
-// Real layout scrolling keeps pointer hit tests on the moving text. Each line owns its
-// measurement, coroutine and clock. Profile resolution never resets the title.
+// One sequence per visible song. The real ScrollStates keep individual credits
+// clickable at their current positions and measure overflow after the badge.
+internal class PlayerLines {
+    val title = ScrollState(0)
+    val credits = ScrollState(0)
+}
+
 @Composable
-internal fun PlayerMarquee(
-    identity: Any,
-    modifier: Modifier,
-    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-) = key(identity) {
-    val scroll = remember { ScrollState(0) }
-    val distance = scroll.maxValue
+internal fun rememberPlayerMarquee(identity: Any, artists: Any, hasCredits: Boolean): PlayerLines {
+    val lines = remember(identity, artists, hasCredits) { PlayerLines() }
+    val titleEnd = lines.title.maxValue
+    val creditsEnd = if (hasCredits) lines.credits.maxValue else 0
     val speed = with(androidx.compose.ui.platform.LocalDensity.current) { 32.dp.toPx() }
-    LaunchedEffect(scroll, distance, speed) {
-        if (distance == Int.MAX_VALUE) return@LaunchedEffect
-        scroll.scrollTo(0)
-        if (distance <= 0) return@LaunchedEffect
-        val duration = (1000f * distance / speed).toInt().coerceAtLeast(1)
-        while (true) {
+    LaunchedEffect(lines, titleEnd, creditsEnd, speed) {
+        if (titleEnd == Int.MAX_VALUE || creditsEnd == Int.MAX_VALUE) return@LaunchedEffect
+        lines.title.scrollTo(0)
+        if (hasCredits) lines.credits.scrollTo(0)
+        if (titleEnd <= 0 && creditsEnd <= 0) return@LaunchedEffect
+        suspend fun travel(scroll: ScrollState, distance: Int) {
+            if (distance <= 0) return
             kotlinx.coroutines.delay(1200L)
+            val duration = (1000f * distance / speed).toInt().coerceAtLeast(1)
             scroll.animateScrollTo(distance, tween(duration, easing = androidx.compose.animation.core.LinearEasing))
             kotlinx.coroutines.delay(750L)
             scroll.scrollTo(0)
         }
+        while (true) {
+            travel(lines.title, titleEnd)
+            travel(lines.credits, creditsEnd)
+        }
     }
+    return lines
+}
+
+@Composable
+internal fun PlayerMarquee(
+    scroll: ScrollState,
+    modifier: Modifier,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
     Row(modifier.clipToBounds().horizontalScroll(scroll, enabled = false), content = content)
 }
 

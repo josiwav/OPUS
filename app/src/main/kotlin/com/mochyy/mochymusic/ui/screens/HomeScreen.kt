@@ -1338,6 +1338,8 @@ fun HomeScreen(
             val density = androidx.compose.ui.platform.LocalDensity.current
             var measuredHeader by remember { mutableStateOf(0.dp) }
             val controlGlass = rememberControlBackdrop()
+            val database = com.mochyy.mochymusic.LocalDatabase.current
+            val likedCount by remember(database) { database.likedSongsCount() }.collectAsStateWithLifecycle(initialValue = 0)
             val bannerTop = maxOf(headerInset + HomeHeaderActionSize + 8.dp, measuredHeader) + 6.dp
 
             // Capture only the feed. Recording the header here would make each
@@ -1352,17 +1354,15 @@ fun HomeScreen(
                     LazyColumn(
                         state = lazylistState,
                         contentPadding = PaddingValues(
+                            top = bannerTop,
                             bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
                         )
                     ) {
-                item(key = "opus_home_favorites", contentType = "hero_compact") {
-                    val database = com.mochyy.mochymusic.LocalDatabase.current
-                    val count by remember(database) { database.likedSongsCount() }.collectAsState(initial = null)
+                if (likedCount > 0) item(key = "opus_home_favorites", contentType = "hero_compact") {
                     OpusFavoritesBanner(
-                        count = count,
+                        count = likedCount,
                         onClick = { openLocalPlaylist("liked") },
                         modifier = Modifier.padding(
-                            top = bannerTop,
                             start = HomeContentInset,
                             end = HomeContentInset,
                             bottom = 10.dp,
@@ -1907,7 +1907,7 @@ private fun HomeHeaderIcon(icon: Int, label: Int) {
 }
 
 @Composable
-private fun OpusFavoritesBanner(count: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun OpusFavoritesBanner(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxWidth()
             .homeArtwork(RoundedCornerShape(16.dp))
@@ -1939,13 +1939,11 @@ private fun OpusFavoritesBanner(count: Int?, onClick: () -> Unit, modifier: Modi
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                 )
-                if (count != null) {
-                    Text(
-                        text = pluralStringResource(R.plurals.n_song, count, count),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.88f),
-                    )
-                }
+                Text(
+                    text = pluralStringResource(R.plurals.n_song, count, count),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.88f),
+                )
             }
         }
     }

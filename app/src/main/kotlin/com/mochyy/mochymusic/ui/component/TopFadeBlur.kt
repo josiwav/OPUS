@@ -42,7 +42,12 @@ private val FADE_RUN = 16.dp
  */
 private val BLUR_MAX = 24.dp
 
-private const val FOOT_FADE_START = 0.6f
+// Keep a full-strength area behind the glyphs. The old gradient was nearly
+// clear by the title baseline, even with the strip measured to the right size.
+private const val FOOT_FADE_START = 0.84f
+private val HeaderFalloff = androidx.compose.animation.core.Easing { y ->
+    EaseInOut.transform(((y - 0.72f) / 0.28f).coerceIn(0f, 1f))
+}
 
 /** Enough stops that the eased fade does not band across a near-flat colour. */
 private const val FOOT_FADE_STOPS = 8
@@ -102,7 +107,7 @@ internal fun TopFadeBlur(
                 noiseFactor = 0f
                 inputScale = HazeInputScale.Fixed(0.33f)
                 progressive = HazeProgressive.verticalGradient(
-                    easing = EaseInOut,
+                    easing = HeaderFalloff,
                     startIntensity = 1f,
                     endIntensity = 0f,
                 )

@@ -107,8 +107,8 @@ internal fun TransitionModeCard(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val selectedLabel = stringResource(R.string.transition_selected)
-    val selection = opusColor(Color(0xFF292D3C), Color(0xFFEEF2FE))
-    val outline = if (selected) opusColor(Color(0xFF424D67), Color(0xFFD4DDF4)) else SettingsAppearance.edge
+    val selection = androidx.compose.material3.MaterialTheme.colorScheme.surface
+    val outline = if (selected) androidx.compose.material3.MaterialTheme.colorScheme.primary else SettingsAppearance.edge
     Layout(
         contents = listOf(
             { CardHeader(title, selectedLabel, opened) },

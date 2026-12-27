@@ -108,21 +108,21 @@ val SearchTopClearance = 18.dp
 
 object SearchColors {
     val Field: Color
-        @Composable get() = opusColor(Color(0xFF141416), OpusPanel)
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
     val FieldFocused: Color
-        @Composable get() = opusColor(Color(0xFF1E1E21), Color(0xFFF1F1F1))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
     val Tile: Color
-        @Composable get() = opusColor(Color(0xFF121214), OpusPanel)
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
     val TileHigh: Color
-        @Composable get() = opusColor(Color(0xFF1C1C1F), Color(0xFFDDDDDD))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
     val Divider: Color
-        @Composable get() = opusColor(Color(0xFF232326), Color(0xFFD8DFEA))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
     val Primary: Color
-        @Composable get() = opusColor(Color.White, Color(0xFF0B0F1A))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
     val Secondary: Color
-        @Composable get() = opusColor(Color(0xFF9A9AA0), Color(0xFF475366))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     val Placeholder: Color
-        @Composable get() = opusColor(Color(0xFF77777D), Color(0xFF59677A))
+        @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
 
     @Composable
     fun page(pureBlack: Boolean): Color = if (pureBlack) Color.Black else OpusBackground
@@ -263,7 +263,6 @@ fun SearchGlassTopBar(
             TopFadeBlur(
                 edge, pageColor, Modifier.matchParentSize(),
                 collapsedByPx = { if (title == null) 0f else titleTravelPx * progressProvider().coerceIn(0f, 1f) },
-                opacity = progressProvider,
             )
         } else if (showGlass) {
             Box(

@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -99,6 +99,7 @@ fun MorphingSongInfo(
     val headerWidthPx = with(density) { headerWidth.toPx() }
     val layoutWidth = maxOf(headerWidth / minOf(titleEndScale, artistEndScale), screenWidth)
     val window = remember { TitleWindow() }
+    val lines = rememberPlayerMarquee(trackInfo.mediaId to trackInfo.title, trackInfo.artist, trackInfo.artist.isNotBlank())
 
     Column(
         modifier = modifier
@@ -151,12 +152,7 @@ fun MorphingSongInfo(
                         scaleY = scale
                         transformOrigin = TransformOrigin(0f, 0f)
                     }
-                    .basicMarquee(
-                        iterations = Int.MAX_VALUE,
-                        initialDelayMillis = 2500,
-                        repeatDelayMillis = 2500,
-                        velocity = 26.dp,
-                    ),
+                    .horizontalScroll(lines.title, enabled = false),
             )
             if (trackInfo.artist.isNotBlank()) {
                 Text(
@@ -174,12 +170,7 @@ fun MorphingSongInfo(
                             scaleY = scale
                             transformOrigin = TransformOrigin(0f, 0f)
                         }
-                        .basicMarquee(
-                            iterations = Int.MAX_VALUE,
-                            initialDelayMillis = 2500,
-                            repeatDelayMillis = 2500,
-                            velocity = 26.dp,
-                        ),
+                        .horizontalScroll(lines.credits, enabled = false),
                 )
             }
         }

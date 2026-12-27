@@ -329,9 +329,9 @@ internal fun pickRecommendations(context: Context, count: Int = 2): List<Recomme
 internal fun RecommendedCard(recommendations: List<RecommendedSetting>, open: (String) -> Unit) {
     if (recommendations.isEmpty()) return
     val shape = RoundedCornerShape(18.dp)
-    val headerStart = opusColor(Color(0xFF272935), Color(0xFFE6E9F3))
-    val headerEnd = opusColor(Color(0xFF202128), Color(0xFFF2F2F6))
-    val dots = opusColor(Color.White, Color(0xFF5A6491)).copy(alpha = 0.13f)
+    val headerStart = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+    val headerEnd = androidx.compose.material3.MaterialTheme.colorScheme.surface
+    val dots = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.13f)
     Column(
         Modifier.fillMaxWidth()
             .padding(horizontal = 20.dp)
