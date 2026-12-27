@@ -378,7 +378,7 @@ private fun SongLines(
         val current by playerConnection.mediaMetadata.collectAsState()
         val song = current?.takeIf { it.id == mediaId }?.let { rememberCreditedTrack(it) }
         val names = song?.artists.orEmpty().filter { it.name.isNotBlank() }
-        val lines = rememberPlayerMarquee(lines.title, names.map { it.name }.ifEmpty { listOf(artist) },
+        val lines = rememberPlayerMarquee(mediaId to title, names.map { it.name }.ifEmpty { listOf(artist) },
             names.isNotEmpty() || artist.isNotBlank())
         // each song keeps its own badge through the slide
         val facts by remember(mediaId) {
