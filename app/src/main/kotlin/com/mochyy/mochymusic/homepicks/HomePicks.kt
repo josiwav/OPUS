@@ -9,6 +9,12 @@ import com.mochyy.mochymusic.utils.NotRecommended
 import com.mochyy.mochymusic.utils.dataStore
 import com.music.innertube.YouTube
 import com.music.innertube.models.*
+import com.music.innertube.pages.HomePage
+import java.io.File
+import java.security.MessageDigest
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -27,6 +33,10 @@ private data class Policy(
         return items.filterExplicit(explicit).filterVideoSongs(videos).filterYoutubeShorts(shorts)
             .filterAiGenerated(ai).filterNot { it.id in hidden }
     }
+
+    // Neither account identifiers nor credentials are written to the cache.
+    val key: String get() = MessageDigest.getInstance("SHA-256")
+        .digest(toString().toByteArray()).joinToString("") { "%02x".format(it) }
 }
 
 private fun Preferences.policy(): Policy {
@@ -103,14 +113,90 @@ private class Provider(
 internal class HomePicks(
     context: Context,
     private val database: MusicDatabase,
+    scope: CoroutineScope,
     private val artist: suspend (String) -> com.music.innertube.pages.ArtistPage?,
 ) {
+    private val cache = File(context.cacheDir, "home-stations-v2.json")
     private val policies = context.dataStore.data.map { it.policy() }.distinctUntilChanged()
 
-    // Only explicit mood taps use BitChord stations. Home is ranked by OPUS.
+    // Reuse only a fresh matching feed. The disk preview and chips can belong to
+    // an earlier account or another category, so they must never seed stations.
+    private val mixes = MutableStateFlow<Pair<String, List<HomeShelf>>?>(null)
+    suspend fun listenerKey() = policies.first().key
+
+    suspend fun acceptHome(key: String, page: HomePage) {
+        val policy = policies.first()
+        if (policy.key != key || policy.offline) return
+        val source = Provider(policy, database, artist)
+        val rows = page.sections.map { section ->
+            source.shelf(section.title, section.items.filterIsInstance<PlaylistItem>())
+        }.filter { it.items.isNotEmpty() }
+        mixes.value = key to rows
+    }
+
+    private suspend fun taste(policy: Policy, now: LocalDateTime): TopPicks.LocalTaste {
+        val month = now.toLocalDate().withDayOfMonth(1).atStartOfDay()
+        val since = month.toInstant(ZoneOffset.UTC).toEpochMilli()
+        val artists = database.mostPlayedArtists(since, limit = 10).first()
+        val songs = database.mostPlayedSongs(since, limit = 30).first()
+        val plays = database.recentEvents(500).first().filter { it.event.timestamp >= month }
+            .flatMap { it.song.artists }.groupingBy { it.id }.eachCount()
+        return TopPicks.LocalTaste(
+            artists.map { ArtistRef(it.title, it.id) },
+            policy.allow(songs.filterNot { it.song.isLocal }.map { it.seed() }).take(5),
+            songs.mapNotNull { it.song.genre }.filter { it.isNotBlank() }.groupingBy { it }.eachCount()
+                .entries.sortedByDescending { it.value }.take(3).map { it.key },
+            plays,
+        )
+    }
+
+    // Tie requests to the visible Home screen. Cancel all old work on account/filter changes.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val cards = policies.transformLatest { policy ->
+        emit(emptyList<TopPick>())
+        if (policy.offline) return@transformLatest
+        val key = policy.key
+        val canCache = policy.owner.isNotBlank()
+        var old = runCatching {
+            if (canCache && cache.isFile && cache.length() <= 512_000) TopPicks.decode(cache.readText()) else null
+        }.getOrNull()?.takeIf { it.listener == key }
+        emit(old?.picks ?: listOf(TopPicks.moodStation(TopPicks.moodFor(LocalDateTime.now()))))
+        while (currentCoroutineContext().isActive) {
+            val now = LocalDateTime.now()
+            val hour = now.truncatedTo(ChronoUnit.HOURS).toString()
+            if (old?.day != hour) {
+                val source = Provider(policy, database, artist)
+                val built = try {
+                    withTimeoutOrNull(25_000L) {
+                        val local = taste(policy, now)
+                        val rows = if (policy.account) withTimeoutOrNull(8_000L) {
+                            mixes.filterNotNull().first { it.first == key }.second
+                        }.orEmpty() else emptyList()
+                        TopPicks.build(source, rows, local, now,
+                            old?.affinity.orEmpty(), old?.recent.orEmpty(), stationsOnly = true)
+                    }
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (_: Exception) { null }
+                currentCoroutineContext().ensureActive()
+                if (built != null && built.picks.isNotEmpty()) {
+                    val stored = TopPicks.Stored(key, hour, built.picks, built.affinity, built.recent)
+                    old = stored
+                    emit(stored.picks)
+                    if (canCache) runCatching {
+                        val temp = File(cache.parentFile, cache.name + ".tmp")
+                        temp.writeText(TopPicks.encode(stored))
+                        temp.renameTo(cache)
+                    }
+                }
+            }
+            delay(if (old?.day == hour) 60_000L else 120_000L)
+        }
+    }.flowOn(Dispatchers.IO).stateIn(scope, SharingStarted.WhileSubscribed(0, 0), emptyList())
+
     suspend fun queue(pick: TopPick): List<SongItem> = withContext(Dispatchers.IO) {
         val policy = policies.first()
-        if (policy.offline || pick.kind != TopPickKind.MOOD) {
+        if (policy.offline || (pick.kind != TopPickKind.MOOD && pick !in cards.value)) {
             return@withContext emptyList()
         }
         val songs = withTimeoutOrNull(25_000L) {
@@ -119,11 +205,3 @@ internal class HomePicks(
         if (policies.first() != policy) emptyList() else policy.allow(songs)
     }
 }
-
-// A display adapter, not a ranker. Never mix a stale second feed into a non-empty one.
-internal fun opusShelf(
-    daily: List<YTItem>,
-    similar: () -> List<YTItem>,
-    home: () -> List<YTItem>,
-): Map<String, YTItem> = daily.ifEmpty(similar).ifEmpty(home)
-    .distinctBy { it.id }.take(10).associateBy { it.id }

@@ -109,6 +109,7 @@ internal object TopPicks {
         affinity: Map<String, Double> = emptyMap(),
         recent: List<String> = emptyList(),
         random: Random = Random.Default,
+        stationsOnly: Boolean = false,
     ): Build = coroutineScope {
         val historyAsync = async { source.recentHistory().getOrNull().orEmpty() }
         val mixesAsync = async { findMixes(source, homeShelves) }
@@ -152,16 +153,20 @@ internal object TopPicks {
         // release the previous row already carried is passed over for the next
         // best when there is one, so the lead doesn't sit still for days.
         val shownPicks = recent.filter { it.startsWith(PICK_PREFIX) }.toSet()
-        val lead = latestRelease(artists, shownPicks)
+        val lead = if (stationsOnly) null else latestRelease(artists, shownPicks)
         // One card per artist: the lead's artist must not come straight back
         // as one of the artist cards, or a single name owns half the row.
+        // The discovery fallback may share the first artist's radio. Reserve
+        // that slot for the queue that filters out previously heard songs.
+        val discovery = discoveryStation(mixes, artists, history)
         val rest = onePerArtist(
             cards = listOf(
+                discovery.takeIf { stationsOnly },
                 personalStation(mixes, history, local),
                 moodPick(now, local, random),
                 artists.getOrNull(0)?.let { andSimilar(it, photos) },
                 artists.getOrNull(1)?.let { featured(it, photos) },
-                mixes[Mix.NEW_RELEASE]?.let { mix ->
+                mixes[Mix.NEW_RELEASE]?.takeUnless { stationsOnly }?.let { mix ->
                     TopPick(
                         kind = TopPickKind.NEW_RELEASE_MIX,
                         title = mix.title,
@@ -171,11 +176,12 @@ internal object TopPicks {
                     )
                 },
                 artists.getOrNull(2)?.let { andSimilar(it, photos) },
-                discoveryStation(mixes, artists, history),
+                discovery.takeUnless { stationsOnly },
             ),
             preUsed = lead?.artistName?.let(::normalizedArtistName)?.let { setOf(it) }.orEmpty(),
-        ).shuffled(random)
-        val picks = listOfNotNull(lead) + rest
+        )
+        val unique = if (stationsOnly) rest.distinctBy { it.watch?.playlistId } else rest
+        val picks = listOfNotNull(lead) + unique.shuffled(random)
         Build(
             picks = picks,
             affinity = learned,

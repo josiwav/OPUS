@@ -4,6 +4,12 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import com.mochyy.mochymusic.ui.component.FrostedChromeGlass
+import com.mochyy.mochymusic.ui.component.ChromeSurface
+import com.mochyy.mochymusic.ui.component.LocalTopFadeEnabled
+import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
 import com.mochyy.mochymusic.ui.component.LocalLiquidMode
@@ -46,7 +52,7 @@ class VerseDeviceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test fun fontsAndRestoration() = runBlocking {
-        assumeTrue(context.packageName.endsWith(".ia2home4"))
+        assumeTrue(context.packageName.endsWith(".ia2home5"))
         val faces = listOf(R.font.sf_pro_display_regular, R.font.sf_pro_display_medium,
             R.font.sf_pro_display_semibold, R.font.sf_pro_display_bold, R.font.sf_pro_display_heavy)
         faces.forEach { assertNotNull(ResourcesCompat.getFont(context, it)) }
@@ -133,7 +139,7 @@ class VerseDeviceTest {
     }
 
     @Test fun twoPlayerLinesCompleteIndependentTrips() {
-        assumeTrue(context.packageName.endsWith(".ia2home4"))
+        assumeTrue(context.packageName.endsWith(".ia2home5"))
         val inst = InstrumentationRegistry.getInstrumentation()
         val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -178,8 +184,89 @@ class VerseDeviceTest {
         }
     }
 
+    // A draw callback alone cannot detect Haze rejecting every area. Exercise
+    // both nested captures and measure spatial contrast and live colour transfer.
+    @Test fun frostedPlayerAndSwitchableHeaderSampleSiblingPixels() {
+        assumeTrue(context.packageName.endsWith(".ia2home5"))
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        val page = GlassState()
+        val player = GlassState()
+        val enabled = androidx.compose.runtime.mutableStateOf(false)
+        val blue = androidx.compose.runtime.mutableStateOf(false)
+        android.os.SystemClock.sleep(4000)
+        val density = activity.resources.displayMetrics.density
+        inst.runOnMainSync {
+            val view = androidx.compose.ui.platform.ComposeView(activity)
+            view.setContent {
+                androidx.compose.material3.MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme()) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        LocalLiquidMode provides MiniLens.Frost, LocalTopFadeEnabled provides enabled.value,
+                    ) {
+                        Box(Modifier.fillMaxSize()) {
+                            Box(Modifier.matchParentSize().glassRoot(page)) {
+                                val feed = rememberControlBackdrop()
+                                Box(Modifier.matchParentSize().captureControlBackdrop(feed).drawBehind {
+                                    val stripe = 6.dp.toPx()
+                                    drawRect(Color.Black)
+                                    var x = 0f
+                                    while (x < size.width) {
+                                        drawRect(if (blue.value) Color.Blue else Color.Red,
+                                            androidx.compose.ui.geometry.Offset(x, 0f),
+                                            androidx.compose.ui.geometry.Size(stripe, size.height))
+                                        x += stripe * 2
+                                    }
+                                })
+                                feed?.topEdge?.let {
+                                    TopFadeBlur(it, Color.Black, Modifier.fillMaxWidth().height(94.dp))
+                                }
+                            }
+                            Box(Modifier.matchParentSize().glassRoot(player)) {
+                                FrostedChromeGlass(page, false, Modifier.align(androidx.compose.ui.Alignment.Center)
+                                    .width(292.dp).height(60.dp), surface = ChromeSurface.MiniPlayer)
+                            }
+                        }
+                    }
+                }
+            }
+            activity.addContentView(view, android.view.ViewGroup.LayoutParams(-1, -1))
+        }
+        data class RowSample(val contrast: Int, val tint: Int)
+        fun measure(edge: Boolean, cool: Boolean): List<RowSample> {
+            inst.runOnMainSync { enabled.value = edge; blue.value = cool }
+            android.os.SystemClock.sleep(1600)
+            val bitmap = checkNotNull(inst.uiAutomation.takeScreenshot())
+            fun row(y: Int): RowSample {
+                val radius = (density * 100).toInt()
+                val values = (-radius until radius).map { x ->
+                    val pixel = bitmap.getPixel(bitmap.width / 2 + x, y)
+                    android.graphics.Color.red(pixel) - android.graphics.Color.blue(pixel)
+                }.sorted()
+                return RowSample(values[values.size * 9 / 10] - values[values.size / 10], values.average().toInt())
+            }
+            return try {
+                listOf(row((density * 45).toInt()), row((density * 108).toInt()), row(bitmap.height / 2))
+            } finally { bitmap.recycle() }
+        }
+        try {
+            val off = measure(false, false)
+            val red = measure(true, false)
+            val blueRows = measure(true, true)
+            val restored = measure(false, true)
+            val stats = "off=$off on=$red blue=$blueRows restored=$restored"
+            android.util.Log.i("OpusBlurTest", stats)
+            assertTrue("baseline $stats", off[0].contrast > 180 && restored[0].contrast > 180)
+            assertTrue("mini $stats", listOf(off, red, blueRows, restored).all { it[2].contrast < 100 })
+            assertTrue("header $stats", listOf(red, blueRows).all {
+                it[0].contrast < 100 && it[1].contrast > it[0].contrast + 80
+            })
+            assertTrue("live $stats", red[0].tint - blueRows[0].tint > 70 && red[2].tint - blueRows[2].tint > 35)
+        } finally { inst.runOnMainSync { activity.finish() } }
+    }
+
     @Test fun realArtistCardsAndHeaderDrawInBothThemesAcrossModes() {
-        assumeTrue(context.packageName.endsWith(".ia2home4"))
+        assumeTrue(context.packageName.endsWith(".ia2home5"))
         val inst = InstrumentationRegistry.getInstrumentation()
         val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -240,7 +327,7 @@ class VerseDeviceTest {
     }
 
     @Test fun actualPickerLimitsAndDrawer() {
-        assumeTrue(context.packageName.endsWith(".ia2home4"))
+        assumeTrue(context.packageName.endsWith(".ia2home5"))
         val inst = InstrumentationRegistry.getInstrumentation()
         val activity = inst.startActivitySync(android.content.Intent(context, MainActivity::class.java)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))

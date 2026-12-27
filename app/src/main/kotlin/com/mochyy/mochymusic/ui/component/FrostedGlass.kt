@@ -57,7 +57,7 @@ val ChromeShadow = Shadow(radius = 6.3.dp, color = Color.Black.copy(alpha = 0.12
 val ChromeHighlightColor = Color.White.copy(alpha = 0.1f)
 
 // BitChord 7709344 MiniPlayer and FloatingBottomBar. See NOTICE.
-@OptIn(ExperimentalHazeMaterialsApi::class)
+@OptIn(ExperimentalHazeMaterialsApi::class, dev.chrisbanes.haze.ExperimentalHazeApi::class)
 @Composable
 fun FrostedChromeGlass(
     state: GlassState,
@@ -118,8 +118,25 @@ fun FrostedChromeGlass(
     val container = androidx.compose.material3.MaterialTheme.colorScheme.surface
     val style = if (surface == ChromeSurface.MiniPlayer) HazeMaterials.thin(container)
         else HazeMaterials.regular(container)
-    Box(if (disabled) frosted.background(color) else
-        frosted.clip(shape).optimizedHazeEffect(state.hazeState, style))
+    val sourceReady by remember(state) {
+        androidx.compose.runtime.derivedStateOf {
+            state.hazeState.areas.any { it.contentLayer?.isReleased == false }
+        }
+    }
+    val accelerated = androidx.compose.ui.platform.LocalView.current.isHardwareAccelerated
+    val clipped = frosted.clip(shape)
+    Box(
+        if (disabled || !accelerated || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !sourceReady) {
+            clipped.background(if (disabled) color else container)
+        } else {
+            clipped.optimizedHazeEffect(state.hazeState, style) {
+                // The player has its own capture layer. Only sample the sibling page,
+                // even when the enclosing player's Haze z-index equals the page's.
+                canDrawArea = { true }
+                blurEnabled = true
+            }
+        }
+    )
 }
 
 @Composable

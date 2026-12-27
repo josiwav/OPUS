@@ -31,6 +31,27 @@ class PickQueueTest {
         override suspend fun playlist(id: String) = Result.success(listOf(song(id), song(id)))
     }
 
+    @Test fun stationShelfHasNoReleasesOrRepeatedTargets() = runBlocking {
+        val picks = TopPicks.build(Source(), emptyList(), TopPicks.LocalTaste(), stationsOnly = true).picks
+        assertEquals(setOf(TopPickKind.PERSONAL_STATION, TopPickKind.DISCOVERY_STATION,
+            TopPickKind.ARTIST_AND_SIMILAR, TopPickKind.MOOD), picks.map { it.kind }.toSet())
+        assertEquals(picks.size, picks.distinctBy { it.watch?.playlistId }.size)
+        assertEquals("RDAMVMheard", picks.single { it.kind == TopPickKind.PERSONAL_STATION }.watch?.playlistId)
+        assertTrue(picks.none { it.browseId != null })
+    }
+
+    @Test fun stationShelfDeduplicatesRadioFallbackAndSkipsRegularPlaylists() = runBlocking {
+        val rows = listOf(HomeShelf("Home", listOf(
+            ShelfItem("VLPLordinary", "List", "", null),
+            ShelfItem("VLRDTMAK1", "Supermix", "", null),
+            ShelfItem("VLRDTMAK1", "Supermix", "", null),
+        )))
+        val picks = TopPicks.build(Source(), rows, TopPicks.LocalTaste(), stationsOnly = true).picks
+        assertEquals(3, picks.size)
+        assertEquals(setOf("RDTMAK1", "radio"), picks.mapNotNull { it.watch?.playlistId }.toSet())
+        assertEquals(TopPickKind.DISCOVERY_STATION, picks.single { it.watch?.playlistId == "radio" }.kind)
+    }
+
     @Test fun releaseFirstAndSpanishMixes() = runBlocking {
         val built = TopPicks.build(Source(), emptyList(), TopPicks.LocalTaste())
         assertEquals("MPRE1", built.picks.first().browseId)

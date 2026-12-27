@@ -3,7 +3,7 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
 [[ $(adb get-serialno) == emulator-* ]]
-pkg=com.mochyy.mochymusic.ia2home4
+pkg=com.mochyy.mochymusic.ia2home5
 adb install -g "$(find export -type f -print -quit)"
 adb shell run-as "$pkg" mkdir -p no_backup files/datastore shared_prefs
 adb shell run-as "$pkg" touch no_backup/setup_wizard_completed
@@ -16,6 +16,7 @@ def field(n, data):
 for key in ['setupCompleted', 'setupLanguageConfirmed']:
     sys.stdout.buffer.write(field(1, field(1, key.encode()) + field(2, b"\x08\x01")))
 if sys.argv[1] == "classic":
+    sys.stdout.buffer.write(field(1, field(1, b"liquidTopFade") + field(2, b"\x08\x01")))
     config = b'{"global":{"fontId":"builtin:sf_pro_display_classic"}}'
     sys.stdout.buffer.write(field(1, field(1, b"fontCustomizerConfig") + field(2, field(5, config))))
 PY
@@ -47,6 +48,11 @@ for attempt in 1 2; do
     exit 1
   fi
   if grep -qi 'Listen Now\|Escuchar ahora' "$RUNNER_TEMP/home.xml"; then exit 1; fi
+  if [[ "$attempt" == 2 ]]; then
+    adb logcat -d -s OpusGlass:I "*:S" > "$RUNNER_TEMP/edge"
+    grep -F "Edge drawn" "$RUNNER_TEMP/edge" || { echo "::error::Missing progressive blur on Home"; exit 1; }
+    echo "::notice::Progressive blur active on Home with Liquid Glass off"
+  fi
   adb shell input swipe 360 1190 360 300 540
   sleep 4
   adb shell input swipe 620 680 120 680 540
@@ -57,7 +63,7 @@ for attempt in 1 2; do
     exit 1
   fi
   adb shell dumpsys activity activities > "$RUNNER_TEMP/activity"
-  grep -E '(mResumedActivity|topResumedActivity).*ia2home4.*MainActivity' "$RUNNER_TEMP/activity"
+  grep -E '(mResumedActivity|topResumedActivity).*ia2home5.*MainActivity' "$RUNNER_TEMP/activity"
   echo "::notice::Launch $attempt and two gestures, same foreground process on Android 14"
   adb shell am force-stop "$pkg"
 done
@@ -65,7 +71,8 @@ adb install -t "$(find probe -name '*.apk' -print -quit)"
 adb shell settings put global animator_duration_scale 1
 adb shell am instrument -w -e class com.mochyy.mochymusic.VerseDeviceTest \
   "$pkg.test/androidx.test.runner.AndroidJUnitRunner" | tee "$RUNNER_TEMP/verse-results"
-if ! grep -q 'OK (7 tests)' "$RUNNER_TEMP/verse-results"; then
+adb logcat -d -s OpusBlurTest:I "*:S" | sed "s/^/::notice::/"
+if ! grep -q 'OK (8 tests)' "$RUNNER_TEMP/verse-results"; then
   grep -E 'Tests run:|Exception|Error|VerseDeviceTest|Caused by|INSTRUMENTATION' "$RUNNER_TEMP/verse-results" | head -25 | cut -c1-220 | sed 's/^/::error::/' || true
   exit 1
 fi

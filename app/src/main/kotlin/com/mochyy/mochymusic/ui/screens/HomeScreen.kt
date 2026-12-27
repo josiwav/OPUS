@@ -92,7 +92,6 @@ import com.mochyy.mochymusic.constants.OfflineModeKey
 import com.mochyy.mochymusic.homepicks.TopPicksShelf
 import com.mochyy.mochymusic.homepicks.MoodStations
 import com.mochyy.mochymusic.homepicks.TopPick
-import com.mochyy.mochymusic.homepicks.TopPickKind
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -535,7 +534,6 @@ private val HomeTopBarRise = 16.dp
 @Composable
 private fun rememberPickPlayback(
     viewModel: HomeViewModel,
-    navController: NavController,
     playQueue: (Queue) -> Unit,
     offline: Boolean,
     accountName: String,
@@ -546,12 +544,7 @@ private fun rememberPickPlayback(
     val latestSong by androidx.compose.runtime.rememberUpdatedState(currentSong)
     var request by remember { mutableStateOf<Pair<TopPick, String>?>(null) }
     val openPick: (TopPick, String) -> Unit = { pick, title ->
-        if (pick.kind == TopPickKind.LATEST_RELEASE) {
-            request = null
-            pick.browseId?.let { navController.navigate("album/$it") }
-        } else {
-            request = pick to title
-        }
+        request = pick to title
     }
     LaunchedEffect(offline, accountName) {
         request = null
@@ -773,32 +766,11 @@ fun HomeScreen(
 
 
     val scope = rememberCoroutineScope()
-    // Preserve OPUS ordering and sparse-feed fallback. The shelf only supplies the artwork.
-    val recommendations = remember(dailyDiscover, similarRecommendations, homePage) {
-        com.mochyy.mochymusic.homepicks.opusShelf(
-            dailyDiscover.orEmpty().map { it.recommendation },
-            { similarRecommendations.orEmpty().flatMap { it.items } },
-            { homePage?.sections.orEmpty().flatMap { it.items } },
-        )
-    }
-    val picks = remember(recommendations) {
-        recommendations.values.map { item ->
-            TopPick(
-                kind = TopPickKind.NEW_RELEASE_MIX,
-                title = item.title, browseId = item.id,
-                images = listOfNotNull(item.thumbnail),
-                subtitle = when (item) {
-                    is SongItem -> item.artists.joinToString(", ") { it.name }
-                    is AlbumItem -> item.artists.orEmpty().joinToString(", ") { it.name }
-                    is PlaylistItem -> item.author?.name.orEmpty()
-                    is ArtistItem -> ""
-                },
-            )
-        }
-    }
+    // Only this row uses BitChord stations. The rest of Home keeps OPUS ranking.
+    val picks by viewModel.homePicks.cards.collectAsStateWithLifecycle()
     val offline by rememberPreference(OfflineModeKey, false)
     val (pendingPick, openPick) = rememberPickPlayback(
-        viewModel, navController, playQueue, offline, accountName,
+        viewModel, playQueue, offline, accountName,
     ) { mediaMetadataState?.value?.id }
 
     val lazylistState = rememberLazyListState()
@@ -1449,9 +1421,7 @@ fun HomeScreen(
 
                 if (!offline && picks.isNotEmpty()) {
                     homeItem("bc_picks", revealSeen, "stations") {
-                        TopPicksShelf(picks, speedDialOwner, { pick, _ ->
-                            recommendations[pick.browseId]?.let(::openHomeItem)
-                        }, lazylistState, pendingPick, playerBottomSheetState?.isExpanded != true)
+                        TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, pendingPick, playerBottomSheetState?.isExpanded != true)
                     }
                 }
                 val feed = homeSections
@@ -1817,7 +1787,7 @@ fun HomeScreen(
 
                 val edge = controlGlass?.topEdge
                 if (edge != null) {
-                    TopFadeBlur(edge, OpusBackground, Modifier.matchParentSize()) { heroScrollProgress }
+                    TopFadeBlur(edge, OpusBackground, Modifier.matchParentSize())
                 } else {
                     Box(Modifier.matchParentSize().background(OpusBackground))
                 }
