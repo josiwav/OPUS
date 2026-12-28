@@ -18,7 +18,7 @@ import com.mochyy.mochymusic.ui.utils.stableStatusBars
 import kotlin.math.*
 
 @Composable
-internal fun FxPage(onBack: () -> Unit, modifier: Modifier, title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun FxPage(onBack: () -> Unit, modifier: Modifier, title: String, showHero: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val scroll = rememberScrollState()
     val bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
     CompositionLocalProvider(
@@ -35,7 +35,7 @@ internal fun FxPage(onBack: () -> Unit, modifier: Modifier, title: String, conte
             }
             HorizontalDivider(color = SettingsAppearance.edge)
             Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 10.dp)) {
-                LabCard(padding = 12.dp) {
+                if (showHero) LabCard(padding = 12.dp) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 102.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).padding(start = 6.dp)) {
                             Text(title.substringBeforeLast(" "), color = OpusForeground, fontFamily = InterFontFamily,
@@ -46,7 +46,7 @@ internal fun FxPage(onBack: () -> Unit, modifier: Modifier, title: String, conte
                         LabIllustration(LabArt.Effects, Modifier.weight(1.3f).height(98.dp))
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+                if (showHero) Spacer(Modifier.height(12.dp))
                 content()
                 Spacer(Modifier.height(bottom + 26.dp))
             }

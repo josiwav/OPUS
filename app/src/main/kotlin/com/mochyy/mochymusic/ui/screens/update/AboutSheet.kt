@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.update
 
+import androidx.compose.ui.graphics.StrokeCap
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
@@ -307,7 +308,8 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
     Box(Modifier.fillMaxWidth()) {
         // zero-size layout places the spinning ring behind the top icon without pushing the column down
         VersionRing(
-            text = "${stringResource(R.string.app_name)} $installed",
+            text = "",
+            vinyl = true,
             scrollProgress = { scrollState.value / ringScrollRangePx },
             modifier =
                 Modifier
@@ -338,43 +340,35 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
             Spacer(Modifier.height(18.dp))
             val heroShape = RoundedCornerShape(21.dp)
             val dark = LocalOpusDarkTheme.current
-            val highlight = opusColor(Color(0xFF4C4C50), Color(0xFFE6E6EA))
-            val mid = opusColor(Color(0xFF1B1B1D), Color(0xFFE6E6EA))
-            val rim = opusColor(Color(0xFF626265), Color.White)
+            val highlight = opusColor(Color(0xFF073550), Color(0xFFD0F4FF))
+            val mid = opusColor(Color(0xFF0B0F1A), Color(0xFFF5FAFF))
+            val rim = opusColor(Color(0xFF295987), Color(0xFFB2D9F6))
             val insetShape = RoundedCornerShape(16.dp)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth()
                     .opusCardShadow(heroShape, radius = 9.dp, offset = 4.dp, opacity = 0.10f)
                     .clip(heroShape)
-                    .background(Brush.linearGradient(listOf(highlight, mid, highlight, mid)))
+                    .background(Brush.linearGradient(listOf(highlight, mid, mid, highlight)))
                     .border(1.dp, rim, heroShape)
                     .drawWithCache {
                         val w = size.width
                         val h = size.height
-                        val ribbons = listOf(
-                            Path().apply {
-                                moveTo(0f, 0f)
-                                lineTo(w * 0.44f, 0f)
-                                quadraticTo(w * 0.28f, h * 0.34f, 0f, h * 0.58f)
-                                close()
-                            },
-                            Path().apply {
-                                moveTo(w, h * 0.43f)
-                                lineTo(w, h)
-                                lineTo(w * 0.50f, h)
-                                quadraticTo(w * 0.64f, h * 0.75f, w, h * 0.43f)
-                                close()
-                            },
+                        val wave = Brush.horizontalGradient(
+                            listOf(Color(0xFF00C6FF), Color(0xFF008FFA), Color(0xFF2563FF))
                         )
-                        val sheen = Brush.linearGradient(
-                            listOf(Color.White.copy(alpha = 0.17f), Color.Transparent, Color.White.copy(alpha = 0.10f)),
-                            end = Offset(w, h),
-                        )
+                        val heights = floatArrayOf(.13f, .32f, .54f, .24f, .41f)
                         onDrawBehind {
-                            if (dark) ribbons.forEach { ribbon ->
-                                drawPath(ribbon, sheen)
-                                drawPath(ribbon, rim.copy(alpha = 0.4f), style = Stroke(1.dp.toPx()))
+                            // Echo the five rounded strokes of the OPUS mark along both edges.
+                            for (side in listOf(-1, 1)) {
+                                heights.forEachIndexed { i, amplitude ->
+                                    val x = w * (.5f + side * (.32f + i * .044f))
+                                    val y = h * (if (side < 0) .32f else .68f)
+                                    val dy = h * amplitude * .5f
+                                    drawLine(wave, Offset(x, y - dy), Offset(x, y + dy),
+                                        strokeWidth = w * .032f, cap = StrokeCap.Round,
+                                        alpha = if (dark) .32f else .21f)
+                                }
                             }
                         }
                     }

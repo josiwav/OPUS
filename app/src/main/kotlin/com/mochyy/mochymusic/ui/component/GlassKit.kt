@@ -37,7 +37,7 @@ import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.utils.rememberPreference
 
 @Stable
-class GlassState(progressiveEdge: Boolean = false) {
+class GlassState(progressiveEdge: Boolean = false, internal val underlay: GlassState? = null) {
     internal val topEdge: GlassState? = if (progressiveEdge) this else null
     internal val hazeState = dev.chrisbanes.haze.HazeState()
 

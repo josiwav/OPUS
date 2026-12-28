@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.rememberHeaderField
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.liquidGlassRim
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
@@ -572,12 +574,12 @@ private fun ArtistCard(onClick: () -> Unit, content: @Composable BoxScope.() -> 
         modifier = Modifier
             .fillMaxWidth()
             .height(98.dp)
-            .clip(ArtistCardShape)
             .controlGlass(
-                fallback = Modifier.background(OpusForeground.copy(alpha = 0.08f))
+                fallback = Modifier.background(OpusForeground.copy(alpha = 0.08f), ArtistCardShape)
                     .border(1.dp, Color.White.copy(alpha = 0.13f), ArtistCardShape),
                 shape = ArtistCardShape,
             )
+            .clip(ArtistCardShape)
             .clickable(onClick = onClick)
             .padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         content = content,
@@ -818,7 +820,9 @@ internal fun ArtistTopBar(
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
     val statusBarTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     Box(modifier = Modifier.fillMaxWidth()) {
-        val edge = LocalControlBackdrop.current?.topEdge
+        val page = LocalControlBackdrop.current
+        val headerField = rememberHeaderField(page)
+        val edge = page?.topEdge
         if (edge != null) {
             TopFadeBlur(edge, background.value, Modifier.matchParentSize(), opacity = edgeOpacity)
         } else if (showChrome) {
@@ -826,53 +830,58 @@ internal fun ArtistTopBar(
                 Modifier
                     .fillMaxWidth()
                     .height(statusBarTop + 96.dp)
+                    .captureControlBackdrop(headerField)
                     .collectionHeaderGradient(background, morph)
             )
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .stableStatusBarsPadding()
-                .padding(top = 6.dp)
-                .height(47.dp)
-                .padding(start = 26.dp, end = HomeHeaderEndInset)
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalControlBackdrop provides (headerField.takeIf { showChrome } ?: page)
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .size(30.dp)
-                    .clip(CircleShape)
-                    .controlGlass(Modifier.drawBehind {
-                        val m = morph().coerceIn(0f, 1f)
-                        drawCircle(Color.Black.copy(alpha = 0.28f + 0.1f * m))
-                    })
-                    .collectionBackClick(onBackClick)
+                    .fillMaxWidth()
+                    .stableStatusBarsPadding()
+                    .padding(top = 6.dp)
+                    .height(47.dp)
+                    .padding(start = 26.dp, end = HomeHeaderEndInset)
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.podium_chevron_left),
-                    contentDescription = stringResource(R.string.back_button_desc),
-                    tint = Color.White,
-                    modifier = Modifier.size(16.dp),
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .controlGlass(Modifier.drawBehind {
+                            val m = morph().coerceIn(0f, 1f)
+                            drawCircle(Color.Black.copy(alpha = 0.28f + 0.1f * m))
+                        })
+                        .collectionBackClick(onBackClick)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.podium_chevron_left),
+                        contentDescription = stringResource(R.string.back_button_desc),
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                Text(
+                    text = title,
+                    style = ArtistBarTitleStyle,
+                    color = OpusForeground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 12.dp, end = 12.dp)
+                        .graphicsLayer {
+                            val m = morph()
+                            alpha = m.coerceIn(0f, 1f)
+                            translationY = with(density) { 10.dp.toPx() } * (1f - m)
+                        },
                 )
+                HomeProfileButton(onProfileClick)
+                HomeSettingsButton(onSettingsClick)
             }
-            Text(
-                text = title,
-                style = ArtistBarTitleStyle,
-                color = OpusForeground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp, end = 12.dp)
-                    .graphicsLayer {
-                        val m = morph()
-                        alpha = m.coerceIn(0f, 1f)
-                        translationY = with(density) { 10.dp.toPx() } * (1f - m)
-                    },
-            )
-            HomeProfileButton(onProfileClick)
-            HomeSettingsButton(onSettingsClick)
         }
     }
 }

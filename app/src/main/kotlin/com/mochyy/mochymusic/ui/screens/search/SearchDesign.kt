@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.rememberHeaderField
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
@@ -258,6 +260,7 @@ fun SearchGlassTopBar(
     Box(modifier = modifier.fillMaxWidth()) {
 
         val showGlass by remember { derivedStateOf { progressProvider() > 0.01f } }
+        val headerField = rememberHeaderField(controlGlass)
         val edge = controlGlass?.topEdge
         if (edge != null) {
             TopFadeBlur(
@@ -267,7 +270,7 @@ fun SearchGlassTopBar(
         } else if (showGlass) {
             Box(
                 modifier = Modifier
-                    .matchParentSize()
+                    .matchParentSize().captureControlBackdrop(headerField)
                     .drawWithCache {
                         onDrawBehind {
                             val p = progressProvider().coerceIn(0f, 1f)
@@ -402,7 +405,7 @@ fun SearchGlassTopBar(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalControlBackdrop provides controlGlass) { trailing() }
+                androidx.compose.runtime.CompositionLocalProvider(LocalControlBackdrop provides (headerField.takeIf { showGlass } ?: controlGlass)) { trailing() }
             }
         }
     }

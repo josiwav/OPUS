@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.component.rememberHeaderField
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.artistArtworkOpacity
 import com.mochyy.mochymusic.ui.component.rememberArtistArtworkScroll
@@ -939,6 +941,7 @@ internal fun PlaylistTopBar(
     val layer = Modifier.fillMaxWidth().height(statusBarTop + if (album) 69.dp else 96.dp)
     Box(modifier = Modifier.fillMaxWidth()) {
         val edge = glassState.topEdge
+        val headerField = rememberHeaderField(glassState)
         if (edge == null && !album && showChrome && mode !is PlaylistModeBar.Select) {
             // the theme colour underneath keeps the sharp rows from showing through the frost
             ProgressiveGlassBackground(
@@ -959,12 +962,13 @@ internal fun PlaylistTopBar(
             )
         }
         if (album || (showChrome && mode !is PlaylistModeBar.Select)) {
-            val backdrop = layer.graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
+            val fieldLayer = layer.captureControlBackdrop(headerField)
+            val backdrop = fieldLayer.graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
                 .fadeCollectionHeaderBottom(album)
             when {
                 headerArtwork != null -> headerArtwork(backdrop)
-                album -> Box(layer.albumHeaderGradient(background, morph))
-                else -> Box(layer.collectionHeaderGradient(background, morph))
+                album -> Box(fieldLayer.albumHeaderGradient(background, morph))
+                else -> Box(fieldLayer.collectionHeaderGradient(background, morph))
             }
         }
 
@@ -1005,7 +1009,7 @@ internal fun PlaylistTopBar(
                     titleInk = OpusForeground,
                     modifier = barModifier,
                     morph = morph,
-                    glassState = glassState,
+                    glassState = headerField.takeIf { album || showChrome } ?: glassState,
                     coverUrl = coverUrl,
                     cover = cover,
                     background = background,
@@ -1067,12 +1071,9 @@ private fun PlaylistNormalBarRow(
                 glassState = glassState,
                 coverUrl = if (artistTopSongs) headerPortraitUrl else coverUrl,
                 cover = cover.takeUnless { plainBack || artistTopSongs },
-                tint = background,
                 onBackClick = onBackClick,
                 onMiniCoverClick = onMiniCoverClick,
                 round = roundCapsule || artistTopSongs,
-                albumActions = albumActions || !plainBack,
-                solidCapsule = !albumActions && !plainBack,
             )
         }
         if (title != null) {
@@ -1141,14 +1142,17 @@ private fun PlaylistNormalBarRow(
     }
 }
 
-private fun Modifier.albumHeaderActionFill(dark: Boolean, lightFill: Color, morph: () -> Float): Modifier =
+private fun Modifier.albumHeaderActionFill(
+    dark: Boolean, lightFill: Color, morph: () -> Float, capsule: Boolean = false,
+): Modifier =
     drawBehind {
+        fun fill(color: Color) = if (capsule) drawRect(color) else drawCircle(color)
         if (dark) {
             val progress = morph().coerceIn(0f, 1f)
-            drawCircle(Color.Black.copy(alpha = 0.28f * (1f - progress)))
-            drawCircle(Color.White.copy(alpha = 0.18f * progress))
+            fill(Color.Black.copy(alpha = 0.28f * (1f - progress)))
+            fill(Color.White.copy(alpha = 0.18f * progress))
         } else {
-            drawCircle(lightFill)
+            fill(lightFill)
         }
     }
 
@@ -1163,12 +1167,9 @@ private fun BackPill(
     glassState: GlassState,
     coverUrl: String?,
     cover: (@Composable (Modifier) -> Unit)?,
-    tint: State<Color>,
     onBackClick: () -> Unit,
     onMiniCoverClick: () -> Unit,
     round: Boolean = false,
-    albumActions: Boolean = false,
-    solidCapsule: Boolean = false,
 ) {
     val lightActions = !LocalOpusDarkTheme.current
     val actionFill = OpusPanel
@@ -1177,10 +1178,12 @@ private fun BackPill(
     val miniShape = if (round) CircleShape else TrackShape
     // Radius of the rendered 37dp thumbnail, clamped as Compose clamps it, plus the inset.
     val miniSide = 37.dp
-    val pillShape = if (round) CircleShape else RoundedCornerShape(
-        backPillCorner(miniShape, density, miniSide, 47.dp)
+    val hasArt = cover != null || !coverUrl.isNullOrEmpty()
+    val showMini = hasArt && morph() > 0.02f
+    val amount = if (showMini) morph().coerceIn(0f, 1f) else 0f
+    val pillShape = if (round || !showMini) CircleShape else RoundedCornerShape(
+        lerp(lerp(30.dp, 47.dp, amount) / 2, backPillCorner(miniShape, density, miniSide, 47.dp), amount)
     )
-    val liquid = LocalLiquidMode.current != MiniLens.Frost && glassState.backdropReady
 
     Box(
         modifier = Modifier
@@ -1193,31 +1196,26 @@ private fun BackPill(
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 .layout { measurable, _ ->
-                    val m = morph().coerceAtLeast(0f)
+                    val m = if (showMini) morph().coerceAtLeast(0f) else 0f
                     val width = lerp(30.dp, 99.dp, m).roundToPx()
                     val height = lerp(30.dp, 47.dp, m).roundToPx()
                     val placeable = measurable.measure(Constraints.fixed(width, height))
                     layout(width, height) { placeable.place(0, 0) }
                 }
-                .graphicsLayer { alpha = if (liquid) 1f else morph().coerceIn(0f, 1f) }
-        ) {
-            // fully clear at morph 0, so the glass isn't composed (or recomposed by the theme colour tween) until the bar collapses
-            val showPill by remember { derivedStateOf { morph() > 0f } }
-            if (liquid) Box(Modifier.matchParentSize().controlGlass(Modifier, glassState, pillShape))
-            else if (showPill) BackPillGlass(glassState = glassState, tint = tint, shape = pillShape, solid = solidCapsule)
-        }
+                .controlGlass(
+                    fallback = Modifier.clip(pillShape).albumHeaderActionFill(!lightActions, actionFill, morph, capsule = true),
+                    state = glassState,
+                    shape = pillShape,
+                )
+        )
 
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .graphicsLayer { translationX = with(density) { 11.dp.toPx() } * morph() }
+                .graphicsLayer { translationX = with(density) { 11.dp.toPx() } * if (showMini) morph() else 0f }
                 .size(30.dp)
                 .clip(CircleShape)
-                .then(if (liquid) Modifier else if (albumActions) Modifier.albumHeaderActionFill(!lightActions, actionFill, morph) else Modifier.drawBehind {
-                    val m = morph().coerceIn(0f, 1f)
-                    drawCircle(if (lightActions) actionFill else Color.Black.copy(alpha = 0.28f + 0.17f * m))
-                })
                 .collectionBackClick(onBackClick)
         ) {
             Icon(
@@ -1228,8 +1226,7 @@ private fun BackPill(
             )
         }
 
-        val showMini by remember { derivedStateOf { morph() > 0.02f } }
-        if (showMini && (cover != null || !coverUrl.isNullOrEmpty())) {
+        if (showMini) {
             val miniModifier = Modifier
                 .align(Alignment.CenterStart)
                 .offset(x = 56.dp)
@@ -1260,25 +1257,6 @@ private fun BackPill(
             }
         }
     }
-}
-
-/** the frosted fill and hairline of the collapsed back pill; the theme colour is read here so only this recomposes */
-@Composable
-private fun BoxScope.BackPillGlass(glassState: GlassState, tint: State<Color>, shape: Shape, solid: Boolean) {
-    GlassPillBackground(
-        state = glassState,
-        blurRadius = { if (solid) 0f else 28f },
-        tint = OpusForeground.copy(alpha = 0.12f),
-        foundationColor = tint.value,
-        missingBackdropColor = tint.value.takeIf { solid },
-        shape = shape,
-        modifier = Modifier.matchParentSize()
-    )
-    Box(
-        modifier = Modifier
-            .matchParentSize()
-            .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
-    )
 }
 
 /**

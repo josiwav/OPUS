@@ -294,12 +294,13 @@ fun ProfileScreen(navController: NavController) {
     val photo: Any? = profilePicUri.takeIf { it.isNotBlank() }?.let { if (it.contains("://")) it else "file://$it" }
 
     val portraitTone by com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor(photo as? String)
-    val headerTint = portraitTone ?: com.mochyy.mochymusic.ui.theme.OpusPanel
-    val headerTopColor = lerp(pageBackground, headerTint, 0.44f)
-    val headerMidColor = lerp(pageBackground, headerTint, 0.21f)
+    // The mark's cyan, blue and indigo (opus_logo_vertical) carry an empty profile.
+    val headerTopColor = lerp(pageBackground, portraitTone ?: Color(0xFF00C6FF), 0.44f)
+    val headerMidColor = lerp(pageBackground, portraitTone ?: Color(0xFF008FFA), 0.32f)
     val headerGradient = Brush.verticalGradient(
         0f to headerTopColor,
-        0.52f to headerMidColor,
+        0.54f to headerMidColor,
+        0.80f to lerp(pageBackground, portraitTone ?: Color(0xFF2563FF), 0.18f),
         1f to pageBackground,
     )
 

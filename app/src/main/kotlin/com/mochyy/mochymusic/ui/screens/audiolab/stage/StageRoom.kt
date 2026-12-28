@@ -82,6 +82,7 @@ internal fun StageRoom(
 ) {
     var yaw by rememberSaveable { mutableFloatStateOf(DefaultCameraYaw) }
     var pitch by rememberSaveable { mutableFloatStateOf(DefaultCameraPitch) }
+    val ink = LabColors.Primary
     val on by animateFloatAsState(if (stage.value.enabled) 1f else 0f, tween(400), label = "stageOn")
     val labels = rememberStageLabels(stage)
     val frame = remember { LastFrame() }
@@ -98,9 +99,9 @@ internal fun StageRoom(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(LabColors.Stage)
-            .border(1.dp, LabColors.StageLine, RoundedCornerShape(26.dp))
+            .border(1.dp, LabColors.StageLine, RoundedCornerShape(18.dp))
             .damageBoundary(),
     ) {
         Canvas(
@@ -186,7 +187,7 @@ internal fun StageRoom(
             val s = stage.value
             val view = StageView(size, s.box, yaw, pitch)
             frame.view = view
-            drawStage(view, marksOf(s, labels.value, levels, shown, s.enabled && isPlaying()), s.listener, selected, on)
+            drawStage(view, marksOf(s, labels.value, levels, shown, s.enabled && isPlaying()), s.listener, selected, on, roomInk = ink)
         }
 
         Column(
@@ -218,11 +219,11 @@ private fun RoomButton(icon: Int, description: String, onClick: () -> Unit) {
         modifier = Modifier
             .size(34.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.08f))
+            .background(LabColors.Primary.copy(alpha = 0.08f))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), description, tint = Color.White, modifier = Modifier.size(17.dp))
+        Icon(painterResource(icon), description, tint = LabColors.Primary, modifier = Modifier.size(17.dp))
     }
 }
 

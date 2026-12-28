@@ -1418,17 +1418,20 @@ private fun PlayerSheet(
                                 if (share != null) OpusPlayerAction(
                                     icon = R.drawable.podium_share,
                                     label = stringResource(R.string.share_lyrics),
+                                    glass = false,
                                     onClick = share,
                                 )
                                 OpusPlayerAction(
                                     icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                                     label = stringResource(if (trackInfo.liked) R.string.action_remove_like else R.string.action_like),
                                     active = trackInfo.liked,
+                                    glass = false,
                                     onClick = { likeBurst.likeFromButton(LikeSlot.LYRICS, trackInfo.liked, playerConnection::toggleLike) },
                                 )
                                 OpusPlayerAction(
                                     icon = R.drawable.podium_more,
                                     label = stringResource(R.string.options),
+                                    glass = false,
                                     onClick = { onMenuAction(PlayerMenuAction.OTHER_MENU) },
                                 )
                                 val extraAction = menuLayout.side

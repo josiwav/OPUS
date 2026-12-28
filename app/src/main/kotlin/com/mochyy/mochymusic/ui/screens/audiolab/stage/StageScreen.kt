@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab.stage
 
+import com.mochyy.mochymusic.ui.screens.audiolab.FxPage
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -62,14 +63,10 @@ fun StageScreen(
         derivedStateOf { selected?.takeIf { it == ListenerKey || stage.value.objects.any { o -> o.id == it } } }
     }
 
-    AudioLabPage(
-        title = LabTitle(
-            stringResource(R.string.stage_title_first),
-            stringResource(R.string.stage_title_second),
-            firstSize = 40.sp,
-            secondSize = 84.sp,
-            firstDim = true,
-        ),
+    FxPage(
+        modifier = Modifier,
+        title = stringResource(R.string.stage_card_title),
+        showHero = false,
         onBack = { navController.navigateUp() },
     ) {
         StageRoom(
@@ -84,15 +81,15 @@ fun StageScreen(
             isPlaying = { playing?.value == true },
             onAdd = { sheets.showStageAddSheet(stage) { source -> viewModel.addStageObject(source)?.let { selected = it } } },
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         StageControlsCard(viewModel, stage, shownSelection) { selected = it }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         PresetsCard(viewModel, stage)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         RoomCard(viewModel, stage)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         OutputCard(viewModel, stage)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         Footnote(stringResource(R.string.stage_surround_note))
         Footnote(stringResource(R.string.stage_credit))
     }
@@ -101,9 +98,10 @@ fun StageScreen(
 @Composable
 private fun PresetsCard(viewModel: AudioLabViewModel, stage: State<StageSettings>) {
     val presetId by remember { derivedStateOf { stage.value.presetId } }
-    LabCard(padding = 14.dp) {
+    LabCard(padding = 12.dp) {
         LabSectionLabel(stringResource(R.string.stage_presets), Modifier.padding(horizontal = 6.dp))
         LabChips(
+            rectangular = true,
             chips = StagePresets.All.map { LabChip(it.id, stringResource(it.name)) },
             selectedKey = presetId,
             onSelect = viewModel::applyStagePreset,
@@ -114,9 +112,10 @@ private fun PresetsCard(viewModel: AudioLabViewModel, stage: State<StageSettings
 @Composable
 private fun RoomCard(viewModel: AudioLabViewModel, stage: State<StageSettings>) {
     val room by remember { derivedStateOf { RoomLook(stage.value) } }
-    LabCard(padding = 14.dp) {
+    LabCard(padding = 12.dp) {
         LabSectionLabel(stringResource(R.string.stage_room), Modifier.padding(horizontal = 6.dp))
         LabSegmented(
+            rectangular = true,
             options = listOf(
                 stringResource(R.string.stage_walls_soft),
                 stringResource(R.string.stage_walls_wood),
@@ -156,13 +155,14 @@ private fun OutputCard(viewModel: AudioLabViewModel, stage: State<StageSettings>
     val chosen = kinds[output.key]
     val speaker = chosen ?: output.guessedSpeaker
 
-    LabCard(padding = 14.dp) {
+    LabCard(padding = 12.dp) {
         Column(Modifier.padding(horizontal = 6.dp)) {
             Text(stringResource(R.string.stage_output), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
             Text(outputName(output), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = LabColors.Primary)
         }
         Spacer(Modifier.height(10.dp))
         LabSegmented(
+            rectangular = true,
             options = listOf(stringResource(R.string.stage_kind_headphones), stringResource(R.string.stage_kind_speaker)),
             selectedIndex = if (speaker) 1 else 0,
             onSelect = { i -> viewModel.setOutputKind(output.key, i == 1) },
@@ -174,9 +174,10 @@ private fun OutputCard(viewModel: AudioLabViewModel, stage: State<StageSettings>
             Footnote(stringResource(R.string.stage_output_set))
             LabTextAction(stringResource(R.string.stage_output_reset)) { viewModel.setOutputKind(output.key, null) }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         LabSectionLabel(stringResource(R.string.stage_on_speakers), Modifier.padding(horizontal = 6.dp))
         LabSegmented(
+            rectangular = true,
             options = listOf(
                 stringResource(R.string.stage_speakers_off),
                 stringResource(R.string.stage_speakers_stereo),

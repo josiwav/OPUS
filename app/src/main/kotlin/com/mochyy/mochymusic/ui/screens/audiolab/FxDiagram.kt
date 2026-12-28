@@ -38,7 +38,7 @@ internal fun FxDiagram(
     }
     val labels = ids.map { stringResource(it) }
     val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 9.5f } }
-    PictureCanvas { t, clock ->
+    PictureCanvas(respectMotion = diagram == Diagram.Tail) { t, clock ->
         val unit = min(size.width/330f, size.height/110f)
         val pulse = if (active) clock.level.level.coerceIn(0f,1f) else 0f
         translate(center.x - 165f*unit, center.y - 55f*unit) {
@@ -132,14 +132,26 @@ internal fun FxDiagram(
                         speaker(33f,54f,blue)
                         arrow(48f,54f,76f,54f,blue)
                         line(87f,69f,298f,69f)
-                        val decay = if(active) 3.8f-amount*1.6f else 3.1f
+                        // An illustrative impulse and delayed echoes, independent of playback.
+                        val phase = (t % 2.8f) / 2.8f
+                        val decay = if (active) 3.8f - amount * 1.6f else 3.1f
+                        val front = phase * 1.45f
+                        val fade = ((1f - phase) * 6f).coerceIn(0f, 1f)
                         repeat(8) { i ->
-                            val x=88f+24*i
-                            val c=if(i==0) blue else if (i<4) pink else gold
-                            line(x,69f,x,69f-43*exp(-decay*i/8),c,1.6f)
-                            line(x,69f-43*exp(-decay*i/8),x+4,69f,c)
+                            val x = 88f + 24f * i
+                            val age = front - i / 8f
+                            val echo = if (age < 0f) 0f else exp(-6f * age) * fade
+                            val color = if (i == 0) blue else if (i < 4) pink else gold
+                            val height = (21f + 24f * echo) * exp(-decay * i / 8)
+                            val c = color.copy(alpha = .45f + .55f * echo)
+                            line(x, 69f, x, 69f - height, c, 1.6f)
+                            line(x, 69f - height, x + 4, 69f, c)
+                            if (echo > .03f) drawCircle(c, 2.5f * echo, Offset(x, 69f - height))
                         }
-                        plot(92f,206f,pink) { 69f+(11+pulse*4)*sin(it*52)*exp(-it*3.7f) }
+                        plot(92f, 206f, pink) { u ->
+                            val arrival = (1f - abs(front - u) * 5f).coerceAtLeast(0f)
+                            69f + (7f + 12f * arrival) * sin(u * 52f - phase * 4f * PI.toFloat()) * exp(-u * decay)
+                        }
                         label(0,70f,91f)
                         label(1,155f,91f)
                     }

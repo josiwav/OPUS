@@ -62,12 +62,19 @@ object LikedCoverColors {
 
     /** the colours for these covers, top-left, top-right, bottom-left, bottom-right */
     suspend fun of(context: Context, urls: List<String>): List<Color> {
-        val palettes = urls.take(4).map { com.mochyy.mochymusic.ui.theme.extractLikedArtworkColors(context, it) }
-            .filter { it.isNotEmpty() }
-        val read = (palettes.map { it.first() } + palettes.flatten()).distinct().take(4)
-        val colors = if (read.isEmpty()) Default else List(4) { i -> read[i % read.size] }
+        val colors = selectLikedColors(urls.take(4).map {
+            com.mochyy.mochymusic.ui.theme.extractLikedArtworkColors(context, it)
+        })
         last = colors
         return colors
+    }
+
+    // opus-v1.4.2: first take one dominant per recent cover, then fill in
+    // from those same palettes. Keep this independent of the display theme.
+    internal fun selectLikedColors(samples: List<List<Color>>): List<Color> {
+        val palettes = samples.take(4).filter { it.isNotEmpty() }
+        val read = (palettes.map { it.first() } + palettes.flatten()).distinct().take(4)
+        return if (read.isEmpty()) Default else List(4) { i -> read[i % read.size] }
     }
 
     fun theme(colors: List<Color>): Color = colors.firstOrNull() ?: Default.first()

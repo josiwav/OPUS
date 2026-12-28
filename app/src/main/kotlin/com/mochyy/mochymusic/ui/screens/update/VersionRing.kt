@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.update
 
+import androidx.compose.ui.graphics.Brush
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
@@ -57,6 +58,7 @@ fun VersionRing(
     ringColor: Color = Color.White.copy(alpha = 0.08f),
     textColor: Color = Color.White.copy(alpha = 0.3f),
     turnMillis: Int = 26_000,
+    vinyl: Boolean = false,
 ) {
     val canBlur = rememberElementBlurAvailable()
     val latestProgress = rememberUpdatedState(scrollProgress)
@@ -98,6 +100,24 @@ fun VersionRing(
                 .damageBoundary()
                 .graphicsLayer { rotationZ = turn }
                 .drawWithCache {
+                    if (vinyl) {
+                        val r = size.minDimension / 2f
+                        val black = Color(0xFF090B11)
+                        val glint = Color(0xFF3C4452)
+                        val surface = Brush.sweepGradient(
+                            listOf(black, glint, black, black, black, glint, black, black, black)
+                        )
+                        return@drawWithCache onDrawBehind {
+                            drawCircle(surface)
+                            repeat(33) { groove ->
+                                drawCircle(Color.White.copy(alpha = if (groove % 6 == 0) .17f else .07f),
+                                    r * (.35f + .019f * groove), style = Stroke(.6.dp.toPx()))
+                            }
+                            drawCircle(Color.White.copy(alpha = .2f), r - .5.dp.toPx(), style = Stroke(1.dp.toPx()))
+                            drawCircle(Color(0xFF008FFA), r * .31f)
+                            drawCircle(black, r * .045f)
+                        }
+                    }
                     val bandPx = band.toPx()
                     val mid = radius.toPx() - bandPx / 2f
                     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

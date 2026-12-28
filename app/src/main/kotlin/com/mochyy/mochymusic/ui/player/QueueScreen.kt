@@ -206,7 +206,8 @@ fun QueueScreen(
         val current = localRows ?: return@rememberReorderableLazyListState
         val fromIndex = current.indexOfFirst { it.key == from.key }
         val toIndex = current.indexOfFirst { it.key == to.key }
-        if (fromIndex < 0 || toIndex < 0) return@rememberReorderableLazyListState
+        if ((current.getOrNull(fromIndex) as? QueueRow.Song)?.section != draggingSection ||
+            (current.getOrNull(toIndex) as? QueueRow.Song)?.section != draggingSection || draggingSection == null) return@rememberReorderableLazyListState
         localRows = current.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
         haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
     }
@@ -223,7 +224,12 @@ fun QueueScreen(
         val playerIndex = moved?.let { song -> playerRows.indexOfFirst { it.key == song.key } } ?: -1
         val newAfter = moved?.let { precedingUid(local, index, currentUid) }
         val oldAfter = precedingUid(playerRows, playerIndex, currentUid)
-        if (section == null || moved == null || playerIndex < 0 || newAfter == null || newAfter == oldAfter) {
+        // A track may have started, been removed or crossed a section while held.
+        val pending = playerRows.getOrNull(playerIndex) as? QueueRow.Song
+        if (section == null || moved == null || pending?.section != section ||
+            newAfter == null || newAfter == oldAfter ||
+            (newAfter != currentUid && queueItems.indexOfFirst { it.uid == newAfter } <= currentIndex)
+        ) {
             localRows = null
             return
         }
@@ -476,7 +482,7 @@ fun QueueScreen(
                                                 OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), onOptions, glass = false)
                                             }
                                         }
-                                    } else if (!nowPlaying && navController != null) {
+                                    } else if (!row.section.reorderable && !nowPlaying && navController != null) {
                                         {
                                             OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), glass = false, onClick = {
                                                 val item = playerConnection.queuedMediaItem(uid) ?: return@OpusPlayerAction
@@ -512,7 +518,7 @@ fun QueueScreen(
                                                 contentAlignment = Alignment.Center,
                                                 modifier = Modifier
                                                     .size(HandleSize)
-                                                    .draggableHandle(
+                                                    .longPressDraggableHandle(
                                                         onDragStarted = {
                                                             localRows = rows
                                                             draggingSection = row.section
@@ -526,7 +532,7 @@ fun QueueScreen(
                                             ) {
                                                 Icon(
                                                     painter = painterResource(R.drawable.podium_drag_handle),
-                                                    contentDescription = null,
+                                                    contentDescription = stringResource(R.string.opus_reorder_pending),
                                                     tint = OpusForeground.copy(alpha = if (isDragging) 0.9f else 0.5f),
                                                     modifier = Modifier.size(22.dp),
                                                 )
@@ -777,7 +783,6 @@ private fun QueueSongRow(
             .background(
                 when {
                     isDragging -> OpusForeground.copy(alpha = 0.12f)
-                    nowPlaying -> OpusForeground.copy(alpha = 0.07f)
                     else -> Color.Transparent
                 }
             )
