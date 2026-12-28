@@ -61,7 +61,6 @@ import com.mochyy.mochymusic.constants.DataSaverKey
 import com.mochyy.mochymusic.constants.DiscordAccessTokenKey
 import com.mochyy.mochymusic.constants.FloatingLyricsKey
 import com.mochyy.mochymusic.constants.HomeStyleKey
-import com.mochyy.mochymusic.constants.LarpModeKey
 import com.mochyy.mochymusic.constants.LastFMSessionKey
 import com.mochyy.mochymusic.constants.LibreFmSessionKey
 import com.mochyy.mochymusic.constants.ListenBrainzTokenKey
@@ -225,15 +224,6 @@ private val RecommendedOptions = listOf(
         applies = { it.metered && it.prefs[DataSaverKey] != true },
         timely = { it.metered },
     ),
-    RecommendedSetting(
-        titleRes = R.string.settings_rec_larp,
-        pageRes = R.string.settings_app_behaviour,
-        route = "general_settings",
-        icon = { rememberVectorPainter(Icons.Rounded.AutoAwesome) },
-        highlight = "Larp mode",
-        applies = { it.prefs[LarpModeKey] != true },
-    ),
-
     // customisation
     RecommendedSetting(
         titleRes = R.string.settings_rec_blur,

@@ -65,7 +65,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 private const val CoverPx = 1024
-private val CoverShape = RoundedCornerShape(22.dp)
+private val CoverShape get() = RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius)
 private val CoverBlank = Color.White.copy(alpha = 0.06f)
 private const val ProgressTickMs = 1_000L
 

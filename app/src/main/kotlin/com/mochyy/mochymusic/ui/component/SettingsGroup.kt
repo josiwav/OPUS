@@ -332,13 +332,9 @@ private fun SettingsItemRow(
     ) {
 
         item.icon?.let { icon ->
-            val plate = if (redesigned) item.iconPlateShape ?: RoundedCornerShape(8.dp) else CircleShape
             Box(
                 modifier = Modifier
-                    .size(if (redesigned) 29.dp else 32.dp)
-                    .clip(plate)
-                    .background(if (redesigned) SettingsAppearance.iconPlate else Color(0xFFE5E5EA))
-                    .then(if (redesigned) Modifier.border(1.dp, SettingsAppearance.edge, plate) else Modifier),
+                    .size(if (redesigned) 29.dp else 32.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.showBadge) {
@@ -468,5 +464,4 @@ data class SettingsItem(
     // the title as shown in the app's language, so a page's own search finds it in any language
     val searchText: String? = null,
     val onClick: (() -> Unit)? = null,
-    val iconPlateShape: Shape? = null,
 )

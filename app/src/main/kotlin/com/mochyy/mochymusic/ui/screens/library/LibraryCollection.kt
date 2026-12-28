@@ -146,6 +146,7 @@ private fun <T> layoutOf(
     addedAt: (T) -> LocalDateTime?,
     locale: Locale,
     featured: Boolean,
+    topArtist: T?,
     secondsOf: ((T) -> Int)?,
 ): CollectionLayout<T> {
     val pairs = items.map { it to toEntry(it) }
@@ -166,10 +167,12 @@ private fun <T> layoutOf(
     val ordered = if (gridColumns != null) {
         visible.sortedWith(compareByDescending<Pair<T, CollectionEntry>> { addedAt(it.first) }.thenBy { it.second.id })
             .also { entries ->
+                val leader = topArtist?.takeIf { q.isEmpty() }?.let { it to toEntry(it) }
+                if (leader != null) rows += CollectionRow.Featured(leader.first, leader.second)
                 if (featured) {
                     entries.firstOrNull()?.let { (item, entry) -> rows += CollectionRow.Featured(item, entry) }
                 }
-                entries.drop(if (featured) 1 else 0).chunked(gridColumns).forEach { chunk ->
+                entries.drop(if (featured) 1 else 0).filterNot { it.second.id == leader?.second?.id }.chunked(gridColumns).forEach { chunk ->
                     rows += CollectionRow.Tiles("t_${chunk.first().second.id}", chunk)
                 }
             }
@@ -207,6 +210,7 @@ fun <T> LibraryCollectionPage(
     onMenu: (T) -> Unit,
     navController: NavController,
     addedAt: (T) -> LocalDateTime?,
+    topArtist: T? = null,
     initiallyGrid: Boolean = true,
     tileMenu: Boolean = false,
     headerActions: (@Composable () -> Unit)? = null,
@@ -242,9 +246,9 @@ fun <T> LibraryCollectionPage(
     // a letter picked on the rail glides in just under the collapsed bar instead of hiding behind it
     val glide = rememberIndexGlide(listState, landing = indexLandingUnderBar())
 
-    val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, locale, design) {
+    val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, locale, design, topArtist) {
         value = withContext(Dispatchers.Default) {
-            layoutOf(items, toEntry, query.text, gridColumns, addedAt, locale, featured = design != LibraryCollectionDesign.Albums, secondsOf = secondsOf)
+            layoutOf(items, toEntry, query.text, gridColumns, addedAt, locale, topArtist = topArtist, featured = design == LibraryCollectionDesign.Playlists, secondsOf = secondsOf)
         }
     }
 

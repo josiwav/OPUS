@@ -23,8 +23,7 @@ internal object SettingsAppearance {
         @Composable get() = MaterialTheme.colorScheme.surfaceVariant
     val field: Color
         @Composable get() = MaterialTheme.colorScheme.surface
-    val iconPlate: Color
-        @Composable get() = MaterialTheme.colorScheme.surface
+    val iconPlate: Color get() = Color.Transparent
     val divider: Color
         @Composable get() = MaterialTheme.colorScheme.outline
     val edge: Color

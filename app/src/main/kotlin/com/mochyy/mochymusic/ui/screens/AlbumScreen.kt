@@ -200,6 +200,7 @@ fun AlbumScreen(
                 menuState.show {
                     AlbumMenu(
                         originalAlbum = Album(current.album, current.artists),
+                        insideAlbum = true,
                         navController = navController,
                         onDismiss = menuState::dismiss,
                     )
@@ -357,7 +358,7 @@ fun AlbumScreen(
             onLongClick = { item ->
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 menuState.show {
-                    YouTubeAlbumMenu(albumItem = item, navController = navController, onDismiss = menuState::dismiss)
+                    YouTubeAlbumMenu(albumItem = item, insideAlbum = true, navController = navController, onDismiss = menuState::dismiss)
                 }
             },
         )
@@ -369,7 +370,7 @@ fun AlbumScreen(
             onLongClick = { item ->
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 menuState.show {
-                    YouTubeAlbumMenu(albumItem = item, navController = navController, onDismiss = menuState::dismiss)
+                    YouTubeAlbumMenu(albumItem = item, insideAlbum = true, navController = navController, onDismiss = menuState::dismiss)
                 }
             },
         )
@@ -381,7 +382,7 @@ fun AlbumScreen(
             onLongClick = { item ->
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 menuState.show {
-                    YouTubeAlbumMenu(albumItem = item, navController = navController, onDismiss = menuState::dismiss)
+                    YouTubeAlbumMenu(albumItem = item, insideAlbum = true, navController = navController, onDismiss = menuState::dismiss)
                 }
             },
         )

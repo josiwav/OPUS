@@ -168,7 +168,7 @@ private fun RecentSearchRow(recent: RecentSearch, shape: Shape, onOpen: () -> Un
         )
         androidx.compose.foundation.layout.Box(
             Modifier.size(48.dp)
-                .clip(if (recent.kind == RecentSearch.Kind.Artist) CircleShape else RoundedCornerShape(8.dp))
+                .clip(if (recent.kind == RecentSearch.Kind.Artist) CircleShape else RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         ) {
             AsyncImage(

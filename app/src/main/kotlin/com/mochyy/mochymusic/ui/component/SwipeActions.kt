@@ -196,7 +196,7 @@ internal fun DrawScope.drawSwipeWash(color: Color, fromStart: Boolean, spread: F
         color = color.copy(alpha = color.alpha * alpha),
         topLeft = Offset(if (fromStart) inset else inset + full - width, 0f),
         size = Size(width, size.height),
-        cornerRadius = CornerRadius(size.height / 2f),
+        cornerRadius = CornerRadius(PillCornerRadius.toPx()),
     )
 }
 
@@ -394,7 +394,7 @@ fun SwipeActionsBox(
                                 color = HighlightColor.copy(alpha = HighlightColor.alpha * strength),
                                 topLeft = Offset(inset, 0f),
                                 size = Size(size.width - inset * 2f, size.height),
-                                cornerRadius = CornerRadius(size.height / 2f),
+                                cornerRadius = CornerRadius(PillCornerRadius.toPx()),
                             )
                         }
                         drawSwipeWash(wash.color, wash.fromStart, wash.spread, wash.alpha)
@@ -480,7 +480,7 @@ internal fun BoxScope.SwipePill(
                 scaleX = pop
                 scaleY = pop
             }
-            .clip(RoundedCornerShape(50))
+            .clip(MiniPlayerShape)
             .background(fill),
     ) {
         Row(

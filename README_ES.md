@@ -51,7 +51,6 @@ Se crearon 35 archivos XML en `app/src/main/res/values-es/` para igualar los rec
 * `builtin_module_strings.xml`: Descripciones de módulos integrados.
 * `local_playback_strings.xml`: Reproducción local y manejo de errores.
 * `supplemental_ui_strings.xml`: Mensajes de apoyo y búsqueda adicional.
-* `larp_strings.xml`: Modo Larp de simulación de audio.
 * `origin_card_strings.xml`: Tarjeta musical OriginOS.
 * `platform_ui_strings.xml`: Suscriptores y oyentes mensuales.
 * `nowplaying_widget_strings.xml`: Widgets del sistema.
@@ -87,7 +86,7 @@ This pull request adds full, 100% comprehensive **Spanish (es)** language suppor
 
 #### 2. Newly Created XML Files (35 files in `app/src/main/res/values-es/`)
 Mirrored all modular string files from `app/src/main/res/values/` into `app/src/main/res/values-es/` with complete Spanish translations and proper Android plurals (`one`, `many`, `other`):
-* `app_language.xml`, `settings_language.xml`, `library_strings.xml`, `content_screens_strings.xml`, `modules_strings.xml`, `player_core_strings.xml`, `player_sheets_strings.xml`, `player_extra_strings.xml`, `player_bedside_strings.xml`, `player_flagship_strings.xml`, `onboarding_strings.xml`, `importsync_strings.xml`, `audiopass_strings.xml`, `audiolab_fx_strings.xml`, `audiolab_core_strings.xml`, `audiolab_stage_strings.xml`, `audiolab_quality_strings.xml`, `audiolab_transition_strings.xml`, `backup_strings.xml`, `car_strings.xml`, `tv_strings.xml`, `storage_strings.xml`, `recap_strings.xml`, `profile_strings.xml`, `song_edit_strings.xml`, `device_link_strings.xml`, `builtin_module_strings.xml`, `local_playback_strings.xml`, `supplemental_ui_strings.xml`, `larp_strings.xml`, `origin_card_strings.xml`, `platform_ui_strings.xml`, `nowplaying_widget_strings.xml`, `equalizer_strings.xml`, `voice_strings.xml`.
+* `app_language.xml`, `settings_language.xml`, `library_strings.xml`, `content_screens_strings.xml`, `modules_strings.xml`, `player_core_strings.xml`, `player_sheets_strings.xml`, `player_extra_strings.xml`, `player_bedside_strings.xml`, `player_flagship_strings.xml`, `onboarding_strings.xml`, `importsync_strings.xml`, `audiopass_strings.xml`, `audiolab_fx_strings.xml`, `audiolab_core_strings.xml`, `audiolab_stage_strings.xml`, `audiolab_quality_strings.xml`, `audiolab_transition_strings.xml`, `backup_strings.xml`, `car_strings.xml`, `tv_strings.xml`, `storage_strings.xml`, `recap_strings.xml`, `profile_strings.xml`, `song_edit_strings.xml`, `device_link_strings.xml`, `builtin_module_strings.xml`, `local_playback_strings.xml`, `supplemental_ui_strings.xml`, `origin_card_strings.xml`, `platform_ui_strings.xml`, `nowplaying_widget_strings.xml`, `equalizer_strings.xml`, `voice_strings.xml`.
 
 #### 3. Kotlin Source Code Refactoring
 * `ProfileScreen.kt`: Replaced hardcoded `"Update"` string in `VersionCapsule` with `stringResource(R.string.profile_capsule_update)`. Updated `RecapAvailability.NotYet` message rendering to evaluate dynamically using `LocalContext.current`.

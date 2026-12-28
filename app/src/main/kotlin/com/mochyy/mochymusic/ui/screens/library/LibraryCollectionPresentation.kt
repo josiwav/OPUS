@@ -150,7 +150,7 @@ internal fun LibraryFeaturedCollection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             LibraryFeatureCaption(entry, Modifier.weight(1f))
-            LibraryFeatureArrow(tint = fallback)
+            if (playlist) LibraryFeatureArrow(tint = fallback)
         }
         HorizontalDivider(color = OpusForeground.copy(alpha = 0.11f))
     }
@@ -205,7 +205,6 @@ internal fun LibraryAlbumFeature(
     val caption: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
             LibraryFeatureCaption(entry)
-            LibraryFeatureArrow(tint = tone)
         }
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {

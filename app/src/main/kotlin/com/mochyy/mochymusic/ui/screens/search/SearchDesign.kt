@@ -690,7 +690,7 @@ private fun BoxScope.LayeredCover(
                 translationY = with(density) { offsetY.toPx() }
                 this.alpha = alpha
 
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)
                 clip = true
             }
             .background(SearchColors.TileHigh),
@@ -741,7 +741,7 @@ fun SearchCategoryRow(
             LazyRow(state = state, verticalAlignment = Alignment.CenterVertically) {
                 itemsIndexed(categories) { index, label ->
                     val selected = selectedIndex == index
-                    val segment = RoundedCornerShape(8.dp)
+                    val segment = RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)
                     Box(
                         Modifier.widthIn(min = minimum).heightIn(min = 36.dp).clip(segment)
                             .background(if (selected) opusColor(Color(0xFF3C3C41), Color.White) else Color.Transparent)
@@ -864,7 +864,7 @@ fun SearchArtwork(
     size: Dp,
     modifier: Modifier = Modifier,
     circle: Boolean = false,
-    corner: Dp = 6.dp,
+    corner: Dp = com.mochyy.mochymusic.constants.ThumbnailCornerRadius,
     /** an album or playlist's page grows out of this cover, as from Home */
     songId: String? = null,
     sharedElementKey: String? = null,

@@ -139,7 +139,6 @@
     <string name="settings_rec_floating_lyrics">Sözleri diğer uygulamaların üstünde yüzdür</string>
     <string name="settings_rec_canvas">Hareketli kapakları tekrar aç</string>
     <string name="settings_rec_data_saver">Akış yaparken daha az mobil veri kullan</string>
-    <string name="settings_rec_larp">Larp moduyla hi-res sayılarla hava at</string>
     <string name="settings_rec_lyrics_animation">Başka bir şarkı sözü animasyonu dene</string>
     <string name="settings_rec_player_style">Oynatıcıya yeni bir görünüm ver</string>
     <string name="settings_rec_home_style">Ana sayfanın düzenini değiştir</string>

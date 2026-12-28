@@ -1,0 +1,4 @@
+<resources>
+    <string name="enable_transitions">Geçişleri aç</string>
+    <string name="enable_transitions_desc">Şarkılar arasında seçilen karışımı kullan</string>
+</resources>

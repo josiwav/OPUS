@@ -104,7 +104,7 @@ internal fun CoverArt(
         contentScale = ContentScale.Crop,
         modifier = modifier
             .fillMaxSize()
-            .then(if (style == PlayerCoverStyle.SQUARED) Modifier.clip(RoundedCornerShape(22.dp)) else Modifier)
+            .then(if (style == PlayerCoverStyle.SQUARED) Modifier.clip(RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius)) else Modifier)
             .then(if (fadeBottom) Modifier.bottomEdgeFade() else Modifier),
     )
 }

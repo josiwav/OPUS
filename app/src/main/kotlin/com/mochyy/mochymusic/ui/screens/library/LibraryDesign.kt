@@ -476,7 +476,7 @@ fun LibraryListRow(
         onClick = onClick,
         onLongClick = onLongClick,
         onMoreClick = null,
-        coverShape = if (round) CircleShape else if (compact) RoundedCornerShape(8.dp) else LibraryRowCoverShape,
+        coverShape = if (round) CircleShape else LibraryRowCoverShape,
         songId = songId,
         coverSize = if (compact) 36.dp else LibraryRowCoverSize,
         compact = compact,
@@ -492,9 +492,9 @@ fun LibraryListRow(
 }
 
 /** Home's row cover, so the Library's rows match it exactly. */
-private val LibraryRowCoverCorner = 14.dp
+private val LibraryRowCoverCorner get() = com.mochyy.mochymusic.constants.ThumbnailCornerRadius
 private val LibraryRowCoverSize = 54.dp
-private val LibraryRowCoverShape = RoundedCornerShape(LibraryRowCoverCorner)
+private val LibraryRowCoverShape get() = RoundedCornerShape(LibraryRowCoverCorner)
 
 /** The header above each section of an A-Z list: its letter, kana row, initial... */
 @Composable

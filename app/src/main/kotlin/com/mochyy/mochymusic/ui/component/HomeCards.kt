@@ -231,7 +231,7 @@ fun HomeCoverCard(
     cover: (@Composable (Dp) -> Unit)? = null,
 ) {
     val size = if (recommendation && LocalGridItemSize.current == GridItemSize.BIG) 150.dp else homeCardSize()
-    val shape = if (circular) CircleShape else RoundedCornerShape(if (recommendation) 12.dp else HomeCardCornerRadius)
+    val shape = if (circular) CircleShape else RoundedCornerShape(HomeCardCornerRadius)
 
     Column(modifier = modifier.width(size)) {
         Box(

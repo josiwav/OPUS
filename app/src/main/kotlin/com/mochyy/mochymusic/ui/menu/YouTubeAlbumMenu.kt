@@ -90,6 +90,7 @@ fun YouTubeAlbumMenu(
     albumItem: AlbumItem,
     navController: NavController,
     onDismiss: () -> Unit,
+    insideAlbum: Boolean = false,
 ) {
     val context = LocalContext.current
     val database = LocalDatabase.current
@@ -337,7 +338,7 @@ fun YouTubeAlbumMenu(
                             context.startActivity(Intent.createChooser(intent, null))
                         }
                     ),
-                    NewAction(
+                    if (insideAlbum) null else NewAction(
                         icon = {
                             Icon(
                                 painter = painterResource(R.drawable.podium_album),

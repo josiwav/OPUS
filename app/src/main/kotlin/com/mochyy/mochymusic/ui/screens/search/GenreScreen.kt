@@ -544,7 +544,7 @@ private fun GenreItemCard(
             url = item.thumbnail,
             size = 146.dp,
             circle = item is ArtistItem,
-            corner = 10.dp,
+            corner = com.mochyy.mochymusic.constants.ThumbnailCornerRadius,
             sharedElementKey =
                 com.mochyy.mochymusic.ui.component
                     .coverTransitionKey(item),

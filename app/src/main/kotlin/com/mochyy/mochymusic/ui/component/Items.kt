@@ -121,7 +121,7 @@ import kotlinx.coroutines.launch
 const val ActiveBoxAlpha = 0.6f
 
 val DefaultListContentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp)
-private val ListThumbnailShape = RoundedCornerShape(ThumbnailCornerRadius)
+private val ListThumbnailShape get() = RoundedCornerShape(ThumbnailCornerRadius)
 private val GridThumbnailShape get() = RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)
 private val PlaylistQuadAlignments = listOf(
     Alignment.TopStart,

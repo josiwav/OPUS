@@ -381,9 +381,7 @@ private fun SongLines(
         val facts by remember(mediaId) {
             playerConnection.streamFacts(mediaId)
         }.collectAsState(initial = null)
-        val larp = rememberLarpMode()
         val badge = when {
-            larp != null -> larpBadgeText(larp)
             showFormatBadge -> streamBadgeText(facts, showSampleRate)
             else -> null
         }

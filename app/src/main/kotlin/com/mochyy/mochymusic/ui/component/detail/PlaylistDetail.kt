@@ -210,7 +210,7 @@ enum class CollectionPresentation { Existing, Album, Playlist, Liked, Songs }
 
 internal val LocalCollectionPresentation = staticCompositionLocalOf { CollectionPresentation.Existing }
 internal val LocalCollectionActions = staticCompositionLocalOf { false }
-internal val TrackShape = RoundedCornerShape(9.dp)
+internal val TrackShape get() = RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)
 
 // a pressed track lights a pill from one side of the screen to the other, like the swipe slab
 private val TrackHighlight = RoundedHighlight(cornerRadius = 100.dp, spillX = (-10).dp)

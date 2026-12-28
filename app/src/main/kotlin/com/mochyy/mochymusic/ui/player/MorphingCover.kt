@@ -247,7 +247,7 @@ private const val PILL_FADE_END = 0.15f
 // past this much of the open the mini player's video gives the picture to the full video mode
 private const val MiniVideoUntil = 0.4f
 
-private val LyricsHeaderCornerRadius = 12.dp
+private val LyricsHeaderCornerRadius get() = ThumbnailCornerRadius
 
 /*
  * Where the cover actually lands in lyrics mode. LyricsScreen's header has to place its hitbox and
@@ -260,7 +260,7 @@ internal val LyricsHeaderArtSize = 60.dp
 internal val LyricsHeaderArtX = 36.dp
 internal val LyricsHeaderArtTopFromStatusBar = 28.dp
 
-private val SquaredCoverCornerRadius = 10.dp
+private val SquaredCoverCornerRadius get() = com.mochyy.mochymusic.ui.component.HomeCardCornerRadius
 
 // room between two squared cards while they swipe, so one card leaves whole before the next arrives
 private val SquaredCardGap = 20.dp

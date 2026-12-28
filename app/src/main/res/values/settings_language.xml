@@ -140,7 +140,6 @@
     <string name="settings_rec_floating_lyrics">Float lyrics over your other apps</string>
     <string name="settings_rec_canvas">Turn moving covers back on</string>
     <string name="settings_rec_data_saver">Use less mobile data while you stream</string>
-    <string name="settings_rec_larp">Flex some hi-res numbers with Larp mode</string>
     <string name="settings_rec_lyrics_animation">Try another lyrics animation</string>
     <string name="settings_rec_player_style">Give the player a new look</string>
     <string name="settings_rec_home_style">Change how Home is laid out</string>

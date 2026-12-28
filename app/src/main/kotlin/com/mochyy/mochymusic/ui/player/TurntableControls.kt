@@ -341,9 +341,7 @@ private fun TitleLines(mediaId: String, title: String, artist: String, modifier:
     val lines = rememberPlayerMarquee(mediaId to title, artist, artist.isNotBlank())
     Column(modifier = modifier) {
         val facts by remember(mediaId) { connection.streamFacts(mediaId) }.collectAsState(initial = null)
-        val larp = rememberLarpMode()
         val badge = when {
-            larp != null -> larpBadgeText(larp)
             showBadge -> streamBadgeText(facts, showSampleRate)
             else -> null
         }

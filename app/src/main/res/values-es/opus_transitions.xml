@@ -1,0 +1,4 @@
+<resources>
+    <string name="enable_transitions">Activar transiciones</string>
+    <string name="enable_transitions_desc">Usar la mezcla seleccionada entre canciones</string>
+</resources>

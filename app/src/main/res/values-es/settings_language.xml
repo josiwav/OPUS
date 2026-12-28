@@ -141,7 +141,6 @@
     <string name="settings_rec_floating_lyrics">Flotar letras sobre otras aplicaciones</string>
     <string name="settings_rec_canvas">Reactivar portadas animadas</string>
     <string name="settings_rec_data_saver">Usar menos datos móviles mientras transmites</string>
-    <string name="settings_rec_larp">Mostrar estadísticas de alta resolución con el modo Larp</string>
     <string name="settings_rec_lyrics_animation">Probar otra animación de letras</string>
     <string name="settings_rec_player_style">Dar un nuevo estilo al reproductor</string>
     <string name="settings_rec_home_style">Cambiar el diseño de la pantalla de Inicio</string>

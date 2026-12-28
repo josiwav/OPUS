@@ -139,7 +139,6 @@
     <string name="settings_rec_floating_lyrics">다른 앱 위에 가사를 띄우세요</string>
     <string name="settings_rec_canvas">움직이는 커버를 다시 켜세요</string>
     <string name="settings_rec_data_saver">스트리밍 시 모바일 데이터를 절약하세요</string>
-    <string name="settings_rec_larp">Larp 모드로 고해상도 수치를 표시하세요</string>
     <string name="settings_rec_lyrics_animation">다른 가사 애니메이션을 사용해 보세요</string>
     <string name="settings_rec_player_style">플레이어 모양을 바꿔 보세요</string>
     <string name="settings_rec_home_style">홈 화면 구성을 바꿔 보세요</string>

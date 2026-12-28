@@ -99,6 +99,7 @@ fun AlbumMenu(
     originalAlbum: Album,
     navController: NavController,
     onDismiss: () -> Unit,
+    insideAlbum: Boolean = false,
 ) {
     val context = LocalContext.current
     val database = LocalDatabase.current
@@ -375,7 +376,7 @@ fun AlbumMenu(
                             }
                         )
                     },
-                    NewAction(
+                    if (insideAlbum) null else NewAction(
                         icon = {
                             Icon(
                                 painter = painterResource(R.drawable.podium_album),

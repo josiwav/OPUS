@@ -92,7 +92,7 @@ internal fun PickRow(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(48.dp)
-                .clip(RoundedCornerShape(11.dp))
+                .clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                 .background(MenuRowSurface),
         )
         Spacer(Modifier.width(13.dp))
@@ -184,7 +184,7 @@ internal fun PickRowBones(rows: Int = 6) {
             ) {
                 Bone(width = 18.dp, height = 18.dp, shape = RoundedCornerShape(5.dp))
                 Spacer(Modifier.width(14.dp))
-                Bone(width = 48.dp, height = 48.dp, shape = RoundedCornerShape(11.dp))
+                Bone(width = 48.dp, height = 48.dp, shape = RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                 Spacer(Modifier.width(13.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Bone(width = 104.dp, height = 12.dp)

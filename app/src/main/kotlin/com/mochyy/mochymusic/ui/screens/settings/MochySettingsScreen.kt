@@ -420,7 +420,6 @@ internal fun CategoryBubble(
     grouped: Boolean = false,
 ) {
     val shape = if (grouped) RoundedCornerShape(0.dp) else RoundedCornerShape(18.dp)
-    val plate = if (grouped) RoundedCornerShape(7.dp) else CircleShape
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -437,10 +436,7 @@ internal fun CategoryBubble(
         ) {
             Box(
                 modifier = Modifier
-                    .size(if (grouped) 28.dp else 34.dp)
-                    .clip(plate)
-                    .background(if (grouped) SettingsAppearance.iconPlate else IconBgColor)
-                    .then(if (grouped) Modifier.border(1.dp, SettingsAppearance.edge, plate) else Modifier),
+                    .size(if (grouped) 28.dp else 34.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

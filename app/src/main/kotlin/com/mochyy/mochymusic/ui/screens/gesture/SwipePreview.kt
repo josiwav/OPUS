@@ -50,6 +50,7 @@ import com.mochyy.mochymusic.ui.component.PillGap
 import com.mochyy.mochymusic.ui.component.SlabInset
 import com.mochyy.mochymusic.ui.component.SongSwipeAction
 import com.mochyy.mochymusic.ui.component.SwipeAction
+import com.mochyy.mochymusic.ui.component.PillCornerRadius
 import com.mochyy.mochymusic.ui.component.SwipePill
 import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.ui.component.drawSwipeWash
@@ -173,13 +174,13 @@ private fun SampleRow(modifier: Modifier = Modifier, wash: DrawScope.() -> Unit)
                     color = slab,
                     topLeft = Offset(inset, 0f),
                     size = Size(size.width - inset * 2f, size.height),
-                    cornerRadius = CornerRadius(size.height / 2f),
+                    cornerRadius = CornerRadius(PillCornerRadius.toPx()),
                 )
                 wash()
             }
             .padding(horizontal = SlabInset + 10.dp),
     ) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(11.dp)).background(cover))
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)).background(cover))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Box(Modifier.fillMaxWidth(0.55f).height(8.dp).clip(CircleShape).background(title))

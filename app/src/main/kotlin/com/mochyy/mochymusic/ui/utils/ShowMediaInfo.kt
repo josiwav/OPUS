@@ -82,7 +82,7 @@ fun ShowMediaInfo(videoId: String) {
         database.format(videoId).collect { currentFormat = it }
     }
 
-    val albumArtShape = RoundedCornerShape(24.dp)
+    val albumArtShape = RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius)
 
     LazyColumn(
         state = rememberLazyListState(),

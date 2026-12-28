@@ -39,6 +39,7 @@ import com.mochyy.mochymusic.constants.CrossmixTempoMatch
 import com.mochyy.mochymusic.constants.CrossmixTempoMatchKey
 import com.mochyy.mochymusic.constants.CrossmixTestToolsKey
 import com.mochyy.mochymusic.constants.HideSettingsDescriptionsKey
+import com.mochyy.mochymusic.constants.LastTransitionModeKey
 import com.mochyy.mochymusic.constants.DefaultTransitionMode
 import com.mochyy.mochymusic.constants.CrossmixAlwaysMixKey
 import com.mochyy.mochymusic.crossmix.CrossmixStyle
@@ -84,11 +85,16 @@ fun CrossmixSettingsScreen(navController: NavController) {
     val (testTools, _) = rememberPreference(CrossmixTestToolsKey, defaultValue = false)
     val (hideDescriptions) = rememberPreference(HideSettingsDescriptionsKey, defaultValue = true)
 
-    fun selectMode(mode: CrossmixMode) {
+    fun selectMode(requested: CrossmixMode?) {
         // Commit the legacy switch together with the mode. Auto has its own fixed
         // length and must not replace the listener's manual setting.
         app.applicationScope.launch {
             app.dataStore.edit {
+                val previous = transitionModeOf(it)
+                val mode = requested ?: CrossmixMode.entries.firstOrNull { candidate ->
+                    candidate != CrossmixMode.OFF && candidate.name == it[LastTransitionModeKey]
+                } ?: DefaultTransitionMode
+                if (previous != CrossmixMode.OFF) it[LastTransitionModeKey] = previous.name
                 it[CrossmixModeKey] = mode.name
                 it[CrossfadeEnabledKey] = mode != CrossmixMode.OFF
             }
@@ -110,11 +116,10 @@ fun CrossmixSettingsScreen(navController: NavController) {
         TransitionHeading(stringResource(R.string.transition_music_heading))
         LabCard(padding = 10.dp) {
             LabToggleRow(
-                title = stringResource(R.string.transition_off),
-                subtitle = stringResource(R.string.transition_off_desc),
-                checked = selectedMode == CrossmixMode.OFF,
-                // turning "off" off brings back the everyday mix
-                onCheckedChange = { selectMode(if (it) CrossmixMode.OFF else DefaultTransitionMode) },
+                title = stringResource(R.string.enable_transitions),
+                subtitle = stringResource(R.string.enable_transitions_desc),
+                checked = selectedMode != CrossmixMode.OFF,
+                onCheckedChange = { selectMode(if (it) null else CrossmixMode.OFF) },
             )
         }
         Spacer(Modifier.height(10.dp))

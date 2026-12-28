@@ -253,9 +253,7 @@ private fun rememberStatCards(service: MusicService, mediaId: String, durationMs
         passthrough = passthrough.takeIf { local },
     )
     val cards = remember(input) { buildStatCards(context, input) }
-    val larp = com.mochyy.mochymusic.ui.player.rememberLarpMode() ?: return cards
-    val prefix = stringResource(R.string.signal_simulation)
-    return cards + com.mochyy.mochymusic.ui.player.larpStatCards(larp).map { it.copy(title = "$prefix · ${it.title}") }
+    return cards
 }
 
 private val hardwareDecoders = ConcurrentHashMap<String, Boolean>()

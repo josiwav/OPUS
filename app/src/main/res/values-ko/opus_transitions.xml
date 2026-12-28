@@ -1,0 +1,4 @@
+<resources>
+    <string name="enable_transitions">전환 사용</string>
+    <string name="enable_transitions_desc">곡 사이에 선택한 믹스 사용</string>
+</resources>

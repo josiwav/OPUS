@@ -1067,8 +1067,6 @@
     <string name="crossmix_mixing_note">믹싱 중…</string>
     <string name="transition_title">전환</string>
     <string name="transition_music_heading">곡 전환</string>
-    <string name="transition_off">끄기</string>
-    <string name="transition_off_desc">곡이 끝난 뒤 다음 곡을 시작합니다</string>
     <string name="transition_selected">선택됨</string>
     <string name="transition_auto">자동 크로스페이드</string>
     <string name="transition_auto_desc">모든 곡을 다음 곡과 %1$d초 동안 부드럽게 연결합니다</string>

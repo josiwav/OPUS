@@ -133,7 +133,7 @@ private const val PillPressMaxProgress = 0.02f
 private const val PillEdgeFadeEnd = 0.08f
 
 /** The collapsed sheet, the mini player: its corners; how tall it is and how far in from each side are the MiniPillFrame's. */
-private val PillCornerRadius = 17.dp
+internal val PillCornerRadius = 17.dp
 internal val MiniPlayerShape = RoundedCornerShape(PillCornerRadius)
 
 private val PillTiltSpring = spring<Float>(

@@ -76,7 +76,7 @@ val UseNewMiniPlayerDesignKey = booleanPreferencesKey("useNewMiniPlayerDesign")
 val AppleMusicDarkChromeKey = booleanPreferencesKey("appleMusicDarkChrome")
 
 val HidePlayerThumbnailKey = booleanPreferencesKey("hidePlayerThumbnail")
-const val DefaultCoverRadius = 20f
+const val DefaultCoverRadius = 10f
 val ThumbnailCornerRadiusKey = floatPreferencesKey("thumbnailCornerRadius")
 val CropAlbumArtKey = booleanPreferencesKey("cropAlbumArt")
 val SeekExtraSeconds = booleanPreferencesKey("seekExtraSeconds")
@@ -86,9 +86,6 @@ val MixWithOtherAppsKey = booleanPreferencesKey("mixWithOtherApps")
 val ResumeOnBluetoothConnectKey = booleanPreferencesKey("resumeOnBluetoothConnect")
 val StopPlaybackOnTaskRemovedKey = booleanPreferencesKey("stopPlaybackOnTaskRemoved")
 val KeepScreenOn = booleanPreferencesKey("keepScreenOn")
-// there's no limit to the larp
-val LarpModeKey = booleanPreferencesKey("larpMode")
-val LarpLevelKey = stringPreferencesKey("larpLevel")
 // a swipe down anywhere on the open player closes it, not only from its top and cover (#121)
 val PlayerSwipeDownAnywhereKey = booleanPreferencesKey("playerSwipeDownAnywhere")
 // pulling the mini player up carries the player on the finger and lets it go at the finger's speed; off, any pull up opens it on its own spring
@@ -100,7 +97,6 @@ enum class SliderStyle {
     WAVY,
     SLIM
 }
-// keep larping bud
 const val SYSTEM_DEFAULT = "SYSTEM_DEFAULT"
 val AppLanguageKey = stringPreferencesKey("appLanguage")
 val ContentLanguageKey = stringPreferencesKey("contentLanguage")
@@ -273,6 +269,7 @@ val ShufflePlaylistFirstKey = booleanPreferencesKey("shufflePlaylistFirst")
 val CrossfadeEnabledKey = booleanPreferencesKey("crossfadeEnabled")
 val CrossfadeDurationKey = floatPreferencesKey("crossfadeDuration")
 val CrossfadeGaplessKey = booleanPreferencesKey("crossfadeGapless")
+val LastTransitionModeKey = stringPreferencesKey("lastEnabledTransitionMode")
 val CrossmixModeKey = stringPreferencesKey("crossmixMode")
 
 /** The selected transition experience. Legacy crossfade keys remain the playback contract. */

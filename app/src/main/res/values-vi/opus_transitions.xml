@@ -1,0 +1,4 @@
+<resources>
+    <string name="enable_transitions">Bật chuyển tiếp</string>
+    <string name="enable_transitions_desc">Dùng kiểu trộn đã chọn giữa các bài hát</string>
+</resources>

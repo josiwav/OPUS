@@ -29,8 +29,6 @@ import com.mochyy.mochymusic.constants.DataSaverKey
 import com.mochyy.mochymusic.constants.DataSaverMobileOnlyKey
 import com.mochyy.mochymusic.constants.HideSettingsDescriptionsKey
 import com.mochyy.mochymusic.constants.HideUpdateNoticeKey
-import com.mochyy.mochymusic.constants.LarpLevelKey
-import com.mochyy.mochymusic.constants.LarpModeKey
 import com.mochyy.mochymusic.constants.LocalSongAutoMetadataKey
 import com.mochyy.mochymusic.constants.LyricsOrderOverrideKey
 import com.mochyy.mochymusic.constants.LyricsProviderOrderKey
@@ -52,7 +50,6 @@ import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.SubSettingsSearchBar
-import com.mochyy.mochymusic.ui.player.LarpLevel
 import com.mochyy.mochymusic.utils.AppProxy
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -70,8 +67,6 @@ fun AppBehaviourSettingsScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
         searchBar = { SubSettingsSearchBar(query = query, onQueryChange = { query = it }) },
     ) {
-        // larpaspriority
-        SettingsSection(title = null, items = larpItems().matching(query), rowVerticalPadding = 3.dp)
         SettingsSection(stringResource(R.string.general_app_settings), generalItems().matching(query), rowVerticalPadding = 3.dp)
         SettingsSection(stringResource(R.string.settings_section_network), networkItems(navController).matching(query), rowVerticalPadding = 3.dp)
         SettingsSection(stringResource(R.string.settings_section_library_privacy), libraryItems().matching(query), rowVerticalPadding = 3.dp)
@@ -79,39 +74,6 @@ fun AppBehaviourSettingsScreen(navController: NavController) {
         SettingsSection(stringResource(R.string.settings_related), relatedItems(navController).matching(query), rowVerticalPadding = 3.dp)
         Spacer(Modifier.height(140.dp))
     }
-}
-
-// there's no limit to the larp
-@Composable
-private fun larpItems(): List<SettingsItem> {
-    val (larping, setLarping) = rememberPreference(LarpModeKey, defaultValue = false)
-    val (level, setLevel) = rememberEnumPreference(LarpLevelKey, defaultValue = LarpLevel.MAXXING)
-    val overlay = LocalZoomOutOverlayState.current
-    // the design's plain circle, nothing drawn in it
-    val blank = remember { ColorPainter(Color.Transparent) }
-    val openSheet = {
-        overlay.showLarpSheet(current = level) { picked ->
-            setLevel(picked)
-            setLarping(true)
-        }
-    }
-    val title = stringResource(R.string.larp_mode)
-    return listOf(
-        // the row opens the sheet to change level too, the switch only turns it off without asking
-        SettingsItem(
-            title = { Text(title) },
-            highlightKey = "Larp mode",
-            searchText = title,
-            descriptionText = if (larping) stringResource(level.title) else stringResource(R.string.larp_mode_desc),
-            detail = stringResource(R.string.larp_mode_detail),
-            icon = blank,
-            iconPlateShape = CircleShape,
-            onClick = openSheet,
-            trailingContent = {
-                AppSwitch(checked = larping, onCheckedChange = { on -> if (on) openSheet() else setLarping(false) })
-            },
-        ),
-    )
 }
 
 @Composable
@@ -284,7 +246,6 @@ private fun lyricsItems(): List<SettingsItem> {
     }
     val title = stringResource(R.string.settings_lyrics_order_override)
     return listOf(
-        // like larp mode: the row opens the sheet, turning the switch on asks for an order first, off just stops using it
         SettingsItem(
             title = { Text(title) },
             highlightKey = "Override lyrics sorting",

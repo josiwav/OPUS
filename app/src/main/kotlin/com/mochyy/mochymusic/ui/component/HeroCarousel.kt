@@ -177,7 +177,7 @@ private const val TvHeroHeightFraction = 0.56f
 // on a tv the cover sits square at the hero's right, this much of the hero's height, this far in from its edge
 private const val TvCoverFraction = 0.72f
 private val TvCoverEndInset = 56.dp
-private val TvCoverShape = RoundedCornerShape(18.dp)
+private val TvCoverShape get() = RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius)
 private val TvCoverShadow = androidx.compose.ui.graphics.shadow.Shadow(radius = 28.dp, color = Color.Black.copy(alpha = 0.55f), offset = androidx.compose.ui.unit.DpOffset(0.dp, 10.dp))
 private val PeekPageGap = 14.dp
 

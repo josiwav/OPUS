@@ -488,7 +488,7 @@ fun GlassPillBackground(
     val clipped = if (shape != null) modifier.clip(shape) else modifier
     // OPUS skins and artwork seams supply their own pixel radius and mask.
     // One Haze effect owns both the sampling and the fade.
-    Box(clipped.optimizedHazeEffect(state.hazeState) {
+    Box(clipped.progressiveEnd(progressive).optimizedHazeEffect(state.hazeState) {
         val radiusPx = blurRadius()
         backgroundColor = base
         blurEnabled = !disabled && radiusPx > 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S

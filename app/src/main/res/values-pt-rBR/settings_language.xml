@@ -141,7 +141,6 @@
     <string name="settings_rec_floating_lyrics">Exibir letras flutuantes sobre outros aplicativos</string>
     <string name="settings_rec_canvas">Reativar capas animadas</string>
     <string name="settings_rec_data_saver">Usar menos dados móveis durante a transmissão</string>
-    <string name="settings_rec_larp">Exibir números de alta resolução com o modo Larp</string>
     <string name="settings_rec_lyrics_animation">Experimentar outra animação de letras</string>
     <string name="settings_rec_player_style">Dar uma nova aparência ao reprodutor</string>
     <string name="settings_rec_home_style">Alterar a organização da tela inicial</string>

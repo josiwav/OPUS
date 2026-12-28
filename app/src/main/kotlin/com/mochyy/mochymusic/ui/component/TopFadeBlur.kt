@@ -44,22 +44,29 @@ private val BLUR_MAX = 24.dp
 
 // Keep a full-strength area behind the glyphs. The old gradient was nearly
 // clear by the title baseline, even with the strip measured to the right size.
-private const val FOOT_FADE_START = 0.84f
+private const val FOOT_FADE_START = 0.72f
 private val HeaderFalloff = androidx.compose.animation.core.Easing { y ->
-    EaseInOut.transform(((y - 0.72f) / 0.28f).coerceIn(0f, 1f))
+    EaseInOut.transform(((y - FOOT_FADE_START) / (1f - FOOT_FADE_START)).coerceIn(0f, 1f))
 }
 
-/** Enough stops that the eased fade does not band across a near-flat colour. */
-private const val FOOT_FADE_STOPS = 8
-
-/** The strip's opacity: whole down to [FOOT_FADE_START], then eased out to none at its foot. */
-private val FootFade = Brush.verticalGradient(
-    colorStops = Array(FOOT_FADE_STOPS + 1) { i ->
-        val t = i / FOOT_FADE_STOPS.toFloat()
-        val at = FOOT_FADE_START + (1f - FOOT_FADE_START) * t
-        at to Color.Black.copy(alpha = 1f - EaseInOut.transform(t))
-    },
+// Mask the composited sample (including tint and downsampling), even on fallback paths.
+// Leave the final pixels completely clear to avoid a seam at fractional offsets.
+private fun edgeFade(reverse: Boolean) = Brush.verticalGradient(
+    colorStops = Array(33) { i ->
+        val t = i / 32f
+        val at = FOOT_FADE_START + (0.98f - FOOT_FADE_START) * t
+        (if (reverse) 1f - at else at) to Color.Black.copy(alpha = 1f - t * t * (3f - 2f * t))
+    }.apply { if (reverse) reverse() },
 )
+private val FootFade = edgeFade(false)
+private val HeadFade = edgeFade(true)
+
+internal fun Modifier.progressiveEnd(direction: BlurDirection?) =
+    if (direction == null) this else graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            drawRect(if (direction == BlurDirection.BottomToTop) FootFade else HeadFade, blendMode = BlendMode.DstIn)
+        }
 
 @OptIn(ExperimentalHazeApi::class)
 @Composable

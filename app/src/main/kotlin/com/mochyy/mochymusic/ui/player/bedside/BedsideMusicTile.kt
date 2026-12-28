@@ -60,7 +60,7 @@ internal const val MusicPages = 2
 
 private val ThumbShape = RoundedCornerShape(8.dp)
 private val CardShape = RoundedCornerShape(26.dp)
-private val CardCoverShape = RoundedCornerShape(14.dp)
+private val CardCoverShape get() = RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)
 private val CardFill = Color(0xFF1C1C1E)
 private val ButtonBox = 44.dp
 

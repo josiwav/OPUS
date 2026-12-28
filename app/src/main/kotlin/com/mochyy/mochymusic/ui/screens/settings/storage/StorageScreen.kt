@@ -97,7 +97,9 @@ fun StorageScreen(navController: NavController, viewModel: StorageViewModel = hi
         ClearButtons(viewModel, downloadCount = downloads?.size ?: 0, usage = usage)
 
         Spacer(Modifier.height(26.dp))
-        SectionText(stringResource(R.string.storage_or))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            SectionText(stringResource(R.string.storage_or))
+        }
         Spacer(Modifier.height(14.dp))
         PlaceButtons(viewModel, downloadCount = downloads?.size ?: 0)
 

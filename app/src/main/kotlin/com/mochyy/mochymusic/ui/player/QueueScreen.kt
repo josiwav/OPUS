@@ -93,7 +93,7 @@ private const val ImmersiveScrollPx = 24f
 
 /** The artwork's top inside a 60dp row - where the card's artwork grows to. */
 private val RowArtTop = (60.dp - RowArtSize) / 2
-private val RowArtShape = RoundedCornerShape(8.dp)
+private val RowArtShape get() = RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)
 
 /** The handle's touch target. Centred on the button column below (34dp at [PlayerHorizontalPadding]). */
 private val HandleSize = 44.dp

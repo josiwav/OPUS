@@ -634,7 +634,7 @@ private fun TopResultCard(
                 songId = (item as? SongItem)?.id,
                 size = if (narrow) 60.dp else 104.dp,
                 circle = item is ArtistItem,
-                corner = 8.dp,
+                corner = com.mochyy.mochymusic.constants.ThumbnailCornerRadius,
                 sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),
             )
             Spacer(modifier = Modifier.width(14.dp))
