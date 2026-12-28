@@ -1,7 +1,11 @@
 package com.mochyy.mochymusic.ui.screens.audiolab
 
 import androidx.compose.animation.EnterExitState
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.padding
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -88,7 +92,10 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
                     painter = painterResource(R.drawable.podium_retry),
                     contentDescription = stringResource(R.string.eight_d_reset),
                     tint = LabColors.Secondary,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(32.dp)
+                        .background(LabColors.Row, CircleShape)
+                        .border(1.dp, SettingsAppearance.edge, CircleShape)
+                        .padding(7.dp),
                 )
             }
             AppSwitch(
@@ -98,7 +105,7 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
         }
 
         Spacer(Modifier.height(6.dp))
-        LabStage(height = 104.dp) {
+        LabStage(height = 98.dp) {
             FxDiagram(Diagram.Orbit, enabled, settings.rotationSpeedHz, settings.depth)
         }
         Spacer(Modifier.height(7.dp))

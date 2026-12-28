@@ -480,7 +480,7 @@ private fun SwipeCard(
             modifier = Modifier.padding(top = 2.dp),
         )
         Spacer(Modifier.height(9.dp))
-        SwipePreview(action, toRight, Modifier.clip(RoundedCornerShape(7.dp)))
+        SwipePreview(action, toRight, Modifier.clip(com.mochyy.mochymusic.ui.component.MiniPlayerShape))
         Spacer(Modifier.height(9.dp))
         ActionDropdown(action) {
             sheets.show {

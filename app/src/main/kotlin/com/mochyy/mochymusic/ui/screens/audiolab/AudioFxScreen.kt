@@ -98,8 +98,8 @@ internal fun EffectCard(
     options: @Composable ColumnScope.() -> Unit,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    LabCard(padding = 11.dp) {
-        LabStage(height = 116.dp) { picture() }
+    LabCard(padding = 11.dp, verticalPadding = 8.dp) {
+        LabStage(height = 108.dp) { picture() }
         Spacer(Modifier.height(2.dp))
         header()
         LabCollapsible(expanded) {

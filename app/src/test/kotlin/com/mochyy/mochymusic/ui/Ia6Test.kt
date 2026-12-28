@@ -15,6 +15,15 @@ import org.junit.Test
 import java.util.Locale
 
 class Ia6Test {
+    @Test fun swipeRetainsStraightSidesBeforeItExpands() {
+        for (height in listOf(32f, 36f, 38f, 56f, 64f)) {
+            val radius = com.mochyy.mochymusic.ui.component.swipeRadiusPx(height, 17f)
+            assertTrue(2 * radius < height)
+            assertTrue(radius <= 17f)
+        }
+        assertEquals(17f, com.mochyy.mochymusic.ui.component.swipeRadiusPx(64f, 17f), 0f)
+    }
+
     @Test fun coverDefaultOnlyAppliesToMissingPreferences() {
         val prefs = mutablePreferencesOf()
         assertEquals(10f, prefs[ThumbnailCornerRadiusKey] ?: DefaultCoverRadius, 0f)

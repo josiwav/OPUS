@@ -119,7 +119,7 @@ internal fun LabIllustration(art: LabArt, modifier: Modifier) {
 internal fun FxSlider(
     value: Float, change: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, steps: Int, enabled: Boolean,
 ) {
-    val ink = LabColors.Primary.copy(alpha = if (enabled) 1f else .44f)
+    val ink = LabColors.Primary.copy(alpha = if (enabled) 1f else .55f)
     val fraction = ((value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
     Slider(
         value = value.coerceIn(range.start, range.endInclusive), onValueChange = change,

@@ -139,7 +139,17 @@ private const val SwipeResistance = 0.35f
 // library and playlist writes outlive the row: the pill that started them is gone a moment later
 private val SwipeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-// the pill lives in the gap the swipe opens: this far in from the screen edge, this far from the row
+// At rest the button is only 32–38 dp high. A fixed 17 dp radius there
+// would clamp to a semicircle. Grow the corner with the reveal up to the
+// same radius used by the row and the mini player.
+internal fun swipeRadiusPx(height: Float, fullRadius: Float): Float =
+    minOf(fullRadius, height * .30f)
+
+private val SwipeButtonShape = RoundedCornerShape(object : androidx.compose.foundation.shape.CornerSize {
+    override fun toPx(shapeSize: androidx.compose.ui.geometry.Size, density: androidx.compose.ui.unit.Density) =
+        swipeRadiusPx(shapeSize.height, with(density) { PillCornerRadius.toPx() })
+})
+
 internal val PillEdgeInset = 10.dp
 internal val PillGap = 8.dp
 internal val SlabInset = 10.dp
@@ -480,7 +490,7 @@ internal fun BoxScope.SwipePill(
                 scaleX = pop
                 scaleY = pop
             }
-            .clip(MiniPlayerShape)
+            .clip(SwipeButtonShape)
             .background(fill),
     ) {
         Row(

@@ -308,7 +308,7 @@ fun LabSlider(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 13.sp,
-                color = if (enabled) LabColors.Primary else LabColors.Faint,
+                color = if (enabled || LocalFxPage.current) LabColors.Primary else LabColors.Faint,
                 modifier = Modifier.weight(1f),
             )
             Text(
@@ -316,7 +316,7 @@ fun LabSlider(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 13.sp,
-                color = if (enabled) LabColors.Primary else LabColors.Faint,
+                color = if (enabled || LocalFxPage.current) LabColors.Primary else LabColors.Faint,
             )
         }
         if (LocalFxPage.current) FxSlider(value, onValueChange, valueRange, steps, enabled)
