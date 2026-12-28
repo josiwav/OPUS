@@ -13,11 +13,29 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+internal val SleepFadeKey = androidx.datastore.preferences.core.booleanPreferencesKey("sleepTimerFade")
+
+internal fun sleepGain(remainingMs: Long): Float = (remainingMs / 10_000f).coerceIn(0f, 1f)
+
 class SleepTimer(
     private val scope: CoroutineScope,
-    var player: Player,
+    player: Player,
+    private val targetVolume: (() -> Float)? = null,
 ) : Player.Listener {
     private var sleepTimerJob: Job? = null
+    private var fadeJob: Job? = null
+    private var savedVolume: Float? = null
+    var player = player
+        set(value) {
+            restoreVolume()
+            field = value
+        }
+    var fadeEnabled = false
+        set(value) {
+            if (field == value) return
+            field = value
+            watchFade()
+        }
     var triggerTime by mutableLongStateOf(-1L)
         private set
     var totalDurationMillis by mutableLongStateOf(0L)
@@ -44,6 +62,7 @@ class SleepTimer(
             isPaused = false
             totalDurationMillis = 0L
             remainingMillisWhenPaused = 0L
+            watchFade()
         } else {
             startSeconds(minute * 60L)
         }
@@ -115,7 +134,38 @@ class SleepTimer(
         remainingMillisWhenPaused = 0L
     }
 
+    private fun restoreVolume() {
+        val original = savedVolume ?: return
+        savedVolume = null
+        player.volume = targetVolume?.invoke() ?: original
+    }
+
+    // Only the player gain changes. The volume preference and device mixer are untouched.
+    private fun watchFade() {
+        fadeJob?.cancel()
+        restoreVolume()
+        if (!fadeEnabled || (!isRunning && !pauseWhenSongEnd)) return
+        fadeJob = scope.launch {
+            while (isRunning || pauseWhenSongEnd) {
+                val left = when {
+                    !pauseWhenSongEnd -> triggerTime - System.currentTimeMillis()
+                    player.duration <= 0L -> Long.MAX_VALUE
+                    else -> ((player.duration - player.currentPosition) /
+                        player.playbackParameters.speed.coerceAtLeast(.01f)).toLong()
+                }
+                if (left <= 10_000L && player.isPlaying) {
+                    val base = savedVolume ?: player.volume.also { savedVolume = it }
+                    player.volume = (targetVolume?.invoke() ?: base) * sleepGain(left)
+                } else {
+                    restoreVolume()
+                }
+                delay(if (left <= 10_000L) 80L else if (pauseWhenSongEnd) 500L else left - 10_000L)
+            }
+        }
+    }
+
     private fun scheduleJob(millis: Long) {
+        watchFade()
         sleepTimerJob = scope.launch {
             delay(millis)
             player.pause()
@@ -124,14 +174,17 @@ class SleepTimer(
     }
 
     private fun cancelJob() {
+        fadeJob?.cancel()
+        fadeJob = null
+        restoreVolume()
         sleepTimerJob?.cancel()
         sleepTimerJob = null
     }
 
     fun notifySongTransition() {
         if (pauseWhenSongEnd) {
-            pauseWhenSongEnd = false
             player.pause()
+            clear()
         }
     }
 
@@ -140,8 +193,8 @@ class SleepTimer(
         reason: Int,
     ) {
         if (pauseWhenSongEnd) {
-            pauseWhenSongEnd = false
             player.pause()
+            clear()
         }
     }
 
@@ -149,8 +202,8 @@ class SleepTimer(
         @Player.State playbackState: Int,
     ) {
         if (playbackState == Player.STATE_ENDED && pauseWhenSongEnd) {
-            pauseWhenSongEnd = false
             player.pause()
+            clear()
         }
     }
 }

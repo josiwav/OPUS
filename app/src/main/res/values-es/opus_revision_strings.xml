@@ -1,3 +1,29 @@
 <resources>
     <string name="opus_reorder_pending">Mantén pulsado para reordenar la canción pendiente</string>
+    <string name="opus_sleep_fade">Bajar el volumen antes de pausar</string>
+    <string name="opus_sleep_hint">Pausar la reproducción después de un tiempo</string>
+    <string name="opus_sleep_start">Iniciar temporizador</string>
+    <string name="opus_look">Apariencia</string>
+    <string name="opus_layouts">Inicio y colecciones</string>
+    <string name="opus_motion">Efectos y movimiento</string>
+    <string name="opus_reading">Letras y lectura</string>
+    <string name="opus_player_layout">Reproductor y barras</string>
+    <string name="sleep_timer_end_after_song">Después de esta canción</string>
+    <string name="sleep_timer_custom">Personalizado</string>
+    <string name="sleep_timer_custom_desc">Ajusta las horas, minutos y segundos</string>
+    <string name="sleep_timer_hours">Horas</string>
+    <string name="sleep_timer_minutes">Minutos</string>
+    <string name="sleep_timer_seconds">Segundos</string>
+    <string name="sleep_timer_preset_hour">1 hora</string>
+    <plurals name="sleep_timer_preset_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <string name="sleep_timer_running">En marcha</string>
+    <string name="sleep_timer_paused">En pausa</string>
+    <string name="sleep_timer_cancel">Cancelar temporizador</string>
+    <string name="sleep_timer_resume">Reanudar</string>
+    <string name="sleep_timer_pause">Pausar</string>
+    <string name="speed_only_this_song">Guardar solo para esta canción</string>
+    <string name="speed_only_this_song_detail">%1$s conservará estos ajustes de velocidad y tono. Las demás canciones se reproducirán como siempre.</string>
 </resources>

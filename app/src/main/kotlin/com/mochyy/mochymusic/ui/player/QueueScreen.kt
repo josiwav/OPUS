@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.runtime.rememberUpdatedState
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation.NavController
@@ -174,6 +176,8 @@ fun QueueScreen(
     // row passed, and no player update can yank the rows around mid-drag.
     var localRows by remember { mutableStateOf<List<QueueRow>?>(null) }
     var draggingSection by remember { mutableStateOf<QueueSection?>(null) }
+    val handleInteractions = remember { MutableInteractionSource() }
+    var draggedKey by remember { mutableStateOf<Any?>(null) }
     var awaitingCommit by remember { mutableStateOf(false) }
     val rows = localRows ?: playerRows
 
@@ -235,6 +239,26 @@ fun QueueScreen(
         }
         playerConnection.moveQueueItem(moved.item.uid, newAfter)
         awaitingCommit = true
+    }
+
+    // Reorderable invokes onDragStopped for both cancellation and release.
+    // Its interaction stream distinguishes the two even after auto-scroll.
+    val finishDrag by rememberUpdatedState<(Any) -> Unit> { key -> commitDrag(key) }
+    LaunchedEffect(handleInteractions) {
+        handleInteractions.interactions.collect { event ->
+            when (event) {
+                is DragInteraction.Stop -> {
+                    draggedKey?.let(finishDrag)
+                    draggedKey = null
+                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                }
+                is DragInteraction.Cancel -> {
+                    draggedKey = null
+                    draggingSection = null
+                    localRows = null
+                }
+            }
+        }
     }
 
     // Like the lyrics: scroll down and the controls slide away so the list has the screen, scroll
@@ -519,14 +543,12 @@ fun QueueScreen(
                                                 modifier = Modifier
                                                     .size(HandleSize)
                                                     .longPressDraggableHandle(
+                                                        interactionSource = handleInteractions,
                                                         onDragStarted = {
+                                                            draggedKey = row.key
                                                             localRows = rows
                                                             draggingSection = row.section
                                                             haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                                                        },
-                                                        onDragStopped = {
-                                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                                            commitDrag(row.key)
                                                         },
                                                     ),
                                             ) {
@@ -571,7 +593,7 @@ fun QueueScreen(
 }
 }
 
-private enum class QueueSection(val reorderable: Boolean) {
+internal enum class QueueSection(val reorderable: Boolean) {
     HISTORY(false),
     NOW_PLAYING(false),
     NEXT_IN_QUEUE(true),
@@ -579,7 +601,7 @@ private enum class QueueSection(val reorderable: Boolean) {
     AUTOPLAY(true),
 }
 
-private sealed interface QueueRow {
+internal sealed interface QueueRow {
     val key: Any
     val contentType: String
 
@@ -606,7 +628,7 @@ private sealed interface QueueRow {
  * up to the first of them. Songs the user queued by hand lead the upcoming ones, in their own
  * Next in Queue section.
  */
-private fun buildQueueRows(items: List<QueueItemData>, currentIndex: Int): List<QueueRow> {
+internal fun buildQueueRows(items: List<QueueItemData>, currentIndex: Int): List<QueueRow> {
     val rows = ArrayList<QueueRow>(items.size + 4)
     // Window uids are hashed down to an Int; on the off chance two collide, keep the lazy keys
     // unique anyway rather than crash the list.
@@ -660,7 +682,7 @@ private fun buildQueueRows(items: List<QueueItemData>, currentIndex: Int): List<
  * The song a row plays after, which is where a dropped song gets moved to: the row above it - at
  * the top of Continue Playing that's the Now Playing row. History is never an anchor.
  */
-private fun precedingUid(rows: List<QueueRow>, index: Int, currentUid: Int?): Int? {
+internal fun precedingUid(rows: List<QueueRow>, index: Int, currentUid: Int?): Int? {
     if (index < 0) return null
     for (i in index - 1 downTo 0) {
         val song = rows[i] as? QueueRow.Song ?: continue

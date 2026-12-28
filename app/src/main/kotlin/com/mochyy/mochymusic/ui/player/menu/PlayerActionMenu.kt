@@ -305,7 +305,10 @@ fun PlayerActionMenu(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                SongMenuPlaybackControls(onDismiss, open = { playbackSheet = it }, onEqualizer = onEqualizer)
+                SongMenuPlaybackControls(
+                    onDismiss, open = { playbackSheet = it }, openPanel = { playbackSheet = it },
+                    onEqualizer = onEqualizer,
+                )
 
                 Spacer(Modifier.height(8.dp))
                 PlayerMenuGroup {

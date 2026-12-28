@@ -173,7 +173,7 @@ val LocalMenuSheetClose = staticCompositionLocalOf<() -> Unit> {
 }
 
 /** One [MenuSheetSurface]'s geometry, published for the sheets behind/in front of it. */
-internal class MenuSheetEntry {
+internal class MenuSheetEntry(val exclusive: Boolean) {
     var parentHeightPx by mutableFloatStateOf(0f)
     var sheetHeightPx by mutableFloatStateOf(0f)
 
@@ -225,6 +225,7 @@ fun MenuSheetSurface(
 
     wrapHeight: Boolean = false,
 
+    exclusive: Boolean = false,
     dismissEnabled: Boolean = true,
     revealProvider: ((Float) -> Unit)? = null,
     content: @Composable ColumnScope.(dragHandle: Modifier) -> Unit,
@@ -236,7 +237,7 @@ fun MenuSheetSurface(
     // a floating card is as tall as what's in it and scrolls inside itself; it never grows to a taller detent
     val forcedFloating = LocalMenuSheetFloating.current
     // on its side every sheet floats the way the video mode's do, a full-width sheet there is a wall of rows
-    val floating = forcedFloating || com.mochyy.mochymusic.ui.utils.isLandscapeLayout()
+    val floating = !exclusive && (forcedFloating || com.mochyy.mochymusic.ui.utils.isLandscapeLayout())
     val wraps = wrapHeight || floating
     val floatingMarginPx = if (floating) with(density) { FloatingMargin.toPx() } else 0f
 
@@ -246,7 +247,7 @@ fun MenuSheetSurface(
     val forceCloseRef = remember { mutableStateOf({}) }
     BackHandler(onBack = { closeRef.value() })
 
-    val entry = remember { MenuSheetEntry() }
+    val entry = remember(exclusive) { MenuSheetEntry(exclusive) }
     val closeSheet: () -> Unit = remember { { forceCloseRef.value() } }
 
     // Captured once, when this sheet opens: how much of the sheet it's covering is visible. This
@@ -255,7 +256,7 @@ fun MenuSheetSurface(
     val coveredVisiblePx = remember {
         val entries = stack?.entries?.filter { !it.ghost }.orEmpty()
         val covered = entries.lastOrNull()
-        if (covered == null) {
+        if (covered == null || exclusive) {
             0f
         } else {
             val index = entries.lastIndex
@@ -602,6 +603,14 @@ fun MenuSheetSurface(
                         scaleY = scale
                         transformOrigin = TransformOrigin(0.5f, 0f)
                         alpha = 1f - (depth - 1f).coerceIn(0f, 1f)
+                    }
+                    // Keep the previous menu mounted at its scroll position. Speed and
+                    // timer own the entire surface, including the only visible handle.
+                    if (stack != null) {
+                        val index = stack.entries.indexOf(entry)
+                        if (index >= 0 && (index + 1 until stack.entries.size).any {
+                                stack.entries[it].exclusive && !stack.entries[it].ghost
+                            }) alpha = 0f
                     }
                     shape = sheetShape
                     clip = true

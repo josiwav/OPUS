@@ -31,7 +31,7 @@ fun BackdropEffectScope.lens(
     if (refractionHeight <= 0f || refractionAmount <= 0f) return
 
     if (padding > 0f) {
-        padding = (padding - refractionHeight).fastCoerceAtLeast(0f)
+        padding = kotlin.math.ceil((padding - refractionHeight).fastCoerceAtLeast(0f))
     }
 
     val cornerRadii = cornerRadii

@@ -126,6 +126,8 @@ internal fun SongMenuGroup(items: List<Material3MenuItemData>) {
 internal fun SongMenuPlaybackControls(
     onDismiss: () -> Unit,
     open: (@Composable (() -> Unit) -> Unit) -> Unit = com.mochyy.mochymusic.ui.component.rememberMenuOverlay(),
+    openPanel: (@Composable (() -> Unit) -> Unit) -> Unit =
+        com.mochyy.mochymusic.ui.component.rememberMenuOverlay(exclusive = true),
     onEqualizer: (() -> Unit)?,
 ) {
     PlayerMenuGroup {
@@ -136,7 +138,7 @@ internal fun SongMenuPlaybackControls(
     DeviceMenuRows(onDismiss = onDismiss)
     Spacer(Modifier.height(8.dp))
     PlayerMenuGroup {
-        SleepTimerRow(onClick = { open { close -> SleepTimerSheet(onDismiss = close) } })
+        SleepTimerRow(onClick = { openPanel { close -> SleepTimerSheet(onDismiss = close) } })
         if (onEqualizer != null) {
             PlayerMenuDivider()
             MenuRow(R.drawable.podium_equalizer, stringResource(R.string.player_menu_equalizer), onClick = {
@@ -145,6 +147,6 @@ internal fun SongMenuPlaybackControls(
             })
         }
         PlayerMenuDivider()
-        MenuRow(R.drawable.speed, stringResource(R.string.video_mode_speed), onClick = { open { close -> PlaybackSpeedSheet(onDismiss = close) } })
+        MenuRow(R.drawable.speed, stringResource(R.string.video_mode_speed), onClick = { openPanel { close -> PlaybackSpeedSheet(onDismiss = close) } })
     }
 }

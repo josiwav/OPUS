@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import androidx.compose.foundation.layout.heightIn
 import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.ui.graphics.Brush
@@ -109,7 +110,7 @@ private val HighlightColor: Color
     @Composable get() = OpusForeground.copy(alpha = 0.9f)
 
 private val CardLabelStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 14.sp, letterSpacing = (-0.03).em),
+    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 19.sp, letterSpacing = (-0.03).em),
 )
 internal val CardLabelStyle: TextStyle get() = CardLabelStyleCache.current()
 
@@ -125,7 +126,7 @@ private val SmallLabelStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyl
 internal val SmallLabelStyle: TextStyle get() = SmallLabelStyleCache.current()
 
 private val CaptionStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 10.sp, letterSpacing = (-0.01).em),
+    TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = (-0.01).em),
 )
 internal val CaptionStyle: TextStyle get() = CaptionStyleCache.current()
 
@@ -140,31 +141,24 @@ fun CoverRoundingSection(
     var lastTick by remember { mutableIntStateOf((radiusPx / 5f).roundToInt()) }
 
     Column(modifier = modifier.fillMaxWidth().opusCardShadow(CardShape).clip(CardShape).background(LabColors.Card)) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(RoundingCardHeight),
-        ) {
+        Row(Modifier.fillMaxWidth().heightIn(min = RoundingCardHeight),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                CardTitle(
+                    title = stringResource(R.string.customise_cover_rounding),
+                    canReset = kotlin.math.abs(radiusPx - DefaultCoverRadius) >= 0.5f,
+                    onReset = { onRadiusChange(DefaultCoverRadius) },
+                )
+                BasicText(text = "${radiusPx.roundToInt()}px", style = CardValueStyle,
+                    modifier = Modifier.padding(CardTextInset))
+            }
             RoundingSwatch(
                 radiusPx = radiusPx,
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(133.dp, 110.dp)
+                modifier = Modifier.padding(end = 12.dp).size(112.dp, 110.dp)
                     .clip(RoundedCornerShape(10.dp)).background(SettingsAppearance.field)
                     .border(1.dp, SettingsAppearance.divider, RoundedCornerShape(10.dp)),
             )
-            CardTitle(
-                title = stringResource(R.string.customise_cover_rounding),
-                canReset = kotlin.math.abs(radiusPx - DefaultCoverRadius) >= 0.5f,
-                onReset = { onRadiusChange(DefaultCoverRadius) },
-            )
-            BasicText(
-                text = "${radiusPx.roundToInt()}px",
-                style = CardValueStyle,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = CardTextInset, bottom = 24.dp),
-            )
         }
-
         HorizontalDivider(color = SettingsAppearance.divider)
         CustomiseSliderCard(
             title = stringResource(R.string.customise_customize_it),
@@ -190,17 +184,15 @@ fun CoverRoundingSection(
 @Composable
 internal fun CardTitle(title: String, canReset: Boolean, onReset: (() -> Unit)?) {
     val haptic = LocalHapticFeedback.current
-    Row(modifier = Modifier.padding(start = CardTextInset, top = CardTextInset)) {
-        Text(text = title, style = CardLabelStyle, color = OpusForeground.copy(alpha = 0.9f))
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = CardTextInset)) {
+        Text(text = title, style = CardLabelStyle, color = OpusForeground.copy(alpha = 0.9f), modifier = Modifier.weight(1f, fill = false))
         if (onReset != null) {
             Icon(
                 painter = painterResource(R.drawable.podium_retry),
                 contentDescription = stringResource(R.string.customise_reset),
                 tint = OpusForeground.copy(alpha = if (canReset) 0.8f else 0.25f),
                 modifier = Modifier
-                    // lifted so the icon sits on the title's first line, not below it
-                    .offset(x = 2.dp, y = (-9).dp)
-                    .size(34.dp)
+                    .size(42.dp)
                     .clip(CircleShape)
                     .clickable(enabled = canReset) {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -317,7 +309,7 @@ private fun BareSlider(fraction: Float, onFractionChange: (Float) -> Unit, enabl
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .height(20.dp)
+            .height(40.dp)
             .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
             .pointerInput(enabled) { if (enabled) detectTapGestures { offset -> updateFromX(offset.x) } }
             .draggable(
@@ -356,13 +348,13 @@ fun <T> StylePagerSection(
             category,
             style = CardLabelStyle,
             color = OpusForeground,
-            modifier = Modifier.padding(start = CustomisePageMargin + 3.dp, bottom = 8.dp),
+            modifier = Modifier.padding(bottom = 8.dp),
         )
         HorizontalPager(
             state = pagerState,
             // the next card peeks in from the right so it's clear there's more
-            contentPadding = PaddingValues(start = CustomisePageMargin, end = CustomisePageMargin + 4.dp),
-            pageSpacing = 16.dp,
+            contentPadding = PaddingValues(end = 12.dp),
+            pageSpacing = 8.dp,
             modifier = Modifier.fillMaxWidth(),
         ) { page ->
             val style = styles[page]
@@ -379,7 +371,7 @@ fun <T> StylePagerSection(
                 },
             ) { preview(style) }
         }
-        StyleCaption(stringResource(R.string.customise_swipe_caption), Modifier.padding(start = CustomisePageMargin))
+        StyleCaption(stringResource(R.string.customise_swipe_caption), Modifier)
     }
 }
 

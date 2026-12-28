@@ -179,6 +179,7 @@ class PopupSheetState {
 
         var locked by mutableStateOf(locked)
         var songOptions by mutableStateOf(false)
+        var exclusiveOverlay by mutableStateOf(false)
         var overlay by mutableStateOf<(@Composable (() -> Unit) -> Unit)?>(null)
 
         /** The frame's one live position: 0 = fully open, 1 = fully off-screen below. Starts off-screen. */
@@ -333,9 +334,14 @@ private val LocalPopupFrame = compositionLocalOf<PopupSheetState.Frame?> { null 
 // A scrolling menu item has unbounded height. Mount child sheets on the full window
 // instead, keeping their lifetime and back navigation tied to the originating frame.
 @Composable
-internal fun rememberMenuOverlay(): (@Composable (() -> Unit) -> Unit) -> Unit {
+internal fun rememberMenuOverlay(exclusive: Boolean = false): (@Composable (() -> Unit) -> Unit) -> Unit {
     val frame = LocalPopupFrame.current
-    return remember(frame) { { sheet -> frame?.overlay = sheet } }
+    return remember(frame, exclusive) {
+        { sheet ->
+            frame?.exclusiveOverlay = exclusive
+            frame?.overlay = sheet
+        }
+    }
 }
 
 /** Enables the song sheet detents only for content hosted by a popup frame. */
@@ -458,7 +464,12 @@ fun PopupSheetHost(
             )
 
             key(active) {
-                PopupSheetStack(state = active)
+                val top = active.frames.lastOrNull()
+                Box(Modifier.fillMaxSize().graphicsLayer {
+                    alpha = if (top?.exclusiveOverlay == true && top.overlay != null) 0f else 1f
+                }) {
+                    PopupSheetStack(state = active)
+                }
                 active.frames.lastOrNull()?.let { frame ->
                     frame.overlay?.invoke { frame.overlay = null }
                 }
