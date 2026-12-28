@@ -8,6 +8,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
+import com.mochyy.mochymusic.eq.stage.StageBox
+import com.mochyy.mochymusic.ui.screens.audiolab.stage.StageView
 import com.mochyy.mochymusic.playback.SleepTimer
 import com.mochyy.mochymusic.playback.sleepGain
 import com.mochyy.mochymusic.ui.component.LikedCoverColors
@@ -37,6 +39,21 @@ class Ia6RevisionTest {
                 effect.update(scope, scale)
                 val actual = effect.shape.topStart.toPx(effect.size, effect)
                 assertEquals(radius * 3f, actual / scale, .001f)
+            }
+        }
+    }
+
+    @Test fun stageProjectionPreservesSourcePositionAcrossRoomSizesAndRotation() {
+        for (box in listOf(StageBox(5f, 6f, 3f), StageBox(13f, 8f, 4f))) {
+            for (yaw in listOf(-22f, 0f, 22f, 135f)) {
+                val view = StageView(Size(800f, 680f), box, yaw, 32f)
+                for (height in listOf(0f, .4f, .9f)) {
+                    val position = view.project(.22f, height, -.63f)
+                    val hit = requireNotNull(view.onLevel(position.point, height))
+                    assertEquals(.22f, hit.first, .0001f)
+                    assertEquals(-.63f, hit.second, .0001f)
+                    assertTrue(view.heightPixels(.22f, height, -.63f) > 1f)
+                }
             }
         }
     }
