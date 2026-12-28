@@ -21,13 +21,15 @@ import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
+internal const val MixerPreferences = "mixer"
+
 /** the mixer as the pages set it: every change reaches the players right away and is saved a moment later, so faders drag freely (docs/notes/mixer.md) */
 @Singleton
 class MixerStore @Inject constructor(
     @ApplicationContext private val context: Context,
     private val modules: ModuleProcessors,
 ) {
-    private val prefs = context.getSharedPreferences("mixer", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(MixerPreferences, Context.MODE_PRIVATE)
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true

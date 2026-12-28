@@ -85,6 +85,13 @@ class SleepTimer(
     fun pause() {
         if (triggerTime > 0L && !isPaused) {
             val left = (triggerTime - System.currentTimeMillis()).coerceAtLeast(0L)
+            // The deadline may have passed while the main loop was busy. A paused timer
+            // at zero could never resume, and would discard the scheduled pause.
+            if (left == 0L) {
+                player.pause()
+                clear()
+                return
+            }
             cancelJob()
             remainingMillisWhenPaused = left
             isPaused = true

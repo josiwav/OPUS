@@ -157,6 +157,8 @@ data class EightDSettings(
     fun toParams() = EightDParams(enabled, rotationSpeedHz, depth, reverbLevel)
 }
 
+internal const val AudioLabPreferences = "audio_lab"
+
 /** everything audio lab sets (equalizer and audio fx), each change goes to the players live and is saved a moment later, so a slider can be dragged freely */
 @Singleton
 class AudioLabStore @Inject constructor(
@@ -167,7 +169,7 @@ class AudioLabStore @Inject constructor(
     /** the mixer counts as part of audio fx wherever "does anything change the sound" is asked */
     val mixer: MixerStore,
 ) {
-    private val prefs = context.getSharedPreferences("audio_lab", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(AudioLabPreferences, Context.MODE_PRIVATE)
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true

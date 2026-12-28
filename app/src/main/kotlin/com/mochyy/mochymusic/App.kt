@@ -84,6 +84,13 @@ class App : Application(), SingletonImageLoader.Factory {
         com.mochyy.mochymusic.playback.StoragePlaces.cleanUpLeftovers(this)
         super.onCreate()
 
+        // Start the asynchronous XML loads after profile/backup restore, before MusicService
+        // constructs the mixer and EQ on the main thread. Do not read values here.
+        if (isMainProcess(this)) {
+            getSharedPreferences(com.mochyy.mochymusic.eq.mixer.MixerPreferences, MODE_PRIVATE)
+            getSharedPreferences(com.mochyy.mochymusic.eq.AudioLabPreferences, MODE_PRIVATE)
+        }
+
         AppLanguage.initialize(this)
         CrashHandler.install(this)
         com.mochyy.mochymusic.utils.ArtistImageResolver.initialize(this)

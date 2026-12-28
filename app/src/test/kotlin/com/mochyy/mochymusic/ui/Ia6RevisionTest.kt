@@ -98,6 +98,31 @@ class Ia6RevisionTest {
         }
     }
 
+    @Test fun endOfTrackTimerPausesOnceAndClearsOnBothKindsOfEnd() {
+        var pauses = 0
+        val player = Proxy.newProxyInstance(Player::class.java.classLoader, arrayOf(Player::class.java)) { _, method, _ ->
+            if (method.name == "pause") { pauses++; null } else error(method.name)
+        } as Player
+        runBlocking {
+            val timer = SleepTimer(this, player)
+            timer.start(-1)
+            timer.onPlaybackStateChanged(Player.STATE_READY)
+            assertTrue(timer.isActive)
+            timer.onPlaybackStateChanged(Player.STATE_ENDED)
+            timer.notifySongTransition()
+            assertFalse(timer.isActive)
+            assertEquals(1, pauses)
+            timer.start(-1)
+            timer.onMediaItemTransition(null, Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
+            assertFalse(timer.isActive)
+            assertEquals(2, pauses)
+            timer.start(-1)
+            timer.clear()
+            timer.onPlaybackStateChanged(Player.STATE_ENDED)
+            assertEquals(2, pauses)
+        }
+    }
+
     @Test fun timerFadesRestoresAndExpiresWithoutChangingUserGain() = runBlocking {
         var gain = .8f
         var pauses = 0
