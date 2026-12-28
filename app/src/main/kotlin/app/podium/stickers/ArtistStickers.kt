@@ -111,11 +111,6 @@ internal object ArtistStickers {
             ArtistDesign("ojos-asi", 353, 345),
             ArtistDesign("laundry-service", 355, 287),
         )),
-        ArtistPack("Taylor Swift", "taylor-swift", listOf(
-            ArtistDesign("bufanda-roja", 347, 358),
-            ArtistDesign("cardigan", 344, 343),
-            ArtistDesign("pulseras-de-amistad", 342, 294),
-        )),
         ArtistPack("The Beatles", "the-beatles", listOf(
             ArtistDesign("yellow-submarine", 357, 285),
             ArtistDesign("strawberry-fields", 332, 334),

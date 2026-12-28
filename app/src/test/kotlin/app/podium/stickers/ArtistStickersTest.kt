@@ -21,7 +21,7 @@ class ArtistStickersTest {
         val assets = File("src/main/assets")
         val packs = ArtistStickers.search("")
         val ids = mutableSetOf<String>()
-        assertTrue(packs.size >= 20)
+        assertEquals(19, packs.size)
         for (pack in packs) {
             assertTrue(pack in ArtistStickers.search(pack.name))
             assertTrue(pack.stickers.size >= 3)
