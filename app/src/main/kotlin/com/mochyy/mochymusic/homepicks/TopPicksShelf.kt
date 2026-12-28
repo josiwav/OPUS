@@ -283,12 +283,13 @@ private fun radioHue(pick: TopPick): Color = when (pick.kind) {
     else -> RecordInks[(pick.artistName.orEmpty().hashCode() and Int.MAX_VALUE) % RecordInks.size]
 }
 
+internal fun portraitUrls(photos: List<String>, group: Boolean) =
+    photos.filter { it.isNotBlank() }.distinct().take(if (group) 3 else 1)
+
 // OPUS record sleeves. The portrait stays upright while light travels around
 // the grooves. One clock drives the whole card and pauses during a scroll.
 @Composable
 private fun RadioSleeve(pick: TopPick, hue: Color) {
-    val time = loopPhase(if (pick.kind == TopPickKind.DISCOVERY_STATION) 8800 else 11200)
-    val moodCache = remember(pick.mood) { EmblemCache() }
     val paper = remember(hue) {
         Brush.verticalGradient(
             0f to lerp(hue, Color.Black, .56f),
@@ -297,6 +298,31 @@ private fun RadioSleeve(pick: TopPick, hue: Color) {
             1f to Color(0xFF0B0B12),
         )
     }
+    val group = pick.kind == TopPickKind.ARTIST_AND_SIMILAR
+    if (group || pick.kind == TopPickKind.FEATURED_ARTIST) {
+        val faces = portraitUrls(pick.images, group)
+        BoxWithConstraints(Modifier.fillMaxSize().background(paper)) {
+            faces.forEachIndexed { index, face ->
+                // Positions follow the artist composition, in fractions of card width and height.
+                val (x, y, d) = when {
+                    faces.size == 1 -> Triple(.50f, .35f, .80f)
+                    index == 0 -> Triple(.36f, .26f, .62f)
+                    index == 1 -> Triple(.75f, .485f, .34f)
+                    else -> Triple(.46f, .61f, .29f)
+                }
+                val diameter = maxWidth * d
+                AsyncImage(
+                    model = face.croppedAt(CARD_ART_PX), contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.absoluteOffset(maxWidth * x - diameter / 2, maxHeight * y - diameter / 2)
+                        .size(diameter).clip(CircleShape),
+                )
+            }
+        }
+        return
+    }
+    val time = loopPhase(if (pick.kind == TopPickKind.DISCOVERY_STATION) 8800 else 11200)
+    val moodCache = remember(pick.mood) { EmblemCache() }
     val record = remember(hue) {
         SizeCache { size ->
             val sheen = lerp(Color(0xFF555564), hue, .33f)
@@ -347,17 +373,6 @@ private fun RadioSleeve(pick: TopPick, hue: Color) {
                 val length = label * (.17f + (.28f + .22f * wave(phase * 3, i * .21f)) * (1f - kotlin.math.abs(i - 4) / 5f))
                 drawLine(ink, Offset(x, center.y - length), Offset(x, center.y + length), label * .085f, StrokeCap.Round)
             }
-        }
-    }
-    if (pick.kind == TopPickKind.ARTIST_AND_SIMILAR || pick.kind == TopPickKind.FEATURED_ARTIST) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val diameter = maxWidth * .414f
-            AsyncImage(
-                model = pick.images.firstOrNull().croppedAt(CARD_ART_PX),
-                contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.absoluteOffset(maxWidth * .60f - diameter / 2, maxHeight * .33f - diameter / 2)
-                    .size(diameter).clip(CircleShape),
-            )
         }
     }
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(

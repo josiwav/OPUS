@@ -104,7 +104,7 @@ private fun RowScope.NextCard(block: SkinBlock.BottomBar, context: SkinContext, 
             if (next?.artworkUri != null) {
                 AsyncImage(
                     model = next.artworkUri, contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)),
+                    modifier = Modifier.size(36.dp).clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)),
                 )
                 Spacer(Modifier.width(10.dp))
             }

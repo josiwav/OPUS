@@ -1,0 +1,32 @@
+<resources>
+    <string name="fx_sources">Fuentes</string>
+    <string name="fx_listener">Oyente</string>
+    <string name="fx_input_label">Entrada</string>
+    <string name="fx_output_label">Salida</string>
+    <string name="fx_direct">Directo</string>
+    <string name="fx_tail">Reflexiones y cola</string>
+    <string name="fx_around">Giro alrededor del oyente</string>
+    <string name="fx_adjusted">Nivel ajustado</string>
+    <string name="fx_left_label">Izquierda</string>
+    <string name="fx_right_label">Derecha</string>
+    <string name="fx_channels">Canales envolventes</string>
+    <string name="fx_vol_label">Volumen</string>
+    <string name="fx_linear">Lineal</string>
+    <string name="fx_expo">Exponencial</string>
+    <string name="fx_control">Control</string>
+    <string name="fx_mixer_sub">Organiza los efectos entre la entrada y la salida.</string>
+    <string name="mixer_card_title">Mezclador de sonido</string>
+    <string name="mixer_open">Abrir</string>
+    <string name="eight_d_title">8D Audio</string>
+    <string name="eight_d_description">Sonido espacial que gira a tu alrededor.</string>
+    <string name="eight_d_rotation_speed">Velocidad de rotación</string>
+    <string name="eight_d_rotation_value">%1$.2f Hz (≈%2$.1f s/vuelta)</string>
+    <string name="eight_d_spatial_depth">Profundidad espacial</string>
+    <string name="eight_d_room_reverb">Reverberación de sala</string>
+    <string name="eight_d_room_medium">Mediana</string>
+    <string name="eight_d_room_small">Pequeña</string>
+    <string name="eight_d_room_large">Grande</string>
+    <string name="eight_d_reset">Restablecer audio 8D</string>
+    <string name="atmos_streaming_note">Apple codifica Atmos para FairPlay y Monochrome transmite FLAC estéreo. Para usar Atmos, añade un módulo desde un enlace y activa Dolby Atmos en ese módulo. También puedes reproducir tus archivos envolventes.</string>
+    <plurals name="mixer_effect_count"><item quantity="one">%1$d efecto</item><item quantity="other">%1$d efectos</item></plurals>
+</resources>

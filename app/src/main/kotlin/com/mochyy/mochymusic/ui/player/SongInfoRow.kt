@@ -12,6 +12,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import com.mochyy.mochymusic.ui.component.controlGlass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -552,7 +553,7 @@ fun PressScaleActionButton(
                         else Modifier
                     )
                     .clip(CircleShape)
-                    .background(containerColor)
+                    .controlGlass(Modifier.background(containerColor))
             ) {
 
                 if (boldIcon) {

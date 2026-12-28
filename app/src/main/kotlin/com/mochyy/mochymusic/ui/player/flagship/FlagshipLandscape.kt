@@ -194,7 +194,7 @@ private enum class CoverLook { SQUARE, FULL, DISC, RECORD, TV_SQUARE }
 // the rounded square's resting size and corner radius, shared with the landscape cover editor
 internal const val LandscapeSquareHeightShare = 0.72f
 internal const val LandscapeSquareWidthShare = 0.36f
-internal val LandscapeSquareShape = RoundedCornerShape(22.dp)
+internal val LandscapeSquareShape get() = RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius)
 private val PanelGap = 28.dp
 
 // the record is laid out by its box's width and runs 1.406 of it tall, so this box fits the record to the height
@@ -1454,8 +1454,8 @@ private fun BoxScope.SquareCover(coverWidth: Dp, thumbnailUrl: String?, interact
                 .align(Alignment.CenterStart)
                 .padding(start = TvTitleInset, bottom = 70.dp)
                 .size(side)
-                .shadow(28.dp, RoundedCornerShape(18.dp))
-                .clip(RoundedCornerShape(18.dp))
+                .shadow(28.dp, RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius))
+                .clip(RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius))
                 .styleSongSwipe(interactive, carousel) { connection?.player },
         ) {
             CarouselPictures(carousel = carousel, fallbackUrl = thumbnailUrl, modifier = Modifier.fillMaxSize()) { url, pictureModifier ->

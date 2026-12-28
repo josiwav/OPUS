@@ -118,7 +118,7 @@ fun ArtistListCard(
                     Box(
                         modifier = Modifier
                             .requiredSize(96.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius))
                     ) {
                         AlbumGradient(thumbnailUrl = item.thumbnail, modifier = Modifier.fillMaxSize())
                         item.thumbnail?.let { url ->
@@ -126,7 +126,7 @@ fun ArtistListCard(
                                 model = url,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)),
                             )
                         }
                     }

@@ -70,7 +70,7 @@ import com.mochyy.mochymusic.ui.component.detail.playlistCoverHeight
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.ArtistPageCache
 
-private val CellShape = RoundedCornerShape(18.dp)
+private val CellShape get() = RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)
 internal val SubpageGridGap = 14.dp
 
 /** the artist's name and banner still, for a page under them: this run's artist page, else the library */

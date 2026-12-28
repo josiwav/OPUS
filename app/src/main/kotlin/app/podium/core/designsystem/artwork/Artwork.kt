@@ -94,7 +94,11 @@ fun rememberArtworkState(uri: String?, size: Dp): ArtworkState {
 }
 
 /** Radius proportional to size, capped (design-system.md §4): small thumbnails stay crisp. */
-fun artworkRadius(size: Dp): Dp = (size * 0.045f).coerceIn(4.dp, 14.dp)
+fun artworkRadius(size: Dp): Dp = when {
+    size <= 72.dp -> com.mochyy.mochymusic.constants.ThumbnailCornerRadius
+    size <= 180.dp -> com.mochyy.mochymusic.constants.GridThumbnailCornerRadius
+    else -> com.mochyy.mochymusic.ui.component.HomeCardCornerRadius
+}
 
 /**
  * Square album artwork for rows and the mini player. Loading shows a quiet surface; the image
@@ -114,9 +118,6 @@ fun ArtworkImage(
     val colors = PodiumTheme.colors
     val shape = when {
         round -> CircleShape
-        colors.isIndustrial -> RoundedCornerShape(2.dp)
-        corner != null -> ContinuousShape(corner)
-        colors.isTonal -> ContinuousShape(CarbonRadius.artwork(size))
         else -> ContinuousShape(artworkRadius(size))
     }
     val art = rememberArtworkState(uri, size)
@@ -213,11 +214,7 @@ fun FittedArtwork(
     }
     val width by animateDpAsState(w, spring(stiffness = 500f, dampingRatio = 0.9f), label = "artWidth")
     val height by animateDpAsState(h, spring(stiffness = 500f, dampingRatio = 0.9f), label = "artHeight")
-    val shape = when {
-        colors.isIndustrial -> RoundedCornerShape(2.dp)
-        colors.isTonal -> ContinuousShape(CarbonRadius.artwork(minOf(width, height)))
-        else -> ContinuousShape(artworkRadius(minOf(width, height)) + 2.dp)
-    }
+    val shape = ContinuousShape(artworkRadius(minOf(width, height)))
     Box(
         modifier
             .size(width, height)

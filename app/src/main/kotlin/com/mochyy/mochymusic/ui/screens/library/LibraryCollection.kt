@@ -107,9 +107,7 @@ data class CollectionEntry(
     val sharedElementKey: String? = null,
 )
 
-private val TileShape = RoundedCornerShape(14.dp)
-
-private sealed interface CollectionRow<out T> {
+internal sealed interface CollectionRow<out T> {
     val key: String
 
     class Letter(val section: IndexSection) : CollectionRow<Nothing> {
@@ -128,7 +126,7 @@ private sealed interface CollectionRow<out T> {
 }
 
 // what the page shows, worked out off the main thread: rows in index order, the letters on the rail and where each starts
-private class CollectionLayout<T>(
+internal class CollectionLayout<T>(
     val rows: List<CollectionRow<T>>,
     val ordered: List<T>,
     val sections: List<IndexSection>,
@@ -138,7 +136,7 @@ private class CollectionLayout<T>(
     val coverUrl: String?,
 )
 
-private fun <T> layoutOf(
+internal fun <T> layoutOf(
     items: List<T>,
     toEntry: (T) -> CollectionEntry,
     query: String,
@@ -446,7 +444,7 @@ internal fun CollectionTile(
     showMenuButton: Boolean = false,
 ) {
     val playback = com.mochyy.mochymusic.ui.component.rowPlayback(entry.songId, false, false)
-    val shape = if (round) CircleShape else TileShape
+    val shape = if (round) CircleShape else RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)
     Column(
         horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start,
         modifier = modifier.combinedClickable(

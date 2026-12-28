@@ -132,7 +132,7 @@ fun LibrarySectionTitle(text: String, modifier: Modifier = Modifier) {
 fun LibraryGridArtwork(
     url: String?,
     modifier: Modifier = Modifier,
-    corner: Dp = 12.dp,
+    corner: Dp = com.mochyy.mochymusic.constants.GridThumbnailCornerRadius,
     round: Boolean = false,
 ) {
     Box(

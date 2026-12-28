@@ -1,7 +1,13 @@
 # OPUS · IA6
 
-Base `512dff3`. Rama `codex/ia6-r01-r19`. Para el listado exacto de archivos usar `git diff --name-only 512dff3 HEAD`.
+Base `512dff3`. Rama `codex/ia6-r01-r19`. Para obtener la lista exacta de archivos usar `git diff --name-only 512dff3 HEAD`.
 
-- Implementados, pendientes de validación en ejecución R02 (SwipeActions, SwipePreview), R03 (SettingsGroup, SettingsAppearance, MochySettingsScreen), R04 (TopFadeBlur y GlassKit), R08–09 (LibraryCollection, AlbumScreen y menús), R13 (preferencias, ajustes, datos del reproductor y recursos), R15 (StorageScreen) y R17 (CrossmixSettingsScreen y traducciones).
-- En curso R01 en PreferenceKeys, Items, HomeCards, PlaylistDetail, MorphingCover, biblioteca, búsqueda y cola. Pendientes R05–07, R10–12, R14 y R16, R18–19.
-- Comprobado el diff y la ausencia de referencias a la función retirada. Compilación de la base en curso para investigar R14. Continuar por sesión multimedia, perfil y módulos. Sin APK validado todavía.
+Implementación en validación
+
+- R01–04 en PreferenceKeys, Artwork, Items, vistas de canciones, SwipeActions y SwipePreview, SettingsGroup, SettingsAppearance, TopFadeBlur y GlassKit.
+- R05–07 en MusicService, BottomSheetPlayer, SongInfoRow y OpusPlayerPresentation. Falta probar en HyperOS, Android 12+ y con salidas físicas.
+- R08–12 en LibraryCollection, AlbumScreen y menús, TopPicksShelf, ProfileCover, ProfileScreen y ModuleScreen.
+- R13–15 en ajustes, reproductor, traducciones, PopupSheet, SongMenuActions y StorageScreen. El menú monta los paneles fuera del elemento con altura ilimitada de LazyColumn.
+- R16–19 en AudioLabKit, AudioPassScreen, EqualizerScreen, CrossmixSettingsScreen, AudioLabPage, OpusLabArt, FxDiagram y componentes de Audio FX. Sin cambios de DSP.
+
+Base compilada. La primera compilación IA6 detectó cuatro coordenadas enteras en FxDiagram, corregidas. Continúa en la compilación universal y arm64, pruebas Ia6Test y regresión, reproducción de R14 y comparación visual en OpusUI. Pendiente validar la firma y entregar. Sin integración.

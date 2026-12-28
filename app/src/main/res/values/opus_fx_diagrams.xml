@@ -1,0 +1,18 @@
+<resources>
+    <string name="fx_sources">Sources</string>
+    <string name="fx_listener">Listener</string>
+    <string name="fx_input_label">Input</string>
+    <string name="fx_output_label">Output</string>
+    <string name="fx_direct">Direct</string>
+    <string name="fx_tail">Reflections and tail</string>
+    <string name="fx_around">Rotation around listener</string>
+    <string name="fx_adjusted">Adjusted level</string>
+    <string name="fx_left_label">Left</string>
+    <string name="fx_right_label">Right</string>
+    <string name="fx_channels">Surround channels</string>
+    <string name="fx_vol_label">Volume</string>
+    <string name="fx_linear">Linear</string>
+    <string name="fx_expo">Exponential</string>
+    <string name="fx_control">Control</string>
+    <string name="fx_mixer_sub">Arrange effects between input and output.</string>
+</resources>

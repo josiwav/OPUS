@@ -39,7 +39,7 @@ import com.mochyy.mochymusic.constants.CrossmixTempoMatch
 import com.mochyy.mochymusic.constants.CrossmixTempoMatchKey
 import com.mochyy.mochymusic.constants.CrossmixTestToolsKey
 import com.mochyy.mochymusic.constants.HideSettingsDescriptionsKey
-import com.mochyy.mochymusic.constants.LastTransitionModeKey
+import com.mochyy.mochymusic.constants.setTransition
 import com.mochyy.mochymusic.constants.DefaultTransitionMode
 import com.mochyy.mochymusic.constants.CrossmixAlwaysMixKey
 import com.mochyy.mochymusic.crossmix.CrossmixStyle
@@ -89,15 +89,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
         // Commit the legacy switch together with the mode. Auto has its own fixed
         // length and must not replace the listener's manual setting.
         app.applicationScope.launch {
-            app.dataStore.edit {
-                val previous = transitionModeOf(it)
-                val mode = requested ?: CrossmixMode.entries.firstOrNull { candidate ->
-                    candidate != CrossmixMode.OFF && candidate.name == it[LastTransitionModeKey]
-                } ?: DefaultTransitionMode
-                if (previous != CrossmixMode.OFF) it[LastTransitionModeKey] = previous.name
-                it[CrossmixModeKey] = mode.name
-                it[CrossfadeEnabledKey] = mode != CrossmixMode.OFF
-            }
+            app.dataStore.edit { it.setTransition(requested) }
         }
     }
 
@@ -114,7 +106,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
     ) {
         TransitionHeading(stringResource(R.string.transition_music_heading))
-        LabCard(padding = 10.dp) {
+        LabCard(padding = 10.dp, verticalPadding = 3.dp) {
             LabToggleRow(
                 title = stringResource(R.string.enable_transitions),
                 subtitle = stringResource(R.string.enable_transitions_desc),
@@ -186,7 +178,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
         Spacer(Modifier.height(12.dp))
 
         LabCollapsible(selectedMode != CrossmixMode.OFF) {
-            LabCard(padding = 10.dp) {
+            LabCard(padding = 10.dp, verticalPadding = 3.dp) {
                 LabToggleRow(
                     title = stringResource(R.string.xmix_gapless),
                     subtitle = stringResource(R.string.xmix_gapless_desc),

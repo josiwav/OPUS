@@ -1259,7 +1259,7 @@ private fun HeroLabelLine(label: HeroLabel) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(18.dp)
-                    .homeArtwork(if (label.roundCover) CircleShape else RoundedCornerShape(5.dp))
+                    .homeArtwork(if (label.roundCover) CircleShape else RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                     .background(BoneColor),
             )
         }

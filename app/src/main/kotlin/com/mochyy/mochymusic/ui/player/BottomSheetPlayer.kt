@@ -1124,7 +1124,12 @@ private fun PlayerSheet(
                 playerConnection.player.clearMediaItems()
             },
             collapsedContent = {},
-            expandedContentTheme = { content -> OpusPlayerTheme(playerPureBlack, content) },
+            expandedContentTheme = { content ->
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.mochyy.mochymusic.ui.component.LocalControlBackdrop provides
+                        morphingGlassState.takeIf { opusPortrait && sheetShowing }
+                ) { OpusPlayerTheme(playerPureBlack, content) }
+            },
         ) {
 
             // Alternate styles replace the player outright rather than drawing over it, so none
@@ -1972,7 +1977,7 @@ private fun PlayerSheet(
             if (opusPortrait && sheetShowing && !lyricsMounted && !queuePageMounted) {
                 if (studio.stage == StudioStage.PLAYER || studio.stage == StudioStage.SELECTOR) OpusNowPlayingChrome(onBack = { if (!studioEngaged) state.collapseSoft() })
                 if (showOpusActions) {
-                    OpusPlayerFooter(Modifier.align(Alignment.BottomCenter).padding(bottom = opusFooter)) {
+                    OpusPlayerFooter(Modifier.align(Alignment.BottomCenter).padding(bottom = opusFooter), state.isExpanded && !studioEngaged) {
                         if (!studioEngaged) onMenuAction(it)
                     }
                 }

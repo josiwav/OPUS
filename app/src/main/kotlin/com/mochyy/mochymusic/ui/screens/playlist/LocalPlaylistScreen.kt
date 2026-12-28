@@ -994,7 +994,7 @@ fun LocalPlaylistScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .aspectRatio(1f)
-                                            .clip(RoundedCornerShape(20.dp))
+                                            .clip(RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius))
                                             .background(BoneColor)
                                     ) {
                                         val thumbUrl = related.playlist.thumbnailUrl ?: related.thumbnails.firstOrNull()

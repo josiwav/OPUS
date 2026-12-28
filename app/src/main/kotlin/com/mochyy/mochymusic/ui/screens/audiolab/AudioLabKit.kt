@@ -1,6 +1,7 @@
 // shared pieces of every audio lab page (cards, stage, toggle rows, sliders, chips, segments) so the hub, equalizer and audio fx read as one set
 
 package com.mochyy.mochymusic.ui.screens.audiolab
+import com.mochyy.mochymusic.R
 
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
@@ -103,6 +104,8 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.flow.first
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
+internal val LocalFxPage = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 object LabColors {
     val Card: Color
         @Composable get() = MaterialTheme.colorScheme.surfaceVariant
@@ -139,6 +142,7 @@ object LabColors {
 fun LabCard(
     modifier: Modifier = Modifier,
     padding: Dp = 14.dp,
+    verticalPadding: Dp = padding,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val redesigned = LocalRedesignedSettings.current
@@ -150,7 +154,7 @@ fun LabCard(
             .clip(shape)
             .background(LabColors.Card)
             .then(if (redesigned) Modifier.border(1.dp, SettingsAppearance.edge, shape) else Modifier)
-            .padding(padding),
+            .padding(horizontal = padding, vertical = verticalPadding),
         content = content,
     )
 }
@@ -201,6 +205,7 @@ fun LabToggleRow(
     highlightKey: String? = null,
     checkedTrackColor: Color? = null,
 ) {
+    val fx = LocalFxPage.current
     val (hideDescriptions) = com.mochyy.mochymusic.utils.rememberPreference(
         com.mochyy.mochymusic.constants.HideSettingsDescriptionsKey,
         defaultValue = true,
@@ -245,14 +250,14 @@ fun LabToggleRow(
                 }
             }
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
-            .padding(horizontal = 6.dp, vertical = 8.dp),
+            .heightIn(min = 48.dp).padding(horizontal = if (fx) 2.dp else 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingDot) {
             val dot = animateColorAsState(if (checked) Color.White else Color(0xFFD9D9DE), tween(200), label = "dot")
             Box(
                 Modifier
-                    .size(20.dp)
+                    .size(if (fx) 8.dp else 20.dp)
                     .clip(CircleShape)
                     .drawBehind { drawRect(dot.value) }
             )
@@ -266,7 +271,7 @@ fun LabToggleRow(
                 fontSize = 15.sp,
                 color = if (enabled) LabColors.Primary else LabColors.Faint,
             )
-            if (subtitle != null && !hideDescriptions) {
+            if (subtitle != null && (fx || !hideDescriptions)) {
                 Text(
                     text = subtitle,
                     fontFamily = InterFontFamily,
@@ -279,7 +284,7 @@ fun LabToggleRow(
         Spacer(Modifier.width(12.dp))
         AppSwitch(
             checked = checked, onCheckedChange = onCheckedChange, enabled = enabled,
-            checkedTrackColor = checkedTrackColor,
+            checkedTrackColor = checkedTrackColor ?: if (fx) Color(0xFF225CD5) else null,
         )
     }
 }
@@ -314,7 +319,8 @@ fun LabSlider(
                 color = if (enabled) LabColors.Primary else LabColors.Faint,
             )
         }
-        DefaultPlayerSeekBarSlider(
+        if (LocalFxPage.current) FxSlider(value, onValueChange, valueRange, steps, enabled)
+        else DefaultPlayerSeekBarSlider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = onValueChange,
             valueRange = valueRange,
@@ -331,8 +337,9 @@ fun LabPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(LabColors.Row)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .background(if (LocalFxPage.current) opusColor(Color(0xFF262628), Color(0xFFF8F8FA)) else LabColors.Row)
+            .then(if (LocalFxPage.current) Modifier.border(1.dp, SettingsAppearance.edge, RoundedCornerShape(18.dp)) else Modifier)
+            .padding(horizontal = if (LocalFxPage.current) 10.dp else 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
     )
@@ -376,7 +383,8 @@ fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, b
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (iconRes != null) {
+        val open = LocalFxPage.current && iconRes == R.drawable.arrow_forward
+        if (iconRes != null && !open) {
             // the turn is read in the layer, so spinning never recomposes the row
             val turn = if (busy) rememberInfiniteTransition(label = "busy")
                 .animateFloat(0f, 360f, infiniteRepeatable(tween(800, easing = LinearEasing)), label = "turn") else null
@@ -388,6 +396,8 @@ fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, b
         }
         Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
             color = if (enabled) LabColors.Primary else LabColors.Faint)
+        if (open) Icon(painterResource(R.drawable.podium_chevron_right), null,
+            tint = LabColors.Primary, modifier = Modifier.padding(start = 6.dp).size(12.dp))
     }
 }
 
@@ -421,14 +431,17 @@ fun LabChips(
 
 @Composable
 private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> Unit, onLongPress: ((String) -> Unit)?, rectangular: Boolean) {
+    val fx = LocalFxPage.current && rectangular
     val bg by animateColorAsState(
-        if (rectangular) {
+        if (fx) {
+            if (selected) LabColors.Primary else opusColor(Color(0xFF29292D), Color(0xFFE4E4E9))
+        } else if (rectangular) {
             if (selected) OpusAccent else LabColors.Row
         } else if (selected) OpusAccent else LabColors.Chip,
         tween(180),
         label = "chipBg",
     )
-    val fg by animateColorAsState(if (selected) MaterialTheme.colorScheme.onPrimary else LabColors.Primary, tween(180), label = "chipFg")
+    val fg by animateColorAsState(if (fx && selected) LabColors.Stage else if (selected) MaterialTheme.colorScheme.onPrimary else LabColors.Primary, tween(180), label = "chipFg")
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(if (rectangular) 7.dp else 19.dp)
     Row(

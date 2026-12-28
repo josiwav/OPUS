@@ -291,6 +291,16 @@ fun transitionModeOf(prefs: Preferences): CrossmixMode =
     prefs[CrossmixModeKey]?.let { saved -> runCatching { CrossmixMode.valueOf(saved) }.getOrNull() }
         ?: if (prefs[CrossfadeEnabledKey] == true) CrossmixMode.MANUAL_CROSSFADE else DefaultTransitionMode
 
+internal fun androidx.datastore.preferences.core.MutablePreferences.setTransition(requested: CrossmixMode?) {
+    val previous = transitionModeOf(this)
+    val mode = requested ?: CrossmixMode.entries.firstOrNull {
+        it != CrossmixMode.OFF && it.name == this[LastTransitionModeKey]
+    } ?: DefaultTransitionMode
+    if (previous != CrossmixMode.OFF) this[LastTransitionModeKey] = previous.name
+    this[CrossmixModeKey] = mode.name
+    this[CrossfadeEnabledKey] = mode != CrossmixMode.OFF
+}
+
 // set once the old plain-crossfade default has been moved over to crossmix, so it never happens twice
 val CrossmixDefaultMovedKey = booleanPreferencesKey("crossmixDefaultMoved")
 

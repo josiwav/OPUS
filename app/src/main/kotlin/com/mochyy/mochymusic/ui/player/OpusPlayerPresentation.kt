@@ -4,6 +4,7 @@ import app.podium.rememberPlaybackBackdrop
 import app.podium.playbackBackdrop
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.component.controlGlass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
@@ -111,7 +113,7 @@ internal fun OpusPlayerAction(
             contentDescription = label,
             tint = if (active) OpusAccentForeground else OpusForeground,
             modifier = Modifier
-                .background(if (filled) OpusForeground.copy(alpha = 0.15f) else Color.Transparent, CircleShape)
+                .then(if (filled) Modifier.controlGlass(Modifier.background(OpusForeground.copy(alpha = 0.15f), CircleShape)) else Modifier)
                 .padding(if (filled) 8.dp else 0.dp)
                 .size(iconSize),
         )
@@ -133,7 +135,7 @@ internal fun OpusLyricsHeader(
                 model = track.thumbnailUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)),
             )
             Text(
                 text = track.title,
@@ -195,10 +197,12 @@ internal fun OpusNowPlayingChrome(onBack: () -> Unit) {
 @Composable
 internal fun OpusPlayerFooter(
     modifier: Modifier = Modifier,
+    showRoute: Boolean = false,
     onAction: (com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction) -> Unit,
 ) {
+    Box(modifier.widthIn(max = 600.dp).fillMaxWidth()) {
     Row(
-        modifier = modifier.widthIn(max = 600.dp).fillMaxWidth()
+        modifier = Modifier.fillMaxWidth()
             .padding(horizontal = com.mochyy.mochymusic.constants.PlayerHorizontalPadding),
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
     ) {
@@ -206,6 +210,48 @@ internal fun OpusPlayerFooter(
             OpusPlayerAction(
                 icon = action.icon, label = stringResource(action.labelRes),
                 onClick = { onAction(action) }, filled = false, iconSize = 25.dp,
+            )
+        }
+    }
+    // SpaceEvenly keeps OUTPUT at the centre. A sibling avoids changing its touch target.
+    if (showRoute) ActiveRouteNotice(Modifier.align(Alignment.TopCenter))
+    }
+}
+
+@Composable
+private fun ActiveRouteNotice(modifier: Modifier) {
+    val service = LocalPlayerConnection.current?.service ?: return
+    val devices by service.audioOutputs.devices.collectAsState()
+    val cast = service.castConnectionHandler
+    val casting = cast?.isCasting?.collectAsState()?.value == true
+    val pass by service.audioPass.status.collectAsState()
+    val route = com.mochyy.mochymusic.ui.player.info.observedRoute(service, casting)
+    val device = devices.firstOrNull { it.id == route }
+    val name = when {
+        casting -> cast?.castDeviceName?.collectAsState()?.value
+        pass is AudioPass.Status.Playing -> (pass as AudioPass.Status.Playing).device
+        device == null || device.kind == com.mochyy.mochymusic.playback.audio.AudioOutputs.Kind.PHONE -> null
+        else -> com.mochyy.mochymusic.ui.player.info.deviceName(androidx.compose.ui.platform.LocalContext.current, device)
+    }?.trim()?.takeIf { it.isNotEmpty() } ?: return
+
+    androidx.compose.runtime.key(route, name, casting) {
+        val visible by androidx.compose.runtime.produceState(true) {
+            kotlinx.coroutines.delay(3600)
+            value = false
+        }
+        if (visible) {
+            val bubble = RoundedCornerShape(15.dp)
+            Text(
+                stringResource(R.string.car_pair_connected, name),
+                modifier = modifier.padding(horizontal = 18.dp)
+                    .layout { measurable, constraints ->
+                        val notice = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = 144.dp.roundToPx()))
+                        layout(notice.width, 0) { notice.place(0, -notice.height - 6.dp.roundToPx()) }
+                    }
+                    .controlGlass(Modifier.background(MaterialTheme.colorScheme.surfaceVariant, bubble), shape = bubble)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelMedium,
+                color = OpusForeground, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
             )
         }
     }
@@ -242,7 +288,10 @@ internal fun OpusPlaybackInfo(modifier: Modifier = Modifier) {
     val parts = listOfNotNull(position?.let { R.drawable.podium_queue to it }, origin, R.drawable.podium_equalizer to eqStatus)
     val ink = OpusForeground.copy(alpha = 0.8f)
     Layout(
-        modifier = modifier.background(OpusForeground.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+        modifier = modifier.controlGlass(
+            Modifier.background(OpusForeground.copy(alpha = 0.08f), RoundedCornerShape(12.dp)),
+            shape = RoundedCornerShape(12.dp),
+        )
             .padding(horizontal = 9.dp, vertical = 5.dp),
         content = {
             parts.forEachIndexed { index, (icon, label) ->

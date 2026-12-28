@@ -271,7 +271,7 @@ fun ThumbnailCornerRadiusModal(
                     ) {
                         TextButton(
                             onClick = {
-                                thumbnailCornerRadius = 3f
+                                thumbnailCornerRadius = com.mochyy.mochymusic.constants.DefaultCoverRadius
                                 customValue = "3"
                                 isCustomSelected = true
                             },

@@ -237,7 +237,7 @@ internal fun SongHeader(song: MediaMetadata) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(52.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                 .background(Color.White.copy(alpha = 0.08f)),
         )
         Spacer(modifier = Modifier.width(14.dp))

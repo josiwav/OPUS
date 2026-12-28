@@ -4,7 +4,7 @@
     <string name="stage_title_second">3D</string>
 
     <string name="stage_card_title">Simulación 3D</string>
-    <string name="stage_card_sub">Separa la canción y posiciona cada elemento en un espacio moldeable.</string>
+    <string name="stage_card_sub">Ubica los elementos de la canción en una sala.</string>
     <string name="stage_open">Abrir la sala</string>
     <string name="stage_toggle_sub">Voces, bajos y resto de mezcla posicionado donde decidas. Recomendado en audífonos.</string>
     <string name="stage_room_hint">Arrastra un punto para moverlo, usa dos dedos para elevarlo</string>

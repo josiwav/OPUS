@@ -128,31 +128,9 @@ fun AudioLabPage(
 
     if (redesigned) {
         SubSettingsScaffold(
-            title = pageTitle ?: "${title.first} ${title.second}",
-            onBack = onBack,
-            modifier = modifier,
-            backLabel = stringResource(R.string.opus_audio_lab),
-            redesigned = true,
-        ) {
-            if (art != null) {
-                val onScreen = rememberOnScreen()
-                val hidden = remember(onScreen) { derivedStateOf { !onScreen.value } }
-                LabCard(Modifier.trackOnScreen(onScreen), padding = 13.dp) {
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 124.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(title.first, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = OpusForeground)
-                            Text(title.second, fontFamily = InterFontFamily, fontWeight = FontWeight.Black, fontSize = 54.sp, color = OpusForeground)
-                        }
-                        Box(Modifier.weight(1.35f).height(128.dp)) { art(hidden) }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-            }
-            content()
-        }
+            title = pageTitle ?: "${title.first} ${title.second}", onBack = onBack, modifier = modifier,
+            backLabel = stringResource(R.string.opus_audio_lab), redesigned = true,
+        ) { content() }
         return
     }
 
@@ -285,9 +263,8 @@ private fun LabBackdrop(scroll: ScrollState, headerHeight: Int, content: @Compos
 @Composable
 internal fun AudioSummary(label: String, value: String, description: String?, icon: Int) {
     val shape = RoundedCornerShape(20.dp)
-    val tile = RoundedCornerShape(21.dp)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 181.dp).opusCardShadow(shape)
+        Modifier.fillMaxWidth().heightIn(min = 128.dp).opusCardShadow(shape)
             .clip(shape)
             .background(
                 Brush.linearGradient(
@@ -301,13 +278,13 @@ internal fun AudioSummary(label: String, value: String, description: String?, ic
             .padding(horizontal = 17.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val compactValue = value.length > 14
+        val compactValue = value.length > 8
         Column(Modifier.weight(1f)) {
             Text(label, color = LabColors.Secondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(3.dp))
             Text(
-                value, color = OpusForeground, fontSize = if (compactValue) 23.sp else 37.sp,
-                lineHeight = if (compactValue) 26.sp else 40.sp, fontWeight = FontWeight.Bold,
+                value, color = OpusForeground, fontSize = if (compactValue) 21.sp else 31.sp,
+                lineHeight = if (compactValue) 24.sp else 34.sp, fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.7).sp,
             )
             if (description != null) {
@@ -316,18 +293,8 @@ internal fun AudioSummary(label: String, value: String, description: String?, ic
             }
         }
         Spacer(Modifier.width(10.dp))
-        Box(
-            Modifier.weight(0.66f).height(106.dp).padding(horizontal = 5.dp)
-                .graphicsLayer { rotationZ = -8f }
-                .opusCardShadow(tile, radius = 7.dp, offset = 4.dp, opacity = 0.14f)
-                .background(SettingsAppearance.field, tile)
-                .border(1.dp, SettingsAppearance.edge, tile)
-                .padding(7.dp)
-                .border(1.dp, SettingsAppearance.edge, RoundedCornerShape(15.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(icon), null, tint = OpusForeground, modifier = Modifier.size(42.dp))
-        }
+        LabIllustration(if (icon == R.drawable.podium_audio_output) LabArt.Dac else LabArt.Quality,
+            Modifier.weight(.65f).height(94.dp))
     }
 }
 

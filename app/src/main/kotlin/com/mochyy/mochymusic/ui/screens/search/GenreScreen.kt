@@ -610,7 +610,7 @@ private fun GenreCommunityCard(
                             model = song.thumbnail.resize(256, 256),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)),
                         )
                     }
                 }
@@ -620,7 +620,7 @@ private fun GenreCommunityCard(
                             model = song.thumbnail.resize(256, 256),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)),
                         )
                     }
                 }

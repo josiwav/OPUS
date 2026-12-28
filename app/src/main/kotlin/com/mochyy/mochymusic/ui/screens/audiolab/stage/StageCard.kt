@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.screens.audiolab.FxDiagram
+import com.mochyy.mochymusic.ui.screens.audiolab.Diagram
 import com.mochyy.mochymusic.eq.stage.StageSettings
 import com.mochyy.mochymusic.eq.stage.StageSource
 import com.mochyy.mochymusic.ui.screens.audiolab.EffectCard
@@ -31,7 +33,7 @@ import kotlin.math.sin
 internal fun StageCard(viewModel: AudioLabViewModel, onOpen: () -> Unit) {
     val stage by viewModel.stage.collectAsState()
     EffectCard(
-        picture = { Box(Modifier.fillMaxSize().clickable(onClick = onOpen)) { StagePicture(stage) } },
+        picture = { Box(Modifier.fillMaxSize().clickable(onClick = onOpen)) { FxDiagram(Diagram.Room, stage.enabled) } },
         header = {
             LabToggleRow(
                 title = stringResource(R.string.stage_card_title),
@@ -49,32 +51,4 @@ internal fun StageCard(viewModel: AudioLabViewModel, onOpen: () -> Unit) {
             }
         },
     )
-}
-
-@Composable
-private fun StagePicture(settings: StageSettings) {
-    val on by animateFloatAsState(if (settings.enabled) 1f else 0f, tween(400), label = "stageCardOn")
-    val roomInk = LabColors.Primary
-    PictureCanvas { t, clock ->
-        // a slow sway rather than a spin, so it still reads as the same room
-        val yaw = DefaultCameraYaw + sin(t * 0.35f) * 22f * (0.4f + 0.6f * on)
-        val view = StageView(size, settings.box, yaw, DefaultCameraPitch + 6f)
-        val level = min(1f, clock.level.level * 2.2f) * on
-        val soloing = settings.objects.any { it.solo && !it.muted }
-        val box = settings.box
-        val marks = settings.objects.map { o ->
-            StageMark(
-                key = o.id,
-                source = o.source,
-                x = o.x,
-                y = o.y,
-                z = o.z,
-                label = null,
-                level = level,
-                quiet = o.muted || (soloing && !o.solo),
-                spread = if (o.source == StageSource.Ambience) o.width * min(3f, box.width * 0.35f) / (box.width / 2) else 0f,
-            )
-        }
-        drawStage(view, marks, settings.listener, selected = null, on = on, compact = true, roomInk = roomInk)
-    }
 }

@@ -67,7 +67,7 @@ internal val StatusOn = Color(0xFF30D158)
 internal val StatusOff = Color(0xFF5C5C63)
 internal val StatusTrouble = Color(0xFFFFB340)
 
-private fun logoFor(id: String): Int? = when (id) {
+internal fun logoFor(id: String): Int? = when (id) {
     AppleMusicModule.Id -> R.drawable.provider_apple_music
     MonochromeModule.Id -> R.drawable.provider_monochrome
     else -> null

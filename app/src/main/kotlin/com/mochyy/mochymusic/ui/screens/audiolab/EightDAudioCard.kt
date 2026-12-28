@@ -58,7 +58,7 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
         else -> stringResource(R.string.eight_d_room_large)
     }
 
-    LabCard {
+    LabCard(padding = 11.dp) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -97,31 +97,20 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
             )
         }
 
-        Spacer(Modifier.height(12.dp))
-        OrbitIndicator(settings)
-        Spacer(Modifier.height(12.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FilterChip(
-                selected = settings.matches(Chill),
-                onClick = { viewModel.updateEightD { Chill } },
-                label = { Text(stringResource(R.string.eight_d_preset_chill), maxLines = 1) },
-            )
-            FilterChip(
-                selected = settings.matches(Balanced),
-                onClick = { viewModel.updateEightD { Balanced } },
-                label = { Text(stringResource(R.string.eight_d_preset_balanced), maxLines = 1) },
-            )
-            FilterChip(
-                selected = settings.matches(Extreme),
-                onClick = { viewModel.updateEightD { Extreme } },
-                label = { Text(stringResource(R.string.eight_d_preset_extreme), maxLines = 1) },
-            )
+        Spacer(Modifier.height(6.dp))
+        LabStage(height = 104.dp) {
+            FxDiagram(Diagram.Orbit, enabled, settings.rotationSpeedHz, settings.depth)
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(7.dp))
+        val choices = listOf(Chill, Balanced, Extreme)
+        val labels = listOf(R.string.eight_d_preset_chill, R.string.eight_d_preset_balanced, R.string.eight_d_preset_extreme)
+        LabChips(
+            rectangular = true,
+            chips = labels.mapIndexed { i, label -> LabChip(i.toString(), stringResource(label)) },
+            selectedKey = choices.indexOfFirst { settings.matches(it) }.toString(),
+            onSelect = { key -> viewModel.updateEightD { choices[key.toInt()] } },
+        )
+        Spacer(Modifier.height(7.dp))
         LabPanel {
             LabSlider(
                 label = stringResource(R.string.eight_d_rotation_speed),
@@ -155,95 +144,6 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
                 enabled = enabled,
             )
         }
-    }
-}
-
-@Composable
-private fun OrbitIndicator(settings: EightDSettings) {
-    val angle = remember { mutableFloatStateOf(0f) }
-    val obscured = LocalAppContentObscured.current
-    val navTransition = LocalNavAnimatedContentScope.current?.transition
-    val held = remember(obscured, navTransition) {
-        derivedStateOf {
-            obscured.value || (navTransition != null &&
-                (navTransition.currentState != EnterExitState.Visible || navTransition.targetState != EnterExitState.Visible))
-        }
-    }
-    // turns at the real rotation speed, and holds still while the player covers the page or the page is moving
-    LaunchedEffect(settings.enabled, settings.rotationSpeedHz) {
-        if (!settings.enabled) {
-            angle.floatValue = 0f
-            return@LaunchedEffect
-        }
-        var last = 0L
-        while (true) {
-            if (held.value) {
-                snapshotFlow { held.value }.first { !it }
-                last = 0L
-            }
-            withFrameNanos { now ->
-                if (last != 0L) angle.floatValue = (angle.floatValue + (now - last) / 1e9f * 360f * settings.rotationSpeedHz) % 360f
-                last = now
-            }
-        }
-    }
-
-    // the angle is only read in draw, so the turning dot repaints this box and never recomposes the card
-    val stageLine = LabColors.StageLine
-    val orbitInk = LabColors.Primary
-    Canvas(Modifier.fillMaxWidth().height(148.dp).damageBoundary()) {
-        val center = Offset(size.width / 2f, size.height / 2f)
-        val radius = minOf(size.width * 0.34f, size.height * 0.43f)
-        val line = stageLine
-        repeat(3) { index ->
-            drawCircle(
-                color = line,
-                radius = radius * (index + 1) / 3f,
-                center = center,
-                style = Stroke(1.dp.toPx()),
-            )
-        }
-        drawLine(line, Offset(center.x - radius, center.y), Offset(center.x + radius, center.y), 1.dp.toPx())
-        drawLine(line, Offset(center.x, center.y - radius), Offset(center.x, center.y + radius), 1.dp.toPx())
-
-        val radians = (angle.floatValue - 90f) * PI.toFloat() / 180f
-        val orbitRadius = radius * (0.25f + settings.depth * 0.75f)
-        val source = Offset(
-            center.x + cos(radians) * orbitRadius,
-            center.y + sin(radians) * orbitRadius,
-        )
-        drawLine(
-            color = orbitInk.copy(alpha = if (settings.enabled) 0.32f else 0.12f),
-            start = center,
-            end = source,
-            strokeWidth = 1.dp.toPx(),
-        )
-        drawCircle(
-            color = orbitInk.copy(alpha = if (settings.enabled) 1f else 0.35f),
-            radius = 5.dp.toPx(),
-            center = source,
-        )
-
-        val headsetRadius = radius * 0.22f
-        drawArc(
-            color = orbitInk,
-            startAngle = 200f,
-            sweepAngle = 140f,
-            useCenter = false,
-            topLeft = Offset(center.x - headsetRadius, center.y - headsetRadius),
-            size = Size(headsetRadius * 2f, headsetRadius * 2f),
-            style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
-        )
-        drawRoundRect(
-            color = orbitInk,
-            topLeft = Offset(center.x - headsetRadius, center.y - 2.dp.toPx()),
-            size = Size(5.dp.toPx(), 13.dp.toPx()),
-        )
-        drawRoundRect(
-            color = orbitInk,
-            topLeft = Offset(center.x + headsetRadius - 5.dp.toPx(), center.y - 2.dp.toPx()),
-            size = Size(5.dp.toPx(), 13.dp.toPx()),
-        )
     }
 }
 

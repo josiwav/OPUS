@@ -131,7 +131,7 @@ private fun PickedSummary(session: LyricsShareSession) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                     .background(MenuRowSurface),
             )
             Spacer(Modifier.width(12.dp))

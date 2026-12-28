@@ -1429,8 +1429,10 @@ class MusicService :
             )
         }.distinctUntilChanged().collect(scope) { audioPass.update(it.enabled, it.mode, it.blocked, it.fixedVolume, it.driver) }
 
-        currentSong.debounce(1000).collect(scope) { song ->
+        currentSong.map { it?.id to it?.song?.liked }.distinctUntilChanged().collect(scope) {
             updateNotification()
+        }
+        currentSong.debounce(1000).collect(scope) { song ->
             updateWidgetUI(player.isPlaying)
         }
 
@@ -2287,9 +2289,22 @@ class MusicService :
     }
 
     private fun updateNotification() {
-        // System media surfaces (including OEM dynamic islands) should expose transport controls only.
-        // Like, repeat, shuffle and radio remain available inside the app.
-        mediaSession.setCustomLayout(emptyList())
+        if (!::mediaSession.isInitialized) return
+        val shuffle = player.shuffleModeEnabled
+        val liked = currentSong.value?.takeIf { it.id == player.currentMediaItem?.mediaId }?.song?.liked == true
+        val buttons = listOf(
+            CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+                .setSessionCommand(CommandToggleShuffle)
+                .setCustomIconResId(if (shuffle) R.drawable.podium_shuffle_on else R.drawable.session_shuffle_off)
+                .setDisplayName(getString(if (shuffle) R.string.action_shuffle_off else R.string.action_shuffle_on))
+                .setSlots(CommandButton.SLOT_BACK_SECONDARY, CommandButton.SLOT_OVERFLOW).build(),
+            CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+                .setSessionCommand(CommandToggleLike)
+                .setCustomIconResId(if (liked) R.drawable.podium_favorite_filled else R.drawable.session_favorite_off)
+                .setDisplayName(getString(if (liked) R.string.action_remove_like else R.string.action_like))
+                .setSlots(CommandButton.SLOT_FORWARD_SECONDARY, CommandButton.SLOT_OVERFLOW).build(),
+        )
+        mediaSession.setMediaButtonPreferences(buttons)
     }
 
     // each song only needs its duration and related tracks recovered once per session, not on every chunk read
@@ -3490,6 +3505,7 @@ class MusicService :
         reason: Int,
     ) {
         clearStreamFailure()
+        updateNotification()
         if (!promotingCrossmix) crossmixDirector.onItemChanged()
 
         if (!promotingCrossmix && !isCrossfading) {

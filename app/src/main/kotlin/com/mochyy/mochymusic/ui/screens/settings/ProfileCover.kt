@@ -66,26 +66,13 @@ internal fun ProfileCover(
     val surface = MaterialTheme.colorScheme.surfaceVariant
     val avatarRim = MaterialTheme.colorScheme.outline
     Box(Modifier.fillMaxSize().onPlaced { anchors.root = it }) {
-        Image(
-            painter = painterResource(R.drawable.opus_profile_cover),
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = coverHeight, max = coverHeight)
-                .opusCardShadow(shape, radius = 9.dp, offset = 5.dp, opacity = 0.13f)
-                .clip(shape)
-                .background(Color(0xFF141414)),
-        )
         Box(
             Modifier.fillMaxWidth().heightIn(min = coverHeight, max = coverHeight)
-                .clip(shape)
-                .background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.74f), Color.Transparent)))
-                .padding(start = 18.dp, end = 16.dp, bottom = avatarSize * 0.20f),
+                .padding(start = 18.dp, end = 16.dp, bottom = avatarSize * 0.34f),
             contentAlignment = Alignment.CenterStart,
         ) {
             Text(
-                greeting, color = Color.White, fontFamily = InterFontFamily, fontSize = 32.sp,
+                greeting, color = OpusForeground, fontFamily = InterFontFamily, fontSize = 32.sp,
                 lineHeight = 35.sp, fontWeight = FontWeight.Bold, maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.graphicsLayer { alpha = partsAlpha() },
@@ -108,14 +95,15 @@ internal fun ProfileCover(
                 Modifier
                     .fillMaxSize()
                     .clip(CircleShape)
-                    .background(Brush.radialGradient(listOf(Color(0xFF535356), Color(0xFF252527))))
+                    .background(Brush.sweepGradient(List(13) { if (it % 6 == 1) Color(0xFF48484D) else Color(0xFF101014) }))
                     .drawBehind {
                         val track = Color.White.copy(alpha = 0.13f)
-                        for (ring in 1..10) drawCircle(track, radius = size.minDimension * ring / 21f, style = Stroke(0.7.dp.toPx()))
+                        for (ring in 12..21) drawCircle(track, radius = size.minDimension * ring / 43f, style = Stroke(0.45.dp.toPx()))
+                        drawCircle(Color(0xFF353539), radius = size.minDimension * .26f)
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                val initials = username.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.uppercase() }.joinToString("")
+                val initials = username.trim().take(1).uppercase()
                 if (initials.isEmpty()) {
                     Icon(painterResource(R.drawable.podium_person), null, Modifier.size(30.dp), tint = Color.White)
                 } else {
@@ -128,7 +116,7 @@ internal fun ProfileCover(
         }
 
         Column(
-            Modifier.padding(start = avatarSize * 1.23f, top = coverHeight + 7.dp, end = 6.dp),
+            Modifier.padding(start = avatarSize * 1.23f, top = coverHeight, end = 6.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -151,9 +139,10 @@ internal fun ProfileCover(
 
             }
             Text(joinedText, color = OpusSecondaryForeground, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val chip = MaterialTheme.colorScheme.surface
+        }
+        val chip = MaterialTheme.colorScheme.surface
             Row(
-                Modifier.fillMaxWidth().padding(top = 5.dp),
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth(.84f).padding(bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -182,7 +171,6 @@ internal fun ProfileCover(
                 Action(R.string.profile_view_personal, 0.39f, onViewProfile)
                 Action(R.string.profile_listening_recap, 0.61f, onRecap)
             }
-        }
 
         // The credential still owns its number. Keep a text anchor on the cover for the existing profile morph.
         Text(

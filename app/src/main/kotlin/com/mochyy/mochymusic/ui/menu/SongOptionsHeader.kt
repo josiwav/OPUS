@@ -35,7 +35,7 @@ internal fun SongOptionsHeader(song: MediaMetadata) {
             model = song.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)),
+            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)),
         )
         Column(Modifier.weight(1f)) {
             Text(song.title, color = OpusForeground, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

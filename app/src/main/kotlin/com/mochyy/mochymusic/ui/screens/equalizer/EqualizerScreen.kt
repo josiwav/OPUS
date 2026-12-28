@@ -105,7 +105,7 @@ fun EqualizerScreen(
         backLabel = stringResource(R.string.eqx_back),
         onBack = { navController.navigateUp() },
     ) {
-        LabCard(padding = 10.dp) {
+        LabCard(padding = 10.dp, verticalPadding = 3.dp) {
             LabToggleRow(
                 title = stringResource(R.string.eqx_title),
                 subtitle = statusLine(eq, presets),

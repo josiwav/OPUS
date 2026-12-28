@@ -169,7 +169,7 @@ fun AudioPassScreen(navController: NavController) {
         val offerToClear = {
             if (blockers.isNotEmpty()) overlay.showPassBlockersOffer(blockers) { service?.clearPassBlockers() }
         }
-        LabCard(padding = 10.dp) {
+        LabCard(padding = 10.dp, verticalPadding = 3.dp) {
             LabToggleRow(
                 title = stringResource(R.string.audiopass_resampler),
                 subtitle = stringResource(R.string.audiopass_resampler_desc),
@@ -424,10 +424,10 @@ private fun OptionTile(title: String, checked: Boolean, onChange: (Boolean) -> U
             .clip(RoundedCornerShape(14.dp))
             .background(LabColors.Card)
             .clickable { onChange(!checked) }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 19.sp, color = OpusForeground)
-        Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
+        Spacer(Modifier.weight(1f).heightIn(min = 2.dp))
         AppSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
@@ -497,7 +497,7 @@ private fun DirectUsbCard(
     onVolume: (Double) -> Unit,
 ) {
     val (fixedVolume, onFixedVolume) = rememberPreference(AudioPassFixedVolumeKey, defaultValue = false)
-    LabCard(padding = 10.dp) {
+    LabCard(padding = 10.dp, verticalPadding = 3.dp) {
         Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
             Text(
                 stringResource(R.string.audiopass_usb_title),

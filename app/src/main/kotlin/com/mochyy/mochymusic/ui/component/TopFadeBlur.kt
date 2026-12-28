@@ -51,12 +51,17 @@ private val HeaderFalloff = androidx.compose.animation.core.Easing { y ->
 
 // Mask the composited sample (including tint and downsampling), even on fallback paths.
 // Leave the final pixels completely clear to avoid a seam at fractional offsets.
+internal fun edgeOpacity(t: Float): Float {
+    val position = t.coerceIn(0f, 1f)
+    return 1f - position * position * (3f - 2f * position)
+}
+
 private fun edgeFade(reverse: Boolean) = Brush.verticalGradient(
     colorStops = Array(33) { i ->
         val t = i / 32f
         val at = FOOT_FADE_START + (0.98f - FOOT_FADE_START) * t
-        (if (reverse) 1f - at else at) to Color.Black.copy(alpha = 1f - t * t * (3f - 2f * t))
-    }.apply { if (reverse) reverse() },
+        (if (reverse) 1f - at else at) to Color.Black.copy(alpha = edgeOpacity(t))
+    }.apply { if (reverse) this.reverse() },
 )
 private val FootFade = edgeFade(false)
 private val HeadFade = edgeFade(true)

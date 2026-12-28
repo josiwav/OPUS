@@ -61,7 +61,6 @@ import com.mochyy.mochymusic.module.ServerListModule
 import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
 import com.mochyy.mochymusic.modules.ModuleEntry
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
-import com.mochyy.mochymusic.ui.component.coverTintBackground
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
@@ -90,13 +89,30 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
         }
     }
 
-    // the page takes its colour from the module's banner or icon, darkened so the white text stays readable
-    val art = listOfNotNull(entry?.banner ?: entry?.icon).map { if (it.startsWith("/")) "file://$it" else it }
+    val page = OpusBackground
+    val model = artModel(entry?.icon) ?: logoFor(id)
+    val tone by androidx.compose.runtime.key(id, model) { androidx.compose.runtime.produceState<Color?>(null, page) {
+        value = null
+        val url = when (model) {
+            is Int -> "android.resource://${context.packageName}/$model"
+            is java.io.File -> android.net.Uri.fromFile(model).toString()
+            is String -> model
+            else -> return@produceState
+        }
+        val palette = com.mochyy.mochymusic.ui.theme.extractLikedArtworkColors(context, url)
+        // A black and white mark needs the neutral that stands out against this theme.
+        value = moduleTone(palette, page)
+    } }
+    val tint = tone ?: MaterialTheme.colorScheme.surfaceVariant
     Box(
         Modifier
             .fillMaxSize()
             .background(OpusBackground)
-            .coverTintBackground(art, seed = id),
+            .background(Brush.verticalGradient(
+                0f to androidx.compose.ui.graphics.lerp(page, tint, .32f),
+                .32f to androidx.compose.ui.graphics.lerp(page, tint, .14f),
+                .62f to page,
+            )),
     ) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             if (entry == null) {
@@ -174,6 +190,10 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
         BackButton(onClick = { navController.navigateUp() })
     }
 }
+
+internal fun moduleTone(palette: List<Color>, page: Color): Color? =
+    palette.firstOrNull { maxOf(it.red, it.green, it.blue) - minOf(it.red, it.green, it.blue) > .05f }
+        ?: palette.maxByOrNull { kotlin.math.abs(it.red - page.red) }
 
 /** the module's banner, or its icon blown up and blurred when it has none, fading into the page */
 @Composable

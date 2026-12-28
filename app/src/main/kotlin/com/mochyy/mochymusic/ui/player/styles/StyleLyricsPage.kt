@@ -171,7 +171,7 @@ private fun StyleOverlayPage(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(LyricsHeaderArtSize)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                             .background(Color.White.copy(alpha = 0.08f)),
                     )
                     androidx.compose.foundation.layout.Spacer(Modifier.size(18.dp))

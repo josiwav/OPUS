@@ -244,10 +244,9 @@ private enum class HeaderStage { Collapsed, Pulling, Expanding, Expanded, Scanni
 fun ProfileScreen(navController: NavController) {
     val pageBackground = OpusBackground
     val expandedBackground = opusColor(StoryDark, OpusPanel)
-    val bannerTone by com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor(
-        "android.resource://${LocalContext.current.packageName}/${R.drawable.opus_profile_cover}",
-    )
-    val headerTint = bannerTone ?: pageBackground
+    val liked = com.mochyy.mochymusic.ui.component.rememberLikedCoverColors()
+    val headerTint = lerp(com.mochyy.mochymusic.ui.component.LikedCoverColors.theme(liked),
+        com.mochyy.mochymusic.ui.theme.OpusAccentForeground, 0.12f)
     val headerTopColor = lerp(pageBackground, headerTint, 0.44f)
     val headerMidColor = lerp(pageBackground, headerTint, 0.21f)
     val headerGradient = Brush.verticalGradient(

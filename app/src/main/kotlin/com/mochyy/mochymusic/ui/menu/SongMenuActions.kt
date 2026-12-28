@@ -124,18 +124,16 @@ internal fun SongMenuGroup(items: List<Material3MenuItemData>) {
 
 @Composable
 internal fun SongMenuPlaybackControls(onDismiss: () -> Unit, onEqualizer: (() -> Unit)?) {
-    var showOutput by remember { mutableStateOf(false) }
-    var showTimer by remember { mutableStateOf(false) }
-    var showSpeed by remember { mutableStateOf(false) }
+    val open = com.mochyy.mochymusic.ui.component.rememberMenuOverlay()
     PlayerMenuGroup {
         DeviceVolumeRow()
         PlayerMenuDivider()
-        MenuRow(R.drawable.cast, stringResource(R.string.menu_change_output), onClick = { showOutput = true })
+        MenuRow(R.drawable.cast, stringResource(R.string.menu_change_output), onClick = { open { close -> DeviceOutputSheet(onDismiss = close) } })
     }
     DeviceMenuRows(onDismiss = onDismiss)
     Spacer(Modifier.height(8.dp))
     PlayerMenuGroup {
-        SleepTimerRow(onClick = { showTimer = true })
+        SleepTimerRow(onClick = { open { close -> SleepTimerSheet(onDismiss = close) } })
         if (onEqualizer != null) {
             PlayerMenuDivider()
             MenuRow(R.drawable.podium_equalizer, stringResource(R.string.player_menu_equalizer), onClick = {
@@ -144,9 +142,6 @@ internal fun SongMenuPlaybackControls(onDismiss: () -> Unit, onEqualizer: (() ->
             })
         }
         PlayerMenuDivider()
-        MenuRow(R.drawable.speed, stringResource(R.string.video_mode_speed), onClick = { showSpeed = true })
+        MenuRow(R.drawable.speed, stringResource(R.string.video_mode_speed), onClick = { open { close -> PlaybackSpeedSheet(onDismiss = close) } })
     }
-    if (showOutput) DeviceOutputSheet(onDismiss = { showOutput = false })
-    if (showTimer) SleepTimerSheet(onDismiss = { showTimer = false })
-    if (showSpeed) PlaybackSpeedSheet(onDismiss = { showSpeed = false })
 }

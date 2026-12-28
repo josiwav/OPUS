@@ -229,7 +229,7 @@ internal fun LibraryAlbumFeature(
 
 @Composable
 private fun LibraryFeatureArtwork(entry: CollectionEntry, url: String?, modifier: Modifier) {
-    val shape = RoundedCornerShape(9.dp)
+    val shape = RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)
     val shared = entry.sharedElementKey?.let { Modifier.containerTransformSource(it, cornerRadius = 9.dp) } ?: Modifier
     Box(
         modifier.then(shared).opusCardShadow(shape, radius = 7.dp, offset = 4.dp, opacity = 0.15f)

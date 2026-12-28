@@ -63,41 +63,28 @@ fun AudioFxScreen(
     viewModel: AudioLabViewModel = hiltViewModel(),
 ) {
     ListenToAudio()
-    val reverb by viewModel.reverb.collectAsState()
-    val loudness by viewModel.loudness.collectAsState()
-    val spatial by viewModel.spatial.collectAsState()
-    val eightD by viewModel.eightD.collectAsState()
-    val playback by viewModel.playback.collectAsState()
-    val volume by viewModel.volume.collectAsState()
-    val stage by viewModel.stage.collectAsState()
-    val effects = activeEffects(reverb, loudness, spatial, eightD, playback, volume, stage)
-
-    AudioLabPage(
-        redesigned = true,
-        title = LabTitle(stringResource(R.string.fx_title_audio), "FX", firstSize = 40.sp, secondSize = 84.sp, firstDim = true),
-        onBack = { navController.navigateUp() },
-        art = { hidden -> FxCardStack(effects, hidden) },
-    ) {
+    FxPage(onBack = { navController.navigateUp() }, modifier = Modifier,
+        title = stringResource(R.string.fx_title_audio) + " FX") {
         FxPresetsSection(viewModel)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(12.dp))
         com.mochyy.mochymusic.ui.screens.audiolab.stage.StageCard(viewModel) { navController.navigate("audio_stage") }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(11.dp))
         com.mochyy.mochymusic.ui.screens.audiolab.mixer.MixerCard(onOpen = { navController.navigate("audio_mixer") })
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(11.dp))
         ReverbCard(viewModel)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(11.dp))
         EightDAudioCard(viewModel)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(11.dp))
         LoudnessCard(viewModel)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(11.dp))
         SpatialCard(viewModel)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(11.dp))
         MonoCard(viewModel)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(11.dp))
         AtmosCard(viewModel = viewModel)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(11.dp))
         SpeedCard(viewModel)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(11.dp))
         VolumeCard(viewModel)
     }
 }
@@ -113,7 +100,7 @@ internal fun EffectCard(
 ) {
     LabCard(padding = 11.dp) {
         LabStage(height = 116.dp) { picture() }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(2.dp))
         header()
         LabCollapsible(expanded) {
             Spacer(Modifier.height(10.dp))
@@ -132,7 +119,7 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
     val loudness by viewModel.loudness.collectAsState()
     val (normalize, onNormalize) = rememberPreference(AudioNormalizationKey, defaultValue = true)
     EffectCard(
-        picture = { LoudnessPicture(loudness, viewModel.fx) },
+        picture = { FxDiagram(Diagram.Gain, loudness.enabled, loudness.boostDb) },
         header = {
             LabToggleRow(stringResource(R.string.fx_loudness_title), stringResource(R.string.fx_loudness_sub), loudness.enabled,
                 { on -> viewModel.updateLoudness { it.copy(enabled = on) } }, highlightKey = "Loudness")
@@ -180,7 +167,7 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
             Spacer(Modifier.height(6.dp))
             LabToggleRow(
                 title = stringResource(R.string.audio_normalization),
-                subtitle = stringResource(R.string.fx_even_out_sub),
+                subtitle = null,
                 checked = normalize,
                 onCheckedChange = onNormalize,
                 highlightKey = "Audio Normalization",
@@ -195,6 +182,7 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
                         color = LabColors.Secondary,
                     )
                     LabChips(
+                        rectangular = true,
                         chips = listOf(LabChip("track", stringResource(R.string.fx_rg_track)), LabChip("album", stringResource(R.string.fx_rg_album))),
                         selectedKey = if (rg.replayGainMode == com.mochyy.mochymusic.eq.audio.ReplayGainMode.Album) "album" else "track",
                         onSelect = { key ->
@@ -231,7 +219,7 @@ private fun SpatialCard(viewModel: AudioLabViewModel) {
     val spatial by viewModel.spatial.collectAsState()
     val stage by viewModel.stage.collectAsState()
     EffectCard(
-        picture = { SpatialPicture(spatial) },
+        picture = { FxDiagram(Diagram.Stereo, spatial.enabled) },
         header = {
             LabToggleRow(stringResource(R.string.fx_spatial_title), stringResource(R.string.fx_spatial_sub), spatial.enabled,
                 { on -> viewModel.updateSpatial { it.copy(enabled = on) } }, highlightKey = "Spatial audio")
@@ -316,11 +304,11 @@ private fun AtmosCard(viewModel: AudioLabViewModel) {
     LaunchedEffect(Unit) { device = withContext(Dispatchers.Default) { atmosSupport(context) } }
 
     EffectCard(
-        picture = { AtmosPicture(enabled = spatial.surround, renderOnHeadphones = spatial.surround) },
+        picture = { FxDiagram(Diagram.Surround, spatial.surround) },
         header = {
             LabToggleRow(
                 title = stringResource(R.string.fx_atmos_title),
-                subtitle = stringResource(R.string.fx_atmos_sub),
+                subtitle = null,
                 checked = spatial.surround,
                 onCheckedChange = { on -> viewModel.updateSpatial { it.copy(surround = on) } },
                 highlightKey = "Dolby Atmos",
@@ -369,7 +357,7 @@ private fun spatializerState(context: Context): Int = runCatching {
 @Composable
 private fun SupportPill(label: String, value: String) {
     Column {
-        Text(label.uppercase(), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp,
+        Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp,
             letterSpacing = 1.sp, color = LabColors.Faint)
         Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = LabColors.Secondary)
     }
@@ -395,7 +383,7 @@ private fun SpeedCard(viewModel: AudioLabViewModel) {
     val playback by viewModel.playback.collectAsState()
     val reverb by viewModel.reverb.collectAsState()
     EffectCard(
-        picture = { SpeedPicture(playback) },
+        picture = { FxDiagram(Diagram.Rate, !playback.isNormal, playback.speed, if (playback.preservePitch) 2f.pow(playback.pitchSemitones / 12f) else playback.speed) },
         header = {
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -447,7 +435,7 @@ private fun SpeedCard(viewModel: AudioLabViewModel) {
                     { v -> viewModel.updatePlayback { it.copy(speed = (10f.pow(v) * 100).roundToInt() / 100f) } },
                     log10(MinSpeed)..log10(MaxSpeed),
                 )
-                LabToggleRow(stringResource(R.string.fx_preserve_pitch), stringResource(R.string.fx_preserve_pitch_sub), playback.preservePitch,
+                LabToggleRow(stringResource(R.string.fx_preserve_pitch), null, playback.preservePitch,
                     { on -> viewModel.updatePlayback { it.copy(preservePitch = on) } })
                 LabCollapsible(playback.preservePitch) {
                     LabSlider(
@@ -472,7 +460,7 @@ private fun SpeedCard(viewModel: AudioLabViewModel) {
 @Composable
 private fun StepButton(label: String, onClick: () -> Unit) {
     Box(
-        modifier = Modifier.size(32.dp).clip(CircleShape).background(LabColors.Row).clickable(onClick = onClick),
+        modifier = Modifier.size(25.dp).clip(CircleShape).background(LabColors.Row).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = LabColors.Primary)
@@ -492,9 +480,8 @@ private val CurveShapes = listOf(
 @Composable
 private fun VolumeCard(viewModel: AudioLabViewModel) {
     val volume by viewModel.volume.collectAsState()
-    val playerVolume = LocalPlayerConnection.current?.service?.playerVolume?.collectAsState()
     EffectCard(
-        picture = { VolumeCurvePicture(volume, playerVolume?.value ?: 0.6f) },
+        picture = { FxDiagram(Diagram.Curve, volume.enabled, volume.exponent) },
         header = {
             LabToggleRow(stringResource(R.string.fx_volume_title), stringResource(R.string.fx_volume_sub), volume.enabled,
                 { on -> viewModel.updateVolume { it.copy(enabled = on) } }, highlightKey = "Exponential volume")

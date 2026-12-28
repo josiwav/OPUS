@@ -52,31 +52,30 @@ internal fun FxPresetsSection(viewModel: AudioLabViewModel) {
         )
     }
 
-    Row(Modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
+    LabCard(padding = 11.dp, verticalPadding = 5.dp) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 42.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(R.string.fx_presets),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
+            fontSize = 15.sp,
             letterSpacing = (-0.02).em,
             color = LabColors.Primary,
             modifier = Modifier.weight(1f),
         )
         pickedId?.let { id -> LabTextAction(stringResource(R.string.edit), R.drawable.edit) { edit(id) } }
+        AddPresetButton {
+            sheets.showNewPresetSheet(FxPresetPlace, presets.map { it.name }, viewModel::saveFxPreset)
+        }
     }
-    Spacer(Modifier.height(10.dp))
-    LabChips(
+    if (presets.isNotEmpty()) LabChips(
         chips = presets.map { LabChip(it.id, it.name) },
         selectedKey = pickedId,
         // tapping the picked one again lets go of it, so you can try things without changing it
         onSelect = { id -> if (id == pickedId) viewModel.releaseFxPreset() else viewModel.applyFxPreset(id) },
         onLongPress = ::edit,
-        leading = {
-            AddPresetButton {
-                sheets.showNewPresetSheet(FxPresetPlace, presets.map { it.name }, viewModel::saveFxPreset)
-            }
-        },
     )
+    }
 }
 
 // the round plus in front of the chips, the same height so the row reads as one
@@ -85,7 +84,7 @@ private fun AddPresetButton(onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(38.dp)
+            .size(30.dp)
             .clip(CircleShape)
             .background(LabColors.Chip)
             .clickable(remember { MutableInteractionSource() }, RemoteFocus, role = Role.Button, onClick = onClick),
