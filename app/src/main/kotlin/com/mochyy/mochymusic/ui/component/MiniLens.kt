@@ -54,7 +54,11 @@ private const val BLUR_RADIUS_DP = 8f
 private const val LENS_HEIGHT = 0.5f
 private const val LENS_AMOUNT = 0.5f
 private const val LENS_MAX_DP = 48f
-private const val SURFACE_OPACITY = 0.4f
+
+/** Keep BitChord's neutral tints, with less white over the sampled page in light mode. */
+internal fun liquidSurfaceTint(surface: Color): Color =
+    if (surface.luminance() > 0.5f) Color(0xFFFAFAFA).copy(alpha = 0.30f)
+    else Color(0xFF121212).copy(alpha = 0.40f)
 
 /**
  * Resolution fraction the glass surface records and processes its backdrop at.
@@ -140,8 +144,8 @@ internal fun Modifier.liquidGlassRim(shape: CornerBasedShape): Modifier {
 @Composable
 internal fun Modifier.lightweightLiquidGlass(): Modifier {
     if (LocalLiquidMode.current == MiniLens.Frost) return this
-    val tint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFFFAFAFA) else Color(0xFF121212)
-    return clip(CircleShape).background(tint.copy(alpha = SURFACE_OPACITY), CircleShape)
+    val tint = liquidSurfaceTint(MaterialTheme.colorScheme.surface)
+    return clip(CircleShape).background(tint, CircleShape)
         .liquidGlassRim(CircleShape).border(0.5.dp, Color.White.copy(alpha = 0.10f), CircleShape)
         .padding(horizontal = 10.dp, vertical = 5.dp)
 }
@@ -167,12 +171,7 @@ internal fun bitChordGlass(
     val blurPx = with(density) { blurRadiusDp.dp.toPx() } * resolutionScale
     val lensHeightPx = with(density) { (LENS_HEIGHT * LENS_MAX_DP).dp.toPx() } * resolutionScale
     val lensAmountPx = with(density) { (LENS_AMOUNT * LENS_MAX_DP).dp.toPx() } * resolutionScale
-    val themeTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-        Color(0xFFFAFAFA)
-    } else {
-        Color(0xFF121212)
-    }
-    val surfaceTintColor = themeTint.copy(alpha = SURFACE_OPACITY)
+    val surfaceTintColor = liquidSurfaceTint(MaterialTheme.colorScheme.surface)
 
     return Modifier.drawBackdrop(
         backdrop = backdrop,
