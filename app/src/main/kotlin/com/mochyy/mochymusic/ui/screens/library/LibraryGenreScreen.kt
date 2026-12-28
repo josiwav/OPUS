@@ -57,9 +57,10 @@ fun LibraryGenreScreen(navController: NavController) {
     // states, read in the rows only, so a play or pause doesn't recompose the page
     val nowPlaying = playerConnection.mediaMetadata.collectAsState()
     val isPlaying = playerConnection.isEffectivelyPlaying.collectAsState()
-    val currentQueue by playerConnection.queueTitle.collectAsState()
+    val queue by playerConnection.queueSnapshot.collectAsState()
 
     val title = viewModel.name
+    val origin = remember(title) { app.podium.player.api.CollectionPlaybackId.of("genre", title) }
     var query by remember { mutableStateOf(TextFieldValue()) }
     val listState = rememberLazyListState()
     val totalSeconds = remember(songs) { songs.sumOf { it.song.duration.coerceAtLeast(0) } }
@@ -67,16 +68,22 @@ fun LibraryGenreScreen(navController: NavController) {
         val q = query.text.trim()
         if (q.isEmpty()) songs else songs.filter { song -> song.song.title.contains(q, true) || song.artists.any { it.name.contains(q, true) } }
     }
-    val isThisQueue = currentQueue == title
+    val playingShuffle by playerConnection.shuffleModeEnabled.collectAsState()
+    val isThisQueue = queue.collectionId == origin
+    var selectedShuffle by com.mochyy.mochymusic.utils.rememberPreference(
+        androidx.datastore.preferences.core.booleanPreferencesKey("genreShuffle_${origin.value}"), false,
+    )
+    val controlsCurrent = isThisQueue && selectedShuffle == playingShuffle
 
     fun play(start: Song?, shuffle: Boolean) {
         if (songs.isEmpty()) return
-        val ordered = if (shuffle) songs.shuffled() else songs
         playerConnection.playQueue(
             ListQueue(
                 title = title,
-                items = ordered.map { it.toMediaItem() },
-                startIndex = start?.let { ordered.indexOf(it).coerceAtLeast(0) } ?: 0,
+                initialShuffle = shuffle,
+                collectionId = origin,
+                items = songs.map { it.toMediaItem() },
+                startIndex = start?.let { songs.indexOf(it).coerceAtLeast(0) } ?: if (shuffle) songs.indices.random() else 0,
             ),
         )
     }
@@ -93,9 +100,10 @@ fun LibraryGenreScreen(navController: NavController) {
         lazyListState = listState,
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
             .union(WindowInsets.ime).asPaddingValues(),
-        isPlaying = isThisQueue && isPlaying.value,
-        onPlayClick = { if (isThisQueue) playerConnection.togglePlayPause() else play(null, shuffle = false) },
-        onShuffleClick = { play(null, shuffle = true) },
+        isPlaying = controlsCurrent && isPlaying.value,
+        onPlayClick = { if (controlsCurrent) playerConnection.togglePlayPause() else play(null, shuffle = selectedShuffle) },
+        shuffleSelected = selectedShuffle,
+        onShuffleClick = { selectedShuffle = !selectedShuffle },
         query = query,
         onQueryChange = { query = it },
         searchPlaceholder = stringResource(R.string.lib_genre_search),

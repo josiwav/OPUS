@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.styles
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -104,7 +105,7 @@ private fun RowScope.NextCard(block: SkinBlock.BottomBar, context: SkinContext, 
             if (next?.artworkUri != null) {
                 AsyncImage(
                     model = next.artworkUri, contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(36.dp).clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)),
+                    modifier = Modifier.size(36.dp).homeArtwork(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)),
                 )
                 Spacer(Modifier.width(10.dp))
             }

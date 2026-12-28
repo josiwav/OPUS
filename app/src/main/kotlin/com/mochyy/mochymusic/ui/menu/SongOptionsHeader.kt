@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.models.artistCreditText
 
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +36,7 @@ internal fun SongOptionsHeader(song: MediaMetadata) {
             model = song.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)),
+            modifier = Modifier.size(52.dp).homeArtwork(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)),
         )
         Column(Modifier.weight(1f)) {
             Text(song.title, color = OpusForeground, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

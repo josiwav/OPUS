@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.artistArtworkOpacity
 import com.mochyy.mochymusic.ui.component.rememberArtistArtworkScroll
 import com.mochyy.mochymusic.utils.rememberArtistPortrait
@@ -1173,9 +1174,12 @@ private fun BackPill(
     val actionFill = OpusPanel
     val actionTint = opusColor(Color.White, Color(0xFF0B0F1A))
     val density = LocalDensity.current
-    // the round one is a true capsule, ends fully rounded like the Library's search field
-    val pillShape = if (round) RoundedCornerShape(50) else RoundedCornerShape(17.dp)
     val miniShape = if (round) CircleShape else TrackShape
+    // Radius of the rendered 37dp thumbnail, clamped as Compose clamps it, plus the inset.
+    val miniSide = 37.dp
+    val pillShape = if (round) CircleShape else RoundedCornerShape(
+        backPillCorner(miniShape, density, miniSide, 47.dp)
+    )
     val liquid = LocalLiquidMode.current != MiniLens.Frost && glassState.backdropReady
 
     Box(
@@ -1241,7 +1245,8 @@ private fun BackPill(
                     shape = miniShape
                     clip = true
                 }
-                .size(37.dp)
+                .size(miniSide)
+                .homeArtwork(miniShape)
                 .clickable(onClick = onMiniCoverClick)
             if (cover != null) {
                 cover(miniModifier)
@@ -1347,9 +1352,8 @@ fun PlaylistHeader(
                             .size(playlistClassicCoverSize(presentation))
                             .then(if (presentation != CollectionPresentation.Existing) {
                                 Modifier.opusCardShadow(shape, radius = 9.dp, offset = 4.dp, opacity = 0.16f)
-                                    .border(1.dp, OpusForeground.copy(alpha = 0.12f), shape)
                             } else Modifier)
-                            .clip(shape)
+                            .homeArtwork(shape)
                             .background(if (presentation == CollectionPresentation.Liked) Color.Transparent else BoneColor),
                     ) {
                         framedCover(Modifier.fillMaxSize())
@@ -2244,3 +2248,14 @@ internal fun Modifier.artworkEdgeFade(continuous: Boolean = false, strength: () 
                 )
             }
         }
+
+internal fun backPillCorner(
+    image: androidx.compose.foundation.shape.CornerBasedShape,
+    density: androidx.compose.ui.unit.Density,
+    side: Dp,
+    height: Dp,
+): Dp = with(density) {
+    val size = androidx.compose.ui.geometry.Size(side.toPx(), side.toPx())
+    val corner = image.topStart.toPx(size, this).toDp().coerceIn(0.dp, side / 2)
+    corner + (height - side) / 2
+}

@@ -142,6 +142,9 @@ internal fun topResultActive(item: YTItem, ids: Set<String>, queue: QueueState, 
     }
 }
 
+internal fun repeatsTopHeading(hasCard: Boolean, hasPreviousSection: Boolean, label: Int): Boolean =
+    hasCard && !hasPreviousSection && label == R.string.search_top_results
+
 // Provider section titles can use the service language, independently of the OPUS locale.
 @androidx.annotation.StringRes
 internal fun resultSectionLabel(title: String, items: List<YTItem>): Int = when (title.trim().lowercase()) {
@@ -356,10 +359,12 @@ fun OnlineSearchResult(
                             if (rows.isNotEmpty()) {
                                 // a row's own rule already closes the previous section
                                 val ruleAbove = !renderedSection && top == null
+                                val label = resultSectionLabel(section.title, section.items)
+                                val repeated = repeatsTopHeading(top != null, renderedSection, label)
                                 renderedSection = true
-                                item(key = "summary_header_${index}_${section.title}") {
+                                if (!repeated) item(key = "summary_header_${index}_${section.title}") {
                                     SearchSectionHeader(
-                                        title = stringResource(resultSectionLabel(section.title, section.items)),
+                                        title = stringResource(label),
                                         ruleAbove = ruleAbove,
                                     )
                                 }

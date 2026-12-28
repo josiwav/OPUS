@@ -375,6 +375,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
             },
         ) {
             SearchField(
+                fieldShape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape,
                 value = query,
                 onValueChange = { query = it },
                 onSearch = {},

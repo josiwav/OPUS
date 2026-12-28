@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -159,7 +160,7 @@ private fun GenreTile(genre: LocalGenre, modifier: Modifier, wide: Boolean, onOp
         modifier
             .heightIn(min = if (wide) 82.dp else 101.dp)
             .opusCardShadow(RoundedCornerShape(15.dp))
-            .clip(RoundedCornerShape(15.dp))
+            .homeArtwork(RoundedCornerShape(15.dp))
             .background(Color(0xFF242428))
             .border(1.dp, LibraryCardBorder, RoundedCornerShape(15.dp))
             .combinedClickable(onClick = onOpen, onLongClick = onOpen),

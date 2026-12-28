@@ -244,16 +244,6 @@ private enum class HeaderStage { Collapsed, Pulling, Expanding, Expanded, Scanni
 fun ProfileScreen(navController: NavController) {
     val pageBackground = OpusBackground
     val expandedBackground = opusColor(StoryDark, OpusPanel)
-    val liked = com.mochyy.mochymusic.ui.component.rememberLikedCoverColors()
-    val headerTint = lerp(com.mochyy.mochymusic.ui.component.LikedCoverColors.theme(liked),
-        com.mochyy.mochymusic.ui.theme.OpusAccentForeground, 0.12f)
-    val headerTopColor = lerp(pageBackground, headerTint, 0.44f)
-    val headerMidColor = lerp(pageBackground, headerTint, 0.21f)
-    val headerGradient = Brush.verticalGradient(
-        0f to headerTopColor,
-        0.52f to headerMidColor,
-        1f to pageBackground,
-    )
     val context = LocalContext.current
     val database = LocalDatabase.current
     val density = LocalDensity.current
@@ -302,6 +292,16 @@ fun ProfileScreen(navController: NavController) {
     val joinedDate = if (joinedEpochDay >= 0L) LocalDate.ofEpochDay(joinedEpochDay) else LocalDate.now()
     val joinedText = stringResource(R.string.profile_joined_at, joinedDate.format(DateLong))
     val photo: Any? = profilePicUri.takeIf { it.isNotBlank() }?.let { if (it.contains("://")) it else "file://$it" }
+
+    val portraitTone by com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor(photo as? String)
+    val headerTint = portraitTone ?: com.mochyy.mochymusic.ui.theme.OpusPanel
+    val headerTopColor = lerp(pageBackground, headerTint, 0.44f)
+    val headerMidColor = lerp(pageBackground, headerTint, 0.21f)
+    val headerGradient = Brush.verticalGradient(
+        0f to headerTopColor,
+        0.52f to headerMidColor,
+        1f to pageBackground,
+    )
 
     // keep the morphing card's look current if Edit Profile changes the active profile while the sheet is open
     LaunchedEffect(profileSheet.isOpen, accountName, photo, cardNumber, joinedText) {
@@ -512,7 +512,7 @@ fun ProfileScreen(navController: NavController) {
             val cardH = cardW / OpusCredentialAspect
             val coverH = cardW / ProfileCoverAspect
             val avatarSize = with(density) { (cardW.toDp() * 0.246f).coerceAtMost(94.dp) }
-            val coverSectionHeight = coverH + with(density) { (126.dp * fontScale.coerceAtLeast(1f)).toPx() }
+            val coverSectionHeight = with(density) { (avatarSize + 146.dp * fontScale.coerceAtLeast(1f)).toPx() }
             androidx.compose.runtime.SideEffect {
                 collapsedCoverHeight = coverSectionHeight
                 collapsedTextureHeight = coverH
@@ -716,11 +716,9 @@ fun ProfileScreen(navController: NavController) {
                             if (showCover) {
                                 ProfileCover(
                                     username = accountName,
-                                    greeting = stringResource(MochyGreeting.currentRes),
                                     photo = photo,
                                     joinedText = joinedText,
                                     cardNumber = cardNumber,
-                                    coverHeight = with(density) { coverH.toDp() },
                                     avatarSize = avatarSize,
                                     anchors = profile.card,
                                     partsAlpha = { if (profile.coversCard) 0f else 1f },
@@ -860,13 +858,6 @@ fun ProfileScreen(navController: NavController) {
                     ) {
                         if (landscape) {
                             Spacer(Modifier.height(statusBarTop + 30.dp))
-                            Text(
-                                text = stringResource(R.string.profile_greeting_format, stringResource(MochyGreeting.currentRes), accountName.ifBlank { stringResource(R.string.profile_greeting_fallback) }),
-                                style = PageTitle,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.graphicsLayer { alpha = 1f - collapseProgress },
-                            )
                         }
                         Spacer(Modifier.height(12.dp))
                         ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })

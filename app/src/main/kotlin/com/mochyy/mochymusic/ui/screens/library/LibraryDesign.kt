@@ -10,6 +10,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.ui.component.containerTransformSource
@@ -137,7 +138,7 @@ fun LibraryGridArtwork(
 ) {
     Box(
         modifier = modifier
-            .clip(if (round) CircleShape else RoundedCornerShape(corner))
+            .homeArtwork(if (round) CircleShape else RoundedCornerShape(corner))
             .background(SearchColors.TileHigh),
         contentAlignment = Alignment.Center,
     ) {
@@ -181,7 +182,7 @@ fun LibraryPinnedTile(
         modifier = modifier
             .aspectRatio(1f)
             .containerTransformSource(key = sharedElementKey, cornerRadius = 18.dp, coverUrl = thumbnailUrl)
-            .clip(RoundedCornerShape(18.dp))
+            .homeArtwork(RoundedCornerShape(18.dp))
             .background(SearchColors.TileHigh)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -259,7 +260,7 @@ private fun LibraryCoverStack(
             .size(tile)
             .graphicsLayer { rotationZ = if (round) 0f else 7f }
         if (front != null) {
-            front(frontModifier.clip(if (round) CircleShape else RoundedCornerShape(corner)))
+            front(frontModifier.homeArtwork(if (round) CircleShape else RoundedCornerShape(corner)))
         } else {
             Box(modifier = frontModifier) {
                 LibraryGridArtwork(url = shown[0], corner = corner, round = round, modifier = Modifier.fillMaxSize())

@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.liquidGlassRim
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
 import com.mochyy.mochymusic.ui.component.TopFadeBlur
@@ -622,7 +623,7 @@ private fun ReleaseCard(
                             cornerRadius = 9.dp,
                             coverUrl = release.thumbnailUrl,
                         )
-                        .clip(TrackShape)
+                        .homeArtwork(TrackShape)
                         .background(BoneColor)
                 ) {
                     AsyncImage(

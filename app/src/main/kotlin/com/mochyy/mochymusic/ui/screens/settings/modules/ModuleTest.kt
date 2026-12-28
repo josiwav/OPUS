@@ -145,7 +145,7 @@ private fun SearchPill(query: String, searching: Boolean, onChange: (String) -> 
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(50))
+            .clip(com.mochyy.mochymusic.ui.screens.search.SearchCardShape)
             .background(PageCardColor)
             .padding(horizontal = 18.dp, vertical = 12.dp),
     ) {

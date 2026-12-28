@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.models.displayArtists
@@ -994,7 +995,7 @@ fun LocalPlaylistScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .aspectRatio(1f)
-                                            .clip(RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius))
+                                            .homeArtwork(RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius))
                                             .background(BoneColor)
                                     ) {
                                         val thumbUrl = related.playlist.thumbnailUrl ?: related.thumbnails.firstOrNull()

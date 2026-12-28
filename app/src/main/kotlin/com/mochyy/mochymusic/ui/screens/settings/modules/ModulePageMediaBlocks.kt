@@ -368,7 +368,7 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (block.searchable) {
             SettingsBlockSurface(
-                corner = 18.dp,
+                corner = com.mochyy.mochymusic.ui.screens.search.SearchCardRadius,
                 glass = glass,
                 glassRadius = block.glass,
                 modifier = Modifier.fillMaxWidth(),
@@ -1151,7 +1151,7 @@ internal fun PageSearchBarBlock(block: PageBlock.SearchBar, page: PageContext, g
         }
     }
     SettingsBlockSurface(
-        corner = block.corner,
+        corner = com.mochyy.mochymusic.ui.screens.search.SearchCardRadius,
         glass = glass,
         glassRadius = block.glass,
         modifier = Modifier.fillMaxWidth(),

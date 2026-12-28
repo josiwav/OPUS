@@ -150,7 +150,7 @@ internal fun LibraryPlaylistsPage(navController: NavController) {
         },
         navController = navController,
         initiallyGrid = true,
-        tileMenu = true,
+        playlistTiles = true,
         addedAt = { it.playlist.bookmarkedAt ?: it.playlist.createdAt },
         headerActions = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

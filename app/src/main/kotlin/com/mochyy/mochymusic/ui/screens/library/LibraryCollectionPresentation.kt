@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
+import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.component.detail.CollectionBackdrop
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -84,8 +86,10 @@ internal fun LibraryCollectionSearchButton(onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(34.dp).clip(CircleShape)
-            .background(opusColor(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.68f)))
-            .border(1.dp, OpusForeground.copy(alpha = 0.09f), CircleShape)
+            .controlGlass(
+                Modifier.background(opusColor(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.68f)))
+                    .border(1.dp, OpusForeground.copy(alpha = 0.09f), CircleShape)
+            )
             .clickable(onClick = onClick),
     ) {
         Icon(
@@ -102,10 +106,9 @@ internal fun LibraryFeaturedCollection(
     onOpen: () -> Unit,
     onMenu: () -> Unit,
 ) {
-    val playlist = design == LibraryCollectionDesign.Playlists
     val shape = RoundedCornerShape(16.dp)
     val fallback = libraryCollectionAccent(design)
-    val artwork = if (playlist) entry.thumbnailUrl else rememberArtistPortrait(entry.id, entry.title, entry.thumbnailUrl)
+    val artwork = rememberArtistPortrait(entry.id, entry.title, entry.thumbnailUrl)
     val artworkTone by rememberCoverThemeColor(artwork)
     val tint = artworkTone ?: fallback
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 14.dp)) {
@@ -117,32 +120,10 @@ internal fun LibraryFeaturedCollection(
                 .combinedClickable(interactionSource = null, indication = HomeCardHighlight, onClick = onOpen, onLongClick = onMenu),
             contentAlignment = Alignment.Center,
         ) {
-            if (playlist) {
-                Box(
-                    Modifier.fillMaxSize().padding(vertical = 14.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    LibraryFeatureArtwork(
-                        url = artwork,
-                        entry = entry,
-                        modifier = Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true),
-                    )
-                }
-                Box(
-                    Modifier.align(Alignment.TopEnd).padding(10.dp).size(36.dp).clip(CircleShape)
-                        .background(Color(0xC9181315)).border(1.dp, Color.White.copy(alpha = 0.19f), CircleShape)
-                        .clickable(onClick = onMenu),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(painterResource(R.drawable.podium_more), stringResource(R.string.more_options),
-                        tint = Color.White, modifier = Modifier.size(18.dp))
-                }
-            } else {
-                AsyncImage(
-                    model = artwork?.resize(680, 460), contentDescription = null,
-                    contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
-                )
-            }
+            AsyncImage(
+                model = artwork?.resize(680, 460), contentDescription = null,
+                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
+            )
         }
         Row(
             Modifier.fillMaxWidth().combinedClickable(onClick = onOpen, onLongClick = onMenu).padding(vertical = 9.dp),
@@ -150,7 +131,6 @@ internal fun LibraryFeaturedCollection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             LibraryFeatureCaption(entry, Modifier.weight(1f))
-            if (playlist) LibraryFeatureArrow(tint = fallback)
         }
         HorizontalDivider(color = OpusForeground.copy(alpha = 0.11f))
     }
@@ -233,8 +213,7 @@ private fun LibraryFeatureArtwork(entry: CollectionEntry, url: String?, modifier
     val shared = entry.sharedElementKey?.let { Modifier.containerTransformSource(it, cornerRadius = 9.dp) } ?: Modifier
     Box(
         modifier.then(shared).opusCardShadow(shape, radius = 7.dp, offset = 4.dp, opacity = 0.15f)
-            .clip(shape).background(OpusForeground.copy(alpha = 0.08f))
-            .border(1.dp, OpusForeground.copy(alpha = 0.10f), shape),
+            .homeArtwork(shape).background(OpusForeground.copy(alpha = 0.08f)),
         contentAlignment = Alignment.Center,
     ) {
         if (url.isNullOrBlank()) {
@@ -259,17 +238,6 @@ private fun LibraryFeatureCaption(entry: CollectionEntry, modifier: Modifier = M
             Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = LocalCollectionText.current?.secondary ?: OpusSecondaryForeground,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-    }
-}
-
-@Composable
-private fun LibraryFeatureArrow(tint: Color) {
-    Box(
-        Modifier.size(28.dp).clip(CircleShape).background(tint.copy(alpha = 0.08f))
-            .border(1.dp, OpusForeground.copy(alpha = 0.13f), CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(R.drawable.podium_chevron_right), null, tint = OpusForeground, modifier = Modifier.size(13.dp))
     }
 }
 

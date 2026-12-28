@@ -197,7 +197,7 @@ private fun SectionChevron() {
     )
 }
 
-/** square (or round, for artists) cover with two lines under it. no outline, on purpose. */
+/** square (or round, for artists) cover with two lines under it. */
 @Composable
 fun HomeCoverCard(
     title: String,
@@ -238,7 +238,7 @@ fun HomeCoverCard(
             modifier = Modifier
                 .size(size)
                 .homeSharedElement(sharedElementKey, coverUrl = thumbnailUrl)
-                .homeArtwork(shape)
+                .then(if (cover == null) Modifier.clip(shape) else Modifier.homeArtwork(shape))
                 .background(BoneColor),
         ) {
             if (cover != null) {
@@ -448,7 +448,7 @@ fun HomeTrackRow(
         Box(
             modifier = coverModifier
                 .size(coverSize)
-                .homeArtwork(coverShape)
+                .clip(coverShape)
                 .background(BoneColor),
         ) {
             ItemThumbnail(
@@ -572,7 +572,7 @@ fun HomeHopInCard(
             modifier = Modifier
                 .size(HopInCardHeight)
                 .homeSharedElement(sharedElementKey, coverUrl = thumbnailUrl)
-                .homeArtwork(shape)
+                .then(if (cover == null) Modifier.clip(shape) else Modifier.homeArtwork(shape))
                 .background(BoneColor),
         ) {
             if (cover != null) {

@@ -123,8 +123,11 @@ internal fun SongMenuGroup(items: List<Material3MenuItemData>) {
 }
 
 @Composable
-internal fun SongMenuPlaybackControls(onDismiss: () -> Unit, onEqualizer: (() -> Unit)?) {
-    val open = com.mochyy.mochymusic.ui.component.rememberMenuOverlay()
+internal fun SongMenuPlaybackControls(
+    onDismiss: () -> Unit,
+    open: (@Composable (() -> Unit) -> Unit) -> Unit = com.mochyy.mochymusic.ui.component.rememberMenuOverlay(),
+    onEqualizer: (() -> Unit)?,
+) {
     PlayerMenuGroup {
         DeviceVolumeRow()
         PlayerMenuDivider()

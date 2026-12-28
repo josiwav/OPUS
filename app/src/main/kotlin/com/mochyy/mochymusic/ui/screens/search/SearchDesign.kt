@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
 import com.mochyy.mochymusic.ui.component.controlGlass
@@ -96,8 +97,8 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 val SearchHorizontalPadding = 24.dp
 
 val SearchFieldHeight = 48.dp
-internal val SearchCardShape
-    get() = RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius.coerceIn(0.dp, 16.dp))
+internal val SearchCardRadius get() = com.mochyy.mochymusic.ui.component.HomeCardCornerRadius.coerceIn(0.dp, 16.dp)
+internal val SearchCardShape get() = RoundedCornerShape(SearchCardRadius)
 
 val AvatarSize = 36.dp
 
@@ -726,11 +727,13 @@ fun SearchCategoryRow(
     segmented: Boolean = false,
 ) {
     if (segmented) {
-        val shape = RoundedCornerShape(11.dp)
+        val radius = 11.dp
+        val inset = 3.dp
+        val shape = RoundedCornerShape(radius)
         BoxWithConstraints(
             modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding)
                 .clip(shape).background(opusColor(Color(0xFF242427), Color(0xFFE8E9EE)))
-                .border(1.dp, SearchColors.Primary.copy(alpha = 0.09f), shape).padding(3.dp),
+                .border(1.dp, SearchColors.Primary.copy(alpha = 0.09f), shape).padding(inset),
         ) {
             val minimum = maxWidth / categories.size.coerceIn(1, 5)
             val state = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -741,7 +744,7 @@ fun SearchCategoryRow(
             LazyRow(state = state, verticalAlignment = Alignment.CenterVertically) {
                 itemsIndexed(categories) { index, label ->
                     val selected = selectedIndex == index
-                    val segment = RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)
+                    val segment = RoundedCornerShape(radius - inset)
                     Box(
                         Modifier.widthIn(min = minimum).heightIn(min = 36.dp).clip(segment)
                             .background(if (selected) opusColor(Color(0xFF3C3C41), Color.White) else Color.Transparent)
@@ -884,7 +887,7 @@ fun SearchArtwork(
                 cornerRadius = if (circle) size / 2 else corner,
                 coverUrl = url,
             )
-            .clip(if (circle) CircleShape else RoundedCornerShape(corner))
+            .homeArtwork(if (circle) CircleShape else RoundedCornerShape(corner))
             .background(SearchColors.TileHigh),
         contentAlignment = Alignment.Center,
     ) {

@@ -9,6 +9,7 @@ import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.media.AudioManager
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -74,6 +75,9 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val playerConnection = LocalPlayerConnection.current
     val service = playerConnection?.service
+    val artwork = playerConnection?.mediaMetadata?.collectAsState()?.value?.thumbnailUrl
+    val tone by com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor(artwork)
+    val accent = androidx.compose.ui.graphics.lerp(tone ?: OpusForeground, OpusForeground, 0.38f)
     val audioManager =
         remember {
             context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
@@ -118,45 +122,16 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
                     .padding(horizontal = 20.dp)
                     .padding(top = 10.dp, bottom = 28.dp),
         ) {
-            SectionLabel(stringResource(R.string.ps_device_change_playback))
-
-            if (isCasting) {
-                VolumeCard(
-                    icon = R.drawable.podium_volume_up,
-                    title = castingTo ?: stringResource(R.string.ps_device_cast_device),
-                    value = castVolume,
-                    onValueChange = { next -> cast?.setVolume(next) },
-                )
-            } else {
-                VolumeCard(
-                    icon = R.drawable.podium_volume_up,
-                    title = android.os.Build.MODEL ?: stringResource(R.string.ps_device_this_device),
-                    value = deviceVolume.floatValue,
-                    onValueChange = { next ->
-                        deviceVolume.floatValue = next
-                        audioManager.setStreamVolume(
-                            AudioManager.STREAM_MUSIC,
-                            (next * maxVolume).toInt(),
-                            0,
-                        )
-                    },
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                VolumeCard(
-                    icon = R.drawable.podium_note,
-                    title = stringResource(R.string.ps_device_music_volume),
-                    value = musicVolume,
-                    onValueChange = { next -> service?.playerVolume?.value = next },
-                )
-            }
-
+            Text(
+                stringResource(R.string.ps_device_change_playback),
+                fontSize = 26.sp, fontWeight = FontWeight.Bold, color = OpusForeground,
+            )
             Spacer(modifier = Modifier.height(22.dp))
             SectionLabel(stringResource(R.string.ps_device_play_on))
 
             Column(modifier = Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DeviceRow(
+                    accent = accent,
                     label = stringResource(R.string.ps_device_automatic),
                     detail = stringResource(R.string.ps_device_automatic_desc),
                     icon = Icons.Rounded.AutoMode,
@@ -168,6 +143,7 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
                 )
                 devices.forEach { device ->
                     DeviceRow(
+                        accent = accent,
                         label = deviceLabel(device),
                         detail = deviceDetail(device, device.id == routedId),
                         icon = device.kind.icon(),
@@ -187,6 +163,7 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (isCasting) {
                         DeviceRow(
+                            accent = accent,
                             label = castingTo ?: stringResource(R.string.ps_device_cast_device),
                             detail = stringResource(R.string.ps_device_casting_here),
                             icon = Icons.Rounded.CastConnected,
@@ -197,6 +174,7 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
                     castTargets.filter { it.name != castingTo }.forEach { target ->
                         val connecting = isConnecting && tappedTarget == target.id
                         DeviceRow(
+                            accent = accent,
                             label = target.name,
                             detail =
                                 if (connecting) {
@@ -215,8 +193,45 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
                 }
             }
 
+            Spacer(modifier = Modifier.height(22.dp))
+            if (isCasting) {
+                VolumeCard(
+                    accent = accent,
+                    icon = R.drawable.podium_volume_up,
+                    title = castingTo ?: stringResource(R.string.ps_device_cast_device),
+                    value = castVolume,
+                    onValueChange = { next -> cast?.setVolume(next) },
+                )
+            } else {
+                VolumeCard(
+                    accent = accent,
+                    icon = R.drawable.podium_volume_up,
+                    title = android.os.Build.MODEL ?: stringResource(R.string.ps_device_this_device),
+                    value = deviceVolume.floatValue,
+                    onValueChange = { next ->
+                        deviceVolume.floatValue = next
+                        audioManager.setStreamVolume(
+                            AudioManager.STREAM_MUSIC,
+                            (next * maxVolume).toInt(),
+                            0,
+                        )
+                    },
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                VolumeCard(
+                    accent = accent,
+                    icon = R.drawable.podium_note,
+                    title = stringResource(R.string.ps_device_music_volume),
+                    value = musicVolume,
+                    onValueChange = { next -> service?.playerVolume?.value = next },
+                )
+            }
+
             Spacer(modifier = Modifier.height(8.dp))
             DeviceRow(
+                accent = accent,
                 label = stringResource(R.string.ps_device_pair_new),
                 detail = stringResource(R.string.ps_device_opens_bluetooth),
                 icon = Icons.Rounded.SettingsBluetooth,
@@ -284,8 +299,8 @@ private fun AudioOutputs.Kind.icon(): ImageVector =
 private fun SectionLabel(text: String) {
     Text(
         text = text,
-        color = OpusSecondaryForeground,
-        fontSize = 13.sp,
+        color = OpusForeground,
+        fontSize = 18.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(bottom = 10.dp),
     )
@@ -293,6 +308,7 @@ private fun SectionLabel(text: String) {
 
 @Composable
 private fun VolumeCard(
+    accent: Color,
     icon: Int,
     title: String,
     value: Float,
@@ -303,11 +319,11 @@ private fun VolumeCard(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(MenuRowSurface)
+                .background(androidx.compose.ui.graphics.lerp(MenuRowSurface, accent, 0.055f))
                 .padding(horizontal = 14.dp, vertical = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SheetIcon(icon, tint = OpusForeground)
+            SheetIcon(icon, tint = accent)
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = title,
@@ -330,6 +346,9 @@ private fun VolumeCard(
                 modifier = Modifier.size(16.dp),
             )
             LineSlider(
+                activeColor = accent,
+                trackHeight = 10.dp,
+                thumbVisible = false,
                 value = value,
                 onValueChange = onValueChange,
                 modifier = Modifier.weight(1f),
@@ -346,6 +365,7 @@ private fun VolumeCard(
 
 @Composable
 private fun DeviceRow(
+    accent: Color,
     label: String,
     detail: String?,
     icon: ImageVector,
@@ -353,6 +373,7 @@ private fun DeviceRow(
     selected: Boolean = false,
     playing: Boolean = false,
 ) {
+    val highlighted = selected || playing
     val checkAlpha by animateFloatAsState(if (selected) 1f else 0f, label = "deviceCheck")
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -360,14 +381,20 @@ private fun DeviceRow(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(if (selected || playing) OpusForeground.copy(alpha = 0.10f) else MenuRowSurface)
+                .background(androidx.compose.ui.graphics.lerp(MenuRowSurface, accent, if (highlighted) 0.14f else 0.035f))
+                .then(if (highlighted) Modifier.border(1.dp, accent.copy(alpha = 0.8f), RoundedCornerShape(16.dp)) else Modifier)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = RemoteFocus,
                     onClick = onClick,
                 ).padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = OpusForeground, modifier = Modifier.size(22.dp))
+        Box(
+            Modifier.size(38.dp).background(accent.copy(alpha = if (highlighted) 0.18f else 0.08f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, tint = if (highlighted) accent else OpusForeground, modifier = Modifier.size(21.dp))
+        }
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -383,7 +410,7 @@ private fun DeviceRow(
                 // a dac's line (kind, rates, bit depth, passthrough) runs long: it wraps instead of losing its end
                 Text(
                     text = detail,
-                    color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+                    color = if (highlighted) accent else OpusSecondaryForeground,
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
                 )
@@ -394,11 +421,9 @@ private fun DeviceRow(
             modifier =
                 Modifier
                     .size(22.dp)
-                    .graphicsLayer { alpha = checkAlpha }
-                    .clip(CircleShape)
-                    .background(OpusForeground),
+                    .graphicsLayer { alpha = checkAlpha },
         ) {
-            Icon(Icons.Rounded.Check, contentDescription = null, tint = OpusBackground, modifier = Modifier.size(15.dp))
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = accent, modifier = Modifier.size(21.dp))
         }
     }
 }

@@ -236,6 +236,7 @@ fun LyricsScreen(
     onCoverBackdrop: Boolean = false,
 
     modifier: Modifier = Modifier,
+    headerVisible: Boolean = true,
     header: (@Composable ((() -> Unit)?) -> Unit)? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
@@ -554,12 +555,21 @@ fun LyricsScreen(
                 modifier = Modifier.padding(horizontal = LyricsHeaderArtX),
                 color = OpusForeground.copy(alpha = 0.22f),
             )
-            if (provider != null) {
+            // Fade only the repeated header. LyricsSourceFooter keeps the provider and submitter links.
+            if (provider != null) androidx.compose.runtime.key(mediaMetadata?.id, provider, headerVisible) {
+                val opacity = remember { androidx.compose.animation.core.Animatable(1f) }
+                LaunchedEffect(Unit) {
+                    if (headerVisible) {
+                        kotlinx.coroutines.delay(5_000)
+                        opacity.animateTo(0f, androidx.compose.animation.core.tween(420))
+                    }
+                }
                 Text(
                     text = stringResource(R.string.opus_lyrics_credit, lyricsSourceName(provider)),
                     color = OpusForeground.copy(alpha = 0.7f),
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(start = LyricsHeaderArtX, top = 6.dp, bottom = 8.dp),
+                    modifier = Modifier.graphicsLayer { alpha = opacity.value }
+                        .padding(start = LyricsHeaderArtX, top = 6.dp, bottom = 8.dp),
                 )
             }
         }

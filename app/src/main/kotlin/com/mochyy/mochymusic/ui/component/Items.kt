@@ -1217,7 +1217,7 @@ fun ItemThumbnail(
         modifier = modifier
             .fillMaxSize()
             .aspectRatio(thumbnailRatio)
-            .clip(shape)
+            .homeArtwork(shape)
     ) {
         if (albumIndex == null) {
             // the box above already clips to the shape, a second clip here was just one more layer per cover
@@ -1285,7 +1285,7 @@ fun LocalThumbnail(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .aspectRatio(thumbnailRatio)
-            .clip(shape)
+            .homeArtwork(shape)
     ) {
         AsyncImage(
             model = rememberThumbnailRequest(thumbnailUrl, imageSizePx),
@@ -1386,7 +1386,7 @@ fun PlaylistThumbnail(
             contentAlignment = Alignment.Center,
             modifier = modifier
                 .size(size)
-                .clip(shape)
+                .homeArtwork(shape)
                 .background(MaterialTheme.colorScheme.surfaceContainer)
         ) {
             placeHolder()
@@ -1399,12 +1399,12 @@ fun PlaylistThumbnail(
             error = painterResource(R.drawable.podium_queue),
             modifier = modifier
                 .size(size)
-                .clip(shape)
+                .homeArtwork(shape)
         )
         else -> Box(
             modifier = modifier
                 .size(size)
-                .clip(shape)
+                .homeArtwork(shape)
         ) {
             PlaylistQuadAlignments.fastForEachIndexed { index, alignment ->
                 AsyncImage(
@@ -1578,6 +1578,6 @@ fun LikedSongsThumbnail(
     LikedCover(
         modifier = modifier
             .size(size)
-            .clip(shape),
+            .homeArtwork(shape),
     )
 }

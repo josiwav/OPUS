@@ -139,7 +139,7 @@ internal fun AppLanguagePicker(
                 }),
             )
         } else Row(verticalAlignment = Alignment.CenterVertically) {
-            SheetSearchField(query, { query = it }, stringResource(R.string.app_language_search), Modifier.weight(1f))
+            SheetSearchField(query, { query = it }, stringResource(R.string.app_language_search), Modifier.weight(1f), settingsSearch = true)
             if (query.isNotEmpty()) {
                 IconButton(onClick = { query = "" }) {
                     Icon(painterResource(R.drawable.close), stringResource(R.string.settings_clear_search), tint = MaterialTheme.colorScheme.onSurface)

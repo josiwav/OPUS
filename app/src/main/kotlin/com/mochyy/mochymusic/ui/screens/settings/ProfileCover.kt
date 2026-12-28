@@ -51,11 +51,9 @@ internal const val ProfileCoverAspect = 2.775f
 @Composable
 internal fun ProfileCover(
     username: String,
-    greeting: String,
     photo: Any?,
     joinedText: String,
     cardNumber: String,
-    coverHeight: Dp,
     avatarSize: Dp,
     anchors: IdCardAnchors,
     partsAlpha: () -> Float,
@@ -67,20 +65,8 @@ internal fun ProfileCover(
     val avatarRim = MaterialTheme.colorScheme.outline
     Box(Modifier.fillMaxSize().onPlaced { anchors.root = it }) {
         Box(
-            Modifier.fillMaxWidth().heightIn(min = coverHeight, max = coverHeight)
-                .padding(start = 18.dp, end = 16.dp, bottom = avatarSize * 0.34f),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Text(
-                greeting, color = OpusForeground, fontFamily = InterFontFamily, fontSize = 32.sp,
-                lineHeight = 35.sp, fontWeight = FontWeight.Bold, maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.graphicsLayer { alpha = partsAlpha() },
-            )
-        }
-        Box(
             Modifier
-                .offset(x = avatarSize * 0.10f, y = coverHeight - avatarSize * 0.36f)
+                .offset(x = 6.dp, y = 6.dp)
                 .size(avatarSize)
                 .onPlaced { anchors.photo = it }
                 .graphicsLayer { alpha = partsAlpha() }
@@ -116,7 +102,7 @@ internal fun ProfileCover(
         }
 
         Column(
-            Modifier.padding(start = avatarSize * 1.23f, top = coverHeight, end = 6.dp),
+            Modifier.padding(start = 6.dp, top = avatarSize + 16.dp, end = 6.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -142,7 +128,7 @@ internal fun ProfileCover(
         }
         val chip = MaterialTheme.colorScheme.surface
             Row(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth(.84f).padding(bottom = 8.dp),
+                Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp).fillMaxWidth(.90f),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

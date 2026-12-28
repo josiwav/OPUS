@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.ui.component.LocalMenuState
@@ -317,6 +318,7 @@ fun QueueScreen(
                     }
                 },
                 hasShadow = false,
+                glass = false,
                 modifier = Modifier.likeButtonTarget(likeBurst, LikeSlot.QUEUE),
             )
         }
@@ -462,6 +464,7 @@ fun QueueScreen(
                                             OpusPlayerAction(
                                                 icon = if (trackInfo.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
                                                 label = stringResource(if (trackInfo.liked) R.string.action_remove_like else R.string.action_like),
+                                                glass = false,
                                                 active = trackInfo.liked,
                                                 onClick = {
                                                     if (likeBurst != null) {
@@ -470,12 +473,12 @@ fun QueueScreen(
                                                 },
                                             )
                                             if (onOptions != null) {
-                                                OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), onOptions)
+                                                OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), onOptions, glass = false)
                                             }
                                         }
                                     } else if (!nowPlaying && navController != null) {
                                         {
-                                            OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), onClick = {
+                                            OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), glass = false, onClick = {
                                                 val item = playerConnection.queuedMediaItem(uid) ?: return@OpusPlayerAction
                                                 val metadata = item.metadata ?: return@OpusPlayerAction
                                                 val artists = metadata.artists.mapNotNull { artist ->
@@ -793,7 +796,7 @@ private fun QueueSongRow(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RowArtShape)
+                    .homeArtwork(RowArtShape)
                     .background(OpusForeground.copy(alpha = 0.10f))
                     .graphicsLayer { alpha = if (dimmed) 0.6f else 1f },
             )

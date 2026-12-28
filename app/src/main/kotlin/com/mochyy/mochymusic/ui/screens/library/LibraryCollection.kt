@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
+import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.utils.rememberArtistPortrait
 
 import androidx.compose.ui.platform.LocalConfiguration
@@ -143,7 +145,6 @@ internal fun <T> layoutOf(
     gridColumns: Int?,
     addedAt: (T) -> LocalDateTime?,
     locale: Locale,
-    featured: Boolean,
     topArtist: T?,
     secondsOf: ((T) -> Int)?,
 ): CollectionLayout<T> {
@@ -167,10 +168,7 @@ internal fun <T> layoutOf(
             .also { entries ->
                 val leader = topArtist?.takeIf { q.isEmpty() }?.let { it to toEntry(it) }
                 if (leader != null) rows += CollectionRow.Featured(leader.first, leader.second)
-                if (featured) {
-                    entries.firstOrNull()?.let { (item, entry) -> rows += CollectionRow.Featured(item, entry) }
-                }
-                entries.drop(if (featured) 1 else 0).filterNot { it.second.id == leader?.second?.id }.chunked(gridColumns).forEach { chunk ->
+                entries.filterNot { it.second.id == leader?.second?.id }.chunked(gridColumns).forEach { chunk ->
                     rows += CollectionRow.Tiles("t_${chunk.first().second.id}", chunk)
                 }
             }
@@ -210,7 +208,7 @@ fun <T> LibraryCollectionPage(
     addedAt: (T) -> LocalDateTime?,
     topArtist: T? = null,
     initiallyGrid: Boolean = true,
-    tileMenu: Boolean = false,
+    playlistTiles: Boolean = false,
     headerActions: (@Composable () -> Unit)? = null,
     roundCovers: Boolean = false,
     secondsOf: ((T) -> Int)? = null,
@@ -230,6 +228,7 @@ fun <T> LibraryCollectionPage(
     val gridColumns = when {
         !savedGrid -> null
         design == LibraryCollectionDesign.Albums -> 1
+        design == LibraryCollectionDesign.Playlists -> 3
         LocalConfiguration.current.screenWidthDp < 330 -> 2
         else -> 3
     }
@@ -246,7 +245,7 @@ fun <T> LibraryCollectionPage(
 
     val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, locale, design, topArtist) {
         value = withContext(Dispatchers.Default) {
-            layoutOf(items, toEntry, query.text, gridColumns, addedAt, locale, topArtist = topArtist, featured = design == LibraryCollectionDesign.Playlists, secondsOf = secondsOf)
+            layoutOf(items, toEntry, query.text, gridColumns, addedAt, locale, topArtist = topArtist, secondsOf = secondsOf)
         }
     }
 
@@ -374,7 +373,7 @@ fun <T> LibraryCollectionPage(
                             round = roundCovers,
                             onClick = { onOpen(item, shown.ordered) },
                             onLongClick = { onMenu(item) },
-                            showMenuButton = tileMenu,
+                            playlistTile = playlistTiles,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -405,7 +404,9 @@ internal fun listeningTime(totalSeconds: Int): String {
 private fun ViewSwitch(grid: Boolean, onChange: (Boolean) -> Unit, accent: Color) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.clip(RoundedCornerShape(9.dp)).background(OpusForeground.copy(alpha = 0.06f)).padding(3.dp),
+        modifier = Modifier.clip(RoundedCornerShape(9.dp))
+            .controlGlass(Modifier.background(OpusForeground.copy(alpha = 0.06f)), shape = RoundedCornerShape(9.dp))
+            .padding(3.dp),
     ) {
         ViewSwitchButton(R.drawable.grid_view, stringResource(R.string.lib_view_grid), selected = grid, accent = accent) { onChange(true) }
         ViewSwitchButton(R.drawable.list, stringResource(R.string.lib_view_list), selected = !grid, accent = accent) { onChange(false) }
@@ -432,7 +433,7 @@ private fun ViewSwitchButton(icon: Int, description: String, selected: Boolean, 
     }
 }
 
-// A square title card, with the options button when shown in the playlists grid.
+// A square title card, with options on long press.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun CollectionTile(
@@ -441,7 +442,7 @@ internal fun CollectionTile(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showMenuButton: Boolean = false,
+    playlistTile: Boolean = false,
 ) {
     val playback = com.mochyy.mochymusic.ui.component.rowPlayback(entry.songId, false, false)
     val shape = if (round) CircleShape else RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)
@@ -459,10 +460,10 @@ internal fun CollectionTile(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .then(entry.sharedElementKey?.let { Modifier.containerTransformSource(it, cornerRadius = 14.dp) } ?: Modifier)
-                .clip(shape)
+                .homeArtwork(shape)
                 .background(BoneColor),
         ) {
-            if (entry.thumbnailUrl == null && showMenuButton) {
+            if (entry.thumbnailUrl == null && playlistTile) {
                 Icon(
                     painterResource(R.drawable.podium_playlist_play),
                     contentDescription = null,
@@ -471,7 +472,7 @@ internal fun CollectionTile(
                 )
             } else {
                 AsyncImage(
-                    model = entry.thumbnailUrl?.resize(if (showMenuButton) 480 else 300, if (showMenuButton) 480 else 300),
+                    model = entry.thumbnailUrl?.resize(if (playlistTile) 480 else 300, if (playlistTile) 480 else 300),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
@@ -482,21 +483,7 @@ internal fun CollectionTile(
                     modifier = Modifier.matchParentSize(), isActive = playback.active, playWhenReady = playback.playing,
                 )
             }
-            if (showMenuButton) {
-                IconButton(onClick = onLongClick, modifier = Modifier.align(Alignment.TopEnd)) {
-                    Box(
-                        modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.72f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.podium_more),
-                            contentDescription = stringResource(R.string.more_options),
-                            tint = Color.White,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-            }
+
         }
         Spacer(Modifier.height(6.dp))
         Text(

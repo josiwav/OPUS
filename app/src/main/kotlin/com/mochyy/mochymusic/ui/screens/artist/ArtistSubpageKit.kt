@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import com.mochyy.mochymusic.ui.component.detail.CollectionText
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -288,7 +289,7 @@ internal fun SubpageVideoCell(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(14.dp))
+                .homeArtwork(RoundedCornerShape(14.dp))
                 .background(BoneColor)
         ) {
             AsyncImage(

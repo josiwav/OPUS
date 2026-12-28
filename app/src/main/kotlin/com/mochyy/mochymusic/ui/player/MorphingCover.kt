@@ -523,7 +523,7 @@ fun MorphingCover(
         val miniArtHeight = 48.dp * miniScale
         // 8dp in from the pill's edge, as from its top and bottom, so the cover lines up with the
         // nav bar's first tab highlight right under it
-        val miniArtX = pillFrame.start + 8.dp
+        val miniArtX = pillFrame.start + 12.dp
         val miniArtY = (miniHeight - miniArtHeight) / 2
 
         val miniPlaySize = 36.dp * miniScale
@@ -778,6 +778,7 @@ fun MorphingCover(
 
         // kept between frames: a new shape and a new colour filter each frame cost the layer more than they should
         val artShape = remember { AnimatedCornerShape() }
+        val artworkEdge = com.mochyy.mochymusic.ui.component.artworkEdgeColor()
         val pauseFilter = remember { SaturationFilterCache() }
         val targetPauseSaturation = if (isPlaying) 1.0f else 0.80f
         val animatedPauseSaturation by animateFloatAsState(
@@ -896,6 +897,23 @@ fun MorphingCover(
                         val base = lerp(ThumbnailCornerRadius, expandedRadius, coverGrowth(p, endpointsPx.growLate))
                         artShape.radius = lerp(base, LyricsHeaderCornerRadius, lyricsProgressProvider())
                         shape = artShape
+                    }
+                    .drawWithContent {
+                        drawContent()
+                        // Follow the moving outline without framing the full-bleed backdrop or the disc.
+                        val visible = if (coverStyle == PlayerCoverStyle.SQUARED) 1f
+                            else (1f - progressProvider()).coerceIn(0f, 1f)
+                        if (visible > 0f && size.minDimension > 2f) {
+                            val line = 1.dp.toPx().coerceAtMost(size.minDimension / 2)
+                            val radius = artShape.radius.toPx().coerceAtMost(size.minDimension / 2)
+                            drawRoundRect(
+                                color = artworkEdge, alpha = visible,
+                                topLeft = androidx.compose.ui.geometry.Offset(line / 2, line / 2),
+                                size = androidx.compose.ui.geometry.Size(size.width - line, size.height - line),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius((radius - line / 2).coerceAtLeast(0f)),
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(line),
+                            )
+                        }
                     }
                     .then(
 

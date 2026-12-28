@@ -1400,6 +1400,7 @@ private fun PlayerSheet(
             com.mochyy.mochymusic.ui.utils.OwnScope {
             if (lyricsPageMounted && sheetShowing) {
                 LyricsScreen(
+                    headerVisible = showLyrics,
                     onClose = { transition.close() },
                     screenHeight = screenHeight,
 
@@ -1639,7 +1640,11 @@ private fun PlayerSheet(
             ) {
                 Column(modifier = Modifier.offset(y = -controlsDrawShift)) {
                     if (flowCover != null) {
-                        OpusPlaybackInfo(Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 16.dp))
+                        OpusPlaybackInfo(
+                            Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 16.dp),
+                            onQueue = { transition.open(PlayerPage.QUEUE) },
+                            onEqualizer = openEqualizer,
+                        )
                     }
                     Spacer(modifier = Modifier.height(if (flowCover != null) opusMetadataGap else 20.dp))
 

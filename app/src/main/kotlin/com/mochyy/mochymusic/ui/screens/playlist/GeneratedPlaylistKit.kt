@@ -107,6 +107,7 @@ fun GeneratedPlaylistPage(
     onOpenSearch: (() -> Unit)? = null,
     onCloseSearch: (() -> Unit)? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
+    shuffleSelected: Boolean? = null,
     useLibraryHeaderBackdrop: Boolean = false,
     presentation: CollectionPresentation = CollectionPresentation.Existing,
     indexBackdrop: CollectionBackdrop? = null,
@@ -149,6 +150,7 @@ fun GeneratedPlaylistPage(
                 isPlaying = isPlaying,
                 onPlayClick = onPlayClick,
                 onShuffleClick = onShuffleClick,
+                shuffleSelected = shuffleSelected,
                 sortControl = sortControl,
                 compact = true,
                 onSearchClick = {

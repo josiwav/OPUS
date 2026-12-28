@@ -227,6 +227,7 @@ fun SongInfoRow(
                         }
                     },
                     hasShadow = false,
+                    glass = false,
                     modifier = sidePlaced.likeButtonTarget(likeBurst, LikeSlot.PLAYER),
                 )
             } else {
@@ -343,6 +344,7 @@ private fun RowChevron(
         icon = if (onLongClick == null) R.drawable.expand_less else R.drawable.podium_more,
         onLongClick = onLongClick,
         contentDescription = if (onLongClick != null) stringResource(R.string.opus_song_options) else null,
+        glass = onLongClick == null,
         tint = chevronTint,
         containerColor = chevronBgColor,
         onClick = onClick,
@@ -510,6 +512,7 @@ fun PressScaleActionButton(
     containerColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    glass: Boolean = true,
     boldIcon: Boolean = false,
     badgeText: String? = null,
     hasShadow: Boolean = false,
@@ -553,7 +556,7 @@ fun PressScaleActionButton(
                         else Modifier
                     )
                     .clip(CircleShape)
-                    .controlGlass(Modifier.background(containerColor))
+                    .then(if (glass) Modifier.controlGlass(Modifier.background(containerColor)) else Modifier.background(containerColor))
             ) {
 
                 if (boldIcon) {

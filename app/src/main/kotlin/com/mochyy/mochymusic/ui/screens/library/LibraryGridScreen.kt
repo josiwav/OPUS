@@ -8,6 +8,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -167,7 +168,7 @@ private fun LibraryGridTile(entry: LibraryGridEntry, onClick: () -> Unit, modifi
                     cornerRadius = HomeCardCornerRadius,
                     coverUrl = entry.thumbnailUrl,
                 )
-                .clip(shape)
+                .homeArtwork(shape)
                 .background(BoneColor),
         ) {
             if (entry.thumbnailUrl != null) {

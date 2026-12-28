@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.styles
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -171,7 +172,7 @@ private fun StyleOverlayPage(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(LyricsHeaderArtSize)
-                            .clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
+                            .homeArtwork(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                             .background(Color.White.copy(alpha = 0.08f)),
                     )
                     androidx.compose.foundation.layout.Spacer(Modifier.size(18.dp))

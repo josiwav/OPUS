@@ -277,7 +277,7 @@ private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit,
     val foreground = OpusForeground
     val placeholder = opusColor(BrowserSoft, OpusSecondaryForeground)
     val outline = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
-    val shape = RoundedCornerShape(StoreButton / 2)
+    val shape = if (open) com.mochyy.mochymusic.ui.screens.search.SearchCardShape else RoundedCornerShape(StoreButton / 2)
     LaunchedEffect(open) {
         if (open) focus.requestFocus() else focusManager.clearFocus()
     }

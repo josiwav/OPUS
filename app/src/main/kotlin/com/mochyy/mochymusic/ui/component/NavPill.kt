@@ -122,7 +122,7 @@ internal fun Modifier.navHighlight(pill: NavPillState, tabCount: Int, drawn: () 
             color = highlight.copy(alpha = highlight.alpha * (1f + 0.7f * lift)),
             topLeft = Offset(rect.left - grow, rect.top - grow),
             size = Size(rect.width + grow * 2f, rect.height + grow * 2f),
-            cornerRadius = CornerRadius(rect.height / 2f + grow),
+            cornerRadius = CornerRadius(NavBarShape.topStart.toPx(rect.size, this).coerceAtMost(rect.height / 2f) + grow),
             alpha = pill.shown.value,
         )
     }

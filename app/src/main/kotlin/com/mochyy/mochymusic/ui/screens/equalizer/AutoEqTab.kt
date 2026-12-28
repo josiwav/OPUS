@@ -411,7 +411,7 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(8.dp)
+    val shape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape
     val outline = opusColor(Color(0xFF83ACFF), MaterialTheme.colorScheme.primary)
     Row(
         modifier = Modifier

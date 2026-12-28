@@ -162,6 +162,8 @@ fun PlayerActionMenu(
     // Shared by this menu and every sheet it opens, so they stack: the menu shrinks back and
     // peeks above "Change device output", a lyrics tool, etc. instead of being dimmed under it.
     val sheetStack = rememberMenuSheetStack()
+    // This menu is a standalone surface, outside the library popup stack.
+    var playbackSheet by remember { mutableStateOf<(@Composable (() -> Unit) -> Unit)?>(null) }
 
     CompositionLocalProvider(LocalMenuSheetStack provides sheetStack) {
     MenuSheetSurface(
@@ -303,7 +305,7 @@ fun PlayerActionMenu(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                SongMenuPlaybackControls(onDismiss, onEqualizer)
+                SongMenuPlaybackControls(onDismiss, open = { playbackSheet = it }, onEqualizer = onEqualizer)
 
                 Spacer(Modifier.height(8.dp))
                 PlayerMenuGroup {
@@ -391,6 +393,8 @@ fun PlayerActionMenu(
                 ModuleMenuRows(currentMetadata, onDismiss, onOpenRoute, onCustomise = { showSkinCustomise = true })
             }
     }
+
+    playbackSheet?.invoke { playbackSheet = null }
 
     // Outside the menu surface, like the sheets below: the picker is a sheet of its own.
     currentMetadata?.let { metadata ->

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPage
 import com.mochyy.mochymusic.ui.theme.OpusPanel
@@ -610,7 +611,7 @@ private fun GenreCommunityCard(
                             model = song.thumbnail.resize(256, 256),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)),
+                            modifier = Modifier.size(82.dp).homeArtwork(RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)),
                         )
                     }
                 }
@@ -620,7 +621,7 @@ private fun GenreCommunityCard(
                             model = song.thumbnail.resize(256, 256),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(82.dp).clip(RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)),
+                            modifier = Modifier.size(82.dp).homeArtwork(RoundedCornerShape(com.mochyy.mochymusic.constants.GridThumbnailCornerRadius)),
                         )
                     }
                 }

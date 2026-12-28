@@ -97,6 +97,7 @@ internal fun SheetTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    settingsSearch: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
 ) {
     BasicTextField(
@@ -110,7 +111,7 @@ internal fun SheetTextField(
         textStyle = sheetFieldTextStyle(),
         cursorBrush = SolidColor(OpusForeground),
         modifier = modifier.fillMaxWidth(),
-        decorationBox = { inner -> SheetFieldBox(value.isEmpty(), placeholder, leading, inner) },
+        decorationBox = { inner -> SheetFieldBox(value.isEmpty(), placeholder, leading, inner, settingsSearch) },
     )
 }
 
@@ -154,13 +155,14 @@ private fun SheetFieldBox(
     placeholder: String,
     leading: (@Composable () -> Unit)?,
     inner: @Composable () -> Unit,
+    search: Boolean = false,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = ControlMinHeight)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(if (search) com.mochyy.mochymusic.ui.screens.search.SearchCardShape else RoundedCornerShape(18.dp))
             .background(MenuRowSurface)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
@@ -194,6 +196,7 @@ internal fun SheetSearchField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    settingsSearch: Boolean = false,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     SheetTextField(
@@ -201,6 +204,7 @@ internal fun SheetSearchField(
         onValueChange = onValueChange,
         placeholder = placeholder,
         modifier = modifier,
+        settingsSearch = settingsSearch,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
     )
@@ -354,7 +358,7 @@ internal fun SheetHeader(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(HeaderTileSize)
-                .clip(HeaderTileShape)
+                .homeArtwork(HeaderTileShape)
                 .background(MenuRowSurface),
         )
     }
@@ -374,7 +378,7 @@ internal fun SheetHeader(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(HeaderTileSize)
-                .clip(HeaderTileShape)
+                .homeArtwork(HeaderTileShape)
                 .background(MenuRowSurface),
         ) {
             SheetIcon(icon, size = 28.dp)

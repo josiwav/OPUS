@@ -56,7 +56,7 @@ class Ia6Test {
         val saved = listOf("A", "B", "C")
         for (top in listOf(null,"A","Z")) {
             val grid = layoutOf(saved, { CollectionEntry(it, it, null, null) }, "", 3, { null },
-                Locale.ROOT, featured = false, topArtist = top, secondsOf = null)
+                Locale.ROOT, topArtist = top, secondsOf = null)
             assertEquals(3, grid.count)
             val leaders = grid.rows.filterIsInstance<CollectionRow.Featured<String>>()
             val tiles = grid.rows.filterIsInstance<CollectionRow.Tiles<String>>().flatMap { it.tiles }.map { it.first }

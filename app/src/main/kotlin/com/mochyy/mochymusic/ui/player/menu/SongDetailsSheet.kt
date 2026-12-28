@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.models.displayCredits
 import com.mochyy.mochymusic.utils.rememberArtistPortrait
 
@@ -237,7 +238,7 @@ internal fun SongHeader(song: MediaMetadata) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(52.dp)
-                .clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
+                .homeArtwork(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                 .background(Color.White.copy(alpha = 0.08f)),
         )
         Spacer(modifier = Modifier.width(14.dp))

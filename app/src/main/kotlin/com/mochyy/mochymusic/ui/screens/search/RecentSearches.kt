@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -168,7 +169,7 @@ private fun RecentSearchRow(recent: RecentSearch, shape: Shape, onOpen: () -> Un
         )
         androidx.compose.foundation.layout.Box(
             Modifier.size(48.dp)
-                .clip(if (recent.kind == RecentSearch.Kind.Artist) CircleShape else RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
+                .homeArtwork(if (recent.kind == RecentSearch.Kind.Artist) CircleShape else RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         ) {
             AsyncImage(

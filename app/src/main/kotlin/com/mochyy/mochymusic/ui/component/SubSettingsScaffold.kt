@@ -376,7 +376,7 @@ fun SubSettingsSearchBar(
     modifier: Modifier = Modifier,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(26.dp)
+    val shape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape
     val focusOutline = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
     Box(
         modifier = modifier

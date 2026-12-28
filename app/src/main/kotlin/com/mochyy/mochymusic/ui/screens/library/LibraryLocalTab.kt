@@ -6,6 +6,10 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,7 +65,8 @@ internal fun LazyListScope.libraryLocalTab(
                 color = SearchColors.Primary,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = SearchHorizontalPadding + 2.dp, vertical = 10.dp),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
             )
             LocalCard(onClick = onScan, modifier = Modifier.padding(horizontal = SearchHorizontalPadding)) {
                 LocalCardTitle(stringResource(R.string.lib_local_let_read))
@@ -77,7 +82,9 @@ internal fun LazyListScope.libraryLocalTab(
 
     item(key = "local_manage") {
         Spacer(modifier = Modifier.height(12.dp))
-        LibraryManagePill(text = stringResource(R.string.lib_manage_local_pill), onClick = onManage)
+        LocalCard(onClick = onManage, modifier = Modifier.padding(horizontal = SearchHorizontalPadding)) {
+            LocalCardTitle(stringResource(R.string.lib_manage_local_pill))
+        }
     }
 }
 
@@ -120,11 +127,15 @@ private fun LocalCard(onClick: () -> Unit, modifier: Modifier = Modifier, conten
             .opusCardShadow(shape)
             .clip(shape)
             .background(LibraryCardSurface)
-            .border(0.5.dp, LibraryCardBorder, shape)
+            .border(1.dp, LibraryActionInk.copy(alpha = 0.35f), shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 13.dp),
     ) {
-        content()
+        Row(Modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { content() }
+            Spacer(Modifier.width(10.dp))
+            Icon(painterResource(R.drawable.podium_chevron_right), null, Modifier.size(18.dp), tint = LibraryActionInk)
+        }
     }
 }
 

@@ -1340,7 +1340,6 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize().captureControlBackdrop(controlGlass)
             ) {
                 CompositionLocalProvider(
-                    com.mochyy.mochymusic.ui.component.LocalHomeArtwork provides true,
                     com.mochyy.mochymusic.ui.component.LocalGridItemPadding provides 0.dp
                 ) {
                     LazyColumn(

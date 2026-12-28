@@ -131,7 +131,7 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingsBlockSurface(
-            corner = block.corner,
+            corner = com.mochyy.mochymusic.ui.screens.search.SearchCardRadius,
             glass = glass,
             glassRadius = block.glass,
             modifier = Modifier.fillMaxWidth(),

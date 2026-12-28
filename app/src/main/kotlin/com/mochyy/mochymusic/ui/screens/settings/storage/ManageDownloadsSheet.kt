@@ -219,6 +219,7 @@ private fun ManageDownloadsContent(
             value = query,
             onValueChange = { query = it },
             placeholder = stringResource(R.string.storage_manage_search_placeholder),
+            settingsSearch = true,
         )
         val songWord =
             if (all?.size ==

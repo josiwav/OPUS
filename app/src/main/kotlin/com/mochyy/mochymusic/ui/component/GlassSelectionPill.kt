@@ -501,7 +501,7 @@ internal fun FlatSelectionPill(
     color: Color,
     modifier: Modifier,
 ) {
-    val shape = remember { RoundedCornerShape(percent = 50) }
+    val shape = NavBarShape
     Box(modifier.background(color, shape))
 }
 
@@ -528,7 +528,7 @@ internal fun GlassSelectionPill(
     tabRow: LayerBackdrop,
     modifier: Modifier,
 ) {
-    val shape = remember { RoundedCornerShape(percent = 50) }
+    val shape = NavBarShape
     val glassPerformance = LocalLiquidMode.current == MiniLens.Soft
     val backdrop = remember(page, barGlass, tabRow, fillColor, glassPerformance) {
         SelectionPillBackdrop(page, barGlass, tabRow) {

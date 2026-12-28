@@ -664,6 +664,8 @@ private fun LazyListScope.artistShelves(
         }
         itemsIndexed(items = songs, key = { _, song -> "popular_${song.id}" }, contentType = { _, _ -> "track" }) { index, song ->
             val rule = OpusForeground.copy(alpha = 0.22f)
+            val art = 46.dp
+            val numberWidth = 22.dp
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -671,14 +673,14 @@ private fun LazyListScope.artistShelves(
                     .drawBehind {
                         if (index < songs.lastIndex) {
                             val y = size.height - 1.5.dp.toPx()
-                            drawLine(rule, androidx.compose.ui.geometry.Offset(22.dp.toPx(), y),
+                            drawLine(rule, androidx.compose.ui.geometry.Offset((numberWidth + art + 8.dp).toPx(), y),
                                 androidx.compose.ui.geometry.Offset(size.width, y), 0.5.dp.toPx())
                         }
                     }
                     .padding(bottom = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(modifier = Modifier.width(22.dp), contentAlignment = Alignment.CenterStart) {
+                Box(modifier = Modifier.width(numberWidth), contentAlignment = Alignment.CenterStart) {
                     if (index < 5) {
                         Text(
                             text = (index + 1).toString(),
@@ -688,6 +690,8 @@ private fun LazyListScope.artistShelves(
                     }
                 }
                 HomeTrackRow(
+                    compact = true,
+                    coverSize = art,
                     thumbnailUrl = song.thumbnail,
                     songId = song.id,
                     title = song.title,

@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.player.share
 
+import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -131,7 +132,7 @@ private fun PickedSummary(session: LyricsShareSession) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
+                    .homeArtwork(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
                     .background(MenuRowSurface),
             )
             Spacer(Modifier.width(12.dp))
