@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -25,6 +26,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -47,6 +50,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -77,6 +81,8 @@ fun ColumnScope.StickerGallery(
     store: StickerStore,
     query: String,
     onQueryChange: (String) -> Unit,
+    expandedArtist: String?,
+    onArtistChange: (String?) -> Unit,
     onAdd: () -> Unit,
     onOpen: (Sticker) -> Unit,
     onArrange: () -> Unit,
@@ -90,6 +96,9 @@ fun ColumnScope.StickerGallery(
         stickers.filterNot { store.isBundled(it.id) }.sortedByDescending { it.createdAt }
     }
     val packs = remember(store, query) { ArtistStickers.search(query).filter { store.isBundled(it.stickers.first().id) } }
+    val folderIndex = packs.indexOfFirst { it.slug == expandedArtist }
+    val personalTileCount = if (query.isBlank()) personal.size + 1 else 0
+    val firstItem = if (folderIndex >= 0) personalTileCount + folderIndex else 0
     val grid = rememberLazyGridState()
     val focus = LocalFocusManager.current
     ArtistSearch(query, onQueryChange)
@@ -115,30 +124,52 @@ fun ColumnScope.StickerGallery(
             }
         }
         packs.forEach { pack ->
+            val expanded = pack.slug == expandedArtist
             item(key = pack.slug, span = { GridItemSpan(maxLineSpan) }) {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    PodiumText(pack.name, PodiumTheme.type.row, ink.labelPrimary, Modifier.semantics { heading() })
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                        pack.stickers.forEachIndexed { index, sticker ->
-                            val first = personal.isEmpty() && pack == packs.first() && index == 0
-                            StickerTile(
-                                store, sticker, stuck = sticker.id in stuck,
-                                modifier = Modifier.weight(1f).then(if (first) firstStickerModifier else Modifier),
-                                label = "${pack.name} ${index + 1}",
-                            ) {
-                                focus.clearFocus()
-                                onOpen(sticker)
-                            }
-                        }
+                ArtistFolder(pack.name, expanded) {
+                    focus.clearFocus()
+                    onArtistChange(if (expanded) null else pack.slug)
+                }
+            }
+            if (expanded) {
+                itemsIndexed(pack.stickers, key = { _, sticker -> sticker.id }) { index, sticker ->
+                    StickerTile(
+                        store, sticker, stuck = sticker.id in stuck,
+                        modifier = if (personal.isEmpty() && index == 0) firstStickerModifier else Modifier,
+                        label = "${pack.name} ${index + 1}",
+                    ) {
+                        focus.clearFocus()
+                        onOpen(sticker)
                     }
                 }
             }
         }
     }
-    LaunchedEffect(query) { grid.scrollToItem(0) }
+    LaunchedEffect(query) { grid.scrollToItem(firstItem) }
     if (placements.isNotEmpty()) {
         Spacer(Modifier.height(Spacing.xs))
         PanelRow("Arrange stickers", "Move, resize, turn or take them off", onClick = onArrange)
+    }
+}
+
+@Composable
+private fun ArtistFolder(name: String, expanded: Boolean, onClick: () -> Unit) {
+    val ink = CarbonColors
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .background(ink.canvas, TileShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics {
+                heading()
+                selected = expanded
+            }
+            .padding(horizontal = Spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Symbol(PodiumSymbol.Folder, ink.labelSecondary, size = 20.dp)
+        PodiumText(name, PodiumTheme.type.row, ink.labelPrimary, Modifier.weight(1f))
+        Symbol(PodiumSymbol.ChevronRight, ink.labelSecondary, size = 18.dp, modifier = Modifier.rotate(if (expanded) 90f else 0f))
     }
 }
 

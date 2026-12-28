@@ -266,7 +266,7 @@ class StickerStore(
         )
 
         // Old designs stay resolvable by saved layouts but are absent from the picker.
-        private val bundledPaths = ArtistStickers.paths + (1..13).associate { number ->
+        private val bundledPaths = ArtistStickers.legacyPaths + ArtistStickers.paths + (1..13).associate { number ->
             val id = "podium-sticker-${number.toString().padStart(2, '0')}"
             id to "podium_stickers/$id.webp"
         }
