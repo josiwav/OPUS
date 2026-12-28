@@ -143,9 +143,7 @@ import com.mochyy.mochymusic.constants.CrossmixStyleKey
 import com.mochyy.mochymusic.constants.CrossmixTempoMatch
 import com.mochyy.mochymusic.constants.CrossmixTempoMatchKey
 import com.mochyy.mochymusic.automix.AutomixAnalysisRepository
-import com.mochyy.mochymusic.automix.planAutomix as buildAutomixPlan
 import com.mochyy.mochymusic.crossmix.CrossmixAnalysisRepository
-import com.mochyy.mochymusic.crossmix.CrossmixPlan
 import com.mochyy.mochymusic.crossmix.CrossmixRole
 import com.mochyy.mochymusic.crossmix.CrossmixSettings
 import com.mochyy.mochymusic.crossmix.CrossmixStyle
@@ -278,7 +276,6 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import com.music.bitchord.playback.smart.TrackAnalysis as AutomixTrackAnalysis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -557,13 +554,13 @@ class MusicService :
         val newMutedState = !isMuted.value
         isMuted.value = newMutedState
 
-        player.volume = if (newMutedState) 0f else playerVolume.value
+        if (!crossmixDirectorInit || !crossmixDirector.updateAutomixVolume()) player.volume = if (newMutedState) 0f else playerVolume.value
     }
 
     fun setMuted(muted: Boolean) {
         isMuted.value = muted
 
-        player.volume = if (muted) 0f else playerVolume.value
+        if (!crossmixDirectorInit || !crossmixDirector.updateAutomixVolume()) player.volume = if (muted) 0f else playerVolume.value
     }
 
     /** audio pass's "turn these off": every setting that keeps songs off the exclusive output goes back to neutral, remembering how it was */
@@ -1395,6 +1392,7 @@ class MusicService :
         }.collectLatest(scope) {
             // a running pause or skip fade sets the volume itself each frame, scaled by this; so does a
             // crossfade, and setting it here mid-blend jumped the new song straight to full
+            if (crossmixDirectorInit && crossmixDirector.updateAutomixVolume()) return@collectLatest
             if (!transport.isFading && !isCrossfading) player.volume = it
             if (crossmixDirector.isTransitioning) fadingPlayer?.volume = it
         }
@@ -3595,6 +3593,9 @@ class MusicService :
     }
 
     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM &&
+            crossmixDirectorInit && crossmixDirector.onHeldEnd()
+        ) return
 
         if (playWhenReady && castConnectionHandler?.isCasting?.value == true) {
             player.pause()
@@ -6196,32 +6197,15 @@ class MusicService :
         override fun usesAutomix(): Boolean = crossmixMode == CrossmixMode.AUTOMIX &&
             (!activePlaylistMixItEnabled || activePlaylistFallback == com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT)
 
-        override suspend fun planAutomix(
-            outgoing: MediaItem, incoming: MediaItem, durationMs: Long,
-            outAlbum: String?, inAlbum: String?, minStartMs: Double,
-            analysisBudgetMs: Long, tempoMatch: Boolean,
-        ): CrossmixPlan? {
+        override fun automixAnalysis(): AutomixAnalysisRepository {
             prepareAutomixModels()
-            val repository = automixRepository.value
-            var outgoingAnalysis: AutomixTrackAnalysis? = null
-            var incomingAnalysis: AutomixTrackAnalysis? = null
-            if (analysisBudgetMs > 0) {
-                withTimeoutOrNull(analysisBudgetMs) {
-                    outgoingAnalysis = repository.analyze(outgoing, wholeTrack = true)
-                    incomingAnalysis = repository.analyze(incoming, wholeTrack = false)
-                }
-            }
-            val earliestMs = minStartMs.takeIf { it <= 0 } ?: maxOf(
-                minStartMs, player.currentPosition + 3_000.0 * player.playbackParameters.speed,
-            )
-            return withContext(Dispatchers.Default) {
-                buildAutomixPlan(
-                    outgoingAnalysis ?: AutomixTrackAnalysis(trackId = outgoing.mediaId),
-                    incomingAnalysis ?: AutomixTrackAnalysis(trackId = incoming.mediaId),
-                    durationMs, outAlbum, inAlbum, earliestMs, tempoMatch,
-                )
-            }
+            return automixRepository.value
         }
+
+        override fun sleepAfterTrack() = sleepTimer.pauseWhenSongEnd
+        override fun finishSleep() = sleepTimer.clear()
+        override fun keepAlbumTogether() = crossfadeGapless
+        override fun automixVolume() = targetVolume()
 
         override fun processorFor(player: Player): CrossmixTransitionAudioProcessor? = playerCrossmixProcessors[player]
 
@@ -6251,7 +6235,7 @@ class MusicService :
             _playerFlow.value = incoming
             // set when it was made, seconds ago: a mute, an unmute or a slider move since then
             // never reached it, and the song carried on at the old volume (0, if it was muted)
-            incoming.volume = targetVolume()
+            if (!crossmixDirector.updateAutomixVolume()) incoming.volume = targetVolume()
             announceEffectSession(incoming.audioSessionId, open = true)
 
             outgoing.removeListener(this@MusicService)
@@ -6350,7 +6334,7 @@ class MusicService :
                 isCrossfading -> return "A plain crossfade is running"
                 player.repeatMode == REPEAT_MODE_ONE -> return "Repeat one plays the song straight round"
                 castConnectionHandler?.isCasting?.value == true -> return "Casting: Crossmix waits until you're back"
-                sleepTimer.pauseWhenSongEnd -> return "The sleep timer stops after this song"
+                sleepTimer.pauseWhenSongEnd && (hasCustomTransition || !usesAutomix()) -> return "The sleep timer stops after this song"
             }
             if (hasCustomTransition) return null
             if (activePlaylistMixItEnabled && activePlaylistFallback != com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT) {

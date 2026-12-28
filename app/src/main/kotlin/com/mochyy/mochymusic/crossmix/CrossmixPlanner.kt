@@ -1,6 +1,5 @@
 package com.mochyy.mochymusic.crossmix
 
-import com.mochyy.mochymusic.automix.AutomixBlend
 import com.mochyy.mochymusic.constants.CrossmixLength
 import com.mochyy.mochymusic.lyrics.LyricsUtils
 import com.mochyy.mochymusic.mixit.MixItSpec
@@ -37,7 +36,6 @@ data class CrossmixPlan(
     val exactLengthBeats: Float? = null,
     /** fractional swap beat for custom Mix It transitions */
     val exactSwapBeat: Float? = null,
-    val automix: AutomixBlend? = null,
 ) {
     /** length in beats used by the audio renderer */
     val effectiveLengthBeats: Float get() = exactLengthBeats ?: lengthBeats.toFloat()
@@ -46,14 +44,13 @@ data class CrossmixPlan(
     val effectiveSwapBeat: Float get() = exactSwapBeat ?: swapBeat.toFloat()
 
     /** beats of ringing tail after the hand-over */
-    val effectiveTailBeats: Int get() = automix?.tailBeats ?: mixIt?.tailBeats ?: style.tailBeats
+    val effectiveTailBeats: Int get() = mixIt?.tailBeats ?: style.tailBeats
 
     /** display name for logs and status */
-    val displayLabel: String get() = automix?.let { "AutoMix · ${it.style.name}" } ?: mixIt?.label ?: style.label
+    val displayLabel: String get() = mixIt?.label ?: style.label
 
     /** incoming media time heard at a transition beat */
-    fun inMediaAt(beat: Float): Double = automix?.let { it.cueMs + (beat - inStartBeat) * inMediaPerBeat }
-        ?: (inCueMs + (beat - effectiveSwapBeat) * inMediaPerBeat)
+    fun inMediaAt(beat: Float): Double = inCueMs + (beat - effectiveSwapBeat) * inMediaPerBeat
 
     /** where the incoming player starts */
     val inStartMs: Long get() = inMediaAt(inStartBeat).toLong().coerceAtLeast(0L)

@@ -32,6 +32,7 @@ class CrossmixClockSink(
 
     // Audio FX's volume curve shapes every volume the player is given (the slider, ducking, fades)
     private var requestedVolume = 1f
+    private var appliedMaster = -1f
     private var appliedCurve: VolumeCurve? = null
     private var appliedReplayGain = 1f
     private var appliedTrackNormalization = 1f
@@ -47,7 +48,7 @@ class CrossmixClockSink(
         // the curve or the song's normalization changed: the player won't send its (unchanged)
         // volume again
         if (audioFx != null && (
-                audioFx.volumeCurve !== appliedCurve ||
+                audioFx.volumeCurve !== appliedCurve || processor.automixMaster != appliedMaster ||
                     replayGainFactor() != appliedReplayGain ||
                     trackNormalizationFactor() != appliedTrackNormalization
                 )
@@ -65,7 +66,10 @@ class CrossmixClockSink(
         appliedCurve = curve
         appliedReplayGain = replayGainFactor()
         appliedTrackNormalization = trackNormalizationFactor()
-        super.setVolume((curve?.gain(requestedVolume) ?: requestedVolume) * appliedReplayGain * appliedTrackNormalization)
+        // Apply the listener's slider curve once, keeping BitChord's faders linear.
+        appliedMaster = processor.automixMaster
+        val gain = automixGain(curve, appliedMaster, requestedVolume)
+        super.setVolume(gain * appliedReplayGain * appliedTrackNormalization)
     }
 
     private fun replayGainFactor(): Float {
@@ -97,4 +101,11 @@ class CrossmixClockSink(
         spectrum?.onStreamOffset(outputStreamOffsetUs)
         super.setOutputStreamOffsetUs(outputStreamOffsetUs)
     }
+}
+
+internal fun automixGain(curve: VolumeCurve?, master: Float, volume: Float): Float = when {
+    curve == null -> volume
+    master < 0f -> curve.gain(volume)
+    master == 0f -> 0f
+    else -> curve.gain(master) * (volume / master).coerceIn(0f, 1f)
 }

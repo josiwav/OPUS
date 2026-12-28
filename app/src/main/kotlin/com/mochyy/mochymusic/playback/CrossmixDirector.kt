@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.playback
 
+import com.mochyy.mochymusic.automix.AutomixAnalysisRepository
+import com.mochyy.mochymusic.automix.AutomixBlend
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -48,7 +50,7 @@ import kotlin.math.min
  * because Media3 drains and resets the whole audio chain on every speed change.
  */
 @UnstableApi
-class CrossmixDirector(
+internal class CrossmixDirector(
     private val scope: CoroutineScope,
     private val host: Host,
     private val analyses: CrossmixAnalysisRepository,
@@ -69,11 +71,11 @@ class CrossmixDirector(
         /** user-crafted Mix It transition for this pair in the active playlist, or null if unconfigured */
         fun customTransition(outMediaId: String, inMediaId: String): PlaylistTransition? = null
         fun usesAutomix(): Boolean = false
-        suspend fun planAutomix(
-            outgoing: MediaItem, incoming: MediaItem, durationMs: Long,
-            outAlbum: String?, inAlbum: String?, minStartMs: Double,
-            analysisBudgetMs: Long, tempoMatch: Boolean,
-        ): CrossmixPlan? = null
+        fun automixAnalysis(): AutomixAnalysisRepository? = null
+        fun automixVolume(): Float = 1f
+        fun sleepAfterTrack(): Boolean = false
+        fun finishSleep() = Unit
+        fun keepAlbumTogether(): Boolean = true
         fun nextIndex(): Int
         /** the song after [index] in the current play order, for pre-warming chained custom transitions */
         fun nextIndexAfter(index: Int): Int = C.INDEX_UNSET
@@ -126,8 +128,19 @@ class CrossmixDirector(
     }
     private val wakeSignal = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    val isTransitioning: Boolean get() = running != null
-    val isArmingOrRunning: Boolean get() = running != null || armed != null
+    private var automix: AutomixBlend? = null
+    private var seekTarget: Pair<String, Double>? = null
+
+    fun onHeldEnd() = automix?.onHeldEnd() == true
+
+    fun updateAutomixVolume(): Boolean {
+        val blend = automix?.takeIf { it.fading } ?: return false
+        blend.volumeChanged()
+        return true
+    }
+
+    val isTransitioning: Boolean get() = running != null || automix?.fading == true
+    val isArmingOrRunning: Boolean get() = running != null || armed != null || automix?.active == true
 
     // wakes a sleeping wait when playback resumes, seeks, or changes speed
     fun nudge() {
@@ -173,6 +186,7 @@ class CrossmixDirector(
 
     /** called whenever the playing song, its position or its state may have changed */
     fun schedule() {
+        if (automix?.fading == true) return
         val activeRunning = running
         val player = host.currentPlayer
         val item = player.currentMediaItem ?: return if (activeRunning == null) cancelPending() else Unit
@@ -201,7 +215,8 @@ class CrossmixDirector(
             report(reason, quietWhileMixing = true)
             return cancelPending()
         }
-        val minTrackMs = if (custom != null) MixItLimits.MinTrackMs else MinTrackMs
+        val useBitChord = custom == null && host.usesAutomix()
+        val minTrackMs = if (useBitChord) 1L else if (custom != null) MixItLimits.MinTrackMs else MinTrackMs
         if (duration < minTrackMs) {
             report("This song is too short to mix", quietWhileMixing = true)
             return cancelPending()
@@ -216,12 +231,47 @@ class CrossmixDirector(
         planningKey = key
         val jump = testJump
         testJump = false
-        planningJob = scope.launch { prepareTransition(player, item, next, nextIndex, duration, jump, custom) }
+        if (!useBitChord) {
+            planningJob = scope.launch { prepareTransition(player, item, next, nextIndex, duration, jump, custom) }
+            return
+        }
+        val repository = host.automixAnalysis() ?: return
+        val blend = AutomixBlend(host, repository, player, item, next, nextIndex,
+            seekTarget?.takeIf { it.first == item.mediaId }?.second)
+        automix = blend
+        planningJob = scope.launch {
+            try {
+                blend.run(jump) { position ->
+                    selfSeeking = true
+                    try {
+                        player.seekTo(position)
+                        player.play()
+                    } finally {
+                        selfSeeking = false
+                    }
+                }
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                android.util.Log.w(Tag, "AutoMix unavailable, continuing normal playback", error)
+            } finally {
+                blend.close()
+                if (automix === blend) {
+                    automix = null
+                    if (isActive && host.currentPlayer !== player) {
+                        planningKey = null
+                        planningJob = null
+                        schedule()
+                    }
+                }
+            }
+        }
     }
 
     /** the listener moved the playhead: a planned transition is re-timed, a running one ends cleanly */
     fun onUserSeek() {
         if (selfSeeking) return
+        val player = host.currentPlayer
+        seekTarget = player.currentMediaItem?.let { it.mediaId to player.currentPosition / 1000.0 }
         if (running != null) abortRunning("seek") else { cancelPending(); schedule() }
     }
 
@@ -239,6 +289,7 @@ class CrossmixDirector(
 
     /** the song changed under us (a skip, a queue edit) */
     fun onItemChanged() {
+        if (seekTarget?.first != host.currentPlayer.currentMediaItem?.mediaId) seekTarget = null
         if (running != null) abortRunning("item changed") else cancelPending()
     }
 
@@ -260,6 +311,9 @@ class CrossmixDirector(
     }
 
     private fun cancelPending(clearCurrentProcessor: Boolean = true) {
+        val blend = automix
+        automix = null
+        blend?.close()
         planningJob?.cancel()
         planningJob = null
         planningKey = null
@@ -305,115 +359,11 @@ class CrossmixDirector(
             }
         }
 
-        val planAutomix = custom == null && host.usesAutomix()
-        var plan = if (planAutomix) {
-            val roomMs = durationMs - outgoing.currentPosition
-            val speed = outgoing.playbackParameters.speed.coerceAtLeast(0.25f)
-            // Analysis never holds up transport. Leave a window for buffering and a fallback blend.
-            val budgetMs = if (testJump) 45_000L else
-                (roomMs / speed - ArmLeadMs - 20_000).toLong().coerceIn(0L, 45_000L)
-            host.planAutomix(
-                item, next, durationMs, host.albumOf(outgoing.currentMediaItemIndex), host.albumOf(nextIndex),
-                if (testJump) 0.0 else outgoing.currentPosition + MinArmLeadMs * speed + 500,
-                budgetMs, !trackSpeedRefused && baseTempoCanStretch(),
-            ) ?: run {
-                report("AutoMix · playing straight through", quietWhileMixing = true)
-                return
-            }
-        } else {
-            planCrossmix(outgoing, item, next, nextIndex, durationMs, testJump, custom) ?: return
-        }
-        if (!stillCurrent(outgoing, item)) return
-
-        // Preserve the listener's true speed/pitch across chained transitions (T1 -> T2 -> ...)
-        // instead of reading T1's temporarily beat-matched incoming speed as the user's base.
-        val base = running?.base ?: userBaseParameters ?: host.baseParameters().also { userBaseParameters = it }
-        if (custom != null && !testJump) {
-            val prevEnd = running?.takeIf { it.incoming === outgoing }?.let { it.plan.inMediaAt(it.plan.effectiveLengthBeats) }
-            plan = fitCustomPreRoll(plan, outgoing.currentPosition, prevEnd)
-        }
-        val settings = host.settings()
-        report(
-            "${plan.displayLabel} at ${clock(plan.outStartMs.toDouble())}" +
-                (if (custom != null) ", Mix It" else if (!planAutomix && settings.style != null && plan.style == settings.style) ", your pick" else "") +
-                (if (plan.beatMatched) ", beat-matched" else "") +
-                (if (plan.yieldAmount > 0f) ", voices kept apart" else "") +
-                (if (plan.inCueMs > 1_000) ", landing on ${clock(plan.inCueMs.toDouble())} of the next" else ""),
-            quietWhileMixing = true,
-        )
-        android.util.Log.i(
-            Tag,
-            "plan: %s %.1f beats from %d ms, swap on beat %.1f, beat %.1f ms, lands at %d ms, start beat %.1f, speed in %.4f out %.4f, yield %.2f".format(
-                plan.displayLabel, plan.effectiveLengthBeats, plan.outStartMs, plan.effectiveSwapBeat, plan.outBeatMs, plan.inCueMs,
-                plan.inStartBeat, plan.inSpeed, plan.outSpeed, plan.yieldAmount,
-            ),
-        )
-
-        // the earliest moment either side does anything: the outgoing effects start at beat 0, the
-        // next player may start a little before that on a silent run-up
-        val firstMoveMs = plan.outMediaAt(min(plan.inStartBeat, 0f))
-        // outgoing song adapts gently to Song 2's tempo over a few beats, before the next one is even prepared
-        val rampMs = if (abs(plan.outSpeed - 1f) > 0.0005f) ceil(abs(plan.outSpeed - 1f) / RampStep) * plan.outBeatMs else 0.0
-        if (testJump) {
-            if (!stillCurrent(outgoing, item)) return
-            val target = (firstMoveMs - ArmLeadMs - rampMs - TestRunUpMs).toLong().coerceAtLeast(0L)
-            selfSeeking = true
-            try {
-                outgoing.seekTo(target)
-            } finally {
-                selfSeeking = false
-            }
-            if (!outgoing.playWhenReady) outgoing.play()
-            android.util.Log.i(Tag, "test: jumped to ${clock(target.toDouble())}, the mix starts at ${clock(firstMoveMs)}")
-        }
-        if (custom != null) {
-            if (outgoing.currentPosition > plan.outStartMs + CustomCatchUpMs) {
-                report("Too close to the transition point to mix this one", quietWhileMixing = true)
-                return
-            }
-        } else if (outgoing.currentPosition > firstMoveMs - MinArmLeadMs) {
-            report("Too close to the transition point to mix this one", quietWhileMixing = true)
-            return
-        }
-        try {
-            if (rampMs > 0.0) {
-                if (!waitForOutgoing(outgoing, item, (firstMoveMs - ArmLeadMs - rampMs).coerceAtLeast(0.0))) return
-                host.crossmixBlocker(hasCustomTransition = custom != null)?.let { report(it, quietWhileMixing = true); return }
-                // Only ramp ahead of time once any previous transition's outgoing player is gone;
-                // if an earlier transition is still only idling in relaxTempo, stop its relax job first.
-                val prev = running?.takeIf { it.incoming === outgoing }
-                if (prev == null || prev.released) {
-                    if (prev != null) {
-                        running = null
-                        prev.jobs.forEach { it.cancel() }
-                    }
-                    report(
-                        if (plan.outSpeed > 1f) "Bringing this song up to the next one's tempo…"
-                        else "Matching this song to the next one's tempo…",
-                        quietWhileMixing = true,
-                    )
-                    if (!rampOutgoing(outgoing, item, plan, base, firstMoveMs - ArmLeadMs)) return
-                }
-            }
-            prepareAndStart(outgoing, item, nextIndex, plan, base, firstMoveMs, hasCustom = custom != null)
-        } finally {
-            // called off at any point before the mix took this song over: it plays on at the listener's own speed
-            if (running?.outgoing !== outgoing) restoreSpeed()
-        }
-    }
-
-    private fun baseTempoCanStretch(): Boolean =
-        (running?.base ?: userBaseParameters ?: host.baseParameters()).speed in 0.57f..1.78f
-
-    private suspend fun planCrossmix(
-        outgoing: ExoPlayer, item: MediaItem, next: MediaItem, nextIndex: Int,
-        durationMs: Long, testJump: Boolean, custom: PlaylistTransition?,
-    ): CrossmixPlan? {
         val startedAt = System.currentTimeMillis()
         // lyrics come over the network while the audio is analysed (only needed for auto planning)
         val outLyrics = if (custom == null) scope.async { host.lyrics(item) } else null
         val inLyrics = if (custom == null) scope.async { host.lyrics(next) } else null
-        return try {
+        var plan = try {
             val inNeedsWholeTrack = custom != null && custom.inStartMs > 110_000L
             val (outAnalysis, inAnalysis) = if (custom != null) {
                 // Custom transitions must never blow past outStartMs waiting on slow network decoding:
@@ -477,7 +427,7 @@ class CrossmixDirector(
                 val tail = outAnalysis?.takeIf { it.complete }?.let { durationMs - it.trailingSilenceStartMs }
                 if (preserveBoundary(album, host.albumOf(nextIndex), tail, inAnalysis?.leadingSilenceEndMs)) {
                     report("Continuous album: playing straight through", quietWhileMixing = true)
-                    return null
+                    return
                 }
 
                 val outText = outLyrics?.await()
@@ -499,6 +449,81 @@ class CrossmixDirector(
         } finally {
             outLyrics?.cancel()
             inLyrics?.cancel()
+        }
+        // Preserve the listener's true speed/pitch across chained transitions (T1 -> T2 -> ...)
+        // instead of reading T1's temporarily beat-matched incoming speed as the user's base.
+        val base = running?.base ?: userBaseParameters ?: host.baseParameters().also { userBaseParameters = it }
+        if (custom != null && !testJump) {
+            val prevEnd = running?.takeIf { it.incoming === outgoing }?.let { it.plan.inMediaAt(it.plan.effectiveLengthBeats) }
+            plan = fitCustomPreRoll(plan, outgoing.currentPosition, prevEnd)
+        }
+        val settings = host.settings()
+        report(
+            "${plan.displayLabel} at ${clock(plan.outStartMs.toDouble())}" +
+                (if (custom != null) ", Mix It" else if (settings.style != null && plan.style == settings.style) ", your pick" else "") +
+                (if (plan.beatMatched) ", beat-matched" else "") +
+                (if (plan.yieldAmount > 0f) ", voices kept apart" else "") +
+                (if (plan.inCueMs > 1_000) ", landing on ${clock(plan.inCueMs.toDouble())} of the next" else ""),
+            quietWhileMixing = true,
+        )
+        android.util.Log.i(
+            Tag,
+            "plan: %s %.1f beats from %d ms, swap on beat %.1f, beat %.1f ms, lands at %d ms, start beat %.1f, speed in %.4f out %.4f, yield %.2f".format(
+                plan.displayLabel, plan.effectiveLengthBeats, plan.outStartMs, plan.effectiveSwapBeat, plan.outBeatMs, plan.inCueMs,
+                plan.inStartBeat, plan.inSpeed, plan.outSpeed, plan.yieldAmount,
+            ),
+        )
+
+        // the earliest moment either side does anything: the outgoing effects start at beat 0, the
+        // next player may start a little before that on a silent run-up
+        val firstMoveMs = plan.outMediaAt(min(plan.inStartBeat, 0f))
+        // outgoing song adapts gently to Song 2's tempo over a few beats, before the next one is even prepared
+        val rampMs = if (abs(plan.outSpeed - 1f) > 0.0005f) ceil(abs(plan.outSpeed - 1f) / RampStep) * plan.outBeatMs else 0.0
+        if (testJump) {
+            if (!stillCurrent(outgoing, item)) return
+            val target = (firstMoveMs - ArmLeadMs - rampMs - TestRunUpMs).toLong().coerceAtLeast(0L)
+            selfSeeking = true
+            try {
+                outgoing.seekTo(target)
+            } finally {
+                selfSeeking = false
+            }
+            if (!outgoing.playWhenReady) outgoing.play()
+            android.util.Log.i(Tag, "test: jumped to ${clock(target.toDouble())}, the mix starts at ${clock(firstMoveMs)}")
+        }
+        if (custom != null) {
+            if (outgoing.currentPosition > plan.outStartMs + CustomCatchUpMs) {
+                report("Too close to the transition point to mix this one", quietWhileMixing = true)
+                return
+            }
+        } else if (outgoing.currentPosition > firstMoveMs - MinArmLeadMs) {
+            report("Too close to the transition point to mix this one", quietWhileMixing = true)
+            return
+        }
+        try {
+            if (rampMs > 0.0) {
+                if (!waitForOutgoing(outgoing, item, (firstMoveMs - ArmLeadMs - rampMs).coerceAtLeast(0.0))) return
+                host.crossmixBlocker(hasCustomTransition = custom != null)?.let { report(it, quietWhileMixing = true); return }
+                // Only ramp ahead of time once any previous transition's outgoing player is gone;
+                // if an earlier transition is still only idling in relaxTempo, stop its relax job first.
+                val prev = running?.takeIf { it.incoming === outgoing }
+                if (prev == null || prev.released) {
+                    if (prev != null) {
+                        running = null
+                        prev.jobs.forEach { it.cancel() }
+                    }
+                    report(
+                        if (plan.outSpeed > 1f) "Bringing this song up to the next one's tempo…"
+                        else "Matching this song to the next one's tempo…",
+                        quietWhileMixing = true,
+                    )
+                    if (!rampOutgoing(outgoing, item, plan, base, firstMoveMs - ArmLeadMs)) return
+                }
+            }
+            prepareAndStart(outgoing, item, nextIndex, plan, base, firstMoveMs, hasCustom = custom != null)
+        } finally {
+            // called off at any point before the mix took this song over: it plays on at the listener's own speed
+            if (running?.outgoing !== outgoing) restoreSpeed()
         }
     }
 
@@ -655,8 +680,7 @@ class CrossmixDirector(
         // off any previous transition T1: keeps T1 undisturbed up to T2's exact boundary and stops
         // pausing while armed from shifting outProcessor's calibration clock.
         val estimatedPlayAt = computePlayAtMs(effectivePlan, initialDelayMs, startLatencyMs, base.speed, outProcessor.currentDelayMs)
-        val armAt = if (effectivePlan.automix == null) estimatedPlayAt else min(estimatedPlayAt, effectivePlan.outStartMs.toDouble())
-        if (!waitForOutgoing(outgoing, item, armAt - ArmOutBeforePlayMs, requirePlaying = true)) {
+        if (!waitForOutgoing(outgoing, item, estimatedPlayAt - ArmOutBeforePlayMs, requirePlaying = true)) {
             return giveUp(incoming)
         }
 
@@ -922,7 +946,6 @@ class CrossmixDirector(
             yieldAmount = plan.yieldAmount,
             swapBeat = plan.effectiveSwapBeat,
             mixIt = plan.mixIt,
-            automix = plan.automix,
         )
 
     private fun stillCurrent(player: ExoPlayer, item: MediaItem): Boolean =
