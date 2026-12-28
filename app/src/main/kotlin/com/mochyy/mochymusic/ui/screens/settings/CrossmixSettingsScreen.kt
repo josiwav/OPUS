@@ -9,6 +9,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.platform.LocalContext
+import androidx.datastore.preferences.core.edit
+import com.mochyy.mochymusic.App
+import com.mochyy.mochymusic.constants.transitionModeOf
+import com.mochyy.mochymusic.utils.PreferencesCache
+import com.mochyy.mochymusic.utils.dataStore
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -55,15 +64,15 @@ private const val AutoCrossfadeDurationSeconds = 5f
 private const val ManualMinSeconds = 1f
 private const val ManualMaxSeconds = 20f
 @Composable
+internal fun rememberTransitionMode(): CrossmixMode {
+    PreferencesCache.current(LocalContext.current.applicationContext.dataStore)
+    return remember { derivedStateOf { transitionModeOf(PreferencesCache.snapshot.value) } }.value
+}
+
+@Composable
 fun CrossmixSettingsScreen(navController: NavController) {
-    val (storedMode, onStoredModeChange) = rememberEnumPreference(
-        CrossmixModeKey,
-        defaultValue = DefaultTransitionMode,
-    )
-    val (crossfadeEnabled, onCrossfadeEnabledChange) = rememberPreference(
-        CrossfadeEnabledKey,
-        defaultValue = false,
-    )
+    val selectedMode = rememberTransitionMode()
+    val app = LocalContext.current.applicationContext as App
     val (crossfadeDuration, onCrossfadeDurationChange) = rememberPreference(
         CrossfadeDurationKey,
         defaultValue = AutoCrossfadeDurationSeconds,
@@ -75,14 +84,14 @@ fun CrossmixSettingsScreen(navController: NavController) {
     val (testTools, _) = rememberPreference(CrossmixTestToolsKey, defaultValue = false)
     val (hideDescriptions) = rememberPreference(HideSettingsDescriptionsKey, defaultValue = true)
 
-    // people upgrading from the old crossfade switch land on the equivalent manual mode
-    val selectedMode = if (storedMode == CrossmixMode.OFF && crossfadeEnabled) CrossmixMode.MANUAL_CROSSFADE else storedMode
-
     fun selectMode(mode: CrossmixMode) {
-        onStoredModeChange(mode)
-        onCrossfadeEnabledChange(mode != CrossmixMode.OFF)
-        if (mode == CrossmixMode.AUTO_CROSSFADE) {
-            onCrossfadeDurationChange(AutoCrossfadeDurationSeconds)
+        // Commit the legacy switch together with the mode. Auto has its own fixed
+        // length and must not replace the listener's manual setting.
+        app.applicationScope.launch {
+            app.dataStore.edit {
+                it[CrossmixModeKey] = mode.name
+                it[CrossfadeEnabledKey] = mode != CrossmixMode.OFF
+            }
         }
     }
 

@@ -3,8 +3,6 @@
 package com.mochyy.mochymusic.ui.component
 
 import androidx.compose.material3.MaterialTheme
-import com.mochyy.mochymusic.ui.theme.opusColor
-import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -35,10 +33,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 // the pill sits this far in from the bar's top, bottom and both ends
-private val NavHighlightInset = 8.dp
+internal val NavHighlightInset = 8.dp
 
 // room between a pill and where its neighbour's would be
-private val NavHighlightGap = 4.dp
+internal val NavHighlightGap = 4.dp
 
 // half the gap is the row's padding and half is inside each slot, so the pill sits as far from the ends as from the top and bottom
 internal val NavRowPadding = NavHighlightInset - NavHighlightGap / 2
@@ -112,9 +110,8 @@ internal fun rememberNavPill(selectedIndex: Int): NavPillState {
 /** mochy's own pill behind the lit tab, left out while [drawn] says the look's glass draws it; only read while drawing, so it never recomposes the bar */
 @Composable
 internal fun Modifier.navHighlight(pill: NavPillState, tabCount: Int, drawn: () -> Boolean = { true }): Modifier {
-    val highlight = if (LocalLiquidMode.current != MiniLens.Frost) {
-        opusColor(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.5f))
-    } else MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+    if (LocalGlassMotion.current != null) return this
+    val highlight = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
     return drawBehind {
         if (!drawn()) return@drawBehind
         val rect = pill.rect(size, tabCount, this) ?: return@drawBehind
@@ -177,6 +174,8 @@ private fun Modifier.navPillGesture(pill: NavPillState, tabCount: Int, selectedI
 /** lifts the pill under a finger and lets it be dragged across the tabs, picking the one it's let go on with [onPick] */
 @Composable
 internal fun Modifier.navPillDrag(pill: NavPillState, tabCount: Int, selectedIndex: Int, onPick: (Int) -> Unit): Modifier {
+    val motion = LocalGlassMotion.current
+    if (motion != null) return glassDrag(motion, tabCount, selectedIndex, onPick)
     val lit by rememberUpdatedState(selectedIndex)
     val pick by rememberUpdatedState(onPick)
     return navPillGesture(pill, tabCount, { lit }) { pick(it) }

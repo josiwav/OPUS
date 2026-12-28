@@ -360,9 +360,12 @@ internal class CrossmixDirector(
         }
 
         val startedAt = System.currentTimeMillis()
+        val budget = if (testJump) 60_000L else TransitionTiming.analysisBudget(
+            remainingListeningMs(durationMs, outgoing.currentPosition, outgoing.playbackParameters.speed),
+        )
         // lyrics come over the network while the audio is analysed (only needed for auto planning)
-        val outLyrics = if (custom == null) scope.async { host.lyrics(item) } else null
-        val inLyrics = if (custom == null) scope.async { host.lyrics(next) } else null
+        val outLyrics = if (custom == null && budget > 0) scope.async { withTimeoutOrNull(budget) { host.lyrics(item) } } else null
+        val inLyrics = if (custom == null && budget > 0) scope.async { withTimeoutOrNull(budget) { host.lyrics(next) } } else null
         var plan = try {
             val inNeedsWholeTrack = custom != null && custom.inStartMs > 110_000L
             val (outAnalysis, inAnalysis) = if (custom != null) {
@@ -394,11 +397,15 @@ internal class CrossmixDirector(
                     }
                 }
             } else {
-                coroutineScope {
-                    val outJob = async { analyses.analyze(item, wholeTrack = true) }
-                    val inJob = async { analyses.analyze(next, wholeTrack = false) }
-                    outJob.await() to inJob.await()
-                }
+                // The repository owns the decoders. Stop waiting for them before we lose
+                // the overlap window, and keep completed results for the next transition.
+                withTimeoutOrNull(budget) {
+                    coroutineScope {
+                        val outJob = async { analyses.analyze(item, wholeTrack = true) }
+                        val inJob = async { analyses.analyze(next, wholeTrack = false) }
+                        outJob.await() to inJob.await()
+                    }
+                } ?: (analyses.cached(item.mediaId)?.takeIf { it.complete } to analyses.cached(next.mediaId))
             }
             val took = (System.currentTimeMillis() - startedAt) / 1_000f
             android.util.Log.i(
@@ -425,7 +432,8 @@ internal class CrossmixDirector(
                 // mix would only break it, so it plays gapless as recorded
                 val album = host.albumOf(outgoing.currentMediaItemIndex)
                 val tail = outAnalysis?.takeIf { it.complete }?.let { durationMs - it.trailingSilenceStartMs }
-                if (preserveBoundary(album, host.albumOf(nextIndex), tail, inAnalysis?.leadingSilenceEndMs)) {
+                if (nextIndex == outgoing.currentMediaItemIndex + 1 &&
+                    preserveBoundary(album, host.albumOf(nextIndex), tail, inAnalysis?.leadingSilenceEndMs)) {
                     report("Continuous album: playing straight through", quietWhileMixing = true)
                     return
                 }
@@ -458,6 +466,12 @@ internal class CrossmixDirector(
             plan = fitCustomPreRoll(plan, outgoing.currentPosition, prevEnd)
         }
         val settings = host.settings()
+        if (custom == null && !testJump) {
+            val end = analyses.cached(item.mediaId)?.takeIf { it.complete }
+                ?.trailingSilenceStartMs?.takeIf { it in 1..durationMs } ?: durationMs
+            plan = TransitionTiming.fitAutomatic(plan, end, outgoing.currentPosition, base.speed, settings.alwaysMix)
+                ?: return report("Too little audio left for an overlap", quietWhileMixing = true)
+        }
         report(
             "${plan.displayLabel} at ${clock(plan.outStartMs.toDouble())}" +
                 (if (custom != null) ", Mix It" else if (settings.style != null && plan.style == settings.style) ", your pick" else "") +

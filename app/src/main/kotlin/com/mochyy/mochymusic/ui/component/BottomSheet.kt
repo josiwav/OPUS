@@ -376,7 +376,7 @@ fun BottomSheet(
                 // The mini player's faint shadow. The sheet's clip would cut it off, so it's a
                 // layer of its own placed and tilted exactly like the sheet, and it fades with the
                 // hairline. It stays the pill's size: the opening sheet grows over it.
-                if (!pillFrame.merged && moduleGlass?.shadow != false) PillShadow(state, pillPress, pillFrame)
+                if (!pillFrame.merged && moduleGlass?.shadow != false && LocalLiquidMode.current == MiniLens.Frost) PillShadow(state, pillPress, pillFrame)
 
                 Box(
                     modifier = Modifier

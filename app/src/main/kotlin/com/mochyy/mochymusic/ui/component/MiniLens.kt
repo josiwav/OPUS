@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import com.mochyy.mochymusic.ui.component.backdrop.backdrops.LayerBackdrop
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.draw.clip
 import com.mochyy.mochymusic.ui.component.backdrop.highlight.HighlightElement
@@ -78,6 +79,18 @@ private const val FROST_BLUR_RADIUS_DP = 16f
 private const val FROST_RESOLUTION_SCALE = 0.25f
 
 
+@Composable
+internal fun glassContentColor(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.Black else Color.White
+
+@Composable
+internal fun glassIndicatorColor(): Color =
+    Color.White.copy(alpha = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) 0.5f else 0.14f)
+
+@Composable
+internal fun liquidInkOr(fallback: Color): Color =
+    if (LocalLiquidMode.current == MiniLens.Frost) fallback else glassContentColor()
+
 internal val LocalLiquidMode = staticCompositionLocalOf { MiniLens.Frost }
 
 // A control can sample only its sibling page. The Activity's glassRoot also
@@ -113,7 +126,7 @@ internal fun Modifier.controlGlass(
 ): Modifier {
     if (state == null || LocalLiquidMode.current == MiniLens.Frost) return then(fallback)
     val lens = bitChordGlass(state, shape, MaterialTheme.colorScheme.background) ?: return then(fallback)
-    return clip(shape).then(lens).border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+    return then(lens)
 }
 
 // BitChord DetailScreen keeps the control fill and only adds the directional edge.
@@ -139,6 +152,7 @@ internal fun bitChordGlass(
     shape: CornerBasedShape,
     foundation: Color,
     preview: MiniLens? = null,
+    exportedBackdrop: LayerBackdrop? = null,
 ): Modifier? {
     val (disabled) = rememberPreference(DisableBlurKey, false)
     if (LocalGlassRecovery.current || disabled || Build.VERSION.SDK_INT < 31 || !LocalView.current.isHardwareAccelerated ||
@@ -180,12 +194,13 @@ internal fun bitChordGlass(
         onDrawSurface = {
             drawRect(color = surfaceTintColor, size = size)
         },
+        exportedBackdrop = exportedBackdrop,
         backdropScale = resolutionScale,
     )
 }
 
 /** BitChord's effect samples the existing OPUS display list in window coordinates. */
-private class OpusBackdrop(private val state: GlassState, private val foundation: Color) : Backdrop {
+internal class OpusBackdrop(private val state: GlassState, private val foundation: Color) : Backdrop {
     override val isCoordinatesDependent = true
     private var loggedDraw = false
 

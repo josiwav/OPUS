@@ -1202,9 +1202,11 @@ class MainActivity : ComponentActivity() {
                                 if (currentRoute != "wrapped" && currentRoute != "update") {
 
                                     val navScrimTint = MaterialTheme.colorScheme.background
+                                    val liquidBar = com.mochyy.mochymusic.ui.component.LocalLiquidMode.current !=
+                                        com.mochyy.mochymusic.ui.component.MiniLens.Frost
                                     Box {
 
-                                        if (!hideAppChrome.value) {
+                                        if (!hideAppChrome.value && !liquidBar) {
                                         Box(
                                             modifier = Modifier
                                                 .align(Alignment.BottomCenter)

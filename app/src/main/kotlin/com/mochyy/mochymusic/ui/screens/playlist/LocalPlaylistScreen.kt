@@ -98,8 +98,7 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.AccountNameKey
 import com.mochyy.mochymusic.constants.CrossfadeDurationKey
-import com.mochyy.mochymusic.constants.CrossmixModeKey
-import com.mochyy.mochymusic.constants.DefaultTransitionMode
+import com.mochyy.mochymusic.ui.screens.settings.rememberTransitionMode
 import com.mochyy.mochymusic.constants.PlaylistEditLockKey
 import com.mochyy.mochymusic.constants.PlaylistSongSortDescendingKey
 import com.mochyy.mochymusic.constants.PlaylistSongSortType
@@ -207,7 +206,7 @@ fun LocalPlaylistScreen(
         if (selected == PlaylistSongSortType.CREATE_DATE) onSortDescendingChange(true)
     }
     var locked by rememberPreference(PlaylistEditLockKey, defaultValue = true)
-    val (appTransitionMode) = rememberEnumPreference(CrossmixModeKey, defaultValue = DefaultTransitionMode)
+    val appTransitionMode = rememberTransitionMode()
     val (manualCrossfadeDuration) = rememberPreference(CrossfadeDurationKey, defaultValue = 5f)
     var showSortDialog by remember { mutableStateOf(false) }
     var isMixItMode by rememberSaveable { mutableStateOf(viewModel.startInMixIt) }

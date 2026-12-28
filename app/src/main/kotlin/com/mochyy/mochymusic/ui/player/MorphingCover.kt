@@ -141,6 +141,10 @@ import com.mochyy.mochymusic.ui.player.customize.usesBoxedStage
 import com.mochyy.mochymusic.ui.player.customize.isDisc
 import com.mochyy.mochymusic.ui.component.ChromeHighlightColor
 import com.mochyy.mochymusic.ui.component.FrostedChromeGlass
+import com.mochyy.mochymusic.ui.component.liquidInkOr
+import com.mochyy.mochymusic.ui.component.LocalLiquidMode
+import com.mochyy.mochymusic.ui.component.MiniLens
+import com.mochyy.mochymusic.ui.component.glassContentColor
 import com.mochyy.mochymusic.ui.component.agslRenderEffect
 import com.mochyy.mochymusic.ui.component.setAgslUniform
 import com.mochyy.mochymusic.ui.component.drawGlassNode
@@ -1216,7 +1220,7 @@ fun MorphingCover(
                     label = stringResource(if (isPlaying) R.string.flagship_pause else R.string.flagship_play),
                     onClick = { playerConnection?.togglePlayPause() },
                 ) {
-                    val tint = MaterialTheme.colorScheme.onSurface
+                    val tint = liquidInkOr(MaterialTheme.colorScheme.onSurface)
                     // replay pops in for a finished song; play and pause swap with the flagship's squash
                     AnimatedContent(
                         targetState = when {
@@ -1398,7 +1402,7 @@ internal fun MiniSongLines(mediaId: String, title: String, artist: String, modif
         PlayerMarquee(lines.title, Modifier.fillMaxWidth()) {
             Text(
                 text = title, style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.SemiBold, color = liquidInkOr(MaterialTheme.colorScheme.onSurface),
                 maxLines = 1, softWrap = false,
             )
         }
@@ -1406,7 +1410,9 @@ internal fun MiniSongLines(mediaId: String, title: String, artist: String, modif
             PlayerMarquee(lines.credits, Modifier.fillMaxWidth()) {
                 Text(
                     text = artist, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false,
+                    color = if (LocalLiquidMode.current == MiniLens.Frost) MaterialTheme.colorScheme.onSurfaceVariant
+                        else glassContentColor().copy(alpha = 0.7f),
+                    maxLines = 1, softWrap = false,
                 )
             }
         }

@@ -4,7 +4,6 @@ import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.layout.Box
 import com.mochyy.mochymusic.ui.component.backdrop.backdrops.LayerBackdrop
-import com.mochyy.mochymusic.ui.component.backdrop.backdrops.layerBackdrop
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
@@ -168,7 +167,7 @@ fun WideBarBackground(
     // a look's glass that draws its own edge leaves mochy's hairline and shadow out
     val moduleGlass = rememberChromeModuleGlass()
     val chromeEdge = opusColor(Color.White, Color(0xFF62718C))
-    Box(modifier = if (barGlass == null) modifier else modifier.layerBackdrop(barGlass)) {
+    Box(modifier = modifier) {
         Box(
             modifier = Modifier
                 .offset { IntOffset(lerp(bar.tabsAloneStart, bar.pillStart, withPlayer()).roundToPx(), bar.pillGap.roundToPx()) }
@@ -179,8 +178,8 @@ fun WideBarBackground(
                     val placeable = measurable.measure(Constraints.fixed(width, height))
                     layout(width, height) { placeable.place(0, 0) }
                 }
-                .then(if (moduleGlass?.shadow == false) Modifier else Modifier.dropShadow(NavBarShape, ChromeShadow))
-                .clip(NavBarShape)
+                .then(if (barGlass != null || moduleGlass?.shadow == false) Modifier else Modifier.dropShadow(NavBarShape, ChromeShadow))
+                .then(if (barGlass != null) Modifier else Modifier.clip(NavBarShape))
                 .drawWithContent {
                     drawContent()
                     if (moduleGlass?.outline == true) drawChromeOutline(Offset.Zero, size, cornerRadius = size.height / 2f, edgeColor = chromeEdge)
@@ -191,6 +190,7 @@ fun WideBarBackground(
                 pureBlack = pureBlack,
                 modifier = Modifier.fillMaxSize(),
                 surface = ChromeSurface.WideBar,
+                exportedBackdrop = barGlass,
             )
         }
     }
@@ -219,7 +219,7 @@ fun WideBarTabs(
                 .width(bar.tabsWidth)
                 .height(bar.height),
         ) {
-            LiquidTabLayer(pill, navigationItems.size, barGlass) {
+            LiquidTabLayer(selectedIndex, navigationItems.size, barGlass) {
                 Row(
                     modifier = Modifier.fillMaxSize()
                         .padding(horizontal = NavRowPadding)
@@ -300,7 +300,7 @@ private fun RowScope.WideBarToggle(icon: Int, on: Boolean, label: String, onClic
         Icon(
             painter = painterResource(icon),
             contentDescription = label,
-            tint = OpusForeground,
+            tint = liquidInkOr(OpusForeground),
             modifier = Modifier
                 .size(21.dp)
                 .graphicsLayer { alpha = 0.5f + 0.5f * lit },
@@ -315,7 +315,7 @@ private fun RowScope.WideBarToggle(icon: Int, on: Boolean, label: String, onClic
                     scaleX = lit
                     scaleY = lit
                 }
-                .background(OpusForeground, CircleShape),
+                .background(liquidInkOr(OpusForeground), CircleShape),
         )
     }
 }

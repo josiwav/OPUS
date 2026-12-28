@@ -11,8 +11,8 @@ internal enum class MiniLens {
     fun switched(on: Boolean, previous: String): MiniLens = when {
         !on -> Frost
         this != Frost -> this
-        read(previous) == Deep -> Deep
-        else -> Soft
+        read(previous) == Soft -> Soft
+        else -> Deep
     }
 
     fun effective(api: Int, accelerated: Boolean, blurEnabled: Boolean, moduleGlass: Boolean): MiniLens = when {

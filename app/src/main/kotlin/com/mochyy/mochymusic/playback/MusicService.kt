@@ -3666,7 +3666,11 @@ class MusicService :
         if (events.containsAny(EVENT_TIMELINE_CHANGED, EVENT_POSITION_DISCONTINUITY)) {
             currentMediaMetadata.value = player.currentMetadata
         }
-        if (events.contains(EVENT_TIMELINE_CHANGED)) {
+        // A buffered item can take over without another READY or timeline event.
+        if (player === this.player && events.containsAny(
+                EVENT_TIMELINE_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION,
+                Player.EVENT_IS_PLAYING_CHANGED,
+            )) {
             scheduleCrossfade()
         }
 
@@ -5444,20 +5448,53 @@ class MusicService :
         if (effectiveMode.usesSmartMix || effectiveMode == CrossmixMode.OFF) return
         val effectiveDuration = if (effectiveMode == CrossmixMode.AUTO_CROSSFADE) 5_000f else crossfadeDuration
         if (effectiveFallback == com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT && !crossfadeEnabled) return
-        if (player.duration == C.TIME_UNSET || player.duration <= effectiveDuration) return
+        val outgoing = player
+        if (isCrossfading || !outgoing.isPlaying || outgoing.duration <= 0L || currentId == null || nextId == null) return
         if (crossfadeGapless && isNextItemGapless()) return
-
-        val duration = player.duration
-        val triggerTime = duration - effectiveDuration.toLong()
-        val delayMs = triggerTime - player.currentPosition
-        if (delayMs <= 0) return
-
-        val targetMediaId = player.currentMediaItem?.mediaId
-
+        val length = effectiveDuration.toLong()
+        val index = outgoing.currentMediaItemIndex
         crossfadeTriggerJob = scope.launch {
-            delay(delayMs)
-            if (isActive && player.isPlaying && player.currentMediaItem?.mediaId == targetMediaId && !sleepTimer.pauseWhenSongEnd) {
-                startCrossfade(effectiveDuration.toLong())
+            // Keep the old queue in charge until the next decoder is ready. An error, queue edit,
+            // seek or mode change must never leave a silent or stale player in the media session.
+            val host = CrossmixHost()
+            var prepared: ExoPlayer? = null
+            try {
+                while (isActive && player === outgoing && outgoing.isPlaying &&
+                    outgoing.currentMediaItemIndex == index && outgoing.currentMediaItem?.mediaId == currentId &&
+                    outgoing.nextMediaItemIndex == nextIdx && outgoing.getMediaItemAt(nextIdx).mediaId == nextId &&
+                    !isCrossfading && !crossmixDirector.isTransitioning &&
+                    castConnectionHandler?.isCasting?.value != true
+                ) {
+                    val remaining = remainingListeningMs(outgoing.duration, outgoing.currentPosition, outgoing.playbackParameters.speed)
+                    if (remaining < TransitionTiming.MinFadeMs) return@launch
+                    if (remaining > length + TransitionTiming.PrepareMs) {
+                        delay(TransitionTiming.wakeAfterMs(remaining, length + TransitionTiming.PrepareMs))
+                        continue
+                    }
+                    if (sleepTimer.pauseWhenSongEnd) {
+                        delay(250)
+                        continue
+                    }
+                    val incoming = prepared ?: host.createIncoming(nextIdx, 0L, outgoing.playbackParameters).also {
+                        prepared = it
+                        it.volume = 0f
+                        it.prepare()
+                    }
+                    if (incoming.playerError != null) return@launch
+                    if (incoming.playbackParameters != outgoing.playbackParameters) {
+                        incoming.playbackParameters = outgoing.playbackParameters
+                    }
+                    if (remaining <= length && incoming.playbackState == Player.STATE_READY) {
+                        incoming.play()
+                        secondaryPlayer = incoming
+                        prepared = null
+                        performCrossfadeSwap(minOf(remaining, length))
+                        return@launch
+                    }
+                    delay(TransitionTiming.wakeAfterMs(remaining, length))
+                }
+            } finally {
+                prepared?.let(host::discard)
             }
         }
     }
@@ -5467,20 +5504,17 @@ class MusicService :
         val nextIndex = player.nextMediaItemIndex
         if (nextIndex == C.INDEX_UNSET) return false
         val next = player.getMediaItemAt(nextIndex)
-        return preserveBoundary(current.continuityAlbum(), next.continuityAlbum(), null, null)
+        // A gapless boundary belongs to adjacent tracks in album order, never a shuffled jump.
+        if (nextIndex != player.currentMediaItemIndex + 1) return false
+        val out = if (crossmixAnalysisInit) crossmixAnalysisRepository.cached(current.mediaId) else null
+        val inc = if (crossmixAnalysisInit) crossmixAnalysisRepository.cached(next.mediaId) else null
+        return preserveBoundary(current.continuityAlbum(), next.continuityAlbum(),
+            out?.takeIf { it.complete }?.let { player.duration - it.trailingSilenceStartMs }, inc?.leadingSilenceEndMs)
     }
 
     private fun androidx.media3.common.MediaItem.continuityAlbum(): String? {
         metadata?.album?.id?.takeIf { it.isNotBlank() }?.let { return "id:$it" }
         return mediaMetadata.albumTitle?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { "title:$it" }
-    }
-
-    /** the plain fixed-length crossfade (Auto and Manual): two equal-power volume ramps */
-    private fun startCrossfade(durationMs: Long = crossfadeDuration.toLong()) {
-        if (isCrossfading || crossmixDirector.isTransitioning) return
-        val targetIndex = player.nextMediaItemIndex
-        if (targetIndex == C.INDEX_UNSET) return
-        crossfadeTo(targetIndex, durationMs)
     }
 
     // "blend skips" can cross over right now: it's on, a song is really playing, and nothing else is mixing or casting; crossmix still gets the song endings

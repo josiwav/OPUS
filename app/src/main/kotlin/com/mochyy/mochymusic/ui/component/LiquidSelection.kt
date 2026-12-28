@@ -1,82 +1,127 @@
-// Selection lens adapted from BitChord GlassSelectionPill.kt (GPL-3.0).
-// OPUS keeps its tab drag springs and records the material and tabs together.
+// OPUS tab geometry and input adapter for BitChord's GlassSelectionPill (7709344, GPL-3.0).
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.dp
-import com.mochyy.mochymusic.ui.component.backdrop.backdrops.layerBackdrop
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import com.mochyy.mochymusic.LocalGlassState
 import com.mochyy.mochymusic.ui.component.backdrop.backdrops.LayerBackdrop
-import com.mochyy.mochymusic.ui.component.backdrop.backdrops.rememberCombinedBackdrop
+import com.mochyy.mochymusic.ui.component.backdrop.backdrops.layerBackdrop
 import com.mochyy.mochymusic.ui.component.backdrop.backdrops.rememberLayerBackdrop
-import com.mochyy.mochymusic.ui.component.backdrop.drawBackdrop
-import com.mochyy.mochymusic.ui.component.backdrop.effects.lens
-import com.mochyy.mochymusic.ui.component.backdrop.highlight.Highlight
-import com.mochyy.mochymusic.ui.component.backdrop.shadow.Shadow
+import com.mochyy.mochymusic.ui.utils.AppMotion
 import kotlin.math.roundToInt
 
-private val LiftShadow = Shadow(
-    radius = 12.dp,
-    offset = DpOffset(0.dp, 2.dp),
-    color = Color.Black.copy(alpha = 0.3f),
-)
+internal val LocalGlassMotion = staticCompositionLocalOf<GlassPillMotion?> { null }
 
-/** Only the tab row is recorded, never the overlay that samples it. */
 @Composable
 internal fun LiquidTabLayer(
-    pill: NavPillState,
+    selected: Int,
     tabCount: Int,
     barGlass: LayerBackdrop? = null,
+    background: @Composable (LayerBackdrop?) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val mode = LocalLiquidMode.current
-    if (mode == MiniLens.Frost || tabCount == 0) {
+    val state = LocalGlassState.current
+    if (LocalLiquidMode.current == MiniLens.Frost || tabCount == 0 || state == null || !state.backdropReady) {
+        background(null)
         content()
         return
     }
+    val foundation = MaterialTheme.colorScheme.background
+    val page = remember(state, foundation) { OpusBackdrop(state, foundation) }
+    val bar = barGlass ?: rememberLayerBackdrop()
     val tabs = rememberLayerBackdrop()
-    Box(Modifier.fillMaxSize().layerBackdrop(tabs)) { content() }
-    val lifted by remember(pill) { derivedStateOf { pill.shown.value > 0f && pill.lift.value > 0.01f } }
-    if (!lifted) return
-    Box(
-        Modifier.layout { measurable, constraints ->
-            val width = constraints.maxWidth
-            val height = constraints.maxHeight
-            val inset = NavRowPadding.toPx()
-            val rect = pill.rect(Size(width - inset * 2f, height.toFloat()), tabCount, this)
-            val grow = pill.lift.value * 3.dp.toPx()
-            val x = ((rect?.left ?: 0f) + inset - grow).roundToInt()
-            val y = ((rect?.top ?: 0f) - grow).roundToInt()
-            val w = ((rect?.width ?: 0f) + 2 * grow).roundToInt().coerceIn(1, width.coerceAtLeast(1))
-            val h = ((rect?.height ?: 0f) + 2 * grow).roundToInt().coerceIn(1, height.coerceAtLeast(1))
-            val lens = measurable.measure(Constraints.fixed(w, h))
-            layout(width, height) { lens.place(x, y) }
-        }.drawBackdrop(
-            backdrop = if (barGlass == null) tabs else rememberCombinedBackdrop(barGlass, tabs),
-            shape = { CircleShape },
-            effects = {
-                if (mode == MiniLens.Deep) {
-                    val lift = pill.lift.value.coerceIn(0f, 1f)
-                    lens(
-                        refractionHeight = 12.dp.toPx() * lift,
-                        refractionAmount = 14.dp.toPx() * lift,
-                        chromaticAberration = true,
-                    )
+    val scope = rememberCoroutineScope()
+    val motion = remember(tabCount) { GlassPillMotion(scope, selected.coerceAtLeast(0)) }
+    motion.reduceMotion = AppMotion.durationScale.scaleFactor == 0f
+    var lastIndex by remember { mutableIntStateOf(selected) }
+    LaunchedEffect(selected, motion) {
+        if (selected >= 0) {
+            if (lastIndex < 0) motion.snapTo(selected) else motion.animateTo(selected)
+        }
+        lastIndex = selected
+    }
+    val density = LocalDensity.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    var bounds by remember { mutableStateOf(IntSize.Zero) }
+    val step = (bounds.width - 2 * with(density) { NavRowPadding.toPx() }) / tabCount
+    motion.stepDp = step / density.density
+    val rest = with(density) {
+        Size((step - NavHighlightGap.toPx()).coerceAtLeast(0f),
+            (bounds.height - 2 * NavHighlightInset.toPx()).coerceAtLeast(0f))
+    }
+    val height = bounds.height + with(density) { PILL_GROW_HEIGHT.toPx() }
+    val raised = if (rest.height > 0) Size(height * rest.width / rest.height, height) else rest
+    val show = selected in 0 until tabCount && rest.width > 0 && rest.height > 0
+    val indicator = glassIndicatorColor()
+    Box(Modifier.fillMaxSize().onSizeChanged { bounds = it }) {
+        background(bar)
+        val placement = Modifier.matchParentSize().pillPlacement(
+            center = {
+                val x = (motion.position - (tabCount - 1) / 2f) * step
+                Offset(bounds.width / 2f + if (rtl) -x else x, bounds.height / 2f)
+            },
+            size = { motion.liveSize(rest, raised) },
+        )
+        if (show && motion.isFlat) FlatSelectionPill(indicator, placement)
+        // Only glyphs belong in this layer. The lens samples the page, bar, fill and tabs once each.
+        CompositionLocalProvider(LocalGlassMotion provides motion) {
+            Box(Modifier.fillMaxSize().layerBackdrop(tabs)) { content() }
+        }
+        if (show && !motion.isFlat) GlassSelectionPill(page, motion, indicator, bar, tabs, placement)
+    }
+}
+
+@Composable
+internal fun Modifier.glassDrag(motion: GlassPillMotion, count: Int, selected: Int, onPick: (Int) -> Unit): Modifier {
+    val current by rememberUpdatedState(selected)
+    val pick by rememberUpdatedState(onPick)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    return pointerInput(motion, count, rtl) {
+        var from = -1
+        var delta = 0f
+        fun position() = (from + delta * count / size.width.coerceAtLeast(1)).coerceIn(0f, count - 1f)
+        detectHorizontalDragGestures(
+            onDragStart = {
+                from = current
+                delta = 0f
+                if (from >= 0) motion.startDrag()
+            },
+            onDragCancel = { if (from >= 0) motion.release(current.coerceAtLeast(0)) },
+            onDragEnd = {
+                if (from >= 0) {
+                    val index = position().roundToInt()
+                    motion.release(index)
+                    if (index != current) pick(index)
                 }
             },
-            highlight = { Highlight.Default.copy(alpha = pill.lift.value.coerceIn(0f, 1f)) },
-            shadow = { LiftShadow.copy(alpha = pill.lift.value.coerceIn(0f, 1f)) },
-        ),
-    )
+            onHorizontalDrag = { _, dx ->
+                if (from >= 0) {
+                    delta += if (rtl) -dx else dx
+                    motion.dragTo(position())
+                }
+            },
+        )
+    }
 }

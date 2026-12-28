@@ -263,26 +263,27 @@ fun AppNavigationBar(
                 .align(Alignment.TopCenter)
                 .height(NavBarHeight)
                 .press3D(maxTilt = 4f, pressedScale = 0.985f)
-                .then(if (moduleGlass?.shadow == false) Modifier else Modifier.dropShadow(NavBarShape, ChromeShadow))
-                .clip(NavBarShape)
+                .then(if (liquid || moduleGlass?.shadow == false) Modifier else Modifier.dropShadow(NavBarShape, ChromeShadow))
+                .then(if (liquid) Modifier else Modifier.clip(NavBarShape))
                 .drawWithContent {
                     drawContent()
                     if (moduleGlass?.outline == true) drawChromeOutline(Offset.Zero, size, cornerRadius = 18.dp.toPx(), edgeColor = chromeEdge)
                 }
         ) {
-            LiquidTabLayer(pill, tabCount) {
+            LiquidTabLayer(selectedIndex, tabCount, background = { export ->
                 FrostedChromeGlass(
                     state = glassState,
                     pureBlack = pureBlack,
                     modifier = Modifier.fillMaxSize(),
                     pill = glassPill,
+                    exportedBackdrop = export,
                 )
-
+            }) {
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = NavRowPadding)
-                        .navHighlight(pill, tabCount) { liquid || moduleGlass?.drawsPill == false }
+                        .navHighlight(pill, tabCount) { moduleGlass?.drawsPill == false }
                         .navPillDrag(pill, tabCount, selectedIndex) { index ->
                             navigationItems.getOrNull(index)?.let { onItemClick(it, index == selectedIndex) }
                         },
@@ -376,6 +377,7 @@ internal fun RowScope.NavTab(
                 Text(
                     text = stringResource(screen.titleId),
                     color = when {
+                        LocalLiquidMode.current != MiniLens.Frost -> glassContentColor().copy(alpha = if (isSelected) 1f else 0.65f)
                         !isSelected -> MaterialTheme.colorScheme.onSurfaceVariant
                         screen == Screens.Library -> MaterialTheme.colorScheme.onSurface
                         else -> OpusAccent
@@ -399,22 +401,23 @@ private fun TabIcons(
     iconSize: androidx.compose.ui.unit.Dp,
     lit: () -> Float,
 ) {
+    val liquid = LocalLiquidMode.current != MiniLens.Frost
     Box(contentAlignment = Alignment.Center) {
         Icon(
             painter = unlitIcon,
             contentDescription = stringResource(screen.titleId),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = liquidInkOr(MaterialTheme.colorScheme.onSurfaceVariant),
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {
-                    alpha = UnlitIconAlpha * (1f - lit())
+                    alpha = (if (liquid) 0.65f else UnlitIconAlpha) * (1f - lit())
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
         )
         Icon(
             painter = litIcon,
             contentDescription = null,
-            tint = if (screen == Screens.Library) MaterialTheme.colorScheme.onSurface else OpusAccent,
+            tint = liquidInkOr(if (screen == Screens.Library) MaterialTheme.colorScheme.onSurface else OpusAccent),
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {

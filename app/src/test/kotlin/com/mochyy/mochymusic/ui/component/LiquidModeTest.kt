@@ -4,9 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LiquidModeTest {
-    @Test fun switchingOnDefaultsToPerformanceAndRemembersBothModes() {
+    @Test fun switchingOnDefaultsToRefractionAndRemembersBothModes() {
         for (raw in listOf("", "Frost", "unknown")) {
-            assertEquals(MiniLens.Soft, MiniLens.Frost.switched(true, raw))
+            assertEquals(MiniLens.Deep, MiniLens.Frost.switched(true, raw))
         }
         for (chosen in listOf(MiniLens.Soft, MiniLens.Deep)) {
             val off = chosen.switched(false, "")

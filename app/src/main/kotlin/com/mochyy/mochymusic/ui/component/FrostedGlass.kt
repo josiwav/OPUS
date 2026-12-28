@@ -70,6 +70,7 @@ fun FrostedChromeGlass(
     // enables gpu fallback blur on android 10-11 for module bars while keeping default chrome zero-overhead
     fallbackBlur: Boolean = false,
     liquidAllowed: Boolean = true,
+    exportedBackdrop: com.mochyy.mochymusic.ui.component.backdrop.backdrops.LayerBackdrop? = null,
 ) {
     val moduleGlass = rememberChromeModuleGlass()
     if (moduleGlass != null) {
@@ -99,11 +100,10 @@ fun FrostedChromeGlass(
             return
         }
     }
-    val color = chromeBaseColor(pureBlack)
     val shape = if (surface == ChromeSurface.MiniPlayer) MiniPlayerShape else NavBarShape
     // Both BitChord lens modes already supply their own directional highlight.
     if (liquidAllowed && LocalLiquidMode.current != MiniLens.Frost) {
-        val lens = bitChordGlass(state, shape, color)
+        val lens = bitChordGlass(state, shape, MaterialTheme.colorScheme.background, exportedBackdrop = exportedBackdrop)
         if (lens != null) {
             Box(modifier.reportChromeDraw(surface, LocalLiquidMode.current).then(lens))
             return

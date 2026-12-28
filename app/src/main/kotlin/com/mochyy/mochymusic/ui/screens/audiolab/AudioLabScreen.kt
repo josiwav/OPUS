@@ -83,8 +83,7 @@ import com.mochyy.mochymusic.playback.StreamCeiling
 import com.mochyy.mochymusic.utils.rememberDataSaverActive
 import com.mochyy.mochymusic.utils.rememberMeteredConnection
 import com.mochyy.mochymusic.constants.CrossmixMode
-import com.mochyy.mochymusic.constants.CrossmixModeKey
-import com.mochyy.mochymusic.constants.DefaultTransitionMode
+import com.mochyy.mochymusic.ui.screens.settings.rememberTransitionMode
 import com.mochyy.mochymusic.eq.EqPresets
 import com.mochyy.mochymusic.eq.EqSettings
 import com.mochyy.mochymusic.playback.audio.AudioOutputs
@@ -129,7 +128,7 @@ fun AudioLabScreen(
         if (id == com.mochyy.mochymusic.modules.SourceModules.YouTubeId) youTubeOn
         else modules.any { it.module.info.id == id && it.enabled && it.account is com.mochyy.mochymusic.module.AccountState.SignedIn }
     }
-    val (mode) = rememberEnumPreference(CrossmixModeKey, defaultValue = DefaultTransitionMode)
+    val mode = rememberTransitionMode()
 
     val stage by viewModel.stage.collectAsState()
     val effects = activeEffects(reverb, loudness, spatial, eightD, playback, volume, stage)
