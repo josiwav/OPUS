@@ -310,6 +310,22 @@ class CrossmixTest {
     }
 
     @Test
+    fun `unanalysed fallback respects the blend length without changing either speed`() {
+        val lengths = com.mochyy.mochymusic.constants.CrossmixLength.entries
+        for (length in lengths) {
+            val plan = CrossmixPlanner.plan(
+                CrossmixTrackInput("x", 240_000L, null, null),
+                CrossmixTrackInput("y", 0L, null, null),
+                CrossmixSettings(length = length),
+            )
+            val maximum = maxOf(6_000.0, 8_500.0 * length.scale)
+            assertTrue(plan.lengthBeats * plan.outBeatMs in 6_000.0..maximum)
+            assertEquals(1f, plan.outSpeed)
+            assertEquals(1f, plan.inSpeed)
+        }
+    }
+
+    @Test
     fun `always mix still blends both songs with no analysis at all`() {
         val plan = CrossmixPlanner.plan(
             CrossmixTrackInput("x", 240_000L, null, null),

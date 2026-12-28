@@ -24,7 +24,7 @@ class BackdropBlurTransformation(private val radiusPx: Int) : Transformation() {
         if (radiusPx <= 0) return input
         val width = input.width
         val height = input.height
-        if (width <= 1 || height <= 1) return input
+        if (width == 1 && height == 1) return input
 
         val pixels = IntArray(width * height)
         input.getPixels(pixels, 0, width, 0, 0, width, height)
@@ -38,7 +38,7 @@ class BackdropBlurTransformation(private val radiusPx: Int) : Transformation() {
 
 // three sliding-window box passes give a gaussian blur in o(w*h) regardless of radius, reusing one line buffer
 internal fun boxBlurPixels(pixels: IntArray, width: Int, height: Int, radius: Int) {
-    if (radius <= 0 || width <= 1 || height <= 1) return
+    if (radius <= 0 || width <= 0 || height <= 0 || (width == 1 && height == 1)) return
     val r = radius.coerceAtMost(max(width, height) - 1)
     val scratch = IntArray(max(width, height))
     repeat(3) {
@@ -47,9 +47,20 @@ internal fun boxBlurPixels(pixels: IntArray, width: Int, height: Int, radius: In
     }
 }
 
+// A radius measured from the centre covers half of each edge pixel. Double the
+// interior weights and round to nearest so six passes do not keep losing light.
+private fun weightedPixel(a: Int, r: Int, g: Int, b: Int, left: Int, right: Int, weight: Int): Int {
+    val half = weight / 2
+    val alpha = (2 * a - (left ushr 24) - (right ushr 24) + half) / weight
+    val red = (2 * r - ((left ushr 16) and 255) - ((right ushr 16) and 255) + half) / weight
+    val green = (2 * g - ((left ushr 8) and 255) - ((right ushr 8) and 255) + half) / weight
+    val blue = (2 * b - (left and 255) - (right and 255) + half) / weight
+    return (alpha shl 24) or (red shl 16) or (green shl 8) or blue
+}
+
 private fun boxBlurHorizontal(pixels: IntArray, width: Int, height: Int, radius: Int, row: IntArray) {
     if (radius <= 0) return
-    val win = radius * 2 + 1
+    val weight = radius * 4
     val last = width - 1
     for (y in 0 until height) {
         val rowStart = y * width
@@ -67,11 +78,12 @@ private fun boxBlurHorizontal(pixels: IntArray, width: Int, height: Int, radius:
             b += p and 0xFF
         }
         for (x in 0 until width) {
-            pixels[rowStart + x] = ((a / win) shl 24) or ((r / win) shl 16) or ((g / win) shl 8) or (b / win)
             val addIdx = x + radius + 1
             val subIdx = x - radius
             val add = row[if (addIdx <= last) addIdx else last]
             val sub = row[if (subIdx >= 0) subIdx else 0]
+            val right = row[minOf(x + radius, last)]
+            pixels[rowStart + x] = weightedPixel(a, r, g, b, sub, right, weight)
             a += ((add ushr 24) and 0xFF) - ((sub ushr 24) and 0xFF)
             r += ((add ushr 16) and 0xFF) - ((sub ushr 16) and 0xFF)
             g += ((add ushr 8) and 0xFF) - ((sub ushr 8) and 0xFF)
@@ -82,7 +94,7 @@ private fun boxBlurHorizontal(pixels: IntArray, width: Int, height: Int, radius:
 
 private fun boxBlurVertical(pixels: IntArray, width: Int, height: Int, radius: Int, col: IntArray) {
     if (radius <= 0) return
-    val win = radius * 2 + 1
+    val weight = radius * 4
     val last = height - 1
     for (x in 0 until width) {
         for (y in 0 until height) col[y] = pixels[y * width + x]
@@ -99,11 +111,12 @@ private fun boxBlurVertical(pixels: IntArray, width: Int, height: Int, radius: I
             b += p and 0xFF
         }
         for (y in 0 until height) {
-            pixels[y * width + x] = ((a / win) shl 24) or ((r / win) shl 16) or ((g / win) shl 8) or (b / win)
             val addIdx = y + radius + 1
             val subIdx = y - radius
             val add = col[if (addIdx <= last) addIdx else last]
             val sub = col[if (subIdx >= 0) subIdx else 0]
+            val right = col[minOf(y + radius, last)]
+            pixels[y * width + x] = weightedPixel(a, r, g, b, sub, right, weight)
             a += ((add ushr 24) and 0xFF) - ((sub ushr 24) and 0xFF)
             r += ((add ushr 16) and 0xFF) - ((sub ushr 16) and 0xFF)
             g += ((add ushr 8) and 0xFF) - ((sub ushr 8) and 0xFF)

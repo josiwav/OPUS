@@ -289,7 +289,9 @@ class ModuleSecurityTest {
             assertNull("expected blocked: $route", SafeModuleRoutes.sanitize(route))
         }
 
+        assertTrue(SafeModuleRoutes.isSensitiveRoute("login"))
         assertTrue(SafeModuleRoutes.isSensitiveRoute("youtube_login"))
+        assertTrue(SafeModuleRoutes.isSensitiveRoute("YouTube_Login?source=settings"))
         assertTrue(SafeModuleRoutes.isSensitiveRoute("backup"))
         assertTrue(SafeModuleRoutes.isSensitiveRoute("proxy_settings"))
         assertTrue(SafeModuleRoutes.isSensitiveRoute("modules"))
