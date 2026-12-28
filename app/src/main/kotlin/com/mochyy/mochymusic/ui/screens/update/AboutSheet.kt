@@ -245,6 +245,7 @@ private val Licenses =
 fun PopupSheetState.showAboutSheet() {
     val popup = this
     showWithHandle(
+        hidePrevious = true,
         themedSurface = { SettingsAppearance.page },
         buttonBar = { SheetPrimaryButton(stringResource(R.string.done), popup::dismiss, blue = true) },
     ) {
