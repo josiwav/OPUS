@@ -252,6 +252,8 @@ internal fun FlagshipLandscape(
     bottom: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
     turntable: Boolean = false,
+    immersive: Boolean = false,
+    onFullVideo: (() -> Unit)? = null,
     coverStyle: PlayerCoverStyle = PlayerCoverStyle.SQUARED,
     backgroundStyle: PlayerBackgroundStyle = PlayerBackgroundStyle.AMBIENT,
     ambient: AmbientColors? = null,
@@ -446,6 +448,7 @@ internal fun FlagshipLandscape(
                     fadeShare = fadeShare,
                     fadeDownFrom = if (onTv && look == CoverLook.FULL) TvCoverFadeDownFrom else null,
                     square = look == CoverLook.TV_SQUARE,
+                    fitArtwork = immersive,
                     editMode = editMode,
                     onTap = onCoverTap,
                     onDoubleTap = onDoubleTapCover,
@@ -505,7 +508,7 @@ internal fun FlagshipLandscape(
                         translationY = (1f - p) * 18.dp.toPx()
                     },
             ) {
-                PlayerProgressSlider(active = sheetShowing && !panelInfoShown, horizontalPadding = 8.dp)
+                PlayerProgressSlider(immersive = immersive, active = sheetShowing && !panelInfoShown, horizontalPadding = 8.dp)
                 Spacer(Modifier.height(2.dp))
                 compactTransport(Modifier.fillMaxWidth())
             }
@@ -594,6 +597,7 @@ internal fun FlagshipLandscape(
                     ) {
                         Spacer(Modifier.height(4.dp))
                         PlayerProgressSlider(
+                            immersive = immersive,
                             active = sheetShowing && !panelInfoShown && controlsActive,
                             horizontalPadding = 0.dp,
                         )
@@ -605,6 +609,7 @@ internal fun FlagshipLandscape(
 
         // stacked like and chevron buttons in their own right-edge gutter so nothing can overlap them
         if (!onTv) CoverButtons(
+            onFullVideo = onFullVideo,
             liked = track.liked,
             likeBurst = likeBurst,
             onChevron = onChevron,
@@ -647,7 +652,13 @@ internal fun FlagshipLandscape(
                         ) {
                             SongTitles(title = track.title, artist = track.artist, onClick = onSongInfo)
                         }
-                        Spacer(Modifier.height(10.dp))
+                        if (immersive && !onTv) {
+                            com.mochyy.mochymusic.ui.player.ImmersiveLyric(
+                                sheetShowing && panelInfoShown && !editMode,
+                                Modifier.fillMaxWidth().padding(top = 4.dp),
+                            )
+                        }
+                        Spacer(Modifier.height(if (immersive) 6.dp else 10.dp))
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -655,6 +666,7 @@ internal fun FlagshipLandscape(
                                 .then(Modifier.studioMiddleLayer(studioParts) { it.slider }),
                         ) {
                             PlayerProgressSlider(
+                                immersive = immersive,
                                 active = sheetShowing && panelInfoShown,
                                 onSeekBarPlaced = { coords ->
                                     if (!editMode) studioAnchors?.capture(studioAnchors.seekBar, coords)
@@ -1085,6 +1097,7 @@ private fun BoxScope.LandscapeCover(
     fadeShare: Float,
     fadeDownFrom: Float?,
     square: Boolean = false,
+    fitArtwork: Boolean = false,
     editMode: Boolean = false,
     onTap: () -> Unit = {},
     onDoubleTap: ((Offset) -> Unit)? = null,
@@ -1151,7 +1164,7 @@ private fun BoxScope.LandscapeCover(
             AsyncImage(
                 model = url?.resize(1200, 1200),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = if (fitArtwork) ContentScale.Fit else ContentScale.Crop,
                 modifier = pictureModifier,
             )
         }
@@ -1400,6 +1413,7 @@ private fun TitleLines(title: String, artist: String, modifier: Modifier, compac
 // the like over the menu chevron, stacked at the right edge with studio anchors wired
 @Composable
 private fun CoverButtons(
+    onFullVideo: (() -> Unit)?,
     liked: Boolean,
     likeBurst: LikeBurstState,
     onChevron: () -> Unit,
@@ -1415,6 +1429,7 @@ private fun CoverButtons(
         verticalArrangement = Arrangement.spacedBy(ButtonGap),
         modifier = modifier,
     ) {
+        if (onFullVideo != null) com.mochyy.mochymusic.ui.player.ImmersiveVideoAction(onFullVideo, ButtonSize, Color.White)
         PressScaleActionButton(
             icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
             tint = Color.White,

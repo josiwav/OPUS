@@ -260,7 +260,7 @@ fun <T> LibraryCollectionPage(
     }.orEmpty()
 
     PlaylistDetailScaffold(
-        supportsImmersiveCover = true,
+        supportsImmersiveCover = design != LibraryCollectionDesign.Albums,
         sideBySide = false,
         headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,

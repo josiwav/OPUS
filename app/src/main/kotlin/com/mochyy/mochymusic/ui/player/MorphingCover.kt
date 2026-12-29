@@ -106,6 +106,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
 import com.mochyy.mochymusic.ui.component.DownscaledBlur
@@ -453,6 +454,7 @@ fun MorphingCover(
     // the new flagship's cover frosts into the backdrop by itself, so nothing is mirrored under it
     frostedCover: Boolean = false,
     immersiveCover: Boolean = false,
+    immersiveTitle: Dp? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current
     val density = LocalDensity.current
@@ -471,7 +473,7 @@ fun MorphingCover(
     val playVideoPref = rememberPreference(PlayVideoBackgroundKey, defaultValue = false).value && !dataSaving
     // the disc styles crop the cover into the disc, so the zoom is only for the squared and edge to edge ones
     val coverZoom = rememberPreference(PlayerCoverZoomKey, defaultValue = 1f).value
-        .takeIf { !coverStyle.isDisc && !alternateStyle && it < 1f }
+        .takeIf { !immersiveCover && !coverStyle.isDisc && !alternateStyle && it < 1f }
     val disableVideoAutoplay = rememberPreference(DisableVideoAutoplayKey, defaultValue = false).value || dataSaving
     val currentMetadata by (playerConnection?.mediaMetadata ?: remember { kotlinx.coroutines.flow.MutableStateFlow(null) })
         .collectAsState()
@@ -518,7 +520,13 @@ fun MorphingCover(
         label = "miniArtWidth"
     )
 
-    val endpoints = remember(maxWidth, maxHeight, statusBarTop, coverStyle, animatedMiniArtWidth, pillFrame, coverOverride) {
+    val fitArt = immersiveCover && !alternateStyle
+    val ratio = if (fitArt) remember(trackInfo.thumbnailUrl) { mutableFloatStateOf(1f) } else null
+    val showFittedArt = remember(progressProvider, lyricsProgressProvider, fitArt) {
+        derivedStateOf { fitArt && progressProvider() > 0.5f && lyricsProgressProvider() < 0.5f }
+    }
+    val fixedBox = ratio?.let { immersiveArtBox(maxWidth, maxHeight, it.floatValue, immersiveTitle) } ?: coverOverride
+    val endpoints = remember(maxWidth, maxHeight, statusBarTop, coverStyle, animatedMiniArtWidth, pillFrame, fixedBox) {
         val miniHeight = pillFrame.height
         val miniArtWidth = animatedMiniArtWidth
         val miniArtHeight = 48.dp * miniScale
@@ -539,7 +547,7 @@ fun MorphingCover(
         val firstButtonX = if (pillFrame.withPrevious) miniPrevX else miniPlayX
         val miniTextWidth = (firstButtonX - 10.dp - miniTextX).coerceAtLeast(0.dp)
 
-        val artBox = coverOverride ?: coverArtBox(coverStyle, maxWidth, maxHeight, statusBarTop)
+        val artBox = fixedBox ?: coverArtBox(coverStyle, maxWidth, maxHeight, statusBarTop)
 
         MorphEndpoints(
             miniArtWidth = miniArtWidth,
@@ -606,7 +614,7 @@ fun MorphingCover(
                 growLate = coverStyle != PlayerCoverStyle.EDGE_TO_EDGE,
                 statusTopPx = statusBarTop.toPx(),
                 dpPx = density.density,
-                coverOffset = { if (coverOverride == null) currentCoverOffset() else 0f },
+                coverOffset = { if (fixedBox == null) currentCoverOffset() else 0f },
             )
         }
     }
@@ -735,6 +743,7 @@ fun MorphingCover(
         val isEdgeToEdge = coverStyle == PlayerCoverStyle.EDGE_TO_EDGE
         // a record player stays put when paused: the record stops, the arm says where it is
         val targetPauseScale = when {
+            fitArt -> 1f
             coverStyle == PlayerCoverStyle.TURNTABLE -> 1.0f
             isPlaying -> if (isEdgeToEdge) 1.05f else 1.0f
             else -> if (isEdgeToEdge) 1.0f else 0.94f
@@ -798,7 +807,19 @@ fun MorphingCover(
 
         // the cover mirrored under itself, blurred and fading into the moving backdrop; it rides the cover's morph and the song row, so it follows a close, a page opening and a swipe
         // without blur the cover fades its own bottom out instead, and a mirror starting right under that fade left a hard line
-        if (isEdgeToEdge && coverBlur && !alternateStyle && trackInfo.thumbnailUrl != null) {
+        if (fitArt && coverBlur && trackInfo.thumbnailUrl != null) {
+            // One uninterrupted underlay. Joining two independently cropped images
+            // at the bottom of the frame left a bright horizontal seam.
+            CarouselPictures(
+                carousel = carousel, fallbackUrl = trackInfo.thumbnailUrl,
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    alpha = reflectionFade(progressProvider(), lyricsProgressProvider()) *
+                        (1f - canvasMirrorAlpha()) * (if (liveVideoShown || editMode) 0f else 1f)
+                },
+            ) { url, pictureModifier ->
+                BlurredCoverPicture(url, pictureModifier)
+            }
+        } else if (isEdgeToEdge && coverBlur && !alternateStyle && trackInfo.thumbnailUrl != null) {
             // a video plays over the cover with a reflection of its own, and the editor lifts the cover away
             val reflectionKept = animateFloatAsState(
                 targetValue = if (isVideoActive || editMode) 0f else 1f,
@@ -840,7 +861,7 @@ fun MorphingCover(
                 playingUrl = trackInfo.thumbnailUrl,
                 live = ambient,
                 alpha = { reflectionFade(progressProvider(), lyricsProgressProvider()) },
-                modifier = Modifier.reflectionLayout(
+                modifier = if (fitArt) Modifier.fillMaxSize() else Modifier.reflectionLayout(
                     progressProvider = progressProvider,
                     horizontalOffsetProvider = horizontalOffsetProvider,
                     endpointsPx = endpointsPx,
@@ -1034,7 +1055,7 @@ fun MorphingCover(
             ) {
 
                 // what the new flagship's sharp cover fades into: the same picture (or the playing video or animated cover) blurred, under it
-                if (frostedCover && isEdgeToEdge && coverBlur) {
+                if (!fitArt && frostedCover && isEdgeToEdge && coverBlur) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -1088,8 +1109,8 @@ fun MorphingCover(
                                     open * (1f - lyricsProgressProvider()).coerceIn(0f, 1f)
                                 }
                             } else null,
+                            immersiveTitle = immersiveTitle.takeIf { fitArt },
                             bottomShare = when {
-                                immersiveCover -> ImmersiveFadeShare
                                 frostedCover && coverBlur -> FrostedEdgeFadeFraction
                                 else -> CoverEdgeFadeFraction
                             },
@@ -1106,6 +1127,11 @@ fun MorphingCover(
                 ) { url, pictureModifier ->
                     CoverPicture(
                         thumbnailUrl = url,
+                        fitWhenOpen = showFittedArt.value && fixedBox != null && ratio != null &&
+                            fixedBox.height <= maxWidth / ratio.floatValue,
+                        onAspect = if (ratio != null && url == trackInfo.thumbnailUrl) {
+                            { aspect -> ratio.floatValue = aspect }
+                        } else null,
                         modifier = (if (squaredCards) pictureModifier.then(cardGreyFilter) else pictureModifier)
                             .graphicsLayer { if (pictureHidden(url)) alpha = 0f },
                         // filled as before in the mini player and the lyrics header, zoomed out once open
@@ -1443,7 +1469,13 @@ internal fun MiniSongLines(mediaId: String, title: String, artist: String, modif
 }
 
 @Composable
-private fun CoverPicture(thumbnailUrl: String?, modifier: Modifier = Modifier, zoom: (() -> Float)? = null) {
+private fun CoverPicture(
+    thumbnailUrl: String?,
+    modifier: Modifier = Modifier,
+    zoom: (() -> Float)? = null,
+    fitWhenOpen: Boolean = false,
+    onAspect: ((Float) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val imageRequest = remember(thumbnailUrl) {
         ImageRequest.Builder(context)
@@ -1461,7 +1493,11 @@ private fun CoverPicture(thumbnailUrl: String?, modifier: Modifier = Modifier, z
     AsyncImage(
         model = imageRequest,
         contentDescription = null,
-        contentScale = ContentScale.Crop,
+        onSuccess = { state ->
+            val image = state.result.image
+            if (image.width > 0 && image.height > 0) onAspect?.invoke(image.width.toFloat() / image.height)
+        },
+        contentScale = if (fitWhenOpen) ContentScale.Fit else ContentScale.Crop,
         modifier = modifier,
     )
 }
@@ -1687,6 +1723,7 @@ private fun Modifier.coverMorphFade(
     bottom: (() -> Float)?,
     // how much of the cover, from its bottom up, the bottom fade covers
     bottomShare: Float = CoverEdgeFadeFraction,
+    immersiveTitle: Dp? = null,
 ): Modifier = this
     .graphicsLayer {
         compositingStrategy = if (sides() > 0f || (bottom?.invoke() ?: 0f) > 0f) {
@@ -1695,25 +1732,37 @@ private fun Modifier.coverMorphFade(
             CompositingStrategy.Auto
         }
     }
-    .drawWithContent {
-        drawContent()
-        val s = sides()
-        val b = bottom?.invoke() ?: 0f
-        if (s <= 0f && b <= 0f) return@drawWithContent
-        drawIntoCanvas { canvas ->
-            val native = canvas.nativeCanvas
-            val w = size.width
-            val h = size.height
-            if (s > 0f) {
-                val band = w * CoverSideFadeFraction * s
-                // left edge, then the right one mirrored onto it
-                CoverFadeMask.erase(native, s) { scale(band, h) }
-                CoverFadeMask.erase(native, s) { translate(w, 0f); scale(-band, h) }
+    .drawWithCache {
+        val mask = immersiveTitle?.let { title ->
+            val start = (title - ImmersiveFadeLead).toPx().coerceAtLeast(0f)
+            val end = (title + ImmersiveFadeTail).toPx().coerceAtLeast(start + 1f)
+            val stops = Array(65) { index ->
+                val t = index / 64f
+                t to Color.Black.copy(alpha = t * t * (3f - 2f * t))
             }
-            if (b > 0f) {
-                // turned so the gradient runs up from the bottom edge
-                CoverFadeMask.erase(native, b) { translate(0f, h); rotate(-90f); scale(h * bottomShare, w) }
+            Brush.verticalGradient(*stops, startY = start, endY = end)
+        }
+        onDrawWithContent {
+            drawContent()
+            val s = sides()
+            val b = bottom?.invoke() ?: 0f
+            if (s <= 0f && b <= 0f) return@onDrawWithContent
+            drawIntoCanvas { canvas ->
+                val native = canvas.nativeCanvas
+                val w = size.width
+                val h = size.height
+                if (s > 0f) {
+                    val band = w * CoverSideFadeFraction * s
+                    // left edge, then the right one mirrored onto it
+                    CoverFadeMask.erase(native, s) { scale(band, h) }
+                    CoverFadeMask.erase(native, s) { translate(w, 0f); scale(-band, h) }
+                }
+                if (b > 0f && mask == null) {
+                    // turned so the gradient runs up from the bottom edge
+                    CoverFadeMask.erase(native, b) { translate(0f, h); rotate(-90f); scale(h * bottomShare, w) }
+                }
             }
+            if (mask != null && b > 0f) drawRect(mask, alpha = b, blendMode = BlendMode.DstOut)
         }
     }
 
@@ -1749,11 +1798,9 @@ private object CoverFadeMask {
     }
 }
 
-// BitChord NowPlayingScreen and DetailScreen (7709344). The existing OPUS
-// mask already samples the same fifth-degree curve in sixteen intervals.
-private const val ImmersiveFadeShare = 0.42f
-internal fun Modifier.immersiveSleeveFade(): Modifier =
-    coverMorphFade(sides = NoCoverFade, bottom = { 1f }, bottomShare = ImmersiveFadeShare)
+// The small selector swatch has no measured title. Keep its fade near its lower edge.
+internal fun Modifier.immersiveSleeveFade(title: Dp? = null): Modifier =
+    coverMorphFade(sides = NoCoverFade, bottom = { 1f }, bottomShare = 0.22f, immersiveTitle = title)
 
 private val NoCoverFade: () -> Float = { 0f }
 

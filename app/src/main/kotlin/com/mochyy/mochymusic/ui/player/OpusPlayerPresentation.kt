@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player
 
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -184,11 +185,24 @@ internal fun OpusLyricsHeader(
     }
 }
 
+// Keep the aspect at full width. Only extend the crop when the picture would
+// run out before the title. The mask hides everything below the artist line.
+internal val ImmersiveFadeLead = 28.dp
+internal val ImmersiveFadeTail = 48.dp
+internal fun immersiveArtBox(width: Dp, height: Dp, aspect: Float, title: Dp? = null): CoverArtBox {
+    val ratio = aspect.takeIf { it.isFinite() && it > 0f } ?: 1f
+    val required = title?.plus(ImmersiveFadeTail) ?: 0.dp
+    return CoverArtBox(0.dp, 0.dp, width, minOf(maxOf(width / ratio, required), height))
+}
+
 // Reserve the same footer, volume and transport space on the live page and in Studio.
 internal fun immersiveControlsInset(footer: Dp, volume: Boolean) =
     footer + 48.dp + if (volume) 28.dp else 0.dp
 
-internal fun immersiveControlGap(height: Dp) = ((height - 510.dp) * 0.12f).coerceIn(8.dp, 54.dp)
+internal fun immersiveControlGap(height: Dp) = ((height - 510.dp) * 0.07f).coerceIn(10.dp, 32.dp)
+
+// Leave room for the volume line to rise, without shifting the transport on connection.
+internal fun immersiveLowerGap(gap: Dp, volume: Boolean) = if (volume) maxOf(gap, 34.dp) else gap
 
 /** Geometry from PODIUM ModernPlayer, shared by the morphing art and the controls below it. */
 internal fun opusPortraitCover(
@@ -223,6 +237,7 @@ internal fun OpusNowPlayingChrome(onBack: () -> Unit) {
 internal fun OpusPlayerFooter(
     modifier: Modifier = Modifier,
     showRoute: Boolean = false,
+    noticeHeight: androidx.compose.runtime.MutableIntState? = null,
     onAction: (com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction) -> Unit,
 ) {
     Box(modifier.widthIn(max = 600.dp).fillMaxWidth()) {
@@ -239,12 +254,12 @@ internal fun OpusPlayerFooter(
         }
     }
     // SpaceEvenly keeps OUTPUT at the centre. A sibling avoids changing its touch target.
-    if (showRoute) ActiveRouteNotice(Modifier.align(Alignment.TopCenter))
+    if (showRoute) ActiveRouteNotice(Modifier.align(Alignment.TopCenter), noticeHeight)
     }
 }
 
 @Composable
-private fun ActiveRouteNotice(modifier: Modifier) {
+private fun ActiveRouteNotice(modifier: Modifier, noticeHeight: androidx.compose.runtime.MutableIntState?) {
     val service = LocalPlayerConnection.current?.service ?: return
     val devices by service.audioOutputs.devices.collectAsState()
     val cast = service.castConnectionHandler
@@ -272,9 +287,13 @@ private fun ActiveRouteNotice(modifier: Modifier) {
         exit = fadeOut(tween(120)) + slideOutVertically(tween(120)) { it / 3 },
     ) {
         val label = name ?: previous.value ?: return@AnimatedVisibility
+        androidx.compose.runtime.DisposableEffect(noticeHeight) {
+            onDispose { noticeHeight?.intValue = 0 }
+        }
         Text(
             stringResource(R.string.car_pair_connected, label),
-            modifier = (if (LocalLiquidMode.current == MiniLens.Deep) {
+            modifier = (if (noticeHeight == null) Modifier else Modifier.onSizeChanged { noticeHeight.intValue = it.height })
+                .then(if (LocalLiquidMode.current == MiniLens.Deep) {
                 Modifier.controlGlass(Modifier.background(fill, RouteBubble), shape = RouteBubble)
                     .padding(bottom = RouteBubble.tipHeight)
             } else Modifier.drawBehind {
