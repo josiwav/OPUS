@@ -6,7 +6,6 @@ import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -25,7 +24,6 @@ import com.mochyy.mochymusic.R
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -87,51 +85,13 @@ fun SettingsGroup(
         title?.let {
             Text(
                 text = it,
-                style = if (redesigned) MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold) else MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
                 color = if (redesigned) OpusForeground else MaterialTheme.colorScheme.primary,
-                modifier = if (redesigned) Modifier.padding(start = 16.dp, bottom = 9.dp, top = 18.dp) else Modifier.padding(bottom = 8.dp, top = 8.dp)
+                modifier = Modifier.padding(start = SettingsAppearance.rowInset, bottom = 9.dp, top = 18.dp)
             )
         }
 
-        when (style) {
-            SettingsGroupStyle.Classic -> if (redesigned) GroupedItems(items, flatSubOptions, rowVerticalPadding) else ClassicItems(items)
-            SettingsGroupStyle.Grouped -> GroupedItems(items, flatSubOptions, rowVerticalPadding)
-        }
-    }
-}
-
-@Composable
-private fun ClassicItems(items: List<SettingsItem>) {
-    val redesigned = LocalRedesignedSettings.current
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(0.dp)
-    ) {
-        items.forEach { item ->
-            AnimatedVisibility(
-                visible = item.isVisible,
-                enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
-                exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
-            ) {
-
-                val shape = RoundedCornerShape(if (redesigned) 20.dp else 22.dp)
-
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp)
-                        .then(if (redesigned) Modifier.opusCardShadow(shape, opacity = 0.05f) else Modifier),
-                    shape = shape,
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
-                    ),
-                    border = if (redesigned) null else BorderStroke(.85.dp, SettingsAppearance.edge),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    SettingsItemRow(item = item, style = SettingsGroupStyle.Classic)
-                }
-            }
-        }
+        GroupedItems(items, style, flatSubOptions, rowVerticalPadding)
     }
 }
 
@@ -153,23 +113,23 @@ private fun clusterItems(items: List<SettingsItem>): List<ItemCluster> {
 }
 
 @Composable
-private fun GroupedItems(items: List<SettingsItem>, flatSubOptions: Boolean, rowVerticalPadding: Dp) {
-    val clusters = clusterItems(items)
+private fun GroupedItems(items: List<SettingsItem>, style: SettingsGroupStyle, flatSubOptions: Boolean, rowVerticalPadding: Dp) {
+    // Classic options are independently visible. Only grouped items follow a parent.
+    val clusters = if (style == SettingsGroupStyle.Classic) items.map { ItemCluster(it) } else clusterItems(items)
     val redesigned = LocalRedesignedSettings.current
     val flat = redesigned && flatSubOptions
-    val shape = if (redesigned) SettingsAppearance.groupShape else RoundedCornerShape(24.dp)
+    val shape = SettingsAppearance.groupShape
 
     Card(
         modifier = Modifier.fillMaxWidth()
-            .then(if (redesigned) Modifier.opusCardShadow(shape, opacity = if (flat) 0.04f else 0.05f) else Modifier),
+            .opusCardShadow(shape, opacity = if (flat) 0.04f else 0.05f),
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
         ),
-        border = if (redesigned) null else BorderStroke(.85.dp, SettingsAppearance.edge),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(modifier = Modifier.padding(vertical = if (redesigned) 0.dp else 6.dp)) {
+        Column {
             val firstVisible = clusters.indexOfFirst { it.parent.isVisible }
             clusters.forEachIndexed { index, cluster ->
                 AnimatedVisibility(
@@ -178,14 +138,18 @@ private fun GroupedItems(items: List<SettingsItem>, flatSubOptions: Boolean, row
                     exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
                 ) {
                     Column {
-                        if (redesigned && index > firstVisible && firstVisible >= 0) {
+                        if (index > firstVisible && firstVisible >= 0) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(start = if (cluster.parent.icon != null) SettingsAppearance.titleInset else SettingsAppearance.rowInset, end = SettingsAppearance.rowInset),
                                 thickness = .5.dp,
                                 color = SettingsAppearance.divider,
                             )
                         }
-                        ClusterRows(cluster, flat, rowVerticalPadding)
+                        if (style == SettingsGroupStyle.Classic) {
+                            SettingsItemRow(cluster.parent, style, rowVerticalPadding, openTracking = true)
+                        } else {
+                            ClusterRows(cluster, flat, rowVerticalPadding)
+                        }
                     }
                 }
             }
@@ -208,7 +172,7 @@ private fun ClusterRows(cluster: ItemCluster, flat: Boolean, rowVerticalPadding:
                 ) {
                     Column(Modifier.fillMaxWidth().background(surface)) {
                         HorizontalDivider(
-                            modifier = if (index == firstVisible) Modifier else Modifier.padding(start = 53.dp, end = 15.dp),
+                            modifier = if (index == firstVisible) Modifier else Modifier.padding(start = SettingsAppearance.titleInset, end = SettingsAppearance.rowInset),
                             color = SettingsAppearance.divider,
                         )
                         SettingsItemRow(sub, SettingsGroupStyle.Grouped, rowVerticalPadding, openTracking = true)
@@ -325,10 +289,10 @@ private fun SettingsItemRow(
                     { TopToaster.show(full, iconRes = R.drawable.podium_credits) }
                 },
             )
-            .then(if (redesigned) Modifier.heightIn(min = SettingsAppearance.rowHeight) else Modifier)
+            .heightIn(min = SettingsAppearance.rowHeight)
             .padding(
-                horizontal = if (redesigned) SettingsAppearance.rowInset else 18.dp,
-                vertical = if (redesigned) verticalPadding else 14.dp,
+                horizontal = SettingsAppearance.rowInset,
+                vertical = verticalPadding,
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -336,7 +300,7 @@ private fun SettingsItemRow(
         item.icon?.let { icon ->
             Box(
                 modifier = Modifier
-                    .size(if (redesigned) SettingsAppearance.iconSlot else 32.dp),
+                    .size(SettingsAppearance.iconSlot),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.showBadge) {
@@ -369,7 +333,7 @@ private fun SettingsItemRow(
                             painter = icon,
                             contentDescription = null,
                             tint = iconTint,
-                            modifier = Modifier.size(if (redesigned) 21.dp else 16.dp)
+                            modifier = Modifier.size(21.dp)
                         )
                     } else {
                         Image(
@@ -382,7 +346,7 @@ private fun SettingsItemRow(
                 }
             }
 
-            Spacer(modifier = Modifier.width(if (redesigned) 12.dp else 16.dp))
+            Spacer(modifier = Modifier.width(12.dp))
         }
 
         Column(
@@ -404,9 +368,9 @@ private fun SettingsItemRow(
             ProvideTextStyle(
                 titleBaseStyle.copy(
                     color = titleColor,
-                    fontSize = if (redesigned) 16.sp else titleBaseStyle.fontSize,
-                    lineHeight = if (redesigned) 21.sp else titleBaseStyle.lineHeight,
-                    fontWeight = if (redesigned) FontWeight.SemiBold else FontWeight.Medium,
+                    fontSize = 16.sp,
+                    lineHeight = 21.sp,
+                    fontWeight = FontWeight.SemiBold,
                     letterSpacing = if (openTracking) (-0.02).em else titleBaseStyle.letterSpacing,
                 )
             ) {
@@ -423,9 +387,9 @@ private fun SettingsItemRow(
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = item.descriptionText,
-                    style = if (redesigned) MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, lineHeight = 18.sp) else MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
                     color = descColor,
-                    maxLines = if (redesigned) 3 else 1,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
             } else if (item.descriptionText == null) {

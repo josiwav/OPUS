@@ -1161,7 +1161,7 @@ private fun VersionCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                    .clickable(onClick = onCardClick)
+                .clickable(onClick = onCardClick)
                 .padding(CardPadding),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

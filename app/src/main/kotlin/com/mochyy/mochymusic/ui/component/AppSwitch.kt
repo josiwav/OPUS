@@ -40,9 +40,11 @@ fun AppSwitch(
     thumbContent: (@Composable () -> Unit)? = null,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val trackWidth = if (redesigned) 48.dp else TrackWidth
-    val trackHeight = if (redesigned) 29.dp else TrackHeight
-    val thumbSize = if (redesigned) 23.dp else ThumbSize
+    // Nested panels share the settings layout but retain their own track and thumb colors.
+    val settingsLayout = redesigned || LocalSettingsScroll.current != null
+    val trackWidth = if (settingsLayout) 48.dp else TrackWidth
+    val trackHeight = if (settingsLayout) 29.dp else TrackHeight
+    val thumbSize = if (settingsLayout) 23.dp else ThumbSize
     val thumbInset = (trackHeight - thumbSize) / 2
     val checkedTrack = checkedTrackColor ?: OpusAccent
     val idleTrack = if (redesigned) MaterialTheme.colorScheme.outline else Color.Transparent
@@ -88,7 +90,7 @@ fun AppSwitch(
 
     Box(
         modifier = modifier
-            .then(if (redesigned) Modifier.size(48.dp) else Modifier.size(trackWidth, trackHeight))
+            .then(if (settingsLayout) Modifier.size(48.dp) else Modifier.size(trackWidth, trackHeight))
             .toggleable(
                 value = checked,
                 enabled = enabled && onCheckedChange != null,
