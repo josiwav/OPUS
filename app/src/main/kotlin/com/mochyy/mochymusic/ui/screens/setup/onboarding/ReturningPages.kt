@@ -40,7 +40,7 @@ internal val OnboardingClouds = listOf(CloudKind.Dropbox, CloudKind.WebDav)
 private const val CardStaggerMillis = 70
 
 @Composable
-internal fun BeforeThatPage(onNew: () -> Unit, onReturning: () -> Unit) {
+internal fun BeforeThatPage(onGoogle: () -> Unit, onNew: () -> Unit, onReturning: () -> Unit) {
     OnboardingPage(
         centered = true, sky = true,
         badge = {
@@ -53,8 +53,10 @@ internal fun BeforeThatPage(onNew: () -> Unit, onReturning: () -> Unit) {
         subtitle = stringResource(R.string.opus_setup_choose),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            BackRow(painterResource(R.drawable.opus_google), null, stringResource(R.string.opus_setup_google),
+                false, onGoogle, iconTint = Color.Unspecified)
             BackRow(painterResource(R.drawable.podium_person), null, stringResource(R.string.opus_setup_create), false, onNew)
-            BackRow(painterResource(R.drawable.history), null, stringResource(R.string.backup_restore_title), false, onReturning)
+            BackRow(painterResource(R.drawable.history), null, stringResource(R.string.opus_setup_login), false, onReturning)
         }
     }
 }
@@ -130,6 +132,7 @@ private fun BackRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
+    iconTint: Color = Onb.Title,
 ) {
     OnbCard(modifier.fillMaxWidth(), onClick, RoundedCornerShape(12.dp), outlined = true) {
         Row(
@@ -137,7 +140,7 @@ private fun BackRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, null, Modifier.size(20.dp), tint = Onb.Title)
+            Icon(icon, null, Modifier.size(20.dp), tint = iconTint)
             Text(listOfNotNull(label, title).joinToString(" "), color = Onb.Title, fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Onb.Title)

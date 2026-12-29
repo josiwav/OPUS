@@ -1,7 +1,9 @@
 <resources>
     <string name="opus_setup_access">내 OPUS 프로필</string>
     <string name="opus_setup_choose">이 기기에서 프로필을 만들거나 백업에서 복원하세요.</string>
-    <string name="opus_setup_create">프로필 만들기</string>
+    <string name="opus_setup_create">OPUS에 가입하기</string>
+    <string name="opus_setup_login">OPUS에 로그인</string>
+    <string name="opus_setup_google">Google로 계속하기</string>
     <string name="opus_icon_warning">아이콘을 변경하면 OPUS가 종료될 수 있습니다. 새 아이콘을 눌러 다시 열어 주세요.</string>
     <string name="opus_icon_confirm">아이콘 확인</string>
 </resources>

@@ -1,7 +1,9 @@
 <resources>
     <string name="opus_setup_access">OPUS profiliniz</string>
     <string name="opus_setup_choose">Bu cihazda profil oluşturun veya yedekten geri yükleyin.</string>
-    <string name="opus_setup_create">Profil oluştur</string>
+    <string name="opus_setup_create">OPUS’a kaydol</string>
+    <string name="opus_setup_login">OPUS’ta oturum aç</string>
+    <string name="opus_setup_google">Google ile devam et</string>
     <string name="opus_icon_warning">Simge değiştiğinde OPUS kapanabilir. Bu durumda yeni simgeyle tekrar açın.</string>
     <string name="opus_icon_confirm">Simgeyi onayla</string>
 </resources>

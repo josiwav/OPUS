@@ -1,7 +1,9 @@
 <resources>
     <string name="opus_setup_access">Tu perfil de OPUS</string>
     <string name="opus_setup_choose">Crea un perfil en este dispositivo o restaura uno desde una copia de seguridad.</string>
-    <string name="opus_setup_create">Crear un perfil</string>
+    <string name="opus_setup_create">Regístrate en OPUS</string>
+    <string name="opus_setup_login">Iniciar sesión en OPUS</string>
+    <string name="opus_setup_google">Continuar con Google</string>
     <string name="opus_icon_warning">Al cambiar el icono, OPUS podría cerrarse. Si ocurre, vuelve a abrir la app desde el nuevo icono.</string>
     <string name="opus_icon_confirm">Confirmar icono</string>
 </resources>

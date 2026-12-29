@@ -10,6 +10,8 @@
 package com.mochyy.mochymusic.ui.component.backdrop.effects
 
 import androidx.annotation.FloatRange
+import com.mochyy.mochymusic.ui.component.RouteBubble
+import com.mochyy.mochymusic.ui.component.backdrop.internal.BubbleRefractionShaderString
 import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.ui.unit.LayoutDirection
@@ -34,11 +36,14 @@ fun BackdropEffectScope.lens(
         padding = kotlin.math.ceil((padding - refractionHeight).fastCoerceAtLeast(0f))
     }
 
-    val cornerRadii = cornerRadii
+    val bubble = shape === RouteBubble && chromaticAberration
+    val cornerRadii = if (bubble) RouteBubble.geometry(size, this) else cornerRadii
     val effect =
         if (cornerRadii != null) {
             val shader =
-                if (!chromaticAberration) {
+                if (bubble) {
+                    obtainRuntimeShader("BubbleRefraction", BubbleRefractionShaderString)
+                } else if (!chromaticAberration) {
                     obtainRuntimeShader(
                         "Refraction",
                         RoundedRectRefractionShaderString

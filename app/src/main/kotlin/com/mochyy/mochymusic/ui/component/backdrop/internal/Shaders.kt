@@ -92,8 +92,48 @@ half4 main(float2 coord) {
     return content.eval(refractedCoord);
 }"""
 
+// The tip replaces a segment of the bottom edge. Taking the minimum of two
+// closed shapes instead would leave an internal refracting edge at the join.
 @Language("AGSL")
-internal val RoundedRectRefractionWithDispersionShaderString = """
+private const val BubbleSDF = """
+float radiusAt(float2 coord, float4 radii) {
+    return radii.x;
+}
+
+float3 bubbleEdge(float2 coord, float2 halfSize) {
+    float tipHeight = cornerRadii.x;
+    float tipWidth = cornerRadii.y;
+    float radius = halfSize.y - tipHeight * 0.5;
+    float2 p = float2(abs(coord.x), coord.y + tipHeight * 0.5);
+    float side = coord.x < 0.0 ? -1.0 : 1.0;
+    if (p.y > 0.0 && p.x < tipWidth) {
+        float2 edge = float2(tipWidth, -tipHeight);
+        float2 v = p - float2(0.0, radius + tipHeight);
+        float2 delta = v - edge * clamp(dot(v, edge) / max(dot(edge, edge), 0.0001), 0.0, 1.0);
+        float2 normal = normalize(float2(tipHeight, tipWidth));
+        float direction = dot(v, normal) < 0.0 ? -1.0 : 1.0;
+        float dist = length(delta);
+        if (dist > 0.0001) normal = direction * delta / dist;
+        return float3(direction * dist, side * normal.x, normal.y);
+    }
+    float2 cap = float2(side * max(p.x - (halfSize.x - radius), 0.0), p.y);
+    float dist = length(cap);
+    return float3(dist - radius, cap / max(dist, 0.0001));
+}
+
+float sdRoundedRect(float2 coord, float2 halfSize, float radius) {
+    return bubbleEdge(coord, halfSize).x;
+}
+
+float2 gradSdRoundedRect(float2 coord, float2 halfSize, float radius) {
+    return bubbleEdge(coord, halfSize).yz;
+}"""
+
+internal val RoundedRectRefractionWithDispersionShaderString = dispersionShader(RoundedRectSDF)
+internal val BubbleRefractionShaderString = dispersionShader(BubbleSDF)
+
+@Language("AGSL")
+private fun dispersionShader(distanceField: String) = """
 uniform shader content;
 
 uniform float2 size;
@@ -104,7 +144,7 @@ uniform float refractionAmount;
 uniform float depthEffect;
 uniform float chromaticAberration;
 
-$RoundedRectSDF
+$distanceField
 
 float circleMap(float x) {
     return 1.0 - sqrt(1.0 - x * x);
@@ -166,15 +206,18 @@ half4 main(float2 coord) {
     return color;
 }"""
 
+internal val DefaultHighlightShaderString = highlightShader(RoundedRectSDF)
+internal val BubbleHighlightShaderString = highlightShader(BubbleSDF)
+
 @Language("AGSL")
-internal const val DefaultHighlightShaderString = """
+private fun highlightShader(distanceField: String) = """
 uniform float2 size;
 uniform float4 cornerRadii;
 layout(color) uniform half4 color;
 uniform float angle;
 uniform float falloff;
 
-$RoundedRectSDF
+$distanceField
 
 half4 main(float2 coord) {
     float2 halfSize = size * 0.5;

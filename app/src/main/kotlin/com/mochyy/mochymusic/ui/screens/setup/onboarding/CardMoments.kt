@@ -116,6 +116,7 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
                 cardNumber = card.cardNumber,
                 joinedText = card.joinedText,
                 opusCredential = true,
+                showVinyl = true,
                 sheen = { 0.3f + time / 3f + deviceTilt.rotationY / 45f },
                 modifier = Modifier
                     .width(cardWidth)

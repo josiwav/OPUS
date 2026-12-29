@@ -560,6 +560,8 @@ private fun searchWords(text: String): List<String> =
 private val AccentMarks = Regex("\\p{M}+")
 private val WordBreaks = Regex("[^\\p{L}\\p{N}]+")
 
+internal val TopResultCardRadius = 17.dp
+
 @Composable
 private fun TopResultCard(
     item: YTItem,
@@ -597,7 +599,7 @@ private fun TopResultCard(
     val artwork = item.displayArtwork()
     val color by rememberCoverThemeColor(artwork)
     val tint = color ?: Color(0xFF653F52)
-    val shape = RoundedCornerShape(17.dp)
+    val shape = RoundedCornerShape(TopResultCardRadius)
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -649,7 +651,7 @@ private fun TopResultCard(
                 songId = (item as? SongItem)?.id,
                 size = if (narrow) 60.dp else 104.dp,
                 circle = item is ArtistItem,
-                corner = com.mochyy.mochymusic.constants.ThumbnailCornerRadius,
+                corner = TopResultCardRadius,
                 sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),
             )
             Spacer(modifier = Modifier.width(14.dp))

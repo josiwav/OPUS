@@ -2,6 +2,7 @@ package com.mochyy.mochymusic.ui.screens.setup
 
 import androidx.compose.material3.Text
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButton
+import com.mochyy.mochymusic.ui.screens.library.LibraryImportProviders
 import com.mochyy.mochymusic.ui.screens.settings.AppLanguagePicker
 import com.mochyy.mochymusic.i18n.activityOrNull
 import com.mochyy.mochymusic.i18n.SetupLanguageConfirmedKey
@@ -24,14 +25,11 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,11 +44,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -61,7 +56,6 @@ import com.mochyy.mochymusic.constants.AppTermsAcceptedKey
 import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.importer.account.AccountImportState
 import com.mochyy.mochymusic.importer.account.AccountService
-import com.mochyy.mochymusic.ui.component.SheetHandleRow
 import com.mochyy.mochymusic.ui.component.backdropClick
 import com.mochyy.mochymusic.ui.screens.settings.importsync.CaptureWebContent
 import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeLoginWebContent
@@ -69,7 +63,6 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.clearWebSession
 import com.mochyy.mochymusic.ui.screens.settings.importsync.onSignInTick
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.AppTermsVersion
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BeforeThatPage
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.BehindScale
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BlurCapability
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BlurWarningPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BrowserSpring
@@ -82,7 +75,6 @@ import com.mochyy.mochymusic.ui.screens.setup.onboarding.ImportAskPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnboardingBrowserSheet
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfilePage
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderListPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSetupPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.RestoringPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.SyncOptionsPage
@@ -106,11 +98,11 @@ import com.mochyy.mochymusic.utils.dataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-private enum class Step {
+internal enum class Step {
     Language, Welcome, Terms, BeforeThat,
     ImportAsk, Providers, ProviderSetup, WhatToSync, SyncOptions,
     WelcomeBack, Restoring,
-    Profile, BlurWarning,
+    Google, CreateProfile, Profile, BlurWarning,
     TutorialEditor, TutorialGestures, TutorialMenu,
     Done,
 }
@@ -128,18 +120,25 @@ private val VisibleTutorialSteps = TutorialSteps.filter {
     }
 }
 
+/** Only registration asks to import. A CSV opened from Welcome Back still leads to its profile form. */
+internal fun Step.afterProfileOrImport(blurWarning: Boolean): Step = when (this) {
+    Step.CreateProfile -> Step.ImportAsk
+    Step.WelcomeBack -> Step.Profile
+    Step.Profile, Step.ImportAsk, Step.Providers, Step.WhatToSync, Step.SyncOptions ->
+        if (blurWarning) Step.BlurWarning else VisibleTutorialSteps.firstOrNull() ?: Step.Done
+    else -> error("Unexpected profile/import step: $this")
+}
+
 // eases in and out like a slow breath, so the sweep never jolts and keeps its pace through the middle
 private val CurtainEasing = CubicBezierEasing(0.37f, 0f, 0.63f, 1f)
 
 private val ZipTypes = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
 private val CsvTypes = arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")
 
-/** the onboarding flow: welcome, terms, new or returning, import or restore, profile, warnings, the tutorial, done */
+/** Registration collects the profile before import. Returning users keep the existing restore path. */
 @Composable
 fun SetupWizardScreen(
     onComplete: (String, Uri?) -> Unit,
-    onDrag: (Float) -> Unit,
-    onDragRelease: () -> Unit,
     onInitialStepReady: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -165,6 +164,12 @@ fun SetupWizardScreen(
     var selectedUncroppedUri by remember { mutableStateOf<Uri?>(null) }
     var lastPickedUri by remember { mutableStateOf<Uri?>(null) }
     var prefilled by remember { mutableStateOf(false) }
+    var googlePhoto by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(googlePhoto) {
+        val url = googlePhoto ?: return@LaunchedEffect
+        val photo = vm.accountPhoto(url)
+        if (profilePicUri == null && googlePhoto == url) profilePicUri = photo
+    }
     var isLeavingWelcome by remember { mutableStateOf(false) }
     // after a restore the profile came back with the backup, and the card at the end shows it as it was
     var resumed by remember { mutableStateOf(false) }
@@ -218,17 +223,22 @@ fun SetupWizardScreen(
         androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
     )
 
+    fun advanceFrom(from: Step) {
+        if (history.lastOrNull() != from) return
+        go(from.afterProfileOrImport(OpusPresentationVisibility.BlurWarning && vm.blur?.verdict == BlurCapability.Verdict.Laggy))
+    }
+
     // ---- a playlist .csv, from tunemymusic and the like ----
     var importError by remember { mutableStateOf<String?>(null) }
-    fun importCsv(uri: Uri) {
+    fun importCsv(uri: Uri, from: Step) {
         scope.launch {
             val error = vm.importBackup(uri)
             importError = error
-            if (error == null) go(Step.Profile)
+            if (error == null) advanceFrom(from)
         }
     }
     val csvPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) importCsv(uri)
+        if (uri != null) importCsv(uri, Step.Providers)
     }
 
     // ---- a whole backup from a file: the export from the old app or another phone ----
@@ -252,7 +262,7 @@ fun SetupWizardScreen(
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             if (vm.isCsv(uri)) {
-                importCsv(uri)
+                importCsv(uri, Step.WelcomeBack)
                 return@launch
             }
             transfer.check(uri)
@@ -379,12 +389,12 @@ fun SetupWizardScreen(
         val parsed = readyImport ?: return@LaunchedEffect
         vm.startImport(parsed)
         session?.consumeReady()
-        go(Step.Profile)
+        if (step == Step.WhatToSync || step == Step.SyncOptions) advanceFrom(step)
     }
 
     // the account's own name and picture start the profile, once
     LaunchedEffect(step) {
-        if (step != Step.Profile || prefilled) return@LaunchedEffect
+        if ((step != Step.Profile && step != Step.CreateProfile) || prefilled) return@LaunchedEffect
         prefilled = true
         // a profile made from "Create new profile" already has a name and maybe a picture
         com.mochyy.mochymusic.profiles.Profiles.active()?.let { made ->
@@ -403,24 +413,16 @@ fun SetupWizardScreen(
 
     val card = restoredCard ?: CardInfo(username = username, photo = profilePicUri, cardNumber = vm.cardNumber, joinedText = stringResource(R.string.profile_joined_at, vm.joinedDateText))
 
-    fun afterSettings(replaceCurrent: Boolean = false) = go(VisibleTutorialSteps.firstOrNull() ?: Step.Done, replaceCurrent = replaceCurrent)
-
-    fun finishProfile() {
-        if (OpusPresentationVisibility.BlurWarning && vm.blur?.verdict == BlurCapability.Verdict.Laggy) go(Step.BlurWarning) else afterSettings()
-    }
-
     BackHandler(enabled = !browserWanted) {
         if (selectedUncroppedUri != null) selectedUncroppedUri = null else back()
     }
 
-    val useSystemAppearance = when (step) {
-        Step.Language, Step.Terms, Step.BeforeThat, Step.ImportAsk, Step.Profile, Step.Providers, Step.WelcomeBack, Step.Done -> true
-        else -> false
-    }
-    com.mochyy.mochymusic.ui.screens.setup.onboarding.SetupAppearance(useSystemAppearance) {
+    com.mochyy.mochymusic.ui.screens.setup.onboarding.SetupAppearance {
     PhotoCropperContainer(
         uri = selectedUncroppedUri,
+        fullScreen = true,
         onDone = { cropped ->
+            googlePhoto = null
             profilePicUri = cropped
             selectedUncroppedUri = null
         },
@@ -430,25 +432,9 @@ fun SetupWizardScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
                 .background(Onb.Page),
         ) {
-            // the page, receding like a covered sheet while the browser is open over it
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        val p = browserPresence.value
-                        val s = 1f - (1f - BehindScale) * p
-                        scaleX = s
-                        scaleY = s
-                        transformOrigin = TransformOrigin(0.5f, 0f)
-                        if (p > 0f) {
-                            shape = RoundedCornerShape(32.dp)
-                            clip = true
-                        }
-                    },
-            ) {
+            Box(Modifier.fillMaxSize()) {
                 if (step != null) {
                     AnimatedContent(
                         targetState = step,
@@ -493,7 +479,10 @@ fun SetupWizardScreen(
                                             languageError = false
                                             scope.launch {
                                                 try {
-                                                    if (AppLanguage.confirmSetupLanguage(activity, tag)) go(Step.Terms)
+                                                    if (AppLanguage.confirmSetupLanguage(activity, tag)) {
+                                                        applyingLanguage = false
+                                                        go(Step.Terms)
+                                                    }
                                                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                                     throw cancelled
                                                 } catch (_: Exception) {
@@ -506,7 +495,7 @@ fun SetupWizardScreen(
                                 )
                             }
 
-                            // the welcome page runs to the top of the sheet under the handle, a tap anywhere on it moves on
+                            // A tap anywhere on the welcome page moves on.
                             Step.Welcome -> WelcomeStep(isHiding = isLeavingWelcome, onNext = ::leaveWelcome)
 
                             Step.Terms -> TermsPage(
@@ -521,29 +510,55 @@ fun SetupWizardScreen(
                             )
 
                             Step.BeforeThat -> BeforeThatPage(
-                                onNew = { go(Step.ImportAsk) },
+                                onGoogle = {
+                                    googlePhoto = null
+                                    go(Step.Google)
+                                },
+                                onNew = { go(Step.CreateProfile) },
                                 onReturning = {
                                     importError = null
                                     go(Step.WelcomeBack)
                                 },
                             )
 
+                            Step.Google -> OnboardingBrowserSheet(
+                                service = AccountService.YOUTUBE_MUSIC,
+                                presence = remember { Animatable(1f) },
+                                fullScreen = true,
+                                onClose = ::back,
+                            ) { onUrlChange, onLoadingChange, modifier ->
+                                YouTubeLoginWebContent(
+                                    onSignedIn = { account ->
+                                        if (step == Step.Google) {
+                                            prefilled = true
+                                            username = account?.name.orEmpty().trim().take(32)
+                                            lastPickedUri = null
+                                            profilePicUri = null
+                                            googlePhoto = account?.thumbnailUrl
+                                            go(Step.CreateProfile, replaceCurrent = true)
+                                        }
+                                    },
+                                    onExit = ::back,
+                                    onUrlChange = onUrlChange,
+                                    onLoadingChange = onLoadingChange,
+                                    modifier = modifier,
+                                )
+                            }
+
                             Step.ImportAsk -> ImportAskPage(
                                 onYes = {
                                     importError = null
                                     go(Step.Providers)
                                 },
-                                onSkip = { go(Step.Profile) },
+                                onSkip = { advanceFrom(current) },
                             )
 
-                            Step.Providers -> ProviderListPage(
-                                title = stringResource(R.string.onb_import_title),
-                                subtitle = stringResource(R.string.onb_import_music_subtitle),
+                            Step.Providers -> LibraryImportProviders(
                                 onPick = { service ->
                                     vm.startProvider(service)
                                     go(Step.ProviderSetup)
                                 },
-                                onCsv = {
+                                onFile = {
                                     importError = null
                                     csvPicker.launch(CsvTypes)
                                 },
@@ -606,13 +621,13 @@ fun SetupWizardScreen(
                                     // synced playlists come in through sync itself, linked rather than copied
                                     val selected = (sessionState as? AccountImportState.Choosing)?.selected.orEmpty()
                                     vm.startYouTubeSync(selected, likedId = "LM", choices = syncChoices)
-                                    go(Step.Profile)
+                                    advanceFrom(current)
                                 },
                                 onJustImport = { session?.readSelected() },
                                 onBack = { if (sessionState is AccountImportState.Reading) session?.cancelReading() else back() },
                             )
 
-                            Step.Profile -> ProfilePage(
+                            Step.CreateProfile, Step.Profile -> ProfilePage(
                                 username = username,
                                 onUsernameChange = { username = it },
                                 photo = profilePicUri,
@@ -620,14 +635,14 @@ fun SetupWizardScreen(
                                     val existing = lastPickedUri
                                     if (existing != null) selectedUncroppedUri = existing else openPhotoPicker()
                                 },
-                                onNext = { if (username.isNotBlank()) finishProfile() },
+                                onNext = { if (username.isNotBlank()) advanceFrom(current) },
                             )
 
                             Step.BlurWarning -> BlurWarningPage(
                                 disableBlur = disableBlur,
                                 onDisableBlurChange = onDisableBlurChange,
                                 detected = vm.blur?.summary,
-                                onContinue = { afterSettings() },
+                                onContinue = { go(VisibleTutorialSteps.firstOrNull() ?: Step.Done) },
                             )
 
                             Step.TutorialEditor, Step.TutorialGestures, Step.TutorialMenu -> {
@@ -659,7 +674,7 @@ fun SetupWizardScreen(
                 }
             }
 
-            // the curtain between the welcome and the terms, drawn over everything while it sweeps
+            // The curtain is drawn over all pages while it sweeps.
             if (wiping) WipeCurtain(progress = { wipe.value })
 
             if (browserShown && session != null) {
@@ -674,6 +689,7 @@ fun SetupWizardScreen(
                 OnboardingBrowserSheet(
                     service = session.service,
                     presence = browserPresence,
+                    fullScreen = true,
                     onClose = ::closeBrowser,
                 ) { onUrlChange, onLoadingChange, modifier ->
                     if (session.service == AccountService.YOUTUBE_MUSIC) {
@@ -703,25 +719,6 @@ fun SetupWizardScreen(
                     }
                 }
             }
-
-            // the onboarding sheet's own handle; dragging it only rubber-bands the sheet, so its bar never turns into an arrow
-            val pageColor = Onb.Page
-            SheetHandleRow(
-                bend = { 0f },
-                fade = { pageColor },
-                modifier = Modifier
-                    .height(40.dp)
-                    .pointerInput(Unit) {
-                        detectVerticalDragGestures(
-                            onVerticalDrag = { change, amount ->
-                                change.consume()
-                                onDrag(amount)
-                            },
-                            onDragEnd = onDragRelease,
-                            onDragCancel = onDragRelease,
-                        )
-                    },
-            )
         }
     }
     }

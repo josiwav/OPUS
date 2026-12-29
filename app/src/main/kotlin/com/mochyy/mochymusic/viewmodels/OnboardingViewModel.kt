@@ -139,8 +139,8 @@ class OnboardingViewModel @Inject constructor(
     fun accountName(): String? = session?.library?.accountName?.takeIf { it.isNotBlank() }
 
     /** Downloads the account's picture to a local file the profile can keep. */
-    suspend fun accountPhoto(): Uri? = withContext(Dispatchers.IO) {
-        val url = session?.library?.accountPhotoUrl ?: return@withContext null
+    suspend fun accountPhoto(photoUrl: String? = session?.library?.accountPhotoUrl): Uri? = withContext(Dispatchers.IO) {
+        val url = photoUrl ?: return@withContext null
         // YouTube serves tiny avatars unless asked for a size
         val sized = url.replace(Regex("=s\\d+(-[^&]*)?$"), "=s512")
         try {

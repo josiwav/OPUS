@@ -105,6 +105,9 @@ constructor(
         return MediaSession.ConnectionResult.accept(
             connectionResult.availableSessionCommands
                 .buildUpon()
+                .apply {
+                    if (session.isMediaNotificationController(controller)) add(MediaSessionConstants.NextUnavailable)
+                }
                 .add(MediaSessionConstants.CommandToggleLike)
                 .add(MediaSessionConstants.CommandToggleStartRadio)
                 .add(MediaSessionConstants.CommandToggleLibrary)
@@ -123,6 +126,9 @@ constructor(
         args: Bundle,
     ): ListenableFuture<SessionResult> {
         when (customCommand.customAction) {
+            // SystemUI cannot display a disabled custom action. Even a stale tap must never seek.
+            MediaSessionConstants.ACTION_NEXT_UNAVAILABLE ->
+                return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             MediaSessionConstants.ACTION_TOGGLE_LIKE -> toggleLike()
             MediaSessionConstants.ACTION_TOGGLE_START_RADIO -> toggleStartRadio()
             MediaSessionConstants.ACTION_TOGGLE_LIBRARY -> toggleLibrary()

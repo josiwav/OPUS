@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Shape
 import com.mochyy.mochymusic.ui.component.backdrop.backdrops.LayerBackdrop
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.draw.clip
@@ -133,7 +134,7 @@ internal fun rememberHeaderField(page: GlassState?): GlassState? =
 internal fun Modifier.controlGlass(
     fallback: Modifier,
     state: GlassState? = LocalControlBackdrop.current,
-    shape: CornerBasedShape = CircleShape,
+    shape: Shape = CircleShape,
 ): Modifier {
     if (state == null || LocalLiquidMode.current == MiniLens.Frost) return then(fallback)
     val lens = bitChordGlass(state, shape, MaterialTheme.colorScheme.background) ?: return then(fallback)
@@ -160,7 +161,7 @@ internal fun Modifier.lightweightLiquidGlass(): Modifier {
 @Composable
 internal fun bitChordGlass(
     state: GlassState,
-    shape: CornerBasedShape,
+    shape: Shape,
     foundation: Color,
     preview: MiniLens? = null,
     exportedBackdrop: LayerBackdrop? = null,
@@ -195,7 +196,7 @@ internal fun bitChordGlass(
                 )
             }
         },
-        highlight = { Highlight.Default },
+        highlight = { if (shape === RouteBubble) RouteBubble.highlight else Highlight.Default },
         shadow = { Shadow.Default },
         onDrawSurface = {
             drawRect(color = surfaceTintColor, size = size)

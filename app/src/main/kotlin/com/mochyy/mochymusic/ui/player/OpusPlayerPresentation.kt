@@ -15,6 +15,9 @@ import app.podium.playbackBackdrop
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.component.controlGlass
+import com.mochyy.mochymusic.ui.component.LocalLiquidMode
+import com.mochyy.mochymusic.ui.component.MiniLens
+import com.mochyy.mochymusic.ui.component.RouteBubble
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -265,7 +268,10 @@ private fun ActiveRouteNotice(modifier: Modifier) {
         val label = name ?: previous.value ?: return@AnimatedVisibility
         Text(
             stringResource(R.string.car_pair_connected, label),
-            modifier = Modifier.drawBehind {
+            modifier = (if (LocalLiquidMode.current == MiniLens.Deep) {
+                Modifier.controlGlass(Modifier.background(fill, RouteBubble), shape = RouteBubble)
+                    .padding(bottom = RouteBubble.tipHeight)
+            } else Modifier.drawBehind {
                 val y = size.height - 6.dp.toPx()
                 val x = size.width / 2
                 val tip = androidx.compose.ui.graphics.Path().apply {
@@ -276,7 +282,7 @@ private fun ActiveRouteNotice(modifier: Modifier) {
                 }
                 drawPath(tip, fill)
             }.padding(bottom = 6.dp)
-                .controlGlass(Modifier.background(fill, bubble), shape = bubble)
+                .controlGlass(Modifier.background(fill, bubble), shape = bubble))
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             style = MaterialTheme.typography.labelMedium,
             color = OpusForeground, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,

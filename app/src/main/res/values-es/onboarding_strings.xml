@@ -20,7 +20,7 @@
     <string name="onb_select_new_image">Seleccionar nueva imagen</string>
 
     <!-- importación -->
-    <string name="onb_import_title">Importando música</string>
+    <string name="onb_import_title">Importando tu música</string>
     <string name="onb_import_ask_subtitle">¿Quieres importar música desde plataformas como Spotify, Apple Music, Tidal o SoundCloud, o sincronizar tus datos con YouTube Music?</string>
     <string name="onb_import_mode_subtitle">¿qué prefieres hacer?</string>
     <string name="onb_import_previous_title">Importar datos anteriores</string>

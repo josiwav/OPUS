@@ -103,6 +103,7 @@ internal fun ProfileIdCard(
     /** 0..1 across the card, where the silver highlight sits */
     sheen: () -> Float = { 0.5f },
     onPhotoClick: (() -> Unit)? = null,
+    showVinyl: Boolean = false,
     /** filled in with where the photo, name and number sit, for the profile page's morph */
     anchors: IdCardAnchors? = null,
     /** alpha for just the photo, name and number, the morph hides them while their copies fly */
@@ -189,6 +190,8 @@ internal fun ProfileIdCard(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize(),
                             )
+                        } else if (showVinyl) {
+                            com.mochyy.mochymusic.ui.screens.settings.ProfileVinyl(username)
                         } else if (onPhotoClick != null) {
                             Icon(
                                 painterResource(R.drawable.podium_add),

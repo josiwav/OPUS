@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -72,6 +73,7 @@ internal val BrowserPeek = 26.dp
 internal fun OnboardingBrowserSheet(
     service: AccountService,
     presence: Animatable<Float, AnimationVector1D>,
+    fullScreen: Boolean = false,
     onClose: () -> Unit,
     content: @Composable (onUrlChange: (String) -> Unit, onLoadingChange: (Boolean) -> Unit, modifier: Modifier) -> Unit,
 ) {
@@ -89,13 +91,15 @@ internal fun OnboardingBrowserSheet(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = BrowserPeek)
+            .padding(top = if (fullScreen) 0.dp else BrowserPeek)
             .onSizeChanged { sheetHeightPx = it.height.toFloat().coerceAtLeast(1f) }
             .graphicsLayer {
-                translationY = (1f - presence.value) * size.height + dragPx
+                if (fullScreen) alpha = presence.value
+                else translationY = (1f - presence.value) * size.height + dragPx
             }
-            .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-            .background(surface),
+            .then(if (fullScreen) Modifier else Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)))
+            .background(surface)
+            .then(if (fullScreen) Modifier.statusBarsPadding() else Modifier),
     ) {
         // the page starts right under the bar's solid part; the bar's fade then lies over the page
         content({ url = it }, { }, Modifier.fillMaxSize().padding(top = BarSolidHeight).navigationBarsPadding())
@@ -111,7 +115,8 @@ internal fun OnboardingBrowserSheet(
                         1f to barBottom.copy(alpha = 0f),
                     )
                 )
-                .pointerInput(Unit) {
+                .pointerInput(fullScreen) {
+                    if (fullScreen) return@pointerInput
                     detectVerticalDragGestures(
                         onDragEnd = {
                             if (dragPx > sheetHeightPx * 0.22f) {
@@ -128,7 +133,7 @@ internal fun OnboardingBrowserSheet(
                     }
                 },
         ) {
-            Box(Modifier.fillMaxWidth().height(14.dp), contentAlignment = Alignment.TopCenter) {
+            if (!fullScreen) Box(Modifier.fillMaxWidth().height(14.dp), contentAlignment = Alignment.TopCenter) {
                 SheetGrabber(bend = { bend.value }, modifier = Modifier.offset(y = 5.dp), color = OpusForeground.copy(alpha = 0.9f))
             }
             BrowserSheetBar(

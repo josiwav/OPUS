@@ -160,6 +160,7 @@ import com.mochyy.mochymusic.constants.HistoryDuration
 import com.mochyy.mochymusic.constants.MediaSessionConstants.CommandToggleLike
 import com.mochyy.mochymusic.constants.MediaSessionConstants.CommandToggleRepeatMode
 import com.mochyy.mochymusic.constants.MediaSessionConstants.CommandToggleShuffle
+import com.mochyy.mochymusic.constants.MediaSessionConstants.NextUnavailable
 import com.mochyy.mochymusic.constants.MediaSessionConstants.CommandToggleStartRadio
 import com.mochyy.mochymusic.constants.OfflineModeKey
 import com.mochyy.mochymusic.constants.PauseListenHistoryKey
@@ -1156,7 +1157,10 @@ class MusicService :
                     session: MediaSession, commands: Player.Commands,
                     preferences: ImmutableList<CommandButton>, showPause: Boolean,
                 ): ImmutableList<CommandButton> {
-                    val buttons = super.getMediaButtons(session, commands, preferences, showPause)
+                    // The system session has its own placeholder. Never duplicate it in the notification.
+                    val buttons = super.getMediaButtons(
+                        session, commands, ImmutableList.copyOf(preferences.filterNot { it.sessionCommand == NextUnavailable }), showPause,
+                    )
                     if (session.player.hasNextMediaItem()) return buttons
                     val next = CommandButton.Builder(CommandButton.ICON_NEXT)
                         .setPlayerCommand(Player.COMMAND_SEEK_TO_NEXT)
@@ -2347,7 +2351,18 @@ class MusicService :
                 .setDisplayName(getString(if (liked) R.string.action_remove_like else R.string.action_like))
                 .setSlots(CommandButton.SLOT_FORWARD_SECONDARY, CommandButton.SLOT_OVERFLOW).build(),
         )
-        mediaSession.setMediaButtonPreferences(buttons)
+        // Android 13+ builds the island from PlaybackState, ignoring disabled notification
+        // actions. The inert custom slot leaves the actual player commands untouched.
+        val unavailable = showNextPlaceholder(Build.VERSION.SDK_INT, player.currentMediaItem != null, player.hasNextMediaItem())
+        mediaSession.setMediaButtonPreferences(
+            if (unavailable) listOf(
+                CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+                    .setSessionCommand(NextUnavailable)
+                    .setCustomIconResId(R.drawable.opus_island_next_disabled)
+                    .setDisplayName(getString(R.string.next))
+                    .setSlots(CommandButton.SLOT_FORWARD).build(),
+            ) + buttons else buttons
+        )
     }
 
     // each song only needs its duration and related tracks recovered once per session, not on every chunk read
@@ -3699,7 +3714,10 @@ class MusicService :
         if (player === this.player && events.containsAny(
                 Player.EVENT_AVAILABLE_COMMANDS_CHANGED, Player.EVENT_REPEAT_MODE_CHANGED,
                 Player.EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
-            )) updateWidgetUI(player.isPlaying)
+            )) {
+            updateWidgetUI(player.isPlaying)
+            if (Build.VERSION.SDK_INT >= 33) updateNotification()
+        }
         if (player === this.player && events.containsAny(EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)) {
             scheduleQueueProgress()
         }
@@ -6631,3 +6649,6 @@ private data class PassSettings(
 
 // reads a restore point from an older version even if fields were added since
 private val passJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+
+internal fun showNextPlaceholder(api: Int, hasCurrent: Boolean, hasNext: Boolean): Boolean =
+    api >= 33 && hasCurrent && !hasNext

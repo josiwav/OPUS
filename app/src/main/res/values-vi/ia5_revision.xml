@@ -1,7 +1,9 @@
 <resources>
     <string name="opus_setup_access">Hồ sơ OPUS của bạn</string>
     <string name="opus_setup_choose">Tạo hồ sơ trên thiết bị này hoặc khôi phục từ bản sao lưu.</string>
-    <string name="opus_setup_create">Tạo hồ sơ</string>
+    <string name="opus_setup_create">Đăng ký OPUS</string>
+    <string name="opus_setup_login">Đăng nhập vào OPUS</string>
+    <string name="opus_setup_google">Tiếp tục với Google</string>
     <string name="opus_icon_warning">OPUS có thể đóng khi đổi biểu tượng. Khi đó, hãy mở lại bằng biểu tượng mới.</string>
     <string name="opus_icon_confirm">Xác nhận biểu tượng</string>
 </resources>

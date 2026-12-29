@@ -1,7 +1,9 @@
 <resources>
     <string name="opus_setup_access">Your OPUS profile</string>
     <string name="opus_setup_choose">Create a profile on this device or restore one from a backup.</string>
-    <string name="opus_setup_create">Create a profile</string>
+    <string name="opus_setup_create">Sign up for OPUS</string>
+    <string name="opus_setup_login">Sign in to OPUS</string>
+    <string name="opus_setup_google">Continue with Google</string>
     <string name="opus_icon_warning">Changing the icon may close OPUS. If it does, reopen it using the new icon.</string>
     <string name="opus_icon_confirm">Confirm icon</string>
 </resources>

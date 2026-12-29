@@ -54,6 +54,7 @@ fun PhotoCropperContainer(
     onDone: (Uri) -> Unit,
     onCancel: () -> Unit,
     onSelectNewImage: () -> Unit,
+    fullScreen: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -134,7 +135,7 @@ fun PhotoCropperContainer(
         if (active) {
             Box(
                 Modifier.fillMaxSize()
-                    .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                    .then(if (fullScreen) Modifier else Modifier.clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)))
                     .background(page)
                     .backdropClick()
             ) {
