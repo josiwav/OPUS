@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.menu
 
-import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.ui.res.pluralStringResource
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
@@ -240,8 +239,7 @@ fun PlaylistMenu(
         trailing = if (playlist.playlist.isEditable != true) {
             {
                 SheetHeaderButton(
-                    icon = if (dbPlaylist?.playlist?.bookmarkedAt != null) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                    tint = if (dbPlaylist?.playlist?.bookmarkedAt != null) OpusAccentForeground else Color.White,
+                    icon = if (dbPlaylist?.playlist?.bookmarkedAt != null) R.drawable.library_add_check else R.drawable.library_add,
                     onClick = {
                         database.query {
                             dbPlaylist?.playlist?.toggleLike()?.let { update(it) }
