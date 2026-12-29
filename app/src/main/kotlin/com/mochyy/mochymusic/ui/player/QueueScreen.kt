@@ -99,7 +99,7 @@ private val RowArtTop = (60.dp - RowArtSize) / 2
 private val RowArtShape get() = RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius)
 
 /** The handle's touch target. Centred on the button column below (34dp at [PlayerHorizontalPadding]). */
-private val HandleSize = 44.dp
+private val HandleSize = 48.dp
 private val RowEndPadding = PlayerHorizontalPadding + 17.dp - HandleSize / 2
 
 private val RowHighlightInset = 10.dp
@@ -353,6 +353,7 @@ fun QueueScreen(
             )
         }
 
+        val slotColor = OpusForeground.copy(alpha = .13f)
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(top = 2.dp, bottom = controlsClearance + 8.dp),
@@ -385,6 +386,19 @@ fun QueueScreen(
                         1f to Color.Transparent,
                     )
                     onDrawWithContent {
+                        // The slot stays in the list while the lifted row follows the pointer.
+                        draggedKey?.let { key ->
+                            val info = listState.layoutInfo
+                            info.visibleItemsInfo.firstOrNull { it.key == key }?.let { target ->
+                                val inset = 12.dp.toPx()
+                                drawRoundRect(
+                                    color = slotColor,
+                                    topLeft = androidx.compose.ui.geometry.Offset(inset, (target.offset - info.viewportStartOffset).toFloat()),
+                                    size = androidx.compose.ui.geometry.Size((size.width - 2 * inset).coerceAtLeast(0f), target.size.toFloat()),
+                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(inset),
+                                )
+                            }
+                        }
                         drawContent()
                         drawRect(brush = fade, blendMode = BlendMode.DstIn)
                     }
@@ -542,9 +556,10 @@ fun QueueScreen(
                                                 contentAlignment = Alignment.Center,
                                                 modifier = Modifier
                                                     .size(HandleSize)
-                                                    .longPressDraggableHandle(
+                                                    .draggableHandle(
                                                         interactionSource = handleInteractions,
                                                         onDragStarted = {
+                                                            awaitingCommit = false
                                                             draggedKey = row.key
                                                             localRows = rows
                                                             draggingSection = row.section
@@ -808,51 +823,57 @@ private fun QueueSongRow(
                     else -> Color.Transparent
                 }
             )
-            .clickable(
+            .padding(end = RowEndPadding - RowHighlightInset),
+    ) {
+        // The handle is a sibling, never a child of the song's play target.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f).height(60.dp).clickable(
                 enabled = !isDragging,
                 interactionSource = interactionSource,
                 indication = ripple(color = OpusForeground),
                 onClick = onClick,
             )
-            .padding(start = LyricsHeaderArtX - RowHighlightInset, end = RowEndPadding - RowHighlightInset),
-    ) {
-        Box(modifier = Modifier.size(RowArtSize)) {
-            AsyncImage(
-                model = artwork,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .homeArtwork(RowArtShape)
-                    .background(OpusForeground.copy(alpha = 0.10f))
-                    .graphicsLayer { alpha = if (dimmed) 0.6f else 1f },
-            )
-            if (activeRecording) NowPlayingIndicator()
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .graphicsLayer { alpha = if (dimmed) 0.6f else 1f },
+            .padding(start = LyricsHeaderArtX - RowHighlightInset),
         ) {
-            Text(
-                text = item.title,
-                fontSize = 15.sp,
-                lineHeight = 19.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = com.mochyy.mochymusic.ui.component.songTitleColor(activeRecording, OpusForeground),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (item.artist.isNotBlank()) {
+            Box(modifier = Modifier.size(RowArtSize)) {
+                AsyncImage(
+                    model = artwork,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .homeArtwork(RowArtShape)
+                        .background(OpusForeground.copy(alpha = 0.10f))
+                        .graphicsLayer { alpha = if (dimmed) 0.6f else 1f },
+                )
+                if (activeRecording) NowPlayingIndicator()
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .graphicsLayer { alpha = if (dimmed) 0.6f else 1f },
+            ) {
                 Text(
-                    text = item.artist,
-                    fontSize = 13.sp,
-                    lineHeight = 17.sp,
-                    color = OpusForeground.copy(alpha = 0.6f),
+                    text = item.title,
+                    fontSize = 15.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = com.mochyy.mochymusic.ui.component.songTitleColor(activeRecording, OpusForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (item.artist.isNotBlank()) {
+                    Text(
+                        text = item.artist,
+                        fontSize = 13.sp,
+                        lineHeight = 17.sp,
+                        color = OpusForeground.copy(alpha = 0.6f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
         if (actions != null) {

@@ -69,6 +69,7 @@ import com.mochyy.mochymusic.viewmodels.YouTubeSyncChoices
 @Composable
 internal fun ImportAskPage(onYes: () -> Unit, onSkip: () -> Unit) {
     OnboardingPage(
+        sky = true,
         badge = { PageBadge(painterResource(R.drawable.download)) },
         title = stringResource(R.string.onb_import_title),
         subtitle = stringResource(R.string.onb_import_ask_subtitle),
@@ -134,6 +135,7 @@ internal fun ProviderListPage(
     fileImports: (@Composable () -> Unit)? = null,
 ) {
     OnboardingPage(
+        sky = true,
         badge = { PageBadge(painterResource(R.drawable.podium_library)) },
         title = title,
         subtitle = subtitle,
@@ -146,7 +148,7 @@ internal fun ProviderListPage(
                 AccountService.YOUTUBE_MUSIC to stringResource(R.string.onb_provider_youtube_desc),
                 AccountService.TIDAL to stringResource(R.string.onb_provider_tidal_desc),
             ).forEach { (service, description) ->
-                OnbCard(modifier = Modifier.fillMaxWidth(), onClick = { onPick(service) }, shape = RoundedCornerShape(20.dp)) {
+                OnbCard(modifier = Modifier.fillMaxWidth(), onClick = { onPick(service) }, shape = RoundedCornerShape(14.dp), outlined = true) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -160,9 +162,9 @@ internal fun ProviderListPage(
                     }
                 }
             }
-            if (onPasteLink != null || onCsv != null) OrDivider()
+            if (onCsv != null) OrDivider()
             if (onPasteLink != null) {
-                OnbCard(modifier = Modifier.fillMaxWidth(), onClick = onPasteLink, shape = RoundedCornerShape(20.dp)) {
+                OnbCard(modifier = Modifier.fillMaxWidth(), onClick = onPasteLink, shape = RoundedCornerShape(14.dp), outlined = true) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -177,7 +179,7 @@ internal fun ProviderListPage(
                 }
             }
             if (onCsv != null) {
-                OnbCard(modifier = Modifier.fillMaxWidth(), onClick = onCsv, shape = RoundedCornerShape(20.dp)) {
+                OnbCard(modifier = Modifier.fillMaxWidth(), onClick = onCsv, shape = RoundedCornerShape(14.dp), outlined = true) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -489,6 +491,7 @@ internal fun ProfilePage(
     onNext: () -> Unit,
 ) {
     OnboardingPage(
+        sky = true,
         badge = { PageBadge(painterResource(R.drawable.podium_person)) },
         title = stringResource(R.string.onb_profile_title),
         footer = {
@@ -502,13 +505,7 @@ internal fun ProfilePage(
             OnbButton(stringResource(R.string.onb_next), onClick = onNext, enabled = username.isNotBlank())
         },
     ) {
-        Text(stringResource(R.string.onb_username_prompt), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(10.dp))
-        OnbTextField(value = username, onValueChange = { onUsernameChange(it.take(32)) }, placeholder = stringResource(R.string.onb_username_hint))
-        Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.onb_set_photo), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(12.dp))
-        com.mochyy.mochymusic.ui.screens.profile.EditablePhoto(photo, onPhotoClick)
+        ProfileFields(username, onUsernameChange, photo, onPhotoClick)
     }
 }
 
@@ -607,4 +604,20 @@ internal fun BlurWarningPage(
             )
         }
     }
+}
+
+@Composable
+internal fun ProfileFields(
+    name: String, onName: (String) -> Unit, photo: Any?, onPhoto: () -> Unit, editing: Boolean = false,
+) {
+    Text(stringResource(if (editing) R.string.profile_picture_label else R.string.onb_set_photo),
+        color = Onb.Title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    Spacer(Modifier.height(12.dp))
+    com.mochyy.mochymusic.ui.screens.profile.EditablePhoto(photo, onPhoto)
+    Spacer(Modifier.height(24.dp))
+    Text(stringResource(if (editing) R.string.profile_username_label else R.string.onb_username_prompt),
+        color = Onb.Title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    Spacer(Modifier.height(10.dp))
+    OnbTextField(name, { onName(it.take(32)) },
+        stringResource(if (editing) R.string.profile_username_placeholder else R.string.onb_username_hint))
 }

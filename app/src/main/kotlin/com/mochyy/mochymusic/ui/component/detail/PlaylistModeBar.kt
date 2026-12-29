@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.component.controlGlass
 import androidx.compose.animation.core.spring
 import com.mochyy.mochymusic.ui.theme.artworkForeground
 import androidx.compose.ui.text.style.TextOverflow
@@ -111,10 +112,10 @@ internal fun PlaylistModeBarRow(
                     val maxPillWidth = (maxWidth * 0.42f).coerceAtLeast(48.dp)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.Start,
                     ) {
                         SelectTitle(count = mode.count, ink = ink, modifier = Modifier.weight(1f))
-                        SelectAllPill(mode.restoring, mode.onToggleAll, ink, compact,
+                        SelectAllPill(mode.restoring, mode.onToggleAll, ink, compact, glassState,
                             Modifier.widthIn(max = maxPillWidth))
                         ModeCircleButton(
                             icon = R.drawable.podium_more,
@@ -122,6 +123,7 @@ internal fun PlaylistModeBarRow(
                             enabled = mode.count > 0,
                             onClick = mode.onMore,
                             touchSize = 48.dp,
+                            selectionGlass = glassState,
                             ink = ink,
                         )
                         ModeCircleButton(
@@ -129,6 +131,7 @@ internal fun PlaylistModeBarRow(
                             contentDescription = stringResource(R.string.pc_mode_stop),
                             onClick = mode.onClose,
                             touchSize = 48.dp,
+                            selectionGlass = glassState,
                             ink = ink,
                         )
                     }
@@ -208,7 +211,7 @@ private fun SelectTitle(count: Int, ink: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SelectAllPill(restoring: Boolean, onClick: () -> Unit, ink: Color, compact: Boolean, modifier: Modifier) {
+private fun SelectAllPill(restoring: Boolean, onClick: () -> Unit, ink: Color, compact: Boolean, glassState: GlassState, modifier: Modifier) {
     val interaction = remember { MutableInteractionSource() }
     val label = stringResource(if (restoring) R.string.pc_mode_restore_selection else R.string.pc_mode_select_all)
     val style = PillLabelStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -233,7 +236,9 @@ private fun SelectAllPill(restoring: Boolean, onClick: () -> Unit, ink: Color, c
         val iconOnly = compact || labelWidth > maxWidth
         Box(
             Modifier.height(30.dp).widthIn(min = 38.dp)
-                .clip(ModePillShape).background(ink.copy(alpha = 0.18f)).padding(horizontal = 8.dp),
+                .clip(ModePillShape)
+                .controlGlass(Modifier.background(ink.copy(alpha = 0.18f)), glassState, ModePillShape)
+                .padding(horizontal = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
             if (iconOnly) {
@@ -258,6 +263,7 @@ private fun ModeCircleButton(
     enabled: Boolean = true,
     filled: Boolean = false,
     touchSize: androidx.compose.ui.unit.Dp = 30.dp,
+    selectionGlass: GlassState? = null,
     ink: Color = Color.White,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -276,7 +282,8 @@ private fun ModeCircleButton(
                 onClick = onClick,
             ),
     ) {
-        Box(Modifier.size(30.dp).background(if (filled) PillFill else ink.copy(alpha = 0.24f), CircleShape),
+        Box(Modifier.size(if (selectionGlass != null) 36.dp else 30.dp)
+            .controlGlass(Modifier.background(if (filled) PillFill else ink.copy(alpha = 0.24f), CircleShape), selectionGlass),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

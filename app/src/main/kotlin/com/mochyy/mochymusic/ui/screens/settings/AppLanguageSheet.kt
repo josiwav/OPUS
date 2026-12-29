@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.text.font.FontWeight
@@ -131,6 +134,7 @@ internal fun AppLanguagePicker(
             val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
             OnbTextField(
                 value = query, onValueChange = { query = it }, placeholder = stringResource(R.string.app_language_search),
+                leading = { Icon(painterResource(R.drawable.podium_search), null, Modifier.padding(end = 8.dp).size(18.dp), tint = Onb.Subtitle) },
                 onDone = { keyboard?.hide() },
                 trailing = if (query.isEmpty()) null else ({
                     IconButton(onClick = { query = "" }) {
@@ -158,6 +162,7 @@ internal fun AppLanguagePicker(
                 item(key = SYSTEM_DEFAULT, contentType = "language") {
                     SheetOptionRow(
                         title = systemDefault,
+                        modifier = if (setup) Modifier.border(1.dp, if (selected == SYSTEM_DEFAULT) Onb.Action else Onb.Title.copy(alpha = .12f), RoundedCornerShape(16.dp)) else Modifier,
                         subtitle = followDevice,
                         onClick = { onPick(SYSTEM_DEFAULT) },
                         leading = { ChoiceMark(selected == SYSTEM_DEFAULT) },
@@ -167,6 +172,7 @@ internal fun AppLanguagePicker(
             items(filtered, key = { it.tag }, contentType = { "language" }) { option ->
                 SheetOptionRow(
                     title = option.nativeName,
+                    modifier = if (setup) Modifier.border(1.dp, if (selected != SYSTEM_DEFAULT && option.normalized == chosen) Onb.Action else Onb.Title.copy(alpha = .12f), RoundedCornerShape(16.dp)) else Modifier,
                     subtitle = option.englishName.takeUnless { setup || it.equals(option.nativeName, ignoreCase = true) },
                     onClick = { onPick(option.tag) },
                     leading = { ChoiceMark(selected != SYSTEM_DEFAULT && option.normalized == chosen) },

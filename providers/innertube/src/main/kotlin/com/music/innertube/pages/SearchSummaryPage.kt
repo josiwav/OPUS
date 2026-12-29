@@ -21,17 +21,18 @@ import com.music.innertube.utils.parseTime
 data class SearchSummary(
     val title: String,
     val items: List<YTItem>,
+    val topShelf: Boolean = false,
 )
 
 data class SearchSummaryPage(
     val summaries: List<SearchSummary>,
+    val audiences: Map<YTItem, SearchAudience> = emptyMap(),
 ) {
     fun filterExplicit(enabled: Boolean) =
         if (enabled) {
-            SearchSummaryPage(
+            copy(
                 summaries.mapNotNull { s ->
-                    SearchSummary(
-                        title = s.title,
+                    s.copy(
                         items =
                             s.items.filterExplicit().ifEmpty {
                                 return@mapNotNull null
@@ -45,10 +46,9 @@ data class SearchSummaryPage(
 
     fun filterVideoSongs(disableVideos: Boolean) =
         if (disableVideos) {
-            SearchSummaryPage(
+            copy(
                 summaries.mapNotNull { s ->
-                    SearchSummary(
-                        title = s.title,
+                    s.copy(
                         items =
                             s.items.filterVideoSongs(true).ifEmpty {
                                 return@mapNotNull null
@@ -62,10 +62,9 @@ data class SearchSummaryPage(
 
     fun filterYoutubeShorts(enabled: Boolean = false) =
         if (enabled) {
-            SearchSummaryPage(
+            copy(
                 summaries.mapNotNull { s ->
-                    SearchSummary(
-                        title = s.title,
+                    s.copy(
                         items =
                             s.items.filterYoutubeShorts(true).ifEmpty {
                                 return@mapNotNull null

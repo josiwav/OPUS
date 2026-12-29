@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.music.innertube.pages.SearchAudience
+import com.music.innertube.pages.SearchSummary
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.ui.component.releaseKindLabel
@@ -284,7 +286,7 @@ fun OnlineSearchResult(
     val statusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
 
     val top = remember(summary, viewModel.query) {
-        summary?.let { pickTopResult(it.summaries.flatMap { section -> section.items }, viewModel.query) }
+        summary?.let { pickTopResult(it.summaries.flatMap { section -> section.items }, viewModel.query, it.audiences) }
     }
 
     val controlGlass = rememberControlBackdrop()
@@ -355,7 +357,7 @@ fun OnlineSearchResult(
 
                         var renderedSection = false
                         page.summaries.forEachIndexed { index, section ->
-                            val rows = section.items.filter { it.id != top?.id }
+                            val rows = summaryRows(section, top, page.audiences)
                             if (rows.isNotEmpty()) {
                                 // a row's own rule already closes the previous section
                                 val ruleAbove = !renderedSection && top == null
@@ -499,28 +501,36 @@ fun OnlineSearchResult(
     }
 }
 
-// youtube's own first pick, unless another result matches the typed words clearly better; taking the first song anywhere showed songs nobody searched for
-private fun pickTopResult(items: List<YTItem>, query: String): YTItem? {
-    if (items.isEmpty()) return null
+internal fun summaryRows(
+    section: SearchSummary,
+    top: YTItem?,
+    audiences: Map<YTItem, SearchAudience>,
+): List<YTItem> {
+    val featured = section.topShelf || section.title.trim().lowercase() in
+        setOf("top result", "top results", "resultados principales", "resultado principal")
+    return section.items.filter { item ->
+        item.id != top?.id && (!featured || (audiences[item]?.count ?: 0L) >= 100_000L)
+    }
+}
+
+internal fun pickTopResult(items: List<YTItem>, query: String, audiences: Map<YTItem, SearchAudience>): YTItem? {
     val words = searchWords(query)
-    if (words.isEmpty()) return items.first()
+    if (words.isEmpty()) return items.firstOrNull()
     val typed = words.joinToString(" ")
-
-    items.filterIsInstance<ArtistItem>()
-        .firstOrNull { searchWords(it.title).joinToString(" ") == typed }
-        ?.let { return it }
-
-    // the highest score wins, and on a tie the one youtube put first
     var best: YTItem? = null
     var bestScore = 0
-    items.forEach { item ->
+    for (item in items) {
         val score = matchScore(item, words, typed)
-        if (score > bestScore) {
+        // Retain the provider order for missing metrics. Popularity cannot override a better match.
+        val stronger = score > 0 && score == bestScore && best?.let(audiences::get)?.let { prior ->
+            audiences[item]?.outranks(prior)
+        } == true
+        if (score > bestScore || stronger) {
             best = item
             bestScore = score
         }
     }
-    return best ?: items.first()
+    return best ?: items.firstOrNull()
 }
 
 // how well an item's title and credits cover the typed words: all of them beats some, the exact title beats both, and a music video gives way to the song

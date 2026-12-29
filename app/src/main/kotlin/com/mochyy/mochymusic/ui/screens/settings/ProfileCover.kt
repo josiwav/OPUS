@@ -77,28 +77,7 @@ internal fun ProfileCover(
                 .padding(4.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .clip(CircleShape)
-                    .background(Brush.sweepGradient(List(13) { if (it % 6 == 1) Color(0xFF48484D) else Color(0xFF101014) }))
-                    .drawBehind {
-                        val track = Color.White.copy(alpha = 0.13f)
-                        for (ring in 12..21) drawCircle(track, radius = size.minDimension * ring / 43f, style = Stroke(0.45.dp.toPx()))
-                        drawCircle(Color(0xFF353539), radius = size.minDimension * .26f)
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                val initials = username.trim().take(1).uppercase()
-                if (initials.isEmpty()) {
-                    Icon(painterResource(R.drawable.podium_person), null, Modifier.size(30.dp), tint = Color.White)
-                } else {
-                    Text(initials, color = Color.White, fontFamily = InterFontFamily, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                }
-                if (photo != null) {
-                    AsyncImage(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                }
-            }
+            ProfileVinyl(username, photo)
         }
 
         Column(
@@ -171,5 +150,31 @@ internal fun ProfileCover(
                 .onPlaced { anchors.number = it }
                 .clearAndSetSemantics { },
         )
+    }
+}
+
+@Composable
+internal fun ProfileVinyl(username: String, photo: Any? = null) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .clip(CircleShape)
+            .background(Brush.sweepGradient(List(13) { if (it % 6 == 1) Color(0xFF48484D) else Color(0xFF101014) }))
+            .drawBehind {
+                val track = Color.White.copy(alpha = 0.13f)
+                for (ring in 12..21) drawCircle(track, radius = size.minDimension * ring / 43f, style = Stroke(0.45.dp.toPx()))
+                drawCircle(Color(0xFF353539), radius = size.minDimension * .26f)
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        val initials = username.trim().take(1).uppercase()
+        if (initials.isEmpty()) {
+            Icon(painterResource(R.drawable.podium_person), null, Modifier.size(30.dp), tint = Color.White)
+        } else {
+            Text(initials, color = Color.White, fontFamily = InterFontFamily, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        }
+        if (photo != null) {
+            AsyncImage(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        }
     }
 }

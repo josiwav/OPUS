@@ -68,7 +68,6 @@ import com.mochyy.mochymusic.ui.component.ChromeFrost
 import com.mochyy.mochymusic.ui.component.ChromeSurface
 import com.mochyy.mochymusic.ui.component.LocalTopFadeEnabled
 import com.mochyy.mochymusic.ui.component.GlassState
-import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.player.LyricsAlignment
@@ -99,15 +98,13 @@ internal fun BlurPreview(lens: com.mochyy.mochymusic.ui.component.MiniLens? = nu
     Box(Modifier.fillMaxSize().damageBoundary()) {
         // only the page sits in the glass root, the bars are its siblings so they never capture themselves
         Box(Modifier.fillMaxSize().glassRoot(glass)) { BlurPreviewPage() }
-        if (LocalTopFadeEnabled.current) {
-            com.mochyy.mochymusic.ui.component.TopFadeBlur(glass, FrameFill, Modifier.fillMaxWidth().height(40.dp))
-        } else ProgressiveGlassBackground(
+        // Use the former bar illustration directly, independent of the retired bar preference.
+        com.mochyy.mochymusic.ui.component.GlassPillBackground(
             state = glass,
-            maxBlurRadius = { 24f },
+            blurRadius = { 24f },
             foundationColor = FrameFill,
             tint = opusColor(Color.Black.copy(alpha = 0.12f), Color.White.copy(alpha = 0.16f)),
-            direction = BlurDirection.BottomToTop,
-            steps = 3,
+            progressive = if (LocalTopFadeEnabled.current) BlurDirection.BottomToTop else null,
             modifier = Modifier.fillMaxWidth().height(40.dp),
         )
         Row(

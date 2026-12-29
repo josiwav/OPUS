@@ -156,8 +156,7 @@ internal fun UserProfilePage(
                         contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
                     )
                 } else {
-                    Icon(painterResource(R.drawable.podium_person), stringResource(R.string.profile_picture_cd),
-                        tint = ink, modifier = Modifier.size(34.dp))
+                    com.mochyy.mochymusic.ui.screens.settings.ProfileVinyl(username)
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.music.innertube
 
+import com.music.innertube.pages.SearchAudience
 import com.music.innertube.pages.performerCreditsFromDialog
 import kotlinx.serialization.json.JsonObject
 import com.music.innertube.models.AccountInfo
@@ -168,9 +169,21 @@ object YouTube {
         val contents = response.contents?.tabbedSearchResultsRenderer?.tabs?.firstOrNull()
             ?.tabRenderer?.content?.sectionListRenderer?.contents.orEmpty()
 
+        val audiences = mutableMapOf<YTItem, SearchAudience>()
+        fun row(renderer: MusicResponsiveListItemRenderer, artist: Artist? = null): YTItem? {
+            val item = SearchSummaryPage.fromMusicResponsiveListItemRenderer(renderer, artist) ?: return null
+            (renderer.flexColumns.drop(1) + renderer.fixedColumns.orEmpty()).firstNotNullOfOrNull { column ->
+                SearchAudience.from(item, column.musicResponsiveListItemFlexColumnRenderer.text?.runs.orEmpty())
+            }?.let { audiences[item] = it }
+            return item
+        }
+
         val shelfSummaries = contents.mapNotNull { it ->
             if (it.musicCardShelfRenderer != null) {
                 val top = SearchSummaryPage.fromMusicCardShelfRenderer(it.musicCardShelfRenderer)
+                if (top != null) {
+                    SearchAudience.from(top, it.musicCardShelfRenderer.subtitle.runs.orEmpty())?.let { audiences[top] = it }
+                }
                 // an artist card's songs omit the artist; the card itself is the artist
                 val cardArtist = it.musicCardShelfRenderer.onTap.browseEndpoint
                     ?.takeIf { endpoint -> endpoint.isArtistEndpoint }
@@ -180,12 +193,13 @@ object YouTube {
                     }
                 SearchSummary(
                     title = it.musicCardShelfRenderer.header?.musicCardShelfHeaderBasicRenderer?.title?.runs?.firstOrNull()?.text ?: YouTubeConstants.DEFAULT_TOP_RESULT,
+                    topShelf = true,
                     items = listOfNotNull(top)
                         .plus(
                             it.musicCardShelfRenderer.contents
                                 ?.mapNotNull { it.musicResponsiveListItemRenderer }
                                 ?.mapNotNull { renderer ->
-                                    SearchSummaryPage.fromMusicResponsiveListItemRenderer(renderer, cardArtist)
+                                    row(renderer, cardArtist)
                                 }
                                 .orEmpty()
                         )
@@ -197,7 +211,7 @@ object YouTube {
                     title = it.musicShelfRenderer.title?.runs?.firstOrNull()?.text ?: YouTubeConstants.DEFAULT_OTHER_RESULTS,
                     items = it.musicShelfRenderer.contents?.getItems()
                         ?.mapNotNull {
-                            SearchSummaryPage.fromMusicResponsiveListItemRenderer(it)
+                            row(it)
                         }
                         ?.distinctBy { it.id }
                         ?.ifEmpty { null } ?: return@mapNotNull null
@@ -211,7 +225,7 @@ object YouTube {
             .mapNotNull { it.itemSectionRenderer }
             .flatMap { it.contents.orEmpty() }
             .mapNotNull { it.musicResponsiveListItemRenderer }
-            .mapNotNull { SearchSummaryPage.fromMusicResponsiveListItemRenderer(it) }
+            .mapNotNull { row(it) }
 
         val groupedSummaries = mutableListOf<SearchSummary>()
 
@@ -241,7 +255,8 @@ object YouTube {
         }
 
         SearchSummaryPage(
-            summaries = shelfSummaries + groupedSummaries
+            summaries = shelfSummaries + groupedSummaries,
+            audiences = audiences,
         )
     }
 

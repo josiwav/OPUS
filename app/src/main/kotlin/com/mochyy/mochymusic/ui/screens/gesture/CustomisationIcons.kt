@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import kotlinx.coroutines.withContext
+import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -95,7 +98,9 @@ internal fun IconsSection() {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    var picked by remember { mutableStateOf(AppIcons.current(context)) }
+    var applied by remember { mutableStateOf(AppIcons.current(context)) }
+    var picked by remember { mutableStateOf(applied) }
+    var applying by remember { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     // the family whose colours are open under its customize button
     var customizing by remember { mutableStateOf<AppIconFamily?>(null) }
@@ -105,13 +110,9 @@ internal fun IconsSection() {
 
     fun pick(icon: AppIcon) {
         icon.color?.let { customColors[icon.family] = it }
-        if (icon == picked) return
+        if (applying || icon == picked) return
         haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
         picked = icon
-        // the next launch's splash goes with it: the icon itself for an anime one, the bare mark for the rest
-        context.findActivity()?.let { AppIcons.syncSplash(it, icon) }
-        // the package manager is a call to the system, kept off the main thread
-        scope.launch(Dispatchers.IO) { AppIcons.apply(context.applicationContext, icon) }
     }
 
     Column(
@@ -121,14 +122,44 @@ internal fun IconsSection() {
             .background(LabColors.Card)
             .padding(top = CardTextInset, bottom = 20.dp),
     ) {
-        PickedIcon(icon = picked, art = art, expanded = expanded, onToggle = { expanded = !expanded })
+        PickedIcon(icon = picked, art = art, expanded = expanded, onToggle = {
+            if (!applying) {
+                picked = applied
+                expanded = !expanded
+            }
+        })
+        if (picked != applied) {
+            Column(Modifier.padding(horizontal = CardTextInset, vertical = 8.dp)) {
+                Text(stringResource(R.string.opus_icon_warning), style = CaptionStyle, color = OpusSecondaryForeground)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(enabled = !applying, onClick = { picked = applied }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                    Button(enabled = !applying, onClick = {
+                        val icon = picked
+                        applying = true
+                        scope.launch {
+                            try {
+                                withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
+                                    AppIcons.apply(context.applicationContext, icon)
+                                }
+                                applied = icon
+                                context.findActivity()?.let { AppIcons.syncSplash(it, icon) }
+                            } finally {
+                                applying = false
+                            }
+                        }
+                    }) { Text(stringResource(R.string.opus_icon_confirm)) }
+                }
+            }
+        }
         AnimatedVisibility(
             visible = expanded,
             enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
             exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
         ) {
             Column {
-                AppIconFamily.entries.forEach { family ->
+                AppIconFamily.entries.filterNot { it == AppIconFamily.Outline }.forEach { family ->
                     FamilyIcons(
                         family = family,
                         picked = picked,

@@ -98,12 +98,8 @@ internal val StyleCardHeight = 139.dp
 internal val CardTextInset = 12.dp
 
 // the cover corner in the rounding card: flush with its top right, this big
-private val SwatchWidth = 106.dp
-private val SwatchHeight = 98.dp
 
 // the white arc sits this far off the corner, with straight ends this long
-private val ArcGap = 19.dp
-private val ArcTail = 12.dp
 
 // the outline round the style that's in use
 private val HighlightColor: Color
@@ -251,19 +247,21 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
     val outline = opusColor(Color(0xFF777784), Color(0xFFA3A2AD))
     Canvas(modifier = modifier) {
         val r = radiusPx.coerceIn(0f, MaxCoverRadius).dp.toPx()
-        val left = size.width - SwatchWidth.toPx() - 9.dp.toPx()
-        val top = 10.dp.toPx()
-        val bottom = SwatchHeight.toPx()
-        val corner = r.coerceAtMost(SwatchWidth.toPx() / 2f)
+        val gap = 7.dp.toPx()
+        val side = minOf(size.width, size.height) - gap - 16.dp.toPx()
+        if (side <= 0f) return@Canvas
+        val left = (size.width - side + gap) / 2f
+        val top = (size.height - side - gap) / 2f
+        val bottom = top + side
+        val corner = r.coerceAtMost(side / 2f)
         drawRoundRect(
             brush = Brush.linearGradient(listOf(Color(0xFFB9B8C8), Color(0xFF858497))),
             topLeft = Offset(left, top),
-            size = Size(SwatchWidth.toPx(), bottom - top),
+            size = Size(side, side),
             cornerRadius = CornerRadius(corner),
         )
 
-        val gap = ArcGap.toPx()
-        val tail = ArcTail.toPx()
+        val tail = minOf(10.dp.toPx(), side / 2f)
         val arcR = minOf(corner, 24.dp.toPx()) + gap
         val x = left - gap
         val y = bottom + gap

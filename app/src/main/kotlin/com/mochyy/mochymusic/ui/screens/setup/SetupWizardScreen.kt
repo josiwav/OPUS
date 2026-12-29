@@ -77,7 +77,7 @@ import com.mochyy.mochymusic.ui.screens.setup.onboarding.CardInfo
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.CurtainSpan
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.CurtainTravel
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.DoneStep
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.HelloCardStep
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.setupSky
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ImportAskPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnboardingBrowserSheet
@@ -110,13 +110,13 @@ private enum class Step {
     Language, Welcome, Terms, BeforeThat,
     ImportAsk, Providers, ProviderSetup, WhatToSync, SyncOptions,
     WelcomeBack, Restoring,
-    Profile, Hello, BlurWarning,
+    Profile, BlurWarning,
     TutorialEditor, TutorialGestures, TutorialMenu,
     Done,
 }
 
 /** pages that play once and move on by themselves, back never returns to them */
-private val AutoSteps = setOf(Step.Hello, Step.Done, Step.Restoring)
+private val AutoSteps = setOf(Step.Done, Step.Restoring)
 
 private val TutorialSteps = listOf(Step.TutorialEditor, Step.TutorialGestures, Step.TutorialMenu)
 private val VisibleTutorialSteps = TutorialSteps.filter {
@@ -134,7 +134,7 @@ private val CurtainEasing = CubicBezierEasing(0.37f, 0f, 0.63f, 1f)
 private val ZipTypes = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
 private val CsvTypes = arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")
 
-/** the onboarding flow: welcome, terms, new or returning, import or restore, profile card, hello, warnings, the tutorial, done */
+/** the onboarding flow: welcome, terms, new or returning, import or restore, profile, warnings, the tutorial, done */
 @Composable
 fun SetupWizardScreen(
     onComplete: (String, Uri?) -> Unit,
@@ -405,9 +405,8 @@ fun SetupWizardScreen(
 
     fun afterSettings(replaceCurrent: Boolean = false) = go(VisibleTutorialSteps.firstOrNull() ?: Step.Done, replaceCurrent = replaceCurrent)
 
-    // after hello: the blur warning only on a phone that struggles with it, then on to the tutorial
-    fun afterHello() {
-        if (OpusPresentationVisibility.BlurWarning && vm.blur?.verdict == BlurCapability.Verdict.Laggy) go(Step.BlurWarning, replaceCurrent = true) else afterSettings(replaceCurrent = true)
+    fun finishProfile() {
+        if (OpusPresentationVisibility.BlurWarning && vm.blur?.verdict == BlurCapability.Verdict.Laggy) go(Step.BlurWarning) else afterSettings()
     }
 
     BackHandler(enabled = !browserWanted) {
@@ -415,7 +414,7 @@ fun SetupWizardScreen(
     }
 
     val useSystemAppearance = when (step) {
-        Step.Language, Step.Terms, Step.BeforeThat, Step.ImportAsk, Step.Profile, Step.Hello -> true
+        Step.Language, Step.Terms, Step.BeforeThat, Step.ImportAsk, Step.Profile, Step.Providers, Step.WelcomeBack, Step.Done -> true
         else -> false
     }
     com.mochyy.mochymusic.ui.screens.setup.onboarding.SetupAppearance(useSystemAppearance) {
@@ -470,7 +469,7 @@ fun SetupWizardScreen(
                     ) { current ->
                         when (current) {
                             Step.Language -> Column(
-                                Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 16.dp),
+                                Modifier.fillMaxSize().setupSky().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 16.dp),
                             ) {
                                 AppLanguagePicker(
                                     selected = language.orEmpty(),
@@ -621,13 +620,7 @@ fun SetupWizardScreen(
                                     val existing = lastPickedUri
                                     if (existing != null) selectedUncroppedUri = existing else openPhotoPicker()
                                 },
-                                onNext = { if (username.isNotBlank()) go(Step.Hello) },
-                            )
-
-                            Step.Hello -> HelloCardStep(
-                                card = card,
-                                onProbe = vm::onBlurProbe,
-                                onFinished = ::afterHello,
+                                onNext = { if (username.isNotBlank()) finishProfile() },
                             )
 
                             Step.BlurWarning -> BlurWarningPage(

@@ -1846,6 +1846,7 @@ fun PlaylistTrackRow(
     showCover: Boolean = true,
     trackNumber: Int? = null,
     duration: String? = null,
+    showRule: Boolean = false,
 ) {
     val playback = com.mochyy.mochymusic.ui.component.rowPlayback(songId, isActive, isPlaying)
     val presentation = LocalCollectionPresentation.current
@@ -1872,7 +1873,7 @@ fun PlaylistTrackRow(
         modifier = modifier
             .fillMaxWidth()
             .then(
-                if (opusCollection || presentation != CollectionPresentation.Existing) Modifier.drawBehind {
+                if (showRule || opusCollection || presentation != CollectionPresentation.Existing) Modifier.drawBehind {
                     drawLine(
                         color = rowRule,
                         start = androidx.compose.ui.geometry.Offset(PlaylistInset.toPx(), size.height - 1f),

@@ -348,6 +348,7 @@ fun ArtistItemsScreen(
                 ) {
                     val active = song.id in activeRecordingIds
                     PlaylistTrackRow(
+                        showRule = true,
                         thumbnailUrl = song.thumbnail,
                         songId = song.id,
                         title = song.title,

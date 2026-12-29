@@ -2,22 +2,18 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -25,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
@@ -46,40 +41,20 @@ private const val CardStaggerMillis = 70
 
 @Composable
 internal fun BeforeThatPage(onNew: () -> Unit, onReturning: () -> Unit) {
-    val seen = rememberRevealSeenState()
     OnboardingPage(
-        badge = { PageBadge(painterResource(R.drawable.podium_person)) },
-        title = stringResource(R.string.onb_before_title),
+        centered = true, sky = true,
+        badge = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(painterResource(R.drawable.opus_isotipo_reducido), null, Modifier.size(28.dp), tint = Color.Unspecified)
+                Text("OPUS", color = Onb.Title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+        },
+        title = stringResource(R.string.opus_setup_access),
+        subtitle = stringResource(R.string.opus_setup_choose),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            PathCard(
-                icon = painterResource(R.drawable.podium_sparkle),
-                title = stringResource(R.string.onb_new_title),
-                description = stringResource(R.string.onb_new_desc),
-                onClick = onNew,
-                modifier = Modifier.revealOnAppear("new", seen),
-            )
-            PathCard(
-                icon = painterResource(R.drawable.history),
-                title = stringResource(R.string.onb_old_title),
-                description = stringResource(R.string.onb_old_desc),
-                onClick = onReturning,
-                modifier = Modifier.revealOnAppear("returning", seen, delayMillis = CardStaggerMillis),
-            )
-        }
-    }
-}
-
-// a tall card: its glyph up top, then what it means
-@Composable
-private fun PathCard(icon: Painter, title: String, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OnbCard(modifier = modifier.fillMaxWidth(), onClick = onClick, shape = RoundedCornerShape(20.dp)) {
-        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
-            PageBadge(icon = icon, size = 40.dp)
-            Spacer(Modifier.height(16.dp))
-            Text(title, color = Onb.Title, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
-            Spacer(Modifier.height(4.dp))
-            Text(description, color = Onb.Subtitle, fontSize = 15.sp, lineHeight = 21.sp)
+            BackRow(painterResource(R.drawable.podium_person), null, stringResource(R.string.opus_setup_create), false, onNew)
+            BackRow(painterResource(R.drawable.history), null, stringResource(R.string.backup_restore_title), false, onReturning)
         }
     }
 }
@@ -96,6 +71,7 @@ internal fun WelcomeBackPage(
 ) {
     val seen = rememberRevealSeenState()
     OnboardingPage(
+        centered = true, sky = true,
         badge = {
             Icon(painterResource(R.drawable.opus_isotipo_reducido), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(40.dp))
         },
@@ -155,30 +131,18 @@ private fun BackRow(
     modifier: Modifier = Modifier,
     description: String? = null,
 ) {
-    OnbCard(modifier = modifier.fillMaxWidth(), onClick = onClick, shape = RoundedCornerShape(20.dp)) {
+    OnbCard(modifier.fillMaxWidth(), onClick, RoundedCornerShape(12.dp), outlined = true) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Onb.Badge),
-            ) {
-                Icon(icon, contentDescription = null, tint = Onb.Page, modifier = Modifier.size(22.dp))
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                if (label != null) Text(label, color = Onb.Muted, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold)
-                Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                if (description != null) Text(description, color = Onb.Muted, fontSize = 12.sp, maxLines = 2)
-            }
-            if (busy) {
-                Spacer(Modifier.width(10.dp))
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
-            }
+            Icon(icon, null, Modifier.size(20.dp), tint = Onb.Title)
+            Text(listOfNotNull(label, title).joinToString(" "), color = Onb.Title, fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
+            if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Onb.Title)
         }
     }
+    if (description != null) Text(description, color = Onb.Muted, fontSize = 13.sp,
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }

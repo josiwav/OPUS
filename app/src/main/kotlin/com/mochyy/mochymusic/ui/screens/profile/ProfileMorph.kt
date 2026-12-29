@@ -324,8 +324,8 @@ internal fun ProfileMorphHost(
         LaunchedEffect(photo) {
             if (photo != null) colors = extractLikedArtworkColors(context, photo.toString())
         }
-        val first = colors.firstOrNull() ?: Color(0xFF489DE8)
-        val second = colors.getOrNull(1) ?: if (colors.isEmpty()) Color(0xFF9870D8) else first
+        val first = colors.firstOrNull() ?: Color(0xFF00C6FF)
+        val second = colors.getOrNull(1) ?: if (colors.isEmpty()) Color(0xFF008FFA) else first
         val ink = if (colors.isEmpty()) opusColor(Color(0xFFBCD7FB), Color(0xFF285890))
             else lerp(first, OpusForeground, 0.63f)
         ProfileBackdrop(state, first, second)
@@ -420,6 +420,8 @@ private fun FlyingParts(
                     onError = { state.flyingPhotoReady = true },
                     modifier = Modifier.fillMaxSize(),
                 )
+            } else {
+                com.mochyy.mochymusic.ui.screens.settings.ProfileVinyl(name)
             }
         }
         Text(

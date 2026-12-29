@@ -101,7 +101,7 @@
     <string name="customise_icons">Biểu tượng</string>
     <string name="customise_icons_caption">Màn hình chính có thể mất vài giây để hiện biểu tượng mới. Mở OPUS từ đó cũng sẽ bắt đầu với biểu tượng ấy.</string>
     <string name="app_icon_family_outline">OPUS viền</string>
-    <string name="app_icon_family_anime">OPUS anime</string>
+    <string name="app_icon_family_anime">Kiểu chữ OPUS</string>
     <string name="app_icon_default">Mặc định</string>
     <string name="app_icon_white">Trắng</string>
     <string name="app_icon_black">Đen</string>

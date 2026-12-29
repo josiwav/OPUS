@@ -4,6 +4,9 @@
 
 package com.mochyy.mochymusic.playback
 
+import androidx.media3.session.MediaNotification
+import com.google.common.collect.ImmutableList
+import androidx.core.graphics.drawable.IconCompat
 import com.music.innertube.models.Artist
 import com.music.innertube.pages.AlbumPage
 import com.music.innertube.pages.orderRecordingCredits
@@ -1140,15 +1143,52 @@ class MusicService :
         }
 
         setMediaNotificationProvider(
-            DefaultMediaNotificationProvider(
+            object : DefaultMediaNotificationProvider(
                 this,
                 { NOTIFICATION_ID },
                 CHANNEL_ID,
                 R.string.music_player
-            )
-                .apply {
-                    setSmallIcon(R.drawable.mochy_notification)
-                },
+            ) {
+                init { setSmallIcon(R.drawable.mochy_notification) }
+
+                // Android 13+ owns its media slots. Keep the real session capabilities truthful.
+                override fun getMediaButtons(
+                    session: MediaSession, commands: Player.Commands,
+                    preferences: ImmutableList<CommandButton>, showPause: Boolean,
+                ): ImmutableList<CommandButton> {
+                    val buttons = super.getMediaButtons(session, commands, preferences, showPause)
+                    if (session.player.hasNextMediaItem()) return buttons
+                    val next = CommandButton.Builder(CommandButton.ICON_NEXT)
+                        .setPlayerCommand(Player.COMMAND_SEEK_TO_NEXT)
+                        .setDisplayName(getString(R.string.next))
+                        .setSlots(CommandButton.SLOT_FORWARD)
+                        .setEnabled(false).build()
+                    val result = buttons.filterNot { isNextCommand(it.playerCommand) }.toMutableList()
+                    result.add(result.indexOfFirst { it.playerCommand == Player.COMMAND_PLAY_PAUSE } + 1, next)
+                    return ImmutableList.copyOf(result)
+                }
+
+                override fun addNotificationActions(
+                    session: MediaSession, buttons: ImmutableList<CommandButton>,
+                    builder: NotificationCompat.Builder, factory: MediaNotification.ActionFactory,
+                ): IntArray {
+                    if (buttons.none { isNextCommand(it.playerCommand) && !it.isEnabled }) {
+                        return super.addNotificationActions(session, buttons, builder, factory)
+                    }
+                    // A null PendingIntent renders an inert action. Preserve Media3 compact indices.
+                    val actions = object : MediaNotification.ActionFactory by factory {
+                        override fun createMediaAction(
+                            session: MediaSession, icon: IconCompat, title: CharSequence, command: Int,
+                        ): NotificationCompat.Action = if (isNextCommand(command)) {
+                            NotificationCompat.Action(R.drawable.opus_next_disabled, title, null)
+                        } else factory.createMediaAction(session, icon, title, command)
+                    }
+                    return super.addNotificationActions(session, buttons, builder, actions)
+                }
+
+                private fun isNextCommand(command: Int) = command == Player.COMMAND_SEEK_TO_NEXT ||
+                    command == Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM
+            },
         )
         audioOutputs.onRouteChanged = ::applyOutputRoute
         audioOutputs.preferUsb = dataStore.get(PreferUsbDacKey, false)
@@ -3656,6 +3696,10 @@ class MusicService :
         player: Player,
         events: Player.Events,
     ) {
+        if (player === this.player && events.containsAny(
+                Player.EVENT_AVAILABLE_COMMANDS_CHANGED, Player.EVENT_REPEAT_MODE_CHANGED,
+                Player.EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
+            )) updateWidgetUI(player.isPlaying)
         if (player === this.player && events.containsAny(EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)) {
             scheduleQueueProgress()
         }
@@ -5241,7 +5285,7 @@ class MusicService :
                 toggleLike()
             }
             MusicWidgetReceiver.ACTION_NEXT -> {
-                player.seekToNext()
+                if (player.hasNextMediaItem()) player.seekToNext()
                 updateWidgetUI(player.isPlaying)
             }
             MusicWidgetReceiver.ACTION_PREVIOUS -> {
@@ -5296,6 +5340,7 @@ class MusicService :
                     currentPosition = player.currentPosition,
                     currentLyric = currentLyric,
                     nextLyric = nextLyric,
+                    canAdvance = player.hasNextMediaItem(),
                     progressOnly = progressOnly,
                     repeatMode = player.repeatMode,
                 )

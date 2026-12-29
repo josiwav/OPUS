@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.ui.component.lightweightLiquidGlass
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
 import com.mochyy.mochymusic.ui.component.artistEdgeOpacity
@@ -695,7 +696,7 @@ private fun LazyListScope.artistShelves(
                     thumbnailUrl = song.thumbnail,
                     songId = song.id,
                     title = song.title,
-                    subtitle = song.album?.name ?: song.artists.joinToString { it.name },
+                    subtitle = song.artistCreditText(),
                     isActive = containsActiveSong(song.id),
                     isPlaying = isPlaying,
                     onClick = { onPlaySong(song) },

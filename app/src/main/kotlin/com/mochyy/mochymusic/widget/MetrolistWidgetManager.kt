@@ -85,6 +85,18 @@ class MochyWidgetManager @Inject constructor(
      * used to run on it every 200ms while music played, taking frames from whatever was on screen.
      * Does nothing at all, not even load the artwork, when no widget is placed.
      */
+    private var nextEnabled = false
+
+    private fun RemoteViews.nextAction(id: Int, intent: PendingIntent) {
+        setBoolean(id, "setEnabled", nextEnabled)
+        setImageViewResource(id, when {
+            !nextEnabled -> R.drawable.opus_next_disabled
+            id == R.id.widget_turntable_next_button -> R.drawable.ic_widget_skip_next
+            else -> R.drawable.ic_np_next
+        })
+        setOnClickPendingIntent(id, if (nextEnabled) intent else null)
+    }
+
     suspend fun updateWidgets(
         title: String,
         artist: String,
@@ -99,9 +111,12 @@ class MochyWidgetManager @Inject constructor(
         progressOnly: Boolean = false,
         // one of Player.REPEAT_MODE_*, for the repeat button of the now playing 4x1 widget
         repeatMode: Int = 0,
+        canAdvance: Boolean = false,
     ) = withContext(Dispatchers.Default) {
         updating.withLock {
-            drawWidgets(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition, currentLyric, nextLyric, progressOnly, repeatMode)
+            val tick = progressOnly && nextEnabled == canAdvance
+            nextEnabled = canAdvance
+            drawWidgets(title, artist, artworkUri, isPlaying, isLiked, duration, currentPosition, currentLyric, nextLyric, tick, repeatMode)
         }
     }
 
@@ -302,7 +317,7 @@ class MochyWidgetManager @Inject constructor(
         views.setOnClickPendingIntent(android.R.id.background, NowPlayingWidgetIntents.openApp(context))
         views.setOnClickPendingIntent(R.id.widget_np_prev, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_PREVIOUS, 0))
         views.setOnClickPendingIntent(R.id.widget_np_play, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_PLAY_PAUSE, 1))
-        views.setOnClickPendingIntent(R.id.widget_np_next, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_NEXT, 2))
+        views.nextAction(R.id.widget_np_next, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_NEXT, 2))
         return views
     }
 
@@ -334,7 +349,7 @@ class MochyWidgetManager @Inject constructor(
         views.setOnClickPendingIntent(R.id.widget_np_like, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_LIKE, 0))
         views.setOnClickPendingIntent(R.id.widget_np_prev, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_PREVIOUS, 1))
         views.setOnClickPendingIntent(R.id.widget_np_play, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_PLAY_PAUSE, 2))
-        views.setOnClickPendingIntent(R.id.widget_np_next, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_NEXT, 3))
+        views.nextAction(R.id.widget_np_next, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_NEXT, 3))
         views.setOnClickPendingIntent(R.id.widget_np_repeat, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_REPEAT, 4))
         return views
     }
@@ -365,7 +380,7 @@ class MochyWidgetManager @Inject constructor(
         views.setOnClickPendingIntent(R.id.widget_np_art, NowPlayingWidgetIntents.openApp(context))
         views.setOnClickPendingIntent(R.id.widget_np_prev, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_PREVIOUS, 0))
         views.setOnClickPendingIntent(R.id.widget_np_play, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_PLAY_PAUSE, 1))
-        views.setOnClickPendingIntent(R.id.widget_np_next, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_NEXT, 2))
+        views.nextAction(R.id.widget_np_next, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_NEXT, 2))
         views.setOnClickPendingIntent(R.id.widget_np_like, NowPlayingWidgetIntents.broadcast(context, receiver, MusicWidgetReceiver.ACTION_LIKE, 3))
         return views
     }
@@ -691,7 +706,7 @@ class MochyWidgetManager @Inject constructor(
         views.setOnClickPendingIntent(R.id.widget_turntable_album_art, getOpenAppIntent())
         views.setOnClickPendingIntent(R.id.widget_turntable_play_container, getTurntablePlayPauseIntent())
         views.setOnClickPendingIntent(R.id.widget_turntable_prev_button, getTurntablePreviousIntent())
-        views.setOnClickPendingIntent(R.id.widget_turntable_next_button, getTurntableNextIntent())
+        views.nextAction(R.id.widget_turntable_next_button, getTurntableNextIntent())
 
         return views
     }

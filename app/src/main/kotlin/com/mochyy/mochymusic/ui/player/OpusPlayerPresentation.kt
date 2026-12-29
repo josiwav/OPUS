@@ -1,5 +1,15 @@
 package com.mochyy.mochymusic.ui.player
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.draw.drawBehind
 import app.podium.rememberPlaybackBackdrop
 import app.podium.playbackBackdrop
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -238,18 +248,35 @@ private fun ActiveRouteNotice(modifier: Modifier) {
         pass is AudioPass.Status.Playing -> (pass as AudioPass.Status.Playing).device
         device == null || device.kind == com.mochyy.mochymusic.playback.audio.AudioOutputs.Kind.PHONE -> null
         else -> com.mochyy.mochymusic.ui.player.info.deviceName(androidx.compose.ui.platform.LocalContext.current, device)
-    }?.trim()?.takeIf { it.isNotEmpty() } ?: return
-
-    androidx.compose.runtime.key(route, name, casting) {
-        val bubble = RoundedCornerShape(15.dp)
+    }?.trim()?.takeIf { it.isNotEmpty() }
+    val previous = remember { mutableStateOf<String?>(null) }
+    if (name != null) SideEffect { previous.value = name }
+    val fill = OpusForeground.copy(alpha = 0.08f)
+    val bubble = RoundedCornerShape(50)
+    AnimatedVisibility(
+        visible = name != null,
+        modifier = modifier.padding(horizontal = 18.dp).layout { measurable, constraints ->
+            val notice = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = 144.dp.roundToPx()))
+            layout(notice.width, 0) { notice.place(0, -notice.height - 4.dp.roundToPx()) }
+        },
+        enter = fadeIn(tween(160)) + slideInVertically(tween(160)) { it / 3 },
+        exit = fadeOut(tween(120)) + slideOutVertically(tween(120)) { it / 3 },
+    ) {
+        val label = name ?: previous.value ?: return@AnimatedVisibility
         Text(
-            stringResource(R.string.car_pair_connected, name),
-            modifier = modifier.padding(horizontal = 18.dp)
-                .layout { measurable, constraints ->
-                    val notice = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = 144.dp.roundToPx()))
-                    layout(notice.width, 0) { notice.place(0, -notice.height - 6.dp.roundToPx()) }
+            stringResource(R.string.car_pair_connected, label),
+            modifier = Modifier.drawBehind {
+                val y = size.height - 6.dp.toPx()
+                val x = size.width / 2
+                val tip = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(x - 7.dp.toPx(), y)
+                    lineTo(x, size.height)
+                    lineTo(x + 7.dp.toPx(), y)
+                    close()
                 }
-                .controlGlass(Modifier.background(MaterialTheme.colorScheme.surfaceVariant, bubble), shape = bubble)
+                drawPath(tip, fill)
+            }.padding(bottom = 6.dp)
+                .controlGlass(Modifier.background(fill, bubble), shape = bubble)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             style = MaterialTheme.typography.labelMedium,
             color = OpusForeground, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,

@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileFields
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -58,7 +59,6 @@ import com.mochyy.mochymusic.ui.screens.profiles.showBackupQuestionSheet
 import com.mochyy.mochymusic.ui.screens.profiles.showPasscodeSheet
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButton
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButtonStyle
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbTextField
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnboardingPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.PageBadge
 import kotlinx.coroutines.launch
@@ -104,6 +104,7 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
         onSelectNewImage = ::pickPhoto,
     ) {
         OnboardingPage(
+            sky = true,
             badge = { PageBadge(painterResource(R.drawable.podium_person)) },
             title = stringResource(R.string.profile_edit_title),
             // the page scrolls from the sheet's top edge, under its handle
@@ -132,13 +133,7 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
                 )
             },
         ) {
-            Text(stringResource(R.string.profile_username_label), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(10.dp))
-            OnbTextField(value = name, onValueChange = { name = it.take(32) }, placeholder = stringResource(R.string.profile_username_placeholder))
-            Spacer(Modifier.height(24.dp))
-            Text(stringResource(R.string.profile_picture_label), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(12.dp))
-            EditablePhoto(photo = cropped ?: currentPhoto, onClick = ::pickPhoto)
+            ProfileFields(name, { name = it }, cropped ?: currentPhoto, ::pickPhoto, editing = true)
             if (profile != null) {
                 Spacer(Modifier.height(24.dp))
                 PasscodeButtons(profile, popup)

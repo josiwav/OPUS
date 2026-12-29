@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import androidx.compose.ui.graphics.Brush
+import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
+import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusPanel
@@ -80,7 +83,6 @@ import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.RemoteFocus
-import com.mochyy.mochymusic.ui.component.SheetHeader
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetIcon
 import com.mochyy.mochymusic.ui.component.SheetOptionRow
@@ -103,7 +105,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-private val RoleCardShape = RoundedCornerShape(20.dp)
+private val RoleCardShape = CardShape
 private val RoleCardBorder: Color
     @Composable get() = opusColor(Color.White.copy(alpha = 0.05f), OpusDivider)
 private val DropdownShape = RoundedCornerShape(10.dp)
@@ -258,7 +260,10 @@ private fun FontLivePreview(resolved: ResolvedFonts, tracks: List<PreviewTrack>)
     val coverCorner = HomeCardCornerRadius.coerceIn(10.dp, 20.dp)
     val coverShape = remember(coverCorner) { RoundedCornerShape(coverCorner) }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxWidth()
+        .clip(CardShape)
+        .background(Brush.verticalGradient(listOf(OpusAccent.copy(alpha = .16f), LabColors.Card)))
+        .padding(16.dp)) {
         Text(
             text = stringResource(R.string.customise_font_preview_heading),
             style = resolved.heading.applyTo(PreviewHeadingBase),
@@ -276,7 +281,7 @@ private fun FontLivePreview(resolved: ResolvedFonts, tracks: List<PreviewTrack>)
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
-                .bleedHorizontally(20.dp)
+                .bleedHorizontally(16.dp)
                 .horizontalScroll(rememberScrollState())
                 .padding(PaddingValues(horizontal = 20.dp)),
         ) {
@@ -430,7 +435,7 @@ private fun RoleCustomizerCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoleCardShape)
-            .background(MenuRowSurface)
+            .background(LabColors.Card)
             .border(1.dp, RoleCardBorder, RoleCardShape)
             .padding(16.dp),
     ) {
@@ -669,11 +674,10 @@ private fun RoleFontPickerContent(
             .verticalScroll(rememberScrollState())
             .padding(bottom = 16.dp),
     ) {
-        SheetHeader(
-            icon = R.drawable.tune,
-            title = stringResource(R.string.customise_font_picker_title, roleLabel),
-            subtitle = stringResource(R.string.customise_font_file_help),
-        )
+        Text(stringResource(R.string.customise_font_picker_title, roleLabel),
+            color = OpusForeground, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 30.sp)
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.customise_font_file_help), color = OpusSecondaryForeground, fontSize = 14.sp)
         Spacer(Modifier.height(SheetHeaderGap))
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -749,8 +753,9 @@ private fun FontOptionPickerRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MenuRowSurface)
+            .clip(CardShape)
+            .background(if (selected) OpusAccent.copy(alpha = .14f) else LabColors.Card)
+            .border(1.dp, if (selected) OpusAccent else OpusDivider, CardShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,

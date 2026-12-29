@@ -872,7 +872,9 @@ class MainActivity : ComponentActivity() {
                         setSystemBarAppearance(darkStatus, darkNavigation)
                     }
                 }
-                PlayerSystemBarsSync(playerBottomSheetState)
+                // Vintage restores its captured insets on disposal, after the exit animation.
+                var vintageMounted by remember { mutableStateOf(false) }
+                if (!vintageMounted && !vintageOpen) PlayerSystemBarsSync(playerBottomSheetState)
 
                 val sharedBarRow = wideBar != null
                 val playerAwareWindowInsets = remember(
@@ -1567,7 +1569,13 @@ class MainActivity : ComponentActivity() {
                         val coversModern = transition.currentState == androidx.compose.animation.EnterExitState.Visible &&
                             transition.targetState == androidx.compose.animation.EnterExitState.Visible
                         androidx.compose.runtime.SideEffect { vintageCovered = coversModern }
-                        DisposableEffect(Unit) { onDispose { vintageCovered = false } }
+                        DisposableEffect(Unit) {
+                            vintageMounted = true
+                            onDispose {
+                                vintageMounted = false
+                                vintageCovered = false
+                            }
+                        }
                         playerConnection?.let { connection ->
                             OpusVintage(
                                 activity = this@MainActivity,
@@ -1620,59 +1628,34 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
     private fun PlayerSystemBarsSync(state: BottomSheetState) {
-        // The open player hides the navigation bar: gone once the sheet sits at the top,
-        // back as soon as it heads down - not whenever it stops sitting exactly at the top
-        // (a resize it is catching up with), which brought the bar back over the open player.
-        val playerOpen = state.isExpanded
-        val playerHeadingDown = !state.isExpandedOrExpanding
-        // the status bar goes too when customize's top bar is off, on every player style
-        val (statusBarShown) = rememberPreference(com.mochyy.mochymusic.constants.PlayerStatusBarKey, defaultValue = com.mochyy.mochymusic.constants.PlayerStatusBarDefault)
-        // the full video mode fills the screen sideways, a status bar down one side of it would cut into the picture
-        val (playerStyle) = com.mochyy.mochymusic.utils.rememberEnumPreference(
-            com.mochyy.mochymusic.constants.PlayerStyleKey,
-            com.mochyy.mochymusic.constants.PlayerStyle.FLAGSHIP,
-        )
-        // and the bedside is a clock on the nightstand, a row of notifications over it would only glow in the dark
-        val portrait = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
-        // on its side the phone has little height to spare, so every style gets the whole of it
-        val styleHidesStatusBar = !statusBarShown || !portrait || playerStyle == com.mochyy.mochymusic.constants.PlayerStyle.VIDEO || playerStyle.isBedside
-        // a module's live surface gone fullscreen takes both bars' room too, only while it's up
-        val surfaceFullscreen = com.mochyy.mochymusic.ui.player.styles.SurfaceSession.fullscreen
-        val hideStatusBar = styleHidesStatusBar || surfaceFullscreen
-        // customize's bottom bar brings the navigation bar back, except where it would cut into the video or glow by the bed
-        val (navBarShown) = rememberPreference(com.mochyy.mochymusic.constants.PlayerNavBarKey, defaultValue = com.mochyy.mochymusic.constants.PlayerNavBarDefault)
-        val hideNavBar = !navBarShown || playerStyle == com.mochyy.mochymusic.constants.PlayerStyle.VIDEO || playerStyle.isBedside || surfaceFullscreen
-        // Back in the app (from Home, the recents, a dialog) it's hidden again: with
-        // gesture navigation a swipe from the bottom brings it back for good (see
-        // playerNavBarBehavior).
-        val windowFocused = LocalWindowInfo.current.isWindowFocused
-        LaunchedEffect(playerOpen, playerHeadingDown, windowFocused, hideNavBar) {
-            val controller = WindowCompat.getInsetsController(window, window.decorView.rootView)
-            // one behaviour for both bars, set only here: the ipod used to set its own and broke the back swipe on gesture navigation
-            if (playerOpen && hideNavBar) {
-                controller.systemBarsBehavior = window.playerNavBarBehavior()
-                controller.hide(WindowInsetsCompat.Type.navigationBars())
-            } else if (playerHeadingDown || !hideNavBar) {
-                controller.show(WindowInsetsCompat.Type.navigationBars())
-            }
-        }
-        // the status bar leaves during the last stretch of the open, so its slide runs with the player's instead of after it lands
-        val statusBarAway by remember(state) {
+        val playerOpen by remember(state) {
             derivedStateOf { state.isExpanded || (state.isExpandedOrExpanding && state.progress > StatusBarLeavesAt) }
         }
-        LaunchedEffect(statusBarAway, hideStatusBar, windowFocused) {
-            val controller = WindowCompat.getInsetsController(window, window.decorView.rootView)
-            if (statusBarAway && hideStatusBar) {
+        val (statusBarShown) = rememberPreference(com.mochyy.mochymusic.constants.PlayerStatusBarKey, defaultValue = com.mochyy.mochymusic.constants.PlayerStatusBarDefault)
+        val (navBarShown) = rememberPreference(com.mochyy.mochymusic.constants.PlayerNavBarKey, defaultValue = com.mochyy.mochymusic.constants.PlayerNavBarDefault)
+        val (style) = com.mochyy.mochymusic.utils.rememberEnumPreference(
+            com.mochyy.mochymusic.constants.PlayerStyleKey, com.mochyy.mochymusic.constants.PlayerStyle.FLAGSHIP,
+        )
+        val fullscreen = com.mochyy.mochymusic.ui.player.styles.SurfaceSession.fullscreen ||
+            style.modernStyle == com.mochyy.mochymusic.constants.PlayerStyle.VIDEO
+        val (hideStatusBar, hideNavBar) = playerBarsHidden(playerOpen, fullscreen, statusBarShown, navBarShown)
+        val portrait = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
+        val windowFocused = LocalWindowInfo.current.isWindowFocused
+        LaunchedEffect(hideStatusBar, hideNavBar, windowFocused, portrait, playerOpen) {
+            if (!windowFocused) return@LaunchedEffect
+            val controller = WindowCompat.getInsetsController(window, window.decorView)
+            val status = WindowInsetsCompat.Type.statusBars()
+            val navigation = WindowInsetsCompat.Type.navigationBars()
+            val hide = (if (hideStatusBar) status else 0) or (if (hideNavBar) navigation else 0)
+            val show = (status or navigation) and hide.inv()
+            if (show != 0) controller.show(show)
+            if (hide != 0) {
                 controller.systemBarsBehavior = window.playerNavBarBehavior()
-                controller.hide(WindowInsetsCompat.Type.statusBars())
-            } else {
-                controller.show(WindowInsetsCompat.Type.statusBars())
+                controller.hide(hide)
             }
         }
-        // set before the bar ever hides and left alone after, so hiding it never moves the window off the camera strip; on its side the app always fills the strip, android left it a black bar
-        // a fullscreen surface coming and going doesn't count, or the window would shift every time it's toggled
-        LaunchedEffect(styleHidesStatusBar, portrait) {
-            window.drawUnderCutout(!portrait || styleHidesStatusBar)
+        LaunchedEffect(statusBarShown, portrait, style) {
+            window.drawUnderCutout(!portrait || !statusBarShown || style.modernStyle == com.mochyy.mochymusic.constants.PlayerStyle.VIDEO)
         }
         // A bar a swipe brought back while the player stays open (Samsung's swipe-from-
         // bottom gestures) goes away again after a moment, as the transient one does.
@@ -1955,6 +1938,9 @@ val LocalArtistStatusBackdrop = staticCompositionLocalOf<androidx.compose.runtim
  */
 // how far open the player is when its status bar starts sliding away
 private const val StatusBarLeavesAt = 0.82f
+
+internal fun playerBarsHidden(open: Boolean, fullscreen: Boolean, status: Boolean, navigation: Boolean) =
+    (open && (fullscreen || !status)) to (open && (fullscreen || !navigation))
 
 // with the status bar hidden android 9 to 14 paints a notched phone's camera strip black unless the window may draw there
 private fun android.view.Window.drawUnderCutout(on: Boolean) {

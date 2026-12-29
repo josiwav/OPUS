@@ -105,7 +105,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                 .padding(top = sheetHandleRoom()).padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { if (custom) custom = false else close() }) {
+                if (!custom) IconButton(onClick = { close() }) {
                     Icon(painterResource(R.drawable.podium_chevron_left), stringResource(R.string.back_button_desc),
                         tint = OpusForeground, modifier = Modifier.size(18.dp))
                 }
@@ -401,7 +401,14 @@ private fun CustomTimeCard(onSet: (Long) -> Unit) {
         }
         Spacer(modifier = Modifier.height(14.dp))
 
-        SheetButton(stringResource(R.string.opus_sleep_start), totalSeconds > 0) { onSet(totalSeconds) }
+        androidx.compose.material3.Button(
+            onClick = { onSet(totalSeconds) }, enabled = totalSeconds > 0,
+            modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp),
+        ) {
+            Icon(painterResource(R.drawable.podium_sleep), null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.opus_sleep_start), fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 

@@ -1,0 +1,7 @@
+<resources>
+    <string name="opus_setup_access">Seu perfil do OPUS</string>
+    <string name="opus_setup_choose">Crie um perfil neste dispositivo ou restaure um backup.</string>
+    <string name="opus_setup_create">Criar perfil</string>
+    <string name="opus_icon_warning">Ao mudar o ícone, o OPUS pode fechar. Se isso acontecer, abra o app pelo novo ícone.</string>
+    <string name="opus_icon_confirm">Confirmar ícone</string>
+</resources>
