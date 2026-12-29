@@ -136,7 +136,7 @@ private fun CollectionActionCard(
         .graphicsLayer { alpha = if (action.enabled) 1f else 0.38f }
         .clip(shape)
         .background(background)
-        .border(1.dp, SettingsAppearance.edge.copy(alpha = 0.55f), shape)
+        .border(1.dp, SettingsAppearance.edge, shape)
         .clickable(enabled = action.enabled, onClick = onClick)
         .padding(horizontal = if (inline) 8.dp else 14.dp, vertical = 12.dp)
     val icon: @Composable () -> Unit = { TintedMenuIcon(19.dp, ink, action.icon) }

@@ -77,6 +77,7 @@ internal fun SongMenuQuickActions(
             modifier = Modifier.weight(1f),
         )
         PlayerQuickAction(
+            destructive = saved && !downloading,
             icon = if (saved) R.drawable.offline else R.drawable.download,
             title = stringResource(when {
                 downloading -> R.string.downloading
@@ -116,6 +117,7 @@ internal fun SongMenuGroup(items: List<Material3MenuItemData>) {
                 trailing = item.trailingContent,
                 grouped = true,
                 songOption = true,
+                destructive = item.destructive,
                 title = item.title,
             )
         }

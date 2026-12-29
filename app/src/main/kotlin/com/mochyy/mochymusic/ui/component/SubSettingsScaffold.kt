@@ -384,7 +384,7 @@ fun SubSettingsSearchBar(
             .height(52.dp)
             .clip(shape)
             .background(opusColor(Color(0xFF1C1C1E), OpusPanel))
-            .then(if (focused) Modifier.border(1.dp, focusOutline, shape) else Modifier)
+            .border(if (focused) 1.dp else .8.dp, if (focused) focusOutline else SettingsAppearance.edge, shape)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.CenterStart
     ) {

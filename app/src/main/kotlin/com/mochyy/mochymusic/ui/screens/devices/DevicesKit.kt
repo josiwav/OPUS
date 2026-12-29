@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -258,7 +259,7 @@ internal fun ActionRow(text: String, danger: Boolean = false, enabled: Boolean =
         fontSize = 14.sp,
         color = when {
             !enabled -> OpusForeground.copy(alpha = 0.35f)
-            danger -> opusColor(Color(0xFFFF8A80), MaterialTheme.colorScheme.error)
+            danger -> OpusDestructive
             else -> OpusForeground
         },
         maxLines = 1,

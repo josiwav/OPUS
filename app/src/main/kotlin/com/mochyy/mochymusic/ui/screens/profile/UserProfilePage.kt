@@ -134,7 +134,7 @@ internal fun UserProfilePage(
         Spacer(Modifier.height(statusBarTop + 19.dp))
         val avatarEdge = ink.copy(alpha = 0.16f)
         Box(
-            Modifier.size(ProfilePhotoSize + 8.dp).border(1.dp, avatarEdge, CircleShape).padding(4.dp),
+            Modifier.size(ProfilePhotoSize + 8.dp).border(1.25.dp, avatarEdge, CircleShape).padding(4.dp),
             contentAlignment = Alignment.Center,
         ) {
             Box(
@@ -192,12 +192,12 @@ private fun Modifier.landedOnly(state: ProfileMorphState): Modifier = graphicsLa
 
 @Composable
 private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(9.dp)
+    val shape = RoundedCornerShape(15.dp)
     Row(
         modifier = modifier.clip(shape)
             .background(opusColor(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.63f)))
             .border(1.dp, OpusForeground.copy(alpha = 0.13f), shape)
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -244,7 +244,7 @@ private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel
                 fontSize = 15.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 entries.forEachIndexed { index, scope ->
-                    val shape = RoundedCornerShape(6.dp)
+                    val shape = RoundedCornerShape(10.dp)
                     Text(
                         profilePeriodLabel(index, scope.label),
                         fontFamily = InterFontFamily, fontSize = 11.sp,
@@ -435,7 +435,7 @@ private fun PlaylistsSection(state: ProfileMorphState, viewModel: UserProfileVie
     val playlists by viewModel.playlists.collectAsState()
     val likedCount by viewModel.likedCount.collectAsState()
     val entries = remember(playlists) { listOf<Playlist?>(null) + playlists.orEmpty() }
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(12.dp)
     HomeSectionTitle(title = stringResource(R.string.profile_your_playlists), modifier = Modifier.reveal(state, row = 4))
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val width = maxWidth - HomeContentInset * 2 - if (entries.size > 1) 9.dp else 0.dp
@@ -446,7 +446,7 @@ private fun PlaylistsSection(state: ProfileMorphState, viewModel: UserProfileVie
             itemsIndexed(entries, key = { _, item -> item?.id ?: "liked" }) { index, playlist ->
                 val count = playlist?.songCount ?: likedCount
                 Column(Modifier.width(width).reveal(state, row = 4, order = index)) {
-                    HorizontalDivider(color = OpusForeground.copy(alpha = 0.12f))
+                    HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = OpusForeground.copy(alpha = .13f))
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable {
                             navController.navigate(if (playlist == null) "auto_playlist/liked" else "local_playlist/${playlist.id}")

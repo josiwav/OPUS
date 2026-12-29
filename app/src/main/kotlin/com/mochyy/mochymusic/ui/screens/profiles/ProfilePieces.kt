@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -142,7 +143,7 @@ internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier =
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .heightIn(min = 42.dp)
+            .heightIn(min = 48.dp)
             .widthIn(min = 160.dp)
             .graphicsLayer {
                 alpha = if (enabled) 1f else 0.35f
@@ -150,11 +151,12 @@ internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier =
                 scaleY = scale
             }
             .clip(CircleShape)
-            .background(ProfileLook.Pill)
+            .background(ProfileLook.Pill.copy(alpha = .92f))
+            .border(.85.dp, Color.White.copy(alpha = .14f), CircleShape)
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 11.dp),
     ) {
-        Text(text, color = textColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
 

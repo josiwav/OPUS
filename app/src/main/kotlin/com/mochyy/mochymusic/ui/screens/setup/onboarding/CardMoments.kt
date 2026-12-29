@@ -110,7 +110,7 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.graphicsLayer { alpha = ((time - 0.2f) / 0.4f).coerceIn(0f, 1f) },
             )
-            Spacer(Modifier.height(if (maxHeight < 480.dp) 14.dp else 30.dp))
+            Spacer(Modifier.height(if (this@BoxWithConstraints.maxHeight < 480.dp) 14.dp else 30.dp))
             ProfileIdCard(
                 username = card.username,
                 photo = card.photo,

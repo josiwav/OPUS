@@ -88,7 +88,7 @@ fun SettingsGroup(
                 text = it,
                 style = if (redesigned) MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold) else MaterialTheme.typography.labelLarge,
                 color = if (redesigned) OpusForeground else MaterialTheme.colorScheme.primary,
-                modifier = if (redesigned) Modifier.padding(start = 4.dp, bottom = 7.dp, top = 10.dp) else Modifier.padding(bottom = 8.dp, top = 8.dp)
+                modifier = if (redesigned) Modifier.padding(start = 8.dp, bottom = 8.dp, top = 12.dp) else Modifier.padding(bottom = 8.dp, top = 8.dp)
             )
         }
 
@@ -113,7 +113,7 @@ private fun ClassicItems(items: List<SettingsItem>) {
                 exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
             ) {
 
-                val shape = RoundedCornerShape(if (redesigned) 16.dp else 20.dp)
+                val shape = RoundedCornerShape(if (redesigned) 20.dp else 22.dp)
 
                 Card(
                     modifier = Modifier
@@ -124,7 +124,7 @@ private fun ClassicItems(items: List<SettingsItem>) {
                     colors = CardDefaults.cardColors(
                         containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
                     ),
-                    border = if (redesigned) BorderStroke(1.dp, SettingsAppearance.edge) else null,
+                    border = BorderStroke(.85.dp, SettingsAppearance.edge),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     SettingsItemRow(item = item, style = SettingsGroupStyle.Classic)
@@ -156,7 +156,7 @@ private fun GroupedItems(items: List<SettingsItem>, flatSubOptions: Boolean, row
     val clusters = clusterItems(items)
     val redesigned = LocalRedesignedSettings.current
     val flat = redesigned && flatSubOptions
-    val shape = RoundedCornerShape(if (redesigned) 18.dp else 28.dp)
+    val shape = RoundedCornerShape(if (redesigned) 21.dp else 24.dp)
 
     Card(
         modifier = Modifier.fillMaxWidth()
@@ -165,7 +165,7 @@ private fun GroupedItems(items: List<SettingsItem>, flatSubOptions: Boolean, row
         colors = CardDefaults.cardColors(
             containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
         ),
-        border = if (redesigned) BorderStroke(1.dp, SettingsAppearance.edge) else null,
+        border = BorderStroke(.85.dp, SettingsAppearance.edge),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(vertical = if (redesigned) 0.dp else 6.dp)) {
@@ -179,7 +179,7 @@ private fun GroupedItems(items: List<SettingsItem>, flatSubOptions: Boolean, row
                     Column {
                         if (redesigned && index > firstVisible && firstVisible >= 0) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(start = if (cluster.parent.icon != null) 50.dp else 12.dp, end = 12.dp),
+                                modifier = Modifier.padding(start = if (cluster.parent.icon != null) 53.dp else 15.dp, end = 15.dp),
                                 color = SettingsAppearance.divider,
                             )
                         }
@@ -206,7 +206,7 @@ private fun ClusterRows(cluster: ItemCluster, flat: Boolean, rowVerticalPadding:
                 ) {
                     Column(Modifier.fillMaxWidth().background(surface)) {
                         HorizontalDivider(
-                            modifier = if (index == firstVisible) Modifier else Modifier.padding(start = 50.dp, end = 12.dp),
+                            modifier = if (index == firstVisible) Modifier else Modifier.padding(start = 53.dp, end = 15.dp),
                             color = SettingsAppearance.divider,
                         )
                         SettingsItemRow(sub, SettingsGroupStyle.Grouped, rowVerticalPadding, openTracking = true)
@@ -323,9 +323,9 @@ private fun SettingsItemRow(
                     { TopToaster.show(full, iconRes = R.drawable.podium_credits) }
                 },
             )
-            .then(if (redesigned) Modifier.heightIn(min = 54.dp) else Modifier)
+            .then(if (redesigned) Modifier.heightIn(min = 56.dp) else Modifier)
             .padding(
-                horizontal = if (redesigned) 12.dp else 20.dp,
+                horizontal = if (redesigned) 15.dp else 18.dp,
                 vertical = if (redesigned) verticalPadding else 14.dp,
             ),
         verticalAlignment = Alignment.CenterVertically
@@ -401,7 +401,7 @@ private fun SettingsItemRow(
             ProvideTextStyle(
                 titleBaseStyle.copy(
                     color = titleColor,
-                    fontWeight = if (redesigned) FontWeight.SemiBold else titleBaseStyle.fontWeight,
+                    fontWeight = if (redesigned) FontWeight.SemiBold else FontWeight.Medium,
                     letterSpacing = if (openTracking) (-0.02).em else titleBaseStyle.letterSpacing,
                 )
             ) {
@@ -415,7 +415,7 @@ private fun SettingsItemRow(
             }
 
             if (item.descriptionText != null && !hideDescriptions) {
-                Spacer(modifier = Modifier.height(1.dp))
+                Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = item.descriptionText,
                     style = MaterialTheme.typography.labelMedium,

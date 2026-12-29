@@ -54,6 +54,10 @@ internal fun rememberOpusAccent(): Color {
 // Active playback glyphs need a distinct colour beside white transport controls.
 internal val OpusAccentForeground = Color(0xFF65B9F2)
 
+// The existing remove swipe and the high-contrast light-theme error ink.
+internal val OpusDestructive: Color
+    @Composable get() = opusColor(Color(0xFFFF453A), Color(0xFFB3261E))
+
 // Keep Library neutral, including shared filters and the active song. The
 // player and sheets outside the destination retain the global appearance.
 private val LocalLibraryPalette = staticCompositionLocalOf { false }

@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.foundation.shape.CircleShape
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
+import androidx.compose.foundation.border
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -72,7 +75,7 @@ import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
  */
 
 /** Smallest height of a field or button: comfortable to hit, and the compact 46dp the sheets use. */
-private val ControlMinHeight = 46.dp
+private val ControlMinHeight = 48.dp
 
 @Composable
 internal fun SheetLabel(text: String, modifier: Modifier = Modifier) {
@@ -217,6 +220,7 @@ internal fun SheetPillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    destructive: Boolean = false,
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -225,7 +229,8 @@ internal fun SheetPillButton(
             .heightIn(min = ControlMinHeight)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clip(RoundedCornerShape(percent = 50))
-            .background(lerp(MenuRowSurface, OpusForeground, 0.15f))
+            .background(if (destructive) MenuRowSurface else lerp(MenuRowSurface, OpusForeground, .11f))
+            .border(.8.dp, SettingsAppearance.edge, CircleShape)
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -238,7 +243,7 @@ internal fun SheetPillButton(
             text = text,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
-            color = OpusForeground,
+            color = if (destructive) OpusDestructive else OpusForeground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -262,6 +267,7 @@ internal fun SheetOptionRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     subtitleLines: Int = 1,
+    destructive: Boolean = false,
     enabled: Boolean = true,
     leading: @Composable () -> Unit,
     trailing: (@Composable RowScope.() -> Unit)? = null,
@@ -271,8 +277,9 @@ internal fun SheetOptionRow(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(MenuRowSurface)
+            .border(.8.dp, SettingsAppearance.edge, RoundedCornerShape(18.dp))
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -286,7 +293,7 @@ internal fun SheetOptionRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = OpusForeground,
+                color = if (destructive) OpusDestructive else OpusForeground,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -439,7 +446,7 @@ internal fun SheetHeaderButton(
     icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = OpusForeground,
+    tint: Color = if (icon == R.drawable.delete) OpusDestructive else OpusForeground,
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -519,6 +526,7 @@ internal fun SheetActionCard(
             .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
             .clip(RoundedCornerShape(18.dp))
             .background(containerColor)
+            .border(.8.dp, SettingsAppearance.edge, RoundedCornerShape(18.dp))
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },

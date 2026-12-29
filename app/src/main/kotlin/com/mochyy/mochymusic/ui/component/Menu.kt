@@ -20,6 +20,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -65,7 +66,7 @@ fun Material3MenuGroup(
     spacious: Boolean = false,
 ) {
     if (items.isEmpty()) return
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(19.dp)
     val outer = if (joined) Modifier.opusCardShadow(shape).clip(shape)
         .background(CollectionMenuCard).border(1.dp, SettingsAppearance.edge, shape) else Modifier
     Column(
@@ -74,7 +75,7 @@ fun Material3MenuGroup(
     ) {
         items.forEachIndexed { index, item ->
             if (joined && index > 0) {
-                HorizontalDivider(Modifier.padding(start = 42.dp, end = 1.dp), color = SettingsAppearance.divider)
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = SettingsAppearance.optionDivider)
             }
             MenuItemRow(
                 icon = item.icon,
@@ -84,6 +85,7 @@ fun Material3MenuGroup(
                 grouped = joined,
                 spacious = spacious,
                 title = item.title,
+                destructive = item.destructive,
             )
         }
     }
@@ -102,8 +104,10 @@ internal fun MenuItemRow(
     grouped: Boolean = false,
     spacious: Boolean = false,
     songOption: Boolean = false,
+    destructive: Boolean = false,
     title: @Composable () -> Unit,
 ) {
+    val ink = if (destructive) OpusDestructive else OpusForeground
     val contentAlpha = if (enabled) 1f else 0.35f
 
     Row(
@@ -111,27 +115,28 @@ internal fun MenuItemRow(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize()
-            .then(if (grouped) Modifier else Modifier.clip(RoundedCornerShape(16.dp)).background(MenuRowSurface))
+            .then(if (grouped) Modifier else Modifier.clip(RoundedCornerShape(17.dp)).background(MenuRowSurface)
+                .border(.8.dp, SettingsAppearance.edge, RoundedCornerShape(17.dp)))
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .heightIn(min = if (songOption) 48.dp else if (spacious) 55.dp else 42.dp)
-            .padding(horizontal = if (songOption) 14.dp else 13.dp, vertical = if (songOption) 8.dp else if (grouped) 11.dp else 14.dp),
+            .heightIn(min = if (songOption) 48.dp else if (spacious) 55.dp else 48.dp)
+            .padding(horizontal = 16.dp, vertical = if (songOption) 8.dp else if (grouped) 11.dp else 14.dp),
     ) {
         if (icon != null) {
             // Menus pass a bare Icon with no tint, which picks up LocalContentColor, so white here
             // makes every menu's icons white without each one asking. A menu that sets its own tint
-            // (the red heart) still wins, which is intended.
+            // (a branding colour) still wins, which is intended.
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(SheetIconSize),
                 propagateMinConstraints = true,
             ) {
                 CompositionLocalProvider(
-                    LocalContentColor provides OpusForeground.copy(alpha = contentAlpha),
+                    LocalContentColor provides ink.copy(alpha = contentAlpha),
                 ) {
                     icon()
                 }
@@ -142,9 +147,9 @@ internal fun MenuItemRow(
         Box(modifier = Modifier.weight(1f)) {
             ProvideTextStyle(
                 MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 14.sp,
+                    fontSize = 15.sp,
                     fontWeight = if (grouped && !songOption) FontWeight.Medium else FontWeight.SemiBold,
-                    color = OpusForeground.copy(alpha = contentAlpha),
+                    color = ink.copy(alpha = contentAlpha),
                 )
             ) {
                 title()
@@ -166,5 +171,6 @@ data class Material3MenuItemData(
     val onClick: (() -> Unit)? = null,
     /** Accepted for source compatibility, never applied. See the file header. */
     val cardColors: CardColors? = null,
+    val destructive: Boolean = false,
     val trailingContent: (@Composable () -> Unit)? = null
 )

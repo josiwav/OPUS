@@ -91,8 +91,8 @@ internal const val MaxCoverRadius = 45f
 
 // how round covers are until someone changes it, and where the reset puts them back
 
-internal val CardShape = RoundedCornerShape(17.dp)
-internal val SliderCardShape = RoundedCornerShape(14.dp)
+internal val CardShape = RoundedCornerShape(21.dp)
+internal val SliderCardShape = RoundedCornerShape(17.dp)
 private val RoundingCardHeight = 134.dp
 internal val StyleCardHeight = 139.dp
 internal val CardTextInset = 12.dp

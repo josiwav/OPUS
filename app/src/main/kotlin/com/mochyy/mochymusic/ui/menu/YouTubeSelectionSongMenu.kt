@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -193,7 +194,7 @@ fun YouTubeSelectionSongMenu(
                         }
                     },
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(android.R.string.ok), color = OpusDestructive)
                 }
             },
         )
@@ -260,6 +261,7 @@ fun YouTubeSelectionSongMenu(
                         },
                     ) else null,
                     Material3MenuItemData(
+                        destructive = allInLibrary,
                         title = {
                             Text(
                                 text = stringResource(
@@ -311,6 +313,7 @@ fun YouTubeSelectionSongMenu(
                     when (downloadState) {
                         Download.STATE_COMPLETED -> {
                             Material3MenuItemData(
+                                destructive = true,
                                 title = {
                                     Text(
                                         text = stringResource(R.string.remove_download)

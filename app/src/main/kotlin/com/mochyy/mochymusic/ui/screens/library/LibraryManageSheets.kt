@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -180,6 +181,7 @@ internal fun PopupSheetState.showConfirm(title: String, message: String, action:
         buttonBar = {
             SheetPillButton(
                 text = action,
+                destructive = true,
                 onClick = {
                     sheet?.dismiss()
                     onConfirm()
@@ -226,7 +228,7 @@ private fun ManageTile(action: ManageAction, modifier: Modifier = Modifier) {
     ) {
         ManageIcon(action.icon)
         Spacer(Modifier.height(14.dp))
-        ManageLabel(action.label)
+        ManageLabel(action.label, action.icon == R.drawable.delete)
     }
 }
 
@@ -244,21 +246,21 @@ private fun ManageRow(action: ManageAction) {
     ) {
         ManageIcon(action.icon)
         Spacer(Modifier.width(14.dp))
-        ManageLabel(action.label)
+        ManageLabel(action.label, action.icon == R.drawable.delete)
     }
 }
 
 /** The action's icon in plain white. It used to sit in a light circle; the sheets dropped those. */
 @Composable
 private fun ManageIcon(@DrawableRes icon: Int) {
-    SheetIcon(icon, size = 22.dp)
+    SheetIcon(icon, size = 22.dp, tint = if (icon == R.drawable.delete) OpusDestructive else SearchColors.Primary)
 }
 
 @Composable
-private fun ManageLabel(text: String) {
+private fun ManageLabel(text: String, destructive: Boolean) {
     Text(
         text = text,
-        color = SearchColors.Primary,
+        color = if (destructive) OpusDestructive else SearchColors.Primary,
         fontSize = 15.sp,
         fontWeight = FontWeight.Bold,
         maxLines = 2,

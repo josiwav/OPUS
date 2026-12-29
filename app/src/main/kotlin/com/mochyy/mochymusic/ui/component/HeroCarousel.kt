@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.component.homeTitle
+import com.mochyy.mochymusic.ui.component.LocalHomeTitle
 import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import android.content.Context
@@ -211,7 +213,6 @@ private const val HeroSlideMillis = 1150
 private const val HeroAdvanceMillis = 5500L
 private val HeroPillContent = Color(0xFF2F2F2F)
 private val HeroPillFill = Color.White.copy(alpha = 0.64f)
-private val HeroLabelColor = Color.White.copy(alpha = 0.69f)
 
 // once the hero starts scrolling away its video holds still and the carousel stops turning, so
 // the scroll's blur only ever sees a still frame
@@ -1153,6 +1154,8 @@ private fun BoxScope.HeroBlurBand(
  */
 @Composable
 internal fun BoxScope.HeroScrims() {
+    val base = if (LocalHomeTitle.current == Color.Black) Color.White else Color.Black
+    fun scrimInk(gradient: Float) = base.copy(alpha = 1f - (1f - HeroDim) * (1f - gradient))
     Box(
         modifier = Modifier
             .matchParentSize()
@@ -1161,13 +1164,13 @@ internal fun BoxScope.HeroScrims() {
                 val bottomStart = 0.533f
                 val bottomEnd = 0.989f
                 val scrim = Brush.verticalGradient(
-                    0f to heroScrimBlack(0.86f),
-                    0.475f * topEnd to heroScrimBlack(0.59f),
-                    topEnd to heroScrimBlack(0f),
-                    bottomStart to heroScrimBlack(0f),
-                    bottomStart + 0.457f * (bottomEnd - bottomStart) to heroScrimBlack(0.59f),
-                    bottomEnd to heroScrimBlack(1f),
-                    1f to heroScrimBlack(1f),
+                    0f to scrimInk(0.86f),
+                    0.475f * topEnd to scrimInk(0.59f),
+                    topEnd to scrimInk(0f),
+                    bottomStart to scrimInk(0f),
+                    bottomStart + 0.457f * (bottomEnd - bottomStart) to scrimInk(0.59f),
+                    bottomEnd to scrimInk(1f),
+                    1f to scrimInk(1f),
                     startY = 0f,
                     endY = size.height,
                 )
@@ -1204,8 +1207,6 @@ private fun BoxScope.TvHeroScrims() {
     )
 }
 
-/** black at [gradient], over the 36% dim */
-private fun heroScrimBlack(gradient: Float): Color = Color.Black.copy(alpha = 1f - (1f - HeroDim) * (1f - gradient))
 
 /** label, title and pill, sitting on the hero's bottom left like the Figma */
 @Composable
@@ -1231,7 +1232,7 @@ internal fun HeroText(
             Text(
                 text = text,
                 style = titleStyle,
-                color = Color.White,
+                color = homeTitle(Color.White),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1248,7 +1249,7 @@ private fun HeroLabelLine(label: HeroLabel) {
         Text(
             text = if (label.textRes != 0) stringResource(label.textRes) else label.text,
             style = HomeLabelStyle,
-            color = HeroLabelColor,
+            color = homeTitle(Color.White).copy(alpha = .69f),
             maxLines = 1,
         )
         if (label.coverUrl != null) {
@@ -1268,7 +1269,7 @@ private fun HeroLabelLine(label: HeroLabel) {
             Text(
                 text = label.subject,
                 style = HomeLabelStyle,
-                color = Color.White.copy(alpha = 0.88f),
+                color = homeTitle(Color.White).copy(alpha = 0.88f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
@@ -1439,7 +1440,7 @@ private fun QuietHero(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(R.string.pc_hero_play_something),
                 style = HomeTitleStyle,
-                color = Color.White,
+                color = homeTitle(Color.White),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

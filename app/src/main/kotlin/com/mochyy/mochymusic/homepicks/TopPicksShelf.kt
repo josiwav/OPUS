@@ -2,6 +2,10 @@
 // Kept OPUS branding, Coil images and playback. No external motion-video services.
 package com.mochyy.mochymusic.homepicks
 
+import com.mochyy.mochymusic.ui.component.homeTitle
+import com.mochyy.mochymusic.ui.component.LocalHomeTitle
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.foundation.border
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.R
 import androidx.compose.ui.res.stringResource
@@ -113,7 +117,7 @@ private fun SectionHeader(title: String, onShowAll: (() -> Unit)? = null) {
             .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp), fontWeight = FontWeight.Bold,
+        Text(title, color = homeTitle(MaterialTheme.colorScheme.onBackground), style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp), fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f, fill = false))
         if (onShowAll != null) Icon(painterResource(R.drawable.podium_chevron_right), null,
             modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -130,7 +134,7 @@ internal fun HomeChipRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(chips) { chip ->
             val active = selected == chip
-            val ink = MaterialTheme.colorScheme.onSurface
+            val ink = homeTitle(MaterialTheme.colorScheme.onSurface)
             val fill by animateColorAsState(if (active) ink else ink.copy(alpha = 0.1f), label = "chipFill")
             val label by animateColorAsState(if (active) MaterialTheme.colorScheme.surface else ink, label = "chipLabel")
             Box(Modifier.heightIn(min = 48.dp).selectable(active, role = Role.Tab) {
@@ -152,7 +156,7 @@ private const val TOP_PICK_FRACTION = 0.60f
 /** Held back on a tablet, so a card doesn't blow up into a poster. */
 private val TOP_PICK_MAX_WIDTH = 280.dp
 
-private val TopPickShape = RoundedCornerShape(18.dp)
+private val TopPickShape = RoundedCornerShape(22.dp)
 
 private fun topPickWidth(available: Dp): Dp = minOf(available * TOP_PICK_FRACTION, TOP_PICK_MAX_WIDTH)
 
@@ -257,17 +261,22 @@ private fun TopPickCard(
         modifier = modifier
             .aspectRatio(TOP_PICK_RATIO)
             .homeArtwork(TopPickShape)
+            .border(.9.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .35f), Color.Transparent, Color.Black.copy(alpha = .12f))), TopPickShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(role = Role.Button) { onClick(pick, text.title) },
     ) {
         val hue = radioHue(pick)
         RadioSleeve(pick, hue)
+        val light = LocalHomeTitle.current == Color.Black
+        if (light) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+            .44f to Color.Transparent, .71f to lerp(hue, Color.White, .82f), 1f to lerp(hue, Color.White, .94f),
+        )))
         Icon(
             painter = painterResource(R.drawable.opus_adaptive_reduced_light),
             contentDescription = null, tint = Color.White,
             modifier = Modifier.align(Alignment.TopStart).padding(15.dp).height(16.dp).aspectRatio(1f),
         )
-        CardCaption(text, lerp(hue, Color.White, .64f), Modifier.align(Alignment.BottomStart))
+        CardCaption(text, if (light) lerp(hue, Color.Black, .66f) else lerp(hue, Color.White, .64f), Modifier.align(Alignment.BottomStart))
     }
 }
 
@@ -323,40 +332,51 @@ private fun RadioSleeve(pick: TopPick, hue: Color) {
     }
     val time = loopPhase(if (pick.kind == TopPickKind.DISCOVERY_STATION) 8800 else 11200)
     val moodCache = remember(pick.mood) { EmblemCache() }
-    val record = remember(hue) {
-        SizeCache { size ->
-            val sheen = lerp(Color(0xFF555564), hue, .33f)
-            val black = Color(0xFF101017)
-            Brush.sweepGradient(
-                listOf(black, sheen, black, black, black, sheen, black, black, black),
-                Offset(size.width * .60f, size.height * .33f),
-            )
-        }
-    }
-    Canvas(Modifier.fillMaxSize().background(paper).then(RetainedArt)) {
-        val phase = time.value
+    // Only transform the recorded grooves and highlights. The shadow, label and
+    // moving emblem have separate draw scopes so their coordinate systems stay fixed.
+    Canvas(Modifier.fillMaxSize().background(paper)) {
         val center = Offset(size.width * .60f, size.height * .33f)
         val radius = size.width * .47f
-        val label = size.width * .212f
-        drawCircle(Color.Black.copy(alpha = .17f), radius * 1.02f, center + Offset(0f, radius * .045f))
-        rotate(360f * phase, center) {
-            drawCircle(record.get(size), radius, center)
-            repeat(21) { i ->
-                val r = radius * (.50f + i * .024f)
-                val ink = if (i % 7 == 0) hue.copy(alpha = .44f) else Color.White.copy(alpha = .12f)
-                drawCircle(ink, r, center, style = Stroke(.55.dp.toPx()))
-            }
-            drawCircle(Color.White.copy(alpha = .44f), radius, center, style = Stroke(.7.dp.toPx()))
-            drawCircle(Color.White, 1.8.dp.toPx(), center + Offset(radius * .90f, 0f))
+        drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = .54f), Color.Transparent),
+            center + Offset(0f, radius * .08f), radius * 1.22f), radius * 1.25f, center)
+        drawCircle(Color.Black.copy(alpha = .19f), radius * 1.02f, center + Offset(0f, radius * .045f))
+    }
+    Canvas(Modifier.fillMaxSize().graphicsLayer {
+        transformOrigin = TransformOrigin(.60f, .33f)
+        rotationZ = time.value * 360f
+    }) {
+        val center = Offset(size.width * .60f, size.height * .33f)
+        val radius = size.width * .47f
+        val sheen = lerp(Color(0xFF555564), hue, .33f)
+        val black = Color(0xFF101017)
+        drawCircle(Brush.sweepGradient(listOf(black, sheen, black, black, black, sheen, black, black, black), center), radius, center)
+        val groove = Stroke(.55.dp.toPx())
+        repeat(21) { i ->
+            val ink = if (i % 7 == 0) hue.copy(alpha = .44f) else Color.White.copy(alpha = .12f)
+            drawCircle(ink, radius * (.50f + i * .024f), center, style = groove)
         }
-        drawCircle(hue, label, center)
+        drawCircle(Color.White.copy(alpha = .44f), radius, center, style = Stroke(.7.dp.toPx()))
+        drawCircle(Color.White, 1.8.dp.toPx(), center + Offset(radius * .90f, 0f))
+    }
+    Canvas(Modifier.fillMaxSize()) {
+        val center = Offset(size.width * .60f, size.height * .33f)
+        val label = size.width * .212f
+        drawCircle(Brush.linearGradient(listOf(lerp(hue, Color.White, .23f), hue, lerp(hue, Color.Black, .14f)),
+            center - Offset(label, label), center + Offset(label, label)), label, center)
         drawCircle(Color.White.copy(alpha = .55f), label, center, style = Stroke(.75.dp.toPx()))
+        drawCircle(Color.Black.copy(alpha = .16f), label * .92f, center, style = Stroke(.6.dp.toPx()))
+    }
+    val moodStroke = remember(pick.mood) { pick.mood?.style()?.stroke }
+    Canvas(Modifier.fillMaxSize()) {
+        val phase = time.value
+        val center = Offset(size.width * .60f, size.height * .33f)
+        val label = size.width * .212f
         val ink = Color(0xFF17131E)
         val mood = pick.mood
         if (mood != null) {
             val side = label * 1.34f
             val frame = Frame(center.x - side / 2, center.y - side / 2, side)
-            drawEmblem(mood, frame, phase, mood.style().stroke, moodCache.stroke(side * .042f), moodCache)
+            drawEmblem(mood, frame, phase, requireNotNull(moodStroke), moodCache.stroke(side * .042f), moodCache)
         } else if (pick.kind == TopPickKind.DISCOVERY_STATION) {
             rotate(24f * wave(phase, 0f) - 28f, center) {
                 repeat(8) { i ->
@@ -401,7 +421,7 @@ private fun CardCaption(text: CardText, eyebrowColor: Color, modifier: Modifier)
                 lineHeight = 24.sp,
                 fontWeight = FontWeight.Bold,
             ),
-            color = Color.White,
+            color = homeTitle(Color.White),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -409,7 +429,7 @@ private fun CardCaption(text: CardText, eyebrowColor: Color, modifier: Modifier)
             Text(
                 text = text.subtitle,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 16.sp),
-                color = Color.White.copy(alpha = 0.86f),
+                color = homeTitle(Color.White).copy(alpha = 0.86f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -488,22 +508,6 @@ private fun loopPhase(periodMs: Int): State<Float> {
 private val RetainedArt = Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
 
 private fun wave(phase: Float, offset: Float): Float = sin(2f * PI.toFloat() * (phase + offset))
-
-/**
- * Whatever a canvas can work out once per size rather than once per frame —
- * brushes, fixed paths — rebuilt only when the card's size changes.
- */
-private class SizeCache<T : Any>(private val build: (Size) -> T) {
-    private var size = Size.Unspecified
-    private var value: T? = null
-
-    fun get(current: Size): T {
-        val cached = value
-        if (cached != null && current == size) return cached
-        size = current
-        return build(current).also { value = it }
-    }
-}
 
 // ---- Mood for You -------------------------------------------------------------
 
@@ -1294,7 +1298,7 @@ private fun MoodTile(mood: TopPickMood, onClick: (TopPickMood, String) -> Unit, 
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = homeTitle(MaterialTheme.colorScheme.onBackground),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

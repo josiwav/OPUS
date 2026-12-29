@@ -64,6 +64,11 @@ fun ArtistListCard(
                 .coverTintBackground(tintCovers, seed = group.artistName)
         )
 
+        if (LocalHomeTitle.current == Color.Black) {
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                0f to Color.White.copy(alpha = .88f), .28f to Color.White.copy(alpha = .7f), .54f to Color.Transparent,
+            )))
+        }
         Column(modifier = Modifier.fillMaxSize()) {
 
             Row(
@@ -99,7 +104,7 @@ fun ArtistListCard(
                         text = group.artistName,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         fontSize = 24.sp,
-                        color = Color.White,
+                        color = homeTitle(Color.White),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

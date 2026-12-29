@@ -93,7 +93,7 @@ private fun IntegrationGroup(
     tint: Color = SettingsAppearance.card,
     content: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(21.dp)
     Column(
         Modifier.fillMaxWidth()
             .opusCardShadow(shape)

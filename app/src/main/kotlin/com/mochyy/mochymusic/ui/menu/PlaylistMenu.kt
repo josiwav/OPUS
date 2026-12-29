@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.ui.res.pluralStringResource
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetHeaderButton
@@ -176,7 +178,7 @@ fun PlaylistMenu(
                         }
                     },
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(android.R.string.ok), color = OpusDestructive)
                 }
             },
         )
@@ -226,7 +228,7 @@ fun PlaylistMenu(
                         }
                     }
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(android.R.string.ok), color = OpusDestructive)
                 }
             }
         )
@@ -241,7 +243,7 @@ fun PlaylistMenu(
             {
                 SheetHeaderButton(
                     icon = if (dbPlaylist?.playlist?.bookmarkedAt != null) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                    tint = if (dbPlaylist?.playlist?.bookmarkedAt != null) MaterialTheme.colorScheme.error else Color.White,
+                    tint = if (dbPlaylist?.playlist?.bookmarkedAt != null) OpusAccentForeground else Color.White,
                     onClick = {
                         database.query {
                             dbPlaylist?.playlist?.toggleLike()?.let { update(it) }
@@ -268,6 +270,7 @@ fun PlaylistMenu(
         item {
             NewActionGrid(
                 collectionActions = true,
+                compactCollectionActions = true,
                 actions = listOfNotNull(
                         NewAction(
                             icon = {
@@ -485,6 +488,7 @@ fun PlaylistMenu(
                             when (downloadState) {
                                 Download.STATE_COMPLETED -> {
                                     Material3MenuItemData(
+                                        destructive = true,
                                         title = {
                                             Text(
                                                 text = stringResource(R.string.remove_download)
@@ -576,12 +580,13 @@ fun PlaylistMenu(
         if (autoPlaylist != true) {
             item { Spacer(Modifier.height(12.dp)) }
             item {
-                val danger = MaterialTheme.colorScheme.error
+                val danger = OpusDestructive
                 Material3MenuGroup(
                     joined = true,
                     spacious = true,
                     items = listOf(
                         Material3MenuItemData(
+                            destructive = true,
                             title = { Text(text = stringResource(R.string.delete), color = danger) },
                             description = { Text(text = stringResource(R.string.delete_desc)) },
                             icon = { Icon(painterResource(R.drawable.delete), null, tint = danger) },

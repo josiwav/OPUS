@@ -119,7 +119,7 @@ internal object DiscordColors {
     val Blurple = Color(0xFF5865F2)
 }
 
-private val CardShape = RoundedCornerShape(16.dp)
+private val CardShape = RoundedCornerShape(21.dp)
 private val FieldHeight = 38.dp
 
 /** how long the dropdown takes to unfold and fold */

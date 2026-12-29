@@ -232,6 +232,7 @@ fun YouTubeSongMenu(
                         }
                     ),
                     Material3MenuItemData(
+                        destructive = librarySong?.song?.inLibrary != null,
                         title = {
                             Text(text = if (librarySong?.song?.inLibrary != null) stringResource(R.string.remove_from_library) else stringResource(R.string.add_to_library))
                         },
@@ -385,6 +386,7 @@ fun YouTubeSongMenu(
                     if (song.historyRemoveToken != null) {
                         add(
                             Material3MenuItemData(
+                                destructive = true,
                                 title = { Text(text = stringResource(R.string.remove_from_history)) },
                                 icon = {
                                     Icon(

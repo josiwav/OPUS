@@ -253,7 +253,7 @@ private fun DonePill(onClick: () -> Unit) {
 /** an empty slot drawn in dashes with a square plus in it: there's room for a module here */
 @Composable
 internal fun DashedSlot(text: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(18.dp)
     val strokeColor = SettingsAppearance.edge
     val ink = opusColor(Color(0xFFA3CAFF), Color(0xFF1856B5))
     val plate = opusColor(Color(0xFF263856), Color(0xFFE5EDFA))

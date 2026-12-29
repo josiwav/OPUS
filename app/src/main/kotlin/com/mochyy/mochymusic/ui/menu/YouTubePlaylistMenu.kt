@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetHeaderButton
@@ -201,7 +203,7 @@ fun YouTubePlaylistMenu(
             {
                 SheetHeaderButton(
                     icon = if (dbPlaylist?.playlist?.bookmarkedAt != null) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                    tint = if (dbPlaylist?.playlist?.bookmarkedAt != null) MaterialTheme.colorScheme.error else Color.White,
+                    tint = if (dbPlaylist?.playlist?.bookmarkedAt != null) OpusAccentForeground else Color.White,
                     onClick = {
                         database.toggleSavedPlaylist(playlist, dbPlaylist, songs, coroutineScope)
                     },
@@ -265,7 +267,7 @@ fun YouTubePlaylistMenu(
                         }
                     }
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(android.R.string.ok), color = OpusDestructive)
                 }
             }
         )
@@ -357,6 +359,7 @@ fun YouTubePlaylistMenu(
         item {
             NewActionGrid(
                 collectionActions = true,
+                compactCollectionActions = true,
                 actions = buildList {
                     if (true) {
                         playlist.playEndpoint?.let { playEndpoint ->
@@ -542,6 +545,7 @@ fun YouTubePlaylistMenu(
                             when (downloadState) {
                                 Download.STATE_COMPLETED -> {
                                     Material3MenuItemData(
+                                        destructive = true,
                                         title = {
                                             Text(
                                                 text = stringResource(R.string.remove_download)

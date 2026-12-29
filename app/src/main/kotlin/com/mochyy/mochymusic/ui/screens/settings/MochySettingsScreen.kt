@@ -420,15 +420,15 @@ internal fun CategoryBubble(
     selected: Boolean = false,
     grouped: Boolean = false,
 ) {
-    val shape = if (grouped) RoundedCornerShape(0.dp) else RoundedCornerShape(18.dp)
+    val shape = if (grouped) RoundedCornerShape(0.dp) else RoundedCornerShape(21.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = if (grouped) 53.dp else 64.dp)
+            .heightIn(min = if (grouped) 56.dp else 64.dp)
             .clip(shape)
             .background(if (selected) SelectedBubbleColor else if (grouped) SettingsAppearance.card else BubbleColor)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 15.dp, vertical = 9.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         Row(
@@ -469,7 +469,7 @@ internal fun CategoryBubble(
 
 @Composable
 private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(21.dp)
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Text(
             text = title,
@@ -492,5 +492,5 @@ private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit
 
 @Composable
 private fun SettingsCategoryDivider() {
-    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 50.dp, end = 12.dp), color = SettingsAppearance.divider)
+    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 53.dp, end = 15.dp), color = SettingsAppearance.divider)
 }

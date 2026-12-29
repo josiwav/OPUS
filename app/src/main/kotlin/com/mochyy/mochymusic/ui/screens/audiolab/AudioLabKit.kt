@@ -1,6 +1,7 @@
 // shared pieces of every audio lab page (cards, stage, toggle rows, sliders, chips, segments) so the hub, equalizer and audio fx read as one set
 
 package com.mochyy.mochymusic.ui.screens.audiolab
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.R
 
 import androidx.compose.material3.MaterialTheme
@@ -146,7 +147,7 @@ fun LabCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val shape = RoundedCornerShape(if (redesigned) 18.dp else 26.dp)
+    val shape = RoundedCornerShape(if (redesigned) 21.dp else 26.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -389,13 +390,13 @@ fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, b
             val turn = if (busy) rememberInfiniteTransition(label = "busy")
                 .animateFloat(0f, 360f, infiniteRepeatable(tween(800, easing = LinearEasing)), label = "turn") else null
             Icon(
-                painterResource(iconRes), null, tint = if (enabled) LabColors.Primary else LabColors.Faint,
+                painterResource(iconRes), null, tint = if (!enabled) LabColors.Faint else if (iconRes == R.drawable.delete) OpusDestructive else LabColors.Primary,
                 modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = turn?.value ?: 0f },
             )
             Spacer(Modifier.width(6.dp))
         }
         Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-            color = if (enabled) LabColors.Primary else LabColors.Faint)
+            color = if (!enabled) LabColors.Faint else if (iconRes == R.drawable.delete) OpusDestructive else LabColors.Primary)
         if (open) Icon(painterResource(R.drawable.podium_chevron_right), null,
             tint = LabColors.Primary, modifier = Modifier.padding(start = 6.dp).size(12.dp))
     }

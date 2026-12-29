@@ -20,14 +20,18 @@ internal object SettingsAppearance {
     val page: Color
         @Composable get() = MaterialTheme.colorScheme.background
     val card: Color
-        @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+        @Composable get() = androidx.compose.ui.graphics.lerp(
+            MaterialTheme.colorScheme.surfaceVariant, Color.White, if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) .018f else .64f,
+        )
     val field: Color
         @Composable get() = MaterialTheme.colorScheme.surface
     val iconPlate: Color get() = Color.Transparent
     val divider: Color
-        @Composable get() = MaterialTheme.colorScheme.outline
+        @Composable get() = opusColor(Color.White.copy(alpha = .135f), Color.Black.copy(alpha = .115f))
     val edge: Color
-        @Composable get() = MaterialTheme.colorScheme.outline
+        @Composable get() = opusColor(Color.White.copy(alpha = .11f), Color.Black.copy(alpha = .085f))
+    val optionDivider: Color
+        @Composable get() = opusColor(Color.White.copy(alpha = .19f), Color.Black.copy(alpha = .155f))
     val selected: Color
         @Composable get() = MaterialTheme.colorScheme.primary
 }

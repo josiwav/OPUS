@@ -32,7 +32,11 @@ internal fun collectionActionArrangement(presentation: CollectionPresentation) =
     if (presentation == CollectionPresentation.Songs) Alignment.Start else Alignment.CenterHorizontally,
 )
 
-internal data class CollectionInk(val primary: Color) {
+// Read in the row draw phase. Lists without a transitioning backdrop stay unchanged.
+internal fun trackDividerAlpha(fade: Float?): Float =
+    fade?.let { com.mochyy.mochymusic.ui.component.smoothstep(.62f, 1f, it) } ?: 1f
+
+internal data class CollectionInk(val primary: Color, val fade: androidx.compose.runtime.State<Float>) {
     val secondary = primary.copy(alpha = 0.82f)
 }
 
@@ -48,7 +52,7 @@ internal fun CollectionList(
     artworkScroll: ArtistArtworkScroll?,
     content: LazyListScope.() -> Unit,
 ) {
-    CompositionLocalProvider(LocalCollectionText provides artworkScroll?.let { CollectionInk(it.foreground.value) }) {
+    CompositionLocalProvider(LocalCollectionText provides artworkScroll?.let { CollectionInk(it.foreground.value, it.fade) }) {
         LazyColumn(
             modifier = modifier,
             state = state,

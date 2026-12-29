@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -314,7 +315,7 @@ internal fun DeletePage(profile: MochyProfile, isLast: Boolean, onCancel: () -> 
         } else {
             ProfilePill(
                 stringResource(R.string.profiles_delete_confirm),
-                textColor = OnbError,
+                textColor = OpusDestructive,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     confirmed = true

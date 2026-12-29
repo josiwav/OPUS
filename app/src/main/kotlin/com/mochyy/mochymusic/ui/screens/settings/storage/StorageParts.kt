@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
@@ -81,7 +82,7 @@ internal val StorageTrack: Color
 internal val StorageMuted: Color
         @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 internal val StorageDanger: Color
-        @Composable get() = opusColor(Color(0xFFF07A70), Color(0xFFB3261E))
+        @Composable get() = OpusDestructive
 
 internal val MochyGreen = Color(0xFF86EF7F)
 internal val OthersGrey = Color(0xFF6E6E73)
@@ -116,7 +117,7 @@ internal fun formatSize(bytes: Long): String {
 
 @Composable
 internal fun StorageCardColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(17.dp)
+    val shape = RoundedCornerShape(21.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -288,7 +289,7 @@ internal fun StorageActionGroup(
     grouped: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(17.dp)
+    val shape = RoundedCornerShape(21.dp)
     val surface = if (grouped) {
         Modifier.opusCardShadow(shape).clip(shape)
             .background(StorageCard).border(1.dp, SettingsAppearance.edge, shape)

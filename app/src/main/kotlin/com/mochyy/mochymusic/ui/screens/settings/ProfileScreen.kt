@@ -1078,17 +1078,17 @@ private fun widthScale(cardWidthDp: Float): Float = (cardWidthDp / 320f).coerceI
 
 @Composable
 private fun Modifier.profileSummarySurface(): Modifier {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(22.dp)
     val surface = Brush.verticalGradient(
         listOf(
-            MaterialTheme.colorScheme.surfaceVariant,
-            MaterialTheme.colorScheme.surface,
+            SettingsAppearance.card,
+            SettingsAppearance.field,
         ),
     )
-    return opusCardShadow(shape, radius = 5.dp, offset = 2.dp, opacity = 0.04f)
+    return opusCardShadow(shape, radius = 9.dp, offset = 3.dp, opacity = 0.055f)
         .clip(shape)
         .background(surface)
-        .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+        .border(.85.dp, SettingsAppearance.edge, shape)
 }
 
 @Composable

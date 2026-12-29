@@ -1851,6 +1851,7 @@ fun PlaylistTrackRow(
     val playback = com.mochyy.mochymusic.ui.component.rowPlayback(songId, isActive, isPlaying)
     val presentation = LocalCollectionPresentation.current
     val opusCollection = LocalOpusCollection.current
+    val artworkFade = LocalCollectionText.current?.fade
     val rowRule = CollectionText.copy(alpha = 0.22f)
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
@@ -1876,6 +1877,7 @@ fun PlaylistTrackRow(
                 if (showRule || opusCollection || presentation != CollectionPresentation.Existing) Modifier.drawBehind {
                     drawLine(
                         color = rowRule,
+                        alpha = trackDividerAlpha(artworkFade?.value),
                         start = androidx.compose.ui.geometry.Offset(PlaylistInset.toPx(), size.height - 1f),
                         end = androidx.compose.ui.geometry.Offset(size.width - 16.dp.toPx(), size.height - 1f),
                     )

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -243,7 +244,7 @@ internal fun ProfilesSheetContent(
                         IconPill(R.drawable.edit, stringResource(R.string.profiles_edit_cd), enabled = busy == null) {
                             guarded(profile, AfterUnlock.Edit)
                         }
-                        IconPill(R.drawable.delete, stringResource(R.string.profiles_delete_cd), tint = OnbError, enabled = busy == null) {
+                        IconPill(R.drawable.delete, stringResource(R.string.profiles_delete_cd), tint = OpusDestructive, enabled = busy == null) {
                             openDelete(profile)
                         }
                         if (open) ExportPill(profile, enabled = busy == null)

@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
+import androidx.compose.foundation.border
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -262,6 +265,7 @@ fun PlayerActionMenu(
                     val inLibrary = librarySong?.song?.inLibrary != null
                     MenuRow(
                         icon = if (inLibrary) R.drawable.library_add_check else R.drawable.library_add,
+                        destructive = inLibrary,
                         title = stringResource(if (inLibrary) R.string.remove_from_library else R.string.add_to_library),
                         enabled = currentMetadata != null,
                         onClick = { playerConnection.toggleLibrary() },
@@ -455,9 +459,10 @@ private val LocalPlayerMenuGroup = compositionLocalOf { false }
 internal fun PlayerMenuGroup(content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
-            .opusCardShadow(RoundedCornerShape(14.dp), opacity = 0.05f)
-            .clip(RoundedCornerShape(14.dp))
-            .background(CollectionMenuCard),
+            .opusCardShadow(RoundedCornerShape(19.dp), opacity = 0.05f)
+            .clip(RoundedCornerShape(19.dp))
+            .background(CollectionMenuCard)
+            .border(.8.dp, SettingsAppearance.edge, RoundedCornerShape(19.dp)),
     ) {
         CompositionLocalProvider(LocalPlayerMenuGroup provides true, content = content)
     }
@@ -465,7 +470,7 @@ internal fun PlayerMenuGroup(content: @Composable () -> Unit) {
 
 @Composable
 internal fun PlayerMenuDivider() {
-    HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = OpusDivider)
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = SettingsAppearance.optionDivider)
 }
 
 @Composable
@@ -476,6 +481,7 @@ internal fun PlayerQuickAction(
     modifier: Modifier,
     enabled: Boolean,
     selected: Boolean = false,
+    destructive: Boolean = false,
 ) {
     val accent = com.mochyy.mochymusic.ui.theme.rememberOpusAccent()
     val surface = if (selected) {
@@ -488,13 +494,15 @@ internal fun PlayerQuickAction(
     }
     val ink = when {
         !enabled -> OpusSecondaryForeground.copy(alpha = 0.65f)
+        destructive -> OpusDestructive
         selected -> accent
         else -> OpusForeground
     }
     Column(
         modifier = modifier.fillMaxHeight().heightIn(min = 78.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(19.dp))
             .background(surface)
+            .border(.8.dp, SettingsAppearance.edge, RoundedCornerShape(19.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 9.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically),
@@ -515,11 +523,16 @@ internal fun MenuRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    destructive: Boolean = icon == R.drawable.delete || icon == R.drawable.remove,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val grouped = LocalPlayerMenuGroup.current
-    val ink = if (enabled) OpusForeground else OpusSecondaryForeground.copy(alpha = 0.65f)
+    val ink = when {
+        !enabled -> OpusSecondaryForeground.copy(alpha = 0.65f)
+        destructive -> OpusDestructive
+        else -> OpusForeground
+    }
     val rowSurface = if (grouped) Modifier else Modifier
         .clip(RoundedCornerShape(resolvedSheetRowCorner()))
         .background(resolvedSheetRowSurface())
