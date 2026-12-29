@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">OPUS 使用条款</string>
-    <string name="terms_of_use_body"><b>使用该应用程序：</b> OPUS 是一款适用于 Android 的免费音乐播放器。您可以从您的设备或支持的服务收听音乐、保存您的最爱以及创建或导入播放列表。继续操作即表示您同意以尊重他人权利的方式使用该应用程序。仅在您获得许可的情况下导入、下载或共享内容。\n\n<b>第三方服务和内容：</b>当您使用 YouTube Music 等外部服务时，其自身的条款也适用。每项服务都决定其提供哪些歌曲以及何时提供这些歌曲。音乐、歌词、封面艺术和商标均属于其各自所有者。\n\n<b>开源：</b> OPUS 基于 realidkroo 的 Mochy Music，其 Vintage 模式基于 GHOSTxASR 的 PODIUM。您可以在 GPL‑3.0 许可证下使用、研究、修改和共享 OPUS 源代码。\n\n<b>可用性：</b>某些功能需要互联网连接、文件访问权限或外部服务访问权限。 OPUS 按原样提供。您保留法律赋予您的权利和保证。</string>
-    <string name="terms_of_use_accept">我明白了</string>
     <string name="search_in_playlist">在此播放列表中搜索...</string>
     <string name="search_in_album">在此专辑中搜索...</string>
     <string name="close_search">关闭搜索</string>
@@ -129,9 +126,6 @@
     <string name="onb_auto_crossfade_desc">自动交叉淡入淡出、分析音高、节奏等以选择完美时刻</string>
     <string name="onb_ai_filter_title">AI艺术家滤镜</string>
     <string name="onb_ai_filter_desc">关闭此功能可能会为您提供 AI slop 建议</string>
-    <string name="onb_terms_updated">更新 %1$s</string>
-    <string name="onb_terms_read_first">先读到最后</string>
-    <string name="onb_terms_agree">我已阅读所有内容并且我同意</string>
     <string name="onb_continue_button">继续</string>
     <string name="onb_before_title">在那之前……</string>
     <string name="onb_new_title">我是 OPUS 的新手</string>

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.ui.component.rememberDeviceTilt
 import androidx.compose.foundation.Canvas
@@ -67,8 +68,8 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
         currentOnFinished()
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().setupSky()) {
-        val cardWidth = min(maxWidth.value * 0.86f, 420f).dp
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().setupSky().safeDrawingPadding()) {
+        val cardWidth = minOf(maxWidth.value * 0.88f, maxHeight.value * .85f, 420f).dp
 
         // a faint wave out from the tick as it lands
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -84,7 +85,7 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
         }
 
         Column(
-            modifier = Modifier.align(Alignment.Center).padding(bottom = 42.dp),
+            modifier = Modifier.align(Alignment.Center).padding(bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
@@ -109,7 +110,7 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.graphicsLayer { alpha = ((time - 0.2f) / 0.4f).coerceIn(0f, 1f) },
             )
-            Spacer(Modifier.height(36.dp))
+            Spacer(Modifier.height(if (maxHeight < 480.dp) 14.dp else 30.dp))
             ProfileIdCard(
                 username = card.username,
                 photo = card.photo,

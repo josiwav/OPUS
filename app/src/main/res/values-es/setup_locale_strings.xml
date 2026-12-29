@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_accept">Entiendo</string>
     <string name="search_in_playlist">Buscar en esta lista de reproducción…</string>
     <string name="search_in_album">Buscar en este álbum…</string>
     <string name="close_search">Cerrar búsqueda</string>
     <string name="pause">Pausar</string>
     <string name="add_to_an_playlist">Agregar</string>
-    <string name="onb_terms_updated">Actualizado %1$s</string>
-    <string name="onb_terms_read_first">Lee hasta el final para continuar</string>
-    <string name="onb_terms_agree">He leído y acepto los términos</string>
     <string name="onb_continue_button">Continuar</string>
     <string name="onb_before_title">Antes de eso…</string>
     <string name="onb_new_title">Soy nuevo en OPUS</string>

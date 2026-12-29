@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">OPUS Erabilera Baldintzak</string>
-    <string name="terms_of_use_body"><b>Aplikazioa erabiliz:</b> OPUS Android-erako doako musika erreproduzitzailea da. Zure gailutik edo onartzen diren zerbitzuetatik musika entzun dezakezu, gogokoak gorde eta erreprodukzio zerrendak sortu edo inporta ditzakezu. Aurrera eginez gero, onartzen duzu aplikazioa beste pertsonen eskubideak errespetatuko dituen moduan erabiltzea. Inportatu, deskargatu edo partekatu edukia horretarako baimena duzunean soilik.\n\n<b>Hirugarrenen zerbitzuak eta edukiak:</b> Kanpoko zerbitzu bat erabiltzen duzunean, adibidez, YouTube Music, bere baldintzak ere aplikatuko dira. Zerbitzu bakoitzak erabakitzen du zein abesti eskaintzen dituen eta noiz dauden eskuragarri. Musika, letra, azaleko artea eta marka komertzialak dagozkien jabeenak dira.\n\n<b>Kode irekia:</b> OPUS realidkroo-ren Mochy Music-en oinarritzen da, eta bere Vintage modua GHOSTxASR-en PODIUM-en oinarritzen da. OPUS iturburu-kodea erabili, aztertu, aldatu eta parteka dezakezu bere GPL‑3.0 lizentziarekin.\n\n<b>Eskuragarritasuna:</b> Eginbide batzuek Interneteko konexioa, zure fitxategiak atzitzeko baimena edo kanpoko zerbitzu baterako sarbidea behar dute. OPUS dagoen bezala ematen da. Legeak ematen dizun eskubide eta bermeak gordetzen dituzu.</string>
-    <string name="terms_of_use_accept">Ulertzen dut</string>
     <string name="search_in_playlist">Bilatu erreprodukzio-zerrenda honetan...</string>
     <string name="search_in_album">Bilatu album honetan...</string>
     <string name="close_search">Itxi bilaketa</string>
@@ -132,9 +129,6 @@
     <string name="onb_auto_crossfade_desc">Automatikoki gurutzatzen da, tonua, tempoa eta gehiago aztertuz, momentu ezin hobea aukeratzeko</string>
     <string name="onb_ai_filter_title">AI Artistaren iragazkia</string>
     <string name="onb_ai_filter_desc">Hau desaktibatuz gero, baliteke AI slop gomendioak ematea</string>
-    <string name="onb_terms_updated">%1$s eguneratua</string>
-    <string name="onb_terms_read_first">Irakurri lehenik amaiera arte</string>
-    <string name="onb_terms_agree">Hau guztia irakurri dut eta ados nago</string>
     <string name="onb_continue_button">Jarraitu</string>
     <string name="onb_before_title">Hori baino lehen...</string>
     <string name="onb_new_title">OPUS berria naiz</string>

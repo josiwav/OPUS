@@ -76,35 +76,35 @@ internal fun LibraryImportProviders(
     val formats = if (onPasteLink == null) listOf(PlaylistFileFormat.CSV) else PlaylistFileFormat.entries
     val surface = Modifier.fillMaxSize().setupSky()
     Box(if (onPasteLink == null) surface.statusBarsPadding() else surface, contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 20.dp)) {
+        Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 22.dp)) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val density = androidx.compose.ui.platform.LocalDensity.current
                 val columns = if (maxWidth < 320.dp || density.fontScale > 1.2f) 1 else 2
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState())
-                        .padding(top = 38.dp, bottom = 16.dp),
+                        .padding(top = 28.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     PageBadge(painterResource(R.drawable.podium_library))
-                    Spacer(Modifier.height(22.dp))
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         text = stringResource(R.string.onb_select_provider),
                         color = Onb.Title,
-                        fontSize = 34.sp,
+                        fontSize = 29.sp,
                         lineHeight = 38.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = OnbTitleTracking,
                     )
-                    Spacer(Modifier.height(22.dp))
+                    Spacer(Modifier.height(6.dp))
                     providers.chunked(columns).forEach { pair ->
-                        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             pair.forEach { (service, description) ->
                                 Column(
-                                    modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 134.dp)
-                                        .providerCard { onPick(service) }.padding(12.dp),
+                                    modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 140.dp)
+                                        .providerCard { onPick(service) }.padding(14.dp),
                                     verticalArrangement = Arrangement.spacedBy(5.dp),
                                 ) {
-                                    ProviderSquircle(service, size = 36.dp)
+                                    ProviderSquircle(service, size = 38.dp)
                                     ImportProviderLabel(service.label, stringResource(description))
                                 }
                             }
@@ -119,7 +119,7 @@ internal fun LibraryImportProviders(
                         modifier = Modifier.padding(start = 2.dp, top = 6.dp),
                     )
                     if (onPasteLink != null) Row(
-                        modifier = Modifier.fillMaxWidth().providerCard(onPasteLink).padding(12.dp),
+                        modifier = Modifier.fillMaxWidth().providerCard(onPasteLink).padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -137,10 +137,10 @@ internal fun LibraryImportProviders(
                             modifier = Modifier.size(14.dp),
                         )
                     }
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         formats.forEach { format ->
                             Row(
-                                modifier = Modifier.weight(1f).fillMaxHeight().providerCard { onFile(format) }
+                                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 50.dp).providerCard { onFile(format) }
                                     .padding(horizontal = 8.dp, vertical = 13.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -158,11 +158,11 @@ internal fun LibraryImportProviders(
                 }
             }
             HorizontalDivider(color = LibraryCardBorder)
-            val footerShape = RoundedCornerShape(11.dp)
+            val footerShape = RoundedCornerShape(17.dp)
             Box(
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 10.dp)
                     .clip(footerShape).background(opusColor(Color(0xFF27272D), Color(0xFFE7E7ED)))
-                    .clickable(onClick = onBack).heightIn(min = 41.dp),
+                    .clickable(onClick = onBack).heightIn(min = 50.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(stringResource(R.string.back_content_desc), color = OpusForeground, fontWeight = FontWeight.SemiBold)
@@ -173,11 +173,11 @@ internal fun LibraryImportProviders(
 
 @Composable
 private fun Modifier.providerCard(onClick: () -> Unit): Modifier {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(19.dp)
     return opusCardShadow(shape, radius = 6.dp, offset = 3.dp)
         .clip(shape)
-        .background(LibraryCardSurface)
-        .border(0.75.dp, LibraryCardBorder, shape)
+        .background(LibraryCardSurface.copy(alpha = .92f))
+        .border(0.9.dp, Onb.Title.copy(alpha = .12f), shape)
         .clickable(role = Role.Button, onClick = onClick)
 }
 
@@ -202,6 +202,6 @@ private fun ImportBadge(icon: Painter, size: Dp) {
 
 @Composable
 private fun ImportProviderLabel(title: String, description: String) {
-    Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = OpusForeground)
-    Text(description, style = MaterialTheme.typography.bodySmall, color = OpusSecondaryForeground)
+    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = OpusForeground)
+    Text(description, style = MaterialTheme.typography.bodySmall.copy(lineHeight = 17.sp), color = OpusSecondaryForeground)
 }

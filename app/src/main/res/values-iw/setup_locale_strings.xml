@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">תנאי השימוש של OPUS</string>
-    <string name="terms_of_use_body"><b>שימוש באפליקציה:</b> OPUS הוא נגן מוזיקה בחינם עבור Android. אתה יכול להאזין למוזיקה מהמכשיר שלך או משירותים נתמכים, לשמור את המועדפים שלך וליצור או לייבא רשימות השמעה. על ידי המשך, אתה מסכים להשתמש באפליקציה באופן שמכבד את זכויותיהם של אנשים אחרים. ייבא, הורד או שתף תוכן רק כאשר יש לך הרשאה לעשות זאת.\n\n<b>שירותים ותוכן של צד שלישי:</b> כאשר אתה משתמש בשירות חיצוני כגון YouTube Music, חלים גם התנאים שלו. כל שירות מחליט אילו שירים הוא מציע ומתי הם זמינים. מוזיקה, מילים, עטיפות אלבומים וסימנים מסחריים שייכים לבעליהם בהתאמה.\n\n<b>קוד פתוח:</b> OPUS מבוסס על Mochy Music מאת realidkroo, ומצב Vintage שלה מבוסס על PODIUM מאת GHOSTxASR. אתה יכול להשתמש, ללמוד, לשנות ולשתף את קוד המקור של OPUS תחת רישיון GPL‑3.0 שלו.\n\n<b>זְמִינוּת:</b> חלק מהתכונות דורשות חיבור לאינטרנט, הרשאה לגשת לקבצים שלך או גישה לשירות חיצוני. OPUS מסופק כפי שהוא. אתה שומר על הזכויות והערבויות שהחוק נותן לך.</string>
-    <string name="terms_of_use_accept">אני מבין\nשפת האפליקציה</string>
     <string name="app_language"></string>
     <string name="search_in_playlist">חפש בפלייליסט זה...</string>
     <string name="search_in_album">חפש באלבום זה...</string>
@@ -134,9 +131,6 @@
     <string name="onb_auto_crossfade_desc">Automatically crossfades, analysing the pitch, tempo and more to pick the perfect moment\nמסנן</string>
     <string name="onb_ai_filter_title">AI אמן</string>
     <string name="onb_ai_filter_desc">Turning this off may give you AI slop recommendations</string>
-    <string name="onb_terms_updated">מעודכן %1$s</string>
-    <string name="onb_terms_read_first">קרא תחילה עד הסוף</string>
-    <string name="onb_terms_agree">קראתי את כל זה ואני מסכים</string>
     <string name="onb_continue_button">המשך</string>
     <string name="onb_before_title">לפני זה...</string>
     <string name="onb_new_title">I\'m new to OPUS</string>

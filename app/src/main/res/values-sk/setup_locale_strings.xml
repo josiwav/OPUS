@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">Podmienky používania OPUS</string>
-    <string name="terms_of_use_body"><b>Používanie aplikácie:</b> OPUS je bezplatný hudobný prehrávač pre Android. Môžete počúvať hudbu zo svojho zariadenia alebo z podporovaných služieb, ukladať si obľúbené položky a vytvárať alebo importovať zoznamy skladieb. Pokračovaním súhlasíte s používaním aplikácie spôsobom, ktorý rešpektuje práva iných ľudí. Importujte, sťahujte alebo zdieľajte obsah iba vtedy, keď na to máte povolenie.\n\n<b>Služby a obsah tretích strán:</b> Keď používate externú službu, ako je YouTube Music, platia aj jej vlastné podmienky. Každá služba rozhoduje o tom, ktoré skladby ponúka a kedy sú dostupné. Hudba, texty, obaly a ochranné známky patria ich príslušným vlastníkom.\n\n<b>Open source:</b> OPUS je založený na Mochy Music od realidkroo a jeho Vintage režim je založený na PODIUM od GHOSTxASR. Zdrojový kód OPUS môžete používať, študovať, upravovať a zdieľať pod jeho licenciou GPL‑3.0.\n\n<b>Dostupnosť:</b> Niektoré funkcie vyžadujú internetové pripojenie, povolenie na prístup k vašim súborom alebo prístup k externej službe. OPUS sa poskytuje tak, ako je. Ponechávate si práva a záruky, ktoré vám dáva zákon.</string>
-    <string name="terms_of_use_accept">Rozumiem</string>
     <string name="search_in_playlist">Hľadať v tomto zozname skladieb…</string>
     <string name="search_in_album">Hľadať v tomto albume…</string>
     <string name="close_search">Zatvoriť vyhľadávanie</string>
@@ -135,9 +132,6 @@
     <string name="onb_auto_crossfade_desc">Automaticky prelína, analyzuje výšku, tempo a ďalšie, aby si vybral dokonalý moment\nFilter</string>
     <string name="onb_ai_filter_title">AI Artist</string>
     <string name="onb_ai_filter_desc">Vypnutím tohto nastavenia získate odporúčania pre AI</string>
-    <string name="onb_terms_updated">Aktualizované %1$s</string>
-    <string name="onb_terms_read_first">Prečítajte si najskôr do konca</string>
-    <string name="onb_terms_agree">Toto všetko som si prečítal a súhlasím</string>
     <string name="onb_continue_button">Pokračovať</string>
     <string name="onb_before_title">Predtým…</string>
     <string name="onb_new_title">Som novým používateľom OPUS</string>

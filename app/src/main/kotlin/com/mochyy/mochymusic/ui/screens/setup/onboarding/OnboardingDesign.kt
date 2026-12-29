@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.border
 import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.theme.OpusPanel
@@ -150,18 +151,20 @@ internal fun OnboardingPage(
     sky: Boolean = false,
     centered: Boolean = false,
     /** space above the badge, a popup sheet has its own handle row so it needs less */
-    contentTop: Dp = Onb.TopClearance + 18.dp,
+    contentTop: Dp? = null,
     footer: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     androidx.compose.runtime.CompositionLocalProvider(LocalSetupStyle provides (sky || Onb.Refined)) {
         BoxWithConstraints(modifier = modifier.fillMaxSize().then(if (sky) Modifier.setupSky() else Modifier)) {
+            val fullPage = Onb.Refined && contentTop == null
             val side = if (sky) 22.dp else if (Onb.Refined) (if (maxWidth < 340.dp) 18.dp else 24.dp) else rememberSidePadding(maxWidth)
             Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .widthIn(max = Onb.MaxContentWidth)
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .then(if (fullPage) Modifier.safeDrawingPadding() else Modifier),
             ) {
                 Column(
                     modifier = Modifier
@@ -169,7 +172,11 @@ internal fun OnboardingPage(
                         .fillMaxWidth()
                         .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                         .padding(horizontal = side)
-                        .padding(top = contentTop, bottom = 16.dp),
+                        .padding(top = contentTop ?: if (fullPage) 22.dp else Onb.TopClearance + 18.dp, bottom = 16.dp),
+                    // Only distribute spare height. A short viewport or an open IME can scroll to either end.
+                    verticalArrangement = if (fullPage && scrollable)
+                        Arrangement.aligned(Alignment.Vertical { size, space -> ((space - size) * .42f).toInt() })
+                    else Arrangement.Top,
                     horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
                 ) {
                     badge()
@@ -251,12 +258,13 @@ internal fun OnbButton(
                 // a button that can't be pressed yet sinks well back into the page, so it never reads as ready
                 alpha = if (enabled || refined) 1f else 0.25f
             }
-            .clip(if (Onb.Refined) RoundedCornerShape(14.dp) else CircleShape)
+            .clip(if (Onb.Refined) RoundedCornerShape(17.dp) else CircleShape)
             .background(when {
                 refined && !enabled -> Onb.Title.copy(alpha = 0.08f)
                 style == OnbButtonStyle.Primary -> Onb.ButtonPrimary
                 else -> Onb.ButtonSecondary
             })
+            .then(if (refined && enabled) Modifier.border(.8.dp, Onb.Title.copy(alpha = .11f), RoundedCornerShape(17.dp)) else Modifier)
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
@@ -303,9 +311,9 @@ internal fun OnbTextField(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(if (Onb.Refined) RoundedCornerShape(14.dp) else CircleShape)
+                    .clip(if (Onb.Refined) RoundedCornerShape(17.dp) else CircleShape)
                     .background(Onb.Field)
-                    .border(1.dp, Onb.Title.copy(alpha = 0.12f), if (Onb.Refined) RoundedCornerShape(14.dp) else CircleShape)
+                    .border(1.dp, Onb.Title.copy(alpha = 0.12f), if (Onb.Refined) RoundedCornerShape(17.dp) else CircleShape)
                     .padding(start = 20.dp, end = if (trailing != null) 8.dp else 20.dp)
                     .heightIn(min = 50.dp),
             ) {
@@ -327,6 +335,7 @@ internal fun OnbCard(
     onClick: (() -> Unit)? = null,
     shape: RoundedCornerShape = RoundedCornerShape(24.dp),
     outlined: Boolean = false,
+    surface: Modifier? = null,
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -339,8 +348,8 @@ internal fun OnbCard(
                 scaleY = s
             }
             .clip(shape)
-            .background(if (pressed) Onb.CardPressed else if (outlined) Onb.Card.copy(alpha = .72f) else Onb.Card)
-            .then(if (outlined) Modifier.border(1.dp, Onb.Title.copy(alpha = .15f), shape) else Modifier)
+            .then(surface ?: Modifier.background(if (pressed) Onb.CardPressed else Onb.Card.copy(alpha = if (outlined) .74f else .96f)))
+            .then(if (outlined || Onb.Refined) Modifier.border(.85.dp, Onb.Title.copy(alpha = if (outlined) .16f else .09f), shape) else Modifier)
             .then(
                 if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
                 else Modifier

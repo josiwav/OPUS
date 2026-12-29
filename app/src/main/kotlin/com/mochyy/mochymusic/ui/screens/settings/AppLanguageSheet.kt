@@ -119,7 +119,7 @@ internal fun AppLanguagePicker(
         if (setup) {
             Text(
                 stringResource(R.string.app_language),
-                modifier = Modifier.padding(top = 34.dp, bottom = 16.dp),
+                modifier = Modifier.padding(top = 14.dp, bottom = 18.dp),
                 color = Onb.Title, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 33.sp,
             )
         } else SheetLabel(stringResource(R.string.app_language), Modifier.padding(start = 4.dp))
@@ -162,7 +162,7 @@ internal fun AppLanguagePicker(
                 item(key = SYSTEM_DEFAULT, contentType = "language") {
                     SheetOptionRow(
                         title = systemDefault,
-                        modifier = if (setup) Modifier.border(1.dp, if (selected == SYSTEM_DEFAULT) Onb.Action else Onb.Title.copy(alpha = .12f), RoundedCornerShape(16.dp)) else Modifier,
+                        modifier = if (setup) Modifier.border(1.dp, if (selected == SYSTEM_DEFAULT) Onb.Action else Onb.Title.copy(alpha = .09f), RoundedCornerShape(16.dp)) else Modifier,
                         subtitle = followDevice,
                         onClick = { onPick(SYSTEM_DEFAULT) },
                         leading = { ChoiceMark(selected == SYSTEM_DEFAULT) },
@@ -172,7 +172,7 @@ internal fun AppLanguagePicker(
             items(filtered, key = { it.tag }, contentType = { "language" }) { option ->
                 SheetOptionRow(
                     title = option.nativeName,
-                    modifier = if (setup) Modifier.border(1.dp, if (selected != SYSTEM_DEFAULT && option.normalized == chosen) Onb.Action else Onb.Title.copy(alpha = .12f), RoundedCornerShape(16.dp)) else Modifier,
+                    modifier = if (setup) Modifier.border(1.dp, if (selected != SYSTEM_DEFAULT && option.normalized == chosen) Onb.Action else Onb.Title.copy(alpha = .09f), RoundedCornerShape(16.dp)) else Modifier,
                     subtitle = option.englishName.takeUnless { setup || it.equals(option.nativeName, ignoreCase = true) },
                     onClick = { onPick(option.tag) },
                     leading = { ChoiceMark(selected != SYSTEM_DEFAULT && option.normalized == chosen) },

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">Warunki korzystania z OPUS</string>
-    <string name="terms_of_use_body"><b>Korzystanie z aplikacji:</b> OPUS to darmowy odtwarzacz muzyki dla systemu Android. Możesz słuchać muzyki ze swojego urządzenia lub z obsługiwanych usług, zapisywać ulubione oraz tworzyć lub importować listy odtwarzania. Kontynuując, zgadzasz się na korzystanie z aplikacji w sposób respektujący prawa innych osób. Importuj, pobieraj i udostępniaj treści tylko wtedy, gdy masz na to pozwolenie.\n\n<b>Usługi i treści stron trzecich:</b> Gdy korzystasz z usługi zewnętrznej, takiej jak YouTube Music, obowiązują również jej własne warunki. Każda usługa sama decyduje, jakie utwory oferuje i kiedy są one dostępne. Muzyka, teksty, okładki i znaki towarowe należą do odpowiednich właścicieli.\n\n<b>Otwarte źródło:</b> OPUS opiera się na Mochy Music autorstwa realidkroo, a jego tryb Vintage opiera się na PODIUM firmy GHOSTxASR. Możesz używać, studiować, modyfikować i udostępniać kod źródłowy OPUS na podstawie licencji GPL‑3.0.\n\n<b>Dostępność:</b> Niektóre funkcje wymagają połączenia z Internetem, pozwolenia na dostęp do plików lub dostępu do usługi zewnętrznej. OPUS jest dostarczany w stanie takim, w jakim jest. Zachowujesz prawa i gwarancje, jakie daje Ci prawo.</string>
-    <string name="terms_of_use_accept">Rozumiem</string>
     <string name="search_in_playlist">Szukaj na tej liście odtwarzania…</string>
     <string name="search_in_album">Szukaj w tym albumie…</string>
     <string name="close_search">Zamknij wyszukiwanie</string>
@@ -135,9 +132,6 @@
     <string name="onb_auto_crossfade_desc">Automatycznie przełącza, analizując wysokość, tempo i inne parametry, aby wybrać idealny moment</string>
     <string name="onb_ai_filter_title">Filtr artystyczny AI</string>
     <string name="onb_ai_filter_desc">Wyłączenie tej opcji może spowodować wyświetlenie rekomendacji dotyczących nachylenia AI</string>
-    <string name="onb_terms_updated">Zaktualizowano %1$s</string>
-    <string name="onb_terms_read_first">Najpierw przeczytaj do końca</string>
-    <string name="onb_terms_agree">Przeczytałem to wszystko i zgadzam się</string>
     <string name="onb_continue_button">Kontynuuj</string>
     <string name="onb_before_title">Wcześniej…</string>
     <string name="onb_new_title">Jestem nowy w OPUS</string>

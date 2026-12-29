@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mochyy.mochymusic.constants.AppTermsAcceptedKey
 import com.mochyy.mochymusic.constants.ProfileCardNumberKey
 import com.mochyy.mochymusic.constants.ProfileJoinedEpochDayKey
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
@@ -166,12 +165,6 @@ class OnboardingViewModel @Inject constructor(
                 prefs[ProfileJoinedEpochDayKey] = LocalDate.now().toEpochDay()
             }
         }
-    }
-
-    // ---- terms ----
-
-    fun acceptTerms(version: Int) {
-        viewModelScope.launch(Dispatchers.IO) { context.dataStore.edit { it[AppTermsAcceptedKey] = version } }
     }
 
     // ---- carrying on after a restore ----

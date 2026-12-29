@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -54,8 +59,8 @@ internal fun BeforeThatPage(onGoogle: () -> Unit, onNew: () -> Unit, onReturning
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             BackRow(painterResource(R.drawable.opus_google), null, stringResource(R.string.opus_setup_google),
-                false, onGoogle, iconTint = Color.Unspecified)
-            BackRow(painterResource(R.drawable.podium_person), null, stringResource(R.string.opus_setup_create), false, onNew)
+                false, onGoogle, iconTint = Color.Unspecified, ink = Color(0xFF1B1B1D), surface = Modifier.background(Color.White))
+            BackRow(painterResource(R.drawable.podium_person), null, stringResource(R.string.opus_setup_create), false, onNew, ink = Color.White, surface = Modifier.opusRegistration())
             BackRow(painterResource(R.drawable.history), null, stringResource(R.string.opus_setup_login), false, onReturning)
         }
     }
@@ -132,20 +137,32 @@ private fun BackRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
-    iconTint: Color = Onb.Title,
+    ink: Color = Onb.Title,
+    iconTint: Color = ink,
+    surface: Modifier? = null,
 ) {
-    OnbCard(modifier.fillMaxWidth(), onClick, RoundedCornerShape(12.dp), outlined = true) {
+    OnbCard(modifier.fillMaxWidth(), onClick, RoundedCornerShape(18.dp), outlined = true, surface = surface) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 15.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(icon, null, Modifier.size(20.dp), tint = iconTint)
-            Text(listOfNotNull(label, title).joinToString(" "), color = Onb.Title, fontSize = 15.sp,
+            Text(listOfNotNull(label, title).joinToString(" "), color = ink, fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Onb.Title)
         }
     }
     if (description != null) Text(description, color = Onb.Muted, fontSize = 13.sp,
         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+}
+
+// Both paths in drawable/opus_isotipo.xml use this vector and these stops.
+private fun Modifier.opusRegistration() = drawWithCache {
+    val logo = Brush.linearGradient(
+        0f to Color(0xFF00C6FF), .28f to Color(0xFF008FFA),
+        .56f to Color(0xFF2563FF), 1f to Color(0xFF00C6FF),
+        start = Offset.Zero, end = Offset(size.width, size.width * 40f / 242f),
+    )
+    onDrawBehind { drawRect(logo) }
 }

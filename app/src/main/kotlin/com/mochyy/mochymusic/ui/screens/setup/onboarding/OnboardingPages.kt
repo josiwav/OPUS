@@ -73,11 +73,12 @@ internal fun ImportAskPage(onYes: () -> Unit, onSkip: () -> Unit) {
         badge = { PageBadge(painterResource(R.drawable.download)) },
         title = stringResource(R.string.onb_import_title),
         subtitle = stringResource(R.string.onb_import_ask_subtitle),
-        footer = {
-            OnbButton(stringResource(R.string.onb_yes), onClick = onYes)
-            OnbButton(stringResource(R.string.onb_skip), onClick = onSkip, style = OnbButtonStyle.Secondary)
-        },
-    )
+    ) {
+        Spacer(Modifier.height(12.dp))
+        OnbButton(stringResource(R.string.onb_yes), onClick = onYes)
+        Spacer(Modifier.height(10.dp))
+        OnbButton(stringResource(R.string.onb_skip), onClick = onSkip, style = OnbButtonStyle.Secondary)
+    }
 }
 
 // ---- 2b. bringing previous data over ----
@@ -87,6 +88,7 @@ internal fun RestoringPage(step: TransferStep, manifest: TransferManifest?) {
     val done = step is TransferStep.Done
     val progress = if (done) 1f else (step as? TransferStep.Working)?.progress ?: 0f
     OnboardingPage(
+        sky = true,
         badge = { PageBadge(painterResource(if (done) R.drawable.podium_check else R.drawable.restore)) },
         title = if (done) stringResource(R.string.onb_all_set) else stringResource(R.string.onb_bringing_over),
         subtitle = when {
@@ -155,6 +157,7 @@ internal fun ProviderSetupPage(
     onBack: () -> Unit,
 ) {
     OnboardingPage(
+        sky = true,
         badge = { ProviderSquircle(service, size = 40.dp) },
         title = stringResource(R.string.onb_provider_setup_title, service.label),
         subtitle = stringResource(R.string.onb_provider_setup_subtitle),
@@ -203,6 +206,7 @@ internal fun WhatToSyncPage(
     val reading = state as? AccountImportState.Reading
     val selectedCount = choosing?.selected?.size ?: 0
     OnboardingPage(
+        sky = true,
         badge = { ProviderSquircle(service, size = 40.dp) },
         title = stringResource(R.string.onb_what_to_import),
         subtitle = choosing?.accountName?.let { stringResource(R.string.onb_signed_in_as, it) },
@@ -349,6 +353,7 @@ internal fun SyncOptionsPage(
     onBack: () -> Unit,
 ) {
     OnboardingPage(
+        sky = true,
         badge = { ProviderSquircle(AccountService.YOUTUBE_MUSIC, size = 40.dp) },
         title = stringResource(R.string.onb_sync_title),
         subtitle = stringResource(R.string.onb_sync_subtitle),
