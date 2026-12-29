@@ -581,6 +581,8 @@ internal object UiCatalog {
         "Help" to "Ayuda",
         "Turn off" to "Apagar",
         "Personalize" to "Personalizar",
+        "Search artist" to "Buscar artista",
+        "Clear search" to "Borrar búsqueda",
         "Stickers" to "Pegatinas",
         "About" to "Acerca de",
         "Checking for updates" to "Buscando actualizaciones",
