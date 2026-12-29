@@ -32,15 +32,6 @@ internal fun collectionActionArrangement(presentation: CollectionPresentation) =
     if (presentation == CollectionPresentation.Songs) Alignment.Start else Alignment.CenterHorizontally,
 )
 
-// Read in the row draw phase. Lists without a transitioning backdrop stay unchanged.
-internal fun trackDividerAlpha(fade: Float?): Float {
-    if (fade == null || fade >= 1f) return 1f
-    if (fade <= 0.62f) return 0f
-    // A second smoothstep in Float can round backwards just before full opacity.
-    val t = (fade.toDouble() - 0.62) / 0.38
-    return (t * t * (3.0 - 2.0 * t)).toFloat()
-}
-
 internal data class CollectionInk(val primary: Color, val fade: androidx.compose.runtime.State<Float>) {
     val secondary = primary.copy(alpha = 0.82f)
 }

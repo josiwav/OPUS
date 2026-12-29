@@ -516,7 +516,6 @@ fun ArtistScreen(
 
                     if (shelves != null) {
                         artistShelves(
-                            dividerFade = if (artwork == null) null else fade,
                             shelves = shelves,
                             shelfTitles = shelfTitles,
                             screenWidth = screenWidth,
@@ -636,7 +635,6 @@ private data class ArtistShelfTitles(
 
 @OptIn(ExperimentalFoundationApi::class)
 private fun LazyListScope.artistShelves(
-    dividerFade: androidx.compose.runtime.State<Float>?,
     shelves: ArtistShelves,
     shelfTitles: ArtistShelfTitles,
     screenWidth: Dp,
@@ -677,8 +675,7 @@ private fun LazyListScope.artistShelves(
                         if (index < songs.lastIndex) {
                             val y = size.height - 1.5.dp.toPx()
                             drawLine(rule, androidx.compose.ui.geometry.Offset((numberWidth + art + 8.dp).toPx(), y),
-                                androidx.compose.ui.geometry.Offset(size.width, y), 0.5.dp.toPx(),
-                                alpha = com.mochyy.mochymusic.ui.component.detail.trackDividerAlpha(dividerFade?.value))
+                                androidx.compose.ui.geometry.Offset(size.width, y), 0.5.dp.toPx())
                         }
                     }
                     .padding(bottom = 3.dp),
