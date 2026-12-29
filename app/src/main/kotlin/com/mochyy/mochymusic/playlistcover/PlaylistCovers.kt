@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.mochyy.mochymusic.ui.theme.vintageCoverColors
 import com.mochyy.mochymusic.R
 import androidx.core.content.res.ResourcesCompat
+import app.podium.core.model.PlaylistCovers as DiscCovers
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -59,8 +60,9 @@ enum class PlaylistCoverStyle(val key: String, val displayName: String) {
     }
 }
 
-/** What a user picks for a cover: one of the generated styles, or a picture of their own. */
+/** What a user picks for a cover: a bundled disc, a generated style or a picture of their own. */
 sealed interface CoverChoice {
+    data class Disc(val key: String = DiscCovers.DEFAULT) : CoverChoice
     data class Generated(val style: PlaylistCoverStyle) : CoverChoice
     data class Picked(val uri: Uri) : CoverChoice
 }
@@ -484,6 +486,7 @@ object PlaylistCovers {
         topSongId: String?,
         artworkUrl: String?,
     ): String? = when (choice) {
+        is CoverChoice.Disc -> requireNotNull(DiscCovers.assetUri(choice.key))
         is CoverChoice.Picked -> PlaylistCoverStore.savePicked(context, playlistId, choice.uri)
         is CoverChoice.Generated -> {
             val artwork = loadArtwork(context, artworkUrl)

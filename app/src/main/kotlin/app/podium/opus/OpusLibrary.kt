@@ -177,14 +177,13 @@ internal class OpusFavorites(
     }
 }
 
-private const val CoverPath = "file:///android_asset/playlist_covers/"
 private fun Playlist.toVintagePlaylist() = LibraryPlaylist(
     id = id,
     name = playlist.name,
     trackCount = songCount,
     covers = thumbnails,
     editable = playlist.isEditable && playlist.browseId == null,
-    coverKey = playlist.thumbnailUrl?.takeIf { it.startsWith(CoverPath) }?.removePrefix(CoverPath)?.removeSuffix(".jpg"),
+    coverKey = PlaylistCovers.keyFromAsset(playlist.thumbnailUrl),
 )
 
 internal class OpusPlaylists(
@@ -210,7 +209,7 @@ internal class OpusPlaylists(
     }
 
     override suspend fun create(name: String, songs: List<TrackId>, coverKey: String?): String {
-        val entry = PlaylistEntity(name = name, isLocal = true, thumbnailUrl = coverUri(coverKey))
+        val entry = PlaylistEntity(name = name, isLocal = true, thumbnailUrl = PlaylistCovers.assetUri(coverKey))
         withContext(Dispatchers.IO) {
             database.withTransaction {
                 insert(entry)
@@ -222,7 +221,7 @@ internal class OpusPlaylists(
 
     override suspend fun createSelection(name: String, songs: List<TrackId>, coverKey: String?): String {
         require(songs.isNotEmpty())
-        val entry = PlaylistEntity(name = name, isLocal = true, thumbnailUrl = coverUri(coverKey))
+        val entry = PlaylistEntity(name = name, isLocal = true, thumbnailUrl = PlaylistCovers.assetUri(coverKey))
         database.withTransaction {
             insert(entry)
             insertSelectedTracks(entry.id, songs.map { it.opusId })
@@ -234,7 +233,7 @@ internal class OpusPlaylists(
         scope.launch(Dispatchers.IO) {
             database.withTransaction {
                 val entry = playlistEntity(id)?.takeIf { it.isEditable && it.browseId == null } ?: return@withTransaction
-                update(entry.copy(name = name, thumbnailUrl = coverUri(coverKey) ?: entry.thumbnailUrl))
+                update(entry.copy(name = name, thumbnailUrl = PlaylistCovers.assetUri(coverKey) ?: entry.thumbnailUrl))
             }
         }
     }
@@ -298,6 +297,4 @@ internal class OpusPlaylists(
         }
         return position - start
     }
-
-    private fun coverUri(key: String?): String? = key?.takeIf { it in PlaylistCovers.keys }?.let { "$CoverPath$it.jpg" }
 }

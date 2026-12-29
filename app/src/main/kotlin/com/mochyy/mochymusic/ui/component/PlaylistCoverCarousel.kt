@@ -195,7 +195,7 @@ internal fun PlaylistCoverCarousel(
                         .padding(horizontal = 4.dp)
                         .size(7.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = alpha)),
+                        .background(com.mochyy.mochymusic.ui.theme.OpusForeground.copy(alpha = alpha)),
                 )
             }
         }
