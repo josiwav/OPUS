@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusBackground
@@ -203,15 +204,16 @@ fun AudioLabPage(
                             }
                         }
                     }
+                    val headerField = rememberHeaderField(controlGlass)
                     val edge = controlGlass?.topEdge
                     if (edge != null) {
                         val reach = with(LocalDensity.current) { headerHeight - (statusTop + 64.dp).toPx() }
                         val ramp = with(LocalDensity.current) { 48.dp.toPx() }
                         TopFadeBlur(edge, page, Modifier.height(statusTop + 64.dp)) { (scroll.value - reach) / ramp }
                     } else {
-                        TopScrim(scroll, headerHeight, statusTop)
+                        TopScrim(scroll, headerHeight, statusTop, Modifier.captureControlBackdrop(headerField))
                     }
-                    LabBackButton(onBack, Modifier.padding(start = inset, top = statusTop + 14.dp), controlGlass)
+                    LabBackButton(onBack, Modifier.padding(start = inset, top = statusTop + 14.dp), headerField ?: controlGlass)
                 }
             }.map { it.measure(constraints) }
 
@@ -420,13 +422,13 @@ private fun LabBadge(text: String) {
 
 /** keeps what scrolls up under the status bar and the back button readable */
 @Composable
-private fun TopScrim(scroll: ScrollState, headerHeight: Int, statusTop: Dp) {
+private fun TopScrim(scroll: ScrollState, headerHeight: Int, statusTop: Dp, modifier: Modifier) {
     val page = OpusBackground
     val fade = remember(page) {
         Brush.verticalGradient(listOf(page, page.copy(alpha = 0.85f), Color.Transparent))
     }
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(statusTop + 64.dp)
             .graphicsLayer {

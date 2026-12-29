@@ -119,7 +119,7 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
     val loudness by viewModel.loudness.collectAsState()
     val (normalize, onNormalize) = rememberPreference(AudioNormalizationKey, defaultValue = true)
     EffectCard(
-        picture = { FxDiagram(Diagram.Gain, loudness.enabled, loudness.boostDb) },
+        picture = { LoudnessPicture(loudness, viewModel.fx) },
         header = {
             LabToggleRow(stringResource(R.string.fx_loudness_title), stringResource(R.string.fx_loudness_sub), loudness.enabled,
                 { on -> viewModel.updateLoudness { it.copy(enabled = on) } }, highlightKey = "Loudness")

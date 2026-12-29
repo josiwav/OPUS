@@ -2,6 +2,15 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.IconButton
+import com.mochyy.mochymusic.ui.theme.OpusAccent
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.utils.rememberPreference
+import com.mochyy.mochymusic.playback.SleepFadeKey
+import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusPanel
@@ -73,7 +82,7 @@ import kotlinx.coroutines.delay
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
 private val CardSurface: Color
-    @Composable get() = MenuRowSurface
+    @Composable get() = SettingsAppearance.card
 private val SheetEasing = MenuEasing
 private val Muted: Color
     @Composable get() = opusColor(Color(0xFFAAAAAA), OpusSecondaryForeground)
@@ -84,90 +93,85 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val sleepTimer = playerConnection.service.sleepTimer
 
-    // what start uses while nothing is set; the -1 / +1 buttons nudge it until then
-    var idleMinutes by remember { mutableIntStateOf(30) }
-
-    MenuSheetSurface(onDismiss = onDismiss, halfDetent = 0.72f, fullDetent = 0.94f) { _ ->
-        val closeSheet = LocalMenuSheetClose.current
+    var custom by rememberSaveable { mutableStateOf(false) }
+    val (fade, setFade) = rememberPreference(SleepFadeKey, false)
+    MenuSheetSurface(onDismiss = onDismiss, exclusive = true, wrapHeight = true) {
+        val close = LocalMenuSheetClose.current
+        BackHandler(enabled = custom) { custom = false }
+        val mainScroll = rememberScrollState()
+        val customScroll = rememberScrollState()
         Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(top = sheetHandleRoom())
-                .padding(horizontal = 24.dp)
-                .padding(top = 10.dp, bottom = 28.dp)
-                .animateContentSize(animationSpec = tween(420, easing = SheetEasing))
+            Modifier.fillMaxWidth().verticalScroll(if (custom) customScroll else mainScroll)
+                .padding(top = sheetHandleRoom()).padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
-            Text(
-                text = stringResource(R.string.sleep_timer),
-                color = OpusForeground,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-
-            CountdownCard(sleepTimer = sleepTimer, idleMillis = idleMinutes * 60_000L)
-            Spacer(modifier = Modifier.height(18.dp))
-
-            TimerControls(
-                sleepTimer = sleepTimer,
-                onNudgeIdle = { delta -> idleMinutes = (idleMinutes + delta).coerceAtLeast(1) },
-                onStart = { sleepTimer.start(idleMinutes) },
-            )
-            Spacer(modifier = Modifier.height(22.dp))
-
-            QuickSet(
-                sleepTimer = sleepTimer,
-                idleMinutes = idleMinutes,
-                onPick = { minutes ->
-                    idleMinutes = minutes
-                    sleepTimer.start(minutes)
-                },
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-
-            CustomTimeCard(onSet = sleepTimer::startSeconds)
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(CardSurface)
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
-            ) {
-                SheetIcon(R.drawable.podium_note)
-                Spacer(modifier = Modifier.width(14.dp))
-                Text(
-                    text = stringResource(R.string.sleep_timer_end_after_song),
-                    color = OpusForeground,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
-                // read from the timer itself, so picking a preset turns this off without the sheet tracking it
-                AppSwitch(
-                    checked = sleepTimer.pauseWhenSongEnd,
-                    onCheckedChange = { wanted -> if (wanted) sleepTimer.start(-1) else sleepTimer.clear() },
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { if (custom) custom = false else close() }) {
+                    Icon(painterResource(R.drawable.podium_chevron_left), stringResource(R.string.back_button_desc),
+                        tint = OpusForeground, modifier = Modifier.size(18.dp))
+                }
+                Column {
+                    Text(stringResource(if (custom) R.string.sleep_timer_custom else R.string.sleep_timer),
+                        color = OpusForeground, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.opus_sleep_hint), color = Muted, fontSize = 13.sp)
+                }
             }
-            Spacer(modifier = Modifier.height(14.dp))
-
-            SheetButton(
-                label = stringResource(R.string.sleep_timer_cancel),
-                enabled = sleepTimer.isActive,
-                onClick = {
-                    sleepTimer.clear()
-                    closeSheet()
-                },
-            )
+            Spacer(Modifier.height(16.dp))
+            if (custom) {
+                CustomTimeCard { seconds ->
+                    sleepTimer.startSeconds(seconds)
+                    custom = false
+                }
+            } else {
+                if (sleepTimer.isActive) {
+                    if (!sleepTimer.pauseWhenSongEnd) {
+                        CountdownCard(sleepTimer, sleepTimer.totalDurationMillis)
+                        Spacer(Modifier.height(10.dp))
+                        TimerControls(sleepTimer)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    SheetButton(stringResource(R.string.sleep_timer_cancel), true) { sleepTimer.clear() }
+                    Spacer(Modifier.height(12.dp))
+                }
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardSurface)) {
+                    TimerOption(stringResource(R.string.sleep_timer_end_after_song), sleepTimer.pauseWhenSongEnd) {
+                        if (sleepTimer.pauseWhenSongEnd) sleepTimer.clear() else sleepTimer.start(-1)
+                    }
+                    for (minutes in PresetMinutes) {
+                        val label = if (minutes == 60) stringResource(R.string.sleep_timer_preset_hour)
+                            else pluralStringResource(R.plurals.sleep_timer_preset_minutes, minutes, minutes)
+                        TimerOption(label, sleepTimer.totalDurationMillis == minutes * 60_000L) {
+                            sleepTimer.start(minutes)
+                        }
+                    }
+                    TimerOption(stringResource(R.string.sleep_timer_custom), false, more = true) { custom = true }
+                    androidx.compose.material3.HorizontalDivider(color = SettingsAppearance.divider)
+                    Row(Modifier.fillMaxWidth().clickable { setFade(!fade) }.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.opus_sleep_fade), Modifier.weight(1f), color = OpusForeground)
+                        AppSwitch(checked = fade, onCheckedChange = setFade)
+                    }
+                }
+            }
         }
     }
 }
 
-// the big clock ticks on its own, so only this card redraws while the timer counts down
+@Composable
+private fun TimerOption(label: String, checked: Boolean, more: Boolean = false, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick)
+        .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), color = if (checked) OpusAccent else OpusForeground,
+            fontSize = 16.sp, fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium)
+        if (checked || more) {
+            Icon(painterResource(if (checked) R.drawable.podium_check else R.drawable.podium_chevron_right),
+                null, Modifier.size(16.dp), tint = if (checked) OpusAccent else Muted)
+        }
+    }
+}
+
 @Composable
 private fun CountdownCard(sleepTimer: SleepTimer, idleMillis: Long) {
+    val accent = OpusAccent
     val isRunning = sleepTimer.isRunning
     val isPaused = sleepTimer.isPaused
     val now by rememberSecondTick(if (isRunning) sleepTimer.triggerTime else null)
@@ -211,8 +215,8 @@ private fun CountdownCard(sleepTimer: SleepTimer, idleMillis: Long) {
                 .height(6.dp)
                 .drawBehind {
                     val radius = CornerRadius(size.height / 2f)
-                    drawRoundRect(Color.White.copy(alpha = 0.12f), cornerRadius = radius)
-                    drawRoundRect(Color.White, size = Size(size.width * progress, size.height), cornerRadius = radius)
+                    drawRoundRect(accent.copy(alpha = 0.12f), cornerRadius = radius)
+                    drawRoundRect(accent, size = Size(size.width * progress, size.height), cornerRadius = radius)
                 }
         )
         Spacer(modifier = Modifier.height(10.dp))
@@ -254,7 +258,7 @@ private fun ClockDigits(value: Long) {
     Text(
         text = "%02d".format(value),
         color = OpusForeground,
-        fontSize = 54.sp,
+        fontSize = 38.sp,
         fontWeight = FontWeight.Light,
         style = TextStyle(fontFeatureSettings = "tnum"),
     )
@@ -281,31 +285,30 @@ private fun ColonText(modifier: Modifier) {
     Text(
         text = ":",
         color = OpusForeground,
-        fontSize = 54.sp,
+        fontSize = 38.sp,
         fontWeight = FontWeight.Light,
         modifier = modifier.padding(horizontal = 4.dp),
     )
 }
 
 @Composable
-private fun TimerControls(sleepTimer: SleepTimer, onNudgeIdle: (Int) -> Unit, onStart: () -> Unit) {
+private fun TimerControls(sleepTimer: SleepTimer) {
     val isRunning = sleepTimer.isRunning
     val isPaused = sleepTimer.isPaused
-    val counting = isRunning || isPaused
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth(),
     ) {
         OutlinePill(stringResource(R.string.sleep_timer_minus_minute)) {
-            if (counting) sleepTimer.adjust(-60) else onNudgeIdle(-1)
+            sleepTimer.adjust(-60)
         }
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .height(56.dp)
                 .clip(RoundedCornerShape(50))
-                .background(Color.White)
+                .background(OpusForeground)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = RemoteFocus,
@@ -313,11 +316,10 @@ private fun TimerControls(sleepTimer: SleepTimer, onNudgeIdle: (Int) -> Unit, on
                         when {
                             isRunning -> sleepTimer.pause()
                             isPaused -> sleepTimer.resume()
-                            else -> onStart()
                         }
                     },
                 )
-                .padding(horizontal = 32.dp)
+                .padding(horizontal = 14.dp)
         ) {
             Text(
                 text = stringResource(
@@ -327,13 +329,13 @@ private fun TimerControls(sleepTimer: SleepTimer, onNudgeIdle: (Int) -> Unit, on
                         else -> R.string.sleep_timer_start
                     }
                 ),
-                color = Color.Black,
+                color = OpusBackground,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
         OutlinePill(stringResource(R.string.sleep_timer_plus_minute)) {
-            if (counting) sleepTimer.adjust(60) else onNudgeIdle(1)
+            sleepTimer.adjust(60)
         }
     }
 }
@@ -358,103 +360,39 @@ private fun OutlinePill(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun QuickSet(sleepTimer: SleepTimer, idleMinutes: Int, onPick: (Int) -> Unit) {
-    val counting = sleepTimer.isRunning || sleepTimer.isPaused
-    val setMinutes = if (counting) sleepTimer.totalDurationMillis / 60_000L else idleMinutes.toLong()
-
-    Text(
-        text = stringResource(R.string.sleep_timer_quick_set),
-        color = Muted,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
-    )
-    Spacer(modifier = Modifier.height(10.dp))
-    PresetMinutes.chunked(4).forEach { row ->
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp)
-        ) {
-            row.forEach { minutes ->
-                val picked = !sleepTimer.pauseWhenSongEnd && setMinutes == minutes.toLong()
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(38.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .then(
-                            if (picked) Modifier.background(OpusForeground)
-                            else Modifier
-                                .background(CardSurface)
-                                .border(1.dp, opusColor(Color(0xFF38383E), OpusDivider), RoundedCornerShape(10.dp))
-                        )
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = RemoteFocus,
-                            onClick = { onPick(minutes) },
-                        )
-                ) {
-                    Text(
-                        text = if (minutes < 60) {
-                            pluralStringResource(R.plurals.sleep_timer_preset_minutes, minutes, minutes)
-                        } else {
-                            stringResource(R.string.sleep_timer_preset_hour)
-                        },
-                        color = if (picked) OpusBackground else OpusForeground,
-                        fontSize = 12.sp,
-                        fontWeight = if (picked) FontWeight.Bold else FontWeight.Normal,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun CustomTimeCard(onSet: (Long) -> Unit) {
-    var hours by remember { mutableStateOf("") }
-    var minutes by remember { mutableStateOf("30") }
-    var seconds by remember { mutableStateOf("00") }
+    var hours by rememberSaveable { mutableStateOf("") }
+    var minutes by rememberSaveable { mutableStateOf("30") }
+    var seconds by rememberSaveable { mutableStateOf("00") }
 
     val totalSeconds = (hours.toLongOrNull() ?: 0L) * 3600L +
         (minutes.toLongOrNull() ?: 0L) * 60L +
         (seconds.toLongOrNull() ?: 0L)
-    val canSet = totalSeconds > 0L
+    fun update(requested: Long) {
+        val value = requested.coerceIn(1L, 359999L)
+        hours = (value / 3600).toString()
+        minutes = (value / 60 % 60).toString().padStart(2, '0')
+        // Keep second-level precision when changing by a minute.
+        seconds = (value % 60).toString().padStart(2, '0')
+    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(CardSurface)
-            .border(1.dp, opusColor(Color(0xFF2C2C30), OpusDivider), RoundedCornerShape(22.dp))
-            .padding(18.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.sleep_timer_custom),
-                    color = OpusForeground,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(text = stringResource(R.string.sleep_timer_custom_desc), color = Muted, fontSize = 11.sp)
-            }
-            Icon(
-                painter = painterResource(R.drawable.edit),
-                contentDescription = null,
-                tint = Muted,
-                modifier = Modifier.size(18.dp),
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardSurface)
+        .padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("%02d:%02d:%02d".format(totalSeconds / 3600, totalSeconds / 60 % 60, totalSeconds % 60),
+            color = OpusForeground, fontSize = 34.sp, fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinePill("−") { update(totalSeconds - 60) }
+            LineSlider(
+                value = ((totalSeconds - 60) / 10740f).coerceIn(0f, 1f),
+                onValueChange = { update((1 + (it * 179f).roundToInt()) * 60L) },
+                modifier = Modifier.weight(1f), touchHeight = 48.dp, thumbVisible = true, activeColor = OpusAccent,
             )
+            OutlinePill("+") { update(totalSeconds + 60) }
         }
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.sleep_timer_custom_desc), color = Muted, fontSize = 13.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TimeField(hours, { hours = it }, stringResource(R.string.sleep_timer_hours), max = 99, modifier = Modifier.weight(1f))
             FieldColon()
             TimeField(minutes, { minutes = it }, stringResource(R.string.sleep_timer_minutes), max = 59, modifier = Modifier.weight(1f))
@@ -463,35 +401,7 @@ private fun CustomTimeCard(onSet: (Long) -> Unit) {
         }
         Spacer(modifier = Modifier.height(14.dp))
 
-        val label = if (canSet) {
-            val h = totalSeconds / 3600L
-            val clock = if (h > 0) "%02d:%02d:%02d".format(h, (totalSeconds % 3600L) / 60L, totalSeconds % 60L)
-            else "%02d:%02d".format(totalSeconds / 60L, totalSeconds % 60L)
-            stringResource(R.string.sleep_timer_set_custom, clock)
-        } else {
-            stringResource(R.string.sleep_timer_enter_time)
-        }
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(46.dp)
-                .clip(RoundedCornerShape(50))
-                .background(if (canSet) OpusForeground else OpusPanel)
-                .clickable(
-                    enabled = canSet,
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = RemoteFocus,
-                    onClick = { onSet(totalSeconds) },
-                )
-        ) {
-            Text(
-                text = label,
-                color = if (canSet) OpusBackground else OpusSecondaryForeground,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-            )
-        }
+        SheetButton(stringResource(R.string.opus_sleep_start), totalSeconds > 0) { onSet(totalSeconds) }
     }
 }
 

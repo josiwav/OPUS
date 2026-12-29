@@ -122,6 +122,13 @@ internal fun rememberControlBackdrop(): GlassState? =
 internal fun Modifier.captureControlBackdrop(state: GlassState?): Modifier =
     if (state == null) this else glassRoot(state)
 
+// The page and the header field are separate siblings. Record the field only,
+// never the controls reading it. Progressive headers already expose the page.
+@Composable
+internal fun rememberHeaderField(page: GlassState?): GlassState? =
+    if (page == null || page.topEdge != null || LocalLiquidMode.current == MiniLens.Frost) null
+    else remember(page) { GlassState(underlay = page) }
+
 @Composable
 internal fun Modifier.controlGlass(
     fallback: Modifier,
@@ -213,8 +220,15 @@ internal class OpusBackdrop(private val state: GlassState, private val foundatio
         drawIntoCanvas { it.nativeCanvas.drawColor(foundation.toArgb()) }
         if (Build.VERSION.SDK_INT < 31 || coordinates == null || !coordinates.isAttached ||
             !state.captureEnabled || !state.backdropReady) return
-        val node = state.renderNode ?: return
-        val offset = coordinates.localToWindow(Offset.Zero) - state.rootPosition
+        val origin = coordinates.localToWindow(Offset.Zero)
+        state.underlay?.let { drawLayerAt(it, origin) }
+        drawLayerAt(state, origin)
+    }
+
+    private fun DrawScope.drawLayerAt(layer: GlassState, origin: Offset) {
+        if (Build.VERSION.SDK_INT < 31 || !layer.backdropReady || !layer.captureEnabled) return
+        val node = layer.renderNode ?: return
+        val offset = origin - layer.rootPosition
         if (!offset.x.isFinite() || !offset.y.isFinite()) return
         translate(-offset.x, -offset.y) {
             drawIntoCanvas { canvas ->

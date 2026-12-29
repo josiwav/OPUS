@@ -57,7 +57,7 @@ internal fun StageControlsCard(
     onSelect: (Int?) -> Unit,
 ) {
     val enabled by remember { derivedStateOf { stage.value.enabled } }
-    LabCard(padding = 14.dp) {
+    LabCard(padding = 12.dp) {
         LabToggleRow(
             title = stringResource(R.string.stage_card_title),
             subtitle = stringResource(R.string.stage_toggle_sub),
@@ -78,8 +78,9 @@ private fun SourceChips(stage: State<StageSettings>, selected: Int?, onSelect: (
     val names = StageSource.entries.associateWith { stringResource(sourceName(it)) }
     val labels = labelsOf(objects, names, stringResource(R.string.stage_source_numbered))
     val chips = objects.map { (id, source) -> LabChip(id.toString(), labels.getValue(id), sourceColor(source)) } +
-        LabChip(YouKey, stringResource(R.string.stage_you), Color.White)
+        LabChip(YouKey, stringResource(R.string.stage_you), LabColors.Primary)
     LabChips(
+        rectangular = true,
         chips = chips,
         selectedKey = when (selected) {
             null -> null
@@ -137,12 +138,12 @@ private fun ListenerControls(viewModel: AudioLabViewModel, stage: State<StageSet
 /** a small on/off pill, white while on, like the chips */
 @Composable
 internal fun StagePill(label: String, on: Boolean, onClick: () -> Unit) {
-    val background by animateColorAsState(if (on) Color.White else LabColors.Chip, tween(180), label = "pillBg")
-    val foreground by animateColorAsState(if (on) Color.Black else Color.White, tween(180), label = "pillFg")
+    val background by animateColorAsState(if (on) LabColors.Primary else LabColors.Chip, tween(180), label = "pillBg")
+    val foreground by animateColorAsState(if (on) LabColors.Stage else LabColors.Primary, tween(180), label = "pillFg")
     Box(
         modifier = Modifier
-            .height(34.dp)
-            .clip(RoundedCornerShape(17.dp))
+            .height(42.dp)
+            .clip(RoundedCornerShape(9.dp))
             .background(background)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),

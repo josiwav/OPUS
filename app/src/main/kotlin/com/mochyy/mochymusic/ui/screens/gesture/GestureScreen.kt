@@ -166,6 +166,16 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     }
 }
 
+// Keep search targets and preference keys attached to their original sections.
+private val customiseGroups = linkedMapOf(
+    R.string.opus_look to listOf(CustomiseSection.THEME, CustomiseSection.ICONS, CustomiseSection.FONT),
+    R.string.opus_layouts to listOf(CustomiseSection.HOME, CustomiseSection.PLAYLIST, CustomiseSection.ROUNDING),
+    R.string.opus_player_layout to listOf(CustomiseSection.PLAYER, CustomiseSection.TOP_BAR, CustomiseSection.BOTTOM_BAR),
+    R.string.opus_motion to listOf(CustomiseSection.BLUR, CustomiseSection.ELEMENT_BLUR, CustomiseSection.ANIMATION),
+    R.string.opus_reading to listOf(CustomiseSection.LYRICS),
+    R.string.customise_gesture to listOf(CustomiseSection.GESTURE),
+)
+
 // settings > customisation: adapts cleanly into a two-column layout with safe cutout insets in landscape
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -179,8 +189,11 @@ fun CustomisationScreen(navController: NavController) {
     val startInset = sideInsets.calculateStartPadding(direction)
     val endInset = sideInsets.calculateEndPadding(direction)
     val titles = CustomiseSection.entries.associateWith { stringResource(it.titleRes) }
-    val shown = CustomiseSection.entries.sortedBy { if (it == CustomiseSection.THEME) -1 else it.ordinal }
-        .filter { it.available && it.matches(query, titles.getValue(it)) }
+    val shown = customiseGroups.mapNotNull { (id, members) ->
+        val group = stringResource(id)
+        val visible = members.filter { it.available && it.matches(query, "$group ${titles.getValue(it)}") }
+        if (visible.isEmpty()) null else group to visible
+    }
     val scroll = rememberScrollState()
     val settingsScroll = remember(scroll, statusTop) { SettingsScroll(scroll, statusTop + 16.dp) }
 
@@ -192,14 +205,14 @@ fun CustomisationScreen(navController: NavController) {
             contentAlignment = Alignment.TopCenter,
             modifier = Modifier
                 .fillMaxSize()
-                .background(OpusPage)
-                .verticalScroll(scroll),
+                .background(OpusPage),
         ) {
-            val landscape = maxWidth > maxHeight && maxWidth >= 600.dp
+            val landscape = maxWidth > maxHeight && maxWidth - startInset - endInset >= 740.dp
             Column(
                 modifier = Modifier
                     .widthIn(max = if (landscape) LandscapePageMaxWidth else PageMaxWidth)
                     .fillMaxWidth()
+                    .verticalScroll(scroll)
                     .padding(
                         start = startInset + CustomisePageMargin,
                         end = endInset + CustomisePageMargin,
@@ -246,38 +259,15 @@ fun CustomisationScreen(navController: NavController) {
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
                     )
                 } else if (landscape && shown.size > 1) {
-                    // two balanced columns in landscape so cards use the wide screen cleanly without crowding
-                    val left = shown.filterIndexed { index, _ -> index % 2 == 0 }
-                    val right = shown.filterIndexed { index, _ -> index % 2 == 1 }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(20.dp),
-                        verticalAlignment = Alignment.Top,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            left.forEachIndexed { index, section ->
-                                if (index > 0) SectionRule()
-                                Box(Modifier.highlightTarget(section.keys)) {
-                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false)
-                                }
-                            }
-                        }
-                        Column(Modifier.weight(1f)) {
-                            right.forEachIndexed { index, section ->
-                                if (index > 0) SectionRule()
-                                Box(Modifier.highlightTarget(section.keys)) {
-                                    CustomiseSectionContent(section, fontSectionState, bleedPager = false)
-                                }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        for (column in 0..1) {
+                            Column(Modifier.weight(1f)) {
+                                CustomiseGroups(shown.filterIndexed { index, _ -> index % 2 == column }, fontSectionState)
                             }
                         }
                     }
                 } else {
-                    shown.forEachIndexed { index, section ->
-                        if (index > 0) SectionRule()
-                        Box(Modifier.highlightTarget(section.keys)) {
-                            CustomiseSectionContent(section, fontSectionState, bleedPager = false)
-                        }
-                    }
+                    CustomiseGroups(shown, fontSectionState)
                 }
             }
         }
@@ -285,8 +275,24 @@ fun CustomisationScreen(navController: NavController) {
 }
 
 @Composable
-private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState: FontSectionState, bleedPager: Boolean = true) {
-    val pagerBleed = if (bleedPager) Modifier.bleedHorizontally(CustomisePageMargin) else Modifier
+private fun CustomiseGroups(groups: List<Pair<String, List<CustomiseSection>>>, font: FontSectionState) {
+    groups.forEachIndexed { index, (title, members) ->
+        if (index > 0) Spacer(Modifier.height(24.dp))
+        Text(title, color = OpusForeground, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+            fontFamily = InterFontFamily)
+        members.forEach { section ->
+            androidx.compose.runtime.key(section) {
+                Spacer(Modifier.height(12.dp))
+                Box(Modifier.fillMaxWidth().highlightTarget(section.keys)) {
+                    CustomiseSectionContent(section, font)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState: FontSectionState) {
     when (section) {
         CustomiseSection.ICONS -> IconsSection()
         CustomiseSection.FONT -> FontSection(fontSectionState)
@@ -309,7 +315,6 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
                 selected = playlistStyle,
                 nameOf = { it.displayName },
                 onSelect = onPlaylistStyleChange,
-                modifier = pagerBleed,
             ) { PlaylistStylePreview(style = it, coverRadius = coverRadiusPx.dp) }
         }
         CustomiseSection.THEME -> AppearanceSection()
@@ -323,13 +328,12 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
                 selected = homeStyle,
                 nameOf = { it.displayName },
                 onSelect = onHomeStyleChange,
-                modifier = pagerBleed,
             ) { HomeStylePreview(style = it, coverRadius = coverRadiusPx.dp) }
         }
         CustomiseSection.BLUR -> BlurSection()
         CustomiseSection.ELEMENT_BLUR -> ElementBlurSection()
         CustomiseSection.ANIMATION -> AnimationSection()
-        CustomiseSection.LYRICS -> LyricsStyleSection(modifier = pagerBleed)
+        CustomiseSection.LYRICS -> LyricsStyleSection()
         CustomiseSection.TOP_BAR -> TopBarSection()
         CustomiseSection.BOTTOM_BAR -> BottomBarSection()
         CustomiseSection.GESTURE -> GestureSection()
@@ -380,17 +384,6 @@ private fun GestureSection() {
     val (right, setRight) = rememberEnumPreference(SwipeRightActionKey, defaultValue = DefaultSwipeRight)
     val (left, setLeft) = rememberEnumPreference(SwipeLeftActionKey, defaultValue = DefaultSwipeLeft)
     Column {
-        Text(
-            text = stringResource(R.string.customise_gesture),
-            style = TextStyle(
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                letterSpacing = (-0.05).em,
-            ),
-            color = OpusForeground,
-        )
-        Spacer(Modifier.height(14.dp))
         SwipeCard(
             title = stringResource(R.string.customise_swipe_right),
             subtitle = stringResource(R.string.customise_swipe_right_desc),
@@ -398,7 +391,7 @@ private fun GestureSection() {
             action = right,
             onPick = setRight,
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         SwipeCard(
             title = stringResource(R.string.customise_swipe_left),
             subtitle = stringResource(R.string.customise_swipe_left_desc),
@@ -406,7 +399,7 @@ private fun GestureSection() {
             action = left,
             onPick = setLeft,
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         PlayerGestureCard()
     }
 }
@@ -446,11 +439,6 @@ private fun Modifier.highlightTarget(keys: List<String>): Modifier {
                 )
             }
         }
-}
-
-@Composable
-private fun SectionRule() {
-    Spacer(Modifier.height(13.dp))
 }
 
 @Composable

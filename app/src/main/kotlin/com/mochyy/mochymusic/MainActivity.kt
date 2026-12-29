@@ -125,9 +125,11 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.util.Consumer
+import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.lifecycleScope
@@ -357,6 +359,14 @@ class MainActivity : ComponentActivity() {
         previous?.dispose()
     }
 
+    private var serviceBound = false
+    private var firstDrawBinding: OneShotPreDrawListener? = null
+    private val bindPlayer = Runnable {
+        if (!serviceBound && !isFinishing && !isDestroyed) {
+            serviceBound = bindService(Intent(this, MusicService::class.java), serviceConnection, BIND_AUTO_CREATE)
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         rootGlassState?.resumeCapture()
@@ -372,11 +382,17 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        bindService(
-            Intent(this, MusicService::class.java),
-            serviceConnection,
-            BIND_AUTO_CREATE
-        )
+        // Android starts the service timeout at bindService(), even if the main thread
+        // is still building the first Compose frame. Finish that frame before a cold bind.
+        val decor = window.decorView
+        if (MusicService.isRunning || decor.isLaidOut) {
+            bindPlayer.run()
+        } else {
+            firstDrawBinding = decor.doOnPreDraw {
+                firstDrawBinding = null
+                it.post(bindPlayer)
+            }
+        }
     }
 
     override fun onStop() {
@@ -388,7 +404,13 @@ class MainActivity : ComponentActivity() {
         rootGlassState?.discard()
         com.mochyy.mochymusic.ui.player.video.YouTubeVideoSessions.releaseIdle()
         if (!isChangingConfigurations) (application as? App)?.let { com.mochyy.mochymusic.utils.AppMemory.onWindowHidden(it, it.applicationScope) }
-        unbindService(serviceConnection)
+        firstDrawBinding?.removeListener()
+        firstDrawBinding = null
+        window.decorView.removeCallbacks(bindPlayer)
+        if (serviceBound) {
+            unbindService(serviceConnection)
+            serviceBound = false
+        }
         super.onStop()
     }
 
@@ -401,8 +423,6 @@ class MainActivity : ComponentActivity() {
             isFinishing
         ) {
             stopService(Intent(this, MusicService::class.java))
-            // onStop already unbound serviceConnection, so guard against a double unbind aborting cleanup below
-            runCatching { unbindService(serviceConnection) }
         }
         rootGlassState?.discard()
         rootGlassState = null

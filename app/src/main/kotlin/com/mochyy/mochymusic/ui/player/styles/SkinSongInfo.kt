@@ -25,15 +25,33 @@ import com.mochyy.mochymusic.ui.player.info.textFor
 internal class SkinSongInfo {
     var about: SongAbout? by mutableStateOf(null)
 
-    var localizedAbout: String? by mutableStateOf(null)
-    val hasAbout: Boolean get() = localizedAbout != null
+    // Facts arrive before the translation and can gain a higher-priority source later.
+    private var translation: Pair<String, String>? by mutableStateOf(null)
+
+    fun updateTranslation(original: String?, localized: String?) {
+        translation = if (original.isNullOrBlank() || localized.isNullOrBlank() || original == localized) {
+            null
+        } else {
+            original to localized.trim()
+        }
+    }
+
+    private val description: String?
+        get() {
+            val facts = about ?: return null
+            val source = descriptionSource(facts) ?: return null
+            val original = textFor(facts, source) ?: return null
+            return translation?.takeIf { it.first == original }?.second ?: original.trim()
+        }
+
+    val hasAbout: Boolean get() = description != null
 
     fun fill(text: String): String {
         if (!SkinSongInfoField.containsMatchIn(text)) return text
         val facts = about
         return SkinSongInfoField.replace(text) { match ->
             when (match.groupValues[1].lowercase()) {
-                "about" -> localizedAbout
+                "about" -> description
                 "genre", "genres" -> facts?.genre
                 "released" -> facts?.released
                 "year" -> facts?.released?.let { Year.find(it)?.value }
@@ -71,15 +89,16 @@ internal fun rememberSkinSongInfo(needed: Boolean, preview: Boolean): SkinSongIn
     }
     val facts = info.about
     val source = facts?.let(info::descriptionSource)
-    val description = if (source != null && facts != null && currentId != null) {
+    val original = if (source != null && facts != null) textFor(facts, source) else null
+    val description = if (source != null && original != null && currentId != null) {
         com.mochyy.mochymusic.i18n.localizedMusicDescription(
             entity = "song:$currentId",
             source = source.id,
-            original = textFor(facts, source),
+            original = original,
             publicText = source != AboutSource.Modules,
-            sourceLanguage = facts.wiki?.language.takeIf { source == AboutSource.Wikipedia },
+            sourceLanguage = facts?.wiki?.language.takeIf { source == AboutSource.Wikipedia },
         )
     } else null
-    SideEffect { info.localizedAbout = description }
+    SideEffect { info.updateTranslation(original, description) }
     return info
 }

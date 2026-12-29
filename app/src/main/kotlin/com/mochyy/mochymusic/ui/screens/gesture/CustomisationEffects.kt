@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.component.MiniLens
 import com.mochyy.mochymusic.ui.component.MiniLensKey
@@ -141,9 +142,14 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
             preview = { BlurPreview(com.mochyy.mochymusic.ui.component.LocalLiquidMode.current) },
             previewWidth = BlurPreviewWidth,
         ) {
+            Text(stringResource(R.string.appearance_blur_strength), style = CaptionStyle, color = OpusSecondaryForeground)
+            Text("${strength.roundToInt()}px", style = CardValueStyle)
+        }
+        Spacer(Modifier.height(8.dp))
+        LabCard(padding = 12.dp) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.graphicsLayer { alpha = if (blurOn) 1f else 0.45f },
+                modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = if (blurOn) 1f else 0.45f },
             ) {
                 PillSwitchRow(
                     title = stringResource(R.string.lens_bar_fade),
@@ -169,7 +175,7 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
                 }
             }
         }
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(8.dp))
         CustomiseSliderCard(
             title = stringResource(R.string.appearance_blur_strength),
             valueText = stringResource(R.string.customise_px, strength.roundToInt()),
@@ -225,7 +231,7 @@ internal fun GlassControls() {
             onChange = { applyLens(mode.switched(it, previous)) },
         )
         if (liquidOn && available) {
-            Column(Modifier.selectableGroup()) {
+            Column(Modifier.fillMaxWidth().padding(start = 12.dp).selectableGroup()) {
                 for (option in listOf(MiniLens.Soft, MiniLens.Deep)) {
                     val enabled = option == MiniLens.Soft || Build.VERSION.SDK_INT >= 33
                     val checked = selected == option
@@ -263,7 +269,7 @@ internal fun GlassControls() {
             !available -> R.string.lens_module
             else -> R.string.lens_help
         }
-        Text(stringResource(hint), style = CaptionStyle, color = OpusSecondaryForeground, modifier = Modifier.padding(top = 8.dp))
+        Text(stringResource(hint), style = CaptionStyle, color = OpusSecondaryForeground, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
         if (available && previous.isNotEmpty() && MiniLens.read(previous) != mode) {
             androidx.compose.material3.TextButton(onClick = { applyLens(MiniLens.read(previous)) }) {
                 Text(stringResource(R.string.lens_restore))
@@ -333,7 +339,7 @@ internal fun AnimationSection(modifier: Modifier = Modifier) {
                 color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
             )
         }
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(8.dp))
         CustomiseSliderCard(
             title = stringResource(R.string.customise_animation_speed),
             valueText = animationSpeedLabel(speed),
@@ -365,8 +371,8 @@ internal fun LyricsStyleSection(modifier: Modifier = Modifier) {
             nameOf = { names.getValue(it) },
             onSelect = onStyle,
         ) { LyricsStylePreview(it) }
-        Spacer(Modifier.height(11.dp))
-        LyricsReadingToggles(Modifier.padding(horizontal = CustomisePageMargin))
+        Spacer(Modifier.height(8.dp))
+        LyricsReadingToggles(Modifier.fillMaxWidth())
     }
 }
 
@@ -477,44 +483,26 @@ private fun EffectCard(
     preview: @Composable BoxScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(StyleCardHeight)
-            .opusCardShadow(CardShape)
-            .clip(CardShape)
-            .background(LabColors.Card)
-            .border(1.dp, SettingsAppearance.edge, CardShape),
+    Column(
+        modifier.fillMaxWidth().opusCardShadow(CardShape).clip(CardShape)
+            .background(LabColors.Card).border(1.dp, SettingsAppearance.edge, CardShape)
     ) {
-        PreviewFrame(
-            modifier = Modifier.align(Alignment.BottomEnd),
-            width = previewWidth,
-            top = 37.dp,
-            floating = floatingPreview,
-            playerPreview = playerPreview,
-            content = preview,
-        )
-        CardTitle(title = title, canReset = canReset, onReset = onReset)
-        AppSwitch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 7.dp),
-        )
-        Column(
-            modifier = Modifier.padding(
-                start = CardTextInset,
-                top = 49.dp,
-                end = previewWidth + 24.dp,
-            ),
-            content = content,
-        )
-        if (value != null) {
-            BasicText(
-                text = value,
-                style = CardValueStyle,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = CardTextInset, bottom = 14.dp),
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                CardTitle(title = title, canReset = canReset, onReset = onReset)
+            }
+            AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        }
+        Row(Modifier.fillMaxWidth().heightIn(min = 100.dp), verticalAlignment = Alignment.Bottom) {
+            Column(Modifier.weight(1f).padding(start = CardTextInset, end = 8.dp, bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                content()
+                if (value != null) BasicText(text = value, style = CardValueStyle)
+            }
+            PreviewFrame(
+                modifier = Modifier.height(100.dp), width = previewWidth, top = 0.dp,
+                floating = floatingPreview, playerPreview = playerPreview, content = preview,
             )
         }
     }
@@ -550,7 +538,7 @@ private fun MiniSegmented(options: List<String>, selectedIndex: Int, onSelect: (
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .height(24.dp)
+            .height(42.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(LabColors.Card)
             .padding(2.dp),

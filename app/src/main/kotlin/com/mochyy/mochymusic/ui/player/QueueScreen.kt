@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.runtime.rememberUpdatedState
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation.NavController
@@ -174,6 +176,8 @@ fun QueueScreen(
     // row passed, and no player update can yank the rows around mid-drag.
     var localRows by remember { mutableStateOf<List<QueueRow>?>(null) }
     var draggingSection by remember { mutableStateOf<QueueSection?>(null) }
+    val handleInteractions = remember { MutableInteractionSource() }
+    var draggedKey by remember { mutableStateOf<Any?>(null) }
     var awaitingCommit by remember { mutableStateOf(false) }
     val rows = localRows ?: playerRows
 
@@ -206,7 +210,8 @@ fun QueueScreen(
         val current = localRows ?: return@rememberReorderableLazyListState
         val fromIndex = current.indexOfFirst { it.key == from.key }
         val toIndex = current.indexOfFirst { it.key == to.key }
-        if (fromIndex < 0 || toIndex < 0) return@rememberReorderableLazyListState
+        if ((current.getOrNull(fromIndex) as? QueueRow.Song)?.section != draggingSection ||
+            (current.getOrNull(toIndex) as? QueueRow.Song)?.section != draggingSection || draggingSection == null) return@rememberReorderableLazyListState
         localRows = current.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
         haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
     }
@@ -223,12 +228,37 @@ fun QueueScreen(
         val playerIndex = moved?.let { song -> playerRows.indexOfFirst { it.key == song.key } } ?: -1
         val newAfter = moved?.let { precedingUid(local, index, currentUid) }
         val oldAfter = precedingUid(playerRows, playerIndex, currentUid)
-        if (section == null || moved == null || playerIndex < 0 || newAfter == null || newAfter == oldAfter) {
+        // A track may have started, been removed or crossed a section while held.
+        val pending = playerRows.getOrNull(playerIndex) as? QueueRow.Song
+        if (section == null || moved == null || pending?.section != section ||
+            newAfter == null || newAfter == oldAfter ||
+            (newAfter != currentUid && queueItems.indexOfFirst { it.uid == newAfter } <= currentIndex)
+        ) {
             localRows = null
             return
         }
         playerConnection.moveQueueItem(moved.item.uid, newAfter)
         awaitingCommit = true
+    }
+
+    // Reorderable invokes onDragStopped for both cancellation and release.
+    // Its interaction stream distinguishes the two even after auto-scroll.
+    val finishDrag by rememberUpdatedState<(Any) -> Unit> { key -> commitDrag(key) }
+    LaunchedEffect(handleInteractions) {
+        handleInteractions.interactions.collect { event ->
+            when (event) {
+                is DragInteraction.Stop -> {
+                    draggedKey?.let(finishDrag)
+                    draggedKey = null
+                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                }
+                is DragInteraction.Cancel -> {
+                    draggedKey = null
+                    draggingSection = null
+                    localRows = null
+                }
+            }
+        }
     }
 
     // Like the lyrics: scroll down and the controls slide away so the list has the screen, scroll
@@ -476,7 +506,7 @@ fun QueueScreen(
                                                 OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), onOptions, glass = false)
                                             }
                                         }
-                                    } else if (!nowPlaying && navController != null) {
+                                    } else if (!row.section.reorderable && !nowPlaying && navController != null) {
                                         {
                                             OpusPlayerAction(R.drawable.podium_more, stringResource(R.string.options), glass = false, onClick = {
                                                 val item = playerConnection.queuedMediaItem(uid) ?: return@OpusPlayerAction
@@ -512,21 +542,19 @@ fun QueueScreen(
                                                 contentAlignment = Alignment.Center,
                                                 modifier = Modifier
                                                     .size(HandleSize)
-                                                    .draggableHandle(
+                                                    .longPressDraggableHandle(
+                                                        interactionSource = handleInteractions,
                                                         onDragStarted = {
+                                                            draggedKey = row.key
                                                             localRows = rows
                                                             draggingSection = row.section
                                                             haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                                                        },
-                                                        onDragStopped = {
-                                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                                            commitDrag(row.key)
                                                         },
                                                     ),
                                             ) {
                                                 Icon(
                                                     painter = painterResource(R.drawable.podium_drag_handle),
-                                                    contentDescription = null,
+                                                    contentDescription = stringResource(R.string.opus_reorder_pending),
                                                     tint = OpusForeground.copy(alpha = if (isDragging) 0.9f else 0.5f),
                                                     modifier = Modifier.size(22.dp),
                                                 )
@@ -565,7 +593,7 @@ fun QueueScreen(
 }
 }
 
-private enum class QueueSection(val reorderable: Boolean) {
+internal enum class QueueSection(val reorderable: Boolean) {
     HISTORY(false),
     NOW_PLAYING(false),
     NEXT_IN_QUEUE(true),
@@ -573,7 +601,7 @@ private enum class QueueSection(val reorderable: Boolean) {
     AUTOPLAY(true),
 }
 
-private sealed interface QueueRow {
+internal sealed interface QueueRow {
     val key: Any
     val contentType: String
 
@@ -600,7 +628,7 @@ private sealed interface QueueRow {
  * up to the first of them. Songs the user queued by hand lead the upcoming ones, in their own
  * Next in Queue section.
  */
-private fun buildQueueRows(items: List<QueueItemData>, currentIndex: Int): List<QueueRow> {
+internal fun buildQueueRows(items: List<QueueItemData>, currentIndex: Int): List<QueueRow> {
     val rows = ArrayList<QueueRow>(items.size + 4)
     // Window uids are hashed down to an Int; on the off chance two collide, keep the lazy keys
     // unique anyway rather than crash the list.
@@ -654,7 +682,7 @@ private fun buildQueueRows(items: List<QueueItemData>, currentIndex: Int): List<
  * The song a row plays after, which is where a dropped song gets moved to: the row above it - at
  * the top of Continue Playing that's the Now Playing row. History is never an anchor.
  */
-private fun precedingUid(rows: List<QueueRow>, index: Int, currentUid: Int?): Int? {
+internal fun precedingUid(rows: List<QueueRow>, index: Int, currentUid: Int?): Int? {
     if (index < 0) return null
     for (i in index - 1 downTo 0) {
         val song = rows[i] as? QueueRow.Song ?: continue
@@ -777,7 +805,6 @@ private fun QueueSongRow(
             .background(
                 when {
                     isDragging -> OpusForeground.copy(alpha = 0.12f)
-                    nowPlaying -> OpusForeground.copy(alpha = 0.07f)
                     else -> Color.Transparent
                 }
             )

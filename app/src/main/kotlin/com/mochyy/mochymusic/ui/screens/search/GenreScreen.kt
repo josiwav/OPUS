@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPage
@@ -425,9 +426,10 @@ private fun GenreTopBar(
 
     Box(modifier = Modifier.fillMaxWidth()) {
         val showGlass by remember { derivedStateOf { progressProvider() > 0.01f } }
+        val headerField = rememberHeaderField(backdrop)
         val edge = backdrop?.topEdge
         if (edge != null) {
-            TopFadeBlur(edge, pageColor, Modifier.matchParentSize(), opacity = progressProvider)
+            TopFadeBlur(edge, pageColor, Modifier.matchParentSize().captureControlBackdrop(headerField), opacity = progressProvider)
         } else if (showGlass) {
             val progressiveBar =
                 com.mochyy.mochymusic.ui.component
@@ -435,7 +437,7 @@ private fun GenreTopBar(
             Box(
                 modifier =
                     Modifier
-                        .matchParentSize()
+                        .matchParentSize().captureControlBackdrop(headerField)
                         .drawWithCache {
                             onDrawBehind {
                                 val p = progressProvider().coerceIn(0f, 1f)
@@ -470,7 +472,7 @@ private fun GenreTopBar(
                     Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .controlGlass(Modifier.background(Color.White.copy(alpha = 0.10f)), backdrop)
+                        .controlGlass(Modifier.background(Color.White.copy(alpha = 0.10f)), headerField.takeIf { showGlass } ?: backdrop)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = RemoteFocus,

@@ -1,0 +1,11 @@
+<resources>
+    <string name="opus_reorder_pending">Hold to reorder upcoming song</string>
+    <string name="opus_sleep_fade">Lower volume before pausing</string>
+    <string name="opus_sleep_hint">Pause playback after a set time</string>
+    <string name="opus_sleep_start">Start timer</string>
+    <string name="opus_look">Appearance</string>
+    <string name="opus_layouts">Home and collections</string>
+    <string name="opus_motion">Effects and motion</string>
+    <string name="opus_reading">Lyrics and reading</string>
+    <string name="opus_player_layout">Player and bars</string>
+</resources>

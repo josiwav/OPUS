@@ -136,8 +136,8 @@ internal fun ProfileCover(
                 fun Action(label: Int, weight: Float, click: () -> Unit) {
                     Box(
                         Modifier.weight(weight).heightIn(min = 34.dp)
-                            .clip(CircleShape).background(chip)
-                            .border(1.dp, avatarRim.copy(alpha = 0.32f), CircleShape)
+                            .clip(shape).background(chip)
+                            .border(1.dp, avatarRim.copy(alpha = 0.32f), shape)
                             .clickable(onClick = click).padding(horizontal = 6.dp, vertical = 4.dp),
                         contentAlignment = Alignment.Center,
                     ) {

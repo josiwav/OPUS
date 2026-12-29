@@ -172,9 +172,11 @@ class AppSecurityHardeningTest {
 
     @Test
     fun apkVerifierUrlAllowlistAndSafeFilename() {
-        val official = "https://github.com/josiasromero030-a11y/OPUS/releases/download/opus-v1.0.0/opus.apk"
+        val official = "https://github.com/josiwav/OPUS/releases/download/opus-v1.0.0/opus.apk"
         val cdn = "https://release-assets.githubusercontent.com/abc/opus.apk?signature=example"
         assertTrue(ApkVerifier.isOfficialAssetUrl(official))
+        assertTrue(ApkVerifier.isAllowedUpdateUrl(official))
+        assertFalse(ApkVerifier.isAllowedUpdateUrl(official.replace("/josiwav/", "/josiasromero030-a11y/")))
         assertTrue(ApkVerifier.isAllowedUpdateUrl(cdn))
         assertFalse(ApkVerifier.isOfficialAssetUrl(cdn))
         assertFalse(ApkVerifier.isAllowedUpdateUrl(official.replace("https://", "http://")))
@@ -182,7 +184,7 @@ class AppSecurityHardeningTest {
         assertFalse(ApkVerifier.isAllowedUpdateUrl(official.replace("github.com", "user:pass@github.com")))
         assertFalse(ApkVerifier.isAllowedUpdateUrl(official.replace("github.com", "github.com.evil.example")))
         assertFalse(ApkVerifier.isAllowedUpdateUrl("https://github.com/realidkroo/Mochy-Music/releases/download/v8.4.0/mochy.apk"))
-        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://nightly.link/josiasromero030-a11y/OPUS/workflows/ci.yml/main/app.zip"))
+        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://nightly.link/josiwav/OPUS/workflows/ci.yml/main/app.zip"))
         assertFalse(ApkVerifier.isAllowedUpdateUrl(official + "?redirect=elsewhere"))
 
         assertTrue(ApkVerifier.isSafeExternalWebUrl("https://github.com/realidkroo/Mochy-Music/releases"))

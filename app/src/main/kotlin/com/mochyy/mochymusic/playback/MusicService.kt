@@ -1163,7 +1163,10 @@ class MusicService :
         }
         observeOutputSettings()
         dropLocalSongCopies()
-        sleepTimer = SleepTimer(scope, player)
+        sleepTimer = SleepTimer(scope, player, ::targetVolume)
+        dataStore.data.map { it[SleepFadeKey] ?: false }.distinctUntilChanged().collect(scope) {
+            sleepTimer.fadeEnabled = it
+        }
         player.addListener(sleepTimer)
 
         scope.launch {

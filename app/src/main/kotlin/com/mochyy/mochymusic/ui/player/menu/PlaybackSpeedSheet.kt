@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.theme.OpusAccent
+import androidx.compose.foundation.border
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -58,7 +62,7 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
 private val CardSurface: Color
-    @Composable get() = MenuRowSurface
+    @Composable get() = SettingsAppearance.card
 
 @Composable
 fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
@@ -110,7 +114,7 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
         }
     }
 
-    MenuSheetSurface(onDismiss = onDismiss, halfDetent = 0.64f, fullDetent = 0.64f) { _ ->
+    MenuSheetSurface(onDismiss = onDismiss, exclusive = true, wrapHeight = true) { _ ->
         val close = LocalMenuSheetClose.current
         Column(
             modifier = Modifier
@@ -118,15 +122,15 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
                 // the full video mode's card is only as tall as the phone is wide, so the sliders scroll there
                 .verticalScroll(rememberScrollState())
                 .padding(top = sheetHandleRoom())
-                .padding(horizontal = 24.dp)
+                .fillMaxWidth().padding(horizontal = 20.dp)
                 .padding(top = 10.dp, bottom = 28.dp)
         ) {
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.ps_speed_title),
                 color = OpusForeground,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.height(18.dp))
 
@@ -148,7 +152,7 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(CardSurface)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -182,8 +186,8 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(OpusForeground)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(OpusAccent)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = RemoteFocus,
@@ -193,7 +197,7 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
             ) {
                 Text(
                     text = stringResource(android.R.string.ok),
-                    color = OpusBackground,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
@@ -212,6 +216,7 @@ private fun OnlyThisSongRow(checked: Boolean, songTitle: String?, enabled: Boole
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(CardSurface)
+            .border(1.dp, SettingsAppearance.edge, RoundedCornerShape(18.dp))
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -249,6 +254,7 @@ private fun ValueSlider(label: String, value: Float, onValueChange: (Float) -> U
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(CardSurface)
+            .border(1.dp, SettingsAppearance.edge, RoundedCornerShape(18.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -268,7 +274,7 @@ private fun ValueSlider(label: String, value: Float, onValueChange: (Float) -> U
         }
         Spacer(modifier = Modifier.height(6.dp))
         LineSlider(
-
+            activeColor = OpusAccent, touchHeight = 40.dp, thumbVisible = true,
             value = ((value - SpeedMin) / (SpeedMax - SpeedMin)).coerceIn(0f, 1f),
             onValueChange = { fraction ->
                 val raw = SpeedMin + fraction * (SpeedMax - SpeedMin)

@@ -1,14 +1,19 @@
 package com.mochyy.mochymusic
 
 import android.content.Intent
-import android.graphics.Rect
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityNodeInfo
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
@@ -39,34 +44,39 @@ class GlassControlsTest {
         }
     }
 
-    private fun row(label: String): AccessibilityNodeInfo? {
-        fun visit(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-            if (node.text?.toString() == label || node.contentDescription?.toString() == label) {
-                var item: AccessibilityNodeInfo? = node
-                // Compose removes ACTION_CLICK on a selected radio button.
-                while (item != null && !item.isClickable && !item.isCheckable && !item.isSelected) {
-                    item = item.parent
-                }
-                return item
+    private lateinit var controls: ComposeView
+
+    // Read the live semantics of this panel only. Accessibility caches on API 33 can
+    // keep the tree from before the mode rows were inserted or removed.
+    private data class RowState(val bounds: androidx.compose.ui.geometry.Rect, val selected: Boolean, val clickable: Boolean)
+
+    private fun row(label: String): RowState? {
+        fun visit(node: SemanticsNode): RowState? {
+            val config = node.config
+            if (config.getOrNull(SemanticsProperties.Text)?.any { it.text == label } == true) {
+                return RowState(
+                    node.boundsInWindow,
+                    config.getOrNull(SemanticsProperties.Selected) == true,
+                    SemanticsActions.OnClick in config && SemanticsProperties.Disabled !in config,
+                )
             }
-            for (i in 0 until node.childCount) {
-                val child = node.getChild(i) ?: continue
-                visit(child)?.let { return it }
-            }
-            return null
+            return node.children.firstNotNullOfOrNull { visit(it) }
         }
-        if (android.os.Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.clearCache()
-        return instrumentation.uiAutomation.rootInActiveWindow?.let { visit(it) }
+        var result: RowState? = null
+        instrumentation.runOnMainSync {
+            val root = controls.getChildAt(0) as? RootForTest
+            result = root?.semanticsOwner?.rootSemanticsNode?.let { visit(it) }
+        }
+        return result
     }
 
     private fun tap(label: String, thumb: Boolean = false) {
-        await(label) { row(label)?.let { it.isEnabled && it.isClickable } == true }
-        val bounds = Rect()
-        checkNotNull(row(label)).getBoundsInScreen(bounds)
-        val x = if (thumb) bounds.right - 32 * context.resources.displayMetrics.density else bounds.exactCenterX()
+        await(label) { row(label)?.clickable == true }
+        val bounds = checkNotNull(row(label)).bounds
+        val x = if (thumb) bounds.right - 32 * context.resources.displayMetrics.density else bounds.center.x
         val start = SystemClock.uptimeMillis()
         for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
-            val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x, bounds.exactCenterY(), 0)
+            val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x, bounds.center.y, 0)
             instrumentation.sendPointerSync(event)
             event.recycle()
         }
@@ -99,8 +109,8 @@ class GlassControlsTest {
         val soft = activity.getString(R.string.lens_soft)
         val deep = activity.getString(R.string.lens_deep)
         instrumentation.runOnMainSync {
-            val controls = ComposeView(activity)
-            controls.setContent { Box(Modifier.padding(top = 48.dp)) { GlassControls() } }
+            controls = ComposeView(activity)
+            controls.setContent { Box(Modifier.background(Color.White).padding(top = 48.dp)) { GlassControls() } }
             activity.addContentView(controls, ViewGroup.LayoutParams(-1, -1))
         }
         try {
@@ -109,9 +119,13 @@ class GlassControlsTest {
             tap(edge, thumb = true)
             saved("Frost", true)
             tap(title, thumb = true)
+            // A fresh preference defaults to refraction, before a performance choice is saved.
+            saved("Deep", true)
+            await("Refraction selected by default") { row(deep)?.selected == true }
+            tap(soft)
             saved("Soft", true)
-            await("Rendimiento selected") { row(soft)?.isChecked == true }
-            await("Refraction available") { row(deep)?.isClickable == true }
+            await("Rendimiento selected") { row(soft)?.selected == true }
+            await("Refraction available") { row(deep)?.clickable == true }
             tap(deep)
             saved("Deep", true)
             tap(title)
@@ -119,7 +133,7 @@ class GlassControlsTest {
             await("hidden modes") { row(soft) == null && row(deep) == null && row(edge) != null }
             tap(title)
             saved("Deep", true)
-            await("Restored refraction") { row(deep)?.isChecked == true }
+            await("Restored refraction") { row(deep)?.selected == true }
             tap(edge)
             saved("Deep", false)
             tap(soft)

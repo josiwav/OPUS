@@ -525,9 +525,7 @@ private fun ActionRow(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .graphicsLayer { alpha = contentAlpha }
-                .size(32.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(if (accent == Color.Unspecified) SettingsAppearance.iconPlate else accent.copy(alpha = 0.14f)),
+                .size(32.dp),
         ) {
             Icon(
                 painter = painterResource(icon),

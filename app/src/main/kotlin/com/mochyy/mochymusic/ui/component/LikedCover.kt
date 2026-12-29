@@ -11,7 +11,6 @@ package com.mochyy.mochymusic.ui.component
 import android.content.Context
 import android.graphics.RadialGradient
 import android.graphics.Shader
-import android.util.LruCache
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -53,7 +52,6 @@ object LikedCoverColors {
     /** before anything is liked, or a cover can't be read: the cover from the design */
     val Default = listOf(Color(0xFF6E3F73), Color(0xFF9B6A80), Color(0xFF8C3B3E), Color(0xFF6B7438))
 
-    private val cache = LruCache<String, Int>(64)
 
     /** the last set worked out, so a second copy of the cover (the page it opens) starts on it */
     @Volatile
@@ -62,12 +60,19 @@ object LikedCoverColors {
 
     /** the colours for these covers, top-left, top-right, bottom-left, bottom-right */
     suspend fun of(context: Context, urls: List<String>): List<Color> {
-        val palettes = urls.take(4).map { com.mochyy.mochymusic.ui.theme.extractLikedArtworkColors(context, it) }
-            .filter { it.isNotEmpty() }
-        val read = (palettes.map { it.first() } + palettes.flatten()).distinct().take(4)
-        val colors = if (read.isEmpty()) Default else List(4) { i -> read[i % read.size] }
+        val colors = selectLikedColors(urls.take(4).map {
+            com.mochyy.mochymusic.ui.theme.extractLikedArtworkColors(context, it)
+        })
         last = colors
         return colors
+    }
+
+    // opus-v1.4.2: first take one dominant per recent cover, then fill in
+    // from those same palettes. Keep this independent of the display theme.
+    internal fun selectLikedColors(samples: List<List<Color>>): List<Color> {
+        val palettes = samples.take(4).filter { it.isNotEmpty() }
+        val read = (palettes.map { it.first() } + palettes.flatten()).distinct().take(4)
+        return if (read.isEmpty()) Default else List(4) { i -> read[i % read.size] }
     }
 
     fun theme(colors: List<Color>): Color = colors.firstOrNull() ?: Default.first()

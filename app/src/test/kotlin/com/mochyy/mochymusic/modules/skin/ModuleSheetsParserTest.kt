@@ -129,6 +129,21 @@ class ModuleSheetsParserTest {
     }
 
     @Test
+    fun `a translation follows its source and never hides the next description`() {
+        val info = SkinSongInfo()
+        info.about = SongAbout(youtubeDescription = "Rain")
+        info.updateTranslation("Rain", "Lluvia")
+        assertEquals("Lluvia", info.fill("{about}"))
+        info.about = SongAbout(youtubeDescription = "Snow")
+        assertEquals("Snow", info.fill("{about}"))
+        info.updateTranslation("Snow", " ")
+        assertEquals("Snow", info.fill("{about}"))
+        info.about = SongAbout(youtubeDescription = " ")
+        assertFalse(info.hasAbout)
+        assertEquals("", info.fill("{about}"))
+    }
+
+    @Test
     fun `song info fills its words from what the about sheet knows`() {
         val info = SkinSongInfo()
         assertEquals("? · ", info.fill("? · {about}"))

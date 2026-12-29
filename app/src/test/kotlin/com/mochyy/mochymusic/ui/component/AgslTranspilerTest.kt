@@ -152,6 +152,21 @@ class AgslTranspilerTest {
     }
 
     @Test
+    fun `box blur treats a strip and its transpose alike and does not darken low contrast`() {
+        val row = intArrayOf(0, 0, -1, 0, 0)
+        val col = row.copyOf()
+        boxBlurPixels(row, 5, 1, 2)
+        boxBlurPixels(col, 1, 5, 2)
+        assertTrue(row.contentEquals(col))
+        assertTrue((row[1] ushr 24) in 1..254)
+        assertEquals(row[3], row[1])
+        val ramp = IntArray(11 * 11) { if (it % 11 == 5) 0xFF0C0C0C.toInt() else 0xFF0A0A0A.toInt() }
+        boxBlurPixels(ramp, 11, 11, 1)
+        assertEquals(11, ramp[60] and 255)
+        assertEquals(10, ramp[0] and 255)
+    }
+
+    @Test
     fun `boxBlurPixels preserves solid color, spreads impulse symmetrically, and handles edge sizes`() {
         // 1. solid colour stays bit-identical
         val solid = IntArray(16 * 16) { 0xFF3A7BD5.toInt() }

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
@@ -1776,11 +1777,12 @@ fun HomeScreen(
                     .onSizeChanged { measuredHeader = with(density) { it.height.toDp() } }
             ) {
 
+                val headerField = rememberHeaderField(controlGlass)
                 val edge = controlGlass?.topEdge
                 if (edge != null) {
                     TopFadeBlur(edge, OpusBackground, Modifier.matchParentSize())
                 } else {
-                    Box(Modifier.matchParentSize().background(OpusBackground))
+                    Box(Modifier.matchParentSize().captureControlBackdrop(headerField).background(OpusBackground))
                 }
 
                 Row(
@@ -1845,7 +1847,7 @@ fun HomeScreen(
                             },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CompositionLocalProvider(LocalControlBackdrop provides controlGlass) {
+                        CompositionLocalProvider(LocalControlBackdrop provides (headerField ?: controlGlass)) {
                             HomeProfileButton { navController.navigate("settings") }
                             HomeSettingsButton({ navController.navigate(SettingsListRoute) })
                         }
