@@ -40,9 +40,9 @@ fun AppSwitch(
     thumbContent: (@Composable () -> Unit)? = null,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val trackWidth = if (redesigned) 42.dp else TrackWidth
-    val trackHeight = if (redesigned) 24.dp else TrackHeight
-    val thumbSize = if (redesigned) 18.dp else ThumbSize
+    val trackWidth = if (redesigned) 48.dp else TrackWidth
+    val trackHeight = if (redesigned) 29.dp else TrackHeight
+    val thumbSize = if (redesigned) 23.dp else ThumbSize
     val thumbInset = (trackHeight - thumbSize) / 2
     val checkedTrack = checkedTrackColor ?: OpusAccent
     val idleTrack = if (redesigned) MaterialTheme.colorScheme.outline else Color.Transparent

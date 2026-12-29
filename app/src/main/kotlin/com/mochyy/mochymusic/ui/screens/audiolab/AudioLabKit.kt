@@ -142,19 +142,18 @@ object LabColors {
 @Composable
 fun LabCard(
     modifier: Modifier = Modifier,
-    padding: Dp = 14.dp,
+    padding: Dp = 16.dp,
     verticalPadding: Dp = padding,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val shape = RoundedCornerShape(if (redesigned) 21.dp else 26.dp)
+    val shape = if (redesigned) SettingsAppearance.groupShape else RoundedCornerShape(26.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
             .then(if (redesigned) Modifier.opusCardShadow(shape, opacity = 0.06f) else Modifier)
             .clip(shape)
             .background(LabColors.Card)
-            .then(if (redesigned) Modifier.border(1.dp, SettingsAppearance.edge, shape) else Modifier)
             .padding(horizontal = padding, vertical = verticalPadding),
         content = content,
     )
@@ -168,7 +167,7 @@ fun LabStage(
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val shape = RoundedCornerShape(if (redesigned) 11.dp else 18.dp)
+    val shape = RoundedCornerShape(if (redesigned) 17.dp else 18.dp)
     val surface = if (redesigned) {
         Modifier.background(
             Brush.linearGradient(
@@ -340,7 +339,7 @@ fun LabPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
             .clip(RoundedCornerShape(18.dp))
             .background(if (LocalFxPage.current) opusColor(Color(0xFF262628), Color(0xFFF8F8FA)) else LabColors.Row)
             .then(if (LocalFxPage.current) Modifier.border(1.dp, SettingsAppearance.edge, RoundedCornerShape(18.dp)) else Modifier)
-            .padding(horizontal = if (LocalFxPage.current) 10.dp else 16.dp, vertical = 12.dp),
+            .padding(horizontal = if (LocalFxPage.current) 14.dp else 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
     )

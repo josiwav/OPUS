@@ -119,8 +119,8 @@ internal object DiscordColors {
     val Blurple = Color(0xFF5865F2)
 }
 
-private val CardShape = RoundedCornerShape(21.dp)
-private val FieldHeight = 38.dp
+private val CardShape = SettingsAppearance.groupShape
+private val FieldHeight = 48.dp
 
 /** how long the dropdown takes to unfold and fold */
 private const val UnfoldMs = 280
@@ -135,7 +135,7 @@ internal fun DiscordSectionTitle(
         color = DiscordColors.Secondary,
         fontSize = 16.sp,
         fontWeight = FontWeight.SemiBold,
-        modifier = modifier.padding(start = 4.dp, top = 22.dp, bottom = 10.dp),
+        modifier = modifier.padding(start = 16.dp, top = 24.dp, bottom = 10.dp),
     )
 }
 
@@ -152,15 +152,14 @@ internal fun DiscordCard(
                 .opusCardShadow(CardShape, opacity = 0.04f)
                 .clip(CardShape)
                 .background(color)
-                .border(1.dp, SettingsAppearance.edge, CardShape)
-                .padding(horizontal = 12.dp, vertical = 11.dp),
+                .padding(horizontal = 16.dp, vertical = 15.dp),
         content = content,
     )
 }
 
 @Composable
 internal fun DiscordCardTitle(text: String) {
-    Text(text, color = DiscordColors.Primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    Text(text, color = DiscordColors.Primary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
 }
 
 /** a card that turns one behaviour on or off, with a line saying what it does */

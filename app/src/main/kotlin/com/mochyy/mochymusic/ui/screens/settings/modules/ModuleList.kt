@@ -242,15 +242,15 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
             .clickable(onClick = onClick)
             // after the click, so a hold that lets go without moving eats the release instead of opening the module
             .then(hold)
-            .padding(horizontal = 13.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        ModuleLogo(entry.id, info.name, size = 47, art = entry.icon, corner = 0.24f)
+        ModuleLogo(entry.id, info.name, size = 44, art = entry.icon, corner = 0.3f)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp,
+                        info.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
                         letterSpacing = (-0.6).sp, color = OpusForeground, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {

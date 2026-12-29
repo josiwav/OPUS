@@ -87,14 +87,14 @@ fun SettingsGroup(
         title?.let {
             Text(
                 text = it,
-                style = if (redesigned) MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold) else MaterialTheme.typography.labelLarge,
+                style = if (redesigned) MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold) else MaterialTheme.typography.labelLarge,
                 color = if (redesigned) OpusForeground else MaterialTheme.colorScheme.primary,
-                modifier = if (redesigned) Modifier.padding(start = 8.dp, bottom = 8.dp, top = 12.dp) else Modifier.padding(bottom = 8.dp, top = 8.dp)
+                modifier = if (redesigned) Modifier.padding(start = 16.dp, bottom = 9.dp, top = 18.dp) else Modifier.padding(bottom = 8.dp, top = 8.dp)
             )
         }
 
         when (style) {
-            SettingsGroupStyle.Classic -> ClassicItems(items)
+            SettingsGroupStyle.Classic -> if (redesigned) GroupedItems(items, flatSubOptions, rowVerticalPadding) else ClassicItems(items)
             SettingsGroupStyle.Grouped -> GroupedItems(items, flatSubOptions, rowVerticalPadding)
         }
     }
@@ -125,7 +125,7 @@ private fun ClassicItems(items: List<SettingsItem>) {
                     colors = CardDefaults.cardColors(
                         containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
                     ),
-                    border = BorderStroke(.85.dp, SettingsAppearance.edge),
+                    border = if (redesigned) null else BorderStroke(.85.dp, SettingsAppearance.edge),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     SettingsItemRow(item = item, style = SettingsGroupStyle.Classic)
@@ -157,7 +157,7 @@ private fun GroupedItems(items: List<SettingsItem>, flatSubOptions: Boolean, row
     val clusters = clusterItems(items)
     val redesigned = LocalRedesignedSettings.current
     val flat = redesigned && flatSubOptions
-    val shape = RoundedCornerShape(if (redesigned) 21.dp else 24.dp)
+    val shape = if (redesigned) SettingsAppearance.groupShape else RoundedCornerShape(24.dp)
 
     Card(
         modifier = Modifier.fillMaxWidth()
@@ -166,7 +166,7 @@ private fun GroupedItems(items: List<SettingsItem>, flatSubOptions: Boolean, row
         colors = CardDefaults.cardColors(
             containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
         ),
-        border = BorderStroke(.85.dp, SettingsAppearance.edge),
+        border = if (redesigned) null else BorderStroke(.85.dp, SettingsAppearance.edge),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(vertical = if (redesigned) 0.dp else 6.dp)) {
@@ -180,7 +180,8 @@ private fun GroupedItems(items: List<SettingsItem>, flatSubOptions: Boolean, row
                     Column {
                         if (redesigned && index > firstVisible && firstVisible >= 0) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(start = if (cluster.parent.icon != null) 53.dp else 15.dp, end = 15.dp),
+                                modifier = Modifier.padding(start = if (cluster.parent.icon != null) SettingsAppearance.titleInset else SettingsAppearance.rowInset, end = SettingsAppearance.rowInset),
+                                thickness = .5.dp,
                                 color = SettingsAppearance.divider,
                             )
                         }
@@ -324,9 +325,9 @@ private fun SettingsItemRow(
                     { TopToaster.show(full, iconRes = R.drawable.podium_credits) }
                 },
             )
-            .then(if (redesigned) Modifier.heightIn(min = 56.dp) else Modifier)
+            .then(if (redesigned) Modifier.heightIn(min = SettingsAppearance.rowHeight) else Modifier)
             .padding(
-                horizontal = if (redesigned) 15.dp else 18.dp,
+                horizontal = if (redesigned) SettingsAppearance.rowInset else 18.dp,
                 vertical = if (redesigned) verticalPadding else 14.dp,
             ),
         verticalAlignment = Alignment.CenterVertically
@@ -335,7 +336,7 @@ private fun SettingsItemRow(
         item.icon?.let { icon ->
             Box(
                 modifier = Modifier
-                    .size(if (redesigned) 29.dp else 32.dp),
+                    .size(if (redesigned) SettingsAppearance.iconSlot else 32.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.showBadge) {
@@ -368,7 +369,7 @@ private fun SettingsItemRow(
                             painter = icon,
                             contentDescription = null,
                             tint = iconTint,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(if (redesigned) 21.dp else 16.dp)
                         )
                     } else {
                         Image(
@@ -381,7 +382,7 @@ private fun SettingsItemRow(
                 }
             }
 
-            Spacer(modifier = Modifier.width(if (redesigned) 10.dp else 16.dp))
+            Spacer(modifier = Modifier.width(if (redesigned) 12.dp else 16.dp))
         }
 
         Column(
@@ -403,6 +404,8 @@ private fun SettingsItemRow(
             ProvideTextStyle(
                 titleBaseStyle.copy(
                     color = titleColor,
+                    fontSize = if (redesigned) 16.sp else titleBaseStyle.fontSize,
+                    lineHeight = if (redesigned) 21.sp else titleBaseStyle.lineHeight,
                     fontWeight = if (redesigned) FontWeight.SemiBold else FontWeight.Medium,
                     letterSpacing = if (openTracking) (-0.02).em else titleBaseStyle.letterSpacing,
                 )
@@ -420,7 +423,7 @@ private fun SettingsItemRow(
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = item.descriptionText,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = if (redesigned) MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, lineHeight = 18.sp) else MaterialTheme.typography.labelMedium,
                     color = descColor,
                     maxLines = if (redesigned) 3 else 1,
                     overflow = TextOverflow.Ellipsis,

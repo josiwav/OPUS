@@ -68,7 +68,7 @@ private val BrowserOnline: Color
     @Composable get() = opusColor(Color(0xFF7CFF5A), Color(0xFF257815))
 
 // every card in the store shares one small corner, and a module's page grows out of it with the same one
-internal val CardRadius = 16.dp
+internal val CardRadius = 22.dp
 private val CardShape = RoundedCornerShape(CardRadius)
 private val PillHeight = 20.dp
 
@@ -89,7 +89,7 @@ enum class BrowserAction { Add, Update, Added, Locked, Open, View }
 @Composable
 internal fun AccountChip(person: FeedPerson, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(BrowserCard).padding(horizontal = 10.dp),
+        modifier = modifier.height(48.dp).clip(CircleShape).background(BrowserCard).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val description = stringResource(R.string.module_browser_account, person.name)

@@ -76,9 +76,9 @@ import com.mochyy.mochymusic.ui.screens.search.rememberScrollCollapseProgress
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 
 private val PagePadding = 20.dp
-private val BackButtonSize = 40.dp
+private val BackButtonSize = 48.dp
 
-private val HeaderTopPadding = 16.dp
+private val HeaderTopPadding = 10.dp
 
 private val BackButtonCenterY = HeaderTopPadding + BackButtonSize / 2
 
@@ -86,9 +86,9 @@ private val ExpandedTitleTop = HeaderTopPadding + BackButtonSize + 12.dp
 
 private val CollapsedTitleX = BackButtonSize + 14.dp
 
-private val ExpandedHeaderHeight = 118.dp
+private val ExpandedHeaderHeight = 126.dp
 
-private const val CollapsedTitleScale = 0.62f
+private const val CollapsedTitleScale = 0.55f
 
 
 private val OverlayEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
@@ -221,7 +221,7 @@ fun SubSettingsScaffold(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.podium_chevron_left),
-                    contentDescription = stringResource(R.string.back_content_desc),
+                    contentDescription = stringResource(R.string.cd_back),
                     tint = OpusForeground,
                     modifier = Modifier.size(18.dp)
                 )
@@ -266,7 +266,7 @@ fun SubSettingsScaffold(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-1).sp),
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

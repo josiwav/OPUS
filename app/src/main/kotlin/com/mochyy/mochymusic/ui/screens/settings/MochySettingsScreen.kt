@@ -83,8 +83,8 @@ private val SelectedBubbleColor: Color
         @Composable get() = SettingsAppearance.edge
 
 // the header holds the Opus mark with the big "Settings" under it, taller than search's title-only header
-private val SettingsTitleBlockHeight = 74.dp
-private val SettingsMarkSize = 27.dp
+private val SettingsTitleBlockHeight = 66.dp
+private val SettingsMarkSize = 34.dp
 internal val IconBgColor: Color
         @Composable get() = SettingsAppearance.iconPlate
 
@@ -236,10 +236,10 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 ) {
                     RecommendedCard(recommendations = recommendations, open = open)
 
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(22.dp))
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(22.dp),
                     ) {
                         SettingsCategoryGroup(stringResource(R.string.opus_settings_audio_group)) {
                             CategoryBubble(
@@ -342,21 +342,24 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
             titleBlockHeight = SettingsTitleBlockHeight,
             backgroundColor = OpusPage,
             titleContent = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings),
+                        fontFamily = InterFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 34.sp,
+                        lineHeight = 40.sp,
+                        letterSpacing = (-1).sp,
+                        color = OpusForeground,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
                     Icon(
                         painter = painterResource(R.drawable.opus_isotipo_reducido),
                         contentDescription = stringResource(R.string.app_name),
                         tint = Color.Unspecified,
                         modifier = Modifier.size(SettingsMarkSize),
-                    )
-                    Text(
-                        text = stringResource(R.string.settings),
-                        fontFamily = InterFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 28.sp,
-                        lineHeight = 33.sp,
-                        color = OpusForeground,
-                        maxLines = 1,
                     )
                 }
             },
@@ -424,11 +427,11 @@ internal fun CategoryBubble(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = if (grouped) 56.dp else 64.dp)
+            .heightIn(min = if (grouped) SettingsAppearance.rowHeight else 64.dp)
             .clip(shape)
             .background(if (selected) SelectedBubbleColor else if (grouped) SettingsAppearance.card else BubbleColor)
             .clickable(onClick = onClick)
-            .padding(horizontal = 15.dp, vertical = 9.dp),
+            .padding(horizontal = SettingsAppearance.rowInset, vertical = 11.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         Row(
@@ -437,22 +440,23 @@ internal fun CategoryBubble(
         ) {
             Box(
                 modifier = Modifier
-                    .size(if (grouped) 28.dp else 34.dp),
+                    .size(if (grouped) SettingsAppearance.iconSlot else 34.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(iconRes),
                     contentDescription = null,
                     tint = OpusForeground,
-                    modifier = Modifier.size(if (grouped) 16.dp else 20.dp)
+                    modifier = Modifier.size(if (grouped) 21.dp else 20.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(if (grouped) 10.dp else 12.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                fontSize = 17.sp,
+                lineHeight = 22.sp,
                 color = OpusForeground,
                 modifier = Modifier.weight(1f),
             )
@@ -469,21 +473,21 @@ internal fun CategoryBubble(
 
 @Composable
 private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(21.dp)
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    val shape = SettingsAppearance.groupShape
+    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text(
             text = title,
             fontFamily = InterFontFamily,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
+            fontSize = 15.sp,
+            lineHeight = 20.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 0.sp,
             color = OpusSecondaryForeground,
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = SettingsAppearance.rowInset),
         )
         Column(
             modifier = Modifier.fillMaxWidth().opusCardShadow(shape, radius = 9.dp, offset = 4.dp, opacity = 0.075f)
-                .clip(shape).background(SettingsAppearance.card).border(1.dp, SettingsAppearance.edge, shape),
+                .clip(shape).background(SettingsAppearance.card),
         ) {
             content()
         }
@@ -492,5 +496,5 @@ private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit
 
 @Composable
 private fun SettingsCategoryDivider() {
-    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 53.dp, end = 15.dp), color = SettingsAppearance.divider)
+    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = SettingsAppearance.titleInset, end = SettingsAppearance.rowInset), thickness = .5.dp, color = SettingsAppearance.divider)
 }

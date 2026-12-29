@@ -91,11 +91,11 @@ internal const val MaxCoverRadius = 45f
 
 // how round covers are until someone changes it, and where the reset puts them back
 
-internal val CardShape = RoundedCornerShape(21.dp)
+internal val CardShape = SettingsAppearance.groupShape
 internal val SliderCardShape = RoundedCornerShape(17.dp)
 private val RoundingCardHeight = 134.dp
 internal val StyleCardHeight = 139.dp
-internal val CardTextInset = 12.dp
+internal val CardTextInset = 16.dp
 
 // the cover corner in the rounding card: flush with its top right, this big
 
@@ -106,7 +106,7 @@ private val HighlightColor: Color
     @Composable get() = OpusForeground.copy(alpha = 0.9f)
 
 private val CardLabelStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 19.sp, letterSpacing = (-0.03).em),
+    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 21.sp, letterSpacing = (-0.03).em),
 )
 internal val CardLabelStyle: TextStyle get() = CardLabelStyleCache.current()
 
@@ -117,12 +117,12 @@ internal val CardValueStyle: TextStyle
     @Composable get() = CardValueStyleCache.current().copy(color = OpusForeground)
 
 private val SmallLabelStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 9.sp, letterSpacing = (-0.01).em),
+    TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, letterSpacing = (-0.01).em),
 )
 internal val SmallLabelStyle: TextStyle get() = SmallLabelStyleCache.current()
 
 private val CaptionStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = (-0.01).em),
+    TextStyle(fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 17.sp, letterSpacing = (-0.01).em),
 )
 internal val CaptionStyle: TextStyle get() = CaptionStyleCache.current()
 
@@ -155,7 +155,7 @@ fun CoverRoundingSection(
                     .border(1.dp, SettingsAppearance.divider, RoundedCornerShape(10.dp)),
             )
         }
-        HorizontalDivider(color = SettingsAppearance.divider)
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = .5.dp, color = SettingsAppearance.divider)
         CustomiseSliderCard(
             title = stringResource(R.string.customise_customize_it),
             valueText = "${radiusPx.roundToInt()} px",

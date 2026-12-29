@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -17,6 +18,13 @@ import com.mochyy.mochymusic.ui.theme.opusColor
 internal val LocalRedesignedSettings = staticCompositionLocalOf { false }
 
 internal object SettingsAppearance {
+    // Geometry shared by the settings index, detail groups and profile.
+    val groupShape = RoundedCornerShape(26.dp)
+    val rowInset = 16.dp
+    val iconSlot = 30.dp
+    val titleInset = rowInset + iconSlot + 12.dp
+    val rowHeight = 58.dp
+
     val page: Color
         @Composable get() = MaterialTheme.colorScheme.background
     val card: Color

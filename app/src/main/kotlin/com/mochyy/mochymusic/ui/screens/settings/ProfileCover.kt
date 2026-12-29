@@ -60,13 +60,13 @@ internal fun ProfileCover(
     onViewProfile: () -> Unit,
     onRecap: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(11.dp)
+    val shape = CircleShape
     val surface = MaterialTheme.colorScheme.surfaceVariant
     val avatarRim = MaterialTheme.colorScheme.outline
     Box(Modifier.fillMaxSize().onPlaced { anchors.root = it }) {
         Box(
             Modifier
-                .offset(x = 6.dp, y = 6.dp)
+                .align(Alignment.TopCenter).offset(y = 4.dp)
                 .size(avatarSize)
                 .onPlaced { anchors.photo = it }
                 .graphicsLayer { alpha = partsAlpha() }
@@ -81,15 +81,16 @@ internal fun ProfileCover(
         }
 
         Column(
-            Modifier.padding(start = 6.dp, top = avatarSize + 16.dp, end = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(top = avatarSize + 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     text = username.ifBlank { stringResource(R.string.profile_greeting_fallback) },
                     color = OpusForeground,
                     fontFamily = InterFontFamily,
-                    fontSize = 34.sp,
+                    fontSize = 32.sp,
                     lineHeight = 39.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-1).sp,
@@ -103,18 +104,18 @@ internal fun ProfileCover(
                 )
 
             }
-            Text(joinedText, color = OpusSecondaryForeground, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(joinedText, color = OpusSecondaryForeground, fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val chip = MaterialTheme.colorScheme.surface
             Row(
-                Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp).fillMaxWidth(.90f),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                Modifier.align(Alignment.BottomCenter).padding(horizontal = 4.dp, vertical = 8.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 @Composable
                 fun Action(label: Int, weight: Float, click: () -> Unit) {
                     Box(
-                        Modifier.weight(weight).heightIn(min = 34.dp)
+                        Modifier.weight(weight).heightIn(min = 48.dp)
                             .clip(shape).background(chip)
                             .border(1.dp, avatarRim.copy(alpha = 0.32f), shape)
                             .clickable(onClick = click).padding(horizontal = 6.dp, vertical = 4.dp),
@@ -127,7 +128,7 @@ internal fun ProfileCover(
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             ),
                             autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
-                                minFontSize = 10.sp, maxFontSize = 12.sp,
+                                minFontSize = 10.sp, maxFontSize = 14.sp,
                             ),
                             maxLines = 2,
                         )

@@ -39,9 +39,9 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>, rowVerti
             text = title,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            fontSize = 15.sp,
             color = OpusSecondaryForeground,
-            modifier = Modifier.padding(bottom = 8.dp, start = 4.dp),
+            modifier = Modifier.padding(bottom = 9.dp, start = 16.dp),
         )
     }
     SettingsGroup(
@@ -50,7 +50,7 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>, rowVerti
         flatSubOptions = rowVerticalPadding != null,
         rowVerticalPadding = rowVerticalPadding ?: 10.dp,
     )
-    Spacer(Modifier.height(18.dp))
+    Spacer(Modifier.height(23.dp))
 }
 
 internal fun List<SettingsItem>.matching(query: String): List<SettingsItem> {
@@ -71,12 +71,12 @@ internal fun ValueTitle(title: String, value: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(title)
+        Text(title, modifier = Modifier.weight(1f).padding(end = 10.dp))
         Text(
             text = value,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
+            fontSize = 15.sp,
             color = OpusSecondaryForeground,
         )
     }

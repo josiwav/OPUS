@@ -49,7 +49,7 @@ private val SmallCardHeight = 116.dp
 private val BigStageHeight = 118.dp
 private val MinStageHeight = 44.dp
 private val CardPadding = 10.dp
-private val CardShape = RoundedCornerShape(21.dp)
+private val CardShape = SettingsAppearance.groupShape
 private val CardSpring = spring<Float>(dampingRatio = 0.86f, stiffness = 360f)
 
 // where a card is heading, read only in layout and draw so the move never recomposes the page

@@ -95,13 +95,13 @@ import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import com.mochyy.mochymusic.viewmodels.ListenTotal
 import com.mochyy.mochymusic.viewmodels.UserProfileViewModel
 
-internal val ProfilePhotoSize = 98.dp
+internal val ProfilePhotoSize = 106.dp
 internal val ProfilePhotoGrey = Color(0xFF4F4F4F)
 
 // both match the ID card's name and number (weight, tracking), so the copies flying between them
 // are the same text at both ends, only bigger or smaller
 private val ProfileNameStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 48.sp, lineHeight = 1.1.em, letterSpacing = (-0.05).em, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 1.1.em, letterSpacing = (-0.05).em, color = Color.White),
 )
 internal val ProfileNameStyle: TextStyle get() = ProfileNameStyleCache.current()
 
@@ -131,7 +131,7 @@ internal fun UserProfilePage(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(statusBarTop + 19.dp))
+        Spacer(Modifier.height(statusBarTop + 25.dp))
         val avatarEdge = ink.copy(alpha = 0.16f)
         Box(
             Modifier.size(ProfilePhotoSize + 8.dp).border(1.25.dp, avatarEdge, CircleShape).padding(4.dp),
@@ -171,7 +171,7 @@ internal fun UserProfilePage(
             modifier = Modifier.padding(horizontal = HomeContentInset)
                 .onPlaced { state.target.name = it }.landedOnly(state),
         )
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(12.dp))
         EditProfilePill(openEditor, Modifier.reveal(state, row = 0))
         Spacer(Modifier.height(21.dp))
         ListensRow(state, viewModel, ink, first, second, onOpenStats = { navController.navigate("stats") })
@@ -192,18 +192,18 @@ private fun Modifier.landedOnly(state: ProfileMorphState): Modifier = graphicsLa
 
 @Composable
 private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(15.dp)
+    val shape = CircleShape
     Row(
         modifier = modifier.clip(shape)
             .background(opusColor(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.63f)))
             .border(1.dp, OpusForeground.copy(alpha = 0.13f), shape)
-            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 11.dp),
+            .clickable(onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 22.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(R.drawable.edit), null, tint = OpusForeground, modifier = Modifier.size(14.dp))
         Text(stringResource(R.string.profile_edit_button), color = OpusForeground, fontFamily = InterFontFamily,
-            fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     }
 }
 

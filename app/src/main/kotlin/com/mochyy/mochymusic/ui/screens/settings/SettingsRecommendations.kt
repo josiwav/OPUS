@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -318,7 +322,7 @@ internal fun pickRecommendations(context: Context, count: Int = 2): List<Recomme
 @Composable
 internal fun RecommendedCard(recommendations: List<RecommendedSetting>, open: (String) -> Unit) {
     if (recommendations.isEmpty()) return
-    val shape = RoundedCornerShape(18.dp)
+    val shape = SettingsAppearance.groupShape
     val headerStart = MaterialTheme.colorScheme.surfaceVariant
     val headerEnd = MaterialTheme.colorScheme.surface
     val dots = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.13f)
@@ -326,14 +330,13 @@ internal fun RecommendedCard(recommendations: List<RecommendedSetting>, open: (S
         Modifier.fillMaxWidth()
             .padding(horizontal = 20.dp)
             .opusCardShadow(shape).clip(shape)
-            .background(SettingsAppearance.card)
-            .border(1.dp, SettingsAppearance.edge, shape),
+            .background(SettingsAppearance.card),
     ) {
         Text(
             text = stringResource(R.string.settings_recommended_item),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            fontSize = 16.sp,
             color = OpusForeground,
             modifier = Modifier.fillMaxWidth().drawWithCache {
                 val gradient = Brush.horizontalGradient(listOf(headerStart, headerEnd))
@@ -346,70 +349,58 @@ internal fun RecommendedCard(recommendations: List<RecommendedSetting>, open: (S
                         }
                     }
                 }
-            }.padding(horizontal = 13.dp, vertical = 9.dp),
+            }.padding(horizontal = 17.dp, vertical = 14.dp),
         )
-        recommendations.forEachIndexed { index, recommendation ->
-            if (index > 0) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 50.dp, end = 12.dp)
-                        .height(1.dp)
-                        .background(SettingsAppearance.divider),
-                )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val paired = recommendations.size == 2 && maxWidth >= 314.dp && LocalDensity.current.fontScale <= 1.2f
+            @Composable
+            fun Suggestion(item: RecommendedSetting, modifier: Modifier = Modifier) {
+                RecommendationRow(item, modifier, paired) {
+                    item.highlight?.let { SettingsHighlight.pending = it }
+                    open(item.route)
+                }
             }
-            RecommendationRow(
-                recommendation = recommendation,
-                onClick = {
-                    recommendation.highlight?.let { SettingsHighlight.pending = it }
-                    open(recommendation.route)
-                },
-            )
+            if (paired) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    Suggestion(recommendations[0], Modifier.weight(1f).fillMaxHeight())
+                    Box(Modifier.padding(vertical = 16.dp).fillMaxHeight().width(.5.dp).background(SettingsAppearance.divider))
+                    Suggestion(recommendations[1], Modifier.weight(1f).fillMaxHeight())
+                }
+            } else {
+                Column {
+                    recommendations.forEachIndexed { index, item ->
+                        if (index > 0) Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(.5.dp).background(SettingsAppearance.divider))
+                        Suggestion(item)
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun RecommendationRow(recommendation: RecommendedSetting, onClick: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(28.dp)
-                .clip(RoundedCornerShape(7.dp))
-                .background(SettingsAppearance.iconPlate),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = recommendation.icon(),
-                contentDescription = null,
-                tint = OpusForeground,
-                modifier = Modifier.size(17.dp),
-            )
+private fun RecommendationRow(recommendation: RecommendedSetting, modifier: Modifier, paired: Boolean, onClick: () -> Unit) {
+    val area = modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 15.dp)
+    val icon: @Composable () -> Unit = {
+        Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(SettingsAppearance.iconPlate), contentAlignment = Alignment.Center) {
+            Icon(painter = recommendation.icon(), contentDescription = null, tint = OpusForeground, modifier = Modifier.size(23.dp))
         }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    }
+    val copy: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = stringResource(recommendation.titleRes),
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                color = OpusForeground,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                text = stringResource(recommendation.titleRes), fontFamily = InterFontFamily,
+                fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp, color = OpusForeground,
             )
             Text(
                 text = stringResource(R.string.settings_crumb, stringResource(recommendation.pageRes)),
-                fontFamily = InterFontFamily,
-                fontSize = 12.sp,
-                color = OpusSecondaryForeground,
+                fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 17.sp, color = OpusSecondaryForeground,
             )
         }
+    }
+    if (paired) {
+        Column(area, verticalArrangement = Arrangement.spacedBy(10.dp)) { icon(); copy() }
+    } else {
+        Row(area, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { icon(); copy() }
     }
 }

@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val IconShape = RoundedCornerShape(8.dp)
+private val IconShape = RoundedCornerShape(11.dp)
 
 /** grey line under a settings page's big title, as in the integrations and discord mocks */
 @Composable
@@ -39,7 +39,7 @@ internal fun IntegrationPageSubtitle(text: String) {
         color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
         fontSize = 15.sp,
         fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 2.dp, bottom = 18.dp),
+        modifier = Modifier.padding(start = 16.dp, bottom = 10.dp),
     )
 }
 
@@ -62,14 +62,14 @@ internal fun IntegrationRow(
             .fillMaxWidth()
             .heightIn(min = if (featured) 100.dp else 70.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Image(
             painter = painterResource(icon),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(if (featured) 46.dp else 35.dp)
+                .size(if (featured) 52.dp else 40.dp)
                 .clip(if (featured) RoundedCornerShape(12.dp) else IconShape)
                 .background(iconBackground)
                 .padding(iconPadding),
@@ -78,8 +78,8 @@ internal fun IntegrationRow(
             Text(
                 text = name,
                 color = OpusForeground,
-                fontSize = if (featured) 19.sp else 15.sp,
-                lineHeight = if (featured) 23.sp else 19.sp,
+                fontSize = if (featured) 20.sp else 16.sp,
+                lineHeight = if (featured) 24.sp else 21.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -87,8 +87,8 @@ internal fun IntegrationRow(
             Text(
                 text = description,
                 color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
-                fontSize = 12.sp,
-                lineHeight = 15.sp,
+                fontSize = 13.sp,
+                lineHeight = 17.sp,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )

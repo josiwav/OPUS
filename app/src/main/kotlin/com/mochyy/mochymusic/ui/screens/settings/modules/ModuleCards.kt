@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -52,18 +53,17 @@ import java.util.Date
 /** a card on a module's page: a lighter wash over whatever colour the page took, so it reads on any banner */
 internal val PageCardColor: Color
     @Composable get() = com.mochyy.mochymusic.ui.component.SettingsAppearance.card
-internal val PageCardShape = RoundedCornerShape(22.dp)
+internal val PageCardShape = SettingsAppearance.groupShape
 internal val PageSoftText: Color
     @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
-internal fun PageCard(modifier: Modifier = Modifier, padding: Int = 16, content: @Composable ColumnScope.() -> Unit) {
+internal fun PageCard(modifier: Modifier = Modifier, padding: Int = 18, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(PageCardShape)
             .background(PageCardColor)
-            .border(.85.dp, com.mochyy.mochymusic.ui.component.SettingsAppearance.edge, PageCardShape)
             .padding(padding.dp),
         content = content,
     )
@@ -178,7 +178,7 @@ private fun GlassNote(entry: ModuleEntry) {
 
 @Composable
 private fun InfoLine(label: String, value: String) {
-    Row(Modifier.padding(vertical = 2.dp)) {
+    Row(Modifier.padding(vertical = 6.dp)) {
         Text("$label ", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = OpusForeground)
         Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = PageSoftText)
     }

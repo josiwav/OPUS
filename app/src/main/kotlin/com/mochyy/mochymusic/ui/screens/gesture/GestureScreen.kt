@@ -254,7 +254,7 @@ fun CustomisationScreen(navController: NavController) {
                     Text(
                         text = stringResource(R.string.customise_nothing_matches, query),
                         fontFamily = InterFontFamily,
-                        fontSize = 15.sp,
+                        fontSize = 16.sp,
                         color = OpusForeground.copy(alpha = 0.6f),
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
                     )
@@ -277,8 +277,8 @@ fun CustomisationScreen(navController: NavController) {
 @Composable
 private fun CustomiseGroups(groups: List<Pair<String, List<CustomiseSection>>>, font: FontSectionState) {
     groups.forEachIndexed { index, (title, members) ->
-        if (index > 0) Spacer(Modifier.height(24.dp))
-        Text(title, color = OpusForeground, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+        if (index > 0) Spacer(Modifier.height(28.dp))
+        Text(title, modifier = Modifier.padding(start = 14.dp), color = OpusForeground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
             fontFamily = InterFontFamily)
         members.forEach { section ->
             androidx.compose.runtime.key(section) {
@@ -455,7 +455,7 @@ private fun SwipeCard(
             title,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
+            fontSize = 16.sp,
             letterSpacing = (-0.02).em,
             color = LabColors.Primary,
         )
@@ -499,7 +499,7 @@ private fun ActionDropdown(action: SongSwipeAction, onClick: () -> Unit) {
                 stringResource(shown.title),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                fontSize = 16.sp,
                 letterSpacing = (-0.01).em,
                 color = LabColors.Primary,
                 textAlign = TextAlign.Center,
@@ -566,7 +566,7 @@ private fun PlayerGestureCard() {
             stringResource(R.string.customise_player_gestures),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
+            fontSize = 16.sp,
             letterSpacing = (-0.02).em,
             color = LabColors.Primary,
         )

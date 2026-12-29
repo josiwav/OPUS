@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -30,7 +31,7 @@ import com.mochyy.mochymusic.ui.component.rememberResourcePainter
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 
-private val CardShape = RoundedCornerShape(18.dp)
+private val CardShape = SettingsAppearance.groupShape
 
 @Composable
 internal fun ModuleStoreCard(onClick: () -> Unit, modifier: Modifier = Modifier) {

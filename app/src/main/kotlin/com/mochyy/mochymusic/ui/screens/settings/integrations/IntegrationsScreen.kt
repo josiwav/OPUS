@@ -46,7 +46,7 @@ fun IntegrationsScreen(navController: NavController) {
         title = stringResource(R.string.integrations),
         onBack = { navController.navigateUp() },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
             IntegrationGroup(
                 tint = opusColor(Color(0xFF28233A), Color(0xFFEFECFC)),
             ) {
@@ -93,19 +93,18 @@ private fun IntegrationGroup(
     tint: Color = SettingsAppearance.card,
     content: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(21.dp)
+    val shape = SettingsAppearance.groupShape
     Column(
         Modifier.fillMaxWidth()
             .opusCardShadow(shape)
             .clip(shape)
-            .background(Brush.linearGradient(listOf(tint, SettingsAppearance.card)))
-            .border(1.dp, SettingsAppearance.edge, shape),
+            .background(Brush.linearGradient(listOf(tint, SettingsAppearance.card))),
     ) { content() }
 }
 
 @Composable
 private fun IntegrationDivider() {
-    HorizontalDivider(Modifier.padding(start = 61.dp, end = 14.dp), color = SettingsAppearance.divider)
+    HorizontalDivider(Modifier.padding(start = 68.dp, end = 16.dp), thickness = .5.dp, color = SettingsAppearance.divider)
 }
 
 @Composable
