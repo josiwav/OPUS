@@ -165,7 +165,7 @@ internal fun LibraryImportProviders(
                     .clickable(onClick = onBack).heightIn(min = 50.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.back_content_desc), color = OpusForeground, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.cd_back), color = OpusForeground, fontWeight = FontWeight.SemiBold)
             }
         }
     }

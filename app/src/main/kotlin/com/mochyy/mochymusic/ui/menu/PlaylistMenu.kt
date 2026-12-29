@@ -93,19 +93,17 @@ fun PlaylistMenu(
     val downloadUtil = LocalDownloadUtil.current
     val playerConnection = LocalPlayerConnection.current ?: return
     val dbPlaylist by remember(database, playlist.id) { database.playlist(playlist.id) }.collectAsState(initial = playlist)
-    var songs by remember {
+    var songs by remember(playlist.id, autoPlaylist) {
         mutableStateOf(emptyList<Song>())
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(playlist.id, autoPlaylist, songList) {
         if (autoPlaylist == false) {
             database.playlistSongs(playlist.id).collect {
                 songs = it.map(PlaylistSong::song)
             }
         } else {
-            if (songList != null) {
-                songs = songList
-            }
+            songs = songList.orEmpty()
         }
     }
 
@@ -282,6 +280,7 @@ fun PlaylistMenu(
                                 )
                             },
                             text = stringResource(R.string.play),
+                            enabled = songs.isNotEmpty(),
                             onClick = {
                                 onDismiss()
                                 if (songs.isNotEmpty()) {
@@ -306,6 +305,7 @@ fun PlaylistMenu(
                                 )
                             },
                             text = stringResource(R.string.shuffle),
+                            enabled = songs.isNotEmpty(),
                             onClick = {
                                 onDismiss()
                                 if (songs.isNotEmpty()) {

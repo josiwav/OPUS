@@ -3,7 +3,6 @@
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +10,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,9 +26,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.importer.account.AccountService
-import com.mochyy.mochymusic.ui.component.rememberResourcePainter
 
 @Composable
 internal fun ProviderSquircle(service: AccountService, size: Dp = 40.dp, modifier: Modifier = Modifier) {
@@ -43,15 +46,18 @@ internal fun ProviderSquircle(service: AccountService, size: Dp = 40.dp, modifie
             zoom = 1.1f,
         )
     }
+    // Decode to the actual icon bounds. Show the backing color only with the logo.
+    var ready by remember(service) { mutableStateOf(false) }
     Box(
         modifier = modifier
             .size(size)
             .clip(SquircleShape)
-            .background(art.background),
+            .then(if (ready) Modifier.background(art.background) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Image(
-            painter = rememberResourcePainter(art.drawable),
+        AsyncImage(
+            model = art.drawable,
+            onSuccess = { ready = true },
             contentDescription = service.label,
             contentScale = ContentScale.Crop,
             modifier = Modifier
