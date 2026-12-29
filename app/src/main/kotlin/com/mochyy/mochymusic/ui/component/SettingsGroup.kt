@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -268,7 +269,7 @@ private fun SettingsItemRow(
     openTracking: Boolean = false,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val iconColor = if (redesigned) MaterialTheme.colorScheme.onSurface else Color(0xFF1C1C1E)
+    val iconColor = if (item.destructive) OpusDestructive else if (redesigned) MaterialTheme.colorScheme.onSurface else Color(0xFF1C1C1E)
     val iconTint = if (item.enabled) iconColor else iconColor.copy(alpha = 0.38f)
     // app behaviour can hide the line under each title, holding the row still shows it
     val (hideDescriptions) = com.mochyy.mochymusic.utils.rememberPreference(
@@ -394,6 +395,7 @@ private fun SettingsItemRow(
             }
             val titleColor = when {
                 !item.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                item.destructive -> OpusDestructive
                 redesigned -> MaterialTheme.colorScheme.onSurface
                 style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurfaceVariant
                 else -> MaterialTheme.colorScheme.onSurface
@@ -453,6 +455,7 @@ data class SettingsItem(
     val detail: String? = null,
     val trailingContent: (@Composable () -> Unit)? = null,
     val showBadge: Boolean = false,
+    val destructive: Boolean = false,
     val isHighlighted: Boolean = false,
     val tintIcon: Boolean = true,
     val iconShape: Shape? = null,

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.os.Build
@@ -50,7 +51,7 @@ import java.util.Date
 
 /** a card on a module's page: a lighter wash over whatever colour the page took, so it reads on any banner */
 internal val PageCardColor: Color
-    @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+    @Composable get() = com.mochyy.mochymusic.ui.component.SettingsAppearance.card
 internal val PageCardShape = RoundedCornerShape(22.dp)
 internal val PageSoftText: Color
     @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
@@ -62,6 +63,7 @@ internal fun PageCard(modifier: Modifier = Modifier, padding: Int = 16, content:
             .fillMaxWidth()
             .clip(PageCardShape)
             .background(PageCardColor)
+            .border(.85.dp, com.mochyy.mochymusic.ui.component.SettingsAppearance.edge, PageCardShape)
             .padding(padding.dp),
         content = content,
     )

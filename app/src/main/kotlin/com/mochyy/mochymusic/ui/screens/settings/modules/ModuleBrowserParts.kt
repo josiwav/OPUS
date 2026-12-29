@@ -51,7 +51,7 @@ import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 
 internal val BrowserCard: Color
-    @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+    @Composable get() = com.mochyy.mochymusic.ui.component.SettingsAppearance.card
 internal val BrowserChipOn: Color
     @Composable get() = MaterialTheme.colorScheme.primary
 internal val BrowserSoft: Color

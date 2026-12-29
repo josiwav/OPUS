@@ -103,6 +103,7 @@ fun PlaybackDiagnosticsScreen(navController: NavController) {
                         },
                     ),
                     SettingsItem(
+                        destructive = true,
                         title = { Text(stringResource(R.string.playback_clear_logs_title)) },
                         descriptionText = stringResource(R.string.playback_clear_logs_desc),
                         icon = painterResource(R.drawable.delete),

@@ -148,7 +148,7 @@ private fun CollectionSelectionMenu(
                         val removed = if (playlistId == null) operations.removeLikes(ids) else operations.removeFromPlaylist(playlistId, entries)
                         if (removed > 0) finish()
                     }
-                }) { Text(remove) }
+                }) { Text(remove, color = OpusDestructive) }
             },
         )
     }

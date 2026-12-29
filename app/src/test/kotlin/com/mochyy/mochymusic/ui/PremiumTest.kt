@@ -1,0 +1,39 @@
+package com.mochyy.mochymusic.ui
+
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.Color
+import com.mochyy.mochymusic.ui.component.ArtistArtworkScroll
+import com.mochyy.mochymusic.ui.component.artistArtworkFade
+import com.mochyy.mochymusic.ui.component.detail.trackDividerAlpha
+import com.mochyy.mochymusic.ui.screens.setup.Step
+import org.junit.Assert.*
+import org.junit.Test
+
+class PremiumTest {
+    @Test fun noTermsRouteAndNoChangeToAuthChoices() {
+        assertFalse(Step.entries.any { it.name.contains("Terms") })
+        assertTrue(Step.entries.containsAll(listOf(Step.Language, Step.BeforeThat, Step.Google, Step.WelcomeBack, Step.CreateProfile)))
+    }
+
+    @Test fun trackRulesFollowArtworkInBothDirections() {
+        assertEquals(1f, trackDividerAlpha(null), 0f)
+        for (theme in listOf(Color.White, Color.Black)) for (extra in listOf(false,true)) {
+            val progress = mutableStateOf(0f)
+            val backdrop = ArtistArtworkScroll(progress, Color(0xFF432718), theme)
+            fun at(offset: Int): Float {
+                progress.value = artistArtworkFade(offset / 1000, offset % 1000, 1000, extra)
+                val opacity = trackDividerAlpha(backdrop.fade.value)
+                if (progress.value <= .62f) assertEquals(0f, opacity, 0f)
+                if (progress.value == 1f) {
+                    assertEquals(theme, backdrop.background.value)
+                    assertEquals(1f, opacity, .0001f)
+                }
+                return opacity
+            }
+            val all = (0..2000).map(::at)
+            assertTrue(all.zipWithNext().all { (a,b) -> b >= a && b-a < .01f })
+            assertEquals(all.reversed(), (2000 downTo 0).map(::at))
+            for (position in listOf(0, 1850, 345, 1200, 50, 2000)) assertEquals(all[position], at(position), 0f)
+        }
+    }
+}

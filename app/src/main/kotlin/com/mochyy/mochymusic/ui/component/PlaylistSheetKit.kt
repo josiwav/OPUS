@@ -497,9 +497,11 @@ internal fun SheetActionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    ink: Color = OpusForeground,
 ) {
     SheetActionCard(
-        icon = { SheetIcon(icon, size = 24.dp) },
+        icon = { SheetIcon(icon, size = 24.dp, tint = ink) },
+        contentColor = ink,
         title = title,
         onClick = onClick,
         modifier = modifier,
@@ -564,6 +566,7 @@ internal fun SheetDownloadCard(
         Download.STATE_COMPLETED -> SheetActionCard(
             icon = R.drawable.offline,
             title = stringResource(R.string.remove_download),
+            ink = OpusDestructive,
             onClick = onRemove,
             modifier = modifier,
         )

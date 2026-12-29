@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -169,7 +170,7 @@ class ProfileSheetController {
 val LocalProfileSheet = staticCompositionLocalOf { ProfileSheetController() }
 
 // the id card's own grey, which the sheet's rows share so the flying card never changes colour
-internal val ProfileRowSurface = Color(0xFF2F2F2F)
+internal val ProfileRowSurface: Color @Composable get() = Onb.Card
 private val RowStripColor = Color(0xFF4F4F4F)
 
 /**
@@ -265,7 +266,8 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                 shape = OpusCredentialShape
                 clip = true
             }
-            .background(ProfileRowSurface),
+            .background(ProfileRowSurface)
+            .border(.85.dp, Onb.Title.copy(alpha = .11f), OpusCredentialShape),
     ) {
         // 1) Fading ID-card chrome (card number header, "ID CARD OF", joined date) - photo & name fly separately below
         Box(
@@ -383,7 +385,7 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
         ) {
             Text(
                 text = rowDisplayName,
-                color = Color.White,
+                color = Onb.Title,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,

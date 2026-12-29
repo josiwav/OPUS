@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,7 +82,7 @@ fun PlaybackLogsDialog(
                 Text(stringResource(R.string.copy))
             }
             TextButton(onClick = onClear) {
-                Text(stringResource(R.string.clear))
+                Text(stringResource(R.string.clear), color = OpusDestructive)
             }
             Spacer(modifier = Modifier.width(8.dp))
             Button(onClick = onDismiss) {

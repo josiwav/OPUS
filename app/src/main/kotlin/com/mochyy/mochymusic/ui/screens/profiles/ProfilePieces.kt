@@ -68,7 +68,7 @@ internal object ProfileLook {
     val Circle = Color(0xFFD9D9D9)
     val CircleInk = Color(0xFF1C1C1C)
     val CodeBox = Color(0xFF4A4A4A)
-    val Pill = Color(0xFF2C2C2C)
+    val Pill: Color @Composable get() = Onb.Card
 }
 
 /** a profile's picture in a circle, or the first letter of their name when they have none */
@@ -108,7 +108,7 @@ internal fun ProfileCircle(
 
 /** the big white title the profile pages start with */
 @Composable
-internal fun ProfileTitle(text: String, modifier: Modifier = Modifier, center: Boolean = false, color: Color = Color.White) {
+internal fun ProfileTitle(text: String, modifier: Modifier = Modifier, center: Boolean = false, color: Color = Onb.Title) {
     Text(
         text,
         color = color,
@@ -132,7 +132,7 @@ internal fun OrPill(text: String, onClick: () -> Unit, modifier: Modifier = Modi
 }
 
 @Composable
-internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, textColor: Color = Color.White) {
+internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, textColor: Color = Onb.Title) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -152,7 +152,7 @@ internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier =
             }
             .clip(CircleShape)
             .background(ProfileLook.Pill.copy(alpha = .92f))
-            .border(.85.dp, Color.White.copy(alpha = .14f), CircleShape)
+            .border(.85.dp, Onb.Title.copy(alpha = .12f), CircleShape)
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 11.dp),
     ) {
@@ -173,7 +173,7 @@ internal fun PasscodeEntry(
     onForgot: (() -> Unit)? = null,
     // false leaves out the picture and the title, for a page that already says whose passcode it is
     header: Boolean = true,
-    titleColor: Color = Color.White,
+    titleColor: Color = Onb.Title,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

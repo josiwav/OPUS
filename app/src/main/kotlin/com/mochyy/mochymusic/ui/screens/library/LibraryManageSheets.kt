@@ -228,7 +228,7 @@ private fun ManageTile(action: ManageAction, modifier: Modifier = Modifier) {
     ) {
         ManageIcon(action.icon)
         Spacer(Modifier.height(14.dp))
-        ManageLabel(action.label, action.icon == R.drawable.delete)
+        ManageLabel(action.label, action.icon == R.drawable.delete || action.icon == R.drawable.clear_all)
     }
 }
 
@@ -246,14 +246,14 @@ private fun ManageRow(action: ManageAction) {
     ) {
         ManageIcon(action.icon)
         Spacer(Modifier.width(14.dp))
-        ManageLabel(action.label, action.icon == R.drawable.delete)
+        ManageLabel(action.label, action.icon == R.drawable.delete || action.icon == R.drawable.clear_all)
     }
 }
 
 /** The action's icon in plain white. It used to sit in a light circle; the sheets dropped those. */
 @Composable
 private fun ManageIcon(@DrawableRes icon: Int) {
-    SheetIcon(icon, size = 22.dp, tint = if (icon == R.drawable.delete) OpusDestructive else SearchColors.Primary)
+    SheetIcon(icon, size = 22.dp, tint = if (icon == R.drawable.delete || icon == R.drawable.clear_all) OpusDestructive else SearchColors.Primary)
 }
 
 @Composable
