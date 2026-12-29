@@ -108,7 +108,7 @@ private fun LinkField(link: String, onLinkChange: (String) -> Unit, onDone: () -
             Text(
                 text = stringResource(if (showPaste) R.string.onb_link_paste else R.string.onb_link_clear),
                 color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary,
-                fontSize = 13.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clip(CircleShape)
@@ -120,7 +120,7 @@ private fun LinkField(link: String, onLinkChange: (String) -> Unit, onDone: () -
                             onLinkChange("")
                         }
                     }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
             )
         },
     )
@@ -133,7 +133,7 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
     val cover = parsed.playlistCovers[name]
     val author = parsed.playlistOrigins[name]?.author
     OnbCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -199,7 +199,7 @@ private fun AuthorRow(author: PlaylistAuthor) {
         Text(
             text = stringResource(R.string.onb_link_by, author.name),
             color = Onb.Subtitle,
-            fontSize = 13.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

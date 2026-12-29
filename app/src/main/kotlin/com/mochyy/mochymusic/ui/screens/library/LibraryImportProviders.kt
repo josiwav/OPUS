@@ -85,12 +85,16 @@ internal fun LibraryImportProviders(
                         .padding(top = 28.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    PageBadge(painterResource(R.drawable.podium_library))
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        PageBadge(painterResource(R.drawable.podium_library), size = 52.dp)
+                    }
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = stringResource(R.string.onb_select_provider),
                         color = Onb.Title,
-                        fontSize = 29.sp,
+                        fontSize = 30.sp,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
                         lineHeight = 38.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = OnbTitleTracking,
@@ -102,9 +106,9 @@ internal fun LibraryImportProviders(
                                 Column(
                                     modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 140.dp)
                                         .providerCard { onPick(service) }.padding(14.dp),
-                                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp),
                                 ) {
-                                    ProviderSquircle(service, size = 38.dp)
+                                    ProviderSquircle(service, size = 42.dp)
                                     ImportProviderLabel(service.label, stringResource(description))
                                 }
                             }
@@ -158,11 +162,11 @@ internal fun LibraryImportProviders(
                 }
             }
             HorizontalDivider(color = LibraryCardBorder)
-            val footerShape = RoundedCornerShape(17.dp)
+            val footerShape = RoundedCornerShape(50)
             Box(
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 10.dp)
                     .clip(footerShape).background(opusColor(Color(0xFF27272D), Color(0xFFE7E7ED)))
-                    .clickable(onClick = onBack).heightIn(min = 50.dp),
+                    .clickable(onClick = onBack).heightIn(min = 54.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(stringResource(R.string.cd_back), color = OpusForeground, fontWeight = FontWeight.SemiBold)
@@ -173,7 +177,7 @@ internal fun LibraryImportProviders(
 
 @Composable
 private fun Modifier.providerCard(onClick: () -> Unit): Modifier {
-    val shape = RoundedCornerShape(19.dp)
+    val shape = RoundedCornerShape(24.dp)
     return opusCardShadow(shape, radius = 6.dp, offset = 3.dp)
         .clip(shape)
         .background(LibraryCardSurface.copy(alpha = .92f))

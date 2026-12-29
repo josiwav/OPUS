@@ -156,7 +156,7 @@ internal fun BrowserSheetBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.padding(start = 22.dp, end = 14.dp, top = 12.dp),
+        modifier = modifier.padding(start = 20.dp, end = 16.dp, top = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon()
@@ -165,7 +165,7 @@ internal fun BrowserSheetBar(
             Text(
                 title,
                 color = OpusForeground,
-                fontSize = 16.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -173,7 +173,7 @@ internal fun BrowserSheetBar(
             Text(
                 url.removePrefix("https://").removePrefix("www.").substringBefore('?').ifEmpty { "https://" },
                 color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -182,7 +182,7 @@ internal fun BrowserSheetBar(
         Spacer(Modifier.width(8.dp))
         Box(
             modifier = Modifier
-                .size(38.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .background(opusColor(Color.Black.copy(alpha = 0.28f), Color(0xFFD6D6D6)))
                 .clickable(onClick = onClose),

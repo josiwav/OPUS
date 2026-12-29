@@ -449,11 +449,11 @@ fun SetupWizardScreen(
                     ) { current ->
                         when (current) {
                             Step.Language -> Column(
-                                Modifier.fillMaxSize().setupSky().safeDrawingPadding().padding(horizontal = 22.dp, vertical = 12.dp),
+                                Modifier.fillMaxSize().setupSky().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 14.dp),
                             ) {
                                 AppLanguagePicker(
                                     selected = language.orEmpty(),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).padding(bottom = 12.dp),
                                     setup = true,
                                     onPick = { if (!applyingLanguage) language = it },
                                 )

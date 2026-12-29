@@ -49,15 +49,15 @@ internal fun BeforeThatPage(onGoogle: () -> Unit, onNew: () -> Unit, onReturning
     OnboardingPage(
         centered = true, sky = true,
         badge = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(painterResource(R.drawable.opus_isotipo_reducido), null, Modifier.size(28.dp), tint = Color.Unspecified)
-                Text("OPUS", color = Onb.Title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(painterResource(R.drawable.opus_isotipo_reducido), null, Modifier.size(88.dp), tint = Color.Unspecified)
+                Text("OPUS", color = Onb.Title, fontSize = 16.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
             }
         },
         title = stringResource(R.string.opus_setup_access),
         subtitle = stringResource(R.string.opus_setup_choose),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             BackRow(painterResource(R.drawable.opus_google), null, stringResource(R.string.opus_setup_google),
                 false, onGoogle, iconTint = Color.Unspecified, ink = Color(0xFF1B1B1D), surface = Modifier.background(Color.White))
             BackRow(painterResource(R.drawable.podium_person), null, stringResource(R.string.opus_setup_create), false, onNew, ink = Color.White, surface = Modifier.opusRegistration())
@@ -80,7 +80,7 @@ internal fun WelcomeBackPage(
     OnboardingPage(
         centered = true, sky = true,
         badge = {
-            Icon(painterResource(R.drawable.opus_isotipo_reducido), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(40.dp))
+            Icon(painterResource(R.drawable.opus_isotipo_reducido), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(76.dp))
         },
         title = stringResource(R.string.onb_welcome_back_title),
         subtitle = stringResource(R.string.onb_welcome_back_subtitle),
@@ -141,15 +141,22 @@ private fun BackRow(
     iconTint: Color = ink,
     surface: Modifier? = null,
 ) {
-    OnbCard(modifier.fillMaxWidth(), onClick, RoundedCornerShape(18.dp), outlined = true, surface = surface) {
+    OnbCard(modifier.fillMaxWidth(), onClick, if (label == null && description == null) RoundedCornerShape(50) else RoundedCornerShape(22.dp), outlined = true, surface = surface) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 15.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 20.dp, vertical = 15.dp),
+            horizontalArrangement = Arrangement.spacedBy(13.dp, if (label != null) Alignment.Start else Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, null, Modifier.size(20.dp), tint = iconTint)
-            Text(listOfNotNull(label, title).joinToString(" "), color = ink, fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
+            Icon(icon, null, Modifier.size(if (label == null) 23.dp else 28.dp), tint = iconTint)
+            if (label != null) {
+                Column(Modifier.weight(1f)) {
+                    Text(label, color = ink, fontSize = 13.sp, lineHeight = 17.sp)
+                    Text(title, color = ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+            } else {
+                Text(title, color = ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
+            }
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Onb.Title)
         }
     }

@@ -115,7 +115,7 @@ private const val NoteAfterTaskMillis = 500L
 private const val NoteAfterCardMillis = 1000L
 private const val NoteAfterDoneMillis = 900L
 
-private val ButtonSize = 50.dp
+private val ButtonSize = 56.dp
 private val ButtonsBottomGap = 18.dp
 
 // the same slow start and long soft landing as the mascots, no bounce
@@ -148,12 +148,12 @@ internal fun TutorialPage(page: Int, onNext: () -> Unit, onSkip: () -> Unit) {
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(horizontal = side)) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.tutorial_title), color = Onb.Title, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
-                    Text(stringResource(R.string.tutorial_subtitle), color = Onb.Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.tutorial_subtitle), color = Onb.Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Text(
                     stringResource(R.string.tutorial_step, page + 1, TutorialPageCount, label),
                     color = Onb.Muted,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(top = 12.dp),
                 )

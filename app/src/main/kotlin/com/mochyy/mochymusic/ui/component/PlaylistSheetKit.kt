@@ -269,6 +269,7 @@ internal fun SheetOptionRow(
     subtitleLines: Int = 1,
     destructive: Boolean = false,
     enabled: Boolean = true,
+    grouped: Boolean = false,
     leading: @Composable () -> Unit,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -277,9 +278,9 @@ internal fun SheetOptionRow(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
-            .clip(RoundedCornerShape(18.dp))
+            .then(if (grouped) Modifier.heightIn(min = 54.dp) else Modifier.clip(RoundedCornerShape(18.dp)))
             .background(MenuRowSurface)
-            .border(.8.dp, SettingsAppearance.edge, RoundedCornerShape(18.dp))
+            .then(if (grouped) Modifier else Modifier.border(.8.dp, SettingsAppearance.edge, RoundedCornerShape(18.dp)))
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -294,9 +295,9 @@ internal fun SheetOptionRow(
             Text(
                 text = title,
                 color = if (destructive) OpusDestructive else OpusForeground,
-                fontSize = 14.sp,
+                fontSize = if (grouped) 16.sp else 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = if (grouped) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (subtitle != null) {

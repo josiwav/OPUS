@@ -127,7 +127,7 @@ fun WelcomeStep(isHiding: Boolean, onNext: () -> Unit) {
             Text(
                 text = stringResource(R.string.welcome_to),
                 color = Color(0xFFA7A7A7),
-                fontSize = (26f * u).sp,
+                fontSize = (23f * u).sp,
                 lineHeight = (30f * u).sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = OnbTitleTracking,
@@ -135,7 +135,7 @@ fun WelcomeStep(isHiding: Boolean, onNext: () -> Unit) {
             Text(
                 text = stringResource(R.string.app_name),
                 color = Color.White,
-                fontSize = (58f * u).sp,
+                fontSize = (62f * u).sp,
                 lineHeight = (60f * u).sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = OnbTitleTracking,
@@ -160,7 +160,7 @@ fun WelcomeStep(isHiding: Boolean, onNext: () -> Unit) {
             Text(
                 text = stringResource(R.string.welcome_tap_anywhere),
                 color = Color(0xFF8C8C8C),
-                fontSize = (14f * u).sp,
+                fontSize = (16f * u).sp,
                 lineHeight = (18f * u).sp,
                 fontWeight = FontWeight.SemiBold,
             )

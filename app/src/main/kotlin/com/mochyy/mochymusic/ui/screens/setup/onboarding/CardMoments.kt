@@ -69,7 +69,7 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize().setupSky().safeDrawingPadding()) {
-        val cardWidth = minOf(maxWidth.value * 0.88f, maxHeight.value * .85f, 420f).dp
+        val cardWidth = minOf(maxWidth.value * 0.90f, maxHeight.value * .85f, 420f).dp
 
         // a faint wave out from the tick as it lands
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -90,7 +90,7 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(68.dp)
+                    .size(76.dp)
                     .graphicsLayer {
                         val s = easeOutBack((time / 0.5f).coerceIn(0f, 1f))
                         scaleX = s
@@ -106,7 +106,7 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
             Text(
                 stringResource(R.string.onb_all_good),
                 color = Onb.Title,
-                fontSize = 20.sp,
+                fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.graphicsLayer { alpha = ((time - 0.2f) / 0.4f).coerceIn(0f, 1f) },
             )

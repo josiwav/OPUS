@@ -1,5 +1,9 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -119,8 +123,9 @@ internal fun AppLanguagePicker(
         if (setup) {
             Text(
                 stringResource(R.string.app_language),
-                modifier = Modifier.padding(top = 14.dp, bottom = 18.dp),
-                color = Onb.Title, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 33.sp,
+                modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 20.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                color = Onb.Title, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 37.sp,
             )
         } else SheetLabel(stringResource(R.string.app_language), Modifier.padding(start = 4.dp))
         if (!setup) Text(
@@ -151,7 +156,7 @@ internal fun AppLanguagePicker(
             }
         }
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(if (setup) 5.dp else 8.dp),
+            verticalArrangement = Arrangement.spacedBy(if (setup) 0.dp else 8.dp),
             contentPadding = PaddingValues(top = 14.dp, bottom = if (setup) 14.dp else 12.dp + navBottom),
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
@@ -162,17 +167,21 @@ internal fun AppLanguagePicker(
                 item(key = SYSTEM_DEFAULT, contentType = "language") {
                     SheetOptionRow(
                         title = systemDefault,
-                        modifier = if (setup) Modifier.border(1.dp, if (selected == SYSTEM_DEFAULT) Onb.Action else Onb.Title.copy(alpha = .09f), RoundedCornerShape(16.dp)) else Modifier,
+                        modifier = if (setup) languageRow(true, filtered.isEmpty(), selected == SYSTEM_DEFAULT) else Modifier,
+                        grouped = setup,
                         subtitle = followDevice,
                         onClick = { onPick(SYSTEM_DEFAULT) },
                         leading = { ChoiceMark(selected == SYSTEM_DEFAULT) },
                     )
                 }
             }
-            items(filtered, key = { it.tag }, contentType = { "language" }) { option ->
+            itemsIndexed(filtered, key = { _, item -> item.tag }, contentType = { _, _ -> "language" }) { index, option ->
+                val first = !showSystem && index == 0
+                val last = index == filtered.lastIndex
                 SheetOptionRow(
                     title = option.nativeName,
-                    modifier = if (setup) Modifier.border(1.dp, if (selected != SYSTEM_DEFAULT && option.normalized == chosen) Onb.Action else Onb.Title.copy(alpha = .09f), RoundedCornerShape(16.dp)) else Modifier,
+                    modifier = if (setup) languageRow(first, last, selected != SYSTEM_DEFAULT && option.normalized == chosen) else Modifier,
+                    grouped = setup,
                     subtitle = option.englishName.takeUnless { setup || it.equals(option.nativeName, ignoreCase = true) },
                     onClick = { onPick(option.tag) },
                     leading = { ChoiceMark(selected != SYSTEM_DEFAULT && option.normalized == chosen) },
@@ -180,4 +189,19 @@ internal fun AppLanguagePicker(
             }
         }
     }
+}
+
+@Composable
+private fun languageRow(first: Boolean, last: Boolean, selected: Boolean): Modifier {
+    val top = if (first) 24.dp else 0.dp
+    val bottom = if (last) 24.dp else 0.dp
+    val shape = RoundedCornerShape(top, top, bottom, bottom)
+    val line = Onb.Title.copy(alpha = .09f)
+    return Modifier.clip(shape)
+        .then(if (selected) Modifier.border(1.dp, Onb.Action, shape) else Modifier)
+        .drawWithContent {
+            drawContent()
+            if (!last && !selected) drawLine(line, Offset(50.dp.toPx(), size.height - 1f),
+                Offset(size.width - 16.dp.toPx(), size.height - 1f), .5.dp.toPx())
+        }
 }
