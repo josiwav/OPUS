@@ -306,7 +306,7 @@ class ModuleSecurityTest {
         assertNotNull(SafeAppSettings.find("pureBlack"))
         assertNotNull(SafeAppSettings.find("floating_lyrics"))
         assertNotNull(SafeAppSettings.find("skipSilence"))
-        assertNotNull(SafeAppSettings.find("blurStrength"))
+        assertNull(SafeAppSettings.find("blurStrength"))
         assertTrue(SafeAppSettings.byCategory("blur").isNotEmpty())
         assertTrue(SafeAppSettings.byCategory("playback").isNotEmpty())
         assertTrue(SafeAppSettings.byCategory("now_playing").size >= 10)

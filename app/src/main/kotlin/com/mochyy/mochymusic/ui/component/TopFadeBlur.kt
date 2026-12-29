@@ -5,7 +5,6 @@ package com.mochyy.mochymusic.ui.component
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.remember
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.foundation.layout.Box
@@ -24,7 +23,6 @@ import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.hazeEffect
 
-internal val LiquidEdgeKey = booleanPreferencesKey("liquidTopFade")
 
 internal val LocalTopFadeEnabled = compositionLocalOf { false }
 

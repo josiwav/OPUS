@@ -11,7 +11,6 @@ import com.mochyy.mochymusic.constants.AudioQualityKey
 import com.mochyy.mochymusic.constants.AutoLoadMoreKey
 import com.mochyy.mochymusic.constants.BlurQuality
 import com.mochyy.mochymusic.constants.BlurQualityKey
-import com.mochyy.mochymusic.constants.BlurStrengthPxKey
 import com.mochyy.mochymusic.constants.CanvasBestQualityKey
 import com.mochyy.mochymusic.constants.CanvasThumbnailAnimationKey
 import com.mochyy.mochymusic.constants.CanvasWifiOnlyKey
@@ -319,7 +318,6 @@ internal object SafeAppSettings {
             default = BlurQuality.LOW.name,
             options = listOf(BlurQuality.LOW.name to "Low", BlurQuality.HIGH.name to "High"),
         ),
-        Slider("blurstrength", "blur", "Blur strength", "Backdrop glass blur radius", BlurStrengthPxKey, default = com.mochyy.mochymusic.constants.DefaultBlurStrength, min = 10f, max = 50f, step = 1f, unit = "px"),
         Toggle("elementblur", "blur", "Element blur", "Blur on lyric lines, transitions, and open menus", ElementBlurKey, default = true),
         Choice(
             "bottombar", "blur", "Bottom bar glass", "Frosted glass or active look module shader", ChromeGlassStyleKey,
@@ -497,7 +495,6 @@ internal object SafeAppSettings {
     private val KeyAliases = mapOf(
         "disableblur" to "blur",
         "enableprogressiveblur" to "progressiveblur",
-        "blurstrengthpx" to "blurstrength",
         "thumbnailcornerradius" to "coverrounding",
         "lyricsmotionstyle" to "lyricsmotion",
         "lyricshighbloom" to "lyricsbloom",

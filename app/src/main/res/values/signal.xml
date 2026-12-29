@@ -10,9 +10,8 @@
     <string name="lens_recovery">Visual effects paused for this launch. You can turn them off in Customization → Blur.</string>
     <string name="lens_edge">Progressive header blur</string>
     <string name="lens_bar_fade">Bar gradient</string>
-    <string name="lens_help">Header blur works with or without Liquid Glass.</string>
     <string name="lens_unavailable">These effects require Blur, Android 12 or later and hardware acceleration.</string>
-    <string name="lens_module">Use the standard material to enable Liquid Glass. Header blur is still available.</string>
+    <string name="lens_module">Use the standard material to enable Liquid Glass.</string>
     <string name="lens_refraction_api">Refraction requires Android 13 or later. Performance is active on this device.</string>
     <string name="lens_soft">Performance</string>
     <string name="lens_deep">Liquid Glass · Refraction</string>

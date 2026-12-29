@@ -106,7 +106,6 @@ import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.BlurQuality
-import com.mochyy.mochymusic.constants.BlurStrengthPxKey
 import com.mochyy.mochymusic.constants.PlayerBackgroundStyle
 import com.mochyy.mochymusic.constants.PlayerCoverStyle
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
@@ -1189,7 +1188,6 @@ private fun BoxScope.LandscapeCoverFrost(
     val drawn by remember { derivedStateOf { visible() } }
     if (!drawn) return
     val progressiveEnabled = rememberProgressiveBlur()
-    val (blurStrengthPx) = rememberPreference(BlurStrengthPxKey, defaultValue = com.mochyy.mochymusic.constants.DefaultBlurStrength)
     val smooth = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         LocalBlurQuality.current == BlurQuality.HIGH &&
         progressiveEnabled
@@ -1201,7 +1199,7 @@ private fun BoxScope.LandscapeCoverFrost(
     var position by remember { mutableStateOf(Offset.Zero) }
 
     DownscaledBlur(
-        radius = { BlurEffectCache.effectiveRadius(radiusPx * (blurStrengthPx / 25f)) },
+        radius = { BlurEffectCache.effectiveRadius(radiusPx) },
         tileMode = Shader.TileMode.CLAMP,
         mask = if (smooth) LandscapeFrostProgressiveMask else LandscapeFrostFlatMask,
         growDown = if (smooth) true else null,

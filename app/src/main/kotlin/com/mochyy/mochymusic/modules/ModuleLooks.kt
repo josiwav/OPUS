@@ -10,7 +10,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.mochyy.mochymusic.constants.BlurQuality
 import com.mochyy.mochymusic.constants.BlurQualityKey
-import com.mochyy.mochymusic.constants.BlurStrengthPxKey
 import com.mochyy.mochymusic.constants.ChromeGlassStyle
 import com.mochyy.mochymusic.constants.ChromeGlassStyleKey
 import com.mochyy.mochymusic.constants.DisableBlurKey
@@ -163,7 +162,6 @@ internal class ModuleLooks(private val context: Context) {
             // blur "true" turns DisableBlurKey off; restoring writes the original DisableBlurKey boolean back directly
             LookSetting.BLUR to Setting(DisableBlurKey, saved = ::bool) { bool(it)?.not() },
             LookSetting.BLUR_QUALITY to Setting(BlurQualityKey) { enumName<BlurQuality>(it) },
-            LookSetting.BLUR_STRENGTH to Setting(BlurStrengthPxKey) { number(it, 10f..50f) },
             LookSetting.PROGRESSIVE_BLUR to Setting(EnableProgressiveBlurKey) { bool(it) },
             LookSetting.ELEMENT_BLUR to Setting(ElementBlurKey) { bool(it) },
             LookSetting.PURE_BLACK to Setting(PureBlackKey) { bool(it) },

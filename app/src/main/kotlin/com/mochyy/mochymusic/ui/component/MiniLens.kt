@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.datastore.preferences.core.stringPreferencesKey
 import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.ui.component.backdrop.Backdrop
 import com.mochyy.mochymusic.ui.component.backdrop.drawBackdrop
@@ -47,8 +46,6 @@ import com.mochyy.mochymusic.ui.component.backdrop.highlight.Highlight
 import com.mochyy.mochymusic.ui.component.backdrop.shadow.Shadow
 import com.mochyy.mochymusic.utils.rememberPreference
 
-internal val MiniLensKey = stringPreferencesKey("miniPlayerLens")
-internal val PreviousLensKey = stringPreferencesKey("previousMiniPlayerLens")
 
 private const val VIBRANCY = 1f
 private const val BLUR_RADIUS_DP = 8f
