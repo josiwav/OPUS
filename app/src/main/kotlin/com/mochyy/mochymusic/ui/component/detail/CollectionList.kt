@@ -33,8 +33,13 @@ internal fun collectionActionArrangement(presentation: CollectionPresentation) =
 )
 
 // Read in the row draw phase. Lists without a transitioning backdrop stay unchanged.
-internal fun trackDividerAlpha(fade: Float?): Float =
-    fade?.let { com.mochyy.mochymusic.ui.component.smoothstep(.62f, 1f, it) } ?: 1f
+internal fun trackDividerAlpha(fade: Float?): Float {
+    if (fade == null || fade >= 1f) return 1f
+    if (fade <= 0.62f) return 0f
+    // A second smoothstep in Float can round backwards just before full opacity.
+    val t = (fade.toDouble() - 0.62) / 0.38
+    return (t * t * (3.0 - 2.0 * t)).toFloat()
+}
 
 internal data class CollectionInk(val primary: Color, val fade: androidx.compose.runtime.State<Float>) {
     val secondary = primary.copy(alpha = 0.82f)

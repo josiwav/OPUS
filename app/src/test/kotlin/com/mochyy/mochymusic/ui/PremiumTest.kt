@@ -15,6 +15,17 @@ class PremiumTest {
         assertTrue(Step.entries.containsAll(listOf(Step.Language, Step.BeforeThat, Step.Google, Step.WelcomeBack, Step.CreateProfile)))
     }
 
+    @Test fun dividerAlphaNeverReversesAtTheEndsOfTheFade() {
+        assertEquals(0f, trackDividerAlpha(.62f), 0f)
+        assertEquals(1f, trackDividerAlpha(1f), 0f)
+        var previous = 0f
+        for (position in 0..100_000) {
+            val alpha = trackDividerAlpha(position / 100_000f)
+            assertTrue(alpha in previous..1f)
+            previous = alpha
+        }
+    }
+
     @Test fun trackRulesFollowArtworkInBothDirections() {
         assertEquals(1f, trackDividerAlpha(null), 0f)
         for (theme in listOf(Color.White, Color.Black)) for (extra in listOf(false,true)) {
@@ -31,9 +42,8 @@ class PremiumTest {
                 return opacity
             }
             val all = (0..2000).map(::at)
-            // Two smoothsteps can round one float apart just before full opacity.
             all.zipWithNext().forEachIndexed { index, (a, b) ->
-                assertTrue("offset $index: $a -> $b", b >= Math.nextDown(a) && b - a < .01f)
+                assertTrue("offset $index: $a -> $b", b >= a && b - a < .01f)
             }
             assertEquals(all.reversed(), (2000 downTo 0).map(::at))
             for (position in listOf(0, 1850, 345, 1200, 50, 2000)) assertEquals(all[position], at(position), 0f)
