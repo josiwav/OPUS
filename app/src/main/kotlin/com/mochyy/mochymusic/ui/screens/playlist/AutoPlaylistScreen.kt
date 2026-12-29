@@ -302,6 +302,7 @@ fun AutoPlaylistScreen(
     val emptyLiked = hasLikedCover && songs?.isEmpty() == true
 
     PlaylistDetailScaffold(
+        supportsImmersiveCover = true,
         presentation = if (isLiked) CollectionPresentation.Liked else CollectionPresentation.Existing,
         useLibraryHeaderBackdrop = true,
         sharedElementKey = "playlist-${viewModel.playlist}",

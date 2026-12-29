@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.constants.HomeStyle
+import com.mochyy.mochymusic.ui.player.immersiveSleeveFade
 import com.mochyy.mochymusic.constants.PlayerStyle
 import com.mochyy.mochymusic.constants.PlaylistStyle
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
@@ -139,6 +140,10 @@ internal fun PlaylistStylePreview(style: PlaylistStyle, coverRadius: Dp) {
 @Composable
 internal fun PlayerStylePreview(style: PlayerStyle) {
     when (style) {
+        PlayerStyle.IMMERSIVE -> Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().height(106.dp).immersiveSleeveFade().background(ArtFill))
+            NowPlayingBars()
+        }
         PlayerStyle.IPOD -> app.podium.guide.VintageStudioPreview(Modifier.fillMaxSize())
         // the video across the card with a line of lyrics over it and the pane's bar at the bottom right
         PlayerStyle.VIDEO -> Box(Modifier.fillMaxSize().background(ArtFill)) {

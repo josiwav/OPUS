@@ -184,6 +184,12 @@ internal fun OpusLyricsHeader(
     }
 }
 
+// Reserve the same footer, volume and transport space on the live page and in Studio.
+internal fun immersiveControlsInset(footer: Dp, volume: Boolean) =
+    footer + 48.dp + if (volume) 28.dp else 0.dp
+
+internal fun immersiveControlGap(height: Dp) = ((height - 510.dp) * 0.12f).coerceIn(8.dp, 54.dp)
+
 /** Geometry from PODIUM ModernPlayer, shared by the morphing art and the controls below it. */
 internal fun opusPortraitCover(
     width: Dp, height: Dp, statusTop: Dp, footer: Dp, fontScale: Float,

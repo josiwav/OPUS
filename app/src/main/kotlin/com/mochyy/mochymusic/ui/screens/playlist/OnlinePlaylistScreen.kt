@@ -149,6 +149,7 @@ fun OnlinePlaylistScreen(
     val featuredArtists = rememberFeaturedArtists(songs, { songs.flatMap { it.artists } }, id = { it.id }, name = { it.name })
 
     PlaylistDetailScaffold(
+        supportsImmersiveCover = true,
         presentation = CollectionPresentation.Playlist,
         fadeArtworkToSurface = true,
         sharedElementKey = "playlist-${viewModel.playlistId}",

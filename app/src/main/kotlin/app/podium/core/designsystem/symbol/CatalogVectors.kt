@@ -77,11 +77,12 @@ internal fun catalogVector(symbol: PodiumSymbol, filled: Boolean, weight: Int): 
                 "44.57 287.4v79.08A33.74 33.74 0 0 0 261.33 396a30.54 30.54 0 0 0 31.09-.39l188.87-113a31.27 31.27 0 0 0 0-53Z",
             )
         }
-        // shuffle.svg
-        PodiumSymbol.Shuffle, PodiumSymbol.ShuffleOn -> glyph(0.04807704f, -0.30769786f, -0.30772189f) {
-            ink("m400 304 48 48-48 48M400 112l48 48-48 48M64 352h85.19a80 80 0 0 0 66.56-35.62L256 256", width = 32f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            ink("M64 160h85.19a80 80 0 0 1 66.56 35.62l80.5 120.76A80 80 0 0 0 362.81 352H416M416 160h-53.19a80 80 0 0 0-66.56 35.62L288 208", width = 32f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        }
+        // BitChordIcons.Shuffle (TeamBitChord/BitChord 7709344, GPL-3.0), exact 24dp geometry.
+        PodiumSymbol.Shuffle, PodiumSymbol.ShuffleOn -> builder.addPath(
+            pathData = PathParser().parsePathString("M3.4,7.4L7,7.4L16.6,16.6L20.6,16.6M18.1,14.1L20.6,16.6L18.1,19.1M3.4,16.6L7,16.6L9.8,13.9M13.9,10.1L16.6,7.4L20.6,7.4M18.1,4.9L20.6,7.4L18.1,9.9").toNodes(),
+            stroke = mask, strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        )
         // repeat.svg
         PodiumSymbol.Repeat -> glyph(0.90909091f, 1.09090909f, 1.09090909f) {
             ink("m17 2 4 4-4 4", width = 2f, cap = StrokeCap.Round, join = StrokeJoin.Round)

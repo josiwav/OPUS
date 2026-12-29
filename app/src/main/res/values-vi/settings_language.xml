@@ -163,4 +163,10 @@
     <string name="customise_swipe_down_anywhere_desc">Nếu tắt, chỉ vuốt được từ đầu trình phát và ảnh bìa</string>
     <string name="customise_swipe_up_follows">Mở theo ngón tay bạn</string>
     <string name="customise_swipe_up_follows_desc">Vuốt lên trình phát mini sẽ kéo trình phát theo bạn, và nó mở nhanh bằng tốc độ bạn vuốt</string>
+    <string name="opus_collection_covers">Ảnh bìa bộ sưu tập toàn màn hình</string>
+    <string name="opus_collection_covers_desc">Mở rộng ảnh bìa đến các cạnh và giữ nguyên màu sắc khi cuộn.</string>
+    <string name="opus_surround_note">Âm thanh vòm cho tai nghe. Atmos cần bài hát và thiết bị tương thích.</string>
+    <string name="opus_limit_metered">Chất lượng tối đa · mạng có giới hạn</string>
+    <string name="opus_limit_unmetered">Chất lượng tối đa · mạng không giới hạn</string>
+    <string name="opus_limit_note">Âm thanh không mất dữ liệu tùy thuộc vào nguồn. YouTube Music dùng âm thanh nén có mất dữ liệu.</string>
 </resources>

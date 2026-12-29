@@ -238,4 +238,10 @@
     <string name="settings_floating_lyrics">Letras flotantes</string>
     <string name="settings_floating_lyrics_desc">Mantener la línea que se canta en una burbuja flotante sobre otras apps</string>
     <string name="settings_floating_lyrics_detail">Toca la portada para reproducir y pausar, o mantenla presionada para abrir Opus. Arrástrala a un borde o al icono de cerrar.</string>
+    <string name="opus_collection_covers">Portadas de colecciones a pantalla completa</string>
+    <string name="opus_collection_covers_desc">Extiende la portada hasta los bordes y conserva sus colores al desplazarte.</string>
+    <string name="opus_surround_note">Sonido envolvente para auriculares. Atmos requiere una pista y un dispositivo compatibles.</string>
+    <string name="opus_limit_metered">Calidad máxima · red con límite de datos</string>
+    <string name="opus_limit_unmetered">Calidad máxima · red sin límite de datos</string>
+    <string name="opus_limit_note">El audio sin pérdida depende de la fuente. YouTube Music ofrece audio con pérdida.</string>
 </resources>

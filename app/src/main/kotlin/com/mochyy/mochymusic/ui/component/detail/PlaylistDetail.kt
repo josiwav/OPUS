@@ -132,6 +132,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import com.mochyy.mochymusic.ui.player.immersiveSleeveFade
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.Constraints
@@ -314,6 +315,7 @@ fun <A> rememberFeaturedArtists(
 }
 
 // passes the scaffold's cover composable down to PlaylistHeader when classic or minimal style draws a framed cover
+private val LocalImmersiveSleeve = staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
 private val LocalOpusCollection = staticCompositionLocalOf { false }
 private val LocalCollectionCoverVisible = staticCompositionLocalOf { false }
 
@@ -381,6 +383,8 @@ fun PlaylistDetailScaffold(
     topBarTrailing: (@Composable () -> Unit)? = null,
     topBarTrailingWidth: Dp = 0.dp,
     presentation: CollectionPresentation = CollectionPresentation.Existing,
+    supportsImmersiveCover: Boolean = false,
+    immersiveArtworkUrl: String? = null,
     content: LazyListScope.() -> Unit,
 ) {
     // A bar that replaces the top bar (the list's own song search) sits over the list rather than
@@ -418,6 +422,13 @@ fun PlaylistDetailScaffold(
     androidx.compose.runtime.SideEffect { if (resolvedCover != null) lastCover = resolvedCover }
     val coverUrl = resolvedCover ?: lastCover
     val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
+    val (fullCovers) = rememberPreference(com.mochyy.mochymusic.constants.ImmersiveCollectionsKey, false)
+    val image = immersiveArtworkUrl ?: headerArtworkUrl ?: coverUrl
+    val immersive = supportsImmersiveCover && fullCovers && !coverFillsViewport
+    var unavailable by remember(image, immersive) { mutableStateOf(false) }
+    val hasSleeve = immersive && (cover != null || (!image.isNullOrBlank() && !unavailable))
+    val config = LocalConfiguration.current
+    val sleeveHeight = minOf(config.screenWidthDp.dp, config.screenHeightDp.dp * 0.62f)
     val opusCollection = showCover && !roundCapsule && collectionTitle != null && playlistStyle == PlaylistStyle.FLOW
     val effectiveShowCover = showCover && !opusCollection && (roundCapsule || playlistStyle == PlaylistStyle.FLOW)
     val effectiveRoundCapsule = roundCapsule || (showCover && playlistStyle == PlaylistStyle.MINIMAL)
@@ -452,13 +463,14 @@ fun PlaylistDetailScaffold(
     val coverHeight = playlistCoverHeight()
     val classicHeaderHeight = playlistClassicHeaderHeight(presentation)
     val effectiveHeaderHeight = when {
+        hasSleeve -> sleeveHeight
         headerHeight != null -> headerHeight
         classicBackdrop || opusCollection || (showCover && collectionTitle != null && playlistStyle == PlaylistStyle.MINIMAL) -> classicHeaderHeight
         !effectiveShowCover -> playlistCompactHeaderHeight()
         else -> coverHeight
     }
     val topBarHeight = collectionTopBarHeight()
-    val albumHeaderInset = if (isAlbum && !searchBarUp) topBarHeight else 0.dp
+    val albumHeaderInset = if (isAlbum && !searchBarUp && !hasSleeve) topBarHeight else 0.dp
     val titleRevealPx = with(LocalDensity.current) { topBarHeight.toPx() }
     var titleBottomPx by remember(collectionTitle, searchBarUp) { mutableStateOf<Float?>(null) }
     val showAlbumBarTitle = isAlbum && (lazyListState.firstVisibleItemIndex > 0 ||
@@ -509,7 +521,13 @@ fun PlaylistDetailScaffold(
     val hasArtworkBackground = fieldUrl != null || coverPalette != null
     val scrollIndex = headerArtworkUrl != null || presentation == CollectionPresentation.Songs
     val artworkScroll = if (!coverFillsViewport && (hasArtworkBackground || scrollIndex)) {
-        rememberArtistArtworkScroll(lazyListState, indexBackdrop?.top ?: vintageChrome ?: artworkBase.value, pageSurface)
+        val tone = indexBackdrop?.top ?: vintageChrome ?: artworkBase.value
+        if (immersive) {
+            // Keep the existing sampled field and contrast. Only the scroll-driven fade is disabled.
+            remember(tone, pageSurface) {
+                com.mochyy.mochymusic.ui.component.ArtistArtworkScroll(mutableStateOf(0f), tone, pageSurface)
+            }
+        } else rememberArtistArtworkScroll(lazyListState, tone, pageSurface)
     } else null
     val background = artworkScroll?.background ?: artworkBase
     val darkStatusSurface by remember(background) { derivedStateOf { background.value.luminance() < 0.18f } }
@@ -577,6 +595,34 @@ fun PlaylistDetailScaffold(
         return
     }
 
+    // Like BitChord DetailScreen, the image belongs to the first list item. No extra
+    // lazy row, so selection, fast scroll, track indices and scroll restoration stay intact.
+    val sleeve: (@Composable () -> Unit)? = if (!hasSleeve) null else {
+        {
+            Box(
+                Modifier.fillMaxWidth().layout { measurable, constraints ->
+                    val art = measurable.measure(constraints)
+                    layout(art.width, (art.height - 44.dp.roundToPx()).coerceAtLeast(0)) { art.place(0, 0) }
+                }.height(sleeveHeight).immersiveSleeveFade(),
+            ) {
+                when {
+                    presentation == CollectionPresentation.Liked -> com.mochyy.mochymusic.ui.component.LikedCover(Modifier.fillMaxSize())
+                    cover != null -> cover(Modifier.fillMaxSize())
+                    else -> AsyncImage(
+                        model = image?.resize(1080, 1080),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                        onError = { unavailable = true },
+                    )
+                }
+                val shade = if ((artworkText ?: OpusForeground).luminance() > 0.5f) Color.Black else Color.White
+                Spacer(Modifier.matchParentSize().background(Brush.verticalGradient(
+                    0f to shade.copy(alpha = 0.42f), 0.26f to Color.Transparent, 0.7f to Color.Transparent, 1f to shade.copy(alpha = 0.52f),
+                )))
+            }
+        }
+    }
     val surfaceColor = pageSurface
     val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
@@ -584,6 +630,7 @@ fun PlaylistDetailScaffold(
     DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkStatusSurface))
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
+        LocalImmersiveSleeve provides sleeve,
         LocalPlaylistFramedCover provides framedCover,
         LocalCollectionInterpolatesForeground provides interpolateForeground,
         LocalOpusCollection provides opusCollection,
@@ -617,7 +664,7 @@ fun PlaylistDetailScaffold(
             }
             if (coverFillsViewport && cover != null) {
                 cover(Modifier.matchParentSize())
-            } else if (effectiveShowCover) {
+            } else if (effectiveShowCover && !hasSleeve) {
                 PlaylistCoverBackdrop(
                     coverUrl = coverUrl,
                     cover = cover,
@@ -627,7 +674,7 @@ fun PlaylistDetailScaffold(
                     bottomColor = surfaceColor.takeUnless { darkTheme },
                     continuousFade = fadeArtworkToSurface,
                 )
-            } else if (classicBackdrop) {
+            } else if (classicBackdrop && !hasSleeve) {
                 PlaylistClassicBackdrop(
                     coverUrl = coverUrl,
                     cover = cover,
@@ -1303,8 +1350,9 @@ fun PlaylistHeader(
         (shuffleSelected ?: (LocalPlayerConnection.current?.shuffleModeEnabled?.collectAsState()?.value == true))
     // on its side the cover is already at the left, so the block heads the songs without a band or a framed cover of its own
     val sideBySide = LocalPlaylistSideBySide.current
-    val useMinimal = compact || (!sideBySide && playlistStyle == PlaylistStyle.MINIMAL)
-    val opusCollection = LocalOpusCollection.current && !sideBySide && !compact
+    val sleeve = LocalImmersiveSleeve.current
+    val useMinimal = sleeve == null && (compact || (!sideBySide && playlistStyle == PlaylistStyle.MINIMAL))
+    val opusCollection = sleeve != null || (LocalOpusCollection.current && !sideBySide && !compact)
     val useClassic = !sideBySide && !compact && (opusCollection || playlistStyle == PlaylistStyle.CLASSIC ||
         (LocalCollectionCoverVisible.current && playlistStyle == PlaylistStyle.MINIMAL))
 
@@ -1317,7 +1365,7 @@ fun PlaylistHeader(
                 bottom = 14.dp,
             )
         ) {
-            if (useClassic && framedCover != null) {
+            if (sleeve == null && useClassic && framedCover != null) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -1474,6 +1522,11 @@ fun PlaylistHeader(
     if (sideBySide) {
         // the list already starts under the back button on its side, so the block needs no gap above it
         Column(modifier = modifier.fillMaxWidth()) { body() }
+    } else if (sleeve != null) {
+        Column(modifier = modifier.fillMaxWidth()) {
+            sleeve()
+            body()
+        }
     } else if (useMinimal || useClassic) {
         Column(
             modifier = modifier

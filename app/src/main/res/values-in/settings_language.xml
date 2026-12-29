@@ -101,4 +101,10 @@
     <string name="customise_player_gestures_desc">Cara pemutar yang terbuka menanggapi geseran</string>
     <string name="customise_swipe_down_anywhere">Geser ke bawah di mana saja untuk menutup</string>
     <string name="customise_swipe_down_anywhere_desc">Kalau mati, hanya dari bagian atas pemutar dan sampulnya</string>
+    <string name="opus_collection_covers">Sampul koleksi layar penuh</string>
+    <string name="opus_collection_covers_desc">Perluas sampul hingga ke tepi dan pertahankan warnanya saat menggulir.</string>
+    <string name="opus_surround_note">Suara surround untuk headphone. Atmos memerlukan lagu dan perangkat yang kompatibel.</string>
+    <string name="opus_limit_metered">Kualitas maksimum · jaringan berkuota</string>
+    <string name="opus_limit_unmetered">Kualitas maksimum · jaringan tanpa kuota</string>
+    <string name="opus_limit_note">Audio lossless bergantung pada sumbernya. YouTube Music menggunakan audio lossy.</string>
 </resources>

@@ -38,6 +38,9 @@ import com.mochyy.mochymusic.constants.DefaultPlayerCoverStyle
 import com.mochyy.mochymusic.constants.PlayerBackgroundStyle
 import com.mochyy.mochymusic.constants.PlayerBottomBarStyle
 import com.mochyy.mochymusic.constants.PlayerCoverStyle
+import com.mochyy.mochymusic.ui.player.immersiveSleeveFade
+import com.mochyy.mochymusic.ui.player.immersiveControlGap
+import com.mochyy.mochymusic.ui.player.immersiveControlsInset
 import com.mochyy.mochymusic.constants.PlayerCoverStyleKey
 import com.mochyy.mochymusic.constants.FlagshipBackgroundStyleKey
 import com.mochyy.mochymusic.constants.FlagshipBottomBarStyleKey
@@ -132,15 +135,25 @@ private fun Modifier.bottomEdgeFade(): Modifier = this
 internal val OpusFooterActions = listOf(PlayerMenuAction.LYRICS, PlayerMenuAction.OUTPUT, PlayerMenuAction.QUEUE)
 
 @Composable
-internal fun OpusStudioPreview(modifier: Modifier = Modifier) {
+internal fun OpusStudioPreview(modifier: Modifier = Modifier, immersive: Boolean = false) {
     val connection = LocalPlayerConnection.current ?: return
     val track by connection.uiState.trackInfo.collectAsState()
     val transport by connection.uiState.transportState.collectAsState()
     val queue by connection.uiState.queueState.collectAsState()
-    val coverStyle by rememberEnumPreference(PlayerCoverStyleKey, DefaultPlayerCoverStyle)
-    val backgroundStyle by rememberEnumPreference(FlagshipBackgroundStyleKey, PlayerBackgroundStyle.AMBIENT)
-    val barStyle by rememberEnumPreference(FlagshipBottomBarStyleKey, PlayerBottomBarStyle.STACK)
-    val transportLayout by rememberEnumPreference(FlagshipTransportLayoutKey, FlagshipTransportLayout.SHUFFLE_REPEAT)
+    val normalCover by rememberEnumPreference(PlayerCoverStyleKey, DefaultPlayerCoverStyle)
+    val coverStyle = if (immersive) PlayerCoverStyle.EDGE_TO_EDGE else normalCover
+    val backgroundStyle by rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveBackgroundKey else FlagshipBackgroundStyleKey,
+        PlayerBackgroundStyle.AMBIENT,
+    )
+    val barStyle by rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveBarKey else FlagshipBottomBarStyleKey,
+        if (immersive) PlayerBottomBarStyle.VOLUME else PlayerBottomBarStyle.STACK,
+    )
+    val transportLayout by rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveTransportKey else FlagshipTransportLayoutKey,
+        if (immersive) FlagshipTransportLayout.THREE else FlagshipTransportLayout.SHUFFLE_REPEAT,
+    )
     val statusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val fontScale = LocalDensity.current.fontScale
@@ -160,12 +173,14 @@ internal fun OpusStudioPreview(modifier: Modifier = Modifier) {
             height = maxHeight, animate = false, warp = false, modifier = Modifier.fillMaxSize(),
         )
         Box(Modifier.offset(cover.x, cover.y).size(cover.width, cover.height)) {
-            CoverArt(coverStyle, track, transport.isPlaying, queue.currentIndex, fadeBottom = coverStyle == PlayerCoverStyle.EDGE_TO_EDGE)
+            CoverArt(coverStyle, track, transport.isPlaying, queue.currentIndex,
+                modifier = if (immersive) Modifier.immersiveSleeveFade() else Modifier,
+                fadeBottom = !immersive && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE)
         }
         com.mochyy.mochymusic.ui.player.OpusNowPlayingChrome(onBack = {})
-        val belowControls = 48.dp + if (showVolume) flagshipBarFootprint() else navBottom + 8.dp
-        val offset = if (coverStyle == PlayerCoverStyle.EDGE_TO_EDGE) ControlsDrawShift else 0.dp
-        val transportGap = (maxHeight * 0.19f - 37.dp - belowControls +
+        val belowControls = if (immersive) immersiveControlsInset(footer, showVolume) else 48.dp + if (showVolume) flagshipBarFootprint() else navBottom + 8.dp
+        val offset = if (!immersive && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE) ControlsDrawShift else 0.dp
+        val transportGap = if (immersive) immersiveControlGap(maxHeight) else (maxHeight * 0.19f - 37.dp - belowControls +
             com.mochyy.mochymusic.ui.player.TransportGapAboveRow + offset) / 2f
         val metadataGap = ((maxHeight - statusTop - footer - 596.dp) * 0.15f).coerceIn(12.dp, 36.dp)
         Column(
@@ -179,10 +194,15 @@ internal fun OpusStudioPreview(modifier: Modifier = Modifier) {
                 Spacer(Modifier.height(metadataGap))
             } else Spacer(Modifier.height(20.dp))
             SongInfoRow(onSongMenu = {})
+            if (immersive) {
+                Spacer(Modifier.height(8.dp))
+                com.mochyy.mochymusic.ui.player.OpusPlaybackInfo(Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 16.dp))
+            }
             Spacer(Modifier.height(16.dp))
             Box(Modifier.offset(y = -SeekBarLift)) { PlayerProgressSlider(preferTimeRemaining = true) }
             Spacer(Modifier.height((transportGap - SeekBarLift - offset).coerceAtLeast(0.dp)))
-            FlagshipTransportRow(layout = transportLayout)
+            FlagshipTransportRow(layout = if (immersive && transportLayout == FlagshipTransportLayout.QUEUE_REPEAT)
+                FlagshipTransportLayout.SHUFFLE_REPEAT else transportLayout)
         }
         if (showVolume) {
             FlagshipBottomBar(

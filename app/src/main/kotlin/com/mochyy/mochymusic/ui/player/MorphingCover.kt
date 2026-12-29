@@ -452,6 +452,7 @@ fun MorphingCover(
     ambient: AmbientColors? = null,
     // the new flagship's cover frosts into the backdrop by itself, so nothing is mirrored under it
     frostedCover: Boolean = false,
+    immersiveCover: Boolean = false,
 ) {
     val playerConnection = LocalPlayerConnection.current
     val density = LocalDensity.current
@@ -1087,7 +1088,11 @@ fun MorphingCover(
                                     open * (1f - lyricsProgressProvider()).coerceIn(0f, 1f)
                                 }
                             } else null,
-                            bottomShare = if (frostedCover && coverBlur) FrostedEdgeFadeFraction else CoverEdgeFadeFraction,
+                            bottomShare = when {
+                                immersiveCover -> ImmersiveFadeShare
+                                frostedCover && coverBlur -> FrostedEdgeFadeFraction
+                                else -> CoverEdgeFadeFraction
+                            },
                         )
                 ) {
 
@@ -1743,6 +1748,12 @@ private object CoverFadeMask {
         canvas.restoreToCount(saved)
     }
 }
+
+// BitChord NowPlayingScreen and DetailScreen (7709344). The existing OPUS
+// mask already samples the same fifth-degree curve in sixteen intervals.
+private const val ImmersiveFadeShare = 0.42f
+internal fun Modifier.immersiveSleeveFade(): Modifier =
+    coverMorphFade(sides = NoCoverFade, bottom = { 1f }, bottomShare = ImmersiveFadeShare)
 
 private val NoCoverFade: () -> Float = { 0f }
 

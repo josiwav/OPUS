@@ -413,22 +413,36 @@ private fun PlayerSheet(
     }
     // the Turntable is the flagship around a record player, whatever cover the flagship is set to
     val isTurntable = playerStyle == com.mochyy.mochymusic.constants.PlayerStyle.TURNTABLE
-    val shownCoverStyle = if (isTurntable) PlayerCoverStyle.TURNTABLE else coverStyle
-    val controlsDrawShift = if (shownCoverStyle == PlayerCoverStyle.EDGE_TO_EDGE) ControlsDrawShift else 0.dp
+    val immersive = playerStyle == PlayerStyle.IMMERSIVE
+    val shownCoverStyle = when {
+        immersive -> PlayerCoverStyle.EDGE_TO_EDGE
+        isTurntable -> PlayerCoverStyle.TURNTABLE
+        else -> coverStyle
+    }
+    val controlsDrawShift = if (!immersive && shownCoverStyle == PlayerCoverStyle.EDGE_TO_EDGE) ControlsDrawShift else 0.dp
     // the flagship: its own buttons and bottom bar, the cover frosting into moving colours
-    val isFlagship = playerStyle == PlayerStyle.FLAGSHIP
+    val isFlagship = playerStyle.hasFullEditor
     // the flagship family's landscape layout draws the whole open player itself, the way the other styles do
     val landscapeFlagship = playerStyle.flagshipFamily && landscapeWindow
     val opusPortrait = isFlagship && !landscapeFlagship && !onTv
     // the flagship keeps its moving-colour background while the turntable uses the shared player background
     var turntableBackground by rememberEnumPreference(PlayerBackgroundStyleKey, PlayerBackgroundStyle.COVER_GRADIENT)
-    var flagshipBackground by rememberEnumPreference(FlagshipBackgroundStyleKey, PlayerBackgroundStyle.AMBIENT)
+    var flagshipBackground by rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveBackgroundKey else FlagshipBackgroundStyleKey,
+        PlayerBackgroundStyle.AMBIENT,
+    )
     val backgroundStyle = if (isFlagship) flagshipBackground else turntableBackground
-    var transportLayout by rememberEnumPreference(FlagshipTransportLayoutKey, FlagshipTransportLayout.SHUFFLE_REPEAT)
+    var transportLayout by rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveTransportKey else FlagshipTransportLayoutKey,
+        if (immersive) FlagshipTransportLayout.THREE else FlagshipTransportLayout.SHUFFLE_REPEAT,
+    )
     // the colours the flagship's backdrop and cover fade drift between
     val ambient = rememberAmbientColors()
     // what sits under the play buttons: the card deck or the volume bar
-    val (barStyle, onBarStyle) = rememberEnumPreference(FlagshipBottomBarStyleKey, PlayerBottomBarStyle.STACK)
+    val (barStyle, onBarStyle) = rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveBarKey else FlagshipBottomBarStyleKey,
+        if (immersive) PlayerBottomBarStyle.VOLUME else PlayerBottomBarStyle.STACK,
+    )
     val cardLook = FlagshipCardLook
     StudioCameraEffect(studio, studioCapture, studioPieces, barStyle)
     // while the bar is edited both its styles are built, each lifted off the player for the editor
@@ -1116,6 +1130,7 @@ private fun PlayerSheet(
                     onVideoShowingChange = { videoShowing = it },
                     ambient = if (isFlagship || backgroundStyle == PlayerBackgroundStyle.AMBIENT) ambient else null,
                     frostedCover = isFlagship,
+                    immersiveCover = immersive,
                 )
             },
             onDismiss = {
@@ -1581,12 +1596,12 @@ private fun PlayerSheet(
             // volume bar reads its size as if it were showing, which stays put through all that.)
             val showOpusActions = opusPortrait
             val opusActionsHeight = if (showOpusActions) 48.dp else 0.dp
-            val belowControls = opusActionsHeight + when {
+            val belowControls = if (immersive) immersiveControlsInset(opusFooter, showVolumeBar) else opusActionsHeight + when {
                 showVolumeBar -> flagshipBarFootprint()
                 showDeck -> PlayerDeckHeight
                 else -> WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
             }
-            val transportGap = (screenHeight * 0.19f - 37.dp - belowControls + TransportGapAboveRow + controlsDrawShift) / 2f
+            val transportGap = if (immersive) immersiveControlGap(screenHeight) else (screenHeight * 0.19f - 37.dp - belowControls + TransportGapAboveRow + controlsDrawShift) / 2f
             // What's left of the gap above once the bar's own lift and the draw shift are counted.
             val transportSpacer = (transportGap - SeekBarLift - controlsDrawShift).coerceAtLeast(0.dp)
             // the buttons sit halfway between the seek bar and the bottom part: once the spacer above runs out they'd sit low, so they're lifted by half the difference
@@ -1735,6 +1750,14 @@ private fun PlayerSheet(
                         )
                     }
 
+                    if (immersive) {
+                        Spacer(Modifier.height(8.dp))
+                        OpusPlaybackInfo(
+                            Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 16.dp),
+                            onQueue = { transition.open(PlayerPage.QUEUE) },
+                            onEqualizer = openEqualizer,
+                        )
+                    }
                     Spacer(modifier = Modifier.height(if (flowCover != null) 4.dp else 16.dp))
 
                     // Chevron + like live here while the lyrics are up: the song info row they
@@ -2262,9 +2285,9 @@ private fun PlayerSheet(
                 parts = studioParts,
                 glassState = morphingGlassState,
                 capture = studioCapture,
-                coverStyles = coverStyles,
-                coverStyle = coverStyle,
-                onCoverStyle = { coverStyle = it },
+                coverStyles = if (immersive) listOf(PlayerCoverStyle.EDGE_TO_EDGE) else coverStyles,
+                coverStyle = shownCoverStyle,
+                onCoverStyle = { if (!immersive) coverStyle = it },
                 backgroundStyles = backgroundStyles,
                 backgroundStyle = backgroundStyle,
                 onBackgroundStyle = { if (isFlagship) flagshipBackground = it else turntableBackground = it },
