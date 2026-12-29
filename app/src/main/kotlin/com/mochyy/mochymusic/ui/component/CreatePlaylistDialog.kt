@@ -5,18 +5,13 @@ package com.mochyy.mochymusic.ui.component
 import android.widget.Toast
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.InnerTubeCookieKey
@@ -26,7 +21,6 @@ import com.mochyy.mochymusic.db.insertSelectedTracks
 import com.mochyy.mochymusic.extensions.isSyncEnabled
 import com.mochyy.mochymusic.playlistcover.CoverChoice
 import com.mochyy.mochymusic.playlistcover.PlaylistCovers
-import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.music.innertube.YouTube
 import java.time.LocalDateTime
@@ -57,7 +51,7 @@ fun CreatePlaylistDialog(
 
     // Decided up front so the cover's file, its seeded colours and the playlist all agree on it.
     val playlistId = rememberSaveable { PlaylistEntity.generatePlaylistId() }
-    val form = rememberSaveable(saver = PlaylistFormState.creationSaver) {
+    val form = rememberSaveable(saver = PlaylistFormState.saver) {
         PlaylistFormState(initialTextFieldValue.orEmpty(), "").apply { choice = CoverChoice.Disc() }
     }
     LaunchedEffect(allowSyncing, syncNewPlaylists, isSignedIn) {
@@ -73,6 +67,16 @@ fun CreatePlaylistDialog(
         form.busy = true
         scope.launch(Dispatchers.IO) {
             try {
+                val choice = form.choice ?: CoverChoice.Disc()
+                val cover = PlaylistCovers.create(
+                    context = appContext,
+                    playlistId = playlistId,
+                    title = name,
+                    choice = choice,
+                    topSongId = topSongId,
+                    artworkUrl = topSongArtworkUrl,
+                ) ?: error("Could not read playlist artwork")
+
                 val browseId = when {
                     form.sync && isSignedIn ->
                         // a failed YouTube create still leaves the user a local playlist
@@ -84,16 +88,6 @@ fun CreatePlaylistDialog(
                     }
                     else -> null
                 }
-
-                val choice = form.choice ?: CoverChoice.Disc()
-                val cover = PlaylistCovers.create(
-                    context = appContext,
-                    playlistId = playlistId,
-                    title = name,
-                    choice = choice,
-                    topSongId = topSongId,
-                    artworkUrl = topSongArtworkUrl,
-                )
 
                 val playlist = PlaylistEntity(
                     id = playlistId,
@@ -126,48 +120,33 @@ fun CreatePlaylistDialog(
         }
     }
 
-    var page by rememberSaveable { mutableStateOf(CreationPage.Name) }
-    val back: () -> Unit = {
-        if (!form.busy) when (page) {
-            CreationPage.Name -> onDismiss()
-            CreationPage.Discs -> page = CreationPage.Name
-            CreationPage.Custom -> page = CreationPage.Discs
-        }
-    }
-    Dialog(
-        onDismissRequest = back,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
-        CompositionLocalProvider(LocalArtworkForeground provides null) {
-            val syncOption: (@Composable ColumnScope.() -> Unit)? = if (allowSyncing && (!compact || isSignedIn)) {
-                {
-                    val ctx = LocalContext.current
-                    SheetOptionRow(
-                        title = stringResource(R.string.sync_playlist),
-                        subtitle = stringResource(R.string.allows_for_sync_witch_youtube),
-                        leading = { SheetIcon(R.drawable.sync) },
-                        trailing = { AppSwitch(checked = form.sync, onCheckedChange = null) },
-                        enabled = !form.busy,
-                        onClick = {
-                            if (form.sync) {
-                                form.sync = false
-                            } else if (!isSignedIn) {
-                                Toast.makeText(ctx, ctx.getString(R.string.not_logged_in_youtube), Toast.LENGTH_SHORT).show()
-                            } else if (!ctx.isSyncEnabled()) {
-                                Toast.makeText(ctx, ctx.getString(R.string.sync_disabled), Toast.LENGTH_SHORT).show()
-                            } else {
-                                form.sync = true
-                            }
-                        },
-                    )
-                }
-            } else {
-                null
-            }
-            PlaylistCreation(
-                form, playlistId, topSongArtworkUrl, page,
-                navigate = { page = it }, onBack = back, onCreate = create, extra = syncOption,
+    val syncOption: (@Composable ColumnScope.() -> Unit)? = if (allowSyncing && (!compact || isSignedIn)) {
+        {
+            val ctx = LocalContext.current
+            SheetOptionRow(
+                title = stringResource(R.string.sync_playlist),
+                subtitle = stringResource(R.string.allows_for_sync_witch_youtube),
+                leading = { SheetIcon(R.drawable.sync) },
+                trailing = { AppSwitch(checked = form.sync, onCheckedChange = null) },
+                enabled = !form.busy,
+                onClick = {
+                    if (form.sync) {
+                        form.sync = false
+                    } else if (!isSignedIn) {
+                        Toast.makeText(ctx, ctx.getString(R.string.not_logged_in_youtube), Toast.LENGTH_SHORT).show()
+                    } else if (!ctx.isSyncEnabled()) {
+                        Toast.makeText(ctx, ctx.getString(R.string.sync_disabled), Toast.LENGTH_SHORT).show()
+                    } else {
+                        form.sync = true
+                    }
+                },
             )
         }
+    } else {
+        null
     }
+    PlaylistFormDialog(
+        form = form, seed = playlistId, artworkUrl = topSongArtworkUrl,
+        onDismiss = onDismiss, onSubmit = create, extra = syncOption,
+    )
 }

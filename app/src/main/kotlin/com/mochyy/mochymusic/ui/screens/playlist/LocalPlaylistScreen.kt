@@ -128,7 +128,7 @@ import com.mochyy.mochymusic.ui.component.DraggableScrollbar
 import com.mochyy.mochymusic.ui.component.EmptyPlaceholder
 import com.mochyy.mochymusic.playlistcover.PlaylistCoverStore
 import com.mochyy.mochymusic.ui.component.LocalMenuState
-import com.mochyy.mochymusic.ui.component.showEditPlaylistSheet
+import com.mochyy.mochymusic.ui.component.EditPlaylistDialog
 import com.mochyy.mochymusic.ui.component.SongSwipeBox
 import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.ui.component.librarySwipeAction
@@ -469,6 +469,20 @@ fun LocalPlaylistScreen(
         database.query { insert(PlaylistEvent(playlistId = current.id, timestamp = LocalDateTime.now())) }
     }
 
+    var editingPlaylist by rememberSaveable(viewModel.playlistId) { mutableStateOf(false) }
+    if (editingPlaylist) {
+        playlist?.let { current ->
+            val top = songs.minWithOrNull(compareBy({ it.map.position }, { it.map.id }))?.song
+            EditPlaylistDialog(
+                playlist = current,
+                topSongId = top?.id,
+                topSongArtworkUrl = top?.song?.thumbnailUrl,
+                onDismiss = { editingPlaylist = false },
+                onSaved = { editingPlaylist = false; menuState.dismiss() },
+            )
+        }
+    }
+
     val openPlaylistMenu: (() -> Unit)? = playlist?.let { currentPlaylist ->
         {
             menuState.show {
@@ -477,17 +491,7 @@ fun LocalPlaylistScreen(
                     songs = songs,
                     context = context,
                     downloadState = downloadState,
-                    // Over the menu, not instead of it: Done comes back to it.
-                    onEdit = {
-                        val top = songs.minWithOrNull(compareBy({ it.map.position }, { it.map.id }))?.song
-                        menuState.showEditPlaylistSheet(
-                            playlist = currentPlaylist.playlist,
-                            database = database,
-                            context = context,
-                            topSongId = top?.id,
-                            topSongArtworkUrl = top?.song?.thumbnailUrl,
-                        )
-                    },
+                    onEdit = { editingPlaylist = true },
                     onSync = {
                         coroutineScope.launch(Dispatchers.IO) {
                             val playlistPage = YouTube.playlist(currentPlaylist.playlist.browseId!!)

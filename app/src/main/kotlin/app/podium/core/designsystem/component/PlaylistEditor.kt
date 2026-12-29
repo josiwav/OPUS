@@ -208,9 +208,7 @@ private fun playlistCoverLabel(key: String): String = if (key == PlaylistCovers.
 
 @Composable
 internal fun PlaylistCoverPicker(selectedKey: String?, onClose: () -> Unit, onSelect: (String) -> Unit) {
-    val keys = if (selectedKey != null && selectedKey !in PlaylistCovers.keys) {
-        PlaylistCovers.keys + selectedKey
-    } else PlaylistCovers.keys
+    val keys = PlaylistCovers.keys
     val colors = PodiumTheme.colors
     val initial = keys.indexOf(selectedKey).coerceAtLeast(0)
     val scroll = rememberLazyGridState(initialFirstVisibleItemIndex = initial)
@@ -254,7 +252,7 @@ internal fun PlaylistCoverPicker(selectedKey: String?, onClose: () -> Unit, onSe
             if (selectedKey != null) ArtworkImage(PlaylistCovers.uri(selectedKey), 38.dp, playlistCoverLabel(selectedKey))
         }
         LazyVerticalGrid(
-            columns = GridCells.Fixed(5),
+            columns = GridCells.Fixed(PlaylistCovers.COLUMNS),
             state = scroll,
             modifier = Modifier.weight(1f).fillMaxWidth().testTag("playlist-cover-grid"),
             contentPadding = PaddingValues(top = Spacing.s, bottom = Spacing.m),

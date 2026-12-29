@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.component
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,35 +39,79 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import app.podium.core.designsystem.i18n.AppLanguage
 import app.podium.core.model.PlaylistCovers
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.playlistcover.CoverChoice
+import com.mochyy.mochymusic.playlistcover.PlaylistCoverStore
 import com.mochyy.mochymusic.playlistcover.PlaylistCoverStyle
 import com.mochyy.mochymusic.ui.theme.*
 
-internal enum class CreationPage { Name, Discs, Custom }
+internal enum class PlaylistPage { Name, Discs, Custom }
 
 @Composable
-internal fun PlaylistCreation(
+internal fun PlaylistFormDialog(
     form: PlaylistFormState,
     seed: String,
     artworkUrl: String?,
-    page: CreationPage,
-    navigate: (CreationPage) -> Unit,
+    onDismiss: () -> Unit,
+    onSubmit: () -> Unit,
+    editing: Boolean = false,
+    currentCover: String? = null,
+    extra: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    var page by rememberSaveable { mutableStateOf(PlaylistPage.Name) }
+    val back: () -> Unit = {
+        if (!form.busy) when (page) {
+            PlaylistPage.Name -> onDismiss()
+            PlaylistPage.Discs -> page = PlaylistPage.Name
+            PlaylistPage.Custom -> page = PlaylistPage.Discs
+        }
+    }
+    Dialog(
+        onDismissRequest = back,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        CompositionLocalProvider(LocalArtworkForeground provides null) {
+            PlaylistFormContent(
+                form, seed, artworkUrl, page, navigate = { page = it }, onBack = back,
+                onSubmit = onSubmit, editing = editing, currentCover = currentCover, extra = extra,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun PlaylistFormContent(
+    form: PlaylistFormState,
+    seed: String,
+    artworkUrl: String?,
+    page: PlaylistPage,
+    navigate: (PlaylistPage) -> Unit,
     onBack: () -> Unit,
-    onCreate: () -> Unit,
+    onSubmit: () -> Unit,
+    editing: Boolean,
+    currentCover: String?,
     extra: (@Composable ColumnScope.() -> Unit)?,
 ) {
-    val naming = page == CreationPage.Name
+    val naming = page == PlaylistPage.Name
     val coverTitle = form.name.ifBlank { stringResource(R.string.pc_playlist_default_title) }
-    val selected = (form.choice as? CoverChoice.Disc)?.key
+    val selected = if (form.choice == null) PlaylistCovers.keyFromAsset(currentCover)
+        else (form.choice as? CoverChoice.Disc)?.key
     val colors = MaterialTheme.colorScheme
     val locale = LocalConfiguration.current.locales[0]
     val language = remember(locale) { AppLanguage.restore(locale.toLanguageTag()) }
     val focus = LocalFocusManager.current
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(form.description.isNotEmpty()) }
+    val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            form.choice = CoverChoice.Picked(uri)
+            navigate(PlaylistPage.Name)
+        }
+    }
     Box(Modifier.fillMaxSize().background(OpusBackground).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 16.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -78,15 +125,20 @@ internal fun PlaylistCreation(
                     }
                 }
                 Text(
-                    stringResource(if (naming) R.string.opus_new_playlist else R.string.opus_choose_playlist_cover),
+                    when {
+                        !naming -> stringResource(R.string.opus_choose_playlist_cover)
+                        editing && language.isSpanish -> language.text("Edit playlist")
+                        editing -> stringResource(R.string.edit_playlist)
+                        else -> stringResource(R.string.opus_new_playlist)
+                    },
                     Modifier.weight(1f).padding(end = 8.dp),
                     color = OpusForeground, fontWeight = FontWeight.Bold,
                     fontSize = if (naming) 32.sp else 20.sp, lineHeight = if (naming) 36.sp else 24.sp,
                 )
-                if (page == CreationPage.Discs) PlaylistFormCover(form.choice, coverTitle, seed, artworkUrl)
+                if (page == PlaylistPage.Discs) PlaylistFormCover(form.choice, coverTitle, seed, artworkUrl, currentCover)
             }
             when (page) {
-                CreationPage.Name -> Column(
+                PlaylistPage.Name -> Column(
                     Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -106,18 +158,21 @@ internal fun PlaylistCreation(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                             .clickable(!form.busy, role = Role.Button) {
                                 focus.clearFocus()
-                                navigate(CreationPage.Discs)
+                                navigate(PlaylistPage.Discs)
                             }.padding(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        PlaylistFormCover(form.choice, coverTitle, seed, artworkUrl)
+                        PlaylistFormCover(form.choice, coverTitle, seed, artworkUrl, currentCover)
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.opus_choose_playlist_cover), color = OpusForeground,
                                 fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                             Text(
-                                if (selected == null) stringResource(R.string.song_edit_cover_custom)
-                                else discLabel(selected, language),
+                                when {
+                                    selected != null && selected in PlaylistCovers.keys -> discLabel(selected, language)
+                                    form.choice == null -> stringResource(R.string.song_edit_cover_current)
+                                    else -> stringResource(R.string.song_edit_cover_custom)
+                                },
                                 color = OpusSecondaryForeground, fontSize = 14.sp,
                             )
                         }
@@ -135,7 +190,7 @@ internal fun PlaylistCreation(
                         )
                     }
                     Button(
-                        onClick = onCreate, enabled = form.name.isNotBlank() && !form.busy,
+                        onClick = onSubmit, enabled = form.name.isNotBlank() && !form.busy,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = OpusAccent, contentColor = colors.onPrimary,
@@ -144,7 +199,9 @@ internal fun PlaylistCreation(
                         ),
                     ) {
                         Text(when {
-                            form.busy -> stringResource(R.string.pc_creating)
+                            form.busy -> stringResource(if (editing) R.string.pc_saving else R.string.pc_creating)
+                            editing && language.isSpanish -> language.text("Save playlist")
+                            editing -> stringResource(R.string.save)
                             language.isSpanish -> language.text("Create playlist")
                             else -> stringResource(R.string.pc_create_playlist)
                         }, fontWeight = FontWeight.Bold, fontSize = 17.sp)
@@ -155,9 +212,9 @@ internal fun PlaylistCreation(
                         }
                     }
                 }
-                CreationPage.Discs -> {
+                PlaylistPage.Discs -> {
                     LazyVerticalGrid(
-                        columns = GridCells.Fixed(5),
+                        columns = GridCells.Fixed(PlaylistCovers.COLUMNS),
                         modifier = Modifier.weight(1f, fill = false),
                         contentPadding = PaddingValues(vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -172,7 +229,7 @@ internal fun PlaylistCreation(
                                     .border(if (active) 2.dp else 1.dp, if (active) OpusAccent else OpusDivider, shape)
                                     .selectable(active, role = Role.RadioButton) {
                                         form.choice = CoverChoice.Disc(key)
-                                        navigate(CreationPage.Name)
+                                        navigate(PlaylistPage.Name)
                                     }
                                     .semantics { contentDescription = label }
                                     .padding(5.dp),
@@ -188,25 +245,37 @@ internal fun PlaylistCreation(
                             }
                         }
                     }
-                    TextButton({ navigate(CreationPage.Custom) }, Modifier.align(Alignment.CenterHorizontally)) {
-                        Text(stringResource(R.string.more_options), color = OpusForeground)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(painterResource(R.drawable.podium_image), null, Modifier.size(20.dp), tint = OpusForeground)
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.song_edit_cover_pick), color = OpusForeground)
+                        }
+                        TextButton({ navigate(PlaylistPage.Custom) }, Modifier.weight(1f)) {
+                            Text(stringResource(R.string.more_options), color = OpusForeground)
+                        }
                     }
                 }
-                CreationPage.Custom -> Column(Modifier.verticalScroll(rememberScrollState())) {
+                PlaylistPage.Custom -> Column(Modifier.verticalScroll(rememberScrollState())) {
                     val image = (form.choice as? CoverChoice.Picked)?.uri
-                    val style = (form.choice as? CoverChoice.Generated)?.style ?: PlaylistCoverStyle.GRADIENT_TOP
+                    val original = currentCover.takeIf { form.choice == null }
+                    val style = (form.choice as? CoverChoice.Generated)?.style
+                        ?: PlaylistCoverStore.parse(original)?.style ?: PlaylistCoverStyle.GRADIENT_TOP
                     var draft by remember { mutableStateOf<CoverChoice?>(null) }
                     PlaylistCoverCarousel(
                         title = coverTitle, seed = seed, artworkUrl = artworkUrl,
                         startPage = if (image != null) PlaylistCoverStyle.entries.size else style.ordinal,
-                        existingImage = null, keepAllowed = false, initialImage = image,
+                        existingImage = original, keepAllowed = false, initialImage = image,
                         onChoice = { draft = it },
                     )
                     Spacer(Modifier.height(16.dp))
                     SheetPillButton(stringResource(R.string.lib_picker_done), enabled = draft != null, onClick = {
                         draft?.let {
                             form.choice = it
-                            navigate(CreationPage.Name)
+                            navigate(PlaylistPage.Name)
                         }
                     })
                 }

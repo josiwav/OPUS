@@ -280,6 +280,7 @@ internal object UiCatalog {
         "%d songs loaded" to "%d canciones cargadas",
         "Duration unavailable" to "Duración no disponible",
         "%s partial" to "%s de duración parcial",
+        "Edit playlist" to "Editar playlist",
         "Save playlist" to "Guardar playlist",
         "Choose cover" to "Elegir portada",
         "Default cover" to "Portada predeterminada",

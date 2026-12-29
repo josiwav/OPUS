@@ -60,8 +60,8 @@ import com.mochyy.mochymusic.playlistcover.PlaylistCoverStore
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.ui.component.DefaultDialog
-import com.mochyy.mochymusic.ui.component.LocalMenuState
-import com.mochyy.mochymusic.ui.component.showEditPlaylistSheet
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.mochyy.mochymusic.ui.component.EditPlaylistDialog
 import com.mochyy.mochymusic.ui.component.Material3MenuGroup
 import com.mochyy.mochymusic.ui.component.Material3MenuItemData
 import com.mochyy.mochymusic.ui.component.NewAction
@@ -135,7 +135,16 @@ fun PlaylistMenu(
         }
     }
 
-    val menuState = LocalMenuState.current
+    var editing by rememberSaveable(playlist.id) { mutableStateOf(false) }
+    if (editing) {
+        EditPlaylistDialog(
+            playlist = dbPlaylist ?: playlist,
+            topSongId = songs.firstOrNull()?.id,
+            topSongArtworkUrl = songs.firstOrNull()?.song?.thumbnailUrl,
+            onDismiss = { editing = false },
+            onSaved = { editing = false; onDismiss() },
+        )
+    }
 
     var showRemoveDownloadDialog by remember {
         mutableStateOf(false)
@@ -433,16 +442,7 @@ fun PlaylistMenu(
                                         contentDescription = null,
                                     )
                                 },
-                                // Opens over this menu, which comes back forward behind it.
-                                onClick = {
-                                    menuState.showEditPlaylistSheet(
-                                        playlist = dbPlaylist?.playlist ?: playlist.playlist,
-                                        database = database,
-                                        context = context,
-                                        topSongId = songs.firstOrNull()?.id,
-                                        topSongArtworkUrl = songs.firstOrNull()?.song?.thumbnailUrl,
-                                    )
-                                }
+                                onClick = { editing = true },
                             )
                         )
                     }
