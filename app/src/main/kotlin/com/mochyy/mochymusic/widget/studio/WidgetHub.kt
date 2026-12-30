@@ -45,6 +45,22 @@ internal object WidgetHub {
     val lyrics get() = galleries > 0 || Design.W02 in installed
 
     private data class Update(val ctx: Context, val revision: Int, val ids: Map<Design,List<Int>>, val frame: Frame)
+    // W02 is the only face with a wall clock. A time-tick broadcast can time out
+    // while Android is starting OPUS, even when no clock is visible.
+    private var minute: Job? = null
+    private fun scheduleClock(app: Context) {
+        if (!lyrics || service == null) {
+            minute?.cancel()
+            minute = null
+        } else if (minute == null) {
+            minute = scope.launch {
+                while (isActive) {
+                    delay(60_000L - System.currentTimeMillis() % 60_000L)
+                    refresh(app)
+                }
+            }
+        }
+    }
     private val clock = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = refresh(context)
     }
@@ -92,11 +108,11 @@ internal object WidgetHub {
 
     fun refresh(ctx: Context) {
         val app = ctx.applicationContext
+        scheduleClock(app)
         if (observing != active) {
             observing = active
             if (observing) {
                 ContextCompat.registerReceiver(app,clock,IntentFilter().apply {
-                    addAction(Intent.ACTION_TIME_TICK)
                     addAction(Intent.ACTION_TIME_CHANGED)
                     addAction(Intent.ACTION_TIMEZONE_CHANGED)
                     addAction(Intent.ACTION_SCREEN_ON)
