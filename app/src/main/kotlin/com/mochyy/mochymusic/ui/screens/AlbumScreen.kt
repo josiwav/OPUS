@@ -184,6 +184,7 @@ fun AlbumScreen(
     }
 
     PlaylistDetailScaffold(
+        supportsImmersiveCover = true,
         presentation = CollectionPresentation.Album,
         fadeArtworkToSurface = true,
         sharedElementKey = "album-${viewModel.albumId}",

@@ -244,4 +244,10 @@
     <string name="settings_island_lyrics_permission">Turn on live updates for Opus so the lyrics can show on the island</string>
     <string name="island_lyrics_channel">Lyrics on the island</string>
     <string name="island_lyrics_song">%1$s · %2$s</string>
+    <string name="opus_collection_covers">Full-screen collection covers</string>
+    <string name="opus_collection_covers_desc">Extend the artwork to the edges and keep its colors as you scroll.</string>
+    <string name="opus_surround_note">Headphone surround. Atmos needs a compatible track and device.</string>
+    <string name="opus_limit_metered">Quality limit · metered network</string>
+    <string name="opus_limit_unmetered">Quality limit · unmetered network</string>
+    <string name="opus_limit_note">Lossless needs a compatible source. YouTube Music uses compressed audio.</string>
 </resources>

@@ -240,4 +240,10 @@ das letras</string>
     <string name="settings_floating_lyrics">Letras flutuantes</string>
     <string name="settings_floating_lyrics_desc">Manter a linha que está sendo cantada em uma pequena bolha sobre outros aplicativos</string>
     <string name="settings_floating_lyrics_detail">Toque na capa para reproduzir ou pausar, ou mantenha-a pressionada para abrir o OPUS. Arraste-a; ela se ajustará à borda mais próxima. Solte sobre Fechar para ocultá-la até voltar ao OPUS ou sobre Não mostrar novamente para desativá-la.</string>
+    <string name="opus_collection_covers">Capas de coleções em tela cheia</string>
+    <string name="opus_collection_covers_desc">Estende a capa até as bordas e mantém as cores durante a rolagem.</string>
+    <string name="opus_surround_note">Som surround para fones de ouvido. O Atmos requer uma faixa e um aparelho compatíveis.</string>
+    <string name="opus_limit_metered">Qualidade máxima · rede limitada</string>
+    <string name="opus_limit_unmetered">Qualidade máxima · rede ilimitada</string>
+    <string name="opus_limit_note">O áudio sem perdas depende da fonte. O YouTube Music usa áudio com perdas.</string>
 </resources>

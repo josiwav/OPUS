@@ -48,7 +48,13 @@ internal fun CollectionList(
     artworkScroll: ArtistArtworkScroll?,
     content: LazyListScope.() -> Unit,
 ) {
-    CompositionLocalProvider(LocalCollectionText provides artworkScroll?.let { CollectionInk(it.foreground.value) }) {
+    val sleeve = LocalImmersiveSleeve.current
+    val foreground = if (sleeve != null) com.mochyy.mochymusic.ui.theme.artworkForeground(sleeve.surface)
+        else com.mochyy.mochymusic.ui.theme.LocalArtworkForeground.current
+    CompositionLocalProvider(
+        com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides foreground,
+        LocalCollectionText provides artworkScroll?.let { CollectionInk(it.foreground.value) },
+    ) {
         LazyColumn(
             modifier = modifier,
             state = state,

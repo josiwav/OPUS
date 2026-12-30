@@ -107,6 +107,7 @@ internal val LocalizedSettingsTitles = mapOf(
     "Playback" to R.string.settings_playback_category,
     "Now playing" to R.string.settings_now_playing,
     "Disable description on settings" to R.string.settings_hide_descriptions,
+    "Full-screen collection covers" to R.string.opus_collection_covers,
     "Cover rounding" to R.string.customise_cover_rounding,
     "Playlist styles" to R.string.customise_playlist_styles,
     "Player styles" to R.string.customise_player_styles,
@@ -137,6 +138,7 @@ internal val SettingsIndex = listOfNotNull(
     SettingsEntry(FontHighlightKey, "Customisation", "customisation_settings", "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴", R.string.customise_font),
     SettingsEntry("Customisation", "Customisation", "customisation_settings", "customize cover rounding playlist player home styles gesture swipe blur animation lyrics"),
     SettingsEntry("Dark theme", "Customisation", "customisation_settings", "appearance light dark follow system theme"),
+    SettingsEntry("Full-screen collection covers", "Customisation", "customisation_settings", "album playlist genre artwork immersive portadas colecciones pantalla completa"),
     SettingsEntry("Cover rounding", "Customisation", "customisation_settings", "square rounded corner radius px thumbnail art"),
     if (PlaylistStyleCustomisationVisible) SettingsEntry("Playlist styles", "Customisation", "customisation_settings", "flow classic minimal header layout") else null,
     SettingsEntry("Player styles", "Customisation", "customisation_settings", "opus vintage poster lyrics studio customize player cover"),
@@ -204,7 +206,7 @@ internal val SettingsIndex = listOfNotNull(
     SettingsEntry("Keep animated covers", "Now playing", NowPlayingSettingsRoute, "canvas animated cover keep cache save storage data spotify apple music offline", R.string.canvas_keep),
 
     // Audio Lab
-    SettingsEntry("Audio Lab", "Audio Lab", "audio_lab", "sound effects equalizer fx quality"),
+    SettingsEntry("Audio Lab", "Audio Lab", "audio_lab", "sound effects equalizer fx quality dolby atmos envolvente lossless sin pérdida sin perdida flac calidad"),
     SettingsEntry("Transition", "Audio Lab", "crossmix_settings", "crossfade crossmix automix transition gapless blend"),
     SettingsEntry("Blend skips", "Audio Lab", "crossmix_settings", "skip next previous back crossfade seamless preload transition fade blend"),
     SettingsEntry("Equalizer", "Audio Lab", "equalizer", "eq bass treble band parametric graph autoeq headphones correction preset"),

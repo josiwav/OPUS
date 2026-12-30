@@ -70,3 +70,10 @@ AutoMix adapts TeamBitChord/BitChord at 7709344e7a1210945693155a7d61649e04b7bb0e
   https://github.com/microsoft/onnxruntime/tree/da9b5e364c465de65c49d91e696cd6485270757f
   https://github.com/TeamBitChord/BitChord/tree/7709344e7a1210945693155a7d61649e04b7bb0e/native/onnxruntime
   See app/src/main/assets/licenses/onnxruntime.txt and onnxruntime-third-party.txt.
+
+IA5 audio and personalisation, R03–R05 (GPL-3.0)
+- TeamBitChord/BitChord, https://github.com/TeamBitChord/BitChord/tree/7709344e7a1210945693155a7d61649e04b7bb0e
+- BitChordIcons.Shuffle and ic_notification_shuffle{,_off}.xml, adapted to
+  OPUS drawable names, inactive opacity and the Vintage vector catalogue.
+- Full-bleed sleeve layout and fade based on NowPlayingScreen.kt, FadeCurve.kt
+  and DetailScreen.kt, adapted to the OPUS player, studio and collection header.

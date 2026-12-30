@@ -236,4 +236,10 @@
     <string name="settings_floating_lyrics">Yüzen şarkı sözleri</string>
     <string name="settings_floating_lyrics_desc">Söylenen satırı diğer uygulamaların üstünde küçük bir balonda tut</string>
     <string name="settings_floating_lyrics_detail">Çalmak ve duraklatmak için kapağa dokun, OPUS\'yi açmak için basılı tut. Sürükle, en yakın kenara yapışır. Gizlemek için Kapat\'a bırak (OPUS\'ye dönene kadar gizli kalır), kapatmak için Bir daha gösterme\'ye bırak.</string>
+    <string name="opus_collection_covers">Tam ekran koleksiyon kapakları</string>
+    <string name="opus_collection_covers_desc">Kapağı kenarlara kadar genişletir ve kaydırırken renklerini korur.</string>
+    <string name="opus_surround_note">Kulaklıklar için çevresel ses. Atmos için uyumlu parça ve cihaz gerekir.</string>
+    <string name="opus_limit_metered">Kalite sınırı · tarifeli ağ</string>
+    <string name="opus_limit_unmetered">Kalite sınırı · tarifesiz ağ</string>
+    <string name="opus_limit_note">Kayıpsız ses kaynağa bağlıdır. YouTube Music kayıplı ses kullanır.</string>
 </resources>

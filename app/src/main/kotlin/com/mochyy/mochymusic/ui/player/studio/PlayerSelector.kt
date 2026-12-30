@@ -402,6 +402,7 @@ fun PlayerSelectorOverlay(
                     ) {
                         when (style) {
                             PlayerStyle.FLAGSHIP -> OpusStudioPreview()
+                            PlayerStyle.IMMERSIVE -> OpusStudioPreview(immersive = true)
                             PlayerStyle.IPOD -> app.podium.guide.VintageStudioPreview(Modifier.fillMaxSize())
                             // each module card draws its own module style, the one at its place among them
                             PlayerStyle.MODULE -> CompositionLocalProvider(LocalModuleStyle provides moduleStyleAt(styles, index)) {

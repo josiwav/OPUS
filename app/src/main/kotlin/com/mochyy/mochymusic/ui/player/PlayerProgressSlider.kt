@@ -109,9 +109,10 @@ fun PlayerProgressSlider(
     /** Horizontal inset for the track and timestamps; defaults to portrait's [PlayerHorizontalPadding]. */
     horizontalPadding: androidx.compose.ui.unit.Dp = PlayerHorizontalPadding,
     preferTimeRemaining: Boolean = false,
+    immersive: Boolean = false,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
-    val volume = LocalPlayerVolumeFeedback.current?.value
+    val volume = if (immersive) null else LocalPlayerVolumeFeedback.current?.value
     val showingVolume = volume != null
     var previousVolume by remember { mutableFloatStateOf(0f) }
     if (volume != null) androidx.compose.runtime.SideEffect { previousVolume = volume }

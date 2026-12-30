@@ -151,12 +151,14 @@ fun LibrarySongsScreen(
         )
     }
 
+    val songsArtwork = remember(songs) { songs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl }
     GeneratedPlaylistPage(
+        immersiveArtworkUrl = songsArtwork,
         presentation = CollectionPresentation.Songs,
         modifier = modifier,
         indexBackdrop = libraryCollectionBackdrop(
             LibraryCollectionDesign.Songs,
-            songs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,
+            songsArtwork,
         ),
         title = title,
         coverUrl = null,

@@ -138,6 +138,7 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     THEME(R.string.dark_theme, listOf("Dark theme"), "appearance theme light dark system mode"),
     ICONS(R.string.customise_icons, listOf("Icons", "App icon"), "icon icons app launcher home screen mochy outline anime material you white black dark transparent"),
     FONT(R.string.customise_font, listOf(FontHighlightKey), "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴"),
+    COLLECTION_COVERS(R.string.opus_collection_covers, listOf("Full-screen collection covers"), "album playlist collection covers full screen portadas pantalla completa"),
     ROUNDING(R.string.customise_cover_rounding, listOf("Cover rounding"), "cover rounding corner radius square rounded art"),
     PLAYLIST(R.string.customise_playlist_styles, listOf("Playlist styles"), "playlist styles flow classic minimal header"),
     PLAYER(R.string.customise_player_styles, listOf("Player styles"), "player styles opus vintage poster lyrics editor customize"),
@@ -169,7 +170,7 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
 // Keep search targets and preference keys attached to their original sections.
 private val customiseGroups = linkedMapOf(
     R.string.opus_look to listOf(CustomiseSection.THEME, CustomiseSection.ICONS, CustomiseSection.FONT),
-    R.string.opus_layouts to listOf(CustomiseSection.HOME, CustomiseSection.PLAYLIST, CustomiseSection.ROUNDING),
+    R.string.opus_layouts to listOf(CustomiseSection.HOME, CustomiseSection.PLAYLIST, CustomiseSection.ROUNDING, CustomiseSection.COLLECTION_COVERS),
     R.string.opus_player_layout to listOf(CustomiseSection.PLAYER, CustomiseSection.TOP_BAR, CustomiseSection.BOTTOM_BAR),
     R.string.opus_motion to listOf(CustomiseSection.BLUR, CustomiseSection.ELEMENT_BLUR, CustomiseSection.ANIMATION),
     R.string.opus_reading to listOf(CustomiseSection.LYRICS),
@@ -296,6 +297,17 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
     when (section) {
         CustomiseSection.ICONS -> IconsSection()
         CustomiseSection.FONT -> FontSection(fontSectionState)
+        CustomiseSection.COLLECTION_COVERS -> {
+            val (enabled, setEnabled) = rememberPreference(com.mochyy.mochymusic.constants.ImmersiveCollectionsKey, false)
+            LabCard(padding = CardPadding) {
+                LabToggleRow(
+                    title = stringResource(R.string.opus_collection_covers),
+                    subtitle = stringResource(R.string.opus_collection_covers_desc),
+                    checked = enabled,
+                    onCheckedChange = setEnabled,
+                )
+            }
+        }
         CustomiseSection.ROUNDING -> {
             val (coverRadiusPx, onCoverRadiusChange) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = DefaultCoverRadius)
             CoverRoundingSection(

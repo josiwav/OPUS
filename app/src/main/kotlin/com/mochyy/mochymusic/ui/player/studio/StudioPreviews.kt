@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.studio
 
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.graphics.graphicsLayer
@@ -21,6 +22,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableFloatStateOf
+import com.mochyy.mochymusic.ui.player.immersiveArtBox
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +42,9 @@ import com.mochyy.mochymusic.constants.DefaultPlayerCoverStyle
 import com.mochyy.mochymusic.constants.PlayerBackgroundStyle
 import com.mochyy.mochymusic.constants.PlayerBottomBarStyle
 import com.mochyy.mochymusic.constants.PlayerCoverStyle
+import com.mochyy.mochymusic.ui.player.immersiveSleeveFade
+import com.mochyy.mochymusic.ui.player.immersiveControlGap
+import com.mochyy.mochymusic.ui.player.immersiveControlsInset
 import com.mochyy.mochymusic.constants.PlayerCoverStyleKey
 import com.mochyy.mochymusic.constants.FlagshipBackgroundStyleKey
 import com.mochyy.mochymusic.constants.FlagshipBottomBarStyleKey
@@ -82,6 +89,8 @@ internal fun CoverArt(
     modifier: Modifier = Modifier,
     // the edge-to-edge cover fading its own bottom out, as the player does with blur off
     fadeBottom: Boolean = false,
+    onAspect: ((Float) -> Unit)? = null,
+    fitArt: Boolean = false,
 ) {
     if (style.isDisc) {
         DiscCoverStack(
@@ -101,7 +110,11 @@ internal fun CoverArt(
             .data(url.resize(512, 512))
             .build(),
         contentDescription = null,
-        contentScale = ContentScale.Crop,
+        contentScale = if (fitArt) ContentScale.Fit else ContentScale.Crop,
+        onSuccess = { state ->
+            val image = state.result.image
+            if (image.width > 0 && image.height > 0) onAspect?.invoke(image.width.toFloat() / image.height)
+        },
         modifier = modifier
             .fillMaxSize()
             .then(if (style == PlayerCoverStyle.SQUARED) Modifier.clip(RoundedCornerShape(com.mochyy.mochymusic.ui.component.HomeCardCornerRadius)) else Modifier)
@@ -132,15 +145,25 @@ private fun Modifier.bottomEdgeFade(): Modifier = this
 internal val OpusFooterActions = listOf(PlayerMenuAction.LYRICS, PlayerMenuAction.OUTPUT, PlayerMenuAction.QUEUE)
 
 @Composable
-internal fun OpusStudioPreview(modifier: Modifier = Modifier) {
+internal fun OpusStudioPreview(modifier: Modifier = Modifier, immersive: Boolean = false) {
     val connection = LocalPlayerConnection.current ?: return
     val track by connection.uiState.trackInfo.collectAsState()
     val transport by connection.uiState.transportState.collectAsState()
     val queue by connection.uiState.queueState.collectAsState()
-    val coverStyle by rememberEnumPreference(PlayerCoverStyleKey, DefaultPlayerCoverStyle)
-    val backgroundStyle by rememberEnumPreference(FlagshipBackgroundStyleKey, PlayerBackgroundStyle.AMBIENT)
-    val barStyle by rememberEnumPreference(FlagshipBottomBarStyleKey, PlayerBottomBarStyle.STACK)
-    val transportLayout by rememberEnumPreference(FlagshipTransportLayoutKey, FlagshipTransportLayout.SHUFFLE_REPEAT)
+    val normalCover by rememberEnumPreference(PlayerCoverStyleKey, DefaultPlayerCoverStyle)
+    val coverStyle = if (immersive) PlayerCoverStyle.EDGE_TO_EDGE else normalCover
+    val backgroundStyle by rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveBackgroundKey else FlagshipBackgroundStyleKey,
+        PlayerBackgroundStyle.AMBIENT,
+    )
+    val barStyle by rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveBarKey else FlagshipBottomBarStyleKey,
+        if (immersive) PlayerBottomBarStyle.VOLUME else PlayerBottomBarStyle.STACK,
+    )
+    val transportLayout by rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveTransportKey else FlagshipTransportLayoutKey,
+        if (immersive) FlagshipTransportLayout.THREE else FlagshipTransportLayout.SHUFFLE_REPEAT,
+    )
     val statusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val fontScale = LocalDensity.current.fontScale
@@ -149,7 +172,12 @@ internal fun OpusStudioPreview(modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxSize().inert()) {
         val footer = maxOf(navBottom, (maxHeight * 0.04f).coerceAtMost(24.dp))
         val portraitArt = coverStyle == PlayerCoverStyle.SQUARED && maxHeight >= maxWidth
-        val cover = if (portraitArt) {
+        val previewDensity = LocalDensity.current
+        val titleTop = remember(maxWidth, maxHeight) { androidx.compose.runtime.mutableStateOf(maxHeight * 0.56f) }
+        val ratio = remember(track.thumbnailUrl) { mutableFloatStateOf(1f) }
+        val cover = if (immersive) {
+            immersiveArtBox(maxWidth, maxHeight, ratio.floatValue, titleTop.value)
+        } else if (portraitArt) {
             com.mochyy.mochymusic.ui.player.opusPortraitCover(
                 maxWidth, maxHeight, statusTop, footer + if (showVolume) 28.dp else 0.dp, fontScale,
             )
@@ -160,29 +188,43 @@ internal fun OpusStudioPreview(modifier: Modifier = Modifier) {
             height = maxHeight, animate = false, warp = false, modifier = Modifier.fillMaxSize(),
         )
         Box(Modifier.offset(cover.x, cover.y).size(cover.width, cover.height)) {
-            CoverArt(coverStyle, track, transport.isPlaying, queue.currentIndex, fadeBottom = coverStyle == PlayerCoverStyle.EDGE_TO_EDGE)
+            CoverArt(coverStyle, track, transport.isPlaying, queue.currentIndex,
+                onAspect = if (immersive) { { ratio.floatValue = it } } else null,
+                fitArt = immersive && cover.height <= cover.width / ratio.floatValue,
+                modifier = if (immersive) Modifier.immersiveSleeveFade(titleTop.value) else Modifier,
+                fadeBottom = !immersive && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE)
         }
         com.mochyy.mochymusic.ui.player.OpusNowPlayingChrome(onBack = {})
-        val belowControls = 48.dp + if (showVolume) flagshipBarFootprint() else navBottom + 8.dp
-        val offset = if (coverStyle == PlayerCoverStyle.EDGE_TO_EDGE) ControlsDrawShift else 0.dp
-        val transportGap = (maxHeight * 0.19f - 37.dp - belowControls +
+        val belowControls = if (immersive) immersiveControlsInset(footer, showVolume) else 48.dp + if (showVolume) flagshipBarFootprint() else navBottom + 8.dp
+        val offset = if (!immersive && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE) ControlsDrawShift else 0.dp
+        val transportGap = if (immersive) immersiveControlGap(maxHeight) else (maxHeight * 0.19f - 37.dp - belowControls +
             com.mochyy.mochymusic.ui.player.TransportGapAboveRow + offset) / 2f
+        val belowTransport = if (immersive) com.mochyy.mochymusic.ui.player.immersiveLowerGap(transportGap, showVolume)
+            else transportGap.coerceAtLeast(0.dp)
         val metadataGap = ((maxHeight - statusTop - footer - 596.dp) * 0.15f).coerceIn(12.dp, 36.dp)
         Column(
             modifier = if (portraitArt) Modifier.align(Alignment.TopCenter)
                 .padding(top = cover.y + cover.height + 14.dp).widthIn(max = 408.dp).fillMaxWidth()
             else Modifier.align(Alignment.BottomCenter)
-                .padding(bottom = belowControls + transportGap.coerceAtLeast(0.dp)).widthIn(max = 600.dp).fillMaxWidth(),
+                .padding(bottom = belowControls + belowTransport).widthIn(max = 600.dp).fillMaxWidth()
+                .then(if (immersive) Modifier.onSizeChanged {
+                    titleTop.value = maxHeight - belowControls - belowTransport - with(previewDensity) { it.height.toDp() } + 20.dp
+                } else Modifier),
         ) {
             if (portraitArt) {
                 com.mochyy.mochymusic.ui.player.OpusPlaybackInfo(Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 16.dp))
                 Spacer(Modifier.height(metadataGap))
             } else Spacer(Modifier.height(20.dp))
             SongInfoRow(onSongMenu = {})
-            Spacer(Modifier.height(16.dp))
-            Box(Modifier.offset(y = -SeekBarLift)) { PlayerProgressSlider(preferTimeRemaining = true) }
+            if (immersive) {
+                Spacer(Modifier.height(4.dp))
+                com.mochyy.mochymusic.ui.player.ImmersiveLyric(true, Modifier.align(Alignment.Start), preview = true)
+            }
+            Spacer(Modifier.height(if (immersive) 10.dp else 16.dp))
+            Box(Modifier.offset(y = -SeekBarLift)) { PlayerProgressSlider(preferTimeRemaining = true, immersive = immersive) }
             Spacer(Modifier.height((transportGap - SeekBarLift - offset).coerceAtLeast(0.dp)))
-            FlagshipTransportRow(layout = transportLayout)
+            FlagshipTransportRow(immersive = immersive, layout = if (immersive && transportLayout == FlagshipTransportLayout.QUEUE_REPEAT)
+                FlagshipTransportLayout.SHUFFLE_REPEAT else transportLayout)
         }
         if (showVolume) {
             FlagshipBottomBar(

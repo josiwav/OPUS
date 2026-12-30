@@ -236,4 +236,10 @@
     <string name="settings_floating_lyrics">플로팅 가사</string>
     <string name="settings_floating_lyrics_desc">다른 앱 위의 작은 말풍선에 현재 부르는 가사를 표시합니다</string>
     <string name="settings_floating_lyrics_detail">커버를 누르면 재생하거나 일시정지하고, 길게 누르면 OPUS가 열립니다. 끌어 놓으면 가장 가까운 가장자리에 붙습니다. 닫기에 놓으면 OPUS로 돌아올 때까지 숨기고, 다시 표시하지 않기에 놓으면 기능을 끕니다.</string>
+    <string name="opus_collection_covers">컬렉션 표지 전체 화면</string>
+    <string name="opus_collection_covers_desc">표지를 화면 가장자리까지 확장하고 스크롤할 때도 색상을 유지합니다.</string>
+    <string name="opus_surround_note">헤드폰용 서라운드 사운드입니다. Atmos를 사용하려면 호환되는 곡과 기기가 필요합니다.</string>
+    <string name="opus_limit_metered">최대 음질 · 데이터 제한 네트워크</string>
+    <string name="opus_limit_unmetered">최대 음질 · 데이터 무제한 네트워크</string>
+    <string name="opus_limit_note">무손실 음원 제공 여부는 소스에 따라 다릅니다. YouTube Music은 손실 압축 음원을 제공합니다.</string>
 </resources>

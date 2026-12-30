@@ -111,6 +111,7 @@ fun GeneratedPlaylistPage(
     useLibraryHeaderBackdrop: Boolean = false,
     presentation: CollectionPresentation = CollectionPresentation.Existing,
     indexBackdrop: CollectionBackdrop? = null,
+    immersiveArtworkUrl: String? = null,
     rows: LazyListScope.() -> Unit,
 ) {
     var internalSearchOpen by rememberSaveable { mutableStateOf(false) }
@@ -121,6 +122,8 @@ fun GeneratedPlaylistPage(
         onCloseSearch?.invoke()
     }, lazyListState, searchPlaceholder)
     PlaylistDetailScaffold(
+        supportsImmersiveCover = true,
+        immersiveArtworkUrl = immersiveArtworkUrl,
         useLibraryHeaderBackdrop = useLibraryHeaderBackdrop,
         presentation = presentation,
         indexBackdrop = indexBackdrop,

@@ -70,6 +70,7 @@ enum class PlaylistStyle(val displayName: String) {
 }
 
 internal const val PlaylistStyleCustomisationVisible = false
+val ImmersiveCollectionsKey = booleanPreferencesKey("opusImmersiveCollections")
 val PlaylistStyleKey = stringPreferencesKey("playlistStyle")
 val UseNewPlayerDesignKey= booleanPreferencesKey("useNewPlayerDesign")
 val UseNewMiniPlayerDesignKey = booleanPreferencesKey("useNewMiniPlayerDesign")
@@ -738,10 +739,11 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     BEDSIDE("Bedside clock", "Big clock"),
     // the nightstand as two tiles side by side, the music on one and the lyrics or a clock on the other, each scrolled on its own
     BEDSIDE_TILES("Bedside", "Bedside"),
+    IMMERSIVE("Inmersivo", "Inmersivo"),
     // a look module's own player, drawn from its layout; kept last so the others keep their places, and only offered while such a module is on
     MODULE("Module", "Module");
 
-    val editable: Boolean get() = this == FLAGSHIP || this == POSTER
+    val editable: Boolean get() = this == FLAGSHIP || this == IMMERSIVE || this == POSTER
 
     // Keep the legacy entries readable while preventing every settings route from enabling them.
     val retired: Boolean get() = this == TURNTABLE || this == TIMELINE || isBedside
@@ -751,10 +753,10 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     val isBedside: Boolean get() = this == BEDSIDE || this == BEDSIDE_TILES
 
     /** drawn by the flagship's own player (cover, controls, card), not a design of its own */
-    val flagshipFamily: Boolean get() = this == FLAGSHIP || this == TURNTABLE
+    val flagshipFamily: Boolean get() = this == FLAGSHIP || this == IMMERSIVE || this == TURNTABLE
 
     // the flagship the full editor works on: cover, middle part, controls and bottom bar
-    val hasFullEditor: Boolean get() = this == FLAGSHIP
+    val hasFullEditor: Boolean get() = this == FLAGSHIP || this == IMMERSIVE
 
     // the styles whose menu has a rotate button, each with a landscape layout of its own to turn into
     val turnable: Boolean get() = this == TURNTABLE || this == POSTER || this == TIMELINE || this == LYRICS || this == MODULE || isBedside
@@ -778,6 +780,7 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
         // the selector's columns, each look with its variants stacked under it, a swipe down away
         val selectorColumns: List<List<PlayerStyle>> = listOf(
             listOf(FLAGSHIP),
+            listOf(IMMERSIVE),
             listOf(VIDEO),
             listOf(IPOD),
             listOf(POSTER),
@@ -786,6 +789,9 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     }
 }
 
+val ImmersiveBarKey = stringPreferencesKey("opusImmersiveBar")
+val ImmersiveTransportKey = stringPreferencesKey("opusImmersiveTransport")
+val ImmersiveBackgroundKey = stringPreferencesKey("opusImmersiveBackground")
 val PlayerStyleKey = stringPreferencesKey("playerStyle")
 
 internal fun migrateOpusPresentationStyles(prefs: androidx.datastore.preferences.core.MutablePreferences) {

@@ -97,6 +97,7 @@ fun FlagshipTransportRow(
     // tighter sizing for compact landscape columns so buttons never collide
     compact: Boolean = false,
     podiumIcons: Boolean = false,
+    immersive: Boolean = false,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val transportState by playerConnection.uiState.transportState.collectAsState()
@@ -169,11 +170,11 @@ fun FlagshipTransportRow(
                         onHoldEnd = holdSpeed::end,
                         holdLabel = "0.5×", holdPulseMs = 900L,
                         description = stringResource(R.string.flagship_previous),
-                        touch = threeTouch,
+                        touch = threeTouch, podiumIcons = immersive, immersive = immersive,
                     )
                     PlayButton(
                         shapes = shapes, unit = unit, playing = transportState.isPlaying, ended = ended,
-                        circle = false, onClick = onPlayPause, touch = threeTouch,
+                        circle = false, onClick = onPlayPause, touch = threeTouch, podiumIcons = immersive, immersive = immersive,
                     )
                     SkipButton(
                         shapes = shapes, unit = unit, backwards = false,
@@ -183,7 +184,7 @@ fun FlagshipTransportRow(
                         onHoldEnd = holdSpeed::end,
                         holdLabel = "2×", holdPulseMs = 420L,
                         description = stringResource(R.string.flagship_next),
-                        touch = threeTouch,
+                        touch = threeTouch, podiumIcons = immersive, immersive = immersive,
                     )
                 }
             }
@@ -228,13 +229,14 @@ fun FlagshipTransportRow(
                         onHoldEnd = holdSpeed::end,
                         holdLabel = "0.5×", holdPulseMs = 900L,
                         description = stringResource(R.string.flagship_previous),
-                        touch = fiveSkipTouch,
+                        touch = fiveSkipTouch, podiumIcons = immersive, immersive = immersive,
                     )
                     PlayButton(
                         shapes = shapes, unit = unit,
                         playing = transportState.isPlaying, ended = ended,
-                        circle = layout != FlagshipTransportLayout.SHUFFLE_REPEAT,
+                        circle = !immersive && layout != FlagshipTransportLayout.SHUFFLE_REPEAT,
                         circleSize = circle, onClick = onPlayPause, touch = circle + playPad,
+                        podiumIcons = immersive, immersive = immersive,
                     )
                     SkipButton(
                         shapes = shapes, unit = skipUnit, backwards = false,
@@ -244,7 +246,7 @@ fun FlagshipTransportRow(
                         onHoldEnd = holdSpeed::end,
                         holdLabel = "2×", holdPulseMs = 420L,
                         description = stringResource(R.string.flagship_next),
-                        touch = fiveSkipTouch,
+                        touch = fiveSkipTouch, podiumIcons = immersive, immersive = immersive,
                     )
                     if (layout == FlagshipTransportLayout.TEN_SECONDS) {
                         TenSecondsButton(
@@ -312,6 +314,7 @@ private fun PlayButton(
     circleSize: Dp = 0.dp,
     touch: Dp = ButtonTouch,
     podiumIcons: Boolean = false,
+    immersive: Boolean = false,
 ) {
     val source = remember { MutableInteractionSource() }
     val press = pressScale(source)
@@ -359,7 +362,7 @@ private fun PlayButton(
                     modifier = Modifier.size(shapes.playSize.height.let { unit * it * 0.9f }),
                 )
             } else if (podiumIcons) {
-                OpusTransportGlyph(playing)
+                OpusTransportGlyph(playing, immersive)
             } else {
                 Spacer(
                     modifier = Modifier
@@ -386,6 +389,7 @@ private fun SkipButton(
     // narrower in the ten second row, where a wide one would reach into the ring beside it
     touch: Dp = ButtonTouch,
     podiumIcons: Boolean = false,
+    immersive: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val cycle = remember { SkipCycleState() }
@@ -436,12 +440,7 @@ private fun SkipButton(
             },
     ) {
         if (podiumIcons) {
-            Image(
-                painter = painterResource(if (backwards) R.drawable.podium_previous else R.drawable.podium_next),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(OpusForeground),
-                modifier = Modifier.size(34.dp),
-            )
+            OpusSkipGlyph(backwards, immersive)
         } else {
             val ink = OpusForeground
             Spacer(Modifier.fillMaxSize().drawBehind { drawSkipGlyph(shapes, cycle.phase(), unit.toPx(), ink, backwards) })
@@ -753,7 +752,7 @@ private fun ShuffleGlyph(selected: Boolean, modifier: Modifier = Modifier) {
 
 
 @Composable
-private fun OpusTransportGlyph(playing: Boolean) {
+internal fun OpusTransportGlyph(playing: Boolean, immersive: Boolean) {
     androidx.compose.animation.Crossfade(
         targetState = playing,
         animationSpec = androidx.compose.animation.core.tween(140),
@@ -763,7 +762,17 @@ private fun OpusTransportGlyph(playing: Boolean) {
             painter = painterResource(if (pausedIcon) R.drawable.podium_pause else R.drawable.podium_play),
             contentDescription = null,
             colorFilter = ColorFilter.tint(OpusForeground),
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(if (immersive) 39.dp else 40.dp),
         )
     }
+}
+
+@Composable
+internal fun OpusSkipGlyph(backwards: Boolean, immersive: Boolean) {
+    Image(
+        painter = painterResource(if (backwards) R.drawable.podium_previous else R.drawable.podium_next),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(OpusForeground),
+        modifier = Modifier.size(if (immersive) 33.dp else 34.dp),
+    )
 }

@@ -565,6 +565,7 @@ fun LocalPlaylistScreen(
     }
 
     PlaylistDetailScaffold(
+        supportsImmersiveCover = true,
         presentation = CollectionPresentation.Playlist,
         fadeArtworkToSurface = true,
         sharedElementKey = "playlist-${viewModel.playlistId}",

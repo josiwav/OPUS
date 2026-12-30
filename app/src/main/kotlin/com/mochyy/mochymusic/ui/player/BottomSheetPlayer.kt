@@ -413,22 +413,36 @@ private fun PlayerSheet(
     }
     // the Turntable is the flagship around a record player, whatever cover the flagship is set to
     val isTurntable = playerStyle == com.mochyy.mochymusic.constants.PlayerStyle.TURNTABLE
-    val shownCoverStyle = if (isTurntable) PlayerCoverStyle.TURNTABLE else coverStyle
-    val controlsDrawShift = if (shownCoverStyle == PlayerCoverStyle.EDGE_TO_EDGE) ControlsDrawShift else 0.dp
+    val immersive = playerStyle == PlayerStyle.IMMERSIVE
+    val shownCoverStyle = when {
+        immersive -> PlayerCoverStyle.EDGE_TO_EDGE
+        isTurntable -> PlayerCoverStyle.TURNTABLE
+        else -> coverStyle
+    }
+    val controlsDrawShift = if (!immersive && shownCoverStyle == PlayerCoverStyle.EDGE_TO_EDGE) ControlsDrawShift else 0.dp
     // the flagship: its own buttons and bottom bar, the cover frosting into moving colours
-    val isFlagship = playerStyle == PlayerStyle.FLAGSHIP
+    val isFlagship = playerStyle.hasFullEditor
     // the flagship family's landscape layout draws the whole open player itself, the way the other styles do
     val landscapeFlagship = playerStyle.flagshipFamily && landscapeWindow
     val opusPortrait = isFlagship && !landscapeFlagship && !onTv
     // the flagship keeps its moving-colour background while the turntable uses the shared player background
     var turntableBackground by rememberEnumPreference(PlayerBackgroundStyleKey, PlayerBackgroundStyle.COVER_GRADIENT)
-    var flagshipBackground by rememberEnumPreference(FlagshipBackgroundStyleKey, PlayerBackgroundStyle.AMBIENT)
+    var flagshipBackground by rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveBackgroundKey else FlagshipBackgroundStyleKey,
+        PlayerBackgroundStyle.AMBIENT,
+    )
     val backgroundStyle = if (isFlagship) flagshipBackground else turntableBackground
-    var transportLayout by rememberEnumPreference(FlagshipTransportLayoutKey, FlagshipTransportLayout.SHUFFLE_REPEAT)
+    var transportLayout by rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveTransportKey else FlagshipTransportLayoutKey,
+        if (immersive) FlagshipTransportLayout.THREE else FlagshipTransportLayout.SHUFFLE_REPEAT,
+    )
     // the colours the flagship's backdrop and cover fade drift between
     val ambient = rememberAmbientColors()
     // what sits under the play buttons: the card deck or the volume bar
-    val (barStyle, onBarStyle) = rememberEnumPreference(FlagshipBottomBarStyleKey, PlayerBottomBarStyle.STACK)
+    val (barStyle, onBarStyle) = rememberEnumPreference(
+        if (immersive) com.mochyy.mochymusic.constants.ImmersiveBarKey else FlagshipBottomBarStyleKey,
+        if (immersive) PlayerBottomBarStyle.VOLUME else PlayerBottomBarStyle.STACK,
+    )
     val cardLook = FlagshipCardLook
     StudioCameraEffect(studio, studioCapture, studioPieces, barStyle)
     // while the bar is edited both its styles are built, each lifted off the player for the editor
@@ -808,6 +822,13 @@ private fun PlayerSheet(
         val studioStatusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
         val navigationInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val opusFooter = maxOf(navigationInset, (screenHeight * 0.04f).coerceAtMost(24.dp))
+        val immersiveTitle = remember(screenWidth, screenHeight) { mutableStateOf(screenHeight * 0.56f) }
+        val noticeHeight = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val immersiveVideo = if (immersive && sheetShowing && !studioEngaged) {
+            val metadata by playerConnection.mediaMetadata.collectAsState()
+            val confirmed = rememberConfirmedSongVideo(metadata?.takeIf { it.id == trackInfo.mediaId })
+            enterVideoMode.takeIf { confirmed.video != null && !lyricsMounted && !queuePageMounted }
+        } else null
         val opusCover = if (opusPortrait && shownCoverStyle == PlayerCoverStyle.SQUARED) {
             opusPortraitCover(screenWidth, screenHeight, studioStatusTop, opusFooter + if (showVolumeBar) 28.dp else 0.dp, density.fontScale)
         } else null
@@ -1116,6 +1137,8 @@ private fun PlayerSheet(
                     onVideoShowingChange = { videoShowing = it },
                     ambient = if (isFlagship || backgroundStyle == PlayerBackgroundStyle.AMBIENT) ambient else null,
                     frostedCover = isFlagship,
+                    immersiveCover = immersive,
+                    immersiveTitle = if (immersive) immersiveTitle.value else null,
                 )
             },
             onDismiss = {
@@ -1259,6 +1282,8 @@ private fun PlayerSheet(
                 FlagshipLandscape(
                     pages = transition,
                     turntable = isTurntable,
+                    immersive = immersive,
+                    onFullVideo = immersiveVideo,
                     coverStyle = shownCoverStyle,
                     backgroundStyle = backgroundStyle,
                     ambient = if (isFlagship || backgroundStyle == PlayerBackgroundStyle.AMBIENT) ambient else null,
@@ -1283,6 +1308,7 @@ private fun PlayerSheet(
                     transport = { transportModifier ->
                         if (isFlagship) {
                             FlagshipTransportRow(
+                                immersive = immersive,
                                 layout = transportLayout,
                                 queueOpen = showQueue,
                                 onQueue = { if (showQueue) transition.close() else transition.open(PlayerPage.QUEUE) },
@@ -1295,6 +1321,7 @@ private fun PlayerSheet(
                     compactTransport = { transportModifier ->
                         if (isFlagship) {
                             FlagshipTransportRow(
+                                immersive = immersive,
                                 layout = transportLayout,
                                 queueOpen = showQueue,
                                 onQueue = { if (showQueue) transition.close() else transition.open(PlayerPage.QUEUE) },
@@ -1549,6 +1576,7 @@ private fun PlayerSheet(
                     .studioAnchor(studioAnchors) { it.volumeBar }
                     .studioBarLayer(studioParts) { it.volumeBar }
                     .studioPiece(studioPieces, StudioPieces.VOLUME_BAR)
+                    .then(if (immersive && !barLifted) Modifier.avoidRouteNotice(noticeHeight) else Modifier)
                     .graphicsLayer {
                         val hidden = controlsHiddenState.value
                         alpha = 1f - hidden
@@ -1581,18 +1609,19 @@ private fun PlayerSheet(
             // volume bar reads its size as if it were showing, which stays put through all that.)
             val showOpusActions = opusPortrait
             val opusActionsHeight = if (showOpusActions) 48.dp else 0.dp
-            val belowControls = opusActionsHeight + when {
+            val belowControls = if (immersive) immersiveControlsInset(opusFooter, showVolumeBar) else opusActionsHeight + when {
                 showVolumeBar -> flagshipBarFootprint()
                 showDeck -> PlayerDeckHeight
                 else -> WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
             }
-            val transportGap = (screenHeight * 0.19f - 37.dp - belowControls + TransportGapAboveRow + controlsDrawShift) / 2f
+            val transportGap = if (immersive) immersiveControlGap(screenHeight) else (screenHeight * 0.19f - 37.dp - belowControls + TransportGapAboveRow + controlsDrawShift) / 2f
             // What's left of the gap above once the bar's own lift and the draw shift are counted.
             val transportSpacer = (transportGap - SeekBarLift - controlsDrawShift).coerceAtLeast(0.dp)
             // the buttons sit halfway between the seek bar and the bottom part: once the spacer above runs out they'd sit low, so they're lifted by half the difference
             val gapAboveButtons = transportSpacer + SeekBarLift + controlsDrawShift
-            val gapBelowButtons = transportGap.coerceAtLeast(0.dp)
-            val buttonsLift = (gapAboveButtons - gapBelowButtons) / 2f
+            val gapBelowButtons = if (immersive) immersiveLowerGap(transportGap, showVolumeBar)
+                else transportGap.coerceAtLeast(0.dp)
+            val buttonsLift = if (immersive) 0.dp else (gapAboveButtons - gapBelowButtons) / 2f
             // how far the editor's hold may move the controls, and pull the card taller
             androidx.compose.runtime.SideEffect {
                 layoutTweaks.setLimits(
@@ -1610,7 +1639,7 @@ private fun PlayerSheet(
                         Modifier.align(Alignment.TopCenter).padding(top = flowCover.y + flowCover.height + 14.dp)
                     } else {
                         Modifier.align(Alignment.BottomCenter)
-                            .padding(bottom = belowControls + transportGap.coerceAtLeast(0.dp))
+                            .padding(bottom = belowControls + gapBelowButtons)
                     })
                     .widthIn(max = if (flowCover != null) 408.dp else 600.dp)
                     .fillMaxWidth()
@@ -1666,10 +1695,18 @@ private fun PlayerSheet(
                             }
                     ) {
                         SongInfoRow(
+                            onFullVideo = immersiveVideo,
                             // Only while the sheet is up: during a slide the title's root position
                             // moves every frame, and the header morph that reads it recomposed with
                             // it. Its place on the sheet itself doesn't change.
-                            onTitlePositioned = { if (state.isExpanded && !isTurntable) songInfoSourceRect = it },
+                            onTitlePositioned = {
+                                if (state.isExpanded && !isTurntable) {
+                                    songInfoSourceRect = it
+                                    if (immersive && !lyricsMounted && !queuePageMounted && !studioEngaged && it.top > 0f) {
+                                        immersiveTitle.value = with(density) { it.top.toDp() }
+                                    }
+                                }
+                            },
                             onChevronPositioned = { if (!isTurntable) chevronButtonRect = it },
                             isExpandMenuOpen = { showExpandMenu },
                             hideChevron = { lyricsMounted },
@@ -1735,7 +1772,11 @@ private fun PlayerSheet(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(if (flowCover != null) 4.dp else 16.dp))
+                    if (immersive) {
+                        Spacer(Modifier.height(4.dp))
+                        ImmersiveLyric(sheetShowing && !lyricsMounted && !queuePageMounted, Modifier.align(Alignment.Start))
+                    }
+                    Spacer(modifier = Modifier.height(if (flowCover != null) 4.dp else if (immersive) 10.dp else 16.dp))
 
                     // Chevron + like live here while the lyrics are up: the song info row they
                     // normally sit in is faded out, so they stack above the progress bar instead.
@@ -1912,6 +1953,7 @@ private fun PlayerSheet(
                         PlayerProgressSlider(
                             active = sheetShowing,
                             preferTimeRemaining = opusPortrait,
+                            immersive = immersive,
                             onSeekBarPlaced = { if (!studio.editing) studioAnchors.capture(studioAnchors.seekBar, it) },
                             onEndTimePlaced = { if (!studio.editing) studioAnchors.capture(studioAnchors.endTime, it) },
                             seekBarModifier = Modifier.studioPiece(studioPieces, com.mochyy.mochymusic.ui.player.studio.StudioPieces.SEEK_BAR),
@@ -1940,6 +1982,7 @@ private fun PlayerSheet(
                             FlagshipTransportLayout.SHUFFLE_REPEAT
                         } else transportLayout,
                         podiumIcons = flowCover != null,
+                        immersive = immersive,
                         queueOpen = showQueue,
                         onQueue = { if (showQueue) transition.close() else transition.open(PlayerPage.QUEUE) },
                         modifier = transportModifier,
@@ -1985,7 +2028,11 @@ private fun PlayerSheet(
             if (opusPortrait && sheetShowing && !lyricsMounted && !queuePageMounted) {
                 if (studio.stage == StudioStage.PLAYER || studio.stage == StudioStage.SELECTOR) OpusNowPlayingChrome(onBack = { if (!studioEngaged) state.collapseSoft() })
                 if (showOpusActions) {
-                    OpusPlayerFooter(Modifier.align(Alignment.BottomCenter).padding(bottom = opusFooter), state.isExpanded && !studioEngaged) {
+                    OpusPlayerFooter(
+                        Modifier.align(Alignment.BottomCenter).padding(bottom = opusFooter),
+                        state.isExpanded && !studioEngaged,
+                        noticeHeight = if (immersive && showVolumeBar) noticeHeight else null,
+                    ) {
                         if (!studioEngaged) onMenuAction(it)
                     }
                 }
@@ -2262,9 +2309,9 @@ private fun PlayerSheet(
                 parts = studioParts,
                 glassState = morphingGlassState,
                 capture = studioCapture,
-                coverStyles = coverStyles,
-                coverStyle = coverStyle,
-                onCoverStyle = { coverStyle = it },
+                coverStyles = if (immersive) listOf(PlayerCoverStyle.EDGE_TO_EDGE) else coverStyles,
+                coverStyle = shownCoverStyle,
+                onCoverStyle = { if (!immersive) coverStyle = it },
                 backgroundStyles = backgroundStyles,
                 backgroundStyle = backgroundStyle,
                 onBackgroundStyle = { if (isFlagship) flagshipBackground = it else turntableBackground = it },
