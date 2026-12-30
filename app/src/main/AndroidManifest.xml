@@ -1178,6 +1178,137 @@
         <meta-data
             android:name="androidx.car.app.minCarApiLevel"
             android:value="8" />
+
+        <receiver android:name=".widget.studio.CommandReceiver" android:exported="false" />
+
+        <receiver android:name=".widget.studio.W01" android:exported="false"
+            android:label="W01 · Cromático">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w01" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W02" android:exported="false"
+            android:label="W02 · Carpeta con letras">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w02" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W03" android:exported="false"
+            android:label="W03 · Carbón">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w03" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W04" android:exported="false"
+            android:label="W04 · Gris">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w04" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W05" android:exported="false"
+            android:label="W05 · Nácar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w05" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W06" android:exported="false"
+            android:label="W06 · Clásico plata">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w06" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W07" android:exported="false"
+            android:label="W07 · Clásico grafito">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w07" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W08" android:exported="false"
+            android:label="W08 · Volumen">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w08" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W09" android:exported="false"
+            android:label="W09 · Tocadiscos">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w09" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W10" android:exported="false"
+            android:label="W10 · Inmersivo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w10" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W11A" android:exported="false"
+            android:label="W11-A · Portada clara">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w11a" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W11B" android:exported="false"
+            android:label="W11-B · Cola clara">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w11b" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W11C" android:exported="false"
+            android:label="W11-C · Cola oscura">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w11c" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W11D" android:exported="false"
+            android:label="W11-D · Portada oscura">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w11d" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W12" android:exported="false"
+            android:label="W12 · Vinilo y funda">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w12" />
+        </receiver>
+
+        <receiver android:name=".widget.studio.W13" android:exported="false"
+            android:label="W13 · Cromático ancho">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/opus_w13" />
+        </receiver>
+
         <!-- Music Widget -->
         <receiver
             android:name=".widget.MusicWidgetReceiver"

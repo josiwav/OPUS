@@ -163,6 +163,7 @@ import app.podium.feature.library.CoverFlowScreen
 import app.podium.feature.library.FavoritesScreen
 import app.podium.feature.library.VintageSelectionResume
 import app.podium.feature.library.HomeScreen
+import com.mochyy.mochymusic.widget.studio.Action as WidgetAction
 import app.podium.feature.library.LibraryIndex
 import app.podium.feature.library.LibraryState
 import app.podium.feature.library.LocalPlaylistPicker
@@ -548,6 +549,19 @@ private fun PodiumAppContent(
 
         val backStack = rememberSaveable(saver = VintageBackStackSaver) { mutableStateListOf<Dest>(Dest.Home) }
         val navigator = remember(backStack) { Navigator(backStack) }
+        val widget = com.mochyy.mochymusic.widget.studio.LocalWidgetRoute.current
+        LaunchedEffect(widget) {
+            val target = widget ?: return@LaunchedEffect
+            when (target.action) {
+                WidgetAction.VINTAGE_LIBRARY -> navigator.push(Dest.Music)
+                WidgetAction.VINTAGE_PLAYER, WidgetAction.PLAYER -> navigator.showNowPlaying()
+                WidgetAction.LYRICS -> navigator.push(Dest.Lyrics)
+                WidgetAction.OUTPUT -> navigator.push(Dest.AudioDevices)
+                WidgetAction.EQUALIZER -> navigator.push(Dest.Equalizer)
+                else -> return@LaunchedEffect
+            }
+            target.consume()
+        }
         val guide = remember(graph) { GuideState(graph.guide) }
         var pendingPracticePhoto by rememberSaveable { mutableStateOf<String?>(null) }
         val photoStep = GuideStep.entries.firstOrNull { it.name == pendingPracticePhoto }

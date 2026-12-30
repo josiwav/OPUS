@@ -117,7 +117,7 @@ enum class AppearanceLevel(val label: String, val step: Float) {
 /** Whether the chosen background picture can be shown (the app reads it). */
 enum class BackgroundImageStatus { NONE, READY, UNAVAILABLE }
 
-private enum class AppearanceRow { Finish, DeviceBody, VirtualDisplay, NowPlaying, Lyrics, Stickers, Transparency, VolumeControl, ResetTheme }
+private enum class AppearanceRow { Finish, DeviceBody, VirtualDisplay, NowPlaying, Lyrics, Stickers, Widgets, Transparency, VolumeControl, ResetTheme }
 
 /** Settings ▸ Appearance: the body, and the display inside it. */
 @Composable
@@ -131,6 +131,8 @@ fun AppearanceScreen(repository: DeviceSettingsRepository, onDeviceBody: () -> U
             (it != AppearanceRow.Stickers || onStickers != null)
         else it !in listOf(AppearanceRow.Transparency, AppearanceRow.NowPlaying, AppearanceRow.Lyrics, AppearanceRow.Stickers)
     }
+    var widgets by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (widgets) com.mochyy.mochymusic.widget.studio.WidgetGallery { widgets = false }
     val focus = rememberFocusListState("appearance")
     if (focusPlayback) {
         val playback = rows.indexOf(AppearanceRow.NowPlaying)
@@ -143,6 +145,7 @@ fun AppearanceScreen(repository: DeviceSettingsRepository, onDeviceBody: () -> U
             AppearanceRow.Transparency -> repository.setShellReduceTransparency(!opaque)
             AppearanceRow.NowPlaying -> onPlayback()
             AppearanceRow.Lyrics -> onLyrics()
+            AppearanceRow.Widgets -> widgets = true
             AppearanceRow.Stickers -> onStickers?.invoke()
             AppearanceRow.Finish -> onFinish()
             AppearanceRow.ResetTheme -> repository.resetFinish()
@@ -163,7 +166,7 @@ fun AppearanceScreen(repository: DeviceSettingsRepository, onDeviceBody: () -> U
                 AppearanceRow.Finish, AppearanceRow.ResetTheme -> MenuPreview.Swatch(finishColor)
                 AppearanceRow.DeviceBody -> appearance.baseArgb?.let { MenuPreview.Swatch(Color(it)) } ?: MenuPreview.Instrument
                 AppearanceRow.VirtualDisplay -> MenuPreview.Swatch(canvas)
-                AppearanceRow.Transparency, AppearanceRow.NowPlaying, AppearanceRow.Lyrics, AppearanceRow.Stickers, AppearanceRow.VolumeControl -> MenuPreview.Instrument
+                AppearanceRow.Transparency, AppearanceRow.NowPlaying, AppearanceRow.Lyrics, AppearanceRow.Stickers, AppearanceRow.Widgets, AppearanceRow.VolumeControl -> MenuPreview.Instrument
             }
         },
         modifier = Modifier.fillMaxSize(),
@@ -173,6 +176,7 @@ fun AppearanceScreen(repository: DeviceSettingsRepository, onDeviceBody: () -> U
             AppearanceRow.Transparency -> MenuRow("Reduce transparency", focused, value = if (opaque) "On" else "Off", showChevron = false, wrapText = true)
             AppearanceRow.NowPlaying -> MenuRow("Now Playing", focused)
             AppearanceRow.Lyrics -> MenuRow("Lyrics", focused)
+            AppearanceRow.Widgets -> MenuRow("Widgets", focused)
             AppearanceRow.Stickers -> MenuRow("Stickers", focused)
             AppearanceRow.Finish -> MenuRow("Temas", focused)
             AppearanceRow.ResetTheme -> MenuRow("Restablecer tema", focused, showChevron = false)
