@@ -356,7 +356,7 @@ private fun SettingsItemRow(
                 MaterialTheme.typography.titleMedium
             }
             val titleColor = when {
-                !item.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                !item.enabled -> SettingsInk
                 item.destructive -> OpusDestructive
                 else -> MaterialTheme.colorScheme.onSurface
             }
@@ -372,18 +372,12 @@ private fun SettingsItemRow(
                 item.title()
             }
 
-            val descColor = if (!item.enabled) {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            } else {
-                SettingsInk
-            }
-
             if (item.descriptionText != null && !hideDescriptions) {
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = item.descriptionText,
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, lineHeight = 19.sp),
-                    color = descColor,
+                    color = SettingsInk,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -391,7 +385,7 @@ private fun SettingsItemRow(
                 item.description?.let { desc ->
                     Spacer(modifier = Modifier.height(2.dp))
                     ProvideTextStyle(
-                        MaterialTheme.typography.labelMedium.copy(color = descColor)
+                        MaterialTheme.typography.labelMedium.copy(color = SettingsInk)
                     ) {
 
                         desc()
