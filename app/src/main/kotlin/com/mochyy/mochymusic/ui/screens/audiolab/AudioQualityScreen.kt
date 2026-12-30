@@ -5,6 +5,7 @@ package com.mochyy.mochymusic.ui.screens.audiolab
 import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.component.PanelTextButton
 import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.readableArtworkColor
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
@@ -368,7 +369,10 @@ internal fun QualityRow(title: String, description: String, selected: Boolean, e
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = OpusForeground)
-            Text(description, fontFamily = InterFontFamily, fontSize = 11.sp, lineHeight = 14.sp, color = LabColors.Secondary)
+            Text(
+                description, fontFamily = InterFontFamily, fontSize = 11.sp, lineHeight = 14.sp,
+                color = readableArtworkColor(LabColors.Secondary, OpusForeground, bg, 4.56f),
+            )
         }
         Spacer(Modifier.width(10.dp))
         Box(

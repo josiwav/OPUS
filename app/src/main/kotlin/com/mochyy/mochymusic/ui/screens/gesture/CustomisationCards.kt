@@ -397,7 +397,7 @@ private fun StyleCaption(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = CaptionStyle,
-        color = opusColor(Color.White.copy(alpha = 0.45f), OpusSecondaryForeground),
+        color = SettingsInk,
         modifier = modifier.padding(top = 10.dp),
     )
 }
