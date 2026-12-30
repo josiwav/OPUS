@@ -14,24 +14,30 @@ private val grain by lazy {
 
 internal fun Painter.classic() {
     val dark = d == Design.W07
-    val shell = if (dark) intArrayOf(color("646363"),color("474646"),color("262626"))
-        else intArrayOf(color("f7f7f7"),color("eeeeee"),color("acacac"))
     val r = 32f
-    box(0f,0f,w,h,r,white,shader=gradient(0f,h,shell[1],shell[0],shell[0],shell[1]))
-    val shade = radial(w/2,h*.44f,w*.57f,alpha(shell[2],0f),alpha(shell[2],.04f),shell[2])
-    shade.setLocalMatrix(Matrix().apply { setScale(1f,.56f,w/2,h*.44f) })
-    box(0f,0f,w,h,r,white,shader=shade)
-    box(0f,0f,w,h,r,white,shader=gradient(0f,h,alpha(shell[2],.35f),0,0,alpha(black,.22f)))
+    val metal = if (dark) intArrayOf(color("353537"),color("5a595c"),color("656568"),color("414144"),color("212124"))
+        else intArrayOf(color("c9c9ca"),color("e7e7e8"),color("f5f5f6"),color("dededf"),color("a7a7a8"))
+    box(0f,0f,w,h,r,white,shader=gradient(0f,h,*metal))
+    val bevel = if (dark) .42f else .20f
+    box(0f,0f,w,h,r,white,shader=LinearGradient(0f,0f,w,0f,
+        intArrayOf(alpha(black,bevel),0,0,alpha(black,bevel)),
+        floatArrayOf(0f,.085f,.90f,1f),Shader.TileMode.CLAMP))
+    box(0f,0f,w,h,r,white,shader=radial(80f,26f,w*.8f,alpha(white,if(dark) .08f else .42f),0))
     box(0f,0f,w,h,r,white,shader=BitmapShader(grain,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT))
-    box(1f,1f,w-2,h-2,r,alpha(white,.14f),1f)
+    box(1.1f,1.1f,w-2.2f,h-2.2f,r,alpha(white,.48f),1.4f)
+    box(3f,3f,w-6,h-6,r-2,alpha(black,.08f),2f)
     val sw = if (dark) 242f else 246f
-    box(21f,24f,sw+2,185f,7f,0x99ffffff.toInt(),1.5f)
+    box(20f,24f,sw+4,187f,8f,alpha(white,.68f))
+    box(21f,23f,sw+2,185f,7f,white,shader=gradient(23f,208f,black,color("47474a"),black))
     box(22f,24f,sw,183f,6f,black)
-    val glow = if (dark) ambient(black,.72f,30f,201f)
-        else LinearGradient(27f,60f,262f,121f,f.palette.shades(black,.86f),null,Shader.TileMode.CLAMP)
+    val glow = gradient(30f,201f, f.palette.tint(black,.26f), f.palette.top,
+        f.palette.mid, androidx.core.graphics.ColorUtils.blendARGB(f.palette.bottom,f.palette.accent,.44f))
     if (f.live) hit(Action.PLAYER,22f,24f,sw,140f)
-    box(27f,30f,sw-10,171f,2f,white,shader=glow)
-    for (i in 0..9) box(28f+i,31f+i,sw-12-2*i,169f-2*i,2f,alpha(white,.085f-i*.008f),1.3f)
+    box(27f,30f,sw-10,171f,3f,white,shader=glow)
+    box(27f,30f,sw-10,171f,3f,white,shader=radial(69f,188f,177f,alpha(f.palette.accent,.29f),0))
+    box(27f,30f,sw-10,171f,3f,white,shader=gradient(158f,201f,0,alpha(black,.37f)))
+    for (i in 0..8) box(28f+i,31f+i,sw-12-2*i,169f-2*i,2f,alpha(black,.17f-i*.018f),1.7f)
+    box(27f,30f,sw-10,171f,3f,alpha(white,.14f),1f)
     val size = if (dark) 124f else 126f
     art(34f,42f,size,size,8f,shadow=6f)
     val x = if (dark) 165f else 168f
@@ -45,14 +51,17 @@ internal fun Painter.classic() {
     val end = sw+11f
     text(f.elapsed,34f,185f,13f,white,35f)
     text(f.total,end,185f,13f,white,35f,align=Paint.Align.RIGHT)
-    bar(70f,185f,end-109f,11.5f,alpha(black,.29f),if (dark) white else sky,tap=40f)
+    bar(70f,185f,end-109f,11.5f,alpha(black,.35f),alpha(f.palette.accent,.84f),tap=40f)
     val cx = w-115
     val cy = h/2
     val wheel = if (dark) gradient(cy-82,cy+82,color("202020"),color("403f42"))
         else gradient(cy-82,cy+82,color("e6e6e6"),color("fdfdfd"))
-    dot(cx,cy,83f,alpha(black,.12f),2f)
+    dot(cx,cy+1,83.2f,alpha(white,.66f),1.8f)
+    dot(cx,cy-.5f,82.7f,alpha(black,if(dark) .61f else .21f),1.8f)
     dot(cx,cy,82f,white,shader=wheel)
     dot(cx,cy,81.5f,if (dark) 0x99000000.toInt() else 0x99ffffff.toInt(),1.2f)
+    dot(cx,cy,80f,alpha(white,.15f),1f)
+    dot(cx,cy+1,31.3f,alpha(black,.36f),2f)
     dot(cx,cy,31f,white,shader=if (dark) gradient(cy-31,cy+31,color("292929"),color("6e6d70"))
         else gradient(cy-31,cy+31,color("d8d8d8"),color("efefef")))
     dot(cx,cy,31f,white,shader=BitmapShader(grain,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT))
@@ -73,11 +82,19 @@ internal fun Painter.classic() {
 internal fun Painter.record(x: Float, y: Float, r: Float, deck: Boolean) {
     dot(x,y,r,white,shader=SweepGradient(x,y,intArrayOf(color("131313"),color("303030"),black,
         color("171717"),color("454546"),color("111111"),color("131313")),null))
-    for (n in 1..42) dot(x,y,r*(1-n*.017f),if (n%6==0) 0x77000000 else 0x1affffff,.42f)
-    dot(x,y,r*.68f,0x66000000)
+    dot(x,y,r*.985f,alpha(white,.21f),.8f)
+    for (n in 1..44) {
+        val t = 1f-n*.014f
+        dot(x,y,r*t,if (n%8==0) 0xab000000.toInt() else 0x29ffffff,.46f)
+        if (n%8==0) dot(x,y,r*t-1,0x44ffffff,.45f)
+    }
+    dot(x,y,r*.41f,0xb0000000.toInt())
+    dot(x,y,r*.382f,0x50ffffff,.6f)
     if (deck) {
-        val a = r*.625f
+        val a = r*.355f
         art(x-a,y-a,2*a,2*a,a)
+        dot(x,y,3.3f,black)
+        dot(x-.4f,y-.6f,2.1f,white,shader=radial(x-1,y-1,3f,white,color("57575a")))
     } else {
         dot(x,y,r*.28f,white,shader=gradient(y-r*.28f,y+r*.28f,f.palette.top,f.palette.bottom))
         dot(x,y,4f,black)
@@ -115,6 +132,11 @@ internal fun Painter.deck() {
     c.translate(-1f,0f); c.drawPath(arm,paint(white,1f))
     line(458f,146f,455f,158f,6f,black)
     line(459f,146f,456f,158f,1f,color("a4a4a4"))
+    line(439f,37f,435f,64f,1.3f,alpha(white,.8f))
+    c.rotate(14f,456f,148f)
+    box(451f,142f,10f,21f,1.4f,color("161619"))
+    box(452f,143f,7f,15f,1f,white,shader=gradient(143f,158f,color("aaaaad"),color("505055")))
+    line(453f,163f,451f,166f,1.4f,white)
     c.restore()
     dot(436f,25f,19f,0xaa000000.toInt())
     dot(436f,24f,19f,white,shader=radial(431f,16f,26f,white,color("727378"),color("bcbcbe")))
@@ -127,25 +149,25 @@ internal fun Painter.deck() {
 }
 
 internal fun Painter.sleeve() {
-    disc(121f,111f,100f,false)
+    val cx = w/2
+    disc(cx,110f,108f,false)
     if (f.live) {
-        hit(Action.TOGGLE,21f,11f,200f,90f)
-        hit(Action.PLAYER,15f,313f,212f,76f)
+        hit(Action.TOGGLE,43f,4f,214f,91f)
+        hit(Action.PLAYER,46f,245f,208f,48f)
     }
-    center(f.song?.album.orEmpty(),121f,29f,10f,color("dadada"),92f)
-    center(f.elapsed,121f,43f,13f,white,94f,true)
-    c.drawArc(64f,54f,178f,168f,180f,180f,false,paint(0x24ffffff,6f))
-    c.drawArc(64f,54f,178f,168f,180f,180f*f.progress,false,paint(sky,6f))
+    center(f.title,cx,22f,13f,white,104f,true)
+    center(f.elapsed,cx,39f,15f,white,96f,true)
+    c.drawArc(cx-55,49f,cx+55,159f,180f,180f,false,paint(0x3cffffff,6f))
+    c.drawArc(cx-55,49f,cx+55,159f,180f,180f*f.progress,false,paint(white,6f))
     val sleeve = Path().apply {
-        moveTo(16f,101f); lineTo(115f,101f); cubicTo(117f,108f,125f,108f,127f,101f)
-        lineTo(226f,101f); lineTo(226f,311f); lineTo(16f,311f); close()
+        moveTo(45f,96f); lineTo(144f,96f); cubicTo(146f,103f,154f,103f,156f,96f)
+        lineTo(255f,96f); lineTo(255f,296f); lineTo(45f,296f); close()
     }
-    c.drawPath(sleeve,paint(f.palette.tint(white,.17f)).apply { setShadowLayer(13f,2f,8f,0xe9000000.toInt()) })
-    art(25f,110f,192f,192f,0f)
-    c.drawCircle(121f,206f,24f,paint(0x9cffffff.toInt()).apply { setShadowLayer(5f,0f,1f,0x88000000.toInt()) })
-    toggle(121f,206f,13f,black,86f)
-    // The title sits directly on the user's wallpaper. Give both polarities an opposite edge.
-    text(f.title,25f,330f,17f,black,196f,true,outline=alpha(white,.94f))
-    text(f.artist,25f,350f,14f,white,196f,outline=alpha(black,.9f))
-    text(f.genre,25f,370f,14f,color("dedede"),196f,outline=alpha(black,.9f))
+    c.drawPath(sleeve,paint(f.palette.tint(white,.17f)).apply { setShadowLayer(5f,0f,1f,0xa0000000.toInt()) })
+    art(53f,104f,194f,184f,0f)
+    box(53f,226f,194f,62f,0f,white,shader=gradient(226f,288f,0,0xe8000000.toInt()))
+    center(f.artist,cx,if(f.genre.isBlank()) 273f else 260f,15f,white,182f,true)
+    if (f.genre.isNotBlank()) center(f.genre,cx,278f,11f,alpha(white,.9f),182f)
+    c.drawCircle(cx,191f,24f,paint(0xbaffffff.toInt()).apply { setShadowLayer(5f,0f,1f,0x88000000.toInt()) })
+    toggle(cx,191f,16f,black,86f)
 }

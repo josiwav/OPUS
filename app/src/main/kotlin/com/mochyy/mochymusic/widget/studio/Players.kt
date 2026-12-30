@@ -1,30 +1,26 @@
 package com.mochyy.mochymusic.widget.studio
 
 import android.graphics.*
+import com.mochyy.mochymusic.R
 
 internal fun Painter.chromatic() {
     val square = d == Design.W01
     val rad = if (square) 85f else 37f
-    box(0f,0f,w,h,rad,white,shader=ambient(black,.87f))
-    box(1f,1f,w-2,h-2,rad,white,if(square) 2f else 1f,LinearGradient(0f,0f,w*.7f,h,
-        intArrayOf(0x33ffffff,0x99ffffff.toInt(),0x08ffffff,0x33ffffff),floatArrayOf(0f,.16f,.47f,1f),Shader.TileMode.CLAMP))
+    glass(rad)
     if (square) {
         art(40f,55f,252f,252f,32f,shadow=21f)
-        output(460f,120f,111f,white,159f)
+        symbol(455f,102f,119f)
         text(f.title,42f,349f,40f,white,489f,true)
         text(f.artist,42f,408f,38f,alpha(white,.8f),490f)
         box(37f,457f,257f,92f,46f,alpha(white,.18f))
-        val ink = white
-        // The square pauses without losing OPUS's queue. The play triangle resumes it.
-        if (f.playing) box(82f,483f,39f,39f,4f,ink)
-        else triangle(102f,503f,42f,if (f.live) ink else alpha(ink,.42f))
+        val ink = if (f.live) white else alpha(white,.56f)
+        icon(if (f.playing) R.drawable.podium_pause else R.drawable.podium_play,96f,503f,52f,ink)
+        center(if (f.playing) "Pause" else "Play",195f,503f,38f,ink,146f,true)
         if (f.live) hit(Action.TOGGLE,28f,446f,277f,120f)
-        val buds = f.headphones
-        headphones(461f,503f,110f,if (buds) ink else alpha(ink,.28f),true)
-        hit(Action.OUTPUT,382f,430f,151f,150f)
+        output(461f,503f,98f,white,150f)
     } else {
         art(25f,25f,191f,191f,15f,shadow=15f)
-        output(472f,28f,32f,white,56f)
+        symbol(466f,29f,44f)
         center(f.title,361f,68f,19f,white,236f,true)
         center(f.artist,361f,96f,18f,alpha(white,.8f),236f)
         transport(361f,152f,70f,27f,white,63f)
@@ -47,20 +43,9 @@ internal fun Painter.folder() {
         lineTo(558f,540f); quadTo(558f,600f,496f,600f)
         lineTo(62f,600f); quadTo(0f,600f,0f,540f); close()
     }
-    c.drawPath(path,paint(color("151515"),fill=ambient(color("101010"),.34f)))
-    logo?.let {
-        val mark = RectF(45f,16f,132f,103f)
-        val layer = c.saveLayer(mark,null)
-        c.drawBitmap(it,null,mark,paint(white))
-        c.drawRect(mark,paint(white,fill=brand(64f,50f,58f)).apply {
-            xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-        })
-        c.restoreToCount(layer)
-    }
-    c.drawText("OPUS",122f,70f,paint(white,fill=brand(122f,47f,92f)).apply {
-        typeface = Painter.medium
-        textSize = 31f
-    })
+    c.drawPath(path,paint(black))
+    symbol(84f,62f,78f)
+    text("OPUS",138f,62f,32f,white,122f,true)
     c.drawRoundRect(29f,139f,529f,280f,26f,26f,paint(color("19191a")).apply {
         setShadowLayer(14f,1f,6f,0x99000000.toInt())
     })
@@ -84,7 +69,7 @@ internal fun Painter.folder() {
     }
     center(f.title,279f,328f,25f,white,478f,true)
     center(f.artist,279f,368f,21f,alpha(white,.74f),478f)
-    bar(48f,426f,462f,4f,color("717173"),sky,knob=5.5f,tap=50f)
+    bar(48f,426f,462f,4f,color("555555"),white,knob=5.5f,tap=50f)
     text(f.elapsed+" / "+f.total,510f,452f,17f,0xccffffff.toInt(),240f,align=Paint.Align.RIGHT)
     dot(279f,517f,31f,blue,shader=brand(248f,507f,62f))
     skip(147f,517f,30f,false,white,92f,true)
@@ -103,7 +88,8 @@ internal fun Painter.horizontal() {
             f.palette.shades(white,.31f),null,Shader.TileMode.CLAMP))
         box(0f,0f,w,h,r,white,shader=radial(65f,135f,150f,alpha(white,.46f),0))
         box(0f,0f,w,h,r,white,shader=radial(406f,208f,121f,alpha(f.palette.bottom,.16f),0))
-    } else box(0f,0f,w,h,r,white,shader=if(dark) ambient(color("111111"),.53f) else ambient(white,.39f))
+    } else if (dark) box(0f,0f,w,h,r,charcoal)
+    else box(0f,0f,w,h,r,white,shader=ambient(white,.39f))
     val a = if (dark) 81f else if (pearl) 89f else 77f
     val x = if (pearl) 12f else 19f
     val y = if (pearl) 15f else 20f
@@ -157,17 +143,13 @@ internal fun Painter.volume() {
     val span = (paint(white).apply { textSize=11f }.measureText(f.device)+if (bluetooth) 53 else 43).coerceIn(70f,241f)
     val x = 386f-span/2
     box(x,215f,span,26f,13f,0x20ffffff)
-    if (f.output == Output.PHONE) {
-        box(x+10,220f,10f,16f,2f,white,1.3f)
-        line(x+14,233f,x+16,233f,1f,white)
-    } else if (f.output == Output.WIRED) headphones(x+15,228f,14f,white,false)
-    else speaker(x+14,228f,11f,white,true)
-    if (bluetooth) {
-        c.drawPath(Path().apply {
-            moveTo(x+23,224f); lineTo(x+31,231f); lineTo(x+26,234f)
-            lineTo(x+26,221f); lineTo(x+31,224f); lineTo(x+23,232f)
-        },paint(white,1.1f))
+    val deviceIcon = when (f.output) {
+        Output.PHONE -> R.drawable.podium_phone_output
+        Output.WIRED -> R.drawable.podium_headphones
+        Output.BLUETOOTH -> R.drawable.podium_bluetooth
+        else -> R.drawable.podium_volume_up
     }
+    icon(deviceIcon,x+15,228f,16f,white)
     val padding = if(bluetooth) 39 else 29
     text(f.device,x+padding,228f,11f,white,span-padding-6)
     hit(Action.OUTPUT,x,216f,span,42f)

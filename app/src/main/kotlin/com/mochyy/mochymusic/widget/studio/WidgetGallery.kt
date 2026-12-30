@@ -42,6 +42,8 @@ internal fun WidgetGallery(close: () -> Unit) {
     val manual = if (spanish) "Mantén pulsada la pantalla de inicio y elige Widgets → OPUS."
         else "Touch and hold the home screen, then choose Widgets → OPUS."
     var selected by rememberSaveable { mutableStateOf(Design.W01) }
+    var format by rememberSaveable { mutableStateOf(Format.ALL) }
+    val designs = remember(format) { format.designs }
     DisposableEffect(context) {
         WidgetHub.gallery(context,true)
         onDispose { WidgetHub.gallery(context,false) }
@@ -56,25 +58,48 @@ internal fun WidgetGallery(close: () -> Unit) {
                 LabBackButton(onBack=close)
                 Text(stringResource(R.string.opus_widgets),fontSize=30.sp,fontWeight=FontWeight.Bold,color=OpusForeground)
             }
-            LazyVerticalGrid(columns=GridCells.Adaptive(158.dp),
+            Row(Modifier.widthIn(max=840.dp).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Format.entries.forEach { item ->
+                    val label = when (item) {
+                        Format.ALL -> if (spanish) "Todos" else stringResource(R.string.filter_all)
+                        Format.SQUARE -> "2×2"
+                        Format.WIDE -> "4×2"
+                    }
+                    FilterChip(
+                        selected = item == format,
+                        onClick = {
+                            format = item
+                            if (selected !in item.designs) selected = item.designs.first()
+                        },
+                        label = { Text(label, fontWeight=FontWeight.SemiBold) },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = OpusPanel, labelColor = OpusForeground,
+                            selectedContainerColor = OpusAccent, selectedLabelColor = OpusBackground,
+                        ),
+                    )
+                }
+            }
+            LazyVerticalGrid(state=key(format) { rememberLazyGridState() },columns=GridCells.Adaptive(158.dp),
                 modifier=Modifier.weight(1f).widthIn(max=840.dp),
                 horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(12.dp),
                 contentPadding=PaddingValues(vertical=8.dp)) {
-                items(Design.entries,key={ it.name },span={ design ->
-                    GridItemSpan(if (design.ratio>1.5) minOf(maxLineSpan,2) else 1)
+                items(designs,key={ it.name },span={ design ->
+                    GridItemSpan(if (design.wide) minOf(maxLineSpan,2) else 1)
                 }) { design ->
                     val shape = RoundedCornerShape(20.dp)
                     val active = selected == design
-                    val face by produceState<android.graphics.Bitmap?>(null,design,frame) {
+                    val visible = frame.forDesign(design)
+                    val face by produceState<android.graphics.Bitmap?>(null,design,visible) {
                         value = withContext(Dispatchers.Default) {
-                            Painter(design,frame,if(design.ratio>1.5) 660 else 340,logo).render().bitmap
+                            Painter(design,visible,if(design.wide) 660 else 340,logo).render().bitmap
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(shape).background(OpusPanel)
                         .then(if(active) Modifier.border(2.dp,OpusAccent,shape) else Modifier)
                         .selectable(active, role=Role.RadioButton) { selected=design }.padding(12.dp),
                         horizontalAlignment=Alignment.CenterHorizontally) {
-                        Box(Modifier.height(168.dp).fillMaxWidth(),contentAlignment=Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().aspectRatio(if (design.wide) 2f else 1f),contentAlignment=Alignment.Center) {
                             face?.let { Image(it.asImageBitmap(),null,Modifier.fillMaxSize()) }
                         }
                         Spacer(Modifier.height(9.dp))

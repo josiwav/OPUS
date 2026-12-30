@@ -43,7 +43,7 @@ internal class Motion(private val ctx: Context, private val d: Design, private v
         root.removeAllViews(R.id.studio_waves)
         root.removeAllViews(R.id.studio_fade)
         if (f.playing && (deck || d == Design.W12)) {
-            if (deck) place(R.id.studio_turn,346f,114f,93f) else place(R.id.studio_turn,121f,111f,100f)
+            if (deck) place(R.id.studio_turn,346f,114f,93f) else place(R.id.studio_turn,150f,110f,108f)
             root.addView(R.id.studio_turn,RemoteViews(ctx.packageName,R.layout.opus_turn).apply {
                 setImageViewBitmap(R.id.opus_record_a,record)
                 setImageViewBitmap(R.id.opus_record_b,record)

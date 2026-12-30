@@ -18,6 +18,9 @@ class WidgetStudioTest {
             assertTrue(names.contains(".widget.studio." + provider.simpleName))
             val name = "opus_" + design.name.lowercase()
             val config = xml.parse(File("src/main/res/xml/" + name + ".xml")).documentElement
+            assertEquals(if (design.wide) "4" else "2",config.getAttribute("android:targetCellWidth"))
+            assertEquals("2",config.getAttribute("android:targetCellHeight"))
+            assertEquals("none",config.getAttribute("android:resizeMode"))
             assertEquals("home_screen",config.getAttribute("android:widgetCategory"))
             assertEquals("@drawable/" + name,config.getAttribute("android:previewImage"))
             val image = ImageIO.read(File("src/main/res/drawable-nodpi/" + name + ".png"))
@@ -26,6 +29,30 @@ class WidgetStudioTest {
             image.getRGB(0,0,image.width,image.height,null,0,image.width).contentHashCode()
         }
         assertEquals(16,previews.distinct().size)
+    }
+
+    @Test fun catalogIsCompleteAndFiltersAreDisjoint() {
+        val squares = Format.SQUARE.designs
+        val wide = Format.WIDE.designs
+        assertEquals(8,squares.size)
+        assertEquals(8,wide.size)
+        assertEquals(Design.W01,squares.first())
+        assertEquals(Design.W13,wide.first())
+        assertEquals(Format.ALL.designs,squares + wide)
+        assertEquals(Design.entries.toSet(),Format.ALL.designs.toSet())
+        assertTrue(squares.takeLast(4).all { it.name.startsWith("W11") })
+    }
+
+    @Test fun onlyCurrentCueAndVisibleOutputAffectTheFrame() {
+        val active = Frame(synced=true,lines=listOf("past","current","next"))
+        for (design in listOf(Design.W02,Design.W09)) {
+            val face = active.forDesign(design)
+            assertEquals(listOf("","current",""),face.lines)
+            assertEquals(face,active.copy(lines=listOf("a","current","b")).forDesign(design))
+        }
+        val connected = active.copy(headphones=true)
+        assertEquals(active.forDesign(Design.W13),connected.forDesign(Design.W13))
+        assertNotEquals(active.forDesign(Design.W01),connected.forDesign(Design.W01))
     }
 
     @Test fun missingStateDoesNotShowInventedTimesOrQueue() {

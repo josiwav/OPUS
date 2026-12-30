@@ -14,16 +14,32 @@ internal enum class Design(val w: Int, val h: Int, val es: String, val en: Strin
     W08(532, 260, "Volumen", "Volume"),
     W09(486, 229, "Tocadiscos", "Turntable"),
     W10(282, 282, "Inmersivo", "Immersive"),
-    W11A(236, 288, "Portada clara", "Light cover"),
-    W11B(236, 288, "Cola clara", "Light queue"),
-    W11C(236, 288, "Cola oscura", "Dark queue"),
-    W11D(236, 288, "Portada oscura", "Dark cover"),
-    W12(242, 389, "Vinilo y funda", "Record sleeve"),
+    W11A(288, 288, "Portada clara", "Light cover"),
+    W11B(288, 288, "Cola clara", "Light queue"),
+    W11C(288, 288, "Cola oscura", "Dark queue"),
+    W11D(288, 288, "Portada oscura", "Dark cover"),
+    W12(300, 300, "Vinilo y funda", "Record sleeve"),
     W13(505, 242, "Cromático ancho", "Wide chromatic");
 
+    val wide get() = ratio > 1.5f
     val ratio get() = w.toFloat() / h
     val code get() = if (name.length == 4) "W11-" + name.last() else name
     fun title(spanish: Boolean) = code + " · " + if (spanish) es else en
+}
+
+internal enum class Format {
+    ALL, SQUARE, WIDE;
+
+    val designs get() = catalog.filter { this == ALL || it.wide == (this == WIDE) }
+
+    private companion object {
+        val catalog = listOf(
+            Design.W01, Design.W10, Design.W02, Design.W12,
+            Design.W11A, Design.W11D, Design.W11B, Design.W11C,
+            Design.W13, Design.W06, Design.W07, Design.W09,
+            Design.W03, Design.W04, Design.W05, Design.W08,
+        )
+    }
 }
 
 internal data class Track(
@@ -74,12 +90,12 @@ internal data class Drawing(val bitmap: Bitmap, val targets: List<Target>)
 internal fun Frame.forDesign(design: Design): Frame {
     val words = design == Design.W02 || design == Design.W09
     val list = design == Design.W11B || design == Design.W11C
-    val outputIcon = design == Design.W01 || design in Design.W03..Design.W05 || design == Design.W13
+    val outputIcon = design == Design.W01 || design in Design.W03..Design.W05
     return copy(
         position = if (design == Design.W01 || design == Design.W09) 0 else position,
         previous = design != Design.W01 && design != Design.W09 && previous,
         queue = if (list) queue else emptyList(),
-        lines = if (words) lines else emptyList(), synced = words && synced,
+        lines = if (words) listOf("", lines.getOrNull(1).orEmpty(), "") else emptyList(), synced = words && synced,
         clock = if (design == Design.W02) clock else "", source = source.takeIf { design == Design.W02 },
         liked = design == Design.W10 && liked, headphones = outputIcon && headphones,
         output = output.takeIf { design == Design.W08 }, volume = volume.takeIf { design == Design.W08 },

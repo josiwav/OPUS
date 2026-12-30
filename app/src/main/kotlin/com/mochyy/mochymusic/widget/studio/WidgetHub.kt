@@ -12,7 +12,6 @@ import android.os.Looper
 import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.toBitmap
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import coil3.imageLoader
@@ -240,9 +239,8 @@ internal object WidgetHub {
     private val artwork = mutableMapOf<String,Bitmap>()
     private val colors = mutableMapOf<String,Atmosphere>()
     private val attempts = mutableMapOf<String,Long>()
-    @Volatile private var mark: Bitmap? = null
-    fun logo(ctx: Context) = mark ?: ContextCompat.getDrawable(ctx,R.drawable.ic_launcher_mark)
-        ?.toBitmap(192,192)?.also { mark=it }
+    @Volatile private var mark: WidgetArt? = null
+    fun logo(ctx: Context) = mark ?: WidgetArt(ctx.applicationContext).also { mark=it }
 
     private val images = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
     private val fetching = mutableMapOf<String,Job>()

@@ -1,12 +1,10 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp"
-    android:minHeight="180dp"
+    android:minHeight="110dp"
     android:targetCellWidth="2"
-    android:targetCellHeight="3"
-    android:minResizeWidth="110dp"
-    android:minResizeHeight="110dp"
+    android:targetCellHeight="2"
     android:previewImage="@drawable/opus_w12"
     android:initialLayout="@layout/opus_studio"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen"
-    android:resizeMode="horizontal|vertical" />
+    android:resizeMode="none" />

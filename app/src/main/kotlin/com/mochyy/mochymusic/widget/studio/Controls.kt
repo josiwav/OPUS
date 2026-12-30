@@ -89,7 +89,10 @@ internal fun Drawing.remote(ctx: Context, d: Design, f: Frame, options: Bundle, 
             motion.applyTo(this,dx,dy,scale,previous)
             removeAllViews(R.id.studio_zones)
             targets.forEachIndexed { index, t ->
-                val view = RemoteViews(ctx.packageName,R.layout.opus_target)
+                val layoutId = if (d == Design.W11A && t.action == Action.TOGGLE) {
+                    R.layout.opus_card_target
+                } else R.layout.opus_target
+                val view = RemoteViews(ctx.packageName,layoutId)
                 view.setViewPadding(R.id.studio_bounds,
                     (dx+t.left*scale).roundToInt(),(dy+t.top*scale).roundToInt(),
                     (dx+(d.w-t.right)*scale).roundToInt(),(dy+(d.h-t.bottom)*scale).roundToInt())

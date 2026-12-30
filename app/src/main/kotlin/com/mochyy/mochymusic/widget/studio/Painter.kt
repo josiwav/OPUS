@@ -1,6 +1,9 @@
 package com.mochyy.mochymusic.widget.studio
 
+import android.content.Context
 import android.graphics.*
+import androidx.core.content.ContextCompat
+import com.mochyy.mochymusic.R
 import android.text.TextPaint
 import kotlin.math.*
 
@@ -9,8 +12,21 @@ internal fun alpha(c: Int, a: Float) = (c and 0xffffff) or ((a.coerceIn(0f,1f)*2
 internal const val white = Color.WHITE
 internal const val black = Color.BLACK
 
+/** Shared, immutable masks of the same vectors used in OPUS. Drawable instances are never shared across threads. */
+internal class WidgetArt(private val context: Context) {
+    private val masks = mutableMapOf<Int,Bitmap>()
+    @Synchronized fun mask(id: Int) = masks.getOrPut(id) {
+        val size = if (id == R.drawable.ic_launcher_mark) 192 else 112
+        val drawable = requireNotNull(ContextCompat.getDrawable(context,id)).mutate()
+        Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { mask ->
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(Canvas(mask))
+        }
+    }
+}
+
 /** The same renderer supplies the home screen and the live catalogue. Hotspots stay in artwork coordinates. */
-internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap?, val animated: Boolean = false) {
+internal class Painter(val d: Design, val f: Frame, width: Int, val logo: WidgetArt, val animated: Boolean = false) {
     val w = d.w.toFloat()
     val h = d.h.toFloat()
     private val bitmap = Bitmap.createBitmap(width, (width/d.ratio).roundToInt(), Bitmap.Config.ARGB_8888)
@@ -107,7 +123,7 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
         })
         if (image == null) {
             box(x,y,width,height,r,black,shader=gradient(y,y+height,color("393840"),color("14141a")))
-            logo?.let { c.drawBitmap(it,null,rect,paint(white).apply { alpha = 155 }) }
+            c.drawBitmap(logo.mask(R.drawable.ic_launcher_mark),null,rect,paint(white).apply { alpha = 155 })
             return
         }
         val scale = max(width/image.width,height/image.height)
@@ -143,6 +159,17 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
         }
     }
 
+    fun icon(id: Int, x: Float, y: Float, size: Float, col: Int) {
+        val r = size/2
+        val brush = paint(white).apply {
+            colorFilter = PorterDuffColorFilter(col,PorterDuff.Mode.SRC_IN)
+        }
+        c.drawBitmap(logo.mask(id),null,RectF(x-r,y-r,x+r,y+r),brush)
+    }
+    fun symbol(x: Float, y: Float, width: Float) {
+        // The adaptive foreground has 220 units of padding on each side of its 1080-unit viewport.
+        icon(R.drawable.ic_launcher_mark,x,y,width*1080/640,white)
+    }
     fun triangle(x: Float, y: Float, size: Float, col: Int) {
         val tri = Path().apply {
             moveTo(x-size*.39f,y-size*.5f)
@@ -154,25 +181,22 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
     }
     fun toggle(x: Float, y: Float, size: Float, col: Int, touch: Float = size*2, forced: Boolean? = null) {
         val ink = if (f.live) col else alpha(col,.4f)
-        if (forced ?: f.playing) {
-            for (i in listOf(-.225f,.225f))
-                box(x+size*(i-.15f),y-size/2,size*.3f,size,size*.065f,ink)
-        } else triangle(x,y,size*1.06f,ink)
+        icon(if (forced ?: f.playing) R.drawable.podium_pause else R.drawable.podium_play,x,y,size*1.15f,ink)
         if (f.live) hit(Action.TOGGLE,x-touch/2,y-touch/2,touch,touch)
     }
     fun skip(x: Float, y: Float, size: Float, next: Boolean, col: Int, touch: Float, single: Boolean = false) {
         val enabled = if (next) f.next else f.previous
         val ink = if (enabled) col else alpha(col,.31f)
-        c.save()
-        if (!next) c.scale(-1f,1f,x,y)
-        if (single) {
+        if (d == Design.W06 || d == Design.W07) {
+            c.save()
+            if (!next) c.scale(-1f,1f,x,y)
             triangle(x-size*.13f,y,size,ink)
             box(x+size*.31f,y-size/2,size*.15f,size,size*.04f,ink)
+            c.restore()
         } else {
-            triangle(x-size*.43f,y,size,ink)
-            triangle(x+size*.4f,y,size,ink)
+            icon(if (next) R.drawable.podium_next else R.drawable.podium_previous,
+                x,y,size*(if(single) 1.24f else 1.68f),ink)
         }
-        c.restore()
         if (enabled) hit(if (next) Action.NEXT else Action.BACK,x-touch/2,y-touch/2,touch,touch)
     }
     fun transport(x: Float,y: Float,spacing: Float,size: Float,col: Int,touch: Float,single: Boolean=false) {
@@ -183,7 +207,7 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
 
     fun output(x: Float, y: Float, size: Float, col: Int, touch: Float) {
         if (f.headphones) {
-            headphones(x,y,size,col,false)
+            icon(R.drawable.podium_headphones,x,y,size,col)
             hit(Action.OUTPUT,x-touch/2,y-touch/2,touch,touch)
             return
         }
@@ -199,40 +223,7 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
         hit(Action.OUTPUT,x-touch/2,y-touch/2,touch,touch)
     }
     fun speaker(x: Float, y: Float, size: Float, col: Int, loud: Boolean) {
-        c.save()
-        c.translate(x,y)
-        c.scale(size/20,size/20)
-        c.drawPath(Path().apply {
-            moveTo(-7f,-3f); lineTo(-3f,-3f); lineTo(4f,-9f); lineTo(4f,9f)
-            lineTo(-3f,3f); lineTo(-7f,3f); close()
-        },paint(col))
-        if (loud) for (r in listOf(6f,10f,14f)) c.drawArc(2-r,-r,2+r,r,-37f,74f,false,paint(col,2f))
-        c.restore()
-    }
-    fun headphones(x: Float,y: Float,size: Float,col: Int, buds: Boolean) {
-        c.save()
-        c.translate(x,y)
-        c.scale(size/100f,size/100f)
-        if (buds) {
-            repeat(2) {
-                box(15f,8f,14f,34f,4f,col)
-                c.save()
-                c.rotate(43f,27f,-18f)
-                box(3f,-39f,49f,41f,20f,col)
-                box(21f,-25f,13f,10f,5f,f.palette.bottom)
-                box(41f,-25f,5f,15f,3f,f.palette.bottom)
-                c.restore()
-                c.scale(-1f,1f)
-            }
-        } else {
-            c.drawArc(-44f,-48f,44f,57f,155f,230f,false,paint(col,10f))
-            repeat(2) {
-                c.save(); c.rotate(18f,31f,26f)
-                box(19f,5f,24f,42f,10f,col)
-                c.restore(); c.scale(-1f,1f)
-            }
-        }
-        c.restore()
+        icon(if (loud) R.drawable.podium_volume_up else R.drawable.podium_volume_down,x,y,size*1.28f,col)
     }
     companion object {
         val medium: Typeface = Typeface.create("sans-serif-medium",Typeface.NORMAL)
