@@ -80,11 +80,11 @@ internal fun LinkImportPage(
         Spacer(Modifier.height(16.dp))
         when (pending) {
             is PendingImport.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Onb.Title)
                 Spacer(Modifier.width(12.dp))
                 Text(stringResource(R.string.onb_link_reading_body), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
-            is PendingImport.Failed -> Text(pending.message, color = Color(0xFFFF8A80), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            is PendingImport.Failed -> Text(pending.message, color = OnbError, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             is PendingImport.Ready -> LinkPreviewCard(pending.parsed)
             PendingImport.Idle -> if (link.isNotBlank() && !recognised) {
                 Text(stringResource(R.string.onb_link_unknown), color = Onb.Muted, fontSize = 14.sp)
@@ -139,7 +139,7 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(76.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(Onb.Page),
                 ) {
                     if (cover != null) {
@@ -150,7 +150,7 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(name, color = Color.White, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(name, color = Onb.Title, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         parsed.provider?.let { source ->
                             ImportSourceIcon(source, size = 18.dp)

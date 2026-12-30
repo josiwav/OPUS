@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.drawWithCache
@@ -47,12 +48,9 @@ private const val CardStaggerMillis = 70
 @Composable
 internal fun BeforeThatPage(onGoogle: () -> Unit, onNew: () -> Unit, onReturning: () -> Unit) {
     OnboardingPage(
-        centered = true, sky = true,
+        sky = true, bottomActions = true,
         badge = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(painterResource(R.drawable.opus_isotipo_reducido), null, Modifier.size(88.dp), tint = Color.Unspecified)
-                Text("OPUS", color = Onb.Title, fontSize = 16.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-            }
+            Icon(painterResource(R.drawable.opus_isotipo_reducido), null, Modifier.size(60.dp), tint = Color.Unspecified)
         },
         title = stringResource(R.string.opus_setup_access),
         subtitle = stringResource(R.string.opus_setup_choose),
@@ -60,7 +58,7 @@ internal fun BeforeThatPage(onGoogle: () -> Unit, onNew: () -> Unit, onReturning
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             BackRow(painterResource(R.drawable.opus_google), null, stringResource(R.string.opus_setup_google),
                 false, onGoogle, iconTint = Color.Unspecified, ink = Color(0xFF1B1B1D), surface = Modifier.background(Color.White))
-            BackRow(painterResource(R.drawable.podium_person), null, stringResource(R.string.opus_setup_create), false, onNew, ink = Color.White, surface = Modifier.opusRegistration())
+            BackRow(painterResource(R.drawable.podium_person), null, stringResource(R.string.opus_setup_create), false, onNew, ink = Color.Black, surface = Modifier.opusRegistration())
             BackRow(painterResource(R.drawable.history), null, stringResource(R.string.opus_setup_login), false, onReturning)
         }
     }
@@ -78,9 +76,9 @@ internal fun WelcomeBackPage(
 ) {
     val seen = rememberRevealSeenState()
     OnboardingPage(
-        centered = true, sky = true,
+        sky = true,
         badge = {
-            Icon(painterResource(R.drawable.opus_isotipo_reducido), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(76.dp))
+            Icon(painterResource(R.drawable.opus_isotipo_reducido), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(60.dp))
         },
         title = stringResource(R.string.onb_welcome_back_title),
         subtitle = stringResource(R.string.onb_welcome_back_subtitle),
@@ -141,10 +139,10 @@ private fun BackRow(
     iconTint: Color = ink,
     surface: Modifier? = null,
 ) {
-    OnbCard(modifier.fillMaxWidth(), onClick, if (label == null && description == null) RoundedCornerShape(50) else RoundedCornerShape(22.dp), outlined = true, surface = surface) {
+    OnbCard(modifier.fillMaxWidth(), onClick, if (label == null && description == null) RoundedCornerShape(50) else SettingsAppearance.groupShape, outlined = true, surface = surface) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 20.dp, vertical = 15.dp),
-            horizontalArrangement = Arrangement.spacedBy(13.dp, if (label != null) Alignment.Start else Alignment.CenterHorizontally),
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 20.dp, vertical = 15.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, if (label != null) Alignment.Start else Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(icon, null, Modifier.size(if (label == null) 23.dp else 28.dp), tint = iconTint)
@@ -154,7 +152,7 @@ private fun BackRow(
                     Text(title, color = ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             } else {
-                Text(title, color = ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                Text(title, color = ink, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
             }
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Onb.Title)
@@ -171,5 +169,9 @@ private fun Modifier.opusRegistration() = drawWithCache {
         .56f to Color(0xFF2563FF), 1f to Color(0xFF00C6FF),
         start = Offset.Zero, end = Offset(size.width, size.width * 40f / 242f),
     )
-    onDrawBehind { drawRect(logo) }
+    // A single light veil lets the dark label clear the deepest blue stop.
+    onDrawBehind {
+        drawRect(logo)
+        drawRect(Color.White.copy(alpha = .1f))
+    }
 }

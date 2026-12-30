@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -147,7 +148,7 @@ internal fun TutorialPage(page: Int, onNext: () -> Unit, onSkip: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(horizontal = side)) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.tutorial_title), color = Onb.Title, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
+                    Text(stringResource(R.string.tutorial_title), color = Onb.Title, fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
                     Text(stringResource(R.string.tutorial_subtitle), color = Onb.Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Text(
@@ -200,7 +201,7 @@ private fun NextButton(enabled: Boolean, onClick: () -> Unit) {
             .background(Onb.ButtonSecondary)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = enabled, onClick = onClick),
     ) {
-        Icon(painterResource(R.drawable.podium_chevron_right), contentDescription = stringResource(R.string.onb_next), tint = Color.White, modifier = Modifier.size(26.dp))
+        Icon(painterResource(R.drawable.podium_chevron_right), contentDescription = stringResource(R.string.onb_next), tint = Onb.Title, modifier = Modifier.size(26.dp))
     }
 }
 
@@ -464,21 +465,22 @@ private fun TutorialNote(page: Int, task: TutorialTask?, shown: Boolean, content
     }
 }
 
-private val NoteInk = Color(0xFFADADAD)
+private val NoteInk: Color @Composable get() = SettingsInk
 
 // a finger's dot with an arrow off it, the way the concept draws a swipe; turned by [degrees] from pointing right
 @Composable
 private fun SwipeGlyph(degrees: Float) {
+    val ink = NoteInk
     Canvas(modifier = Modifier.size(56.dp).graphicsLayer { rotationZ = degrees }) {
         val r = 11.dp.toPx()
         val cy = size.height / 2f
         val stroke = 2.6.dp.toPx()
-        drawCircle(NoteInk, radius = r, center = Offset(r + 2.dp.toPx(), cy))
+        drawCircle(ink, radius = r, center = Offset(r + 2.dp.toPx(), cy))
         val tail = r * 2f + 4.dp.toPx()
         val tip = size.width - 3.dp.toPx()
         val head = 8.dp.toPx()
-        drawLine(NoteInk, Offset(tail, cy), Offset(tip, cy), strokeWidth = stroke, cap = StrokeCap.Round)
-        drawLine(NoteInk, Offset(tip - head, cy - head), Offset(tip, cy), strokeWidth = stroke, cap = StrokeCap.Round)
-        drawLine(NoteInk, Offset(tip - head, cy + head), Offset(tip, cy), strokeWidth = stroke, cap = StrokeCap.Round)
+        drawLine(ink, Offset(tail, cy), Offset(tip, cy), strokeWidth = stroke, cap = StrokeCap.Round)
+        drawLine(ink, Offset(tip - head, cy - head), Offset(tip, cy), strokeWidth = stroke, cap = StrokeCap.Round)
+        drawLine(ink, Offset(tip - head, cy + head), Offset(tip, cy), strokeWidth = stroke, cap = StrokeCap.Round)
     }
 }

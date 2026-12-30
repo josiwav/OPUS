@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileFields
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -191,7 +192,7 @@ internal fun EditablePhoto(photo: Any?, onClick: () -> Unit) {
             Icon(
                 painterResource(R.drawable.podium_add),
                 contentDescription = stringResource(R.string.profile_picture_add_cd),
-                tint = Color(0xFF0757AA),
+                tint = ReadableAccent,
                 modifier = Modifier.size(38.dp),
             )
         }

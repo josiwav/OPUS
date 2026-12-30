@@ -126,7 +126,7 @@ fun WelcomeStep(isHiding: Boolean, onNext: () -> Unit) {
         ) {
             Text(
                 text = stringResource(R.string.welcome_to),
-                color = Color(0xFFA7A7A7),
+                color = Color.White.copy(alpha = .78f),
                 fontSize = (23f * u).sp,
                 lineHeight = (30f * u).sp,
                 fontWeight = FontWeight.SemiBold,
@@ -137,7 +137,7 @@ fun WelcomeStep(isHiding: Boolean, onNext: () -> Unit) {
                 color = Color.White,
                 fontSize = (62f * u).sp,
                 lineHeight = (60f * u).sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 letterSpacing = OnbTitleTracking,
             )
         }
@@ -146,20 +146,20 @@ fun WelcomeStep(isHiding: Boolean, onNext: () -> Unit) {
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .navigationBarsPadding()
-                .padding(start = layout.titleStart, end = 24.dp, bottom = 30.dp)
+                .padding(start = layout.titleStart, end = 28.dp, bottom = 30.dp)
                 .graphicsLayer { alpha = enter.value * (1f - leave) },
         ) {
             Text(
                 text = stringResource(R.string.welcome_lets_listen),
-                color = Color(0xFFD0D0D0),
+                color = Color.White,
                 fontSize = (23f * u).sp,
                 lineHeight = (27f * u).sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 letterSpacing = OnbTitleTracking,
             )
             Text(
                 text = stringResource(R.string.welcome_tap_anywhere),
-                color = Color(0xFF8C8C8C),
+                color = Color.White.copy(alpha = .78f),
                 fontSize = (16f * u).sp,
                 lineHeight = (18f * u).sp,
                 fontWeight = FontWeight.SemiBold,

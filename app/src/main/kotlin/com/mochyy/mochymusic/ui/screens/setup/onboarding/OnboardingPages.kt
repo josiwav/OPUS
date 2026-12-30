@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.ui.text.style.TextAlign
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -69,7 +72,7 @@ import com.mochyy.mochymusic.viewmodels.YouTubeSyncChoices
 @Composable
 internal fun ImportAskPage(onYes: () -> Unit, onSkip: () -> Unit) {
     OnboardingPage(
-        sky = true,
+        sky = true, bottomActions = true,
         badge = { PageBadge(painterResource(R.drawable.download)) },
         title = stringResource(R.string.onb_import_title),
         subtitle = stringResource(R.string.onb_import_ask_subtitle),
@@ -104,7 +107,7 @@ internal fun RestoringPage(step: TransferStep, manifest: TransferManifest?) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LinearProgressIndicator(
                 progress = { progress },
-                color = Color.White,
+                color = ReadableAccent,
                 trackColor = Onb.Card,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -233,7 +236,7 @@ internal fun WhatToSyncPage(
             LinearProgressIndicator(
                 progress = { reading.done.toFloat() / reading.total.coerceAtLeast(1) },
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
+                color = ReadableAccent,
                 trackColor = Onb.Card,
             )
             return@OnboardingPage
@@ -290,9 +293,9 @@ private fun CoverTile(playlist: RemotePlaylist, selected: Boolean, onClick: () -
                     scaleX = s
                     scaleY = s
                 }
-                .clip(RoundedCornerShape(20.dp))
+                .clip(SettingsAppearance.groupShape)
                 .background(Onb.Card)
-                .then(if (selected) Modifier.border(3.dp, Color.White, RoundedCornerShape(20.dp)) else Modifier),
+                .then(if (selected) Modifier.border(3.dp, ReadableAccent, SettingsAppearance.groupShape) else Modifier),
         ) {
             when {
                 playlist.isLiked -> Box(
@@ -457,7 +460,7 @@ internal fun BlurWarningPage(
                 Column(modifier = Modifier.padding(horizontal = side)) {
                     PageBadge(painterResource(R.drawable.warning), size = 52.dp)
                     Spacer(Modifier.height(22.dp))
-                    Text(stringResource(R.string.onb_warning), color = Onb.Title, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
+                    Text(stringResource(R.string.onb_warning), color = Onb.Title, fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
                     Spacer(Modifier.height(10.dp))
                     Text(
                         stringResource(R.string.onb_blur_warning_body),
@@ -535,7 +538,7 @@ internal fun ProfileFields(
     if (photoInHeader) {
         Text(stringResource(R.string.onb_set_photo), color = Onb.Title, fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onPhoto).padding(vertical = 14.dp))
+            modifier = Modifier.clickable(onClick = onPhoto).padding(vertical = 14.dp))
     } else {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -547,8 +550,8 @@ internal fun ProfileFields(
     }
     Spacer(Modifier.height(20.dp))
     Text(stringResource(if (editing) R.string.profile_username_label else R.string.onb_username_prompt),
-        color = Onb.Title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp))
-    Spacer(Modifier.height(9.dp))
+        color = Onb.Title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp))
+    Spacer(Modifier.height(12.dp))
     OnbTextField(name, { onName(it.take(32)) },
-        stringResource(if (editing) R.string.profile_username_placeholder else R.string.onb_username_hint))
+        stringResource(if (editing) R.string.profile_username_placeholder else R.string.onb_username_hint), nameField = true)
 }

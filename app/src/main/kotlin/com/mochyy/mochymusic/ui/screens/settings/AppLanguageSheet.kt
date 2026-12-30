@@ -1,5 +1,9 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.ui.text.style.TextAlign
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.clip
@@ -124,13 +128,13 @@ internal fun AppLanguagePicker(
             Text(
                 stringResource(R.string.app_language),
                 modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 20.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                color = Onb.Title, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 37.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Start,
+                color = Onb.Title, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 44.sp, letterSpacing = (-1.2).sp,
             )
         } else SheetLabel(stringResource(R.string.app_language), Modifier.padding(start = 4.dp))
         if (!setup) Text(
             text = stringResource(R.string.app_language_incomplete),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = SettingsInk,
             fontSize = 13.sp,
             lineHeight = 18.sp,
             modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 14.dp),
@@ -193,12 +197,12 @@ internal fun AppLanguagePicker(
 
 @Composable
 private fun languageRow(first: Boolean, last: Boolean, selected: Boolean): Modifier {
-    val top = if (first) 24.dp else 0.dp
-    val bottom = if (last) 24.dp else 0.dp
+    val top = if (first) 14.dp else 0.dp
+    val bottom = if (last) 14.dp else 0.dp
     val shape = RoundedCornerShape(top, top, bottom, bottom)
-    val line = Onb.Title.copy(alpha = .09f)
+    val line = SettingsAppearance.rule
     return Modifier.clip(shape)
-        .then(if (selected) Modifier.border(1.dp, Onb.Action, shape) else Modifier)
+        .then(if (selected) Modifier.border(1.dp, ReadableAccent, shape) else Modifier)
         .drawWithContent {
             drawContent()
             if (!last && !selected) drawLine(line, Offset(50.dp.toPx(), size.height - 1f),

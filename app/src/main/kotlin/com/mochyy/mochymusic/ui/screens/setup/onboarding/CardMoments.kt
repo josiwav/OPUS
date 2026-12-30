@@ -100,13 +100,13 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
                     .background(Onb.Badge),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = Color(0xFF1C1C1C), modifier = Modifier.size(34.dp))
+                Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = Onb.Title, modifier = Modifier.size(34.dp))
             }
             Spacer(Modifier.height(18.dp))
             Text(
                 stringResource(R.string.onb_all_good),
                 color = Onb.Title,
-                fontSize = 26.sp,
+                fontSize = 30.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.graphicsLayer { alpha = ((time - 0.2f) / 0.4f).coerceIn(0f, 1f) },
             )

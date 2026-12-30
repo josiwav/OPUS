@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.border
@@ -89,28 +92,28 @@ internal object Onb {
     val Page: Color
         @Composable get() = if (Refined) SetupSurface else opusColor(Color.Black, Color.White)
     val Card: Color
-        @Composable get() = if (Refined) opusColor(Color(0xFF242426), Color.White) else opusColor(Color(0xFF2C2C2C), OpusPanel)
+        @Composable get() = MaterialTheme.colorScheme.surfaceVariant
     val CardPressed: Color
-        @Composable get() = opusColor(Color(0xFF353535), MaterialTheme.colorScheme.surfaceContainerHigh)
+        @Composable get() = MaterialTheme.colorScheme.outline
     val Field: Color
-        @Composable get() = if (Refined) Card else opusColor(Color(0xFF2C2C2C), OpusPanel)
+        @Composable get() = MaterialTheme.colorScheme.surface
     val Title: Color
-        @Composable get() = opusColor(Color.White, Color(0xFF0B0F1A))
+        @Composable get() = MaterialTheme.colorScheme.onBackground
     val Subtitle: Color
-        @Composable get() = opusColor(Color(0xFFBDBDBD), Color(0xFF475366))
+        @Composable get() = Title.copy(alpha = .78f)
     val Muted: Color
-        @Composable get() = if (Refined) Subtitle else opusColor(Color(0xFF8C8C8C), Color(0xFF526071))
+        @Composable get() = SettingsInk
     val Faint: Color
-        @Composable get() = if (Refined) opusColor(Color(0xFFA6A6AC), Color(0xFF596171)) else opusColor(Color(0xFF6A6A6A), Color(0xFF637085))
+        @Composable get() = SettingsInk
     val ButtonPrimary: Color
         @Composable get() = Action
     val ButtonSecondary: Color
-        @Composable get() = if (Refined) Card else opusColor(Color(0xFF353535), OpusPanel)
+        @Composable get() = Title.copy(alpha = if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) .16f else .09f)
     val Badge: Color
-        @Composable get() = if (Refined) opusColor(Color(0xFFD5E8FF), Color(0xFFDDEBFF)) else opusColor(Color(0xFFD9D9D9), Color(0xFFDCE7FA))
+        @Composable get() = Card
 
     /** wider than this and pages stop growing, centred, so a tablet doesn't get 1000dp lines */
-    val MaxContentWidth = 560.dp
+    val MaxContentWidth = 520.dp
 
     /** room the sheet's handle needs above the page */
     val TopClearance = 52.dp
@@ -121,8 +124,8 @@ internal val OnbError: Color
         @Composable get() = opusColor(Color(0xFFFF8A80), Color(0xFFB3261E))
 
 /** title tracking as tight as home's headings, the old looser values made them read wider than the text around them */
-internal val OnbTitleTracking = (-0.04).em
-internal val OnbSubtitleTracking = (-0.035).em
+internal val OnbTitleTracking = (-.03).em
+internal val OnbSubtitleTracking = 0.em
 
 /** side padding that shrinks on very narrow screens or big display-size settings */
 @Composable
@@ -151,6 +154,7 @@ internal fun OnboardingPage(
     scrollable: Boolean = true,
     sky: Boolean = false,
     centered: Boolean = false,
+    bottomActions: Boolean = false,
     /** space above the badge, a popup sheet has its own handle row so it needs less */
     contentTop: Dp? = null,
     footer: @Composable ColumnScope.() -> Unit = {},
@@ -159,10 +163,10 @@ internal fun OnboardingPage(
     androidx.compose.runtime.CompositionLocalProvider(LocalSetupStyle provides (sky || Onb.Refined)) {
         BoxWithConstraints(modifier = modifier.fillMaxSize().then(if (sky) Modifier.setupSky() else Modifier)) {
             val fullPage = Onb.Refined && contentTop == null
-            val side = if (Onb.Refined) (if (maxWidth < 340.dp) 16.dp else 24.dp) else rememberSidePadding(maxWidth)
+            val side = rememberSidePadding(maxWidth)
             val hero = fullPage && scrollable
             val compact = maxHeight < 520.dp || maxWidth < 340.dp
-            val centerTitle = centered || hero
+            val centerTitle = centered && !fullPage
             Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -176,9 +180,9 @@ internal fun OnboardingPage(
                         .fillMaxWidth()
                         .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                         .padding(horizontal = side)
-                        .padding(top = contentTop ?: if (fullPage) 22.dp else Onb.TopClearance + 18.dp, bottom = 16.dp),
+                        .padding(top = contentTop ?: if (fullPage && !compact && scrollable) 56.dp else if (fullPage) 20.dp else Onb.TopClearance + 18.dp, bottom = 16.dp),
                     // Only the two content blocks share extra height. Both scroll together under the IME.
-                    verticalArrangement = if (hero) Arrangement.SpaceEvenly else Arrangement.Top,
+                    verticalArrangement = if (hero && bottomActions) Arrangement.SpaceBetween else Arrangement.Top,
                     horizontalAlignment = if (centerTitle) Alignment.CenterHorizontally else Alignment.Start,
                 ) {
                     Column(
@@ -186,13 +190,13 @@ internal fun OnboardingPage(
                         horizontalAlignment = if (centerTitle) Alignment.CenterHorizontally else Alignment.Start,
                     ) {
                         badge()
-                        Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
+                        Spacer(Modifier.height(if (compact || !scrollable) 12.dp else 24.dp))
                         Text(
                             text = title, color = Onb.Title,
-                            fontSize = if (compact || !scrollable) 26.sp else 32.sp,
+                            fontSize = if (compact || !scrollable) 30.sp else 40.sp,
                             textAlign = if (centerTitle) TextAlign.Center else TextAlign.Start,
-                            lineHeight = if (compact || !scrollable) 31.sp else 37.sp,
-                            fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking,
+                            lineHeight = if (compact || !scrollable) 34.sp else 44.sp,
+                            fontWeight = FontWeight.ExtraBold, letterSpacing = OnbTitleTracking,
                         )
                         if (subtitle != null) {
                             Spacer(Modifier.height(if (compact) 7.dp else 12.dp))
@@ -201,7 +205,7 @@ internal fun OnboardingPage(
                                 fontSize = if (compact) 15.sp else 17.sp,
                                 textAlign = if (centerTitle) TextAlign.Center else TextAlign.Start,
                                 lineHeight = if (compact) 20.sp else 23.sp,
-                                fontWeight = if (Onb.Refined) FontWeight.Normal else FontWeight.Bold,
+                                fontWeight = FontWeight.Normal,
                                 letterSpacing = OnbSubtitleTracking,
                             )
                         }
@@ -237,7 +241,7 @@ internal fun PageBadge(icon: Painter, size: Dp = 60.dp) {
             .background(Onb.Badge),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = if (Onb.Refined) Color(0xFF0757AA) else Color(0xFF1C1C1C), modifier = Modifier.size(size * 0.50f))
+        Icon(icon, contentDescription = null, tint = Onb.Title, modifier = Modifier.size(size * 0.50f))
     }
 }
 
@@ -272,7 +276,6 @@ internal fun OnbButton(
                 style == OnbButtonStyle.Primary -> Onb.ButtonPrimary
                 else -> Onb.ButtonSecondary
             })
-            .then(if (refined && enabled) Modifier.border(.8.dp, Onb.Title.copy(alpha = .11f), CircleShape) else Modifier)
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
@@ -305,13 +308,14 @@ internal fun OnbTextField(
     onDone: (() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    nameField: Boolean = false,
 ) {
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        textStyle = TextStyle(color = OpusForeground, fontFamily = InterFontFamily, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em),
-        cursorBrush = SolidColor(if (Onb.Refined) Onb.Action else OpusForeground),
+        textStyle = TextStyle(color = OpusForeground, fontFamily = InterFontFamily, fontSize = if (nameField) 26.sp else 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = if (nameField) (-.6).sp else 0.sp),
+        cursorBrush = SolidColor(ReadableAccent),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
         keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
         modifier = modifier,
@@ -320,11 +324,10 @@ internal fun OnbTextField(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(if (Onb.Refined) RoundedCornerShape(20.dp) else CircleShape)
+                    .clip(CircleShape)
                     .background(Onb.Field)
-                    .border(1.dp, Onb.Title.copy(alpha = 0.12f), if (Onb.Refined) RoundedCornerShape(20.dp) else CircleShape)
-                    .padding(start = 20.dp, end = if (trailing != null) 8.dp else 20.dp)
-                    .heightIn(min = 56.dp),
+                    .padding(start = 24.dp, end = if (trailing != null) 8.dp else 24.dp)
+                    .heightIn(min = if (nameField) 64.dp else 52.dp),
             ) {
                 leading?.invoke()
                 Box(modifier = Modifier.weight(1f).padding(vertical = 14.dp)) {
@@ -342,7 +345,7 @@ internal fun OnbTextField(
 internal fun OnbCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    shape: RoundedCornerShape = RoundedCornerShape(26.dp),
+    shape: RoundedCornerShape = SettingsAppearance.groupShape,
     outlined: Boolean = false,
     surface: Modifier? = null,
     content: @Composable () -> Unit,
@@ -357,8 +360,11 @@ internal fun OnbCard(
                 scaleY = s
             }
             .clip(shape)
-            .then(surface ?: Modifier.background(if (pressed) Onb.CardPressed else Onb.Card.copy(alpha = if (outlined) .74f else .96f)))
-            .then(if (outlined || Onb.Refined) Modifier.border(.85.dp, Onb.Title.copy(alpha = if (outlined) .16f else .09f), shape) else Modifier)
+            .then(surface ?: Modifier.background(when {
+                pressed -> Onb.CardPressed
+                outlined -> Onb.ButtonSecondary
+                else -> Onb.Card
+            }))
             .then(
                 if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
                 else Modifier
@@ -391,10 +397,10 @@ internal fun OnbToggleCard(
                     Spacer(Modifier.width(14.dp))
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(title, color = OpusForeground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(title, color = OpusForeground, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                     if (description.isNotEmpty()) {
                         Spacer(Modifier.height(3.dp))
-                        Text(description, color = Onb.Muted, fontSize = 13.sp, lineHeight = 18.sp)
+                        Text(description, color = Onb.Muted, fontSize = 14.sp, lineHeight = 19.sp)
                     }
                 }
                 Spacer(Modifier.width(12.dp))
