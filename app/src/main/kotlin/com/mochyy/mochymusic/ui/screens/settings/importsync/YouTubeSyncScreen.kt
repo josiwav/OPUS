@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,7 +11,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -85,7 +85,7 @@ fun YouTubeSyncScreen(
                             icon = painterResource(R.drawable.podium_person),
                             iconShape = CircleShape,
                             trailingContent = {
-                                TextButton(onClick = { confirmSignOut = true }) { Text(stringResource(R.string.yt_sync_sign_out)) }
+                                PanelTextButton(onClick = { confirmSignOut = true }) { Text(stringResource(R.string.yt_sync_sign_out)) }
                             },
                         )
                     } else {
@@ -229,7 +229,7 @@ fun YouTubeSyncScreen(
                     }
                 } else {
                     Text(state.message.orEmpty(), style = MaterialTheme.typography.bodyLarge)
-                    TextButton(onClick = viewModel::clearYouTubeMessage) { Text(stringResource(R.string.import_sync_btn_ok)) }
+                    PanelTextButton(onClick = viewModel::clearYouTubeMessage) { Text(stringResource(R.string.import_sync_btn_ok)) }
                 }
             }
         }
@@ -250,8 +250,8 @@ fun YouTubeSyncScreen(
             horizontalAlignment = Alignment.Start,
             title = { Text(stringResource(R.string.yt_sync_dialog_sign_out_title)) },
             buttons = {
-                TextButton(onClick = { confirmSignOut = false }) { Text(stringResource(R.string.yt_sync_cancel)) }
-                TextButton(onClick = {
+                PanelTextButton(onClick = { confirmSignOut = false }) { Text(stringResource(R.string.yt_sync_cancel)) }
+                PanelTextButton(onClick = {
                     confirmSignOut = false
                     viewModel.signOut()
                 }) { Text(stringResource(R.string.yt_sync_sign_out)) }
@@ -270,12 +270,12 @@ fun YouTubeSyncScreen(
             horizontalAlignment = Alignment.Start,
             title = { Text(stringResource(R.string.yt_sync_undo_dialog_title)) },
             buttons = {
-                TextButton(onClick = { confirmUndo = false }) { Text(stringResource(R.string.yt_sync_cancel)) }
-                TextButton(onClick = {
+                PanelTextButton(onClick = { confirmUndo = false }) { Text(stringResource(R.string.yt_sync_cancel)) }
+                PanelTextButton(onClick = {
                     confirmUndo = false
                     viewModel.undoLastSync(withYouTube = false)
                 }) { Text(stringResource(R.string.yt_sync_undo_phone)) }
-                TextButton(
+                PanelTextButton(
                     enabled = signedIn,
                     onClick = {
                         confirmUndo = false
@@ -314,8 +314,8 @@ fun YouTubeSyncScreen(
             horizontalAlignment = Alignment.Start,
             title = { Text(stringResource(R.string.yt_sync_dialog_upload_title)) },
             buttons = {
-                TextButton(onClick = { confirmUpload = false }) { Text(stringResource(R.string.yt_sync_cancel)) }
-                TextButton(onClick = {
+                PanelTextButton(onClick = { confirmUpload = false }) { Text(stringResource(R.string.yt_sync_cancel)) }
+                PanelTextButton(onClick = {
                     confirmUpload = false
                     viewModel.uploadLocalPlaylists()
                 }) { Text(stringResource(R.string.yt_sync_dialog_upload_create)) }
@@ -365,10 +365,10 @@ private fun LostLikesDialog(
         },
         buttons = {
             if (count == 0) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.import_sync_btn_ok)) }
+                PanelTextButton(onClick = onDismiss) { Text(stringResource(R.string.import_sync_btn_ok)) }
             } else {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.yt_sync_cancel)) }
-                TextButton(onClick = onConfirm) { Text(stringResource(R.string.yt_sync_lost_likes_confirm)) }
+                PanelTextButton(onClick = onDismiss) { Text(stringResource(R.string.yt_sync_cancel)) }
+                PanelTextButton(onClick = onConfirm) { Text(stringResource(R.string.yt_sync_lost_likes_confirm)) }
             }
         },
     ) {

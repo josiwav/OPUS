@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -30,6 +33,21 @@ internal val SettingsInk: Color
 
 internal val ReadableAccent: Color
     @Composable get() = readableArtworkColor(OpusAccent, artworkForeground(OpusPanel), OpusPanel, 4.56f)
+
+// Material text buttons normally use the fill accent, which is too pale on a light panel.
+@Composable
+internal fun PanelTextButton(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = ReadableAccent),
+        content = content,
+    )
+}
 
 // BitChord 7709344, SettingsSheet.kt. Keep these dimensions local to account and settings UI.
 internal object SettingsAppearance {

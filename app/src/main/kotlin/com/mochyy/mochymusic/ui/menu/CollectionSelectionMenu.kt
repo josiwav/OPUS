@@ -1,11 +1,11 @@
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -141,8 +141,8 @@ private fun CollectionSelectionMenu(
             onDismiss = { confirming = false },
             content = { Text("$remove · $count", modifier = Modifier.padding(horizontal = 18.dp)) },
             buttons = {
-                TextButton(onClick = { confirming = false }) { Text(stringResource(android.R.string.cancel)) }
-                TextButton(onClick = {
+                PanelTextButton(onClick = { confirming = false }) { Text(stringResource(android.R.string.cancel)) }
+                PanelTextButton(onClick = {
                     confirming = false
                     runOperation {
                         val removed = if (playlistId == null) operations.removeLikes(ids) else operations.removeFromPlaylist(playlistId, entries)

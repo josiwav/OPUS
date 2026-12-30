@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import android.annotation.SuppressLint
 import android.content.res.Configuration
@@ -18,7 +19,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -144,7 +144,7 @@ fun SelectionSongMenu(
                 )
             },
             buttons = {
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showRemoveDownloadDialog = false
                     },
@@ -152,7 +152,7 @@ fun SelectionSongMenu(
                     Text(text = stringResource(android.R.string.cancel))
                 }
 
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showRemoveDownloadDialog = false
                         songSelection.forEach { song ->

@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.component.PanelTextButton
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.layout.heightIn
@@ -11,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
@@ -418,7 +419,10 @@ private fun CeilingPicker(
                             }.padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = option == current, onClick = null, enabled = enabled)
+                        RadioButton(
+                            selected = option == current, onClick = null, enabled = enabled,
+                            colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = ReadableAccent),
+                        )
                         Spacer(Modifier.width(10.dp))
                         Text(stringResource(label))
                     }
@@ -426,7 +430,7 @@ private fun CeilingPicker(
             }
         },
         confirmButton = {
-            TextButton(onClick = { expanded = false }) { Text(stringResource(android.R.string.cancel)) }
+            PanelTextButton(onClick = { expanded = false }) { Text(stringResource(android.R.string.cancel)) }
         },
     )
 }

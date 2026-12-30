@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.component.PanelTextButton
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.component.selectLens
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
@@ -166,7 +168,10 @@ internal fun GlassControls() {
                         ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(checked, onClick = null, enabled = enabled, modifier = Modifier.size(48.dp))
+                        RadioButton(
+                            checked, onClick = null, enabled = enabled, modifier = Modifier.size(48.dp),
+                            colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = ReadableAccent),
+                        )
                         Text(
                             stringResource(if (option == MiniLens.Soft) R.string.lens_soft else R.string.lens_deep),
                             color = if (enabled) OpusForeground else OpusSecondaryForeground,
@@ -195,7 +200,7 @@ internal fun GlassControls() {
         }
         if (hint != null) Text(stringResource(hint), style = CaptionStyle, color = SettingsInk, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
         if (available && previous.isNotEmpty() && MiniLens.read(previous) != mode) {
-            androidx.compose.material3.TextButton(onClick = { applyLens(MiniLens.read(previous)) }) {
+            PanelTextButton(onClick = { applyLens(MiniLens.read(previous)) }) {
                 Text(stringResource(R.string.lens_restore))
             }
         }

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.ui.res.pluralStringResource
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
@@ -25,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -154,7 +154,7 @@ fun PlaylistMenu(
                 )
             },
             buttons = {
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showRemoveDownloadDialog = false
                     },
@@ -162,7 +162,7 @@ fun PlaylistMenu(
                     Text(text = stringResource(android.R.string.cancel))
                 }
 
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showRemoveDownloadDialog = false
                         songs.forEach { song ->
@@ -196,7 +196,7 @@ fun PlaylistMenu(
                 )
             },
             buttons = {
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showDeletePlaylistDialog = false
                     }
@@ -204,7 +204,7 @@ fun PlaylistMenu(
                     Text(text = stringResource(android.R.string.cancel))
                 }
 
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showDeletePlaylistDialog = false
                         onDismiss()

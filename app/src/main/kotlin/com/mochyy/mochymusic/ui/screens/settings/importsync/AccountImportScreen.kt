@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
 import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebView
@@ -16,7 +17,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -498,7 +498,7 @@ fun AccountImportScreen(
     notice?.let { message ->
         DefaultDialog(
             onDismiss = viewModel::clearNotice,
-            buttons = { TextButton(onClick = viewModel::clearNotice) { Text(stringResource(R.string.import_sync_btn_ok)) } },
+            buttons = { PanelTextButton(onClick = viewModel::clearNotice) { Text(stringResource(R.string.import_sync_btn_ok)) } },
         ) {
             Text(message, style = MaterialTheme.typography.bodyLarge)
         }
@@ -507,7 +507,7 @@ fun AccountImportScreen(
     (resyncStart as? ResyncStart.Failed)?.let { failed ->
         DefaultDialog(
             onDismiss = viewModel::clearResyncStart,
-            buttons = { TextButton(onClick = viewModel::clearResyncStart) { Text(stringResource(R.string.import_sync_btn_ok)) } },
+            buttons = { PanelTextButton(onClick = viewModel::clearResyncStart) { Text(stringResource(R.string.import_sync_btn_ok)) } },
         ) {
             Text(failed.message, style = MaterialTheme.typography.bodyLarge)
         }
