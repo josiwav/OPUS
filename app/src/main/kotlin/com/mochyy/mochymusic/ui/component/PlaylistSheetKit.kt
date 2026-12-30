@@ -529,7 +529,6 @@ internal fun SheetActionCard(
         modifier = modifier
             .fillMaxHeight()
             .heightIn(min = ActionCardMinHeight)
-            .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
             .clip(OptionShape)
             .background(containerColor)
             .clickable(
@@ -540,11 +539,11 @@ internal fun SheetActionCard(
             )
             .padding(horizontal = 4.dp, vertical = 8.dp),
     ) {
-        icon()
+        Box(Modifier.graphicsLayer { alpha = if (enabled) 1f else 0.35f }) { icon() }
         Spacer(Modifier.height(6.dp))
         Text(
             text = title,
-            color = contentColor,
+            color = if (enabled) contentColor else SettingsInk,
             fontSize = 12.sp, lineHeight = 15.sp, textAlign = TextAlign.Center,
             fontWeight = FontWeight.SemiBold,
             maxLines = 3,

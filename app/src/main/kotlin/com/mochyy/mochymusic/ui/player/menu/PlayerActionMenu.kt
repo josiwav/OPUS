@@ -541,7 +541,7 @@ internal fun MenuRow(
         Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = title,
-            color = ink,
+            color = if (enabled) ink else SettingsInk,
             fontSize = 17.sp, lineHeight = 21.sp, letterSpacing = (-.3).sp,
             fontWeight = FontWeight.Normal,
             modifier = Modifier.weight(1f),

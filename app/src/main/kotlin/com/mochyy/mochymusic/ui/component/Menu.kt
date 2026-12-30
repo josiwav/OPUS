@@ -126,7 +126,7 @@ internal fun MenuItemRow(
                 MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 17.sp, lineHeight = 21.sp, letterSpacing = (-.3).sp,
                     fontWeight = FontWeight.Normal,
-                    color = ink.copy(alpha = contentAlpha),
+                    color = if (enabled) ink else SettingsInk,
                 )
             ) {
                 title()
