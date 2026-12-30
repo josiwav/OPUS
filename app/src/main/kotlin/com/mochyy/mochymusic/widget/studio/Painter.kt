@@ -10,7 +10,7 @@ internal const val white = Color.WHITE
 internal const val black = Color.BLACK
 
 /** The same renderer supplies the home screen and the live catalogue. Hotspots stay in artwork coordinates. */
-internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap?) {
+internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap?, val animated: Boolean = false) {
     val w = d.w.toFloat()
     val h = d.h.toFloat()
     private val bitmap = Bitmap.createBitmap(width, (width/d.ratio).roundToInt(), Bitmap.Config.ARGB_8888)
@@ -58,10 +58,11 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
     fun line(x: Float, y: Float, x2: Float, y2: Float, weight: Float, col: Int) =
         c.drawLine(x,y,x2,y2,paint(col,weight))
     fun text(value: String, x: Float, y: Float, size: Float, col: Int, width: Float,
-             bold: Boolean = false, align: Paint.Align = Paint.Align.LEFT, shadow: Boolean = false) {
+             bold: Boolean = false, align: Paint.Align = Paint.Align.LEFT, shadow: Boolean = false, face: Typeface? = null,
+             outline: Int? = null) {
         if (value.isBlank() || width <= 0) return
         val tp = paint(col).apply {
-            typeface = if (bold) medium else Typeface.DEFAULT
+            typeface = face ?: if (bold) medium else Typeface.DEFAULT
             textSize = size
             textAlign = align
             if (shadow) setShadowLayer(3f,0f,1f,0x99000000.toInt())
@@ -80,8 +81,19 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
             else -> x
         }
         c.save()
-        c.clipRect(start,0f,start+width,h)
-        c.drawText(label,x,y-(tp.ascent()+tp.descent())/2,tp)
+        val edge = if (outline == null) 0f else 1.5f
+        c.clipRect(start-edge,0f,start+width+edge,h)
+        val baseline = y-(tp.ascent()+tp.descent())/2
+        if (outline != null) {
+            tp.style = Paint.Style.STROKE
+            tp.strokeJoin = Paint.Join.ROUND
+            tp.strokeWidth = 2.4f
+            tp.color = outline
+            c.drawText(label,x,baseline,tp)
+            tp.style = Paint.Style.FILL
+            tp.color = col
+        }
+        c.drawText(label,x,baseline,tp)
         c.restore()
     }
     fun center(value: String, x: Float, y: Float, size: Float, col: Int, width: Float, bold: Boolean = false) =
@@ -107,6 +119,12 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
         }
         box(x,y,width,height,r,white,shader=brush)
     }
+    fun disc(x: Float, y: Float, radius: Float, deck: Boolean) {
+        if (!animated || !f.playing) return record(x,y,radius,deck)
+        // The launcher's rotating image sits under this cut-out. Arm, progress and jacket stay still.
+        c.drawCircle(x,y,radius,paint(black).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+    }
+
     fun hit(action: Action, x: Float, y: Float, width: Float, height: Float, value: Int = 0) {
         targets.add(Target(action,x.coerceAtLeast(0f),y.coerceAtLeast(0f),min(x+width,w),min(y+height,h),value))
     }
@@ -164,6 +182,11 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
     }
 
     fun output(x: Float, y: Float, size: Float, col: Int, touch: Float) {
+        if (f.headphones) {
+            headphones(x,y,size,col,false)
+            hit(Action.OUTPUT,x-touch/2,y-touch/2,touch,touch)
+            return
+        }
         c.save()
         c.translate(x,y)
         c.scale(size/100f,size/100f)
@@ -196,8 +219,8 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
                 c.save()
                 c.rotate(43f,27f,-18f)
                 box(3f,-39f,49f,41f,20f,col)
-                box(21f,-25f,13f,10f,5f,color("482361"))
-                box(41f,-25f,5f,15f,3f,color("482361"))
+                box(21f,-25f,13f,10f,5f,f.palette.bottom)
+                box(41f,-25f,5f,15f,3f,f.palette.bottom)
                 c.restore()
                 c.scale(-1f,1f)
             }
@@ -211,5 +234,9 @@ internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap
         }
         c.restore()
     }
-    companion object { val medium: Typeface = Typeface.create("sans-serif-medium",Typeface.NORMAL) }
+    companion object {
+        val medium: Typeface = Typeface.create("sans-serif-medium",Typeface.NORMAL)
+        @Volatile var sung: Typeface = Typeface.DEFAULT_BOLD
+        @Volatile var resting: Typeface = Typeface.DEFAULT_BOLD
+    }
 }

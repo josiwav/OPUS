@@ -1179,10 +1179,6 @@
             android:name="androidx.car.app.minCarApiLevel"
             android:value="8" />
 
-        <activity android:name=".widget.studio.WidgetActionActivity"
-            android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.Material.Dialog.Alert"
-            android:exported="false" />
         <receiver android:name=".widget.studio.CommandReceiver" android:exported="false" />
 
         <receiver android:name=".widget.studio.W01" android:exported="false"

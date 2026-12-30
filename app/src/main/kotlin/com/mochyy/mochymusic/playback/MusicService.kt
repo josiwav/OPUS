@@ -290,6 +290,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -1479,6 +1480,19 @@ class MusicService :
 
         currentSong.map { it?.id to it?.song?.liked }.distinctUntilChanged().collect(scope) {
             updateNotification()
+            if (WidgetHub.active) updateWidgetUI(player.isPlaying)
+        }
+        combine(currentMediaMetadata, WidgetHub.lyricObservers) { item, visible ->
+            item.takeIf { visible }
+        }.distinctUntilChangedBy { it?.id }.flatMapLatest { item ->
+            if (item == null) kotlinx.coroutines.flow.emptyFlow() else combine(
+                database.lyrics(item.id), database.song(item.id).map { it?.song?.lyricsOffset ?: 0 }.distinctUntilChanged()
+            ) { entry, offset -> Triple(item.id, entry?.lyrics, offset) }.distinctUntilChanged().drop(1)
+        }.collect(scope) { (id, _, _) ->
+            if (WidgetHub.lyrics && id == player.currentMediaItem?.mediaId) {
+                widgetLyrics.invalidate(id)
+                updateWidgetUI(player.isPlaying)
+            }
         }
         WidgetHub.attach(this) { updateWidgetUI(player.isPlaying) }
         currentSong.debounce(1000).collect(scope) { song ->
@@ -3717,9 +3731,13 @@ class MusicService :
         if (player === this.player && WidgetHub.active && events.containsAny(
                 Player.EVENT_POSITION_DISCONTINUITY, Player.EVENT_MEDIA_ITEM_TRANSITION,
                 Player.EVENT_MEDIA_METADATA_CHANGED, Player.EVENT_PLAYBACK_STATE_CHANGED,
+                Player.EVENT_PLAYBACK_PARAMETERS_CHANGED,
             )) {
             val cue = if (WidgetHub.lyrics) widgetLyrics.cue(player.currentMetadata, player.currentPosition) else NoLyricCue
             WidgetHub.publish(this, currentSong.value, cue)
+            if (WidgetHub.lyrics && player.isPlaying && events.containsAny(
+                    Player.EVENT_POSITION_DISCONTINUITY, Player.EVENT_PLAYBACK_PARAMETERS_CHANGED
+                )) startWidgetUpdates()
         }
         if (player === this.player && events.containsAny(
                 Player.EVENT_AVAILABLE_COMMANDS_CHANGED, Player.EVENT_REPEAT_MODE_CHANGED,
@@ -5342,14 +5360,17 @@ class MusicService :
 
     // which lyric line the now playing widgets show; the scope is asked for each time because the service replaces it
     private val widgetLyrics by lazy {
-        WidgetLyricTracker(this, CarLyricsSource(database, lyricsHelper), { scope }) { updateWidgetUI(player.isPlaying) }
+        WidgetLyricTracker(this, CarLyricsSource(database, lyricsHelper), { scope }) {
+            updateWidgetUI(player.isPlaying)
+            if (player.isPlaying && WidgetHub.lyrics) startWidgetUpdates()
+        }
     }
 
     private fun updateWidgetUI(isPlaying: Boolean, progressOnly: Boolean = false) {
         // without a lyric widget placed nobody sees the lines, and following them would fetch lyrics for every song
         val lyricsShown = widgetManager.hasLyricWidgets || WidgetHub.lyrics
         // looked up on the main thread the tracker expects, before the launch so the position is the moment of the tick
-        val lyricCue = if (lyricsShown) widgetLyrics.cue(currentMediaMetadata.value, player.currentPosition) else NoLyricCue
+        val lyricCue = if (lyricsShown) widgetLyrics.cue(player.currentMetadata, player.currentPosition) else NoLyricCue
         WidgetHub.publish(this, currentSong.value, lyricCue)
         scope.launch {
             try {
@@ -5400,7 +5421,10 @@ class MusicService :
                 if (player.isPlaying && powerManager?.isInteractive != false) {
                     updateWidgetUI(true, progressOnly = true)
                     // wake early for the next lyric line so it changes on time, not up to a second late
-                    if (widgetManager.hasLyricWidgets || WidgetHub.lyrics) wait = widgetLyrics.wakeInMs.coerceAtMost(WidgetProgressIntervalMs)
+                    if (widgetManager.hasLyricWidgets || WidgetHub.lyrics) {
+                        val speed = player.playbackParameters.speed.coerceAtLeast(.1f)
+                        wait = (widgetLyrics.wakeInMs / speed).toLong().coerceIn(40L,WidgetProgressIntervalMs)
+                    }
                 }
                 delay(wait)
             }
@@ -6260,6 +6284,19 @@ class MusicService :
         val cacheKey = item.localConfiguration?.customCacheKey ?: item.mediaId
         return scheme == "content" || scheme == "file" || item.mediaId.startsWith("LOCAL_") ||
             completedDownloadKey(item) != null || isFullyCached(cacheKey)
+    }
+
+    // Same complete-file checks and recording aliases used by offline playback. Called on IO.
+    internal fun widgetSource(item: androidx.media3.common.MediaItem): com.mochyy.mochymusic.widget.studio.Source {
+        val uri = item.localConfiguration?.uri
+        return when {
+            item.metadata?.localUri != null || uri?.scheme in listOf("file","content") ||
+                item.mediaId.startsWith("LOCAL_") -> com.mochyy.mochymusic.widget.studio.Source.LOCAL
+            completedDownloadKey(item) != null -> com.mochyy.mochymusic.widget.studio.Source.DOWNLOAD
+            isFullyCached(item.localConfiguration?.customCacheKey ?: item.mediaId) ->
+                com.mochyy.mochymusic.widget.studio.Source.CACHE
+            else -> com.mochyy.mochymusic.widget.studio.Source.ONLINE
+        }
     }
 
     private fun completedDownloadKey(item: androidx.media3.common.MediaItem): String? {

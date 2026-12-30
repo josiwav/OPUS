@@ -1,7 +1,5 @@
 package com.mochyy.mochymusic.widget.studio
 
-import android.app.Activity
-import android.app.AlertDialog
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
@@ -19,13 +17,27 @@ import kotlin.math.roundToInt
 
 internal fun AudioOutputs.Device.label(ctx: Context): String = name.ifBlank {
     when (kind) {
-        AudioOutputs.Kind.PHONE -> ctx.getString(R.string.phone_speaker)
+        AudioOutputs.Kind.PHONE -> ctx.getString(R.string.ps_device_this_phone)
         AudioOutputs.Kind.WIRED -> ctx.getString(R.string.wired_headphones)
         else -> kind.name
     }
 }
 
+// Static faces deliberately drop position updates. Do not announce a synthetic 0:00 on them.
+internal fun Frame.accessibleLabel(d: Design) = buildList {
+    add(title)
+    if (artist.isNotBlank()) add(artist)
+    if (live && d != Design.W01 && d != Design.W09) add(elapsed)
+    if (synced && (d == Design.W02 || d == Design.W09)) {
+        lines.getOrNull(1)?.takeIf { it.isNotBlank() }?.let { add(it) }
+    }
+}.joinToString(" ")
+
 private fun Target.description(ctx: Context, f: Frame) = when (action) {
+    Action.PLAYER, Action.VINTAGE_PLAYER -> ctx.getString(R.string.now_playing)
+    Action.VINTAGE_LIBRARY -> ctx.getString(R.string.opus_vintage_library)
+    Action.LYRICS -> ctx.getString(R.string.lyrics)
+    Action.EQUALIZER -> ctx.getString(R.string.player_menu_equalizer)
     Action.TOGGLE -> ctx.getString(if (f.playing) R.string.pause else R.string.play)
     Action.BACK -> ctx.getString(R.string.widget_np_previous)
     Action.NEXT -> ctx.getString(R.string.widget_np_next)
@@ -40,10 +52,11 @@ private fun Target.description(ctx: Context, f: Frame) = when (action) {
 }
 
 private fun Target.command(context: Context, f: Frame): PendingIntent {
-    val screen = action == Action.OUTPUT || action == Action.SHARE
+    val screen = action in destinations
     val selected = if (action == Action.TRACK) f.queue[value] else f.song
-    val intent = Intent(context, if (screen) WidgetActionActivity::class.java else CommandReceiver::class.java)
-        .setAction(action.name)
+    val intent = Intent(context, if (screen) MainActivity::class.java else CommandReceiver::class.java)
+        .setAction(if (screen) OPEN_WIDGET + action.name else action.name)
+        .apply { if (screen) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP) }
         .setData(Uri.Builder().scheme("opus-widget").authority(action.name).appendPath(value.toString())
             .appendPath(selected?.id.orEmpty()).build())
         .putExtra("id",selected?.id)
@@ -54,7 +67,7 @@ private fun Target.command(context: Context, f: Frame): PendingIntent {
 }
 
 /** Fit-center is also used by the ImageView. The unused margins never trigger transport commands. */
-internal fun Drawing.remote(ctx: Context, d: Design, f: Frame, options: Bundle): RemoteViews {
+internal fun Drawing.remote(ctx: Context, d: Design, f: Frame, options: Bundle, previous: android.graphics.Bitmap? = null): RemoteViews {
     val density = ctx.resources.displayMetrics.density
     fun size(key: String, fallback: Int) = (options.getInt(key).takeIf { it>0 } ?: fallback)*density
     val width = size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, if (d.ratio>1.5) 250 else 125)
@@ -64,14 +77,16 @@ internal fun Drawing.remote(ctx: Context, d: Design, f: Frame, options: Bundle):
     val open = PendingIntent.getActivity(ctx,0,Intent(ctx,MainActivity::class.java)
         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE)
     val commands = targets.map { it.command(ctx,f) }
+    val motion = Motion(ctx,d,f)
     fun layout(w: Float, h: Float): RemoteViews {
         val scale = min(w/d.w,h/d.h)
         val dx = (w-d.w*scale)/2
         val dy = (h-d.h*scale)/2
         return RemoteViews(ctx.packageName,R.layout.opus_studio).apply {
             setImageViewBitmap(R.id.studio_face,bitmap)
-            setContentDescription(R.id.studio_face,listOf(f.title,f.artist,f.elapsed).joinToString(" "))
+            setContentDescription(R.id.studio_face,f.accessibleLabel(d))
             setOnClickPendingIntent(R.id.studio_face,open)
+            motion.applyTo(this,dx,dy,scale,previous)
             removeAllViews(R.id.studio_zones)
             targets.forEachIndexed { index, t ->
                 val view = RemoteViews(ctx.packageName,R.layout.opus_target)
@@ -128,40 +143,5 @@ class CommandReceiver : BroadcastReceiver() {
             else -> Unit
         }
         WidgetHub.refresh(context)
-    }
-}
-
-/** Android requires a direct activity pending intent for UI, not an activity launched by a receiver. */
-class WidgetActionActivity : Activity() {
-    override fun onCreate(state: Bundle?) {
-        super.onCreate(state)
-        val service = WidgetHub.service
-        if (service == null) {
-            startActivity(Intent(this,MainActivity::class.java))
-            finish()
-            return
-        }
-        if (intent.action == Action.SHARE.name) {
-            val track = WidgetHub.current.value.song
-            if (track != null && track.id == intent.getStringExtra("id")) {
-                val payload = if (track.local) listOf(track.title,track.artist).filter { it.isNotBlank() }.joinToString(" — ")
-                    else "https://music.youtube.com/watch?v=" + Uri.encode(track.id)
-                startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_TEXT,payload),null))
-            }
-            finish()
-            return
-        }
-        val devices = service.audioOutputs.devices.value
-        val names = listOf(getString(R.string.ps_device_automatic)) + devices.map { it.label(this) }
-        AlertDialog.Builder(this).setTitle(R.string.ps_device_change_playback)
-            .setSingleChoiceItems(names.toTypedArray(),devices.indexOfFirst { it.isChosen }+1) { dialog, i ->
-                val id = devices.getOrNull(i-1)?.id
-                if (WidgetHub.service === service && (id == null || service.audioOutputs.devices.value.any { it.id==id })) {
-                    service.setPreferredAudioDevice(id)
-                    WidgetHub.refresh(this)
-                }
-                dialog.dismiss()
-            }.setOnDismissListener { finish() }.show()
     }
 }

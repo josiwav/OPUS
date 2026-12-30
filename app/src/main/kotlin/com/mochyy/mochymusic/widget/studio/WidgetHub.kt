@@ -4,6 +4,8 @@ import android.appwidget.AppWidgetManager
 import android.content.*
 import android.database.ContentObserver
 import android.graphics.Bitmap
+import android.widget.RemoteViews
+import androidx.core.content.res.ResourcesCompat
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
@@ -42,14 +44,41 @@ internal object WidgetHub {
         private set
     private var request: (() -> Unit)? = null
     val active get() = galleries > 0 || installed.isNotEmpty()
-    val lyrics get() = galleries > 0 || Design.W02 in installed
+    private val folder get() = galleries > 0 || Design.W02 in installed
+    val lyrics get() = folder || Design.W09 in installed
+    val lyricObservers = MutableStateFlow(false)
+    private var connections: List<com.mochyy.mochymusic.playback.audio.AudioOutputs.Device>? = null
+    private var headphones = false
+    private var reading: Job? = null
+    private var sourceItem: androidx.media3.common.MediaItem? = null
+    private var source: Source? = null
+    private var lastCheck = -30_000L
+
+    private fun updateSource(s: MusicService, item: androidx.media3.common.MediaItem?) {
+        val selected = item.takeIf { folder }
+        val time = android.os.SystemClock.elapsedRealtime()
+        if (selected == sourceItem && (selected == null || reading?.isActive == true ||
+                source == Source.LOCAL || time-lastCheck < 20_000L)) return
+        if (selected != sourceItem) source = null
+        sourceItem = selected
+        reading?.cancel()
+        if (selected == null) return
+        lastCheck = time
+        reading = scope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { s.widgetSource(selected) }.getOrNull() }
+            if (sourceItem == selected && service === s && source != result) {
+                source = result
+                refresh(s)
+            }
+        }
+    }
 
     private data class Update(val ctx: Context, val revision: Int, val ids: Map<Design,List<Int>>, val frame: Frame)
     // W02 is the only face with a wall clock. A time-tick broadcast can time out
     // while Android is starting OPUS, even when no clock is visible.
     private var minute: Job? = null
     private fun scheduleClock(app: Context) {
-        if (!lyrics || service == null) {
+        if (!folder || service == null) {
             minute?.cancel()
             minute = null
         } else if (minute == null) {
@@ -77,6 +106,9 @@ internal object WidgetHub {
     }
     fun detach(s: MusicService) {
         if (service !== s) return
+        connections = null
+        headphones = false
+        updateSource(s,null)
         service = null
         request = null
         refresh(s)
@@ -108,6 +140,7 @@ internal object WidgetHub {
 
     fun refresh(ctx: Context) {
         val app = ctx.applicationContext
+        lyricObservers.value = lyrics && service != null
         scheduleClock(app)
         if (observing != active) {
             observing = active
@@ -140,14 +173,22 @@ internal object WidgetHub {
             meta?.thumbnailUrl ?: raw.artworkUri?.toString(),meta?.duration?.toLong()?.times(1000) ?: -1,
             i,meta?.localUri != null,meta?.album?.title ?: raw.albumTitle?.toString().orEmpty())
     }
-    private fun Player.upNext(): List<Track> = buildList {
+    private fun Player.visibleQueue(): List<Track> = buildList {
         val timeline = currentTimeline
         var i = currentMediaItemIndex
         if (i !in 0 until timeline.windowCount) return@buildList
-        for (n in 1..4) {
+        track(i)?.let { add(it) }
+        for (n in 1..3) {
             i = timeline.getNextWindowIndex(i,if (repeatMode==Player.REPEAT_MODE_ALL) repeatMode else Player.REPEAT_MODE_OFF,shuffleModeEnabled)
-            if (i==C.INDEX_UNSET || i==currentMediaItemIndex) break
+            if (i==C.INDEX_UNSET || any { it.index == i }) break
             track(i)?.let { add(it) }
+        }
+        // At the end of the queue, fill remaining rows from the actual previous items.
+        i = currentMediaItemIndex
+        while (size < 4) {
+            i = timeline.getPreviousWindowIndex(i,Player.REPEAT_MODE_OFF,shuffleModeEnabled)
+            if (i == C.INDEX_UNSET || any { it.index == i }) break
+            track(i)?.let { add(0,it) }
         }
     }
 
@@ -164,14 +205,30 @@ internal object WidgetHub {
             url=db?.song?.thumbnailUrl ?: item.url, local=db?.song?.isLocal ?: item.local,
         )
         val observed = s.inspectorOf(p)?.observedDevice?.value
-        val output = s.audioOutputs.devices.value.firstOrNull { it.id==observed }
+        updateSource(s,p.currentMediaItem)
+        val devices = s.audioOutputs.devices.value
+        val output = devices.firstOrNull { it.id == observed }
+            ?: devices.firstOrNull { it.isActive }
+            ?: devices.singleOrNull()
+        if (connections != devices) {
+            connections = devices
+            headphones = false
+            scope.launch {
+                val detected = withContext(Dispatchers.IO) { hasHeadset(s,devices) }
+                if (service === s && connections == devices && headphones != detected) {
+                    headphones = detected
+                    refresh(s)
+                }
+            }
+        }
         emit(s.applicationContext,Frame(
             song=now, playing=p.isPlaying && now != null, position=p.currentPosition.coerceAtLeast(0),
             previous=p.hasPreviousMediaItem() || (p.isCurrentMediaItemSeekable && p.currentPosition>0),
             next=p.hasNextMediaItem(), liked=db?.song?.liked ?: p.currentMediaItem?.metadata?.liked ?: false,
             seekable=now != null && p.isCurrentMediaItemSeekable, genre=db?.song?.genre.orEmpty(),
             lines=listOf(cue.previous,cue.current,cue.next), synced=cue.synced,
-            queue=if (galleries>0 || Design.W11B in installed || Design.W11C in installed) p.upNext() else emptyList(),
+            queue=if (galleries>0 || Design.W11B in installed || Design.W11C in installed) p.visibleQueue() else emptyList(),
+            source=source, headphones=headphones,
             device=output?.label(s).orEmpty(),output=output?.let { Output.valueOf(it.kind.name) },
         ))
     }
@@ -181,6 +238,7 @@ internal object WidgetHub {
 
     // URLs in this bounded working set are limited to the current song and four visible queue rows.
     private val artwork = mutableMapOf<String,Bitmap>()
+    private val colors = mutableMapOf<String,Atmosphere>()
     private val attempts = mutableMapOf<String,Long>()
     @Volatile private var mark: Bitmap? = null
     fun logo(ctx: Context) = mark ?: ContextCompat.getDrawable(ctx,R.drawable.ic_launcher_mark)
@@ -196,7 +254,9 @@ internal object WidgetHub {
         fetching[url] = images.launch {
             try {
                 val request = ImageRequest.Builder(ctx).data(url).size(640,640).allowHardware(false).build()
-                val result = withTimeoutOrNull(8000L) { ctx.imageLoader.execute(request).image?.toBitmap() }
+                val result = withContext(Dispatchers.IO) {
+                    withTimeoutOrNull(15_000L) { ctx.imageLoader.execute(request).image?.toBitmap() }
+                }
                 ensureActive()
                 if (result != null) {
                     artwork[url] = result
@@ -212,47 +272,73 @@ internal object WidgetHub {
         }
     }
 
-    private var previous: Frame? = null
-    private var lastRevision = -1
+    private data class Posted(val frame: Frame, val revision: Int, val preview: Bitmap)
+    private val posted = mutableMapOf<Int,Posted>()
+    private var fontsLoaded = false
 
     private suspend fun deliver(u: Update, f: Frame) {
-        if (u.revision!=revision) return
+        if (u.revision != revision) return
         current.value = f
-        val old = previous.takeIf { u.revision==lastRevision }
-        if (old == f) return
         val ctx = u.ctx
         val mgr = AppWidgetManager.getInstance(ctx)
         val dm = ctx.resources.displayMetrics
+        posted.keys.retainAll(u.ids.values.flatten().toSet())
         for ((design,ids) in u.ids) {
-            if (design in listOf(Design.W01,Design.W09) && old?.copy(position=f.position,clock=f.clock,
-                    queue=f.queue,lines=f.lines,previous=f.previous) == f) continue
+            val faceState = f.forDesign(design)
             for (id in ids) try {
+                if (u.revision != revision) return
+                val last = posted[id]?.takeIf { it.revision == u.revision }
+                val old = last?.frame
+                if (old == faceState) continue
                 val options = mgr.getAppWidgetOptions(id)
                 val dp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-                val limit = min(780,sqrt(dm.widthPixels.toDouble()*dm.heightPixels*design.ratio*.8).toInt())
-                val width = (if (dp>0) (dp*dm.density).roundToInt() else design.w).coerceIn(180,limit.coerceAtLeast(180))
-                val face = Painter(design,f,width,logo(ctx)).render()
-                mgr.updateAppWidget(id,face.remote(ctx,design,f,options))
+                // Leave room in the launcher's bitmap budget for one fade and a small rotating disc.
+                val limit = min(700,sqrt(dm.widthPixels.toDouble()*dm.heightPixels*design.ratio*.55).toInt())
+                val width = (if (dp>0) (dp*dm.density).roundToInt() else design.w).coerceIn(168,limit.coerceAtLeast(168))
+                val face = Painter(design,faceState,width,logo(ctx),animated=true).render()
+                val fade = old != null && (old.palette != faceState.palette || old.song?.cover !== faceState.song?.cover ||
+                    (old.song?.id == faceState.song?.id && old.lines != faceState.lines))
+                if (old != null && !fade && old.copy(position=faceState.position,clock=faceState.clock,
+                        volume=faceState.volume,source=faceState.source) == faceState) {
+                    // A progress tick must not recreate touch targets or restart the launcher's animation.
+                    mgr.partiallyUpdateAppWidget(id, RemoteViews(ctx.packageName,R.layout.opus_studio).apply {
+                        setImageViewBitmap(R.id.studio_face,face.bitmap)
+                        setContentDescription(R.id.studio_face,faceState.accessibleLabel(design))
+                    })
+                } else {
+                    mgr.updateAppWidget(id,face.remote(ctx,design,faceState,options,if (fade) last?.preview else null))
+                }
+                val small = min(width,300)
+                posted[id] = Posted(faceState,u.revision,Bitmap.createScaledBitmap(face.bitmap,small,
+                    (small/design.ratio).roundToInt(),true))
             } catch (e: RuntimeException) {
                 Timber.w(e,"Could not update %s / %d",design,id)
             }
         }
-        previous=f
-        lastRevision=u.revision
     }
 
     init {
         images.launch {
             for (u in updates) try {
                 val ctx = u.ctx
+                if (!fontsLoaded) {
+                    ResourcesCompat.getFont(ctx,R.font.inter_extrabold)?.let { Painter.sung = it }
+                    ResourcesCompat.getFont(ctx,R.font.inter_bold)?.let { Painter.resting = it }
+                    fontsLoaded = true
+                }
                 val wanted = (u.frame.queue.map { it.url }+u.frame.song?.url).filterNotNull().distinct()
                 for (url in fetching.keys - wanted.toSet()) fetching.remove(url)?.cancel()
                 artwork.keys.retainAll(wanted)
                 attempts.keys.retainAll(wanted)
+                colors.keys.retainAll(wanted)
+                for (url in wanted.asReversed()) load(ctx,url)
+                val palette = u.frame.song?.url?.let { url ->
+                    artwork[url]?.let { colors.getOrPut(url) { Atmosphere.from(it) } }
+                } ?: Atmosphere()
                 val sound = ctx.getSystemService(AudioManager::class.java)
                 val f = u.frame.copy(
                     spanish=ctx.resources.configuration.locales[0].language=="es",
-                    clock=if (u.frame.live) DateFormat.getTimeFormat(ctx).format(Date()) else "",
+                    clock=DateFormat.getTimeFormat(ctx).format(Date()), palette=palette,
                     volume=sound?.let { it.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat()/it.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1) },
                     fixed=sound?.isVolumeFixed != false,
                     idle=if (ctx.resources.configuration.locales[0].language=="es") "Sin pista" else "No track",
@@ -261,7 +347,6 @@ internal object WidgetHub {
                 fun withImages() = f.copy(song=f.song?.let { it.copy(cover=artwork[it.url]) },
                     queue=f.queue.map { it.copy(cover=artwork[it.url]) })
                 deliver(u,withImages())
-                for (url in wanted.asReversed()) load(ctx,url)
             } catch (e: Exception) {
                 Timber.w(e,"Widget update failed")
             }

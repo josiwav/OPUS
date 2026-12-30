@@ -1,0 +1,17 @@
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/opus_waves_switch" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:animateFirstView="true"
+    android:autoStart="true" android:flipInterval="175">
+    <ImageView android:id="@+id/opus_wave_0" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitCenter" />
+    <ImageView android:id="@+id/opus_wave_1" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitCenter" />
+    <ImageView android:id="@+id/opus_wave_2" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitCenter" />
+    <ImageView android:id="@+id/opus_wave_3" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitCenter" />
+    <ImageView android:id="@+id/opus_wave_4" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitCenter" />
+    <ImageView android:id="@+id/opus_wave_5" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitCenter" />
+</ViewFlipper>

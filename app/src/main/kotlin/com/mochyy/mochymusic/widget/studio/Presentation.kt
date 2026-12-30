@@ -39,6 +39,8 @@ internal data class Frame(
     val genre: String = "", val lines: List<String> = emptyList(), val synced: Boolean = false,
     val queue: List<Track> = emptyList(), val output: Output? = null, val device: String = "",
     val volume: Float? = null, val fixed: Boolean = false, val spanish: Boolean = true,
+    val palette: Atmosphere = Atmosphere(), val headphones: Boolean = false,
+    val source: Source? = null,
     val clock: String = "", val idle: String = "OPUS",
 ) {
     val duration get() = song?.duration ?: 0L
@@ -57,10 +59,30 @@ internal fun time(ms: Long): String {
     return (seconds / 60).toString() + ":" + (seconds % 60).toString().padStart(2, '0')
 }
 
+internal enum class Source { LOCAL, DOWNLOAD, CACHE, ONLINE }
+
 internal enum class Action {
+    PLAYER, LYRICS, EQUALIZER, VINTAGE_LIBRARY, VINTAGE_PLAYER,
     TOGGLE, BACK, NEXT, OUTPUT, SHARE, LIKE, LESS, MORE, VOLUME, TRACK, SEEK
 }
 
 internal data class Target(val action: Action, val left: Float, val top: Float, val right: Float,
                            val bottom: Float, val value: Int)
 internal data class Drawing(val bitmap: Bitmap, val targets: List<Target>)
+
+// Ignore changes which are not visible on this face, especially one-second progress on a static card.
+internal fun Frame.forDesign(design: Design): Frame {
+    val words = design == Design.W02 || design == Design.W09
+    val list = design == Design.W11B || design == Design.W11C
+    val outputIcon = design == Design.W01 || design in Design.W03..Design.W05 || design == Design.W13
+    return copy(
+        position = if (design == Design.W01 || design == Design.W09) 0 else position,
+        previous = design != Design.W01 && design != Design.W09 && previous,
+        queue = if (list) queue else emptyList(),
+        lines = if (words) lines else emptyList(), synced = words && synced,
+        clock = if (design == Design.W02) clock else "", source = source.takeIf { design == Design.W02 },
+        liked = design == Design.W10 && liked, headphones = outputIcon && headphones,
+        output = output.takeIf { design == Design.W08 }, volume = volume.takeIf { design == Design.W08 },
+        device = if (design == Design.W08) device else "",
+    )
+}

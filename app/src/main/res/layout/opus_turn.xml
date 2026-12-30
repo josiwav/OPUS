@@ -1,0 +1,9 @@
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/opus_turn_switch" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:animateFirstView="true"
+    android:autoStart="true" android:flipInterval="6000" android:inAnimation="@anim/opus_record_turn">
+    <ImageView android:id="@+id/opus_record_a" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitCenter" />
+    <ImageView android:id="@+id/opus_record_b" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitCenter" />
+</ViewFlipper>

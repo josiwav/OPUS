@@ -49,4 +49,44 @@ class WidgetStudioTest {
         assertEquals(1f,late.progress)
         assertEquals("−0:00",late.remaining)
     }
+
+    @Test fun onlyRelevantChangesInvalidateTheFace() {
+        val track = Track("id","Track","Artist",null,90_000,index=0)
+        val active = Frame(song=track, playing=true, position=2000, queue=listOf(track),
+            lines=listOf("00:01","00:02","00:03"), synced=true, source=Source.LOCAL)
+        val tick = active.copy(position=3000,clock="01:32")
+        assertEquals(active.forDesign(Design.W09),tick.forDesign(Design.W09))
+        assertNotEquals(active.forDesign(Design.W02),tick.forDesign(Design.W02))
+        val change = active.copy(lines=listOf("00:02","00:03","00:04"))
+        assertEquals(setOf(Design.W02,Design.W09),Design.entries.filter {
+            active.forDesign(it) != change.forDesign(it)
+        }.toSet())
+        assertEquals(listOf(track),active.forDesign(Design.W11B).queue)
+        assertTrue(active.forDesign(Design.W11A).queue.isEmpty())
+    }
+
+    @Test fun navigationCannotBeMistakenForTransport() {
+        assertEquals(setOf(Action.LYRICS,Action.OUTPUT,Action.PLAYER,Action.EQUALIZER,
+            Action.SHARE,Action.VINTAGE_LIBRARY,Action.VINTAGE_PLAYER),destinations)
+        assertFalse(Action.TOGGLE in destinations)
+        assertFalse(Action.TRACK in destinations)
+    }
+
+    @Test fun accessibleLabelsOnlyAnnounceRealMeasurements() {
+        val frame = Frame(song=Track("id","Track","Artist",null,90000),position=61000,
+            lines=listOf("previous","current","next"),synced=true)
+        for (d in Design.entries) {
+            val description = frame.forDesign(d).accessibleLabel(d)
+            assertFalse(description.contains("0:00"))
+            assertEquals(d != Design.W01 && d != Design.W09, description.contains("1:01"))
+            assertEquals(d == Design.W02 || d == Design.W09, description.contains("current"))
+        }
+    }
+
+    @Test fun pausedStateAlwaysStopsMotion() {
+        val active = Frame(playing=true)
+        for (d in Design.entries) {
+            assertNotEquals(active.forDesign(d),active.copy(playing=false).forDesign(d))
+        }
+    }
 }

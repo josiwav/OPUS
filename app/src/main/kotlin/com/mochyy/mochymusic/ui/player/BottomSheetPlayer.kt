@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import com.mochyy.mochymusic.widget.studio.Action as WidgetAction
 import android.os.Build
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.offset
@@ -341,6 +342,22 @@ private fun PlayerSheet(
     }
     var showPlaybackSpeed by remember { mutableStateOf(false) }
     var showDeviceOutput by remember { mutableStateOf(false) }
+    val widget = com.mochyy.mochymusic.widget.studio.LocalWidgetRoute.current
+    val modern = com.mochyy.mochymusic.widget.studio.LocalModernWidget.current
+    LaunchedEffect(widget, modern, trackInfo.mediaId) {
+        if (!modern || widget == null) return@LaunchedEffect
+        when (widget.action) {
+            WidgetAction.OUTPUT -> showDeviceOutput = true
+            WidgetAction.PLAYER, WidgetAction.LYRICS -> {
+                if (trackInfo.mediaId == null) return@LaunchedEffect
+                state.expandSoft()
+                if (widget.action == WidgetAction.LYRICS) transition.open(PlayerPage.LYRICS)
+                else if (transition.page != PlayerPage.NONE) transition.close()
+            }
+            else -> return@LaunchedEffect
+        }
+        widget.consume()
+    }
     var showLyricsSource by remember { mutableStateOf(false) }
     var showAddToPlaylist by remember { mutableStateOf(false) }
     var showLyricsOffset by remember { mutableStateOf(false) }

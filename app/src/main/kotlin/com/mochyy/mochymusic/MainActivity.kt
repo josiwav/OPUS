@@ -7,6 +7,10 @@ import app.podium.player.service.SystemVolumeController
 import com.mochyy.mochymusic.ui.player.LocalPlayerVolumeFeedback
 import androidx.compose.runtime.mutableStateMapOf
 import com.mochyy.mochymusic.ui.theme.LocalDarkArtworkEntries
+import com.mochyy.mochymusic.widget.studio.Action as WidgetAction
+import com.mochyy.mochymusic.widget.studio.WidgetRoute
+import com.mochyy.mochymusic.widget.studio.LocalWidgetRoute
+import com.mochyy.mochymusic.widget.studio.widgetDestination
 import app.podium.LocalVintageLaunch
 import app.podium.OpusVintage
 import android.Manifest
@@ -303,6 +307,7 @@ class MainActivity : ComponentActivity() {
     private var openUpdateRequests by mutableStateOf(0)
 
     // the device link's notification asks for its sheet through this
+    private var widgetRoute by mutableStateOf<WidgetRoute?>(null)
     private var openDevicesRequests by mutableStateOf(0)
 
     /** A fresh launch from the launcher plays the launch intro (ui/launch/LaunchIntro.kt). */
@@ -1078,6 +1083,7 @@ class MainActivity : ComponentActivity() {
                     com.mochyy.mochymusic.ui.component.LocalTopFadeEnabled provides liquidStartup.edge,
                     LocalHideAppChrome provides hideAppChrome,
                     LocalVintageLaunch provides openVintage,
+                    LocalWidgetRoute provides widgetRoute?.takeIf { canHandleMediaVolume && playerConnection != null },
                     LocalArtistStatusBackdrop provides artistStatusBackdrop,
                     LocalDarkArtworkEntries provides darkArtworkEntries,
                     LocalArtworkColor provides themeColor,
@@ -1090,6 +1096,7 @@ class MainActivity : ComponentActivity() {
                     LocalSwipeToSong provides swipeToSong,
                     LocalLaunchIntro provides launchIntro,
                     LocalModernPresentationActive provides !vintageCovered,
+                    com.mochyy.mochymusic.widget.studio.LocalModernWidget provides !vintageOpen,
                     com.mochyy.mochymusic.ui.component.LocalBlurQuality provides blurQuality,
                     com.mochyy.mochymusic.ui.screens.profiles.LocalProfileSheet provides profileSheet,
                 ) {
@@ -1524,6 +1531,26 @@ class MainActivity : ComponentActivity() {
                     com.mochyy.mochymusic.ui.component.TopToastHost()
 
                     // "share song" from any menu opens here, over the app and the player
+                    val request = LocalWidgetRoute.current
+                    LaunchedEffect(request, vintageOpen) {
+                        val route = request ?: return@LaunchedEffect
+                        when (route.action) {
+                            WidgetAction.VINTAGE_LIBRARY, WidgetAction.VINTAGE_PLAYER -> vintageOpen = true
+                            WidgetAction.SHARE -> {
+                                val song = playerConnection?.mediaMetadata?.first { it != null }
+                                if (song != null && song.id == route.songId)
+                                    com.mochyy.mochymusic.ui.player.share.song.SongShare.open(song)
+                                route.consume()
+                            }
+                            WidgetAction.EQUALIZER -> if (!vintageOpen) {
+                                navController.currentBackStackEntryFlow.first()
+                                if (playerBottomSheetState.isExpanded) playerBottomSheetState.collapseSoft()
+                                navController.navigate("equalizer") { launchSingleTop = true }
+                                route.consume()
+                            }
+                            else -> Unit
+                        }
+                    }
                     com.mochyy.mochymusic.ui.player.share.song.SongShareHost()
 
                     val setupVisible = !setupCompleted || !onboardedHere || forceShowSetup || finishingSetup
@@ -1748,6 +1775,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleDeepLinkIntent(intent: Intent, navController: NavHostController) {
+        intent.widgetDestination()?.let { action ->
+            val songId = intent.getStringExtra("id")
+            intent.action = null
+            intent.data = null
+            widgetRoute = WidgetRoute(action, songId) { widgetRoute = null }
+            return
+        }
         // the device link's notification opens its sheet
         if (intent.action == com.mochyy.mochymusic.link.phone.PhoneLinkService.ActionOpenTvLink) {
             intent.action = null

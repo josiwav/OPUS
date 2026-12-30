@@ -23,6 +23,11 @@ class WidgetLyricTracker(
 ) {
     data class Cue(val current: String, val next: String, val previous: String = "", val synced: Boolean = false)
 
+    fun invalidate(id: String) {
+        if (id == songId) reset(null)
+    }
+
+    private var generation = 0
     private var songId: String? = null
     private var lines: CarLyricLines? = null
 
@@ -59,8 +64,10 @@ class WidgetLyricTracker(
     }
 
     private fun followed(found: CarLyricLines, positionMs: Long): Cue {
-        val index = found.lineAt(positionMs)
         val position = positionMs + found.offsetMs
+        val index = LyricsUtils.findCurrentLineIndex(found.lines, position)
+        // lineAt maps both intro and outro to -1. Never wrap the outro back to the first line.
+        if (index >= found.lines.size) return Cue(Note, "", synced = true)
 
         // before the first line, after the last one, or in a gap between two lines: a note instead of a blank
         val line = found.lines.getOrNull(index)?.text?.trim().orEmpty().ifBlank { Note }
@@ -68,18 +75,19 @@ class WidgetLyricTracker(
 
         // a line becomes current LineLeadInMs before its own time, so that is when to wake, not at the time itself
         val following = found.lines.getOrNull(index + 1)
-        if (following != null) {
-            wakeInMs = (following.time - position - LyricsUtils.LineLeadInMs).coerceAtLeast(MinWakeMs)
-        }
+        val changeAt = following?.let { it.time - LyricsUtils.LineLeadInMs + 1 }
+            ?: LyricsUtils.lyricsEndMs(found.lines)
+        wakeInMs = (changeAt - position).coerceAtLeast(MinWakeMs)
         return Cue(line, upcoming?.text?.trim().orEmpty(), found.lines.getOrNull(index - 1)?.text?.trim().orEmpty(), true)
     }
 
     private fun load(metadata: MediaMetadata) {
         val id = metadata.id
+        val token = generation
         loadJob = scope().launch {
             val result = runCatching { source.load(metadata) }.getOrNull()
             // the song may have changed while the lyrics were on their way; then they belong to nobody here
-            if (songId != id) return@launch
+            if (songId != id || token != generation) return@launch
             val firstAnswer = !answered
             lines = result
             answered = true
@@ -90,6 +98,7 @@ class WidgetLyricTracker(
     }
 
     private fun reset(newId: String?) {
+        generation++
         loadJob?.cancel()
         loadJob = null
         songId = newId

@@ -1,9 +1,15 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:layoutDirection="ltr">
+    <FrameLayout android:id="@+id/studio_turn" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:importantForAccessibility="noHideDescendants" />
     <ImageView android:id="@+id/studio_face" android:layout_width="match_parent"
         android:layout_height="match_parent" android:src="@drawable/ic_launcher_mark"
         android:scaleType="fitCenter" android:contentDescription="@string/opus_widgets" />
+    <FrameLayout android:id="@+id/studio_waves" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:importantForAccessibility="noHideDescendants" />
+    <FrameLayout android:id="@+id/studio_fade" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:importantForAccessibility="noHideDescendants" />
     <FrameLayout android:id="@+id/studio_zones"
         android:layout_width="match_parent" android:layout_height="match_parent" />
 </FrameLayout>
