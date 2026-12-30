@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.OptionInk
 import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.component.displayReleaseKind
 import com.mochyy.mochymusic.ui.component.viewReleaseLabel
@@ -277,7 +278,7 @@ fun AlbumMenu(
         trailing = {
             SheetHeaderButton(
                 icon = if (album.album.bookmarkedAt != null) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                tint = if (album.album.bookmarkedAt != null) OpusAccentForeground else Color.White,
+                tint = if (album.album.bookmarkedAt != null) OpusAccentForeground else OptionInk,
                 onClick = {
                     database.query {
                         update(album.album.toggleLike())
@@ -302,8 +303,6 @@ fun AlbumMenu(
     ) {
         item {
             NewActionGrid(
-                collectionActions = true,
-                compactCollectionActions = !album.album.isLocal,
                 actions = listOfNotNull(
                         NewAction(
                             icon = {
@@ -416,8 +415,6 @@ fun AlbumMenu(
         }
         item {
             Material3MenuGroup(
-                joined = true,
-                spacious = true,
                 items = listOfNotNull(
                     if (true) {
                         Material3MenuItemData(
@@ -473,8 +470,6 @@ fun AlbumMenu(
 
         item {
             Material3MenuGroup(
-                joined = true,
-                spacious = true,
                 items = listOfNotNull(
                     Material3MenuItemData(
                         title = {

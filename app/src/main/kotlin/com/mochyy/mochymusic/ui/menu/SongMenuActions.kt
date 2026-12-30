@@ -106,22 +106,7 @@ internal fun SongMenuQuickActions(
 
 @Composable
 internal fun SongMenuGroup(items: List<Material3MenuItemData>) {
-    if (items.isEmpty()) return
-    PlayerMenuGroup {
-        items.forEachIndexed { index, item ->
-            if (index > 0) PlayerMenuDivider()
-            com.mochyy.mochymusic.ui.component.MenuItemRow(
-                icon = item.icon,
-                enabled = item.onClick != null,
-                onClick = { item.onClick?.invoke() },
-                trailing = item.trailingContent,
-                grouped = true,
-                songOption = true,
-                destructive = item.destructive,
-                title = item.title,
-            )
-        }
-    }
+    com.mochyy.mochymusic.ui.component.Material3MenuGroup(items)
 }
 
 @Composable

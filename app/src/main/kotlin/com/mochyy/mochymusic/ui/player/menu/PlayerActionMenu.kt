@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.OptionSeparator
+import com.mochyy.mochymusic.ui.component.OptionPanel
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.foundation.border
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
@@ -457,21 +460,13 @@ private val LocalPlayerMenuGroup = compositionLocalOf { false }
 
 @Composable
 internal fun PlayerMenuGroup(content: @Composable () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth()
-            .opusCardShadow(RoundedCornerShape(19.dp), opacity = 0.05f)
-            .clip(RoundedCornerShape(19.dp))
-            .background(CollectionMenuCard)
-            .border(.8.dp, SettingsAppearance.edge, RoundedCornerShape(19.dp)),
-    ) {
+    OptionPanel {
         CompositionLocalProvider(LocalPlayerMenuGroup provides true, content = content)
     }
 }
 
 @Composable
-internal fun PlayerMenuDivider() {
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = SettingsAppearance.optionDivider)
-}
+internal fun PlayerMenuDivider() = OptionSeparator()
 
 @Composable
 internal fun PlayerQuickAction(
@@ -493,26 +488,17 @@ internal fun PlayerQuickAction(
         CollectionMenuCard
     }
     val ink = when {
-        !enabled -> OpusSecondaryForeground.copy(alpha = 0.65f)
+        !enabled -> SettingsInk
         destructive -> OpusDestructive
         selected -> accent
         else -> OpusForeground
     }
-    Column(
-        modifier = modifier.fillMaxHeight().heightIn(min = 78.dp)
-            .clip(RoundedCornerShape(19.dp))
-            .background(surface)
-            .border(.8.dp, SettingsAppearance.edge, RoundedCornerShape(19.dp))
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 9.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        SheetIcon(icon, tint = ink, size = 23.dp)
-        Text(title, color = ink, fontSize = 12.sp, lineHeight = 14.sp, textAlign = TextAlign.Center)
-    }
+    com.mochyy.mochymusic.ui.component.SheetActionCard(
+        icon = { SheetIcon(icon, tint = ink, size = 23.dp) },
+        title = title, onClick = onClick, modifier = modifier, enabled = enabled,
+        containerColor = surface, contentColor = ink,
+    )
 }
-
 
 private val SectionGap = 16.dp
 
@@ -548,16 +534,16 @@ internal fun MenuRow(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = if (grouped) 8.dp else 14.dp)
+            .padding(horizontal = 16.dp, vertical = if (grouped) 11.dp else 14.dp)
     ) {
         if (leading != null) CompositionLocalProvider(LocalContentColor provides ink, content = leading)
-        else SheetIcon(icon, tint = ink)
-        Spacer(modifier = Modifier.width(14.dp))
+        else SheetIcon(icon, tint = ink, size = 22.dp)
+        Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = title,
             color = ink,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 17.sp, lineHeight = 21.sp, letterSpacing = (-.3).sp,
+            fontWeight = FontWeight.Normal,
             modifier = Modifier.weight(1f),
             maxLines = if (grouped) Int.MAX_VALUE else 1,
             overflow = TextOverflow.Ellipsis,

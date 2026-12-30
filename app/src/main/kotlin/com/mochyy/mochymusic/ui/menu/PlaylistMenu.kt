@@ -265,8 +265,6 @@ fun PlaylistMenu(
     ) {
         item {
             NewActionGrid(
-                collectionActions = true,
-                compactCollectionActions = true,
                 actions = listOfNotNull(
                         NewAction(
                             icon = {
@@ -324,8 +322,6 @@ fun PlaylistMenu(
 
         item {
             Material3MenuGroup(
-                joined = true,
-                spacious = true,
                 items = buildList {
                     if (true) {
                         playlist.playlist.browseId?.let { browseId ->
@@ -420,8 +416,6 @@ fun PlaylistMenu(
 
         item {
             Material3MenuGroup(
-                joined = true,
-                spacious = true,
                 items = buildList {
                     if (editable && autoPlaylist != true) {
                         add(
@@ -580,8 +574,6 @@ fun PlaylistMenu(
             item {
                 val danger = OpusDestructive
                 Material3MenuGroup(
-                    joined = true,
-                    spacious = true,
                     items = listOf(
                         Material3MenuItemData(
                             destructive = true,

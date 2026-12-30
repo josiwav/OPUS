@@ -77,7 +77,6 @@ fun SettingsGroup(
     flatSubOptions: Boolean = false,
     rowVerticalPadding: Dp = 10.dp,
 ) {
-    val redesigned = LocalRedesignedSettings.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -121,8 +120,7 @@ private fun GroupedItems(items: List<SettingsItem>, style: SettingsGroupStyle, f
     val shape = SettingsAppearance.groupShape
 
     Card(
-        modifier = Modifier.fillMaxWidth()
-            .clip(shape),
+        modifier = Modifier.fillMaxWidth(),
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
@@ -233,7 +231,6 @@ private fun SettingsItemRow(
     verticalPadding: Dp = 10.dp,
     openTracking: Boolean = false,
 ) {
-    val redesigned = LocalRedesignedSettings.current
     val iconColor = if (item.destructive) OpusDestructive else MaterialTheme.colorScheme.onSurface
     val iconTint = if (item.enabled) iconColor else iconColor.copy(alpha = 0.38f)
     // app behaviour can hide the line under each title, holding the row still shows it
@@ -361,8 +358,6 @@ private fun SettingsItemRow(
             val titleColor = when {
                 !item.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                 item.destructive -> OpusDestructive
-                redesigned -> MaterialTheme.colorScheme.onSurface
-                style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurface
                 else -> MaterialTheme.colorScheme.onSurface
             }
             ProvideTextStyle(

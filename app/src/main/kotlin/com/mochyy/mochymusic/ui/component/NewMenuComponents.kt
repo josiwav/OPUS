@@ -50,113 +50,29 @@ fun NewActionGrid(
     actions: List<NewAction>,
     modifier: Modifier = Modifier,
     @Suppress("UNUSED_PARAMETER") columns: Int = 3,
-    collectionActions: Boolean = false,
-    compactCollectionActions: Boolean = false,
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        val cards = actions.take(2)
-        if (cards.isNotEmpty()) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (actions.isNotEmpty()) {
             SheetActionCardRow {
-                cards.forEachIndexed { index, action ->
-                    val primary = collectionActions && index == 0
-                    val ink = if (primary) opusColor(Color.Black, Color.White) else OpusForeground
-                    val background = when {
-                        primary -> opusColor(Color(0xFFEDEDF1), Color(0xFF18181D))
-                        collectionActions -> CollectionMenuCard
-                        else -> com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
-                    }
-                    val onClick = rememberTapTrigger(action)
-                    if (collectionActions) {
-                        CollectionActionCard(
-                            action = action,
-                            ink = ink,
-                            background = background,
-                            onClick = onClick,
-                            compact = compactCollectionActions,
-                            modifier = Modifier.weight(1f),
-                        )
-                    } else {
-                        SheetActionCard(
-                            icon = { TintedMenuIcon(24.dp, ink, action.icon) },
-                            title = action.text,
-                            onClick = onClick,
-                            enabled = action.enabled,
-                            modifier = Modifier.weight(1f),
-                            containerColor = background,
-                            contentColor = ink,
-                        )
-                    }
-                }
-            }
-        }
-        val additional = actions.drop(2)
-        if (collectionActions) {
-            Material3MenuGroup(
-                joined = true,
-                spacious = true,
-                items = additional.map { action ->
-                    val click = rememberTapTrigger(action)
-                    Material3MenuItemData(
-                        icon = { CompositionLocalProvider(LocalContentColor provides OpusForeground) { action.icon() } },
-                        title = { Text(action.text) },
-                        onClick = click.takeIf { action.enabled },
+                actions.take(2).forEach { action ->
+                    SheetActionCard(
+                        icon = { TintedMenuIcon(23.dp, OptionInk, action.icon) },
+                        title = action.text, onClick = rememberTapTrigger(action),
+                        enabled = action.enabled, modifier = Modifier.weight(1f),
                     )
-                },
-            )
-        } else {
-            additional.forEach { action ->
-                MenuItemRow(
-                    icon = { TintedMenuIcon(SheetIconSize, OpusForeground, action.icon) },
-                    enabled = action.enabled,
-                    onClick = rememberTapTrigger(action),
-                ) {
-                    Text(text = action.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun CollectionActionCard(
-    action: NewAction,
-    ink: Color,
-    background: Color,
-    onClick: () -> Unit,
-    compact: Boolean,
-    modifier: Modifier,
-) {
-    val inline = compact && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.4f
-    val shape = RoundedCornerShape(16.dp)
-    val tile = modifier.fillMaxHeight()
-        .heightIn(min = if (inline) 55.dp else 92.dp)
-        .graphicsLayer { alpha = if (action.enabled) 1f else 0.38f }
-        .clip(shape)
-        .background(background)
-        .border(1.dp, SettingsAppearance.edge, shape)
-        .clickable(enabled = action.enabled, onClick = onClick)
-        .padding(horizontal = if (inline) 8.dp else 14.dp, vertical = 12.dp)
-    val icon: @Composable () -> Unit = { TintedMenuIcon(19.dp, ink, action.icon) }
-    val title: @Composable () -> Unit = {
-        Text(action.text, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    }
-    if (inline) {
-        Row(
-            tile,
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            icon()
-            title()
-        }
-    } else {
-        Column(tile, verticalArrangement = Arrangement.SpaceBetween) {
-            icon()
-            title()
-        }
+        Material3MenuGroup(
+            items = actions.drop(2).map { action ->
+                val click = rememberTapTrigger(action)
+                Material3MenuItemData(
+                    icon = { TintedMenuIcon(22.dp, OptionInk, action.icon) },
+                    title = { Text(action.text) },
+                    onClick = click.takeIf { action.enabled },
+                )
+            },
+        )
     }
 }
 
