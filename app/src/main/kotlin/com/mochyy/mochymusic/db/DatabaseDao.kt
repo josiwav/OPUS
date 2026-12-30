@@ -932,6 +932,18 @@ interface DatabaseDao {
     @Query("SELECT * FROM album WHERE bookmarkedAt IS NOT NULL ORDER BY rowId")
     fun albumsLikedByCreateDateAsc(): Flow<List<Album>>
 
+    // Imported albums are indexed by their tags. Showing them does not bookmark them.
+    @Transaction
+    @SuppressWarnings(RoomWarnings.QUERY_MISMATCH)
+    @Query("""
+        SELECT * FROM album
+        WHERE bookmarkedAt IS NOT NULL OR (isLocal = 1 AND id IN (
+            SELECT albumId FROM song WHERE isLocal = 1 AND albumId IS NOT NULL
+        ))
+        ORDER BY bookmarkedAt DESC, rowId DESC
+    """)
+    fun savedAndLocalAlbums(): Flow<List<Album>>
+
     @Transaction
     @SuppressWarnings(RoomWarnings.QUERY_MISMATCH)
     @Query("SELECT * FROM album WHERE bookmarkedAt IS NOT NULL ORDER BY title")

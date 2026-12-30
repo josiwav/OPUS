@@ -78,13 +78,15 @@ internal fun Modifier.opusTrackBackdrop(artwork: String?, lyrics: Boolean = fals
 internal fun OpusPlayerHeading(
     title: String, onBack: () -> Unit, subtitle: String = "", modifier: Modifier = Modifier,
     onFullVideo: (() -> Unit)? = null,
+    ink: HeadingInk? = null,
+    sampleArea: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .stableStatusBarsPadding()
             .padding(horizontal = 9.dp)
-            .heightIn(min = 48.dp),
+            .then(sampleArea).heightIn(min = 48.dp),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -94,14 +96,14 @@ internal fun OpusPlayerHeading(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = OpusForeground,
+                color = ink?.title ?: OpusForeground,
                 textAlign = TextAlign.Center,
             )
             if (subtitle.isNotBlank()) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = OpusForeground.copy(alpha = 0.75f),
+                    color = ink?.origin ?: OpusForeground.copy(alpha = 0.75f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -111,11 +113,12 @@ internal fun OpusPlayerHeading(
             icon = R.drawable.podium_chevron_left,
             label = stringResource(R.string.back_button_desc),
             onClick = onBack,
+            tint = ink?.back ?: OpusForeground,
             modifier = Modifier.align(Alignment.CenterStart),
         )
         if (onFullVideo != null) {
             Box(Modifier.align(Alignment.CenterEnd).size(48.dp), contentAlignment = Alignment.Center) {
-                ImmersiveVideoAction(onFullVideo)
+                ImmersiveVideoAction(onFullVideo, ink = ink?.video ?: OpusForeground)
             }
         }
     }
@@ -131,15 +134,16 @@ internal fun OpusPlayerAction(
     glass: Boolean = true,
     filled: Boolean = true,
     iconSize: Dp = 19.dp,
+    tint: Color = OpusForeground,
 ) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
             painter = painterResource(icon),
             contentDescription = label,
-            tint = if (active) OpusAccentForeground else OpusForeground,
+            tint = if (active) OpusAccentForeground else tint,
             modifier = Modifier
                 .then(if (filled) {
-                    val base = Modifier.background(OpusForeground.copy(alpha = 0.15f), CircleShape)
+                    val base = Modifier.background(tint.copy(alpha = 0.15f), CircleShape)
                     if (glass) Modifier.controlGlass(base) else base
                 } else Modifier)
                 .padding(if (filled) 8.dp else 0.dp)
@@ -229,17 +233,17 @@ internal fun opusPortraitCover(
 }
 
 @Composable
-internal fun OpusNowPlayingChrome(onBack: () -> Unit, onFullVideo: (() -> Unit)? = null) {
+internal fun OpusNowPlayingChrome(onBack: () -> Unit, onFullVideo: (() -> Unit)? = null, immersive: Boolean = false) {
     val connection = LocalPlayerConnection.current ?: return
     val queue by connection.queueSnapshot.collectAsState()
     val track by connection.uiState.trackInfo.collectAsState()
     val nowPlaying = stringResource(R.string.opus_now_playing)
-    OpusPlayerHeading(
-        title = nowPlaying,
-        subtitle = queue.title.takeUnless { it.isBlank() || it == nowPlaying } ?: track.album,
-        onBack = onBack,
-        onFullVideo = onFullVideo,
-    )
+    val subtitle = queue.title.takeUnless { it.isBlank() || it == nowPlaying } ?: track.album
+    if (immersive) {
+        immersiveHeadingColors(track.thumbnailUrl) { ink, sample ->
+            OpusPlayerHeading(nowPlaying, onBack, subtitle, onFullVideo = onFullVideo, ink = ink, sampleArea = sample)
+        }
+    } else OpusPlayerHeading(nowPlaying, onBack, subtitle, onFullVideo = onFullVideo)
 }
 
 @Composable

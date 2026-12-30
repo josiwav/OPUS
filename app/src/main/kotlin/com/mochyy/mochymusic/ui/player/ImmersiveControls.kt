@@ -1,6 +1,16 @@
 package com.mochyy.mochymusic.ui.player
 
 import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import com.mochyy.mochymusic.R
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -53,8 +63,15 @@ internal fun immersiveLineIndex(lines: List<LyricsEntry>, position: Long): Int {
     return if (slot.kind == TickerSlot.LINE) slot.index else -1
 }
 
+internal fun immersiveInfoLift(height: Dp) = ((height - 550.dp) * 0.13f).coerceIn(8.dp, 44.dp)
+
 @Composable
-internal fun ImmersiveLyric(active: Boolean, modifier: Modifier = Modifier, preview: Boolean = false) {
+internal fun ImmersiveLyric(
+    active: Boolean,
+    modifier: Modifier = Modifier,
+    preview: Boolean = false,
+    onOpen: (() -> Unit)? = null,
+) {
     val connection = LocalPlayerConnection.current
     val lyrics = if (connection == null || !active) null else {
         val track by connection.uiState.trackInfo.collectAsState()
@@ -80,8 +97,30 @@ internal fun ImmersiveLyric(active: Boolean, modifier: Modifier = Modifier, prev
                 }.distinctUntilChanged()
             }
             val slot by flow.collectAsState(initial = immersiveLineIndex(lines, clock()))
-            ImmersiveLyricText(lines, slot, clock)
+            val playing by connection.isEffectivelyPlaying.collectAsState()
+            ImmersiveLyricLink(lines, slot, clock, playing || preview, onOpen)
         }
+    }
+}
+
+@Composable
+internal fun ImmersiveLyricLink(
+    lines: List<LyricsEntry>,
+    slot: Int,
+    clock: () -> Long,
+    playing: Boolean,
+    onOpen: (() -> Unit)?,
+) {
+    val opacity = animateFloatAsState(if (playing) 1f else 0f, tween(220), label = "immersiveLyrics")
+    if (lines.getOrNull(slot)?.text.isNullOrBlank() || (!playing && opacity.value == 0f)) return
+    val link = if (playing && onOpen != null) Modifier.clickable(
+        role = Role.Button, onClickLabel = stringResource(R.string.lyrics), onClick = onOpen,
+    ) else Modifier
+    Row(Modifier.fillMaxWidth().graphicsLayer { alpha = opacity.value }.then(link),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { ImmersiveLyricText(lines, slot, clock) }
+        Icon(painterResource(R.drawable.podium_chevron_right), contentDescription = null,
+            tint = OpusForeground, modifier = Modifier.size(18.dp))
     }
 }
 

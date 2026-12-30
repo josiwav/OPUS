@@ -303,6 +303,7 @@ fun AutoPlaylistScreen(
 
     PlaylistDetailScaffold(
         supportsImmersiveCover = true,
+        immersiveSectionCount = if (viewModel.playlist == "local") 0 else null,
         presentation = if (isLiked) CollectionPresentation.Liked else CollectionPresentation.Existing,
         useLibraryHeaderBackdrop = true,
         sharedElementKey = "playlist-${viewModel.playlist}",

@@ -45,6 +45,7 @@ fun <T> LibraryEntityListScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     pureBlack: Boolean = false,
+    supportsImmersiveCover: Boolean = true,
     // the id of the playing song, for lists of songs: its row shows the playing indicator
     playingIdOf: ((T) -> String)? = null,
     // artists: round pictures
@@ -103,6 +104,7 @@ fun <T> LibraryEntityListScreen(
 
     androidx.compose.foundation.layout.Box(modifier = modifier.fillMaxSize()) {
         LibraryScaffold(
+            supportsImmersiveCover = supportsImmersiveCover,
             title = title,
             onBackClick = onBackClick,
             subtitle = subtitle,

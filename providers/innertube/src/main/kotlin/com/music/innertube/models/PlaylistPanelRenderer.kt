@@ -17,5 +17,15 @@ data class PlaylistPanelRenderer(
     data class Content(
         val playlistPanelVideoRenderer: PlaylistPanelVideoRenderer?,
         val automixPreviewVideoRenderer: AutomixPreviewVideoRenderer?,
-    )
+        val playlistPanelVideoWrapperRenderer: Wrapper? = null,
+    ) {
+        val primaryVideo get() = playlistPanelVideoRenderer
+            ?: playlistPanelVideoWrapperRenderer?.primaryRenderer?.playlistPanelVideoRenderer
+    }
+
+    @Serializable
+    data class Wrapper(val primaryRenderer: Primary? = null)
+
+    @Serializable
+    data class Primary(val playlistPanelVideoRenderer: PlaylistPanelVideoRenderer? = null)
 }

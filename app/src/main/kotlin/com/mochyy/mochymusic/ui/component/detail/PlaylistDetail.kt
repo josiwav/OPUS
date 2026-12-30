@@ -386,6 +386,8 @@ fun PlaylistDetailScaffold(
     topBarTrailingWidth: Dp = 0.dp,
     presentation: CollectionPresentation = CollectionPresentation.Existing,
     supportsImmersiveCover: Boolean = false,
+    // A generated collection reserves room for the section labels before its third song.
+    immersiveSectionCount: Int? = null,
     immersiveArtworkUrl: String? = null,
     content: LazyListScope.() -> Unit,
 ) {
@@ -429,6 +431,7 @@ fun PlaylistDetailScaffold(
     val immersive = supportsImmersiveCover && fullCovers && !coverFillsViewport
     var unavailable by remember(image, immersive) { mutableStateOf(false) }
     val hasSleeve = immersive && (cover != null || (!image.isNullOrBlank() && !unavailable))
+    val headerIndex = indexBackdrop.takeUnless { hasSleeve && immersiveSectionCount != null }
     val config = LocalConfiguration.current
     val sleeveHeight = minOf(config.screenWidthDp.dp, config.screenHeightDp.dp * 0.62f)
     val opusCollection = showCover && !roundCapsule && collectionTitle != null && playlistStyle == PlaylistStyle.FLOW
@@ -523,7 +526,7 @@ fun PlaylistDetailScaffold(
     val hasArtworkBackground = fieldUrl != null || coverPalette != null
     val scrollIndex = headerArtworkUrl != null || presentation == CollectionPresentation.Songs
     val artworkScroll = if (!coverFillsViewport && (hasArtworkBackground || scrollIndex)) {
-        val tone = indexBackdrop?.top ?: vintageChrome ?: artworkBase.value
+        val tone = headerIndex?.top ?: vintageChrome ?: artworkBase.value
         if (immersive) {
             // Keep the existing sampled field and contrast. Only the scroll-driven fade is disabled.
             remember(tone, pageSurface) {
@@ -600,14 +603,29 @@ fun PlaylistDetailScaffold(
     val surfaceColor = pageSurface
     val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
-    val indexBrush = remember(indexBackdrop, viewport) { indexBackdrop?.brush(viewport) }
+    val indexBrush = remember(headerIndex, viewport) { headerIndex?.brush(viewport) }
     val sleeve = if (!hasSleeve) null else {
-        val tone = indexBackdrop?.top ?: vintageChrome ?: artworkBase.value
+        val tone = headerIndex?.top ?: vintageChrome ?: artworkBase.value
         val edgeBlur = rememberCoverBlurAvailable()
         CollectionSleeve(tone, surfaceColor,
             viewport.height.takeIf { it > 0 } ?: with(LocalDensity.current) { config.screenHeightDp.dp.roundToPx() },
             listPadding.calculateBottomPadding(),
-            compactDetail = presentation == CollectionPresentation.Album || presentation == CollectionPresentation.Playlist,
+            compactDetail = presentation == CollectionPresentation.Album ||
+                presentation == CollectionPresentation.Playlist || immersiveSectionCount != null,
+            sectionInset = with(LocalDensity.current) {
+                val count = immersiveSectionCount ?: 0
+                if (count == 0) 0.dp else {
+                    // The font's actual line box can exceed the specified line height.
+                    val index = presentation == CollectionPresentation.Songs
+                    val style = if (index) androidx.compose.material3.LocalTextStyle.current.copy(
+                        fontFamily = com.mochyy.mochymusic.ui.theme.InterFontFamily,
+                        fontSize = 37.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold,
+                    ) else SectionTitleStyle
+                    val text = androidx.compose.ui.text.rememberTextMeasurer().measure("M", style = style)
+                    val padding = if (index) 8.dp else 28.dp
+                    (text.size.height.toDp() + padding) * count
+                }
+            },
             backdrop = { layer ->
             when {
                 indexBrush != null -> Spacer(layer.background(indexBrush))
@@ -1400,17 +1418,17 @@ fun PlaylistHeader(
                         useMinimal -> PlaylistCompactTitleStyle
                         opusCollection && presentation == CollectionPresentation.Album ->
                             PlaylistTitleStyle.copy(fontSize = 27.sp, lineHeight = 29.sp)
-                        opusCollection && presentation != CollectionPresentation.Existing ->
+                        opusCollection && (compactDetail || presentation != CollectionPresentation.Existing) ->
                             PlaylistTitleStyle.copy(fontSize = 34.sp, lineHeight = 36.sp)
                         else -> PlaylistTitleStyle
                     },
                     color = CollectionText,
-                    textAlign = if (opusCollection) TextAlign.Center else TextAlign.Start,
+                    textAlign = if (opusCollection && presentation != CollectionPresentation.Songs) TextAlign.Center else TextAlign.Start,
                     maxLines = if (presentation == CollectionPresentation.Album && opusCollection) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = if (isAlbum) titleModifier.onGloballyPositioned {
                         onAlbumTitlePosition(it.localToWindow(Offset.Zero).y + it.size.height)
-                    } else titleModifier,
+                    } else if (presentation == CollectionPresentation.Songs) titleModifier.fillMaxWidth() else titleModifier,
                 )
             }
             val information: @Composable () -> Unit = {

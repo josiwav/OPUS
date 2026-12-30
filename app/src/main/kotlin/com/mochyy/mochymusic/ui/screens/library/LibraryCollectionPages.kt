@@ -17,6 +17,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.mochyy.mochymusic.LocalPlayerConnection
+import com.mochyy.mochymusic.extensions.toMediaItem
+import com.mochyy.mochymusic.playback.queues.ListQueue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,33 +47,56 @@ import com.mochyy.mochymusic.ui.menu.AlbumMenu
 import com.mochyy.mochymusic.ui.menu.ArtistMenu
 import com.mochyy.mochymusic.ui.menu.PlaylistMenu
 import com.mochyy.mochymusic.viewmodels.LibraryHomeViewModel
+import com.mochyy.mochymusic.db.entities.Album
+import com.mochyy.mochymusic.viewmodels.ShelfAlbum
+
+private data class AlbumEntry(val id: String, val saved: Album?, val device: ShelfAlbum?)
 
 @Composable
-internal fun LibraryAlbumsPage(navController: NavController) {
+internal fun LibraryAlbumsPage(navController: NavController, includeDevice: Boolean = false) {
     val viewModel: LibraryHomeViewModel = hiltViewModel()
     val albums by viewModel.albums.collectAsState()
+    val device = if (includeDevice) viewModel.local.albums.collectAsState().value else emptyList()
+    val entries = remember(albums, device) {
+        val saved = albums.associateBy { it.id }
+        val local = device.associateBy { it.key }
+        (saved.keys + local.keys).map { AlbumEntry(it, saved[it], local[it]) }
+    }
     val menuState = LocalMenuState.current
-    val title = stringResource(R.string.albums)
+    val player = LocalPlayerConnection.current
+
+    fun open(entry: AlbumEntry) {
+        val id = entry.saved?.id ?: entry.device?.albumId
+        if (id != null) navController.navigate("album/$id")
+        else entry.device?.let { tag ->
+            // Legacy files can be playable before their album has been indexed.
+            player?.playQueue(ListQueue(title = tag.title, items = tag.songs.map { it.toMediaItem() }))
+        }
+    }
 
     LibraryCollectionPage(
-        title = title,
+        title = stringResource(R.string.albums),
         pageKey = "albums",
-        items = albums,
-        addedAt = { it.album.bookmarkedAt ?: it.album.inLibrary },
-        toEntry = { album ->
+        items = entries,
+        addedAt = { it.saved?.album?.run { bookmarkedAt ?: inLibrary } },
+        toEntry = { entry ->
+            val album = entry.saved
+            val deviceAlbum = entry.device
             CollectionEntry(
-                id = album.id,
-                title = album.title,
-                subtitle = album.artists.joinToString { it.name }.ifBlank { null },
-                thumbnailUrl = album.album.thumbnailUrl,
-                sharedElementKey = "album-${album.id}",
+                id = entry.id,
+                title = album?.title ?: deviceAlbum?.title.orEmpty(),
+                subtitle = album?.artists?.joinToString { it.name }?.ifBlank { null } ?: deviceAlbum?.artists,
+                thumbnailUrl = album?.thumbnailUrl ?: deviceAlbum?.thumbnailUrl,
+                sharedElementKey = (album?.id ?: deviceAlbum?.albumId)?.let { "album-$it" },
             )
         },
         countText = { pluralStringResource(R.plurals.n_album, it, it) },
         searchPlaceholder = stringResource(R.string.library_albums_search),
-        onOpen = { album, _ -> navController.navigate("album/${album.id}") },
-        onMenu = { album ->
-            menuState.show { AlbumMenu(originalAlbum = album, navController = navController, onDismiss = menuState::dismiss) }
+        onOpen = { entry, _ -> open(entry) },
+        onMenu = { entry ->
+            val album = entry.saved
+            if (album == null) open(entry)
+            else menuState.show { AlbumMenu(originalAlbum = album, navController = navController, onDismiss = menuState::dismiss) }
         },
         navController = navController,
     )

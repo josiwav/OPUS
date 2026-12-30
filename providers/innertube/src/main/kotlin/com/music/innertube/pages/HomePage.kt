@@ -1,7 +1,5 @@
 package com.music.innertube.pages
 
-import com.music.innertube.models.splitBySeparator
-import com.music.innertube.models.Album
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.declaredReleaseKind
 import com.music.innertube.models.Artist
@@ -11,7 +9,6 @@ import com.music.innertube.models.MusicCarouselShelfRenderer
 import com.music.innertube.models.MusicTwoRowItemRenderer
 import com.music.innertube.models.PlaylistItem
 import com.music.innertube.models.SectionListRenderer
-import com.music.innertube.models.SongItem
 import com.music.innertube.models.YTItem
 import com.music.innertube.models.oddElements
 import com.music.innertube.models.filterExplicit
@@ -84,29 +81,7 @@ data class HomePage(
 
             private fun fromMusicTwoRowItemRenderer(renderer: MusicTwoRowItemRenderer): YTItem? {
                 return when {
-                    renderer.isSong -> {
-                        val subtitleRuns = renderer.subtitle?.runs.orEmpty()
-                        SongItem(
-                            id = renderer.navigationEndpoint.watchEndpoint?.videoId ?: return null,
-                            title = renderer.title.runs?.firstOrNull()?.text ?: return null,
-                            artists = songCredits(subtitleRuns.splitBySeparator()),
-                            creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
-                            album = subtitleRuns.firstOrNull {
-                                it.navigationEndpoint?.browseEndpoint?.browseId?.startsWith("MPREb_") == true
-                            }?.let {
-                                Album(
-                                    name = it.text,
-                                    id = it.navigationEndpoint?.browseEndpoint?.browseId ?: return@let null
-                                )
-                            },
-                            duration = null,
-                            thumbnail = renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl()
-                                ?: return null,
-                            explicit = renderer.subtitleBadges?.any {
-                                it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
-                            } == true
-                        )
-                    }
+                    renderer.isSong -> AlbumPage.getSong(renderer)
                     renderer.isAlbum -> {
                         AlbumItem(
                             browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,

@@ -67,54 +67,47 @@ object YouTubeVideoUrlCache {
     }
 }
 
-suspend fun findOfficialMusicVideo(title: String, artist: String): OfficialMusicVideo? {
-    val videoId = findOfficialMusicVideoId(title, artist) ?: return null
-    val streams = YTPlayerUtils.resolveVideoStreams(videoId).getOrNull() ?: return null
-    return OfficialMusicVideo(videoId = videoId, streams = streams)
-}
-
-private val ArtistNameSeparators = Regex(
-    """\s*(?:,|&|×|\bx\b|\bfeat\.?|\bft\.?|\bfeaturing\b|\bwith\b)\s*""",
-    RegexOption.IGNORE_CASE,
-)
-
-// keep every credited artist: the YouTube result can list the same collaborators in another order
-private fun normalizedArtistNames(raw: String): List<String> =
-    raw.split(ArtistNameSeparators)
-        .map(::normalizeCanvasArtistName)
-        .filter { it.isNotBlank() }
-
 // a track that is a video itself plays its own stream, which lines up with the audio exactly
 suspend fun ownMusicVideo(mediaId: String): OfficialMusicVideo? =
     YTPlayerUtils.resolveVideoStreams(mediaId).getOrNull()?.let { OfficialMusicVideo(mediaId, it) }
 
-// just the official video's id, for when its captions are wanted and not its picture; misses are kept too, so a song is searched once
-suspend fun findOfficialMusicVideoId(title: String, artist: String): String? {
-    if (title.isBlank() || artist.isBlank()) return null
-    val key = "$title|$artist"
-    if (OfficialVideoIdCache.contains(key)) return OfficialVideoIdCache.get(key)
-
-    val results = YouTube.search(query = "$title $artist", filter = YouTube.SearchFilter.FILTER_VIDEO)
-        .getOrElse { return null }.items
-
-    val normalizedTitle = normalizeCanvasSongTitle(title)
-    val normalizedArtists = normalizedArtistNames(artist)
-
-    val match = results
-        .filterIsInstance<SongItem>()
-        .filter { it.musicVideoType == MUSIC_VIDEO_TYPE_OMV }
-        .firstOrNull { candidate ->
-            val candidateTitle = normalizeCanvasSongTitle(candidate.title)
-            val candidateArtists = candidate.artists.flatMap { normalizedArtistNames(it.name) }
-            (candidateTitle.contains(normalizedTitle, ignoreCase = true) || normalizedTitle.contains(candidateTitle, ignoreCase = true)) &&
-                normalizedArtists.any { normalizedArtist ->
-                    candidateArtists.any { candidateArtist ->
-                        candidateArtist.contains(normalizedArtist, ignoreCase = true) || normalizedArtist.contains(candidateArtist, ignoreCase = true)
-                    }
-                }
+// Prefer the provider's explicit counterpart. Use the same search ranking for the
+// player, share sheet and captions. Never use partial title containment as identity.
+suspend fun findOfficialMusicVideoId(
+    title: String,
+    artist: String,
+    mediaId: String,
+    recording: MediaMetadata? = null,
+): String? {
+    val lead = recording?.artists?.firstOrNull()?.id?.takeIf { it.isYouTubeArtistProfileId() }
+    val key = "$mediaId|$title|$artist|$lead|${recording?.duration}|${!YouTube.cookie.isNullOrBlank()}"
+    OfficialVideoIdCache.get(key)?.let { return it }
+    val pair = kotlinx.coroutines.withTimeoutOrNull(3_000) { YouTube.pairedMusicVideoId(mediaId) }
+    if (pair != null) {
+        OfficialVideoIdCache.put(key, pair)
+        return pair
+    }
+    if (title.isBlank() || artist.isBlank() || (recording != null && lead == null)) return null
+    val target = VideoTrackMatcher.Target(title, artist, recording?.duration?.takeIf { it > 0 }, recording?.album?.title)
+    val wanted = VideoTrackMatcher.parseTitle(title, artist)
+    for (query in VideoTrackMatcher.queries(target)) {
+        val results = YouTube.search(query, YouTube.SearchFilter.FILTER_VIDEO).getOrElse {
+            if (it is kotlinx.coroutines.CancellationException) throw it
+            return null
         }
-    OfficialVideoIdCache.put(key, match?.id)
-    return match?.id
+        val candidates = results.items.filterIsInstance<SongItem>().filter { item ->
+            item.id != mediaId && item.musicVideoType == MUSIC_VIDEO_TYPE_OMV &&
+                item.artists.isNotEmpty() && (lead == null || item.artists.any { it.id == lead }) &&
+                (target.durationSec != null && item.duration != null ||
+                    VideoTrackMatcher.parseTitle(item.title, item.artists.joinToString(", ") { it.name }).core == wanted.core)
+        }.distinctBy { it.id }
+        val ranked = VideoTrackMatcher.ranked(candidates, target)
+        val best = ranked.firstOrNull() ?: continue
+        if (ranked.size > 1 && VideoTrackMatcher.score(best, target) == VideoTrackMatcher.score(ranked[1], target)) continue
+        OfficialVideoIdCache.put(key, best.id)
+        return best.id
+    }
+    return null
 }
 
 private object OfficialVideoIdCache {
@@ -122,13 +115,10 @@ private object OfficialVideoIdCache {
     private val map = LinkedHashMap<String, String?>(maxSize, 0.75f, true)
 
     @Synchronized
-    fun contains(key: String): Boolean = map.containsKey(key)
-
-    @Synchronized
     fun get(key: String): String? = map[key]
 
     @Synchronized
-    fun put(key: String, videoId: String?) {
+    fun put(key: String, videoId: String) {
         map[key] = videoId
         if (map.size > maxSize) map.remove(map.keys.first())
     }
@@ -170,17 +160,10 @@ internal fun rememberConfirmedSongVideo(recording: MediaMetadata?): SongVideoLoo
 }
 
 private suspend fun findConfirmedVideo(recording: MediaMetadata): OfficialMusicVideo? {
-    val lead = recording.artists.firstOrNull() ?: return null
-    val leadId = lead.id?.takeIf { it.isYouTubeArtistProfileId() } ?: return null
-    val title = normalizeCanvasSongTitle(recording.title).takeIf(String::isNotBlank) ?: return null
-    val videos = YouTube.search("${recording.title} ${lead.name}", YouTube.SearchFilter.FILTER_VIDEO)
-        .getOrNull()?.items.orEmpty().filterIsInstance<SongItem>()
-    val match = videos.filter { it.musicVideoType == MUSIC_VIDEO_TYPE_OMV &&
-        normalizeCanvasSongTitle(it.title).equals(title, ignoreCase = true) &&
-        it.artists.any { artist -> artist.id == leadId } &&
-        (it.duration?.let { duration -> recording.duration > 0 && kotlin.math.abs(duration - recording.duration) <= 45 } == true)
-    }.distinctBy { it.id }.singleOrNull() ?: return null
-    return ownMusicVideo(match.id)
+    val id = findOfficialMusicVideoId(
+        recording.title, recording.artists.joinToString(", ") { it.name }, recording.id, recording,
+    ) ?: return null
+    return ownMusicVideo(id)
 }
 
 // finds the video for a song (its own when it is a video, the official one otherwise) and lines the two up; null while looking or when there is none
@@ -269,7 +252,7 @@ internal suspend fun lookUpVideo(mediaId: String, title: String, artist: String,
         val resolved = when {
             picked != null -> ownMusicVideo(picked)
             isVideoSong -> ownMusicVideo(mediaId)
-            else -> findOfficialMusicVideo(title, artist)
+            else -> findOfficialMusicVideoId(title, artist, mediaId)?.let { ownMusicVideo(it) }
         }
         resolved?.let { YouTubeVideoUrlCache.put(key, it) }
         resolved

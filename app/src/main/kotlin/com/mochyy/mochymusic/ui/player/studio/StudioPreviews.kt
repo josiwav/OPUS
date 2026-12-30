@@ -194,7 +194,7 @@ internal fun OpusStudioPreview(modifier: Modifier = Modifier, immersive: Boolean
                 modifier = if (immersive) Modifier.immersiveSleeveFade(titleTop.value) else Modifier,
                 fadeBottom = !immersive && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE)
         }
-        com.mochyy.mochymusic.ui.player.OpusNowPlayingChrome(onBack = {})
+        com.mochyy.mochymusic.ui.player.OpusNowPlayingChrome(onBack = {}, immersive = immersive)
         val belowControls = if (immersive) immersiveControlsInset(footer, showVolume) else 48.dp + if (showVolume) flagshipBarFootprint() else navBottom + 8.dp
         val offset = if (!immersive && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE) ControlsDrawShift else 0.dp
         val transportGap = if (immersive) immersiveControlGap(maxHeight) else (maxHeight * 0.19f - 37.dp - belowControls +
@@ -217,7 +217,7 @@ internal fun OpusStudioPreview(modifier: Modifier = Modifier, immersive: Boolean
             } else Spacer(Modifier.height(20.dp))
             SongInfoRow(onSongMenu = {})
             if (immersive) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(4.dp + com.mochyy.mochymusic.ui.player.immersiveInfoLift(this@BoxWithConstraints.maxHeight)))
                 com.mochyy.mochymusic.ui.player.ImmersiveLyric(true, Modifier.align(Alignment.Start), preview = true)
             }
             Spacer(Modifier.height(if (immersive) 10.dp else 16.dp))

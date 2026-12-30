@@ -27,6 +27,7 @@ internal class CollectionSleeve(
     val viewportHeight: Int,
     val bottomInset: Dp,
     val compactDetail: Boolean,
+    val sectionInset: Dp,
     val backdrop: @Composable (Modifier) -> Unit,
     val art: @Composable () -> Unit,
 )
@@ -130,7 +131,7 @@ private fun DetailCover(sleeve: CollectionSleeve, ink: Color, labelsHeight: IntS
         val row = maxOf(maxOf(48.dp.roundToPx(), text) + 2 * 5.dp.roundToPx(),
             maxOf(39.dp.roundToPx(), text) + 2 * 9.dp.roundToPx())
         val height = detailCoverHeight(constraints.maxWidth,
-            sleeve.viewportHeight - sleeve.bottomInset.roundToPx(), info.height, row, minimum.roundToPx())
+            sleeve.viewportHeight - sleeve.bottomInset.roundToPx() - sleeve.sectionInset.roundToPx(), info.height, row, minimum.roundToPx())
         val art = slots[0].measure(constraints.copy(minHeight = height, maxHeight = height))
         layout(constraints.maxWidth, height + info.height) {
             art.place(0, 0)

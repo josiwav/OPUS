@@ -34,6 +34,10 @@ fun LibraryAlbumsScreen(
     shelf: LibraryShelfKind? = null,
     source: ImportSource? = null,
 ) {
+    if (shelf == LibraryShelfKind.Local) {
+        LibraryAlbumsPage(navController, includeDevice = true)
+        return
+    }
     if (shelf != null) {
         ShelfAlbumsScreen(navController, shelf, modifier, pureBlack)
         return

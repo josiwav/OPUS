@@ -51,6 +51,7 @@ import com.mochyy.mochymusic.ui.component.queueSwipeAction
 import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedPlaylistPage
+import com.mochyy.mochymusic.ui.screens.playlist.headingsBeforeThirdTrack
 import com.mochyy.mochymusic.utils.makeTimeString
 import com.mochyy.mochymusic.viewmodels.LibraryHomeViewModel
 import kotlinx.coroutines.Dispatchers
@@ -153,6 +154,7 @@ fun LibrarySongsScreen(
 
     val songsArtwork = remember(songs) { songs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl }
     GeneratedPlaylistPage(
+        immersiveSectionCount = layout?.rows.orEmpty().headingsBeforeThirdTrack { it is SongRow.Heading },
         immersiveArtworkUrl = songsArtwork,
         presentation = CollectionPresentation.Songs,
         modifier = modifier,

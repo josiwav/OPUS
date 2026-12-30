@@ -110,7 +110,15 @@ fun HistoryScreen(
         )
     }
 
+    var leadingDays = 0
+    var visibleTracks = 0
+    for ((_, events) in groups) {
+        leadingDays++
+        visibleTracks += events.size
+        if (visibleTracks >= 3) break
+    }
     GeneratedPlaylistPage(
+        immersiveSectionCount = leadingDays,
         useLibraryHeaderBackdrop = true,
         title = title,
         coverUrl = allSongs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,

@@ -93,14 +93,15 @@ internal object AlbumAudio {
             val page = withTimeoutOrNull(6_000L) {
                 YouTube.album(id).getOrNullUnlessCancelled()
             } ?: return@withLock null
-            val canonical = withTimeoutOrNull(6_000L) {
+            val original = page.editionSongs ?: page.songs
+            val canonical = page.backingSongs ?: withTimeoutOrNull(6_000L) {
                 YouTube.albumSongs(page.album.playlistId, page.album).getOrNullUnlessCancelled()
             }
             Edition(
                 page.album,
                 page.songs,
                 canonical?.let {
-                    canonicalAlbumAudio(page.album, page.songs, it) + confirmedAlbumRecordingAliases(page, it)
+                    canonicalAlbumAudio(page.album, original, it) + confirmedAlbumRecordingAliases(page.copy(songs = original), it)
                 }.orEmpty(),
                 now + 300_000L,
                 canonicalAvailable = canonical != null,

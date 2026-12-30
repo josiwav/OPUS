@@ -157,6 +157,7 @@ fun LibraryScaffold(
     trailing: (@Composable () -> Unit)? = null,
     trailingWidth: Dp = com.mochyy.mochymusic.ui.screens.search.AvatarSize,
     coverUrl: String? = null,
+    supportsImmersiveCover: Boolean = false,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -165,7 +166,7 @@ fun LibraryScaffold(
         onQueryChange(TextFieldValue())
     }, listState, searchPlaceholder)
     PlaylistDetailScaffold(
-        supportsImmersiveCover = true,
+        supportsImmersiveCover = supportsImmersiveCover,
         useLibraryHeaderBackdrop = true,
         headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,

@@ -94,7 +94,7 @@ object YouTubeCaptionTranslation {
     }
 
     private suspend fun videoIdOf(songId: String, title: String, artist: String, isVideo: Boolean): String? =
-        if (isVideo) songId else findOfficialMusicVideoId(title, artist)
+        if (isVideo) songId else findOfficialMusicVideoId(title, artist, songId)
 
     // the language the lyrics are written in, as google translate codes; empty when it can't be told
     private fun songLanguages(lines: List<LyricsEntry>): Set<String> {

@@ -6,7 +6,6 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.constants.AlbumSortType
 import com.mochyy.mochymusic.constants.ArtistSortType
 import com.mochyy.mochymusic.constants.PlaylistSortType
 import com.mochyy.mochymusic.constants.SongSortType
@@ -75,8 +74,7 @@ constructor(
     val artists = database.artistsBookmarked(ArtistSortType.CREATE_DATE, true)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val albums = database.albumsLiked(AlbumSortType.CREATE_DATE, true)
-        .map { saved -> saved.sortedByDescending { it.album.bookmarkedAt } }
+    val albums = database.savedAndLocalAlbums()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val playlists = database.playlists(PlaylistSortType.CREATE_DATE, true)

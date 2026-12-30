@@ -28,7 +28,7 @@ private fun BrowseEndpoint.isCreditEndpoint(): Boolean =
     creditedProfileId() != null || (browseEndpointContextSupportedConfigs == null && browseId.isYouTubeArtistProfileId())
 
 private fun BrowseEndpoint.creditedProfileId(): String? = browseId.takeIf {
-    (isArtistEndpoint && it.isYouTubeArtistProfileId()) ||
+    ((isArtistEndpoint || browseEndpointContextSupportedConfigs == null) && it.isYouTubeArtistProfileId()) ||
         (browseEndpointContextSupportedConfigs?.browseEndpointContextMusicConfig?.pageType == MUSIC_PAGE_TYPE_LIBRARY_ARTIST &&
             it.isPrivateLibraryArtistId())
 }

@@ -1774,8 +1774,10 @@ private fun PlayerSheet(
                     }
 
                     if (immersive) {
-                        Spacer(Modifier.height(4.dp))
-                        ImmersiveLyric(sheetShowing && !lyricsMounted && !queuePageMounted, Modifier.align(Alignment.Start))
+                        Spacer(Modifier.height(4.dp + immersiveInfoLift(screenHeight)))
+                        ImmersiveLyric(sheetShowing && !lyricsMounted && !queuePageMounted, Modifier.align(Alignment.Start)) {
+                            if (!studioEngaged) onMenuAction(PlayerMenuAction.LYRICS)
+                        }
                     }
                     Spacer(modifier = Modifier.height(if (flowCover != null) 4.dp else if (immersive) 10.dp else 16.dp))
 
@@ -2031,6 +2033,7 @@ private fun PlayerSheet(
                     OpusNowPlayingChrome(
                         onBack = { if (!studioEngaged) state.collapseSoft() },
                         onFullVideo = immersiveVideo,
+                        immersive = immersive,
                     )
                 }
                 if (showOpusActions) {

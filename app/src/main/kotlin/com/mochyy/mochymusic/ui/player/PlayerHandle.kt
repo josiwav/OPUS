@@ -283,7 +283,7 @@ private fun rememberOnLightBehind(sheet: BottomSheetState, targetBounds: FloatAr
     return onLight
 }
 
-private suspend fun copyWindow(window: Window, rect: android.graphics.Rect, bitmap: Bitmap, handler: Handler): Boolean =
+internal suspend fun copyWindow(window: Window, rect: android.graphics.Rect, bitmap: Bitmap, handler: Handler): Boolean =
     suspendCancellableCoroutine { continuation ->
         try {
             PixelCopy.request(

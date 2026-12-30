@@ -112,6 +112,7 @@ fun GeneratedPlaylistPage(
     presentation: CollectionPresentation = CollectionPresentation.Existing,
     indexBackdrop: CollectionBackdrop? = null,
     immersiveArtworkUrl: String? = null,
+    immersiveSectionCount: Int? = null,
     rows: LazyListScope.() -> Unit,
 ) {
     var internalSearchOpen by rememberSaveable { mutableStateOf(false) }
@@ -123,6 +124,7 @@ fun GeneratedPlaylistPage(
     }, lazyListState, searchPlaceholder)
     PlaylistDetailScaffold(
         supportsImmersiveCover = true,
+        immersiveSectionCount = immersiveSectionCount,
         immersiveArtworkUrl = immersiveArtworkUrl,
         useLibraryHeaderBackdrop = useLibraryHeaderBackdrop,
         presentation = presentation,
@@ -164,6 +166,15 @@ fun GeneratedPlaylistPage(
         }
         rows()
     }
+}
+
+internal inline fun <T> Iterable<T>.headingsBeforeThirdTrack(isHeading: (T) -> Boolean): Int {
+    var tracks = 0
+    var headers = 0
+    for (row in this) {
+        if (isHeading(row)) headers++ else if (++tracks == 3) break
+    }
+    return headers
 }
 
 @Composable

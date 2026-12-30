@@ -358,33 +358,56 @@ object YouTube {
                 descriptionRuns = descriptionRuns
             )
         } else {
-            val playlistId =
-                response.microformat?.microformatDataRenderer?.urlCanonical?.substringAfterLast('=')!!
+            val playlistId = AlbumPage.getPlaylistId(response).orEmpty()
             val albumItem = AlbumItem(
                 browseId = browseId,
                 playlistId = playlistId,
-                title = response.contents?.twoColumnBrowseResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.musicResponsiveHeaderRenderer?.title?.runs?.firstOrNull()?.text!!,
+                title = requireNotNull(AlbumPage.getTitle(response)),
                 artists = AlbumPage.getArtists(response),
-                year = response.contents.twoColumnBrowseResultsRenderer.tabs.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.musicResponsiveHeaderRenderer?.subtitle?.runs?.lastOrNull()?.text?.toIntOrNull(),
-                thumbnail = response.contents.twoColumnBrowseResultsRenderer.tabs.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.musicResponsiveHeaderRenderer?.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails?.lastOrNull()?.url!!,
+                year = AlbumPage.getYear(response),
+                thumbnail = AlbumPage.getThumbnail(response).orEmpty(),
                 explicit = false,
                 description = description,
                 releaseKind = AlbumPage.getReleaseKind(response, browseId),
             )
+            // BitChord browseSongs (7709344). Keep the edition when its declared playlist
+            // fails, is truncated or offers fewer tracks. Never browse a recommendation.
+            val shelf = AlbumPage.editionShelf(response)
+            val edition = if (withSongs && shelf != null) runCatching {
+                albumRows(shelf.contents.orEmpty(), shelf.continuations?.getContinuation(), albumItem)
+            }.getOrElse {
+                if (it is kotlinx.coroutines.CancellationException || playlistId.isEmpty()) throw it
+                emptyList()
+            } else emptyList()
+            val backing = when {
+                !withSongs || playlistId.isBlank() -> null
+                edition.isEmpty() -> backingRows(playlistId, albumItem)
+                else -> withTimeoutOrNull(4_000) {
+                    try {
+                        backingRows(playlistId, albumItem)
+                    } catch (cancel: kotlinx.coroutines.CancellationException) {
+                        throw cancel
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+            }
+            val chosen = AlbumPage.selectSongs(edition, backing)
+            check(!withSongs || chosen.isNotEmpty()) { "Missing album tracks" }
+            val songs = fillMissingAlbumCredits(chosen)
+            val selected = songs.associateBy { it.id }
             return@runCatching AlbumPage(
                 album = albumItem,
-                songs = if (withSongs) {
-                    val editionSongs = AlbumPage.getSongs(response, albumItem)
-                    if (editionSongs.isNotEmpty()) fillMissingAlbumCredits(editionSongs)
-                    else albumSongs(playlistId, albumItem).getOrThrow()
-                } else emptyList(),
-                otherVersions = response.contents.twoColumnBrowseResultsRenderer.secondaryContents?.sectionListRenderer?.contents
+                songs = songs,
+                editionSongs = edition.takeIf { it.isNotEmpty() && chosen !== edition }?.map { selected[it.id] ?: it },
+                backingSongs = backing?.map { selected[it.id] ?: it },
+                otherVersions = response.contents?.twoColumnBrowseResultsRenderer?.secondaryContents?.sectionListRenderer?.contents
                     ?.find { it.musicCarouselShelfRenderer?.header?.musicCarouselShelfBasicHeaderRenderer?.title?.runs?.any { it.text.contains("versions", ignoreCase = true) } == true }
                     ?.musicCarouselShelfRenderer?.contents
                     ?.mapNotNull { it.musicTwoRowItemRenderer }
                     ?.mapNotNull(NewReleaseAlbumPage::fromMusicTwoRowItemRenderer)
                     .orEmpty(),
-                releasesForYou = response.contents.twoColumnBrowseResultsRenderer.secondaryContents?.sectionListRenderer?.contents
+                releasesForYou = response.contents?.twoColumnBrowseResultsRenderer?.secondaryContents?.sectionListRenderer?.contents
                     ?.find { it.musicCarouselShelfRenderer?.header?.musicCarouselShelfBasicHeaderRenderer?.title?.runs?.any { it.text.contains("releases", ignoreCase = true) || it.text.contains("more from", ignoreCase = true) } == true }
                     ?.musicCarouselShelfRenderer?.contents
                     ?.mapNotNull { it.musicTwoRowItemRenderer }
@@ -397,44 +420,44 @@ object YouTube {
     }
 
     suspend fun albumSongs(playlistId: String, album: AlbumItem? = null): Result<List<SongItem>> = runCatching {
-        var response = innerTube.browse(WEB_REMIX, "VL$playlistId").body<BrowseResponse>()
-        val songs = response.contents?.twoColumnBrowseResultsRenderer
-            ?.secondaryContents?.sectionListRenderer
-            ?.contents?.firstOrNull()
-            ?.musicPlaylistShelfRenderer?.contents?.getItems()
-            ?.mapNotNull {
-                AlbumPage.getSong(it, album)
-            }!!
-            .toMutableList()
-        var continuation = response.contents.twoColumnBrowseResultsRenderer.secondaryContents.sectionListRenderer
-            .contents.firstOrNull()?.musicPlaylistShelfRenderer?.contents?.getContinuation()
-        val seenContinuations = mutableSetOf<String>()
-        var requestCount = 0
-        val maxRequests = 50
+        fillMissingAlbumCredits(backingRows(playlistId, album))
+    }
 
-        while (continuation != null && requestCount < maxRequests) {
+    private suspend fun backingRows(playlistId: String, album: AlbumItem?): List<SongItem> {
+        val id = playlistId.removePrefix("VL")
+        require(id.isNotBlank())
+        val response = innerTube.browse(WEB_REMIX, "VL$id").body<BrowseResponse>()
+        val shelf = requireNotNull(AlbumPage.playlistShelf(response))
+        require(shelf.playlistId.isNullOrBlank() || shelf.playlistId.removePrefix("VL") == id)
+        return albumRows(shelf.contents, shelf.continuations?.getContinuation(), album).also { check(it.isNotEmpty()) }
+    }
 
-            if (continuation in seenContinuations) {
-                break
-            }
-            seenContinuations.add(continuation)
-            requestCount++
-
-            response = innerTube.browse(
-                client = WEB_REMIX,
-                continuation = continuation,
-            ).body<BrowseResponse>()
-            songs += response.onResponseReceivedActions?.firstOrNull()?.appendContinuationItemsAction?.continuationItems?.getItems()?.mapNotNull {
-                AlbumPage.getSong(it, album)
-            }.orEmpty()
-            continuation = response.continuationContents?.musicPlaylistShelfContinuation?.continuations?.getContinuation()
+    private suspend fun albumRows(
+        first: List<MusicShelfRenderer.Content>,
+        next: String?,
+        album: AlbumItem?,
+    ): List<SongItem> {
+        val songs = first.getItems().mapNotNull { AlbumPage.getSong(it, album) }.toMutableList()
+        var continuation = first.getContinuation() ?: next
+        val seen = mutableSetOf<String>()
+        while (continuation != null) {
+            check(seen.size < 50 && seen.add(continuation)) { "Incomplete album page" }
+            val response = innerTube.browse(WEB_REMIX, continuation = continuation).body<BrowseResponse>()
+            val more = response.continuationContents
+            val shelf = more?.sectionListContinuation?.contents?.firstNotNullOfOrNull { it.musicPlaylistShelfRenderer }
+            val rows = more?.musicPlaylistShelfContinuation?.contents ?: more?.musicShelfContinuation?.contents
+                ?: shelf?.contents ?: response.onResponseReceivedActions?.firstNotNullOfOrNull {
+                    it.appendContinuationItemsAction?.continuationItems
+                } ?: error("Missing album continuation")
+            songs += rows.getItems().mapNotNull { AlbumPage.getSong(it, album) }
+            continuation = rows.getContinuation() ?: more?.musicPlaylistShelfContinuation?.continuations?.getContinuation()
+                ?: more?.musicShelfContinuation?.continuations?.getContinuation() ?: shelf?.continuations?.getContinuation()
         }
-        check(continuation == null) { "Album track list is incomplete" }
-        fillMissingAlbumCredits(songs)
+        return songs
     }
 
     private suspend fun fillMissingAlbumCredits(songs: List<SongItem>): List<SongItem> {
-        val withoutCredits = songs.filter { it.artists.isEmpty() }.map { it.id }
+        val withoutCredits = songs.filter { it.artists.isEmpty() || it.artists.any { artist -> artist.id == null } }.map { it.id }
         if (withoutCredits.isEmpty()) return songs
 
         // Some album shelves hide their byline. A queue lookup provides the artists of the
@@ -446,9 +469,9 @@ object YouTube {
         }.orEmpty()
         return songs.map { song ->
             val exact = exactCredits[song.id]
-            if (song.artists.isNotEmpty() || exact == null || exact.artists.isEmpty()) song
+            if (exact == null || exact.artists.isEmpty()) song
             else song.copy(
-                artists = orderRecordingCredits(song.id, exact.artists),
+                artists = orderRecordingCredits(song.id, exact.artists, song.artists),
                 creditsBrowseId = song.creditsBrowseId ?: exact.creditsBrowseId,
             )
         }
@@ -1024,40 +1047,9 @@ object YouTube {
     private fun convertToChartItem(renderer: MusicResponsiveListItemRenderer): YTItem? {
         return try {
             when {
-                renderer.flexColumns.size >= 3 && renderer.playlistItemData?.videoId != null -> {
-                    val firstColumn = renderer.flexColumns.getOrNull(0)
-                        ?.musicResponsiveListItemFlexColumnRenderer
-                        ?.text ?: return null
-
-                    val secondColumn = renderer.flexColumns.getOrNull(1)
-                        ?.musicResponsiveListItemFlexColumnRenderer
-                        ?.text ?: return null
-
-                    val titleRun = firstColumn.runs?.firstOrNull() ?: return null
-                    val title = titleRun.text.takeIf { it.isNotBlank() } ?: return null
-
-                    val artists = secondColumn.runs?.mapNotNull { run ->
-                        run.text.takeIf { it.isNotBlank() }?.let { name ->
-                            Artist(
-                                name = name,
-                                id = run.navigationEndpoint?.browseEndpoint?.browseId
-                            )
-                        }
-                    } ?: emptyList()
-
-                    val thirdColumn = renderer.flexColumns.getOrNull(2)
-                        ?.musicResponsiveListItemFlexColumnRenderer
-                        ?.text
-
-                    SongItem(
-                        id = renderer.playlistItemData.videoId,
-                        title = title,
-                        artists = artists,
-                        thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
-                        musicVideoType = renderer.musicVideoType,
-                        explicit = renderer.badges?.any {
-                            it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
-                        } == true,
+                renderer.flexColumns.size >= 3 && renderer.isSong -> {
+                    val thirdColumn = renderer.flexColumns[2].musicResponsiveListItemFlexColumnRenderer.text
+                    AlbumPage.getSong(renderer)?.copy(
                         chartPosition = thirdColumn?.runs?.firstOrNull()?.text?.toIntOrNull(),
                         chartChange = thirdColumn?.runs?.getOrNull(1)?.text
                     )
@@ -1073,23 +1065,7 @@ object YouTube {
     private fun convertMusicTwoRowItem(renderer: MusicTwoRowItemRenderer): YTItem? {
         return try {
             when {
-                renderer.isSong -> {
-                    val subtitle = renderer.subtitle?.runs ?: return null
-                    SongItem(
-                        id = renderer.navigationEndpoint.watchEndpoint?.videoId ?: return null,
-                        title = renderer.title.runs?.firstOrNull()?.text ?: return null,
-                        artists = subtitle.mapNotNull {
-                            it.navigationEndpoint?.browseEndpoint?.browseId?.let { id ->
-                                Artist(name = it.text, id = id)
-                            }
-                        },
-                        thumbnail = renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
-                        musicVideoType = renderer.musicVideoType,
-                        explicit = renderer.subtitleBadges?.any {
-                            it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
-                        } == true
-                    )
-                }
+                renderer.isSong -> AlbumPage.getSong(renderer)
                 renderer.isAlbum -> {
                     AlbumItem(
                         browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
@@ -1331,6 +1307,18 @@ object YouTube {
     // the player hands out s.youtube.com links, the music site takes the same ones for its own plays
     private fun musicStatsUrl(url: String) = url.replace("https://s.youtube.com", "https://music.youtube.com")
 
+    suspend fun pairedMusicVideoId(recordingId: String): String? {
+        if (cookie.isNullOrBlank() || recordingId.isBlank()) return null
+        return try {
+            val page = innerTube.next(WEB_REMIX, recordingId, null, null, null, null, null).body<JsonObject>()
+            com.music.innertube.pages.pairedVideoId(page, recordingId)
+        } catch (cancel: kotlinx.coroutines.CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     suspend fun next(endpoint: WatchEndpoint, continuation: String? = null): Result<NextResult> = runCatching {
         val response = innerTube.next(
             WEB_REMIX,
@@ -1349,9 +1337,8 @@ object YouTube {
             ?.watchNextTabbedResultsRenderer?.tabs?.getOrNull(0)?.tabRenderer?.content?.musicQueueRenderer
             ?.header?.musicQueueHeaderRenderer?.subtitle?.runs?.firstOrNull()?.text
         val items = playlistPanelRenderer.contents.mapNotNull { content ->
-            content.playlistPanelVideoRenderer
-                ?.let(NextPage::fromPlaylistPanelVideoRenderer)
-                ?.let { it to content.playlistPanelVideoRenderer.selected }
+            val row = content.primaryVideo ?: return@mapNotNull null
+            NextPage.fromPlaylistPanelVideoRenderer(row)?.let { it to row.selected }
         }
         val songs = items.map { it.first }
         val currentIndex = items.indexOfFirst { it.second }.takeIf { it != -1 }
@@ -1452,7 +1439,7 @@ object YouTube {
         }
         innerTube.getQueue(WEB_REMIX, videoIds, playlistId).body<GetQueueResponse>().queueDatas
             .mapNotNull {
-                it.content.playlistPanelVideoRenderer?.let { renderer ->
+                it.content.primaryVideo?.let { renderer ->
                     NextPage.fromPlaylistPanelVideoRenderer(renderer)
                 }
             }

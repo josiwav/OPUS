@@ -1,6 +1,5 @@
 package com.music.innertube.pages
 
-import com.music.innertube.models.Album
 import com.music.innertube.models.BrowseEndpoint
 import com.music.innertube.models.PlaylistPanelVideoRenderer
 import com.music.innertube.models.SongItem
@@ -34,21 +33,9 @@ object NextPage {
             title =
                 renderer.title
                     ?.runs
-                    ?.firstOrNull()
-                    ?.text ?: return null,
+                    ?.joinToString("") { it.text } ?: return null,
             artists = credits,
-            album =
-                longByLineRuns
-                    .getOrNull(1)
-                    ?.firstOrNull()
-                    ?.takeIf {
-                        it.navigationEndpoint?.browseEndpoint != null
-                    }?.let {
-                        Album(
-                            name = it.text,
-                            id = it.navigationEndpoint?.browseEndpoint?.browseId!!,
-                        )
-                    },
+            album = linkedAlbum(longByLineRuns.flatten()),
             duration =
                 renderer.lengthText
                     ?.runs
@@ -59,7 +46,7 @@ object NextPage {
             thumbnail =
                 renderer.thumbnail.thumbnails
                     .lastOrNull()
-                    ?.url ?: return null,
+                    ?.url.orEmpty(),
             explicit =
                 renderer.badges?.find {
                     it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"

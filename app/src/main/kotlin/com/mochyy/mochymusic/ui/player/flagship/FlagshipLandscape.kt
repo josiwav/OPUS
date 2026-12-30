@@ -610,7 +610,11 @@ internal fun FlagshipLandscape(
         // stacked like and chevron buttons in their own right-edge gutter so nothing can overlap them
         if (!onTv && onFullVideo != null) {
             Box(Modifier.align(Alignment.TopEnd).padding(end = endInset + 14.dp, top = sides.calculateTopPadding() + 8.dp)) {
-                com.mochyy.mochymusic.ui.player.ImmersiveVideoAction(onFullVideo, ButtonSize, Color.White)
+                com.mochyy.mochymusic.ui.player.immersiveHeadingColors(track.thumbnailUrl) { ink, sample ->
+                    Box(sample) {
+                        com.mochyy.mochymusic.ui.player.ImmersiveVideoAction(onFullVideo, ButtonSize, ink?.video ?: Color.White)
+                    }
+                }
             }
         }
         if (!onTv) CoverButtons(
@@ -660,6 +664,7 @@ internal fun FlagshipLandscape(
                             com.mochyy.mochymusic.ui.player.ImmersiveLyric(
                                 sheetShowing && panelInfoShown && !editMode,
                                 Modifier.fillMaxWidth().padding(top = 4.dp),
+                                onOpen = { pages.open(PlayerPage.LYRICS) },
                             )
                         }
                         Spacer(Modifier.height(if (immersive) 6.dp else 10.dp))

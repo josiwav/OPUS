@@ -47,6 +47,7 @@ fun LibraryPlaylistsScreen(
     val resources = LocalContext.current.resources
 
     LibraryEntityListScreen(
+        supportsImmersiveCover = false,
         onBackClick = { navController.navigateUp() },
         title = stringResource(R.string.lib_playlist),
         subtitle = when {

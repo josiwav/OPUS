@@ -54,6 +54,7 @@ import com.mochyy.mochymusic.ui.menu.SongMenu
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedGroupHeader
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedNoResults
 import com.mochyy.mochymusic.ui.screens.playlist.GeneratedPlaylistPage
+import com.mochyy.mochymusic.ui.screens.playlist.headingsBeforeThirdTrack
 import com.mochyy.mochymusic.viewmodels.LibraryHomeViewModel
 import com.mochyy.mochymusic.viewmodels.LibraryShelfKind
 import kotlinx.coroutines.Dispatchers
@@ -165,6 +166,7 @@ fun LibraryRecentlyAddedScreen(
     }
 
     GeneratedPlaylistPage(
+        immersiveSectionCount = rows.orEmpty().headingsBeforeThirdTrack { it is AddedRow.Heading },
         useLibraryHeaderBackdrop = true,
         title = title,
         coverUrl = songs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,

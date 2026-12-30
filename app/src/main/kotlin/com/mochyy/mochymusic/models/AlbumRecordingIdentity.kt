@@ -38,17 +38,18 @@ internal fun confirmedAlbumRecordingAliases(page: AlbumPage, canonical: List<Son
 
 internal suspend fun reconcileAlbumRecordings(database: MusicDatabase, page: AlbumPage): Boolean {
     if (OfflineMode.isOn || !page.album.playlistId.startsWith("OLAK") || !page.album.browseId.startsWith("MPRE")) return false
-    val canonical = withTimeoutOrNull(5_000) {
+    val canonical = page.backingSongs ?: withTimeoutOrNull(5_000) {
         YouTube.albumSongs(page.album.playlistId, page.album).getOrNull()
     } ?: return false
-    val pairs = confirmedAlbumRecordingAliases(page, canonical)
+    val edition = page.editionSongs ?: page.songs
+    val pairs = confirmedAlbumRecordingAliases(page.copy(songs = edition), canonical)
     database.withTransaction {
         val ids = pairs.keys + pairs.values
-        (page.songs + canonical).distinctBy { it.id }.filter { it.id in ids }.forEach { song ->
+        (edition + canonical).distinctBy { it.id }.filter { it.id in ids }.forEach { song ->
             if (getSongByIdBlocking(song.id) == null) insert(song.toMediaMetadata())
         }
         linkVerifiedAlbumRecordings(pairs)
-        storeAlbumRecordingMetadata(page, page.songs.map { it.id } + pairs.values)
+        storeAlbumRecordingMetadata(page, page.songs.map { it.id } + ids)
     }
     return true
 }

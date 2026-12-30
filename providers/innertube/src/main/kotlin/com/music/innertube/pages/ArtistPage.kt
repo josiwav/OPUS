@@ -1,6 +1,5 @@
 package com.music.innertube.pages
 
-import com.music.innertube.models.Album
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.declaredReleaseKind
 import com.music.innertube.models.Artist
@@ -16,7 +15,6 @@ import com.music.innertube.models.SectionListRenderer
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.YTItem
 import com.music.innertube.models.getItems
-import com.music.innertube.models.splitBySeparator
 
 data class ArtistSection(
     val title: String,
@@ -68,70 +66,12 @@ data class ArtistPage(
             )
         }
 
-        private fun fromMusicResponsiveListItemRenderer(renderer: MusicResponsiveListItemRenderer): SongItem? {
-
-            val secondaryLineRuns = renderer.flexColumns
-                .getOrNull(1)
-                ?.musicResponsiveListItemFlexColumnRenderer
-                ?.text
-                ?.runs
-                ?.splitBySeparator()
-
-            val artists = songCredits(secondaryLineRuns.orEmpty())
-
-            val album = renderer.flexColumns.lastOrNull()
-                ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs
-                ?.firstOrNull()?.let {
-                    if (it.navigationEndpoint?.browseEndpoint?.browseId != null) {
-                        Album(
-                            name = it.text,
-                            id = it.navigationEndpoint.browseEndpoint.browseId
-                        )
-                    } else null
-                }
-
-            val libraryTokens = PageHelper.extractLibraryTokensFromMenuItems(renderer.menu?.menuRenderer?.items)
-
-            return SongItem(
-                id = renderer.playlistItemData?.videoId ?: return null,
-                title = renderer.flexColumns.firstOrNull()
-                    ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()
-                    ?.text ?: return null,
-                artists = artists,
-                album = album,
-                duration = null,
-                musicVideoType = renderer.musicVideoType,
-                thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
-                explicit = renderer.badges?.find {
-                    it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
-                } != null,
-                endpoint = renderer.overlay?.musicItemThumbnailOverlayRenderer?.content
-                    ?.musicPlayButtonRenderer?.playNavigationEndpoint?.watchEndpoint,
-                libraryAddToken = libraryTokens.addToken,
-                libraryRemoveToken = libraryTokens.removeToken,
-                creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
-            )
-        }
+        private fun fromMusicResponsiveListItemRenderer(renderer: MusicResponsiveListItemRenderer): SongItem? =
+            AlbumPage.getSong(renderer)
 
         private fun fromMusicTwoRowItemRenderer(renderer: MusicTwoRowItemRenderer): YTItem? {
             return when {
-                renderer.isSong -> {
-                    val subtitleRuns = renderer.subtitle?.runs?.splitBySeparator().orEmpty()
-                    SongItem(
-                        id = renderer.navigationEndpoint.watchEndpoint?.videoId ?: return null,
-                        title = renderer.title.runs?.firstOrNull()?.text ?: return null,
-                        artists = songCredits(subtitleRuns),
-                        album = null,
-                        duration = null,
-                        creditsBrowseId = PageHelper.trackCreditsBrowseId(renderer.menu),
-                        musicVideoType = renderer.musicVideoType,
-                        thumbnail = renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
-                        explicit = renderer.subtitleBadges?.find {
-                            it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
-                        } != null
-                    )
-                }
-
+                renderer.isSong -> AlbumPage.getSong(renderer)
                 renderer.isAlbum -> {
                     AlbumItem(
                         browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
