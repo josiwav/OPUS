@@ -81,7 +81,7 @@ internal fun LibraryImportProviders(
     Box(if (setup) surface.statusBarsPadding() else surface, contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 520.dp).fillMaxSize().padding(horizontal = 20.dp)) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                    val columns = if (maxWidth < 320.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f) 1 else 2
+                val columns = if (maxWidth < 320.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f) 1 else 2
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState())
                         .padding(top = 28.dp, bottom = 16.dp),

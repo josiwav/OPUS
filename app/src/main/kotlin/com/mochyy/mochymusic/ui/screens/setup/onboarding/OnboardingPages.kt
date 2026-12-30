@@ -543,7 +543,10 @@ internal fun ProfileFields(
                 fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
                 modifier = Modifier.clickable(onClick = onPhoto).padding(vertical = 14.dp),
             )
-            com.mochyy.mochymusic.ui.screens.profile.EditablePhoto(photo, onPhoto)
+            // The empty badge and the base of the light gradient share the same surface.
+            Box(if (photo == null) Modifier.border(1.dp, Onb.Title.copy(alpha = .16f), CircleShape) else Modifier) {
+                com.mochyy.mochymusic.ui.screens.profile.EditablePhoto(photo, onPhoto)
+            }
         }
     } else {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
