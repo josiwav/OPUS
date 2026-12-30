@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -318,98 +323,36 @@ internal fun pickRecommendations(context: Context, count: Int = 2): List<Recomme
 @Composable
 internal fun RecommendedCard(recommendations: List<RecommendedSetting>, open: (String) -> Unit) {
     if (recommendations.isEmpty()) return
-    val shape = RoundedCornerShape(18.dp)
-    val headerStart = MaterialTheme.colorScheme.surfaceVariant
-    val headerEnd = MaterialTheme.colorScheme.surface
-    val dots = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.13f)
-    Column(
-        Modifier.fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .opusCardShadow(shape).clip(shape)
-            .background(SettingsAppearance.card)
-            .border(1.dp, SettingsAppearance.edge, shape),
-    ) {
+    val shape = SettingsAppearance.groupShape
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Text(
-            text = stringResource(R.string.settings_recommended_item),
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            color = OpusForeground,
-            modifier = Modifier.fillMaxWidth().drawWithCache {
-                val gradient = Brush.horizontalGradient(listOf(headerStart, headerEnd))
-                val step = 6.dp.toPx()
-                onDrawBehind {
-                    drawRect(gradient)
-                    for (col in 0..(size.width * 0.45f / step).toInt()) {
-                        for (row in 1..(size.height / step).toInt()) {
-                            drawCircle(dots, 0.65.dp.toPx(), Offset(col * step, row * step))
-                        }
-                    }
-                }
-            }.padding(horizontal = 13.dp, vertical = 9.dp),
+            stringResource(R.string.settings_recommended_item).uppercase(java.util.Locale.getDefault()),
+            fontFamily = InterFontFamily, fontSize = 11.sp, letterSpacing = .3.sp,
+            fontWeight = FontWeight.SemiBold, color = SettingsInk,
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp, top = 8.dp),
         )
-        recommendations.forEachIndexed { index, recommendation ->
-            if (index > 0) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 50.dp, end = 12.dp)
-                        .height(1.dp)
-                        .background(SettingsAppearance.divider),
-                )
+        Column(Modifier.fillMaxWidth().clip(shape).background(SettingsAppearance.card)) {
+            recommendations.forEachIndexed { index, item ->
+                if (index > 0) Box(Modifier.fillMaxWidth().padding(start = SettingsAppearance.titleInset)
+                    .height(.5.dp).background(SettingsAppearance.rule))
+                Row(
+                    Modifier.fillMaxWidth().clickable {
+                        item.highlight?.let { SettingsHighlight.pending = it }
+                        open(item.route)
+                    }.padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Icon(item.icon(), null, Modifier.size(22.dp), tint = OpusForeground)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(item.titleRes), fontFamily = InterFontFamily,
+                            fontSize = 16.sp, lineHeight = 21.sp, color = OpusForeground)
+                        Text(stringResource(R.string.settings_crumb, stringResource(item.pageRes)),
+                            fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 19.sp, color = SettingsInk)
+                    }
+                    NextArrow()
+                }
             }
-            RecommendationRow(
-                recommendation = recommendation,
-                onClick = {
-                    recommendation.highlight?.let { SettingsHighlight.pending = it }
-                    open(recommendation.route)
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun RecommendationRow(recommendation: RecommendedSetting, onClick: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(28.dp)
-                .clip(RoundedCornerShape(7.dp))
-                .background(SettingsAppearance.iconPlate),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = recommendation.icon(),
-                contentDescription = null,
-                tint = OpusForeground,
-                modifier = Modifier.size(17.dp),
-            )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = stringResource(recommendation.titleRes),
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                color = OpusForeground,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = stringResource(R.string.settings_crumb, stringResource(recommendation.pageRes)),
-                fontFamily = InterFontFamily,
-                fontSize = 12.sp,
-                color = OpusSecondaryForeground,
-            )
         }
     }
 }

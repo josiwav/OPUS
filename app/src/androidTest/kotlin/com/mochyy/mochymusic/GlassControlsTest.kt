@@ -94,6 +94,7 @@ class GlassControlsTest {
         assumeTrue(context.packageName.endsWith(".ia2switches"))
         runBlocking {
             context.dataStore.edit {
+                it[com.mochyy.mochymusic.constants.DisableBlurKey] = false
                 it[MiniLensKey] = "Frost"
                 it.remove(PreviousLensKey)
                 it[LiquidEdgeKey] = false
@@ -114,10 +115,8 @@ class GlassControlsTest {
             activity.addContentView(controls, ViewGroup.LayoutParams(-1, -1))
         }
         try {
-            await("independent header switch") { row(edge) != null && row(title) != null }
+            await("progressive hidden until Glass is active") { row(edge) == null && row(title) != null }
             check(row(soft) == null && row(deep) == null)
-            tap(edge, thumb = true)
-            saved("Frost", true)
             tap(title, thumb = true)
             // A fresh preference defaults to refraction, before a performance choice is saved.
             saved("Deep", true)
@@ -129,8 +128,8 @@ class GlassControlsTest {
             tap(deep)
             saved("Deep", true)
             tap(title)
-            saved("Frost", true)
-            await("hidden modes") { row(soft) == null && row(deep) == null && row(edge) != null }
+            saved("Frost", false)
+            await("hidden modes") { row(soft) == null && row(deep) == null && row(edge) == null }
             tap(title)
             saved("Deep", true)
             await("Restored refraction") { row(deep)?.selected == true }

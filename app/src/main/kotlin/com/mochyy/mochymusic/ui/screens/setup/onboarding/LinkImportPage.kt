@@ -59,6 +59,7 @@ internal fun LinkImportPage(
     val recognised = remember(link) { LinkImporter.detect(link) != null }
 
     OnboardingPage(
+        sky = Onb.Refined,
         badge = { PageBadge(painterResource(R.drawable.link)) },
         title = stringResource(R.string.onb_link_title),
         subtitle = stringResource(R.string.onb_link_subtitle),
@@ -73,18 +74,18 @@ internal fun LinkImportPage(
                     onClick = onRead,
                 )
             }
-            OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Secondary)
+            OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Back)
         },
     ) {
         LinkField(link = link, onLinkChange = onLinkChange, onDone = { if (recognised && !reading && ready == null) onRead() })
         Spacer(Modifier.height(16.dp))
         when (pending) {
             is PendingImport.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Onb.Title)
                 Spacer(Modifier.width(12.dp))
                 Text(stringResource(R.string.onb_link_reading_body), color = Onb.Subtitle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
-            is PendingImport.Failed -> Text(pending.message, color = Color(0xFFFF8A80), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            is PendingImport.Failed -> Text(pending.message, color = OnbError, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             is PendingImport.Ready -> LinkPreviewCard(pending.parsed)
             PendingImport.Idle -> if (link.isNotBlank() && !recognised) {
                 Text(stringResource(R.string.onb_link_unknown), color = Onb.Muted, fontSize = 14.sp)
@@ -108,7 +109,7 @@ private fun LinkField(link: String, onLinkChange: (String) -> Unit, onDone: () -
             Text(
                 text = stringResource(if (showPaste) R.string.onb_link_paste else R.string.onb_link_clear),
                 color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary,
-                fontSize = 13.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clip(CircleShape)
@@ -120,7 +121,7 @@ private fun LinkField(link: String, onLinkChange: (String) -> Unit, onDone: () -
                             onLinkChange("")
                         }
                     }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
             )
         },
     )
@@ -133,13 +134,13 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
     val cover = parsed.playlistCovers[name]
     val author = parsed.playlistOrigins[name]?.author
     OnbCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(76.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(Onb.Page),
                 ) {
                     if (cover != null) {
@@ -150,7 +151,7 @@ private fun LinkPreviewCard(parsed: ParsedImport) {
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(name, color = Color.White, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(name, color = Onb.Title, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         parsed.provider?.let { source ->
                             ImportSourceIcon(source, size = 18.dp)
@@ -199,7 +200,7 @@ private fun AuthorRow(author: PlaylistAuthor) {
         Text(
             text = stringResource(R.string.onb_link_by, author.name),
             color = Onb.Subtitle,
-            fontSize = 13.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

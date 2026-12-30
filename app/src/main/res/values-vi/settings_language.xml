@@ -37,7 +37,6 @@
     <string name="appearance_high">Cao</string>
     <string name="appearance_progressive_blur">Làm mờ lũy tiến</string>
     <string name="appearance_progressive_blur_desc">Độ mờ chuyển dần mượt mà</string>
-    <string name="appearance_blur_strength">Độ mờ</string>
     <string name="appearance_animation">Hoạt ảnh</string>
     <string name="appearance_animation_desc">Chuyển cảnh mượt mà và làm mờ các thành phần giao diện</string>
     <string name="playback_keep_playing">Tiếp tục phát khi đã đóng ứng dụng</string>

@@ -60,7 +60,7 @@ internal fun SongMenuQuickActions(
     val state = download?.state
     val saved = state == Download.STATE_COMPLETED
     val downloading = state == Download.STATE_QUEUED || state == Download.STATE_DOWNLOADING
-    SheetActionCardRow {
+    SheetActionCardRow(separate = true) {
         PlayerQuickAction(
             icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
             title = stringResource(if (liked) R.string.menu_remove_from_liked else R.string.menu_add_to_liked),
@@ -77,6 +77,7 @@ internal fun SongMenuQuickActions(
             modifier = Modifier.weight(1f),
         )
         PlayerQuickAction(
+            destructive = saved && !downloading,
             icon = if (saved) R.drawable.offline else R.drawable.download,
             title = stringResource(when {
                 downloading -> R.string.downloading
@@ -105,21 +106,7 @@ internal fun SongMenuQuickActions(
 
 @Composable
 internal fun SongMenuGroup(items: List<Material3MenuItemData>) {
-    if (items.isEmpty()) return
-    PlayerMenuGroup {
-        items.forEachIndexed { index, item ->
-            if (index > 0) PlayerMenuDivider()
-            com.mochyy.mochymusic.ui.component.MenuItemRow(
-                icon = item.icon,
-                enabled = item.onClick != null,
-                onClick = { item.onClick?.invoke() },
-                trailing = item.trailingContent,
-                grouped = true,
-                songOption = true,
-                title = item.title,
-            )
-        }
-    }
+    com.mochyy.mochymusic.ui.component.Material3MenuGroup(items)
 }
 
 @Composable

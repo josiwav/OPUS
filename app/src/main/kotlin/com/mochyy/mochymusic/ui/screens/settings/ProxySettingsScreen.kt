@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.component.PanelTextButton
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -240,7 +242,10 @@ private fun TypeDialog(selected: Proxy.Type, onSelect: (Proxy.Type) -> Unit, onD
                     .clickable(role = Role.RadioButton) { onSelect(option) }
                     .padding(vertical = 4.dp),
             ) {
-                RadioButton(selected = option == selected, onClick = { onSelect(option) })
+                RadioButton(
+                    selected = option == selected, onClick = { onSelect(option) },
+                    colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = ReadableAccent),
+                )
                 Text(stringResource(option.labelRes()), style = MaterialTheme.typography.bodyLarge)
             }
         }
@@ -261,9 +266,9 @@ private fun LoginDialog(
         horizontalAlignment = Alignment.Start,
         title = { Text(stringResource(R.string.proxy_login)) },
         buttons = {
-            TextButton(onClick = { onDone("", "") }) { Text(stringResource(R.string.proxy_login_clear)) }
-            TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
-            TextButton(onClick = { onDone(newUsername, newPassword) }) { Text(stringResource(android.R.string.ok)) }
+            PanelTextButton(onClick = { onDone("", "") }) { Text(stringResource(R.string.proxy_login_clear), color = OpusDestructive) }
+            PanelTextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+            PanelTextButton(onClick = { onDone(newUsername, newPassword) }) { Text(stringResource(android.R.string.ok)) }
         },
     ) {
         OutlinedTextField(

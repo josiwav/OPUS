@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.foundation.layout.heightIn
 import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
@@ -84,18 +85,18 @@ import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 // how far the customize page's cards sit in from the screen's sides, the same as every other settings page
-internal val CustomisePageMargin = 20.dp
+internal val CustomisePageMargin = 16.dp
 
 // the slider runs from a square corner to this many px
 internal const val MaxCoverRadius = 45f
 
 // how round covers are until someone changes it, and where the reset puts them back
 
-internal val CardShape = RoundedCornerShape(17.dp)
-internal val SliderCardShape = RoundedCornerShape(14.dp)
+internal val CardShape = SettingsAppearance.groupShape
+internal val SliderCardShape = SettingsAppearance.groupShape
 private val RoundingCardHeight = 134.dp
 internal val StyleCardHeight = 139.dp
-internal val CardTextInset = 12.dp
+internal val CardTextInset = 16.dp
 
 // the cover corner in the rounding card: flush with its top right, this big
 
@@ -106,7 +107,7 @@ private val HighlightColor: Color
     @Composable get() = OpusForeground.copy(alpha = 0.9f)
 
 private val CardLabelStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 19.sp, letterSpacing = (-0.03).em),
+    TextStyle(fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 21.sp, letterSpacing = (-0.03).em),
 )
 internal val CardLabelStyle: TextStyle get() = CardLabelStyleCache.current()
 
@@ -117,12 +118,12 @@ internal val CardValueStyle: TextStyle
     @Composable get() = CardValueStyleCache.current().copy(color = OpusForeground)
 
 private val SmallLabelStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 9.sp, letterSpacing = (-0.01).em),
+    TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, letterSpacing = (-0.01).em),
 )
 internal val SmallLabelStyle: TextStyle get() = SmallLabelStyleCache.current()
 
 private val CaptionStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = (-0.01).em),
+    TextStyle(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 19.sp, letterSpacing = (-0.01).em),
 )
 internal val CaptionStyle: TextStyle get() = CaptionStyleCache.current()
 
@@ -136,7 +137,7 @@ fun CoverRoundingSection(
     val haptic = LocalHapticFeedback.current
     var lastTick by remember { mutableIntStateOf((radiusPx / 5f).roundToInt()) }
 
-    Column(modifier = modifier.fillMaxWidth().opusCardShadow(CardShape).clip(CardShape).background(LabColors.Card)) {
+    Column(modifier = modifier.fillMaxWidth().clip(CardShape).background(LabColors.Card)) {
         Row(Modifier.fillMaxWidth().heightIn(min = RoundingCardHeight),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -151,11 +152,10 @@ fun CoverRoundingSection(
             RoundingSwatch(
                 radiusPx = radiusPx,
                 modifier = Modifier.padding(end = 12.dp).size(112.dp, 110.dp)
-                    .clip(RoundedCornerShape(10.dp)).background(SettingsAppearance.field)
-                    .border(1.dp, SettingsAppearance.divider, RoundedCornerShape(10.dp)),
+                    .clip(RoundedCornerShape(10.dp)).background(SettingsAppearance.field),
             )
         }
-        HorizontalDivider(color = SettingsAppearance.divider)
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = .5.dp, color = SettingsAppearance.rule)
         CustomiseSliderCard(
             title = stringResource(R.string.customise_customize_it),
             valueText = "${radiusPx.roundToInt()} px",
@@ -230,8 +230,8 @@ internal fun CustomiseSliderCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(startLabel, style = SmallLabelStyle, color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground))
-            Text(endLabel, style = SmallLabelStyle, color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground))
+            Text(startLabel, style = SmallLabelStyle, color = SettingsInk)
+            Text(endLabel, style = SmallLabelStyle, color = SettingsInk)
         }
     }
 }
@@ -397,7 +397,7 @@ private fun StyleCaption(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = CaptionStyle,
-        color = opusColor(Color.White.copy(alpha = 0.45f), OpusSecondaryForeground),
+        color = SettingsInk,
         modifier = modifier.padding(top = 10.dp),
     )
 }
@@ -422,7 +422,6 @@ private fun StyleCard(
             .pressBounce(interaction, pressedScale = 0.97f)
             .fillMaxWidth()
             .height(StyleCardHeight)
-            .opusCardShadow(CardShape)
             .clip(CardShape)
             .background(LabColors.Card)
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),

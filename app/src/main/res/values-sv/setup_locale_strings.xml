@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">OPUS Användarvillkor</string>
-    <string name="terms_of_use_body"><b>Använder appen:</b> OPUS är en gratis musikspelare för Android. Du kan lyssna på musik från din enhet eller från tjänster som stöds, spara dina favoriter och skapa eller importera spellistor. Genom att fortsätta godkänner du att använda appen på ett sätt som respekterar andras rättigheter. Importera, ladda ner eller dela innehåll endast när du har tillstånd att göra det.\n\n<b>Tredjepartstjänster och innehåll:</b> När du använder en extern tjänst som YouTube Music gäller även dess egna villkor. Varje tjänst bestämmer vilka låtar den erbjuder och när de är tillgängliga. Musik, texter, omslagsbilder och varumärken tillhör sina respektive ägare.\n\n<b>Öppen källkod:</b> OPUS är baserat på Mochy Music av realidkroo, och dess Vintage-läge är baserat på PODIUM av GHOSTxASR. Du kan använda, studera, ändra och dela OPUS-källkoden under dess GPL‑3.0-licens.\n\n<b>Tillgänglighet:</b> Vissa funktioner behöver en internetanslutning, behörighet att komma åt dina filer eller åtkomst till en extern tjänst. OPUS tillhandahålls i befintligt skick. Du behåller de rättigheter och garantier som lagen ger dig.</string>
-    <string name="terms_of_use_accept">Jag förstår</string>
     <string name="search_in_playlist">Sök i den här spellistan...</string>
     <string name="search_in_album">Sök i detta album...</string>
     <string name="close_search">Stäng sökning</string>
@@ -132,9 +129,6 @@
     <string name="onb_auto_crossfade_desc">Övertonar automatiskt, analyserar tonhöjd, tempo och mer för att välja det perfekta ögonblicket</string>
     <string name="onb_ai_filter_title">AI Artist filter</string>
     <string name="onb_ai_filter_desc">Om du stänger av detta kan du få rekommendationer för AI-slop</string>
-    <string name="onb_terms_updated">Uppdaterad %1$s</string>
-    <string name="onb_terms_read_first">Läs till slutet först</string>
-    <string name="onb_terms_agree">Jag har läst allt detta och jag håller med</string>
     <string name="onb_continue_button">Fortsätt</string>
     <string name="onb_before_title">Innan dess...</string>
     <string name="onb_new_title">Jag är ny på OPUS</string>

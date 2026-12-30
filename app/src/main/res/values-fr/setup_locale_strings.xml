@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">Conditions d’utilisation d’OPUS</string>
-    <string name="terms_of_use_body"><b>Utilisation de l’application\u00A0:</b> OPUS est un lecteur de musique gratuit pour Android. Vous pouvez écouter la musique de votre appareil ou de services compatibles, enregistrer vos favoris et créer ou importer des listes de lecture. En poursuivant, vous acceptez d’utiliser l’application dans le respect des droits d’autrui. Importez, téléchargez ou partagez du contenu uniquement lorsque vous êtes autorisé à le faire.\n\n<b>Services et contenus de tiers\u00A0:</b> Lorsque vous utilisez un service externe comme YouTube Music, ses propres conditions s’appliquent également. Chaque service décide des titres qu’il propose et du moment où ils sont disponibles. La musique, les paroles, les pochettes et les marques appartiennent à leurs titulaires respectifs.\n\n<b>Code source ouvert\u00A0:</b> OPUS est issu de Mochy Music, créé par realidkroo, et son mode Vintage repose sur PODIUM, créé par GHOSTxASR. Vous pouvez utiliser, étudier, modifier et partager le code d’OPUS selon les conditions de la licence GPL‑3.0.\n\n<b>Disponibilité\u00A0:</b> Certaines fonctions nécessitent une connexion Internet, une autorisation d’accès à vos fichiers ou la disponibilité d’un service externe. OPUS est fourni en l’état. Vous conservez les droits et les garanties que la loi vous reconnaît.</string>
-    <string name="terms_of_use_accept">Je comprends</string>
     <string name="search_in_playlist">Rechercher dans cette playlist…</string>
     <string name="search_in_album">Rechercher dans cet album…</string>
     <string name="close_search">Fermer la recherche</string>
@@ -129,9 +126,6 @@
     <string name="onb_auto_crossfade_desc">Effectue automatiquement des fondus enchaînés, analysant la hauteur, le tempo et bien plus encore pour choisir le moment parfait</string>
     <string name="onb_ai_filter_title">Filtre d\'artiste IA</string>
     <string name="onb_ai_filter_desc">Désactiver cette option peut vous donner des recommandations d\'inclinaison de l\'IA</string>
-    <string name="onb_terms_updated">Mise à jour %1$s</string>
-    <string name="onb_terms_read_first">Lisez d\'abord jusqu\'à la fin</string>
-    <string name="onb_terms_agree">J\'ai lu tout cela et je suis d\'accord</string>
     <string name="onb_continue_button">Continuer</string>
     <string name="onb_before_title">Avant cela…</string>
     <string name="onb_new_title">Je suis nouveau sur OPUS</string>

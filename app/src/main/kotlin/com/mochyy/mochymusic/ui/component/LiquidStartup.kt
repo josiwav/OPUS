@@ -1,9 +1,6 @@
 package com.mochyy.mochymusic.ui.component
 
-import android.os.Build
 import android.util.Log
-import androidx.compose.ui.platform.LocalView
-import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.utils.rememberPreference
 import android.widget.Toast
 import androidx.compose.runtime.Composable
@@ -40,14 +37,8 @@ internal data class LiquidStartup(
 @Composable
 internal fun rememberLiquidStartup(root: GlassState, introDone: Boolean): LiquidStartup {
     val requested = rememberLiquidMode()
-    val edge = rememberPreference(LiquidEdgeKey, false).value && headerBlurSupported(
-        Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated,
-        !rememberPreference(DisableBlurKey, false).value,
-    )
-    val active = introDone && (requested != MiniLens.Frost || edge)
-    if (!active) return LiquidStartup()
-    // Edge-only starts use the same recovery protection, with a separate Frost
-    // marker. Toggling the edge on a running lens does not remount the lens.
+    val edge = requested != MiniLens.Frost && rememberPreference(LiquidEdgeKey, false).value
+    if (!introDone || requested == MiniLens.Frost) return LiquidStartup()
     var ready by remember(root, requested) { mutableStateOf(false) }
     var recovering by remember(root, requested) { mutableStateOf(false) }
     val context = LocalContext.current.applicationContext

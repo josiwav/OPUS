@@ -56,7 +56,6 @@
     <string name="appearance_high">Yüksek</string>
     <string name="appearance_progressive_blur">Aşamalı bulanıklık</string>
     <string name="appearance_progressive_blur_desc">Yumuşak aşamalı degrade bulanıklık</string>
-    <string name="appearance_blur_strength">Bulanıklık gücü</string>
     <string name="appearance_animation">Animasyon</string>
     <string name="appearance_animation_desc">Yumuşak arayüz geçişleri ve öğe bulanıklıkları</string>
     <string name="playback_keep_playing">Kapalıyken bile çalmaya devam et</string>

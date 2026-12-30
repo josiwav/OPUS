@@ -330,6 +330,7 @@ fun SongMenu(
                         }
                     ),
                     Material3MenuItemData(
+                        destructive = song.song.inLibrary != null,
                         title = {
                             Text(
                                 text = stringResource(
@@ -552,6 +553,7 @@ fun SongMenu(
                     if (event != null) {
                         add(
                             Material3MenuItemData(
+                                destructive = true,
                                 title = { Text(text = stringResource(R.string.remove_from_history)) },
                                 icon = {
                                     Icon(
@@ -571,6 +573,7 @@ fun SongMenu(
                     if (playlistSong != null) {
                         add(
                             Material3MenuItemData(
+                                destructive = true,
                                 title = { Text(text = stringResource(R.string.remove_from_playlist)) },
                                 icon = {
                                     Icon(
@@ -606,6 +609,7 @@ fun SongMenu(
                     if (isFromCache) {
                         add(
                             Material3MenuItemData(
+                                destructive = true,
                                 title = { Text(text = stringResource(R.string.remove_from_cache)) },
                                 icon = {
                                     Icon(

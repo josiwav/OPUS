@@ -253,29 +253,6 @@ fun PopupSheetState.showAboutSheet() {
     }
 }
 
-private fun PopupSheetState.showTermsSheet() {
-    val popup = this
-    show(buttonBar = { SheetPrimaryButton(stringResource(R.string.done), onClick = popup::dismiss) }) {
-        Column(
-            Modifier.fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(top = sheetHandleRoom() + 8.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                stringResource(R.string.terms_of_use_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                com.mochyy.mochymusic.ui.screens.setup.onboarding.styledTermsOfUse(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    }
-}
-
 private fun PopupSheetState.showLicenseSheet() {
     val popup = this
     showWithHandle(
@@ -428,11 +405,6 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
                 AboutPillRow(
                     text = stringResource(R.string.opus_about_github),
                     onClick = { context.openUrl(OpusRepositoryUrl) },
-                )
-                AboutActionDivider()
-                AboutPillRow(
-                    text = stringResource(R.string.terms_of_use_title),
-                    onClick = { popup.showTermsSheet() },
                 )
             }
             Spacer(Modifier.height(18.dp))
@@ -641,7 +613,7 @@ private fun SectionHeader(title: String) {
 
 @Composable
 private fun AboutActionGroup(content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(15.dp)
+    val shape = RoundedCornerShape(19.dp)
     Column(
         Modifier.fillMaxWidth().opusCardShadow(shape, radius = 9.dp, offset = 4.dp, opacity = 0.10f)
             .clip(shape).background(SettingsAppearance.card).border(1.dp, SettingsAppearance.edge, shape),
@@ -651,7 +623,7 @@ private fun AboutActionGroup(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun AboutActionDivider() {
-    HorizontalDivider(Modifier.padding(start = 12.dp), color = SettingsAppearance.divider)
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = SettingsAppearance.optionDivider)
 }
 
 @Composable

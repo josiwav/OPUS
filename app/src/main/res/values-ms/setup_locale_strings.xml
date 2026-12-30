@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">Syarat Penggunaan OPUS</string>
-    <string name="terms_of_use_body"><b>Menggunakan aplikasi:</b> OPUS ialah pemain muzik percuma untuk Android. Anda boleh mendengar muzik daripada peranti anda atau daripada perkhidmatan yang disokong, menyimpan kegemaran anda dan membuat atau mengimport senarai main. Dengan meneruskan, anda bersetuju untuk menggunakan apl itu dengan cara yang menghormati hak orang lain. Hanya import, muat turun atau kongsi kandungan apabila anda mempunyai kebenaran untuk berbuat demikian.\n\n<b>Perkhidmatan dan kandungan pihak ketiga:</b> Apabila anda menggunakan perkhidmatan luaran seperti YouTube Music, syaratnya sendiri turut dikenakan. Setiap perkhidmatan menentukan lagu yang ditawarkan dan bila ia tersedia. Muzik, lirik, seni muka depan dan tanda dagangan adalah milik pemilik masing-masing.\n\n<b>Sumber terbuka:</b> OPUS adalah berdasarkan Mochy Music oleh realidkroo, dan mod Vintagenya adalah berdasarkan PODIUM oleh GHOSTxASR. Anda boleh menggunakan, mengkaji, mengubah suai dan berkongsi kod sumber OPUS di bawah lesen GPL‑3.0nya.\n\n<b>Ketersediaan:</b> Sesetengah ciri memerlukan sambungan Internet, kebenaran untuk mengakses fail anda atau akses kepada perkhidmatan luaran. OPUS disediakan sebagaimana adanya. Anda mengekalkan hak dan jaminan yang diberikan oleh undang-undang kepada anda.</string>
-    <string name="terms_of_use_accept">Saya faham</string>
     <string name="app_language">Bahasa apl</string>
     <string name="search_in_playlist">Cari dalam senarai main ini…</string>
     <string name="search_in_album">Cari dalam album ini…</string>
@@ -133,9 +130,6 @@
     <string name="onb_auto_crossfade_desc">Secara automatik menyilang, menganalisis pic, tempo dan banyak lagi untuk memilih detik yang sesuai</string>
     <string name="onb_ai_filter_title">AI Penapis artis</string>
     <string name="onb_ai_filter_desc">Mematikan ini mungkin memberi anda pengesyoran slop AI</string>
-    <string name="onb_terms_updated">Dikemas kini %1$s</string>
-    <string name="onb_terms_read_first">Baca sampai habis dulu</string>
-    <string name="onb_terms_agree">Saya telah membaca semua ini dan saya bersetuju</string>
     <string name="onb_continue_button">Teruskan</string>
     <string name="onb_before_title">Sebelum itu…</string>
     <string name="onb_new_title">Saya baru mengenali OPUS</string>

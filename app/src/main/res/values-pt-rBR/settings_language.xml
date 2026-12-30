@@ -58,7 +58,6 @@
     <string name="appearance_high">Alta</string>
     <string name="appearance_progressive_blur">Desfoque progressivo</string>
     <string name="appearance_progressive_blur_desc">Desfoque em gradiente progressivo e suave</string>
-    <string name="appearance_blur_strength">Intensidade do desfoque</string>
     <string name="appearance_animation">Animação</string>
     <string name="appearance_animation_desc">Transições suaves na interface e desfoque dos elementos</string>
     <string name="playback_keep_playing">Continuar reproduzindo mesmo quando fechado</string>

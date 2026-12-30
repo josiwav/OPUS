@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.discord
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -100,27 +101,30 @@ internal object DiscordColors {
         @Composable get() = SettingsAppearance.field
     val FieldSelected: Color
         @Composable get() = opusColor(Color(0xFF2B2B2B), MaterialTheme.colorScheme.primaryContainer)
+    // The embedded Discord profile has its own layers inside the OPUS settings page.
     val Profile: Color
         @Composable get() = opusColor(Color(0xFF0D0D0D), OpusPanel)
     val Activity: Color
-        @Composable get() = opusColor(Color(0xFF1E1E1E), MaterialTheme.colorScheme.surfaceContainerLow)
+        @Composable get() = opusColor(Color(0xFF1E1E1E), Color.White)
     val Cover: Color
         @Composable get() = opusColor(Color(0xFF0C0C0C), OpusPanel)
     val Banner: Color
-        @Composable get() = opusColor(Color(0xFF3C3C3C), MaterialTheme.colorScheme.surfaceContainerHighest)
+        @Composable get() = opusColor(Color(0xFF3C3C3C), Color(0xFFD7D9E3))
+    val Edge: Color
+        @Composable get() = opusColor(Color.White.copy(alpha = .08f), Color.Black.copy(alpha = .07f))
     val Primary: Color
         @Composable get() = OpusForeground
     val Secondary: Color
-        @Composable get() = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground)
+        @Composable get() = SettingsInk
     val Hint: Color
-        @Composable get() = opusColor(Color.White.copy(alpha = 0.32f), OpusSecondaryForeground)
+        @Composable get() = SettingsInk
     val Menu: Color
         @Composable get() = opusColor(Color(0xFF1E1F23), OpusPanel)
     val Blurple = Color(0xFF5865F2)
 }
 
-private val CardShape = RoundedCornerShape(16.dp)
-private val FieldHeight = 38.dp
+private val CardShape = RoundedCornerShape(20.dp)
+private val FieldHeight = 48.dp
 
 /** how long the dropdown takes to unfold and fold */
 private const val UnfoldMs = 280
@@ -135,7 +139,7 @@ internal fun DiscordSectionTitle(
         color = DiscordColors.Secondary,
         fontSize = 16.sp,
         fontWeight = FontWeight.SemiBold,
-        modifier = modifier.padding(start = 4.dp, top = 22.dp, bottom = 10.dp),
+        modifier = modifier.padding(start = 16.dp, top = 24.dp, bottom = 10.dp),
     )
 }
 
@@ -149,18 +153,17 @@ internal fun DiscordCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .opusCardShadow(CardShape, opacity = 0.04f)
+                .opusCardShadow(CardShape, opacity = .04f)
                 .clip(CardShape)
                 .background(color)
-                .border(1.dp, SettingsAppearance.edge, CardShape)
-                .padding(horizontal = 12.dp, vertical = 11.dp),
+                .padding(horizontal = 16.dp, vertical = 15.dp),
         content = content,
     )
 }
 
 @Composable
 internal fun DiscordCardTitle(text: String) {
-    Text(text, color = DiscordColors.Primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    Text(text, color = DiscordColors.Primary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
 }
 
 /** a card that turns one behaviour on or off, with a line saying what it does */
@@ -260,7 +263,7 @@ internal fun DiscordLabeledField(
 
 @Composable
 internal fun DiscordDivider() {
-    HorizontalDivider(Modifier.padding(vertical = 9.dp), color = SettingsAppearance.divider)
+    HorizontalDivider(Modifier.padding(vertical = 9.dp), color = SettingsAppearance.rule)
 }
 
 /** a pill that unfolds into its own list at the same width and row height, so it reads as one shape opening up and not a menu popping up elsewhere */
@@ -700,7 +703,7 @@ internal fun DiscordPlaceholderCard() {
         DiscordCardTitle(stringResource(R.string.discord_placeholder_list_title))
         Spacer(Modifier.height(8.dp))
         placeholders.forEachIndexed { index, (placeholder, meaning) ->
-            if (index > 0) HorizontalDivider(color = SettingsAppearance.divider)
+            if (index > 0) HorizontalDivider(color = SettingsAppearance.rule)
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,

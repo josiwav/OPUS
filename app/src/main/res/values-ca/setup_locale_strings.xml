@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">Condicions d\'ús d\'OPUS</string>
-    <string name="terms_of_use_body"><b>Utilitzant l\'aplicació:</b> OPUS és un reproductor de música gratuït per a Android. Podeu escoltar música des del vostre dispositiu o dels serveis compatibles, desar els vostres preferits i crear o importar llistes de reproducció. En continuar, acceptes utilitzar l\'aplicació d\'una manera que respecti els drets d\'altres persones. Importa, baixa o comparteix contingut només quan tinguis permís per fer-ho.\n\n<b>Serveis i continguts de tercers:</b> Quan utilitzeu un servei extern, com ara YouTube Music, també s\'apliquen les seves pròpies condicions. Cada servei decideix quines cançons ofereix i quan estan disponibles. La música, les lletres, la portada i les marques comercials pertanyen als seus respectius propietaris.\n\n<b>codi obert:</b> OPUS es basa en Mochy Music de realidkroo i el seu mode Vintage es basa en PODIUM de GHOSTxASR. Podeu utilitzar, estudiar, modificar i compartir el codi font OPUS amb la seva llicència GPL‑3.0.\n\n<b>Disponibilitat:</b> Algunes funcions necessiten una connexió a Internet, permís per accedir als vostres fitxers o accés a un servei extern. OPUS es proporciona tal qual. Conserveu els drets i garanties que us atorga la llei.</string>
-    <string name="terms_of_use_accept">Entenc</string>
     <string name="search_in_playlist">Cerca en aquesta llista de reproducció...</string>
     <string name="search_in_album">Cerca en aquest àlbum...</string>
     <string name="close_search">Tanca la cerca</string>
@@ -133,9 +130,6 @@
     <string name="onb_auto_crossfade_desc">Encreuament automàtic, analitzant el to, el tempo i més per triar el moment perfecte</string>
     <string name="onb_ai_filter_title">Filtre d\'artista AI</string>
     <string name="onb_ai_filter_desc">Desactivar-ho pot donar-te recomanacions de pendent d\'IA</string>
-    <string name="onb_terms_updated">Actualitzat %1$s</string>
-    <string name="onb_terms_read_first">Primer llegiu fins al final</string>
-    <string name="onb_terms_agree">He llegit tot això i hi estic d\'acord</string>
     <string name="onb_continue_button">Continua</string>
     <string name="onb_before_title">Abans...</string>
     <string name="onb_new_title">Sóc nou a OPUS</string>

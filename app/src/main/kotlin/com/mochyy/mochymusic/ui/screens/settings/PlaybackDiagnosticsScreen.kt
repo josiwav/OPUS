@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -76,7 +78,7 @@ fun PlaybackDiagnosticsScreen(navController: NavController) {
                     style = MaterialTheme.typography.titleMedium,
                     color =
                         if (hasPoToken) {
-                            MaterialTheme.colorScheme.primary
+                            ReadableAccent
                         } else {
                             MaterialTheme.colorScheme.error
                         },
@@ -103,6 +105,7 @@ fun PlaybackDiagnosticsScreen(navController: NavController) {
                         },
                     ),
                     SettingsItem(
+                        destructive = true,
                         title = { Text(stringResource(R.string.playback_clear_logs_title)) },
                         descriptionText = stringResource(R.string.playback_clear_logs_desc),
                         icon = painterResource(R.drawable.delete),
@@ -154,7 +157,7 @@ private fun PlaybackLogLevel.tint(): Color =
     when (this) {
         PlaybackLogLevel.ERROR -> MaterialTheme.colorScheme.error
         PlaybackLogLevel.WARNING -> MaterialTheme.colorScheme.tertiary
-        PlaybackLogLevel.INFO -> MaterialTheme.colorScheme.primary
+        PlaybackLogLevel.INFO -> ReadableAccent
         PlaybackLogLevel.BOT -> MaterialTheme.colorScheme.secondary
         PlaybackLogLevel.DEBUG -> MaterialTheme.colorScheme.onSurfaceVariant
     }

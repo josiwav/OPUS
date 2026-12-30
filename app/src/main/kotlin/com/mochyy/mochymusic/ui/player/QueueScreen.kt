@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.runtime.rememberUpdatedState
 import com.mochyy.mochymusic.ui.component.homeArtwork
@@ -759,7 +760,7 @@ private fun QueueSectionHeader(
                 text = stringResource(R.string.clear),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = OpusForeground.copy(alpha = 0.85f),
+                color = OpusDestructive,
                 modifier = Modifier
                     .clip(CircleShape)
                     .background(OpusForeground.copy(alpha = 0.12f))

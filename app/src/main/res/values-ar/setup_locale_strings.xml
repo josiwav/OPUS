@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">شروط استخدام OPUS</string>
-    <string name="terms_of_use_body"><b>باستخدام التطبيق:</b> OPUS هو مشغل موسيقى مجاني لنظام Android. يمكنك الاستماع إلى الموسيقى من جهازك أو من الخدمات المدعومة، وحفظ مفضلاتك، وإنشاء قوائم تشغيل أو استيرادها. من خلال المتابعة، فإنك توافق على استخدام التطبيق بطريقة تحترم حقوق الآخرين. قم باستيراد المحتوى أو تنزيله أو مشاركته فقط عندما يكون لديك إذن بذلك.\n\n<b>خدمات ومحتوى الطرف الثالث:</b> عند استخدام خدمة خارجية مثل YouTube Music، تنطبق الشروط الخاصة بها أيضًا. تقرر كل خدمة الأغاني التي تقدمها ومتى تكون متاحة. الموسيقى وكلمات الأغاني وفن الغلاف والعلامات التجارية مملوكة لأصحابها.\n\n<b>مفتوح المصدر:</b> تعتمد OPUS على Mochy Music بواسطة realidkroo، ويعتمد وضعها القديم على PODIUM بواسطة GHOSTxASR. يمكنك استخدام كود مصدر OPUS ودراسته وتعديله ومشاركته بموجب ترخيص GPL‑3.0 الخاص به.\n\n<b>التوفر:</b> تحتاج بعض الميزات إلى اتصال بالإنترنت أو إذن للوصول إلى ملفاتك أو الوصول إلى خدمة خارجية. يتم توفير OPUS كما هو. أنت تحتفظ بالحقوق والضمانات التي يمنحك إياها القانون.</string>
-    <string name="terms_of_use_accept">أفهم</string>
     <string name="search_in_playlist">ابحث في قائمة التشغيل هذه...</string>
     <string name="search_in_album">ابحث في هذا الألبوم...</string>
     <string name="close_search">إغلاق البحث</string>
@@ -131,9 +128,6 @@
     <string name="onb_auto_crossfade_desc">يتلاشى تلقائيًا، ويحلل درجة الصوت والإيقاع والمزيد لاختيار اللحظة المثالية</string>
     <string name="onb_ai_filter_title">مرشح الفنان AI</string>
     <string name="onb_ai_filter_desc">قد يؤدي إيقاف تشغيل هذا إلى توفير توصيات AI slop</string>
-    <string name="onb_terms_updated">تم تحديث %1$s</string>
-    <string name="onb_terms_read_first">اقرأ حتى النهاية أولاً</string>
-    <string name="onb_terms_agree">لقد قرأت كل هذا وأنا أوافق عليه\nمتابعة</string>
     <string name="onb_continue_button"></string>
     <string name="onb_before_title">قبل ذلك…</string>
     <string name="onb_new_title">أنا جديد على OPUS</string>

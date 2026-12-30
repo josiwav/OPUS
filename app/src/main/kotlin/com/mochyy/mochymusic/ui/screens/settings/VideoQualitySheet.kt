@@ -1,7 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
 import com.mochyy.mochymusic.ui.theme.opusColor
-import androidx.compose.material3.MaterialTheme
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -81,7 +82,7 @@ private fun VideoQualityPicker(selected: VideoQuality, onPick: (VideoQuality) ->
 internal fun ChoiceMark(selected: Boolean) {
     SheetIcon(
         icon = if (selected) R.drawable.radio_button_checked else R.drawable.radio_button_unchecked,
-        tint = if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.onSurfaceVariant,
+        tint = if (selected) ReadableAccent
+        else SettingsInk,
     )
 }

@@ -347,8 +347,10 @@ fun ArtistItemsScreen(
                     queue = { queueSwipeAction { song.toMediaItem() } },
                 ) {
                     val active = song.id in activeRecordingIds
+                    val fade = LocalCollectionText.current?.fade
                     PlaylistTrackRow(
                         showRule = true,
+                        ruleAlpha = { artistTopSongsDividerAlpha(fade?.value) },
                         thumbnailUrl = song.thumbnail,
                         songId = song.id,
                         title = song.title,
@@ -501,4 +503,13 @@ private fun ItemsRetry(onRetry: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         )
     }
+}
+
+// Read in the row draw phase. Lists without a transitioning backdrop stay unchanged.
+internal fun artistTopSongsDividerAlpha(fade: Float?): Float {
+    if (fade == null || fade >= 1f) return 1f
+    if (fade <= 0.62f) return 0f
+    // A second smoothstep in Float can round backwards just before full opacity.
+    val t = (fade.toDouble() - 0.62) / 0.38
+    return (t * t * (3.0 - 2.0 * t)).toFloat()
 }

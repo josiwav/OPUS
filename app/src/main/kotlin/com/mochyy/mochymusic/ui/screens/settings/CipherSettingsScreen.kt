@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -158,7 +160,7 @@ fun CipherSettingsScreen(navController: NavController) {
                         if (status.isExpired) {
                             MaterialTheme.colorScheme.error
                         } else {
-                            MaterialTheme.colorScheme.primary
+                            ReadableAccent
                         },
                 )
 
@@ -273,6 +275,7 @@ fun CipherSettingsScreen(navController: NavController) {
                         },
                     ),
                     SettingsItem(
+                        destructive = true,
                         title = { Text(stringResource(R.string.cipher_clear_cached_title)) },
                         descriptionText = stringResource(R.string.cipher_clear_cached_desc),
                         icon = painterResource(R.drawable.restore),

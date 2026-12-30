@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
+import androidx.compose.ui.Alignment
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -173,10 +174,9 @@ private fun ScrobbleHeader(site: ScrobbleSite) {
     val logoShape = RoundedCornerShape(15.dp)
     androidx.compose.foundation.layout.Row(
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().opusCardShadow(shape).clip(shape)
+        modifier = Modifier.fillMaxWidth().clip(shape)
             .background(SettingsAppearance.card)
             .background(Brush.linearGradient(listOf(backgroundTint, Color.Transparent)))
-            .border(1.dp, SettingsAppearance.edge, shape)
             .padding(16.dp),
     ) {
         Image(

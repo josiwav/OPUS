@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">OPUS Uvjeti korištenja</string>
-    <string name="terms_of_use_body"><b>Korištenje aplikacije:</b> OPUS je besplatni glazbeni player za Android. Možete slušati glazbu sa svog uređaja ili s podržanih usluga, spremati svoje favorite i stvarati ili uvoziti popise za reprodukciju. Ako nastavite, pristajete na korištenje aplikacije na način koji poštuje prava drugih ljudi. Uvozite, preuzimajte ili dijelite sadržaj samo ako za to imate dopuštenje.\n\n<b>Usluge i sadržaj trećih strana:</b> Kada koristite vanjsku uslugu kao što je YouTube Music, također se primjenjuju njezini uvjeti. Svaka usluga odlučuje koje pjesme nudi i kada su dostupne. Glazba, tekstovi, omoti i zaštitni znakovi pripadaju njihovim vlasnicima.\n\n<b>Otvoreni kod:</b> OPUS se temelji na Mochy Musicu realidkrooa, a njegov Vintage način rada temelji se na PODIUMu GHOSTxASR-a. Izvorni kod OPUS-a možete koristiti, proučavati, mijenjati i dijeliti pod njegovom licencom GPL‑3.0.\n\n<b>Dostupnost:</b> Za neke značajke potrebna je internetska veza, dozvola za pristup vašim datotekama ili pristup vanjskoj usluzi. OPUS je dostupan takav kakav jest. Zadržavate prava i jamstva koja vam zakon daje.</string>
-    <string name="terms_of_use_accept">Razumijem</string>
     <string name="search_in_playlist">Traži na ovoj listi za reprodukciju…</string>
     <string name="search_in_album">Traži u ovom albumu…</string>
     <string name="close_search">Zatvori pretragu</string>
@@ -133,9 +130,6 @@
     <string name="onb_auto_crossfade_desc">Automatski prelazi, analizira visinu, tempo i više za odabir savršenog trenutka</string>
     <string name="onb_ai_filter_title">AI umjetnički filter</string>
     <string name="onb_ai_filter_desc">Isključivanjem ove opcije možda ćete dobiti preporuke za AI slop</string>
-    <string name="onb_terms_updated">Ažurirano %1$s</string>
-    <string name="onb_terms_read_first">Prvo pročitajte do kraja</string>
-    <string name="onb_terms_agree">Pročitao sam sve ovo i slažem se</string>
     <string name="onb_continue_button">Nastavi</string>
     <string name="onb_before_title">Prije toga...</string>
     <string name="onb_new_title">Ja sam novi u OPUS</string>

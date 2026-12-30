@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -81,9 +83,9 @@ internal fun OnboardingBrowserSheet(
     var url by remember { mutableStateOf("https://") }
     var dragPx by remember { mutableStateOf(0f) }
     var sheetHeightPx by remember { mutableStateOf(1f) }
-    val surface = opusColor(Color(0xFF1C1C1C), OpusPanel)
-    val barTop = opusColor(Color(0xFF4A4A4A), Color(0xFFF4F4F4))
-    val barBottom = opusColor(Color(0xFF3A3A3A), OpusPanel)
+    val surface = SettingsAppearance.page
+    val barTop = SettingsAppearance.card
+    val barBottom = SettingsAppearance.card
     val arrowAfterPx = with(LocalDensity.current) { 8.dp.toPx() }
     // the bar folds into an arrow while it's pulled down and while the sheet slides away, like every other sheet's
     val bend = rememberSheetGrabberBend { dragPx > arrowAfterPx || (presence.isRunning && presence.targetValue == 0f) }
@@ -97,7 +99,7 @@ internal fun OnboardingBrowserSheet(
                 if (fullScreen) alpha = presence.value
                 else translationY = (1f - presence.value) * size.height + dragPx
             }
-            .then(if (fullScreen) Modifier else Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)))
+            .then(if (fullScreen) Modifier else Modifier.clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)))
             .background(surface)
             .then(if (fullScreen) Modifier.statusBarsPadding() else Modifier),
     ) {
@@ -156,7 +158,7 @@ internal fun BrowserSheetBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.padding(start = 22.dp, end = 14.dp, top = 12.dp),
+        modifier = modifier.padding(start = 20.dp, end = 16.dp, top = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon()
@@ -165,15 +167,15 @@ internal fun BrowserSheetBar(
             Text(
                 title,
                 color = OpusForeground,
-                fontSize = 16.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 url.removePrefix("https://").removePrefix("www.").substringBefore('?').ifEmpty { "https://" },
-                color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
-                fontSize = 12.sp,
+                color = SettingsInk,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -182,7 +184,7 @@ internal fun BrowserSheetBar(
         Spacer(Modifier.width(8.dp))
         Box(
             modifier = Modifier
-                .size(38.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .background(opusColor(Color.Black.copy(alpha = 0.28f), Color(0xFFD6D6D6)))
                 .clickable(onClick = onClose),

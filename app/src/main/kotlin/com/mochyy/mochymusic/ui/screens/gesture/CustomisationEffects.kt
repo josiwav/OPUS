@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.component.PanelTextButton
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.component.selectLens
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.component.MiniLens
@@ -74,8 +78,6 @@ import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.AnimationSpeedKey
 import androidx.compose.ui.res.stringResource
-import com.mochyy.mochymusic.constants.BlurStrengthPxKey
-import com.mochyy.mochymusic.constants.DefaultBlurStrength
 import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.constants.ElementBlurKey
 import com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey
@@ -94,14 +96,6 @@ import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlin.math.roundToInt
 
-private const val MinBlurStrength = 10f
-private const val MaxBlurStrength = 50f
-
-// the glass's strength until someone moves the slider, and where the reset puts it back
-
-// the blur card leaves this much room for its preview, narrower than a style card's so the switches fit beside it
-private val BlurPreviewWidth = 104.dp
-
 private val PillShape = RoundedCornerShape(14.dp)
 private val PillTextStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
     TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = (-0.02).em),
@@ -111,55 +105,32 @@ private val PillTextStyle: TextStyle get() = PillTextStyleCache.current()
 @Composable
 internal fun BlurSection(modifier: Modifier = Modifier) {
     val (disableBlur, onDisableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
-    val (strength, onStrength) = rememberPreference(BlurStrengthPxKey, defaultValue = DefaultBlurStrength)
-    val haptic = LocalHapticFeedback.current
-    var lastTick by remember { mutableIntStateOf((strength / 5f).roundToInt()) }
-    val blurOn = !disableBlur
-    val changed = disableBlur || kotlin.math.abs(strength - DefaultBlurStrength) >= 0.5f
-
-    Column(modifier.fillMaxWidth()) {
-        EffectCard(
-            title = stringResource(R.string.appearance_blur),
-            checked = blurOn,
-            onCheckedChange = { onDisableBlur(!it) },
-            canReset = changed,
-            onReset = {
-                onDisableBlur(false)
-                onStrength(DefaultBlurStrength)
-                lastTick = (DefaultBlurStrength / 5f).roundToInt()
-            },
-            preview = { BlurPreview(com.mochyy.mochymusic.ui.component.LocalLiquidMode.current) },
-            previewWidth = BlurPreviewWidth,
-        ) {
-            Text(stringResource(R.string.appearance_blur_strength), style = CaptionStyle, color = OpusSecondaryForeground)
-            Text("${strength.roundToInt()}px", style = CardValueStyle)
+    Column(
+        modifier.fillMaxWidth().clip(CardShape)
+            .background(LabColors.Card),
+    ) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                CardTitle(title = stringResource(R.string.appearance_blur), canReset = disableBlur, onReset = { onDisableBlur(false) })
+            }
+            AppSwitch(!disableBlur, onCheckedChange = { onDisableBlur(!it) })
         }
-        Spacer(Modifier.height(8.dp))
-        CustomiseSliderCard(
-            title = stringResource(R.string.appearance_blur_strength),
-            valueText = stringResource(R.string.customise_px, strength.roundToInt()),
-            startLabel = stringResource(R.string.customise_px, MinBlurStrength.roundToInt()),
-            endLabel = stringResource(R.string.customise_px, MaxBlurStrength.roundToInt()),
-            fraction = (strength - MinBlurStrength) / (MaxBlurStrength - MinBlurStrength),
-            onFractionChange = { f ->
-                val next = MinBlurStrength + f * (MaxBlurStrength - MinBlurStrength)
-                val tick = (next / 5f).roundToInt()
-                if (tick != lastTick) {
-                    lastTick = tick
-                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                }
-                onStrength(next)
-            },
-            enabled = blurOn,
-        )
-        Spacer(Modifier.height(12.dp))
-        GlassControls()
+        if (!disableBlur) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { GlassControls() }
+        }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            PreviewFrame(modifier = Modifier.height(106.dp), width = 114.dp, top = 6.dp) {
+                BlurPreview(com.mochyy.mochymusic.ui.component.LocalLiquidMode.current)
+            }
+        }
     }
 }
 
 @Composable
 internal fun GlassControls() {
     val blurOn = !rememberPreference(DisableBlurKey, false).value
+    if (!blurOn) return
     val (edge, setEdge) = rememberPreference(com.mochyy.mochymusic.ui.component.LiquidEdgeKey, false)
     val (current) = rememberPreference(MiniLensKey, MiniLens.Frost.name)
     val (previous) = rememberPreference(PreviousLensKey, "")
@@ -173,13 +144,7 @@ internal fun GlassControls() {
     val selected = mode.effective(Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated, blurOn, module)
     fun applyLens(mode: MiniLens) {
         app.applicationScope.launch {
-            store.edit { preferences ->
-                val old = MiniLens.read(preferences[MiniLensKey].orEmpty())
-                if (mode != old) {
-                    preferences[PreviousLensKey] = old.name
-                    preferences[MiniLensKey] = mode.name
-                }
-            }
+            store.edit { preferences -> preferences.selectLens(mode) }
         }
     }
     Column(Modifier.fillMaxWidth()) {
@@ -203,7 +168,10 @@ internal fun GlassControls() {
                         ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(checked, onClick = null, enabled = enabled, modifier = Modifier.size(48.dp))
+                        RadioButton(
+                            checked, onClick = null, enabled = enabled, modifier = Modifier.size(48.dp),
+                            colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = ReadableAccent),
+                        )
                         Text(
                             stringResource(if (option == MiniLens.Soft) R.string.lens_soft else R.string.lens_deep),
                             color = if (enabled) OpusForeground else OpusSecondaryForeground,
@@ -215,22 +183,24 @@ internal fun GlassControls() {
                 Text(stringResource(R.string.lens_refraction_api), style = CaptionStyle, color = OpusSecondaryForeground)
             }
         }
-        Spacer(Modifier.height(8.dp))
-        GlassSwitchRow(
-            title = stringResource(R.string.lens_edge),
-            checked = edge,
-            enabled = edgeAvailable || edge,
-            onChange = setEdge,
-        )
+        if (liquidOn && available) {
+            Spacer(Modifier.height(8.dp))
+            GlassSwitchRow(
+                title = stringResource(R.string.lens_edge),
+                checked = edge,
+                enabled = true,
+                onChange = setEdge,
+            )
+        }
         val hint = when {
             LocalGlassRecovery.current -> R.string.lens_recovery
             !edgeAvailable -> R.string.lens_unavailable
             !available -> R.string.lens_module
-            else -> R.string.lens_help
+            else -> null
         }
-        Text(stringResource(hint), style = CaptionStyle, color = OpusSecondaryForeground, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+        if (hint != null) Text(stringResource(hint), style = CaptionStyle, color = SettingsInk, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
         if (available && previous.isNotEmpty() && MiniLens.read(previous) != mode) {
-            androidx.compose.material3.TextButton(onClick = { applyLens(MiniLens.read(previous)) }) {
+            PanelTextButton(onClick = { applyLens(MiniLens.read(previous)) }) {
                 Text(stringResource(R.string.lens_restore))
             }
         }
@@ -270,7 +240,7 @@ internal fun ElementBlurSection(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.customise_element_blur_desc),
             style = CaptionStyle,
-            color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+            color = SettingsInk,
         )
     }
 }
@@ -295,7 +265,7 @@ internal fun AnimationSection(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(if (speed == 1f) R.string.customise_animation_follows else R.string.customise_animation_on_top),
                 style = CaptionStyle,
-                color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+                color = SettingsInk,
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -399,7 +369,7 @@ internal fun TopBarSection(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(R.string.customise_top_bar_desc),
                 style = CaptionStyle,
-                color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+                color = SettingsInk,
             )
         }
     }
@@ -421,7 +391,7 @@ internal fun BottomBarSection(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.customise_bottom_bar_desc),
             style = CaptionStyle,
-            color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+            color = SettingsInk,
         )
     }
 }
@@ -443,8 +413,8 @@ private fun EffectCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier.fillMaxWidth().opusCardShadow(CardShape).clip(CardShape)
-            .background(LabColors.Card).border(1.dp, SettingsAppearance.edge, CardShape)
+        modifier.fillMaxWidth().clip(CardShape)
+            .background(LabColors.Card)
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(end = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {

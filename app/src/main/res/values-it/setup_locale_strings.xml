@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">Condizioni d\'uso dell\'OPUS</string>
-    <string name="terms_of_use_body"><b>Utilizzando l\'app:</b> OPUS è un lettore musicale gratuito per Android. Puoi ascoltare musica dal tuo dispositivo o dai servizi supportati, salvare i tuoi preferiti e creare o importare playlist. Continuando accetti di utilizzare l\'app in modo rispettoso dei diritti degli altri. Importa, scarica o condividi contenuti solo quando disponi dell\'autorizzazione per farlo.\n\n<b>Servizi e contenuti di terze parti:</b> Quando utilizzi un servizio esterno come YouTube Music, si applicano anche i suoi termini. Ogni servizio decide quali brani offrire e quando sono disponibili. Musica, testi, copertine e marchi appartengono ai rispettivi proprietari.\n\n<b>Fonte aperta:</b> OPUS è basato su Mochy Music di realidkroo e la sua modalità Vintage è basata su PODIUM di GHOSTxASR. Puoi utilizzare, studiare, modificare e condividere il codice sorgente OPUS sotto la licenza GPL‑3.0.\n\n<b>Disponibilità:</b> Alcune funzionalità richiedono una connessione Internet, l\'autorizzazione per accedere ai tuoi file o l\'accesso a un servizio esterno. OPUS viene fornito così com\'è. Manterrai i diritti e le garanzie che la legge ti dà.</string>
-    <string name="terms_of_use_accept">Capisco</string>
     <string name="search_in_playlist">Cerca in questa playlist...</string>
     <string name="search_in_album">Cerca in questo album…</string>
     <string name="close_search">Chiudi la ricerca</string>
@@ -133,9 +130,6 @@
     <string name="onb_auto_crossfade_desc">Dissolvenze incrociate automatiche, analizzando l\'intonazione, il tempo e altro per scegliere il momento perfetto</string>
     <string name="onb_ai_filter_title">Filtro artista AI</string>
     <string name="onb_ai_filter_desc">La disattivazione di questa opzione potrebbe fornire consigli sullo slop dell\'IA</string>
-    <string name="onb_terms_updated">%1$s aggiornato</string>
-    <string name="onb_terms_read_first">Leggere prima fino alla fine</string>
-    <string name="onb_terms_agree">Ho letto tutto e sono d\'accordo</string>
     <string name="onb_continue_button">Continua</string>
     <string name="onb_before_title">Prima di ciò...</string>
     <string name="onb_new_title">Sono nuovo in OPUS</string>

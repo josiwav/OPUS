@@ -1,6 +1,7 @@
 // CustomThumbnailMenu.kt
 
 package com.mochyy.mochymusic.ui.menu
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
@@ -54,11 +55,12 @@ fun CustomThumbnailMenu(
         item {
             ListItem(
                 headlineContent = {
-                    Text(text = stringResource(R.string.remove_custom_image))
+                    Text(text = stringResource(R.string.remove_custom_image), color = OpusDestructive)
                 },
                 leadingContent = {
                     Icon(
                         painter = painterResource(R.drawable.delete),
+                        tint = OpusDestructive,
                         contentDescription = null,
                     )
                 },

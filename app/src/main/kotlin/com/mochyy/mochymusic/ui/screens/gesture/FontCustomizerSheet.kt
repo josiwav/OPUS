@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.ui.graphics.Brush
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.OpusAccent
@@ -803,7 +804,7 @@ private fun FontOptionPickerRow(
                 Icon(
                     painter = painterResource(R.drawable.delete),
                     contentDescription = stringResource(R.string.customise_font_remove),
-                    tint = opusColor(Color.White.copy(alpha = 0.65f), OpusSecondaryForeground),
+                    tint = OpusDestructive,
                     modifier = Modifier.size(18.dp),
                 )
             }

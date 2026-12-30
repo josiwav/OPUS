@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.OptionInk
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.component.displayReleaseKind
 import com.mochyy.mochymusic.ui.component.viewReleaseLabel
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
@@ -253,7 +255,7 @@ fun YouTubeAlbumMenu(
         trailing = {
             SheetHeaderButton(
                 icon = if (album?.album?.bookmarkedAt != null) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                tint = if (album?.album?.bookmarkedAt != null) MaterialTheme.colorScheme.error else Color.White,
+                tint = if (album?.album?.bookmarkedAt != null) OpusAccentForeground else OptionInk,
                 onClick = {
                     database.query {
                         album?.album?.toggleLike()?.let(::update)
@@ -278,7 +280,7 @@ fun YouTubeAlbumMenu(
     ) {
         item {
             NewActionGrid(
-                collectionActions = true,
+                compactPlayback = true,
                 actions = listOfNotNull(
                         NewAction(
                             icon = {
@@ -377,8 +379,6 @@ fun YouTubeAlbumMenu(
         }
         item {
             Material3MenuGroup(
-                joined = true,
-                spacious = true,
                 items = listOfNotNull(
                     if (true) {
                         Material3MenuItemData(
@@ -438,8 +438,6 @@ fun YouTubeAlbumMenu(
 
         item {
             Material3MenuGroup(
-                joined = true,
-                spacious = true,
                 items = listOf(
                     Material3MenuItemData(
                         title = {
@@ -467,6 +465,7 @@ fun YouTubeAlbumMenu(
                     when (downloadState) {
                         Download.STATE_COMPLETED -> {
                             Material3MenuItemData(
+                                destructive = true,
                                 title = {
                                     Text(
                                         text = stringResource(R.string.remove_download)

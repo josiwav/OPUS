@@ -134,7 +134,7 @@ fun TransportFadeSection() {
             }
         }
         LabCollapsible(enabled) {
-            HorizontalDivider(Modifier.padding(horizontal = 2.dp, vertical = 7.dp), color = SettingsAppearance.divider)
+            HorizontalDivider(Modifier.padding(horizontal = 2.dp, vertical = 7.dp), color = SettingsAppearance.rule)
             Column(Modifier.padding(horizontal = 2.dp)) {
                 Text(stringResource(R.string.xmix_layered_effect), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = LabColors.Primary)
                 Text(
@@ -214,7 +214,7 @@ private fun FadeCurvePicture(enabled: Boolean, seconds: Float, effect: Transport
 
     val fadeColor = FadeBlue
     val effectColor = EffectRed
-    val gridColor = SettingsAppearance.divider
+    val gridColor = SettingsAppearance.rule
 
     Canvas(Modifier.fillMaxSize().trackOnScreen(onScreen)) {
         val left = 17.dp.toPx()

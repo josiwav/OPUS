@@ -75,9 +75,7 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val playerConnection = LocalPlayerConnection.current
     val service = playerConnection?.service
-    val artwork = playerConnection?.mediaMetadata?.collectAsState()?.value?.thumbnailUrl
-    val tone by com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor(artwork)
-    val accent = androidx.compose.ui.graphics.lerp(tone ?: OpusForeground, OpusForeground, 0.38f)
+    val accent = com.mochyy.mochymusic.ui.theme.OpusAccentForeground
     val audioManager =
         remember {
             context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
@@ -319,7 +317,7 @@ private fun VolumeCard(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(androidx.compose.ui.graphics.lerp(MenuRowSurface, accent, 0.055f))
+                .background(MenuRowSurface)
                 .padding(horizontal = 14.dp, vertical = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -342,7 +340,7 @@ private fun VolumeCard(
             Icon(
                 painter = painterResource(R.drawable.podium_volume_down),
                 contentDescription = null,
-                tint = opusColor(Color.White.copy(alpha = 0.7f), OpusSecondaryForeground),
+                tint = accent,
                 modifier = Modifier.size(16.dp),
             )
             LineSlider(
@@ -356,7 +354,7 @@ private fun VolumeCard(
             Icon(
                 painter = painterResource(R.drawable.podium_volume_up),
                 contentDescription = null,
-                tint = opusColor(Color.White.copy(alpha = 0.7f), OpusSecondaryForeground),
+                tint = accent,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -381,7 +379,7 @@ private fun DeviceRow(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(androidx.compose.ui.graphics.lerp(MenuRowSurface, accent, if (highlighted) 0.14f else 0.035f))
+                .background(MenuRowSurface)
                 .then(if (highlighted) Modifier.border(1.dp, accent.copy(alpha = 0.8f), RoundedCornerShape(16.dp)) else Modifier)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },

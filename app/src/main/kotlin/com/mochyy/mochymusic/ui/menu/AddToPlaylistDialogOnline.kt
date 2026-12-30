@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -18,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -394,7 +394,7 @@ fun AddToPlaylistDialogOnline(
         DefaultDialog(
             title = { Text(stringResource(R.string.duplicates)) },
             buttons = {
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showDuplicateDialog = false
                         onDismiss()
@@ -411,7 +411,7 @@ fun AddToPlaylistDialogOnline(
                     Text(stringResource(R.string.skip_duplicates))
                 }
 
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showDuplicateDialog = false
                         onDismiss()
@@ -423,7 +423,7 @@ fun AddToPlaylistDialogOnline(
                     Text(stringResource(R.string.add_anyway))
                 }
 
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showDuplicateDialog = false
                     }

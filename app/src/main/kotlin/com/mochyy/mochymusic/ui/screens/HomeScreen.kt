@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.component.LocalHomeTitle
+import com.mochyy.mochymusic.ui.component.homeTitle
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.controlGlass
@@ -354,6 +357,9 @@ private fun HomeCompactTop(
 
 private val HomeCardShape get() = RoundedCornerShape(HomeCardCornerRadius)
 private val CommunityThumbShape = RoundedCornerShape(12.dp)
+private val LightCommunityScrim = Brush.verticalGradient(
+    colors = listOf(Color.Transparent, Color.Transparent, Color.White.copy(alpha = .83f), Color.White),
+)
 private val CommunityCardScrim = Brush.verticalGradient(
     colors = listOf(
         Color.Transparent,
@@ -441,7 +447,7 @@ fun CommunityPlaylistCard(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(brush = CommunityCardScrim)
+                    .background(brush = if (LocalHomeTitle.current == Color.Black) LightCommunityScrim else CommunityCardScrim)
             )
 
             Column(
@@ -454,14 +460,14 @@ fun CommunityPlaylistCard(
                     style = MaterialTheme.typography.titleLarge,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = homeTitle(Color.White),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(
                     text = item.playlist.songCountText ?: "",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.75f),
+                    color = homeTitle(Color.White).copy(alpha = 0.75f),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
@@ -498,14 +504,14 @@ fun AllTimeHitsCard(
                 .fillMaxSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))
+                        colors = listOf(Color.Transparent, if (LocalHomeTitle.current == Color.Black) Color.White.copy(alpha = .92f) else Color.Black.copy(alpha = .55f))
                     )
                 )
         )
         Text(
             text = artistName,
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = Color.White,
+            color = homeTitle(Color.White),
             maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier
@@ -1341,6 +1347,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize().captureControlBackdrop(controlGlass)
             ) {
                 CompositionLocalProvider(
+                    LocalHomeTitle provides opusColor(Color.White, Color.Black),
                     com.mochyy.mochymusic.ui.component.LocalGridItemPadding provides 0.dp
                 ) {
                     LazyColumn(
@@ -1827,7 +1834,7 @@ fun HomeScreen(
                                 fontSize = 32.sp,
                                 letterSpacing = (-0.06).em,
                             ),
-                            color = OpusForeground,
+                            color = opusColor(Color.White, Color.Black),
                             maxLines = 1,
                             modifier = Modifier.graphicsLayer {
                                 alpha = topBarProgress
@@ -1909,7 +1916,7 @@ private fun OpusFavoritesBanner(count: Int, onClick: () -> Unit, modifier: Modif
         LikedCover(modifier = Modifier.matchParentSize(), showHeart = false)
         Row(
             modifier = Modifier.fillMaxWidth()
-                .background(Color.Black.copy(alpha = 0.31f))
+                .background(if (LocalHomeTitle.current == Color.Black) Color.White.copy(alpha = .78f) else Color.Black.copy(alpha = .31f))
                 .padding(horizontal = 12.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1930,12 +1937,12 @@ private fun OpusFavoritesBanner(count: Int, onClick: () -> Unit, modifier: Modif
                     text = stringResource(R.string.liked),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = homeTitle(Color.White),
                 )
                 Text(
                     text = pluralStringResource(R.plurals.n_song, count, count),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.88f),
+                    color = homeTitle(Color.White).copy(alpha = 0.88f),
                 )
             }
         }

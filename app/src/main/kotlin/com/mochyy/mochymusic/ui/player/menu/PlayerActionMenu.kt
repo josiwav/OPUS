@@ -2,6 +2,12 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.OptionSeparator
+import com.mochyy.mochymusic.ui.component.OptionPanel
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
+import androidx.compose.foundation.border
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -189,7 +195,7 @@ fun PlayerActionMenu(
                 // Opened from the lyrics page, the lyrics tools are what the menu is for, so they
                 // come first and take the two big cards.
                 if (fromLyrics) {
-                    SheetActionCardRow {
+                    SheetActionCardRow(separate = true) {
                         SheetActionCard(
                             icon = R.drawable.translate,
                             title = stringResource(R.string.menu_ai_translation),
@@ -210,30 +216,28 @@ fun PlayerActionMenu(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Refetch removed — picking a provider already re-fetches, so a separate
-                    // button that re-ran the same query with unchanged settings had no visible
-                    // outcome.
-                    MenuRow(
-                        icon = R.drawable.podium_lyrics,
-                        title = stringResource(R.string.video_mode_lyrics_provider),
-                        onClick = { showLyricsProvider = true },
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    MenuRow(
-                        icon = R.drawable.podium_fast_forward,
-                        title = stringResource(R.string.video_mode_lyrics_offset),
-                        onClick = { showLyricsOffset = true },
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    MenuRow(
-                        icon = R.drawable.translate,
-                        title = stringResource(R.string.video_mode_lyrics_translation),
-                        onClick = { showLyricsTranslation = true },
-                    )
+                    PlayerMenuGroup {
+                        // Refetch removed — picking a provider already re-fetches, so a separate
+                        // button that re-ran the same query with unchanged settings had no visible
+                        // outcome.
+                        MenuRow(
+                            icon = R.drawable.podium_lyrics,
+                            title = stringResource(R.string.video_mode_lyrics_provider),
+                            onClick = { showLyricsProvider = true },
+                        )
+                        PlayerMenuDivider()
+                        MenuRow(
+                            icon = R.drawable.podium_fast_forward,
+                            title = stringResource(R.string.video_mode_lyrics_offset),
+                            onClick = { showLyricsOffset = true },
+                        )
+                        PlayerMenuDivider()
+                        MenuRow(
+                            icon = R.drawable.translate,
+                            title = stringResource(R.string.video_mode_lyrics_translation),
+                            onClick = { showLyricsTranslation = true },
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(SectionGap))
                 }
@@ -262,6 +266,7 @@ fun PlayerActionMenu(
                     val inLibrary = librarySong?.song?.inLibrary != null
                     MenuRow(
                         icon = if (inLibrary) R.drawable.library_add_check else R.drawable.library_add,
+                        destructive = inLibrary,
                         title = stringResource(if (inLibrary) R.string.remove_from_library else R.string.add_to_library),
                         enabled = currentMetadata != null,
                         onClick = { playerConnection.toggleLibrary() },
@@ -453,20 +458,13 @@ private val LocalPlayerMenuGroup = compositionLocalOf { false }
 
 @Composable
 internal fun PlayerMenuGroup(content: @Composable () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth()
-            .opusCardShadow(RoundedCornerShape(14.dp), opacity = 0.05f)
-            .clip(RoundedCornerShape(14.dp))
-            .background(CollectionMenuCard),
-    ) {
+    OptionPanel {
         CompositionLocalProvider(LocalPlayerMenuGroup provides true, content = content)
     }
 }
 
 @Composable
-internal fun PlayerMenuDivider() {
-    HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = OpusDivider)
-}
+internal fun PlayerMenuDivider() = OptionSeparator()
 
 @Composable
 internal fun PlayerQuickAction(
@@ -476,6 +474,7 @@ internal fun PlayerQuickAction(
     modifier: Modifier,
     enabled: Boolean,
     selected: Boolean = false,
+    destructive: Boolean = false,
 ) {
     val accent = com.mochyy.mochymusic.ui.theme.rememberOpusAccent()
     val surface = if (selected) {
@@ -487,24 +486,17 @@ internal fun PlayerQuickAction(
         CollectionMenuCard
     }
     val ink = when {
-        !enabled -> OpusSecondaryForeground.copy(alpha = 0.65f)
+        !enabled -> SettingsInk
+        destructive -> OpusDestructive
         selected -> accent
         else -> OpusForeground
     }
-    Column(
-        modifier = modifier.fillMaxHeight().heightIn(min = 78.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(surface)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 9.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        SheetIcon(icon, tint = ink, size = 23.dp)
-        Text(title, color = ink, fontSize = 12.sp, lineHeight = 14.sp, textAlign = TextAlign.Center)
-    }
+    com.mochyy.mochymusic.ui.component.SheetActionCard(
+        icon = { SheetIcon(icon, tint = ink, size = 23.dp) },
+        title = title, onClick = onClick, modifier = modifier, enabled = enabled,
+        containerColor = surface, contentColor = ink,
+    )
 }
-
 
 private val SectionGap = 16.dp
 
@@ -515,11 +507,16 @@ internal fun MenuRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    destructive: Boolean = icon == R.drawable.delete || icon == R.drawable.remove,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val grouped = LocalPlayerMenuGroup.current
-    val ink = if (enabled) OpusForeground else OpusSecondaryForeground.copy(alpha = 0.65f)
+    val ink = when {
+        !enabled -> OpusSecondaryForeground.copy(alpha = 0.65f)
+        destructive -> OpusDestructive
+        else -> OpusForeground
+    }
     val rowSurface = if (grouped) Modifier else Modifier
         .clip(RoundedCornerShape(resolvedSheetRowCorner()))
         .background(resolvedSheetRowSurface())
@@ -535,16 +532,16 @@ internal fun MenuRow(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = if (grouped) 8.dp else 14.dp)
+            .padding(horizontal = 16.dp, vertical = if (grouped) 11.dp else 14.dp)
     ) {
         if (leading != null) CompositionLocalProvider(LocalContentColor provides ink, content = leading)
-        else SheetIcon(icon, tint = ink)
-        Spacer(modifier = Modifier.width(14.dp))
+        else SheetIcon(icon, tint = ink, size = 22.dp)
+        Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = title,
-            color = ink,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
+            color = if (enabled) ink else SettingsInk,
+            fontSize = 17.sp, lineHeight = 21.sp, letterSpacing = (-.3).sp,
+            fontWeight = FontWeight.Normal,
             modifier = Modifier.weight(1f),
             maxLines = if (grouped) Int.MAX_VALUE else 1,
             overflow = TextOverflow.Ellipsis,

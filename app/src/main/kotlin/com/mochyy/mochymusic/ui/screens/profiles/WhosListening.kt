@@ -492,7 +492,7 @@ private fun PickCircle(
                     Icon(
                         painterResource(R.drawable.podium_lock),
                         contentDescription = stringResource(R.string.profiles_locked_cd),
-                        tint = Color.White,
+                        tint = Onb.Title,
                         modifier = Modifier.size(13.dp),
                     )
                 }

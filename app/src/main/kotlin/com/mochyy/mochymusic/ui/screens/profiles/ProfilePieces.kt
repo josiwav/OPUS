@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -67,7 +68,7 @@ internal object ProfileLook {
     val Circle = Color(0xFFD9D9D9)
     val CircleInk = Color(0xFF1C1C1C)
     val CodeBox = Color(0xFF4A4A4A)
-    val Pill = Color(0xFF2C2C2C)
+    val Pill: Color @Composable get() = Onb.Card
 }
 
 /** a profile's picture in a circle, or the first letter of their name when they have none */
@@ -107,7 +108,7 @@ internal fun ProfileCircle(
 
 /** the big white title the profile pages start with */
 @Composable
-internal fun ProfileTitle(text: String, modifier: Modifier = Modifier, center: Boolean = false, color: Color = Color.White) {
+internal fun ProfileTitle(text: String, modifier: Modifier = Modifier, center: Boolean = false, color: Color = Onb.Title) {
     Text(
         text,
         color = color,
@@ -131,7 +132,7 @@ internal fun OrPill(text: String, onClick: () -> Unit, modifier: Modifier = Modi
 }
 
 @Composable
-internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, textColor: Color = Color.White) {
+internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, textColor: Color = Onb.Title) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -142,7 +143,7 @@ internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier =
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .heightIn(min = 42.dp)
+            .heightIn(min = 54.dp)
             .widthIn(min = 160.dp)
             .graphicsLayer {
                 alpha = if (enabled) 1f else 0.35f
@@ -152,9 +153,9 @@ internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier =
             .clip(CircleShape)
             .background(ProfileLook.Pill)
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 11.dp),
+            .padding(horizontal = 22.dp, vertical = 14.dp),
     ) {
-        Text(text, color = textColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -171,7 +172,7 @@ internal fun PasscodeEntry(
     onForgot: (() -> Unit)? = null,
     // false leaves out the picture and the title, for a page that already says whose passcode it is
     header: Boolean = true,
-    titleColor: Color = Color.White,
+    titleColor: Color = Onb.Title,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

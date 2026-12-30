@@ -92,6 +92,12 @@ private val HomeRankStyleCache = headingTextStyle(
 )
 private val HomeRankStyle: TextStyle get() = HomeRankStyleCache.current()
 
+// Cover and track components are also used in collections with their own animated ink.
+internal val LocalHomeTitle = androidx.compose.runtime.staticCompositionLocalOf { Color.Unspecified }
+@Composable
+internal fun homeTitle(fallback: Color): Color =
+    LocalHomeTitle.current.let { if (it == Color.Unspecified) fallback else it }
+
 private val SectionLabelColor: Color
     @Composable get() = opusColor(Color.White.copy(alpha = 0.69f), OpusForeground)
 private val HomeRowShape = RoundedCornerShape(14.dp)
@@ -175,7 +181,7 @@ fun HomeSectionTitle(
             Text(
                 text = title,
                 style = HomeLabelStyle,
-                color = SectionLabelColor,
+                color = homeTitle(SectionLabelColor),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -257,7 +263,7 @@ fun HomeCoverCard(
         Text(
             text = title,
             style = if (recommendation) MaterialTheme.typography.titleMedium else HomeCardTitleStyle,
-            color = songTitleColor(songId != null && isActive, CollectionText),
+            color = songTitleColor(songId != null && isActive, homeTitle(CollectionText)),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (circular) TextAlign.Center else TextAlign.Start,
@@ -292,6 +298,9 @@ private val HomeVideoSubtitleStyleCache = globalTextStyle(
 private val HomeVideoSubtitleStyle: TextStyle get() = HomeVideoSubtitleStyleCache.current()
 
 // dark at the top where the text sits, clear by the middle so the frame itself shows
+private val LightVideoScrim = Brush.verticalGradient(
+    0f to Color.White.copy(alpha = .94f), .25f to Color.White.copy(alpha = .78f), .55f to Color.Transparent,
+)
 private val HomeVideoScrim = Brush.verticalGradient(
     0f to Color.Black.copy(alpha = 0.62f),
     0.24f to Color.Black.copy(alpha = 0.34f),
@@ -343,7 +352,7 @@ fun HomeVideoCard(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(HomeVideoScrim),
+                .background(if (LocalHomeTitle.current == Color.Black) LightVideoScrim else HomeVideoScrim),
         )
         PlayingIndicatorBox(
             isActive = isActive,
@@ -355,7 +364,7 @@ fun HomeVideoCard(
             Text(
                 text = title,
                 style = HomeVideoTitleStyle,
-                color = songTitleColor(isActive, Color.White),
+                color = songTitleColor(isActive, homeTitle(Color.White)),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -364,7 +373,7 @@ fun HomeVideoCard(
                 Text(
                     text = subtitle,
                     style = HomeVideoSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.72f),
+                    color = homeTitle(Color.White).copy(alpha = 0.72f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -468,7 +477,7 @@ fun HomeTrackRow(
                 text = title,
                 songId = songId,
                 style = HomeCardTitleStyle.copy(fontSize = if (compact) 13.sp else 15.sp),
-                color = songTitleColor(songId != null && active, OpusForeground),
+                color = songTitleColor(songId != null && active, homeTitle(OpusForeground)),
             )
             if (!subtitle.isNullOrEmpty()) {
                 Text(
@@ -595,7 +604,7 @@ fun HomeHopInCard(
             Text(
                 text = title,
                 style = HomeCardTitleStyle.copy(fontSize = 13.5.sp, lineHeight = 16.sp),
-                color = songTitleColor(songId != null && isActive, OpusForeground),
+                color = songTitleColor(songId != null && isActive, homeTitle(OpusForeground)),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

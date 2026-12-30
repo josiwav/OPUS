@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -51,11 +53,11 @@ import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 
 internal val BrowserCard: Color
-    @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+    @Composable get() = com.mochyy.mochymusic.ui.component.SettingsAppearance.card
 internal val BrowserChipOn: Color
     @Composable get() = MaterialTheme.colorScheme.primary
 internal val BrowserSoft: Color
-    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+    @Composable get() = SettingsInk
 private val BrowserRaised: Color
     @Composable get() = MaterialTheme.colorScheme.surface
 private val BrowserBone: Color
@@ -68,7 +70,7 @@ private val BrowserOnline: Color
     @Composable get() = opusColor(Color(0xFF7CFF5A), Color(0xFF257815))
 
 // every card in the store shares one small corner, and a module's page grows out of it with the same one
-internal val CardRadius = 16.dp
+internal val CardRadius = 14.dp
 private val CardShape = RoundedCornerShape(CardRadius)
 private val PillHeight = 20.dp
 
@@ -89,7 +91,7 @@ enum class BrowserAction { Add, Update, Added, Locked, Open, View }
 @Composable
 internal fun AccountChip(person: FeedPerson, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(BrowserCard).padding(horizontal = 10.dp),
+        modifier = modifier.height(48.dp).clip(CircleShape).background(BrowserCard).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val description = stringResource(R.string.module_browser_account, person.name)

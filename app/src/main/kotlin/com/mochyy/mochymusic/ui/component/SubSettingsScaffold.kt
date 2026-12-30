@@ -75,10 +75,10 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.screens.search.rememberScrollCollapseProgress
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 
-private val PagePadding = 20.dp
-private val BackButtonSize = 40.dp
+private val PagePadding = 16.dp
+private val BackButtonSize = 48.dp
 
-private val HeaderTopPadding = 16.dp
+private val HeaderTopPadding = 10.dp
 
 private val BackButtonCenterY = HeaderTopPadding + BackButtonSize / 2
 
@@ -86,9 +86,9 @@ private val ExpandedTitleTop = HeaderTopPadding + BackButtonSize + 12.dp
 
 private val CollapsedTitleX = BackButtonSize + 14.dp
 
-private val ExpandedHeaderHeight = 118.dp
+private val ExpandedHeaderHeight = 126.dp
 
-private const val CollapsedTitleScale = 0.62f
+private const val CollapsedTitleScale = 0.55f
 
 
 private val OverlayEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
@@ -215,15 +215,18 @@ fun SubSettingsScaffold(
                     .padding(top = HeaderTopPadding)
                     .size(BackButtonSize)
                     .clip(CircleShape)
-                    .controlGlass(Modifier.background(opusColor(Color(0xFF2C2C2E), OpusPanel)), controlGlass)
-                    .clickable(onClick = onBack),
+                    .clickable(onClick = onBack)
+                    // Keep the 48 dp hit target and header geometry around the smaller glass disc.
+                    .padding(7.dp)
+                    .clip(CircleShape)
+                    .controlGlass(Modifier.background(opusColor(Color(0xFF2C2C2E), OpusPanel)), controlGlass),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(R.drawable.podium_chevron_left),
-                    contentDescription = stringResource(R.string.back_content_desc),
+                    contentDescription = stringResource(R.string.cd_back),
                     tint = OpusForeground,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
@@ -264,10 +267,20 @@ fun SubSettingsScaffold(
 
                     },
             ) {
-                Text(
+                androidx.compose.foundation.text.BasicText(
                     text = title,
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = 34.sp,
+                        lineHeight = 40.sp,
+                        letterSpacing = (-.5).sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = OpusForeground,
+                    ),
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                        minFontSize = 23.sp,
+                        maxFontSize = 34.sp,
+                        stepSize = 1.sp,
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -384,7 +397,7 @@ fun SubSettingsSearchBar(
             .height(52.dp)
             .clip(shape)
             .background(opusColor(Color(0xFF1C1C1E), OpusPanel))
-            .then(if (focused) Modifier.border(1.dp, focusOutline, shape) else Modifier)
+            .border(if (focused) 1.dp else .8.dp, if (focused) focusOutline else SettingsAppearance.edge, shape)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.CenterStart
     ) {

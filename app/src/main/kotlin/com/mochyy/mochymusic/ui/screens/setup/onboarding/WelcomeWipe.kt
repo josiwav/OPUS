@@ -1,4 +1,4 @@
-// the curtain between the welcome and the terms: a light panel with mochy's name in outline riding its right edge, sweeping in from the left and on off the right in one unbroken move
+// the curtain between the welcome and profile access: a light panel with mochy's name in outline riding its right edge, sweeping in from the left and on off the right in one unbroken move
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 

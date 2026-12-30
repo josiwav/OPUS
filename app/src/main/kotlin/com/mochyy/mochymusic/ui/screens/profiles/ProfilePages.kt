@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -142,13 +143,13 @@ internal fun CreateProfilePage(
             ) {
                 ProfileTitle(
                     stringResource(R.string.profiles_create_title),
-                    modifier = Modifier.widthIn(max = 230.dp),
+                    modifier = Modifier.widthIn(max = 300.dp),
                 )
                 Spacer(Modifier.height(22.dp))
                 ProfileCircle(
                     profile = null,
                     photo = cropped,
-                    size = 100.dp,
+                    size = 106.dp,
                     showAddHint = cropped == null,
                     modifier = Modifier
                         .graphicsLayer {
@@ -195,7 +196,7 @@ internal fun CreateProfilePage(
                 Text(
                     stringResource(R.string.profiles_passcode_optional),
                     color = Onb.Faint,
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -208,7 +209,7 @@ internal fun CreateProfilePage(
                 contentAlignment = Alignment.Center,
             ) {
                 if (busy) {
-                    CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.padding(8.dp))
+                    CircularProgressIndicator(color = Onb.Title, strokeWidth = 2.5.dp, modifier = Modifier.padding(8.dp))
                 } else {
                     OrPill(
                         text = stringResource(R.string.profiles_create_button),
@@ -252,7 +253,7 @@ internal fun ForgotPasscodePage(
             .padding(horizontal = horizontalPadding)
             .padding(top = top, bottom = 22.dp),
     ) {
-        ProfileCircle(profile, size = 60.dp)
+        ProfileCircle(profile, size = 74.dp)
         Spacer(Modifier.height(20.dp))
         ProfileTitle(stringResource(R.string.profiles_forgot))
         Spacer(Modifier.height(12.dp))
@@ -289,7 +290,7 @@ internal fun ForgotPasscodePage(
 internal fun DeletePage(profile: MochyProfile, isLast: Boolean, onCancel: () -> Unit, onConfirmed: () -> Unit) {
     var confirmed by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        ProfileCircle(profile, size = 60.dp)
+        ProfileCircle(profile, size = 74.dp)
         Spacer(Modifier.height(20.dp))
         ProfileTitle(stringResource(R.string.profiles_delete_title, profile.name.ifBlank { stringResource(R.string.profiles_unnamed) }))
         Spacer(Modifier.height(10.dp))
@@ -302,7 +303,7 @@ internal fun DeletePage(profile: MochyProfile, isLast: Boolean, onCancel: () -> 
         )
         Spacer(Modifier.height(22.dp))
         if (confirmed) {
-            CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            CircularProgressIndicator(color = Onb.Title, strokeWidth = 2.5.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
             return@Column
         }
         if (profile.hasPasscode) {
@@ -314,7 +315,7 @@ internal fun DeletePage(profile: MochyProfile, isLast: Boolean, onCancel: () -> 
         } else {
             ProfilePill(
                 stringResource(R.string.profiles_delete_confirm),
-                textColor = OnbError,
+                textColor = OpusDestructive,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     confirmed = true

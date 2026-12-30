@@ -37,7 +37,6 @@
     <string name="appearance_high">Tinggi</string>
     <string name="appearance_progressive_blur">Buram progresif</string>
     <string name="appearance_progressive_blur_desc">Gradasi efek buram yang halus dan progresif</string>
-    <string name="appearance_blur_strength">Kekuatan efek buram</string>
     <string name="appearance_animation">Animasi</string>
     <string name="appearance_animation_desc">Transisi antarmuka dan efek buram elemen yang halus</string>
     <string name="playback_keep_playing">Tetap putar saat aplikasi ditutup</string>

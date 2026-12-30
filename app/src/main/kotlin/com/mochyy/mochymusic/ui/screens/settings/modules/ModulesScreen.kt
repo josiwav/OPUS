@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import androidx.activity.compose.BackHandler
@@ -88,7 +90,7 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
         redesigned = true,
         title = stringResource(R.string.settings_modules_category),
         onBack = { navController.navigateUp() },
-        titleBadge = { BetaBadge() },
+        titleBadge = { BetaBadge(color = opusColor(Color(0xFFF5E27A), Color(0xFF795609))) },
     ) {
         // back puts the lines away first, a second back leaves the page
         BackHandler(enabled = sortingLooks || sortingSources) {
@@ -162,7 +164,7 @@ private fun ThirdPartyCard(onDocs: () -> Unit) {
     ) {
         TwoPhones(Modifier.padding(start = 26.dp, top = 12.dp).width(84.dp).fillMaxHeight())
         Spacer(Modifier.width(18.dp))
-        val linkColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
+        val linkColor = ReadableAccent
         val docs = stringResource(R.string.modules_third_party_docs)
         Text(
             buildAnnotatedString {

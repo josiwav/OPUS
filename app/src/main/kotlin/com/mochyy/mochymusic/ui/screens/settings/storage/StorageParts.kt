@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
@@ -79,9 +81,9 @@ internal val StorageCard: Color
 internal val StorageTrack: Color
         @Composable get() = MaterialTheme.colorScheme.outline
 internal val StorageMuted: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = SettingsInk
 internal val StorageDanger: Color
-        @Composable get() = opusColor(Color(0xFFF07A70), Color(0xFFB3261E))
+        @Composable get() = OpusDestructive
 
 internal val MochyGreen = Color(0xFF86EF7F)
 internal val OthersGrey = Color(0xFF6E6E73)
@@ -116,15 +118,13 @@ internal fun formatSize(bytes: Long): String {
 
 @Composable
 internal fun StorageCardColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(17.dp)
+    val shape = SettingsAppearance.groupShape
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .opusCardShadow(shape, opacity = 0.05f)
             .clip(shape)
             .background(StorageCard)
-            .border(1.dp, SettingsAppearance.edge, shape)
-            .padding(horizontal = 14.dp, vertical = 13.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         content = content,
     )
 }
@@ -288,10 +288,10 @@ internal fun StorageActionGroup(
     grouped: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(17.dp)
+    val shape = SettingsAppearance.groupShape
     val surface = if (grouped) {
-        Modifier.opusCardShadow(shape).clip(shape)
-            .background(StorageCard).border(1.dp, SettingsAppearance.edge, shape)
+        Modifier.clip(shape)
+            .background(StorageCard)
     } else {
         Modifier
     }
@@ -304,7 +304,7 @@ internal fun StorageActionGroup(
 
 @Composable
 internal fun StorageDivider() {
-    HorizontalDivider(Modifier.padding(horizontal = 13.dp), color = SettingsAppearance.divider)
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = .5.dp, color = SettingsAppearance.rule)
 }
 
 @Composable
@@ -328,15 +328,15 @@ internal fun StorageActionButton(
     )
     if (grouped) {
         Row(
-            modifier.fillMaxWidth().heightIn(min = 47.dp).then(click)
+            modifier.fillMaxWidth().heightIn(min = SettingsAppearance.rowHeight).then(click)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.50f }
-                .padding(horizontal = 13.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text(label, style = storageText(13f, FontWeight.SemiBold, foreground, -0.3f))
-                if (detail != null) Text(detail, style = storageText(11f, FontWeight.Medium, StorageMuted, 0f))
+                Text(label, style = storageText(16f, FontWeight.SemiBold, foreground, -0.3f))
+                if (detail != null) Text(detail, style = storageText(13f, FontWeight.Medium, StorageMuted, 0f))
             }
             Icon(painterResource(R.drawable.podium_chevron_right), null, Modifier.size(13.dp), tint = OpusForeground)
         }
@@ -362,7 +362,7 @@ internal fun StorageActionButton(
             Text(label, style = storageText(15f, FontWeight.SemiBold, foreground, -0.4f), textAlign = TextAlign.Center)
         }
         if (detail != null) {
-            Text(detail, style = storageText(11f, FontWeight.Medium, StorageMuted, 0f), textAlign = TextAlign.Center)
+            Text(detail, style = storageText(13f, FontWeight.Medium, StorageMuted, 0f), textAlign = TextAlign.Center)
         }
     }
 }

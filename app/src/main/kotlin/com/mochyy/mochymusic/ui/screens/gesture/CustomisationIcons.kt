@@ -2,9 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
 import kotlinx.coroutines.withContext
 import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -132,7 +132,7 @@ internal fun IconsSection() {
             Column(Modifier.padding(horizontal = CardTextInset, vertical = 8.dp)) {
                 Text(stringResource(R.string.opus_icon_warning), style = CaptionStyle, color = OpusSecondaryForeground)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(enabled = !applying, onClick = { picked = applied }) {
+                    PanelTextButton(enabled = !applying, onClick = { picked = applied }) {
                         Text(stringResource(R.string.cancel))
                     }
                     Button(enabled = !applying, onClick = {

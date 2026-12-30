@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">เงื่อนไขการใช้งาน OPUS</string>
-    <string name="terms_of_use_body"><b>การใช้แอพ:</b> OPUS เป็นเครื่องเล่นเพลงฟรีสำหรับ Android คุณสามารถฟังเพลงจากอุปกรณ์ของคุณหรือจากบริการที่รองรับ บันทึกรายการโปรดของคุณ และสร้างหรือนำเข้าเพลย์ลิสต์ การดำเนินการต่อแสดงว่าคุณตกลงที่จะใช้แอปในลักษณะที่เคารพสิทธิ์ของผู้อื่น นำเข้า ดาวน์โหลด หรือแชร์เนื้อหาเมื่อคุณได้รับอนุญาตให้ทำเช่นนั้นเท่านั้น\n\n<b>บริการและเนื้อหาของบุคคลที่สาม:</b> เมื่อคุณใช้บริการภายนอก เช่น YouTube Music ข้อกำหนดของบริการดังกล่าวก็จะมีผลใช้เช่นกัน แต่ละบริการจะตัดสินใจว่าจะเสนอเพลงใดบ้างและจะพร้อมให้บริการเมื่อใด เพลง เนื้อเพลง ภาพหน้าปก และเครื่องหมายการค้าเป็นของเจ้าของที่เกี่ยวข้อง\n\n<b>โอเพ่นซอร์ส:</b> OPUS มีพื้นฐานมาจาก Mochy Music โดย realidkroo และโหมด Vintage มีพื้นฐานมาจาก PODIUM โดย GHOSTxASR คุณสามารถใช้ ศึกษา แก้ไข และแชร์ซอร์สโค้ด OPUS ภายใต้ใบอนุญาต GPL‑3.0\n\n<b>ความพร้อมใช้งาน:</b> คุณสมบัติบางอย่างจำเป็นต้องมีการเชื่อมต่ออินเทอร์เน็ต การอนุญาตในการเข้าถึงไฟล์ของคุณ หรือการเข้าถึงบริการภายนอก OPUS มีให้ตามที่เป็นอยู่ คุณรักษาสิทธิ์และการรับประกันที่กฎหมายมอบให้คุณ</string>
-    <string name="terms_of_use_accept">ฉันเข้าใจ</string>
     <string name="search_in_playlist">ค้นหาในเพลย์ลิสต์นี้...</string>
     <string name="search_in_album">ค้นหาในอัลบั้มนี้…</string>
     <string name="close_search">ปิดการค้นหา</string>
@@ -132,9 +129,6 @@
     <string name="onb_auto_crossfade_desc">ครอสเฟดอัตโนมัติ วิเคราะห์ระดับเสียง จังหวะ และอื่นๆ เพื่อเลือกช่วงเวลาที่สมบูรณ์แบบ</string>
     <string name="onb_ai_filter_title">ฟิลเตอร์ศิลปิน AI</string>
     <string name="onb_ai_filter_desc">การปิดสิ่งนี้อาจให้คำแนะนำเรื่อง AI slop แก่คุณได้</string>
-    <string name="onb_terms_updated">อัปเดต %1$s</string>
-    <string name="onb_terms_read_first">อ่านให้จบก่อน</string>
-    <string name="onb_terms_agree">ฉันได้อ่านทั้งหมดนี้แล้วและฉันก็เห็นด้วย</string>
     <string name="onb_continue_button">ดำเนินการต่อ</string>
     <string name="onb_before_title">ก่อนหน้านั้น…</string>
     <string name="onb_new_title">ฉันเพิ่งเคยใช้ OPUS</string>

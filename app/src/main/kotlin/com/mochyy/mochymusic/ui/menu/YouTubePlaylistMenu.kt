@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetHeaderButton
@@ -32,7 +34,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -200,8 +201,7 @@ fun YouTubePlaylistMenu(
         trailing = if (playlist.id != "LM" && !playlist.isEditable) {
             {
                 SheetHeaderButton(
-                    icon = if (dbPlaylist?.playlist?.bookmarkedAt != null) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                    tint = if (dbPlaylist?.playlist?.bookmarkedAt != null) MaterialTheme.colorScheme.error else Color.White,
+                    icon = if (dbPlaylist?.playlist?.bookmarkedAt != null) R.drawable.library_add_check else R.drawable.library_add,
                     onClick = {
                         database.toggleSavedPlaylist(playlist, dbPlaylist, songs, coroutineScope)
                     },
@@ -247,12 +247,12 @@ fun YouTubePlaylistMenu(
                 )
             },
             buttons = {
-                TextButton(
+                PanelTextButton(
                     onClick = { showRemoveDownloadDialog = false }
                 ) {
                     Text(text = stringResource(android.R.string.cancel))
                 }
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showRemoveDownloadDialog = false
                         songs.forEach { song ->
@@ -265,7 +265,7 @@ fun YouTubePlaylistMenu(
                         }
                     }
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(android.R.string.ok), color = OpusDestructive)
                 }
             }
         )
@@ -356,7 +356,7 @@ fun YouTubePlaylistMenu(
     ) {
         item {
             NewActionGrid(
-                collectionActions = true,
+                compactPlayback = true,
                 actions = buildList {
                     if (true) {
                         playlist.playEndpoint?.let { playEndpoint ->
@@ -424,8 +424,6 @@ fun YouTubePlaylistMenu(
 
         item {
             Material3MenuGroup(
-                joined = true,
-                spacious = true,
                 items = listOfNotNull(
                     if (true) {
                         Material3MenuItemData(
@@ -534,14 +532,13 @@ fun YouTubePlaylistMenu(
 
         item {
             Material3MenuGroup(
-                joined = true,
-                spacious = true,
                 items = buildList {
                     if (songs.isNotEmpty()) {
                         add(
                             when (downloadState) {
                                 Download.STATE_COMPLETED -> {
                                     Material3MenuItemData(
+                                        destructive = true,
                                         title = {
                                             Text(
                                                 text = stringResource(R.string.remove_download)

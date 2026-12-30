@@ -1,8 +1,15 @@
 package com.mochyy.mochymusic.ui.screens.setup
 
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Text
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButton
+import com.mochyy.mochymusic.importer.PlaylistFileFormat
+import com.mochyy.mochymusic.ui.component.LocalMenuState
+import com.mochyy.mochymusic.ui.component.TopToaster
 import com.mochyy.mochymusic.ui.screens.library.LibraryImportProviders
+import com.mochyy.mochymusic.ui.screens.library.showPlaylistFileSheet
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.LinkImportPage
+import com.mochyy.mochymusic.viewmodels.ImportSyncViewModel
 import com.mochyy.mochymusic.ui.screens.settings.AppLanguagePicker
 import com.mochyy.mochymusic.i18n.activityOrNull
 import com.mochyy.mochymusic.i18n.SetupLanguageConfirmedKey
@@ -28,7 +35,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.OpusPresentationVisibility
-import com.mochyy.mochymusic.constants.AppTermsAcceptedKey
 import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.importer.account.AccountImportState
 import com.mochyy.mochymusic.importer.account.AccountService
@@ -61,7 +66,6 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.CaptureWebContent
 import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeLoginWebContent
 import com.mochyy.mochymusic.ui.screens.settings.importsync.clearWebSession
 import com.mochyy.mochymusic.ui.screens.settings.importsync.onSignInTick
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.AppTermsVersion
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BeforeThatPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BlurCapability
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BlurWarningPage
@@ -78,7 +82,6 @@ import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfilePage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSetupPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.RestoringPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.SyncOptionsPage
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.TermsPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.TutorialPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.WelcomeBackPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.WhatToSyncPage
@@ -99,8 +102,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 internal enum class Step {
-    Language, Welcome, Terms, BeforeThat,
-    ImportAsk, Providers, ProviderSetup, WhatToSync, SyncOptions,
+    Language, Welcome, BeforeThat,
+    ImportAsk, Providers, PlaylistLink, ProviderSetup, WhatToSync, SyncOptions,
     WelcomeBack, Restoring,
     Google, CreateProfile, Profile, BlurWarning,
     TutorialEditor, TutorialGestures, TutorialMenu,
@@ -182,10 +185,8 @@ fun SetupWizardScreen(
     LaunchedEffect(Unit) {
         vm.reset()
         val prefs = context.dataStore.data.first()
-        val accepted = (prefs[AppTermsAcceptedKey] ?: 0) >= AppTermsVersion
         if (!vm.resumingAfterRestore()) {
-            val skipTerms = accepted && !OpusPresentationVisibility.RepeatAcceptedTerms
-            if (!skipTerms && !accepted && prefs[SetupLanguageConfirmedKey] != true) {
+            if (prefs[SetupLanguageConfirmedKey] != true) {
                 if (language == null) {
                     language = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AppLanguage.selection(context) }
                 }
@@ -193,7 +194,6 @@ fun SetupWizardScreen(
             } else {
                 history.add(
                     when {
-                        !skipTerms -> Step.Terms
                         OpusPresentationVisibility.Welcome -> Step.Welcome
                         else -> Step.BeforeThat
                     }
@@ -210,7 +210,7 @@ fun SetupWizardScreen(
             cardNumber = profile.cardNumber ?: vm.cardNumber,
             joinedText = vm.joinedText(profile.joinedEpochDay),
         )
-        history.add(if (accepted) VisibleTutorialSteps.firstOrNull() ?: Step.Done else Step.Terms)
+        history.add(VisibleTutorialSteps.firstOrNull() ?: Step.Done)
     }
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
@@ -227,6 +227,10 @@ fun SetupWizardScreen(
         if (history.lastOrNull() != from) return
         go(from.afterProfileOrImport(OpusPresentationVisibility.BlurWarning && vm.blur?.verdict == BlurCapability.Verdict.Laggy))
     }
+
+    val fileSheet = LocalMenuState.current
+    val linkVm: ImportSyncViewModel = hiltViewModel(key = "setup-playlist-link")
+    var playlistLink by rememberSaveable { mutableStateOf("") }
 
     // ---- a playlist .csv, from tunemymusic and the like ----
     var importError by remember { mutableStateOf<String?>(null) }
@@ -327,6 +331,7 @@ fun SetupWizardScreen(
         if (history.size <= 1 || step == null || step in AutoSteps) return
         forward = false
         val leaving = history.removeAt(history.lastIndex)
+        if (leaving == Step.PlaylistLink) linkVm.dismissPending()
         // leaving the sign-in or its playlists returns to choosing a provider, signed out of this one
         if (leaving == Step.ProviderSetup || leaving == Step.WhatToSync) {
             closeBrowser()
@@ -334,7 +339,7 @@ fun SetupWizardScreen(
         }
     }
 
-    // ---- the wipe from the welcome to the terms ----
+    // ---- the wipe from the welcome to the access page ----
     val wipe = remember { Animatable(0f) }
     var wiping by remember { mutableStateOf(false) }
     // the curtain only draws, and android 15+ drops a draw-only sweep to 60hz unless something asks
@@ -352,13 +357,13 @@ fun SetupWizardScreen(
         scope.launch {
             wiping = true
             wipe.snapTo(0f)
-            // one unbroken sweep; the curtain is wider than the page, so the terms swap in while it covers everything and it never has to stop
+            // one unbroken sweep; the curtain is wider than the page, so the access page swaps in while it covers everything and it never has to stop
             val sweep = launch { wipe.animateTo(CurtainTravel, tween(780, easing = CurtainEasing)) }
             snapshotFlow { wipe.value >= 1f }.first { it }
             cutUnderWipe = true
             go(nextAfterWelcome)
             isLeavingWelcome = false
-            // two frames for the terms to come up under the curtain before its left edge gets there
+            // two frames for the access page to come up under the curtain before its left edge gets there
             withFrameNanos { }
             withFrameNanos { }
             cutUnderWipe = false
@@ -455,11 +460,11 @@ fun SetupWizardScreen(
                     ) { current ->
                         when (current) {
                             Step.Language -> Column(
-                                Modifier.fillMaxSize().setupSky().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 16.dp),
+                                Modifier.fillMaxSize().setupSky().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 14.dp),
                             ) {
                                 AppLanguagePicker(
                                     selected = language.orEmpty(),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).padding(bottom = 12.dp),
                                     setup = true,
                                     onPick = { if (!applyingLanguage) language = it },
                                 )
@@ -481,7 +486,7 @@ fun SetupWizardScreen(
                                                 try {
                                                     if (AppLanguage.confirmSetupLanguage(activity, tag)) {
                                                         applyingLanguage = false
-                                                        go(Step.Terms)
+                                                        go(if (OpusPresentationVisibility.Welcome) Step.Welcome else Step.BeforeThat)
                                                     }
                                                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                                     throw cancelled
@@ -497,17 +502,6 @@ fun SetupWizardScreen(
 
                             // A tap anywhere on the welcome page moves on.
                             Step.Welcome -> WelcomeStep(isHiding = isLeavingWelcome, onNext = ::leaveWelcome)
-
-                            Step.Terms -> TermsPage(
-                                onAgree = {
-                                    vm.acceptTerms(AppTermsVersion)
-                                    go(when {
-                                        resumed -> VisibleTutorialSteps.firstOrNull() ?: Step.Done
-                                        OpusPresentationVisibility.Welcome -> Step.Welcome
-                                        else -> Step.BeforeThat
-                                    }, replaceCurrent = true)
-                                },
-                            )
 
                             Step.BeforeThat -> BeforeThatPage(
                                 onGoogle = {
@@ -554,17 +548,52 @@ fun SetupWizardScreen(
                             )
 
                             Step.Providers -> LibraryImportProviders(
+                                setup = true,
                                 onPick = { service ->
                                     vm.startProvider(service)
                                     go(Step.ProviderSetup)
                                 },
-                                onFile = {
+                                onPasteLink = {
                                     importError = null
-                                    csvPicker.launch(CsvTypes)
+                                    go(Step.PlaylistLink)
+                                },
+                                onFile = { format ->
+                                    importError = null
+                                    when (format) {
+                                        // Preserve the multi-playlist CSV and backup importer.
+                                        PlaylistFileFormat.CSV -> csvPicker.launch(CsvTypes)
+                                        PlaylistFileFormat.M3U -> fileSheet.showPlaylistFileSheet(format) {
+                                            advanceFrom(Step.Providers)
+                                        }
+                                    }
                                 },
                                 error = importError,
                                 onBack = ::back,
                             )
+
+                            Step.PlaylistLink -> {
+                                val pending by linkVm.pending.collectAsState()
+                                LinkImportPage(
+                                    link = playlistLink,
+                                    onLinkChange = { changed ->
+                                        playlistLink = changed
+                                        linkVm.dismissPending()
+                                    },
+                                    pending = pending,
+                                    onRead = { linkVm.loadLink(playlistLink.trim()) },
+                                    onImport = { parsed ->
+                                        if (history.lastOrNull() == Step.PlaylistLink) {
+                                            if (linkVm.startImport(parsed, mirrorToYouTube = false)) {
+                                                history.removeAt(history.lastIndex)
+                                                advanceFrom(Step.Providers)
+                                            } else {
+                                                TopToaster.show(context.getString(R.string.lib_import_still_running), iconRes = R.drawable.podium_library)
+                                            }
+                                        }
+                                    },
+                                    onBack = ::back,
+                                )
+                            }
 
                             Step.WelcomeBack -> WelcomeBackPage(
                                 waiting = cloud.waiting,

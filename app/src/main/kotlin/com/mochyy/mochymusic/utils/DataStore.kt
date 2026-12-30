@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.utils
 
+import com.mochyy.mochymusic.ui.component.BlurMigration
+import com.mochyy.mochymusic.ui.component.BlurSettingsStore
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -25,14 +27,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlin.properties.ReadOnlyProperty
 
-private val Context.settingsFile: DataStore<Preferences> by preferencesDataStore(name = "settings")
+private val Context.settingsFile: DataStore<Preferences> by preferencesDataStore(
+    name = "settings", produceMigrations = { listOf(BlurMigration) },
+)
 
 @Volatile private var sealedSettings: SecretPreferences? = null
 
 // the settings store everyone reads and writes, with the secrets in it sealed on disk by the vault
 val Context.dataStore: DataStore<Preferences>
     get() = sealedSettings ?: synchronized(SecretPreferences) {
-        sealedSettings ?: SecretPreferences(applicationContext.settingsFile).also { sealedSettings = it }
+        sealedSettings ?: SecretPreferences(BlurSettingsStore(applicationContext.settingsFile)).also { sealedSettings = it }
     }
 
 object PreferencesCache {

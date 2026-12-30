@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.ui.res.pluralStringResource
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetHeaderButton
@@ -24,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -91,19 +92,17 @@ fun PlaylistMenu(
     val downloadUtil = LocalDownloadUtil.current
     val playerConnection = LocalPlayerConnection.current ?: return
     val dbPlaylist by remember(database, playlist.id) { database.playlist(playlist.id) }.collectAsState(initial = playlist)
-    var songs by remember {
+    var songs by remember(playlist.id, autoPlaylist) {
         mutableStateOf(emptyList<Song>())
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(playlist.id, autoPlaylist, songList) {
         if (autoPlaylist == false) {
             database.playlistSongs(playlist.id).collect {
                 songs = it.map(PlaylistSong::song)
             }
         } else {
-            if (songList != null) {
-                songs = songList
-            }
+            songs = songList.orEmpty()
         }
     }
 
@@ -164,7 +163,7 @@ fun PlaylistMenu(
                 )
             },
             buttons = {
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showRemoveDownloadDialog = false
                     },
@@ -172,7 +171,7 @@ fun PlaylistMenu(
                     Text(text = stringResource(android.R.string.cancel))
                 }
 
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showRemoveDownloadDialog = false
                         songs.forEach { song ->
@@ -185,7 +184,7 @@ fun PlaylistMenu(
                         }
                     },
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(android.R.string.ok), color = OpusDestructive)
                 }
             },
         )
@@ -206,7 +205,7 @@ fun PlaylistMenu(
                 )
             },
             buttons = {
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showDeletePlaylistDialog = false
                     }
@@ -214,7 +213,7 @@ fun PlaylistMenu(
                     Text(text = stringResource(android.R.string.cancel))
                 }
 
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showDeletePlaylistDialog = false
                         onDismiss()
@@ -235,7 +234,7 @@ fun PlaylistMenu(
                         }
                     }
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(android.R.string.ok), color = OpusDestructive)
                 }
             }
         )
@@ -249,8 +248,7 @@ fun PlaylistMenu(
         trailing = if (playlist.playlist.isEditable != true) {
             {
                 SheetHeaderButton(
-                    icon = if (dbPlaylist?.playlist?.bookmarkedAt != null) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                    tint = if (dbPlaylist?.playlist?.bookmarkedAt != null) MaterialTheme.colorScheme.error else Color.White,
+                    icon = if (dbPlaylist?.playlist?.bookmarkedAt != null) R.drawable.library_add_check else R.drawable.library_add,
                     onClick = {
                         database.query {
                             dbPlaylist?.playlist?.toggleLike()?.let { update(it) }
@@ -276,7 +274,7 @@ fun PlaylistMenu(
     ) {
         item {
             NewActionGrid(
-                collectionActions = true,
+                compactPlayback = true,
                 actions = listOfNotNull(
                         NewAction(
                             icon = {
@@ -288,6 +286,7 @@ fun PlaylistMenu(
                                 )
                             },
                             text = stringResource(R.string.play),
+                            enabled = songs.isNotEmpty(),
                             onClick = {
                                 onDismiss()
                                 if (songs.isNotEmpty()) {
@@ -312,6 +311,7 @@ fun PlaylistMenu(
                                 )
                             },
                             text = stringResource(R.string.shuffle),
+                            enabled = songs.isNotEmpty(),
                             onClick = {
                                 onDismiss()
                                 if (songs.isNotEmpty()) {
@@ -332,8 +332,6 @@ fun PlaylistMenu(
 
         item {
             Material3MenuGroup(
-                joined = true,
-                spacious = true,
                 items = buildList {
                     if (true) {
                         playlist.playlist.browseId?.let { browseId ->
@@ -428,8 +426,6 @@ fun PlaylistMenu(
 
         item {
             Material3MenuGroup(
-                joined = true,
-                spacious = true,
                 items = buildList {
                     if (editable && autoPlaylist != true) {
                         add(
@@ -485,6 +481,7 @@ fun PlaylistMenu(
                             when (downloadState) {
                                 Download.STATE_COMPLETED -> {
                                     Material3MenuItemData(
+                                        destructive = true,
                                         title = {
                                             Text(
                                                 text = stringResource(R.string.remove_download)
@@ -576,12 +573,11 @@ fun PlaylistMenu(
         if (autoPlaylist != true) {
             item { Spacer(Modifier.height(12.dp)) }
             item {
-                val danger = MaterialTheme.colorScheme.error
+                val danger = OpusDestructive
                 Material3MenuGroup(
-                    joined = true,
-                    spacious = true,
                     items = listOf(
                         Material3MenuItemData(
+                            destructive = true,
                             title = { Text(text = stringResource(R.string.delete), color = danger) },
                             description = { Text(text = stringResource(R.string.delete_desc)) },
                             icon = { Icon(painterResource(R.drawable.delete), null, tint = danger) },

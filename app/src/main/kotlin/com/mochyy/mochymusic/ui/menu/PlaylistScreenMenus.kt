@@ -333,6 +333,7 @@ fun LocalPlaylistMenu(
 
                 add(
                     Material3MenuItemData(
+                        destructive = true,
                         title = { Text(stringResource(R.string.delete)) },
                         description = { Text(stringResource(R.string.delete_playlist_desc)) },
                         icon = {

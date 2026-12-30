@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -118,7 +119,7 @@ private val PreviewShape = RoundedCornerShape(26.dp)
 private const val StoreFootBlur = 28f
 // the same red as removing a module on its own page
 private val RemoveFill = Color(0x33FF453A)
-private val RemoveInk = Color(0xFFFF8A80)
+private val RemoveInk: Color @Composable get() = OpusDestructive
 private val StoreFootMask = Brush.verticalGradient(0f to Color.Transparent, 0.55f to Color.Black.copy(alpha = 0.85f), 1f to Color.Black)
 
 /** [viewModel] is the browser's own, so the page shows the list already on screen instead of asking the feed again */

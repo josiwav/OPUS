@@ -57,7 +57,6 @@
     <string name="appearance_high">High</string>
     <string name="appearance_progressive_blur">Progressive blur</string>
     <string name="appearance_progressive_blur_desc">Smooth progressive gradient blur</string>
-    <string name="appearance_blur_strength">Blur strength</string>
     <string name="appearance_animation">Animation</string>
     <string name="appearance_animation_desc">Smooth UI transitions and element blurs</string>
     <string name="playback_keep_playing">Keep playing even when closed</string>

@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.shape.CircleShape
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
+import androidx.compose.foundation.border
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -72,7 +76,7 @@ import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
  */
 
 /** Smallest height of a field or button: comfortable to hit, and the compact 46dp the sheets use. */
-private val ControlMinHeight = 46.dp
+private val ControlMinHeight = 48.dp
 
 @Composable
 internal fun SheetLabel(text: String, modifier: Modifier = Modifier) {
@@ -162,7 +166,7 @@ private fun SheetFieldBox(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = ControlMinHeight)
-            .clip(if (search) com.mochyy.mochymusic.ui.screens.search.SearchCardShape else RoundedCornerShape(18.dp))
+            .clip(if (search) com.mochyy.mochymusic.ui.screens.search.SearchCardShape else SettingsAppearance.groupShape)
             .background(MenuRowSurface)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
@@ -176,7 +180,7 @@ private fun SheetFieldBox(
                     text = placeholder,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
-                    color = opusColor(Color.White.copy(alpha = 0.4f), OpusSecondaryForeground),
+                    color = SettingsInk,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -217,6 +221,7 @@ internal fun SheetPillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    destructive: Boolean = false,
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -225,7 +230,7 @@ internal fun SheetPillButton(
             .heightIn(min = ControlMinHeight)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clip(RoundedCornerShape(percent = 50))
-            .background(lerp(MenuRowSurface, OpusForeground, 0.15f))
+            .background(if (destructive) MenuRowSurface else lerp(MenuRowSurface, OpusForeground, .11f))
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -238,7 +243,7 @@ internal fun SheetPillButton(
             text = text,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
-            color = OpusForeground,
+            color = if (destructive) OpusDestructive else OpusForeground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -249,7 +254,7 @@ internal fun SheetPillButton(
  * The space between a sheet's header and its first actions. The sheets used to draw a line here;
  * the redesign drops every line and lets this gap do the separating.
  */
-internal val SheetHeaderGap = 20.dp
+internal val SheetHeaderGap = 10.dp
 
 /**
  * A row on [MenuRowSurface]: [leading] (a [SheetIcon], usually), the [title] and an optional
@@ -262,7 +267,9 @@ internal fun SheetOptionRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     subtitleLines: Int = 1,
+    destructive: Boolean = false,
     enabled: Boolean = true,
+    grouped: Boolean = false,
     leading: @Composable () -> Unit,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -271,8 +278,8 @@ internal fun SheetOptionRow(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
-            .clip(RoundedCornerShape(16.dp))
-            .background(MenuRowSurface)
+            .then(if (grouped) Modifier.heightIn(min = 52.dp) else Modifier.clip(SettingsAppearance.groupShape))
+            .background(SettingsAppearance.card)
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -286,17 +293,17 @@ internal fun SheetOptionRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = OpusForeground,
-                fontSize = 14.sp,
+                color = if (destructive) OpusDestructive else OpusForeground,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = if (grouped) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
-                    fontSize = 12.sp,
+                    color = SettingsInk,
+                    fontSize = 14.sp,
                     maxLines = subtitleLines,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -386,21 +393,22 @@ internal fun SheetHeader(
     }
 }
 
-private val HeaderTileSize = 60.dp
-private val HeaderTileShape = RoundedCornerShape(16.dp)
+private val HeaderTileSize = 52.dp
+private val HeaderTileShape = RoundedCornerShape(8.dp)
 
 // the tile, then the title and its second line, then the trailing button
 @Composable
-private fun SheetHeaderRow(
+internal fun SheetHeaderRow(
     title: String,
     subtitle: String?,
     modifier: Modifier,
     trailing: (@Composable () -> Unit)?,
+    detail: String? = null,
     tile: @Composable () -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
     ) {
         tile()
         Spacer(Modifier.width(14.dp))
@@ -409,17 +417,14 @@ private fun SheetHeaderRow(
                 text = title,
                 color = OpusForeground,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (!subtitle.isNullOrBlank()) {
-                Text(
-                    text = subtitle,
-                    color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+            for (line in listOfNotNull(subtitle, detail)) {
+                if (line.isNotBlank()) Text(
+                    text = line, color = SettingsInk, fontSize = 14.sp, lineHeight = 18.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -432,19 +437,19 @@ private fun SheetHeaderRow(
 
 /**
  * The button at the end of a [SheetHeader] (the like heart, usually): just the [icon], no disc.
- * The touch area stays 42dp so it's as easy to hit as before.
+ * The touch area is 48dp so it's as easy to hit as before.
  */
 @Composable
 internal fun SheetHeaderButton(
     icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = OpusForeground,
+    tint: Color = if (icon == R.drawable.delete) OpusDestructive else OpusForeground,
 ) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(42.dp)
+            .size(48.dp)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
@@ -455,13 +460,17 @@ internal fun SheetHeaderButton(
             painter = painterResource(icon),
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(24.dp),
+            modifier = if (icon == R.drawable.podium_favorite_filled &&
+                !com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) {
+                // Keep OPUS blue intact on the light sheet.
+                Modifier.size(36.dp).background(OptionInk, CircleShape).padding(6.dp)
+            } else Modifier.size(24.dp),
         )
     }
 }
 
 /** Shortest a [SheetActionCard] gets, about two and a half rows tall as in the mock. */
-private val ActionCardMinHeight = 112.dp
+private val ActionCardMinHeight = 66.dp
 
 /**
  * The two big cards at the top of every menu sheet, for the actions people reach for each time
@@ -471,13 +480,18 @@ private val ActionCardMinHeight = 112.dp
 @Composable
 internal fun SheetActionCardRow(
     modifier: Modifier = Modifier,
+    separate: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .height(IntrinsicSize.Min)
+            .then(
+                if (separate) Modifier
+                else Modifier.clip(OptionShape).background(CollectionMenuCard).padding(horizontal = 4.dp)
+            ),
+        horizontalArrangement = Arrangement.spacedBy(if (separate) 10.dp else 4.dp),
         content = content,
     )
 }
@@ -490,9 +504,11 @@ internal fun SheetActionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    ink: Color = OptionInk,
 ) {
     SheetActionCard(
-        icon = { SheetIcon(icon, size = 24.dp) },
+        icon = { SheetIcon(icon, size = 23.dp, tint = ink) },
+        contentColor = ink,
         title = title,
         onClick = onClick,
         modifier = modifier,
@@ -508,16 +524,17 @@ internal fun SheetActionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    containerColor: Color = MenuRowSurface,
-    contentColor: Color = OpusForeground,
+    containerColor: Color = CollectionMenuCard,
+    contentColor: Color = OptionInk,
+    compact: Boolean = false,
 ) {
     Column(
-        verticalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxHeight()
-            .heightIn(min = ActionCardMinHeight)
-            .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
-            .clip(RoundedCornerShape(18.dp))
+            .heightIn(min = if (compact) 56.dp else ActionCardMinHeight)
+            .clip(OptionShape)
             .background(containerColor)
             .clickable(
                 enabled = enabled,
@@ -525,16 +542,16 @@ internal fun SheetActionCard(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(16.dp),
+            .padding(horizontal = 4.dp, vertical = if (compact) 6.dp else 8.dp),
     ) {
-        icon()
-        Spacer(Modifier.height(16.dp))
+        Box(Modifier.graphicsLayer { alpha = if (enabled) 1f else 0.35f }) { icon() }
+        Spacer(Modifier.height(if (compact) 4.dp else 6.dp))
         Text(
             text = title,
-            color = contentColor,
-            fontSize = 15.sp,
+            color = if (enabled) contentColor else SettingsInk,
+            fontSize = 12.sp, lineHeight = 15.sp, textAlign = TextAlign.Center,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -556,6 +573,7 @@ internal fun SheetDownloadCard(
         Download.STATE_COMPLETED -> SheetActionCard(
             icon = R.drawable.offline,
             title = stringResource(R.string.remove_download),
+            ink = OpusDestructive,
             onClick = onRemove,
             modifier = modifier,
         )
@@ -595,7 +613,7 @@ internal fun SheetSearchLauncher(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = ControlMinHeight)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(SettingsAppearance.groupShape)
             .background(MenuRowSurface)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -608,7 +626,7 @@ internal fun SheetSearchLauncher(
             text = placeholder,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
-            color = opusColor(Color.White.copy(alpha = 0.4f), OpusSecondaryForeground),
+            color = SettingsInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

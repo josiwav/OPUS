@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import androidx.compose.ui.text.style.TextAlign
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -60,74 +63,50 @@ internal fun ProfileCover(
     onViewProfile: () -> Unit,
     onRecap: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(11.dp)
-    val surface = MaterialTheme.colorScheme.surfaceVariant
-    val avatarRim = MaterialTheme.colorScheme.outline
     Box(Modifier.fillMaxSize().onPlaced { anchors.root = it }) {
-        Box(
-            Modifier
-                .offset(x = 6.dp, y = 6.dp)
-                .size(avatarSize)
-                .onPlaced { anchors.photo = it }
-                .graphicsLayer { alpha = partsAlpha() }
-                .opusCardShadow(CircleShape, radius = 8.dp, offset = 4.dp, opacity = 0.13f)
-                .border(1.dp, avatarRim, CircleShape)
-                .clip(CircleShape)
-                .background(surface)
-                .padding(4.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            ProfileVinyl(username, photo)
-        }
-
-        Column(
-            Modifier.padding(start = 6.dp, top = avatarSize + 16.dp, end = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = username.ifBlank { stringResource(R.string.profile_greeting_fallback) },
-                    color = OpusForeground,
-                    fontFamily = InterFontFamily,
-                    fontSize = 34.sp,
-                    lineHeight = 39.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-1).sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { anchors.nameLayout = it },
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .onPlaced { anchors.name = it }
-                        .graphicsLayer { alpha = partsAlpha() },
-                )
-
-            }
-            Text(joinedText, color = OpusSecondaryForeground, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        val chip = MaterialTheme.colorScheme.surface
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
-                Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 8.dp).fillMaxWidth(.90f),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                Modifier.fillMaxWidth().clip(SettingsAppearance.groupShape)
+                    .background(SettingsAppearance.card).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                Box(Modifier.size(avatarSize)
+                    .onPlaced { anchors.photo = it }
+                    .graphicsLayer { alpha = partsAlpha() }
+                    .clip(CircleShape)) {
+                    ProfileVinyl(username, photo)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = username.ifBlank { stringResource(R.string.profile_greeting_fallback) },
+                        color = OpusForeground, fontFamily = InterFontFamily, fontSize = 20.sp,
+                        lineHeight = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.2).sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        onTextLayout = { anchors.nameLayout = it },
+                        modifier = Modifier.onPlaced { anchors.name = it }.graphicsLayer { alpha = partsAlpha() },
+                    )
+                    Text(joinedText, color = SettingsInk, fontFamily = InterFontFamily,
+                        fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 @Composable
                 fun Action(label: Int, weight: Float, click: () -> Unit) {
                     Box(
-                        Modifier.weight(weight).heightIn(min = 34.dp)
-                            .clip(shape).background(chip)
-                            .border(1.dp, avatarRim.copy(alpha = 0.32f), shape)
-                            .clickable(onClick = click).padding(horizontal = 6.dp, vertical = 4.dp),
+                        Modifier.weight(weight).heightIn(min = 48.dp)
+                            .clip(SettingsAppearance.groupShape).background(MaterialTheme.colorScheme.surface)
+                            .clickable(onClick = click).padding(horizontal = 8.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         androidx.compose.foundation.text.BasicText(
                             text = stringResource(label),
                             style = androidx.compose.ui.text.TextStyle(
-                                fontFamily = InterFontFamily, color = OpusForeground, fontWeight = FontWeight.Bold,
+                                fontFamily = InterFontFamily, color = OpusForeground, fontWeight = FontWeight.SemiBold,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             ),
                             autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
-                                minFontSize = 10.sp, maxFontSize = 12.sp,
+                                minFontSize = 12.sp, maxFontSize = 16.sp,
                             ),
                             maxLines = 2,
                         )
@@ -136,6 +115,7 @@ internal fun ProfileCover(
                 Action(R.string.profile_view_personal, 0.39f, onViewProfile)
                 Action(R.string.profile_listening_recap, 0.61f, onRecap)
             }
+        }
 
         // The credential still owns its number. Keep a text anchor on the cover for the existing profile morph.
         Text(

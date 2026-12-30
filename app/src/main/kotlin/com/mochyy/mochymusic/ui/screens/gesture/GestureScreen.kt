@@ -144,7 +144,7 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     PLAYLIST(R.string.customise_playlist_styles, listOf("Playlist styles"), "playlist styles flow classic minimal header"),
     PLAYER(R.string.customise_player_styles, listOf("Player styles"), "player styles opus vintage poster lyrics editor customize"),
     HOME(R.string.customise_home_styles, listOf("Home styles"), "home styles listen now hop in hero"),
-    BLUR(R.string.appearance_blur, listOf("Blur", "Progressive blur", "Blur quality", "Blur strength"), "blur liquid glass bitchord frosted progressive flat quality low high strength px desenfoque progresivo superior"),
+    BLUR(R.string.appearance_blur, listOf("Blur", "Progressive blur"), "blur liquid glass bitchord frosted progressive flat desenfoque progresivo superior"),
     ELEMENT_BLUR(R.string.customise_element_blur, listOf("Element blur"), "element blur lyrics lines cover zoom titles menus page swipes"),
     ANIMATION(R.string.appearance_animation, listOf("Animation", "Animation speed"), "animation speed motion transitions off faster slower"),
     LYRICS(R.string.appearance_lyrics_animation, listOf("Lyrics animation"), "lyrics animation style 1 2 boring plain shader glow wave"),
@@ -256,7 +256,7 @@ fun CustomisationScreen(navController: NavController) {
                     Text(
                         text = stringResource(R.string.customise_nothing_matches, query),
                         fontFamily = InterFontFamily,
-                        fontSize = 15.sp,
+                        fontSize = 16.sp,
                         color = OpusForeground.copy(alpha = 0.6f),
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
                     )
@@ -279,8 +279,8 @@ fun CustomisationScreen(navController: NavController) {
 @Composable
 private fun CustomiseGroups(groups: List<Pair<String, List<CustomiseSection>>>, font: FontSectionState) {
     groups.forEachIndexed { index, (title, members) ->
-        if (index > 0) Spacer(Modifier.height(24.dp))
-        Text(title, color = OpusForeground, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+        if (index > 0) Spacer(Modifier.height(28.dp))
+        Text(title, modifier = Modifier.padding(start = 14.dp), color = OpusForeground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
             fontFamily = InterFontFamily)
         members.forEach { section ->
             androidx.compose.runtime.key(section) {
@@ -480,7 +480,7 @@ private fun SwipeCard(
             title,
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
+            fontSize = 16.sp,
             letterSpacing = (-0.02).em,
             color = LabColors.Primary,
         )
@@ -524,7 +524,7 @@ private fun ActionDropdown(action: SongSwipeAction, onClick: () -> Unit) {
                 stringResource(shown.title),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                fontSize = 16.sp,
                 letterSpacing = (-0.01).em,
                 color = LabColors.Primary,
                 textAlign = TextAlign.Center,
@@ -591,7 +591,7 @@ private fun PlayerGestureCard() {
             stringResource(R.string.customise_player_gestures),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
+            fontSize = 16.sp,
             letterSpacing = (-0.02).em,
             color = LabColors.Primary,
         )
@@ -610,7 +610,7 @@ private fun PlayerGestureCard() {
             checked = anywhere,
             onCheckedChange = setAnywhere,
         )
-        HorizontalDivider(color = SettingsAppearance.divider)
+        HorizontalDivider(color = SettingsAppearance.rule)
         LabToggleRow(
             title = stringResource(R.string.customise_swipe_up_follows),
             subtitle = stringResource(R.string.customise_swipe_up_follows_desc),

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.OpusPlayerTheme
@@ -1231,6 +1232,8 @@ private fun PlayerSheet(
                         },
                 ) {
                     androidx.compose.runtime.CompositionLocalProvider(
+                        com.mochyy.mochymusic.ui.player.video.LocalVideoMenuPalette provides
+                            remember(appColors, appIsDark) { appColors to appIsDark },
                         com.mochyy.mochymusic.ui.player.styles.LocalStyleInteractive provides styleInteractive,
                         com.mochyy.mochymusic.ui.player.styles.LocalStyleCovered provides styleCoveredNow,
                         com.mochyy.mochymusic.ui.player.styles.LocalModuleEditor provides moduleEditor,
@@ -2586,8 +2589,9 @@ private fun ExpandMenuOverlay(
                             val action = slots[index]
                             val isToggled = isActive(action)
                             // a downloaded song's button deletes it, and a turned turntable's turns it back, so the words say that
+                            val removesDownload = action == com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.DOWNLOAD && isToggled
                             val labelText = when {
-                                action == com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.DOWNLOAD && isToggled ->
+                                removesDownload ->
                                     stringResource(R.string.player_menu_delete_download)
                                 action == com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.ROTATE && isToggled ->
                                     stringResource(R.string.player_turn_upright)
@@ -2596,12 +2600,12 @@ private fun ExpandMenuOverlay(
                             val label: @Composable () -> Unit = {
                             androidx.compose.material3.Text(
                                 text = labelText,
-                                style = chevronMenuLabelStyle(OpusForeground, 14.sp),
+                                style = chevronMenuLabelStyle(if (removesDownload) OpusDestructive else OpusForeground, 14.sp),
                                 modifier = Modifier.padding(start = if (fromLeft) 4.dp else 0.dp, end = if (fromLeft) 0.dp else 4.dp)
                             )
                             }
 
-                            val iconTint = if (isToggled) OpusForeground else OpusForeground.copy(alpha = 0.85f)
+                            val iconTint = if (removesDownload) OpusDestructive else if (isToggled) OpusForeground else OpusForeground.copy(alpha = 0.85f)
                             val containerColor = if (isToggled) OpusForeground.copy(alpha = 0.32f) else OpusForeground.copy(alpha = 0.16f)
 
                             if (!fromLeft) label()

@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.importsync
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +21,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -96,7 +96,7 @@ fun LinkInputDialog(
         horizontalAlignment = Alignment.Start,
         title = { Text(stringResource(R.string.import_component_from_source, source.label)) },
         buttons = {
-            TextButton(onClick = {
+            PanelTextButton(onClick = {
                 clipboard
                     .getText()
                     ?.text
@@ -104,8 +104,8 @@ fun LinkInputDialog(
                     ?.takeIf { it.isNotEmpty() }
                     ?.let { link = it }
             }) { Text(stringResource(R.string.import_component_paste)) }
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.yt_sync_cancel)) }
-            TextButton(
+            PanelTextButton(onClick = onDismiss) { Text(stringResource(R.string.yt_sync_cancel)) }
+            PanelTextButton(
                 enabled = link.isNotBlank(),
                 onClick = { onSubmit(link.trim()) },
             ) { Text(stringResource(R.string.import_component_continue)) }
@@ -150,7 +150,7 @@ fun PendingImportHost(
         is PendingImport.Loading -> {
             DefaultDialog(
                 onDismiss = viewModel::dismissPending,
-                buttons = { TextButton(onClick = viewModel::dismissPending) { Text(stringResource(R.string.yt_sync_cancel)) } },
+                buttons = { PanelTextButton(onClick = viewModel::dismissPending) { Text(stringResource(R.string.yt_sync_cancel)) } },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
@@ -165,7 +165,7 @@ fun PendingImportHost(
                 onDismiss = viewModel::dismissPending,
                 horizontalAlignment = Alignment.Start,
                 title = { Text(stringResource(R.string.import_component_failed_title)) },
-                buttons = { TextButton(onClick = viewModel::dismissPending) { Text(stringResource(R.string.import_sync_btn_ok)) } },
+                buttons = { PanelTextButton(onClick = viewModel::dismissPending) { Text(stringResource(R.string.import_sync_btn_ok)) } },
             ) {
                 Text(state.message, style = MaterialTheme.typography.bodyMedium)
             }
@@ -213,8 +213,8 @@ private fun ImportReviewDialog(
             )
         },
         buttons = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.yt_sync_cancel)) }
-            TextButton(onClick = { onImport(mirror && signedIn) }) { Text(stringResource(R.string.import_sync_import_title)) }
+            PanelTextButton(onClick = onDismiss) { Text(stringResource(R.string.yt_sync_cancel)) }
+            PanelTextButton(onClick = { onImport(mirror && signedIn) }) { Text(stringResource(R.string.import_sync_import_title)) }
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
@@ -87,7 +88,7 @@ private fun ProfileDestination(
         }
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, bottom = bottom + 24.dp, top = 14.dp),
+                .padding(start = 16.dp, end = 16.dp, bottom = bottom + 24.dp, top = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             content = content,
         )
@@ -131,7 +132,7 @@ internal fun VintageInformationScreen(navController: NavController) {
                 val shape = RoundedCornerShape(16.dp)
                 val rotation by animateFloatAsState(if (open) 90f else 0f, tween(170), label = "VintageInfoArrow")
                 Column(Modifier.fillMaxWidth().clip(shape).background(OpusPanel)
-                    .border(1.dp, OpusForeground.copy(alpha = 0.08f), shape).animateContentSize(tween(190))) {
+                    .animateContentSize(tween(190))) {
                     Row(Modifier.fillMaxWidth().clickable { expanded = if (open) null else section.title }
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -140,7 +141,7 @@ internal fun VintageInformationScreen(navController: NavController) {
                             fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         Icon(painterResource(R.drawable.podium_chevron_right), null, Modifier.size(16.dp).rotate(rotation), tint = OpusSecondaryForeground)
                     }
-                    if (open) Text(stringResource(section.description), color = OpusSecondaryForeground,
+                    if (open) Text(stringResource(section.description), color = SettingsInk,
                         style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
                 }
             }

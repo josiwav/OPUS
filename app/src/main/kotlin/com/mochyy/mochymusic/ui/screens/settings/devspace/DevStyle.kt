@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.content.Intent
@@ -23,10 +24,10 @@ internal val DevCardPad = 20.dp
 
 internal val DevCard: Color @Composable get() = MaterialTheme.colorScheme.surfaceVariant
 internal val DevRow: Color @Composable get() = MaterialTheme.colorScheme.surface
-internal val DevMuted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+internal val DevMuted: Color @Composable get() = SettingsInk
 internal val DevPill: Color @Composable get() = MaterialTheme.colorScheme.outline
 internal val DevRule: Color @Composable get() = MaterialTheme.colorScheme.outline
-internal val DevLinkText: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+internal val DevLinkText: Color @Composable get() = SettingsInk
 
 @Composable
 internal fun devText(

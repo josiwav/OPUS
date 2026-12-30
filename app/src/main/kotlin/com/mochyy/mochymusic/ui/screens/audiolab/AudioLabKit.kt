@@ -1,6 +1,8 @@
 // shared pieces of every audio lab page (cards, stage, toggle rows, sliders, chips, segments) so the hub, equalizer and audio fx read as one set
 
 package com.mochyy.mochymusic.ui.screens.audiolab
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.R
 
 import androidx.compose.material3.MaterialTheme
@@ -122,11 +124,11 @@ object LabColors {
     val Primary: Color
         @Composable get() = MaterialTheme.colorScheme.onSurface
     val Secondary: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = SettingsInk
     val Faint: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = SettingsInk
     val Ink: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = SettingsInk
 
     /** the equalizer's node colours, soft enough to sit on mochy's greys and apart enough to tell */
     val Nodes = listOf(
@@ -141,19 +143,17 @@ object LabColors {
 @Composable
 fun LabCard(
     modifier: Modifier = Modifier,
-    padding: Dp = 14.dp,
+    padding: Dp = 16.dp,
     verticalPadding: Dp = padding,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val shape = RoundedCornerShape(if (redesigned) 18.dp else 26.dp)
+    val shape = if (redesigned) SettingsAppearance.groupShape else RoundedCornerShape(26.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (redesigned) Modifier.opusCardShadow(shape, opacity = 0.06f) else Modifier)
             .clip(shape)
             .background(LabColors.Card)
-            .then(if (redesigned) Modifier.border(1.dp, SettingsAppearance.edge, shape) else Modifier)
             .padding(horizontal = padding, vertical = verticalPadding),
         content = content,
     )
@@ -167,7 +167,7 @@ fun LabStage(
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val shape = RoundedCornerShape(if (redesigned) 11.dp else 18.dp)
+    val shape = RoundedCornerShape(if (redesigned) 14.dp else 18.dp)
     val surface = if (redesigned) {
         Modifier.background(
             Brush.linearGradient(
@@ -338,8 +338,7 @@ fun LabPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(if (LocalFxPage.current) opusColor(Color(0xFF262628), Color(0xFFF8F8FA)) else LabColors.Row)
-            .then(if (LocalFxPage.current) Modifier.border(1.dp, SettingsAppearance.edge, RoundedCornerShape(18.dp)) else Modifier)
-            .padding(horizontal = if (LocalFxPage.current) 10.dp else 16.dp, vertical = 12.dp),
+            .padding(horizontal = if (LocalFxPage.current) 14.dp else 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
     )
@@ -389,13 +388,13 @@ fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, b
             val turn = if (busy) rememberInfiniteTransition(label = "busy")
                 .animateFloat(0f, 360f, infiniteRepeatable(tween(800, easing = LinearEasing)), label = "turn") else null
             Icon(
-                painterResource(iconRes), null, tint = if (enabled) LabColors.Primary else LabColors.Faint,
+                painterResource(iconRes), null, tint = if (!enabled) LabColors.Faint else if (iconRes == R.drawable.delete) OpusDestructive else LabColors.Primary,
                 modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = turn?.value ?: 0f },
             )
             Spacer(Modifier.width(6.dp))
         }
         Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-            color = if (enabled) LabColors.Primary else LabColors.Faint)
+            color = if (!enabled) LabColors.Faint else if (iconRes == R.drawable.delete) OpusDestructive else LabColors.Primary)
         if (open) Icon(painterResource(R.drawable.podium_chevron_right), null,
             tint = LabColors.Primary, modifier = Modifier.padding(start = 6.dp).size(12.dp))
     }
@@ -449,7 +448,6 @@ private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> 
             .height(if (rectangular) 30.dp else 38.dp)
             .clip(shape)
             .background(bg)
-            .then(if (rectangular && !selected) Modifier.border(1.dp, SettingsAppearance.edge, shape) else Modifier)
             .then(
                 if (onLongPress != null) Modifier.combinedClickableCompat(
                     interaction, onClick = { onSelect(chip.key) }, onLongClick = { onLongPress(chip.key) },
@@ -492,7 +490,7 @@ fun LabSegmented(
             .height(height)
             .clip(shape)
             .background(if (rectangular) SettingsAppearance.field else LabColors.Card)
-            .border(1.dp, if (rectangular) SettingsAppearance.divider else LabColors.StageLine, shape)
+            .border(1.dp, if (rectangular) SettingsAppearance.rule else LabColors.StageLine, shape)
             .padding(4.dp),
     ) {
         val segment = maxWidth / options.size

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">OPUS Kullanım Koşulları</string>
-    <string name="terms_of_use_body"><b>Uygulamayı kullanma:</b> OPUS, Android için ücretsiz bir müzik oynatıcısıdır. Cihazınızdan veya desteklenen servislerden müzik dinleyebilir, favorilerinizi kaydedebilir ve çalma listeleri oluşturabilir veya içe aktarabilirsiniz. Devam ederek uygulamayı diğer kişilerin haklarına saygılı bir şekilde kullanmayı kabul etmiş olursunuz. İçeriği yalnızca izniniz olduğunda içe aktarın, indirin veya paylaşın.\n\n<b>Üçüncü taraf hizmetleri ve içeriği:</b> YouTube Music gibi harici bir hizmeti kullandığınızda bu hizmetin kendi şartları da geçerli olur. Her hizmet hangi şarkıları sunacağına ve bunların ne zaman mevcut olacağına karar verir. Müzik, şarkı sözleri, kapak resmi ve ticari markalar ilgili sahiplerine aittir.\n\n<b>Açık kaynak:</b> OPUS, realidkroo\'nun Mochy Music\'ini temel alır ve Vintage modu, GHOSTxASR\'ın PODIUM\'unu temel alır. OPUS kaynak kodunu GPL‑3.0 lisansı kapsamında kullanabilir, inceleyebilir, değiştirebilir ve paylaşabilirsiniz.\n\n<b>Kullanılabilirlik:</b> Bazı özellikler için internet bağlantısı, dosyalarınıza erişim izni veya harici bir hizmete erişim gerekir. OPUS olduğu gibi sağlanır. Yasaların size verdiği hakları ve garantileri saklı tutarsınız.</string>
-    <string name="terms_of_use_accept">Anladım</string>
     <string name="onb_or">veya</string>
     <string name="onb_import_from_link">Bir çalma listesi bağlantısından içe aktar</string>
     <string name="onb_import_from_link_desc">Spotify, Apple Music, YouTube, Deezer veya SoundCloud. Oturum açmaya gerek yok.</string>
@@ -19,9 +16,6 @@
         <item quantity="one">%d şarkıyı içe aktar</item>
         <item quantity="other">%d şarkılarını içe aktar</item>
     </plurals>
-    <string name="onb_terms_updated">Güncellendi %1$s</string>
-    <string name="onb_terms_read_first">Önce sonuna kadar okuyun</string>
-    <string name="onb_terms_agree">Bunların hepsini okudum ve katılıyorum</string>
     <string name="onb_continue_button">Devam Et</string>
     <string name="onb_before_title">Ondan önce…</string>
     <string name="onb_new_title">OPUS\'de yeniyim</string>

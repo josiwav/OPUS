@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import com.mochyy.mochymusic.models.artistCreditText
@@ -337,7 +338,7 @@ fun LocalPlaylistScreen(
                         }
                     }
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(android.R.string.ok), color = OpusDestructive)
                 }
             },
         )
@@ -372,7 +373,7 @@ fun LocalPlaylistScreen(
                         navController.popBackStack()
                     }
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(android.R.string.ok), color = OpusDestructive)
                 }
             }
         )

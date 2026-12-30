@@ -110,7 +110,7 @@
     <!-- profile -->
     <string name="onb_profile_title">Let\'s create your profile!</string>
     <string name="onb_never_store">OPUS will never store your data online!</string>
-    <string name="onb_username_prompt">what\'s your username?</string>
+    <string name="onb_username_prompt">Enter your nickname</string>
     <string name="onb_username_hint">username</string>
     <string name="onb_set_photo">Set a profile picture here!</string>
     <string name="onb_profile_picture">Profile picture</string>
@@ -143,10 +143,6 @@
     <string name="onb_ai_filter_title">AI Artist filter</string>
     <string name="onb_ai_filter_desc">Turning this off may give you AI slop recommendations</string>
 
-    <!-- terms of use -->
-    <string name="onb_terms_updated">Updated %1$s</string>
-    <string name="onb_terms_read_first">Read to the end first</string>
-    <string name="onb_terms_agree">I\'ve read all of this and I agree</string>
     <string name="onb_continue_button">Continue</string>
 
     <!-- new or returning -->

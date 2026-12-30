@@ -40,14 +40,16 @@ fun AppSwitch(
     thumbContent: (@Composable () -> Unit)? = null,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val trackWidth = if (redesigned) 42.dp else TrackWidth
-    val trackHeight = if (redesigned) 24.dp else TrackHeight
-    val thumbSize = if (redesigned) 18.dp else ThumbSize
+    // Nested panels share the settings layout but retain their own track and thumb colors.
+    val settingsLayout = redesigned || LocalSettingsScroll.current != null
+    val trackWidth = if (settingsLayout) 48.dp else TrackWidth
+    val trackHeight = if (settingsLayout) 29.dp else TrackHeight
+    val thumbSize = if (settingsLayout) 23.dp else ThumbSize
     val thumbInset = (trackHeight - thumbSize) / 2
     val checkedTrack = checkedTrackColor ?: OpusAccent
-    val idleTrack = if (redesigned) MaterialTheme.colorScheme.outline else Color.Transparent
-    val idleThumb = if (redesigned) opusColor(Color(0xFFC6C6CC), Color.White) else opusColor(Grey, Color(0xFF68758A))
-    val idleOutline = if (redesigned) opusColor(Color(0xFF56565B), Color(0xFFC6C6CE)) else idleThumb.copy(alpha = 0.45f)
+    val idleTrack = if (settingsLayout) Grey.copy(alpha = if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) .36f else .22f) else Color.Transparent
+    val idleThumb = if (settingsLayout) Color.White else opusColor(Grey, Color(0xFF68758A))
+    val idleOutline = if (settingsLayout) SettingsInk else idleThumb.copy(alpha = 0.45f)
     val alpha = if (enabled) 1f else 0.38f
     val disabledTrack = if (checked) opusColor(Color(0xFF54555D), Color(0xFFA2A4AD)) else idleTrack
     val disabledThumb = if (checked) opusColor(Color(0xFFB6B7BF), Color(0xFFE9E9ED)) else idleThumb
@@ -65,6 +67,7 @@ fun AppSwitch(
     val borderColor by animateColorAsState(
         targetValue = when {
             redesigned && !enabled -> idleOutline
+            checked && settingsLayout -> com.mochyy.mochymusic.ui.theme.readableArtworkColor(checkedTrack, MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.surfaceVariant, 3.05f)
             checked -> Color.Transparent
             else -> idleOutline.copy(alpha = alpha * idleOutline.alpha)
         },
@@ -74,6 +77,7 @@ fun AppSwitch(
     val thumbColor by animateColorAsState(
         targetValue = when {
             redesigned && !enabled -> disabledThumb
+            checked && settingsLayout -> com.mochyy.mochymusic.ui.theme.artworkForeground(checkedTrack).copy(alpha = alpha)
             checked -> (if (checkedTrackColor == null) MaterialTheme.colorScheme.onPrimary else Color.White).copy(alpha = alpha)
             else -> idleThumb.copy(alpha = alpha)
         },
@@ -88,7 +92,7 @@ fun AppSwitch(
 
     Box(
         modifier = modifier
-            .then(if (redesigned) Modifier.size(48.dp) else Modifier.size(trackWidth, trackHeight))
+            .then(if (settingsLayout) Modifier.size(trackWidth, 48.dp) else Modifier.size(trackWidth, trackHeight))
             .toggleable(
                 value = checked,
                 enabled = enabled && onCheckedChange != null,
@@ -109,7 +113,7 @@ fun AppSwitch(
                     .align(Alignment.CenterStart)
                     .offset(x = thumbOffset)
                     .size(thumbSize)
-                    .then(if (redesigned) Modifier.opusCardShadow(CircleShape, 2.dp, 1.dp, 0.18f) else Modifier)
+                    .then(if (settingsLayout) Modifier.opusCardShadow(CircleShape, 2.dp, 1.dp, 0.18f) else Modifier)
                     .clip(CircleShape)
                     .background(thumbColor),
                 contentAlignment = Alignment.Center,

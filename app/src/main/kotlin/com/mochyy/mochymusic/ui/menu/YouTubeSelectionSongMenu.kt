@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -13,7 +15,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -172,7 +173,7 @@ fun YouTubeSelectionSongMenu(
                 )
             },
             buttons = {
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showRemoveDownloadDialog = false
                     },
@@ -180,7 +181,7 @@ fun YouTubeSelectionSongMenu(
                     Text(text = stringResource(android.R.string.cancel))
                 }
 
-                TextButton(
+                PanelTextButton(
                     onClick = {
                         showRemoveDownloadDialog = false
                         songSelection.forEach { song ->
@@ -193,7 +194,7 @@ fun YouTubeSelectionSongMenu(
                         }
                     },
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = stringResource(android.R.string.ok), color = OpusDestructive)
                 }
             },
         )
@@ -260,6 +261,7 @@ fun YouTubeSelectionSongMenu(
                         },
                     ) else null,
                     Material3MenuItemData(
+                        destructive = allInLibrary,
                         title = {
                             Text(
                                 text = stringResource(
@@ -311,6 +313,7 @@ fun YouTubeSelectionSongMenu(
                     when (downloadState) {
                         Download.STATE_COMPLETED -> {
                             Material3MenuItemData(
+                                destructive = true,
                                 title = {
                                     Text(
                                         text = stringResource(R.string.remove_download)

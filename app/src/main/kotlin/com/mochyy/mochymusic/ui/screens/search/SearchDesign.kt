@@ -735,7 +735,7 @@ fun SearchCategoryRow(
         val shape = RoundedCornerShape(radius)
         BoxWithConstraints(
             modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding)
-                .clip(shape).background(opusColor(Color(0xFF242427), Color(0xFFE8E9EE)))
+                .clip(shape).background(SearchColors.Field)
                 .border(1.dp, SearchColors.Primary.copy(alpha = 0.09f), shape).padding(inset),
         ) {
             val minimum = maxWidth / categories.size.coerceIn(1, 5)

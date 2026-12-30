@@ -1,10 +1,11 @@
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.PanelTextButton
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -128,7 +129,7 @@ private fun CollectionSelectionMenu(
     } else {
         Text(count, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            SheetOptionRow(title = remove, leading = { SheetIcon(R.drawable.delete) }, enabled = !busy, onClick = { confirming = true })
+            SheetOptionRow(title = remove, destructive = true, leading = { SheetIcon(R.drawable.delete, tint = OpusDestructive) }, enabled = !busy, onClick = { confirming = true })
             SheetOptionRow(title = stringResource(R.string.add_to_playlist), leading = { SheetIcon(R.drawable.playlist_add) }, enabled = !busy, onClick = { copying = true })
             SheetOptionRow(title = stringResource(R.string.create_playlist), leading = { SheetIcon(R.drawable.podium_add) }, enabled = !busy, onClick = { creating = true })
             SheetOptionRow(title = stringResource(R.string.pc_mode_stop), leading = { SheetIcon(R.drawable.podium_close) }, enabled = !busy, onClick = ::finish)
@@ -140,14 +141,14 @@ private fun CollectionSelectionMenu(
             onDismiss = { confirming = false },
             content = { Text("$remove · $count", modifier = Modifier.padding(horizontal = 18.dp)) },
             buttons = {
-                TextButton(onClick = { confirming = false }) { Text(stringResource(android.R.string.cancel)) }
-                TextButton(onClick = {
+                PanelTextButton(onClick = { confirming = false }) { Text(stringResource(android.R.string.cancel)) }
+                PanelTextButton(onClick = {
                     confirming = false
                     runOperation {
                         val removed = if (playlistId == null) operations.removeLikes(ids) else operations.removeFromPlaylist(playlistId, entries)
                         if (removed > 0) finish()
                     }
-                }) { Text(remove) }
+                }) { Text(remove, color = OpusDestructive) }
             },
         )
     }

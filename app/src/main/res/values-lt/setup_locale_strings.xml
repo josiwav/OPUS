@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">OPUS naudojimo sąlygos</string>
-    <string name="terms_of_use_body"><b>Programėlės naudojimas:</b> OPUS yra nemokamas muzikos grotuvas, skirtas Android. Galite klausytis muzikos iš savo įrenginio arba palaikomų paslaugų, išsaugoti mėgstamiausius ir kurti arba importuoti grojaraščius. Tęsdami sutinkate naudoti programą taip, kad būtų gerbiamos kitų žmonių teisės. Importuokite, atsisiųskite arba bendrinkite turinį tik tada, kai turite leidimą tai daryti.\n\n<b>Trečiųjų šalių paslaugos ir turinys:</b> Kai naudojatės išorine paslauga, pvz., „YouTube Music“, taikomos ir jos sąlygos. Kiekviena paslauga nusprendžia, kokias dainas ji siūlo ir kada jos pasiekiamos. Muzika, dainų tekstai, viršelis ir prekių ženklai priklauso atitinkamiems jų savininkams.\n\n<b>Atviras šaltinis:</b> OPUS sukurtas pagal realidkroo „Mochy Music“, o „Vintage“ režimas – pagal „GHOSTxASR“ PODIUM. Galite naudoti, studijuoti, keisti ir bendrinti OPUS šaltinio kodą pagal jo GPL‑3.0 licenciją.\n\n<b>Prieinamumas:</b> Kai kurioms funkcijoms reikalingas interneto ryšys, leidimas pasiekti failus arba prieiga prie išorinės paslaugos. OPUS teikiamas toks, koks yra. Jūs išlaikote teises ir garantijas, kurias jums suteikia įstatymas.</string>
-    <string name="terms_of_use_accept">Suprantu</string>
     <string name="search_in_playlist">Ieškokite šiame grojaraštyje…</string>
     <string name="search_in_album">Ieškoti šiame albume…</string>
     <string name="close_search">Uždaryti paiešką</string>
@@ -132,9 +129,6 @@
     <string name="onb_auto_crossfade_desc">Automatiškai persišviečia, analizuoja aukštį, tempą ir dar daugiau, kad pasirinktų tobulą akimirką</string>
     <string name="onb_ai_filter_title">AI Artist filtras</string>
     <string name="onb_ai_filter_desc">Tai išjungus gali būti pateikta DI rekomendacijų</string>
-    <string name="onb_terms_updated">Atnaujintas %1$s</string>
-    <string name="onb_terms_read_first">Pirmiausia perskaitykite iki galo</string>
-    <string name="onb_terms_agree">Aš visa tai perskaičiau ir sutinku</string>
     <string name="onb_continue_button">Tęsti</string>
     <string name="onb_before_title">Prieš tai…</string>
     <string name="onb_new_title">Aš naujokas OPUS</string>

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_of_use_title">Kondision itilizasion OPUS</string>
-    <string name="terms_of_use_body"><b>Pe servi app-la:</b> OPUS se enn zwe lamizik gratwi pou Android. Ou kapav ekout lamizik depi ou laparey ouswa depi bann servis ki siporte, anrezistre ou bann prefere, ek kree ouswa inport bann playlist. Kan ou kontinie, ou dakor pou servi app-la dan enn fason ki respekte drwa lezot dimounn. Zis inport, telesarz, ouswa partaz konteni kan ou ena permision pou fer sa.\n\n<b>Bann servis ek konteni tiers:</b> Kan ou servi enn servis extern kouma YouTube Music, so bann prop term ousi aplike. Sak servis deside ki bann sante li ofer ek kan zot disponib. Lamizik, parol, kouvertir, ek mark komersyal apartenir a zot proprieter respektif.\n\n<b>Open source:</b> OPUS baze lor Mochy Music par realidkroo, ek so mod Vintage baze lor PODIUM par GHOSTxASR. Ou kapav servi, etidie, modifie, ek partaz kod sours OPUS anba so lisans GPL‑3.0.\n\n<b>Disponibilite:</b> Ena bann fonksionalite ki bizin enn koneksion internet, permision pou aksed ou bann fisie, ouswa akse a enn servis extern. OPUS finn fourni kouma li ete. Ou gard bann drwa ek garanti ki lalwa donn ou.</string>
-    <string name="terms_of_use_accept">Mo konpran</string>
     <string name="app_language">Langaz aplikasion</string>
     <string name="search_in_playlist">Rod dan sa playlist-la...</string>
     <string name="search_in_album">Rod dan sa albem-la...</string>
@@ -133,9 +130,6 @@
     <string name="onb_auto_crossfade_desc">Fer bann crossfade otomatik, analiz ton, tempo ek lezot ankor pou swazir moman parfe</string>
     <string name="onb_ai_filter_title">Filtre artis AI</string>
     <string name="onb_ai_filter_desc">Si ou dezaktiv sa, sa kapav donn ou bann rekomandasion AI slop</string>
-    <string name="onb_terms_updated">Finn met azour %1$s</string>
-    <string name="onb_terms_read_first">Lir ziska lafin avan</string>
-    <string name="onb_terms_agree">Mo finn lir tousala ek mo dakor</string>
     <string name="onb_continue_button">Kontign</string>
     <string name="onb_before_title">Avan sa...</string>
     <string name="onb_new_title">Mo nouvo dan OPUS</string>

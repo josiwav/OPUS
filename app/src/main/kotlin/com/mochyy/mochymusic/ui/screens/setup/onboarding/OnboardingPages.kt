@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.ui.text.style.TextAlign
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -69,15 +72,15 @@ import com.mochyy.mochymusic.viewmodels.YouTubeSyncChoices
 @Composable
 internal fun ImportAskPage(onYes: () -> Unit, onSkip: () -> Unit) {
     OnboardingPage(
-        sky = true,
+        sky = true, bottomActions = true,
         badge = { PageBadge(painterResource(R.drawable.download)) },
         title = stringResource(R.string.onb_import_title),
         subtitle = stringResource(R.string.onb_import_ask_subtitle),
-        footer = {
-            OnbButton(stringResource(R.string.onb_yes), onClick = onYes)
-            OnbButton(stringResource(R.string.onb_skip), onClick = onSkip, style = OnbButtonStyle.Secondary)
-        },
-    )
+    ) {
+        OnbButton(stringResource(R.string.onb_yes), onClick = onYes)
+        Spacer(Modifier.height(10.dp))
+        OnbButton(stringResource(R.string.onb_skip), onClick = onSkip, style = OnbButtonStyle.Secondary)
+    }
 }
 
 // ---- 2b. bringing previous data over ----
@@ -87,6 +90,7 @@ internal fun RestoringPage(step: TransferStep, manifest: TransferManifest?) {
     val done = step is TransferStep.Done
     val progress = if (done) 1f else (step as? TransferStep.Working)?.progress ?: 0f
     OnboardingPage(
+        sky = true,
         badge = { PageBadge(painterResource(if (done) R.drawable.podium_check else R.drawable.restore)) },
         title = if (done) stringResource(R.string.onb_all_set) else stringResource(R.string.onb_bringing_over),
         subtitle = when {
@@ -103,7 +107,7 @@ internal fun RestoringPage(step: TransferStep, manifest: TransferManifest?) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LinearProgressIndicator(
                 progress = { progress },
-                color = Color.White,
+                color = ReadableAccent,
                 trackColor = Onb.Card,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -155,7 +159,8 @@ internal fun ProviderSetupPage(
     onBack: () -> Unit,
 ) {
     OnboardingPage(
-        badge = { ProviderSquircle(service, size = 40.dp) },
+        sky = true,
+        badge = { ProviderSquircle(service, size = 54.dp) },
         title = stringResource(R.string.onb_provider_setup_title, service.label),
         subtitle = stringResource(R.string.onb_provider_setup_subtitle),
         footer = {
@@ -167,7 +172,7 @@ internal fun ProviderSetupPage(
                 is AccountImportState.Loading, is AccountImportState.Choosing -> Unit
                 else -> if (!browserOpen) OnbButton(stringResource(R.string.onb_open_sign_in), onClick = onOpenBrowser)
             }
-            OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Secondary)
+            OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Back)
         },
     ) {
         when (state) {
@@ -203,7 +208,8 @@ internal fun WhatToSyncPage(
     val reading = state as? AccountImportState.Reading
     val selectedCount = choosing?.selected?.size ?: 0
     OnboardingPage(
-        badge = { ProviderSquircle(service, size = 40.dp) },
+        sky = true,
+        badge = { ProviderSquircle(service, size = 54.dp) },
         title = stringResource(R.string.onb_what_to_import),
         subtitle = choosing?.accountName?.let { stringResource(R.string.onb_signed_in_as, it) },
         scrollable = false,
@@ -217,10 +223,11 @@ internal fun WhatToSyncPage(
                         service == AccountService.YOUTUBE_MUSIC -> stringResource(R.string.onb_next)
                         else -> stringResource(R.string.onb_import_count, selectedCount)
                     },
+                    style = if (service == AccountService.YOUTUBE_MUSIC) OnbButtonStyle.Next else OnbButtonStyle.Primary,
                     enabled = selectedCount > 0,
                     onClick = onConfirm,
                 )
-                OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Secondary)
+                OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Back)
             }
         },
     ) {
@@ -230,7 +237,7 @@ internal fun WhatToSyncPage(
             LinearProgressIndicator(
                 progress = { reading.done.toFloat() / reading.total.coerceAtLeast(1) },
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
+                color = ReadableAccent,
                 trackColor = Onb.Card,
             )
             return@OnboardingPage
@@ -287,9 +294,9 @@ private fun CoverTile(playlist: RemotePlaylist, selected: Boolean, onClick: () -
                     scaleX = s
                     scaleY = s
                 }
-                .clip(RoundedCornerShape(20.dp))
+                .clip(SettingsAppearance.groupShape)
                 .background(Onb.Card)
-                .then(if (selected) Modifier.border(3.dp, Color.White, RoundedCornerShape(20.dp)) else Modifier),
+                .then(if (selected) Modifier.border(3.dp, ReadableAccent, SettingsAppearance.groupShape) else Modifier),
         ) {
             when {
                 playlist.isLiked -> Box(
@@ -349,7 +356,8 @@ internal fun SyncOptionsPage(
     onBack: () -> Unit,
 ) {
     OnboardingPage(
-        badge = { ProviderSquircle(AccountService.YOUTUBE_MUSIC, size = 40.dp) },
+        sky = true,
+        badge = { ProviderSquircle(AccountService.YOUTUBE_MUSIC, size = 54.dp) },
         title = stringResource(R.string.onb_sync_title),
         subtitle = stringResource(R.string.onb_sync_subtitle),
         footer = {
@@ -365,7 +373,7 @@ internal fun SyncOptionsPage(
             } else {
                 OnbButton(stringResource(R.string.onb_import_and_sync), onClick = onSync)
                 OnbButton(stringResource(R.string.onb_just_import), onClick = onJustImport, style = OnbButtonStyle.Secondary)
-                OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Secondary)
+                OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Back)
             }
         },
     ) {
@@ -410,7 +418,7 @@ internal fun ProfilePage(
 ) {
     OnboardingPage(
         sky = true,
-        badge = { PageBadge(painterResource(R.drawable.podium_person)) },
+        badge = null,
         title = stringResource(R.string.onb_profile_title),
         footer = {
             Text(
@@ -420,10 +428,10 @@ internal fun ProfilePage(
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(start = 4.dp),
             )
-            OnbButton(stringResource(R.string.onb_next), onClick = onNext, enabled = username.isNotBlank())
+            OnbButton(stringResource(R.string.onb_next), onClick = onNext, enabled = username.isNotBlank(), style = OnbButtonStyle.Next)
         },
     ) {
-        ProfileFields(username, onUsernameChange, photo, onPhotoClick)
+        ProfileFields(username, onUsernameChange, photo, onPhotoClick, setupProfile = true)
     }
 }
 
@@ -451,16 +459,16 @@ internal fun BlurWarningPage(
                     .padding(top = Onb.TopClearance + 18.dp),
             ) {
                 Column(modifier = Modifier.padding(horizontal = side)) {
-                    PageBadge(painterResource(R.drawable.warning))
+                    PageBadge(painterResource(R.drawable.warning), size = 52.dp)
                     Spacer(Modifier.height(22.dp))
-                    Text(stringResource(R.string.onb_warning), color = Onb.Title, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
+                    Text(stringResource(R.string.onb_warning), color = Onb.Title, fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold, letterSpacing = OnbTitleTracking)
                     Spacer(Modifier.height(10.dp))
                     Text(
                         stringResource(R.string.onb_blur_warning_body),
                         color = Onb.Subtitle,
-                        fontSize = 18.sp,
+                        fontSize = 17.sp,
                         lineHeight = 23.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         letterSpacing = OnbSubtitleTracking,
                     )
                     Spacer(Modifier.height(22.dp))
@@ -526,16 +534,41 @@ internal fun BlurWarningPage(
 
 @Composable
 internal fun ProfileFields(
-    name: String, onName: (String) -> Unit, photo: Any?, onPhoto: () -> Unit, editing: Boolean = false,
+    name: String, onName: (String) -> Unit, photo: Any?, onPhoto: () -> Unit, editing: Boolean = false, setupProfile: Boolean = false,
 ) {
-    Text(stringResource(if (editing) R.string.profile_picture_label else R.string.onb_set_photo),
-        color = Onb.Title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    if (setupProfile) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                stringResource(R.string.onb_set_photo), color = Onb.Title, fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+                modifier = Modifier.clickable(onClick = onPhoto).padding(vertical = 14.dp),
+            )
+            // The empty badge and the base of the light gradient share the same surface.
+            Box(if (photo == null) Modifier.border(1.dp, Onb.Title.copy(alpha = .16f), CircleShape) else Modifier) {
+                com.mochyy.mochymusic.ui.screens.profile.EditablePhoto(photo, onPhoto)
+            }
+        }
+    } else {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            com.mochyy.mochymusic.ui.screens.profile.EditablePhoto(photo, onPhoto)
+            Text(stringResource(if (editing) R.string.profile_picture_label else R.string.onb_set_photo),
+                color = Onb.Title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f).clickable(onClick = onPhoto).padding(vertical = 14.dp))
+        }
+    }
+    Spacer(Modifier.height(20.dp))
+    Text(
+        stringResource(if (editing) R.string.profile_username_label else R.string.onb_username_prompt),
+        color = Onb.Title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+        textAlign = if (setupProfile) TextAlign.Center else TextAlign.Start,
+        modifier = if (setupProfile) Modifier.fillMaxWidth() else Modifier.padding(start = 4.dp),
+    )
     Spacer(Modifier.height(12.dp))
-    com.mochyy.mochymusic.ui.screens.profile.EditablePhoto(photo, onPhoto)
-    Spacer(Modifier.height(24.dp))
-    Text(stringResource(if (editing) R.string.profile_username_label else R.string.onb_username_prompt),
-        color = Onb.Title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-    Spacer(Modifier.height(10.dp))
-    OnbTextField(name, { onName(it.take(32)) },
-        stringResource(if (editing) R.string.profile_username_placeholder else R.string.onb_username_hint))
+    OnbTextField(
+        name, { onName(it.take(32)) },
+        stringResource(if (editing) R.string.profile_username_placeholder else R.string.onb_username_hint),
+        nameField = !setupProfile,
+        centeredName = setupProfile,
+    )
 }

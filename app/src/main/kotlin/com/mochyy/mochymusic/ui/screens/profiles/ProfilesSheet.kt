@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import androidx.compose.foundation.border
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -211,7 +213,7 @@ internal fun ProfilesSheetContent(
     ) {
         Text(
             stringResource(R.string.profiles_sheet_title),
-            color = Color.White,
+            color = Onb.Title,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 2.dp, bottom = 14.dp),
@@ -243,7 +245,7 @@ internal fun ProfilesSheetContent(
                         IconPill(R.drawable.edit, stringResource(R.string.profiles_edit_cd), enabled = busy == null) {
                             guarded(profile, AfterUnlock.Edit)
                         }
-                        IconPill(R.drawable.delete, stringResource(R.string.profiles_delete_cd), tint = OnbError, enabled = busy == null) {
+                        IconPill(R.drawable.delete, stringResource(R.string.profiles_delete_cd), tint = OpusDestructive, enabled = busy == null) {
                             openDelete(profile)
                         }
                         if (open) ExportPill(profile, enabled = busy == null)
@@ -321,18 +323,19 @@ internal fun ProfileRowFace(profile: MochyProfile, modifier: Modifier = Modifier
             .fillMaxWidth()
             .height(84.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(ProfileRowSurface),
+            .background(ProfileRowSurface)
+            .border(.85.dp, Onb.Title.copy(alpha = .11f), RoundedCornerShape(22.dp)),
     ) {
         Spacer(Modifier.width(16.dp))
         Box(contentAlignment = Alignment.Center) {
             ProfileCircle(profile, size = 50.dp, photo = photo)
-            if (busy) CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.size(22.dp))
+            if (busy) CircularProgressIndicator(color = Onb.Title, strokeWidth = 2.5.dp, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(20.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 profile.name.ifBlank { stringResource(R.string.profiles_unnamed) },
-                color = Color.White,
+                color = Onb.Title,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -394,7 +397,7 @@ private fun ProfileRow(
 
 // the small pills under a row, the design's "ed" and "dl"
 @Composable
-private fun IconPill(@DrawableRes icon: Int, label: String, tint: Color = Color.White, enabled: Boolean = true, onClick: () -> Unit) {
+private fun IconPill(@DrawableRes icon: Int, label: String, tint: Color = Onb.Title, enabled: Boolean = true, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -405,7 +408,7 @@ private fun IconPill(@DrawableRes icon: Int, label: String, tint: Color = Color.
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(width = 42.dp, height = 30.dp)
+            .size(width = 46.dp, height = 36.dp)
             .graphicsLayer {
                 alpha = if (enabled) 1f else 0.35f
                 scaleX = scale
@@ -413,6 +416,7 @@ private fun IconPill(@DrawableRes icon: Int, label: String, tint: Color = Color.
             }
             .clip(CircleShape)
             .background(ProfileLook.Pill)
+            .border(.8.dp, Onb.Title.copy(alpha = .12f), CircleShape)
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick),
     ) {
         Icon(painterResource(icon), contentDescription = label, tint = tint, modifier = Modifier.size(16.dp))
@@ -444,8 +448,8 @@ private fun ExportPill(profile: MochyProfile, enabled: Boolean) {
     }
     val working = step is TransferStep.Working
     if (working) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(width = 42.dp, height = 30.dp).clip(CircleShape).background(ProfileLook.Pill)) {
-            CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(width = 46.dp, height = 36.dp).clip(CircleShape).background(ProfileLook.Pill)) {
+            CircularProgressIndicator(color = Onb.Title, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
         }
     } else {
         IconPill(R.drawable.ios_share, stringResource(R.string.profiles_export_cd), enabled = enabled) {

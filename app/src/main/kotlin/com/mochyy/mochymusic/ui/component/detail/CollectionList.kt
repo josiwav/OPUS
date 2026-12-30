@@ -32,7 +32,7 @@ internal fun collectionActionArrangement(presentation: CollectionPresentation) =
     if (presentation == CollectionPresentation.Songs) Alignment.Start else Alignment.CenterHorizontally,
 )
 
-internal data class CollectionInk(val primary: Color) {
+internal data class CollectionInk(val primary: Color, val fade: androidx.compose.runtime.State<Float>? = null) {
     val secondary = primary.copy(alpha = 0.82f)
 }
 
@@ -53,7 +53,7 @@ internal fun CollectionList(
         else com.mochyy.mochymusic.ui.theme.LocalArtworkForeground.current
     CompositionLocalProvider(
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides foreground,
-        LocalCollectionText provides artworkScroll?.let { CollectionInk(it.foreground.value) },
+        LocalCollectionText provides artworkScroll?.let { CollectionInk(it.foreground.value, it.fade) },
     ) {
         LazyColumn(
             modifier = modifier,

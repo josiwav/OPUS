@@ -98,6 +98,8 @@ import com.mochyy.mochymusic.ui.screens.audiolab.trackOnScreen
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import androidx.compose.ui.graphics.compositeOver
+import com.mochyy.mochymusic.ui.theme.readableArtworkColor
 import com.mochyy.mochymusic.ui.theme.opusColor
 import java.util.Locale
 import kotlin.math.abs
@@ -562,7 +564,10 @@ private fun NodeDetail(
                             fontSize = 11.sp, color = fg, textAlign = TextAlign.Center,
                         )
                         if (secondary.isNotEmpty()) {
-                            Text(secondary, fontSize = 9.sp, color = OpusSecondaryForeground, textAlign = TextAlign.Center)
+                            Text(
+                                secondary, fontSize = 9.sp, textAlign = TextAlign.Center,
+                                color = readableArtworkColor(LabColors.Secondary, OpusForeground, bg.compositeOver(LabColors.Card), 4.56f),
+                            )
                         }
                     }
                 }
@@ -649,12 +654,9 @@ private fun NodeParameter(
     modifier: Modifier,
 ) {
     val shape = RoundedCornerShape(8.dp)
-    val field = Brush.verticalGradient(
-        listOf(
-            opusColor(Color(0xFF2B2B2F), Color(0xFFF6F6F8)),
-            opusColor(Color(0xFF242427), Color(0xFFEBEBF0)),
-        ),
-    )
+    val top = opusColor(Color(0xFF2B2B2F), Color(0xFFF6F6F8))
+    val bottom = opusColor(Color(0xFF242427), Color(0xFFEBEBF0))
+    val field = Brush.verticalGradient(listOf(top, bottom))
     Column(
         modifier.clip(shape).background(field).border(1.dp, SettingsAppearance.divider, shape).padding(7.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -662,7 +664,11 @@ private fun NodeParameter(
         if (horizontal) {
             LabSlider(label, valueText, value, onValueChange, range)
         } else {
-            Text(label.lowercase().replaceFirstChar { it.titlecase() }, fontSize = 10.sp, color = OpusSecondaryForeground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                label.lowercase().replaceFirstChar { it.titlecase() },
+                fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = readableArtworkColor(LabColors.Secondary, OpusForeground, opusColor(top, bottom), 4.56f),
+            )
             Text(valueText, fontSize = 12.sp, color = OpusForeground, fontWeight = FontWeight.Bold)
             val accent = EqualizerAccent
             val inactiveTrack = OpusForeground.copy(alpha = 0.16f)

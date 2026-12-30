@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -220,7 +221,7 @@ internal fun ModuleSectionTitle(title: String, subtitle: String? = null, showDon
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp,
-                letterSpacing = (-0.6).sp, color = OpusSecondaryForeground, modifier = Modifier.weight(1f),
+                letterSpacing = (-0.6).sp, color = SettingsInk, modifier = Modifier.weight(1f),
             )
             AnimatedVisibility(
                 showDone,
@@ -253,7 +254,7 @@ private fun DonePill(onClick: () -> Unit) {
 /** an empty slot drawn in dashes with a square plus in it: there's room for a module here */
 @Composable
 internal fun DashedSlot(text: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(18.dp)
     val strokeColor = SettingsAppearance.edge
     val ink = opusColor(Color(0xFFA3CAFF), Color(0xFF1856B5))
     val plate = opusColor(Color(0xFF263856), Color(0xFFE5EDFA))

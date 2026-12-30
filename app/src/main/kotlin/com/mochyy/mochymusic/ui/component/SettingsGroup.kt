@@ -2,10 +2,10 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -24,7 +24,6 @@ import com.mochyy.mochymusic.R
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -78,59 +77,20 @@ fun SettingsGroup(
     flatSubOptions: Boolean = false,
     rowVerticalPadding: Dp = 10.dp,
 ) {
-    val redesigned = LocalRedesignedSettings.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
     ) {
         title?.let {
             Text(
-                text = it,
-                style = if (redesigned) MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold) else MaterialTheme.typography.labelLarge,
-                color = if (redesigned) OpusForeground else MaterialTheme.colorScheme.primary,
-                modifier = if (redesigned) Modifier.padding(start = 4.dp, bottom = 7.dp, top = 10.dp) else Modifier.padding(bottom = 8.dp, top = 8.dp)
+                text = it.uppercase(java.util.Locale.getDefault()),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp, letterSpacing = .3.sp, fontWeight = FontWeight.SemiBold),
+                color = SettingsInk,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp, top = 26.dp)
             )
         }
 
-        when (style) {
-            SettingsGroupStyle.Classic -> ClassicItems(items)
-            SettingsGroupStyle.Grouped -> GroupedItems(items, flatSubOptions, rowVerticalPadding)
-        }
-    }
-}
-
-@Composable
-private fun ClassicItems(items: List<SettingsItem>) {
-    val redesigned = LocalRedesignedSettings.current
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(0.dp)
-    ) {
-        items.forEach { item ->
-            AnimatedVisibility(
-                visible = item.isVisible,
-                enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
-                exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
-            ) {
-
-                val shape = RoundedCornerShape(if (redesigned) 16.dp else 20.dp)
-
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp)
-                        .then(if (redesigned) Modifier.opusCardShadow(shape, opacity = 0.05f) else Modifier),
-                    shape = shape,
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
-                    ),
-                    border = if (redesigned) BorderStroke(1.dp, SettingsAppearance.edge) else null,
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    SettingsItemRow(item = item, style = SettingsGroupStyle.Classic)
-                }
-            }
-        }
+        GroupedItems(items, style, flatSubOptions, rowVerticalPadding)
     }
 }
 
@@ -152,23 +112,22 @@ private fun clusterItems(items: List<SettingsItem>): List<ItemCluster> {
 }
 
 @Composable
-private fun GroupedItems(items: List<SettingsItem>, flatSubOptions: Boolean, rowVerticalPadding: Dp) {
-    val clusters = clusterItems(items)
+private fun GroupedItems(items: List<SettingsItem>, style: SettingsGroupStyle, flatSubOptions: Boolean, rowVerticalPadding: Dp) {
+    // Classic options are independently visible. Only grouped items follow a parent.
+    val clusters = if (style == SettingsGroupStyle.Classic) items.map { ItemCluster(it) } else clusterItems(items)
     val redesigned = LocalRedesignedSettings.current
-    val flat = redesigned && flatSubOptions
-    val shape = RoundedCornerShape(if (redesigned) 18.dp else 28.dp)
+    val flat = flatSubOptions
+    val shape = SettingsAppearance.groupShape
 
     Card(
-        modifier = Modifier.fillMaxWidth()
-            .then(if (redesigned) Modifier.opusCardShadow(shape, opacity = if (flat) 0.04f else 0.05f) else Modifier),
+        modifier = Modifier.fillMaxWidth(),
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
         ),
-        border = if (redesigned) BorderStroke(1.dp, SettingsAppearance.edge) else null,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(modifier = Modifier.padding(vertical = if (redesigned) 0.dp else 6.dp)) {
+        Column {
             val firstVisible = clusters.indexOfFirst { it.parent.isVisible }
             clusters.forEachIndexed { index, cluster ->
                 AnimatedVisibility(
@@ -177,13 +136,18 @@ private fun GroupedItems(items: List<SettingsItem>, flatSubOptions: Boolean, row
                     exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
                 ) {
                     Column {
-                        if (redesigned && index > firstVisible && firstVisible >= 0) {
+                        if (index > firstVisible && firstVisible >= 0) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(start = if (cluster.parent.icon != null) 50.dp else 12.dp, end = 12.dp),
-                                color = SettingsAppearance.divider,
+                                modifier = Modifier.padding(start = if (cluster.parent.icon != null) SettingsAppearance.titleInset else SettingsAppearance.rowInset, end = SettingsAppearance.rowInset),
+                                thickness = .5.dp,
+                                color = SettingsAppearance.rule,
                             )
                         }
-                        ClusterRows(cluster, flat, rowVerticalPadding)
+                        if (style == SettingsGroupStyle.Classic) {
+                            SettingsItemRow(cluster.parent, style, rowVerticalPadding, openTracking = true)
+                        } else {
+                            ClusterRows(cluster, flat, rowVerticalPadding)
+                        }
                     }
                 }
             }
@@ -197,7 +161,7 @@ private fun ClusterRows(cluster: ItemCluster, flat: Boolean, rowVerticalPadding:
         Column {
             SettingsItemRow(cluster.parent, SettingsGroupStyle.Grouped, rowVerticalPadding, openTracking = true)
             val firstVisible = cluster.subs.indexOfFirst { it.isVisible }
-            val surface = opusColor(Color(0xFF19191B), Color(0xFFF1F1F3))
+            val surface = MaterialTheme.colorScheme.surfaceVariant
             cluster.subs.forEachIndexed { index, sub ->
                 AnimatedVisibility(
                     visible = sub.isVisible,
@@ -206,8 +170,8 @@ private fun ClusterRows(cluster: ItemCluster, flat: Boolean, rowVerticalPadding:
                 ) {
                     Column(Modifier.fillMaxWidth().background(surface)) {
                         HorizontalDivider(
-                            modifier = if (index == firstVisible) Modifier else Modifier.padding(start = 50.dp, end = 12.dp),
-                            color = SettingsAppearance.divider,
+                            modifier = if (index == firstVisible) Modifier else Modifier.padding(start = SettingsAppearance.titleInset, end = SettingsAppearance.rowInset),
+                            color = SettingsAppearance.rule,
                         )
                         SettingsItemRow(sub, SettingsGroupStyle.Grouped, rowVerticalPadding, openTracking = true)
                     }
@@ -267,8 +231,7 @@ private fun SettingsItemRow(
     verticalPadding: Dp = 10.dp,
     openTracking: Boolean = false,
 ) {
-    val redesigned = LocalRedesignedSettings.current
-    val iconColor = if (redesigned) MaterialTheme.colorScheme.onSurface else Color(0xFF1C1C1E)
+    val iconColor = if (item.destructive) OpusDestructive else MaterialTheme.colorScheme.onSurface
     val iconTint = if (item.enabled) iconColor else iconColor.copy(alpha = 0.38f)
     // app behaviour can hide the line under each title, holding the row still shows it
     val (hideDescriptions) = com.mochyy.mochymusic.utils.rememberPreference(
@@ -323,10 +286,10 @@ private fun SettingsItemRow(
                     { TopToaster.show(full, iconRes = R.drawable.podium_credits) }
                 },
             )
-            .then(if (redesigned) Modifier.heightIn(min = 54.dp) else Modifier)
+            .heightIn(min = SettingsAppearance.rowHeight)
             .padding(
-                horizontal = if (redesigned) 12.dp else 20.dp,
-                vertical = if (redesigned) verticalPadding else 14.dp,
+                horizontal = SettingsAppearance.rowInset,
+                vertical = verticalPadding,
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -334,7 +297,7 @@ private fun SettingsItemRow(
         item.icon?.let { icon ->
             Box(
                 modifier = Modifier
-                    .size(if (redesigned) 29.dp else 32.dp),
+                    .size(SettingsAppearance.iconSlot),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.showBadge) {
@@ -367,7 +330,7 @@ private fun SettingsItemRow(
                             painter = icon,
                             contentDescription = null,
                             tint = iconTint,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(22.dp)
                         )
                     } else {
                         Image(
@@ -380,7 +343,7 @@ private fun SettingsItemRow(
                 }
             }
 
-            Spacer(modifier = Modifier.width(if (redesigned) 10.dp else 16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
         }
 
         Column(
@@ -393,41 +356,36 @@ private fun SettingsItemRow(
                 MaterialTheme.typography.titleMedium
             }
             val titleColor = when {
-                !item.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                redesigned -> MaterialTheme.colorScheme.onSurface
-                style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurfaceVariant
+                !item.enabled -> SettingsInk
+                item.destructive -> OpusDestructive
                 else -> MaterialTheme.colorScheme.onSurface
             }
             ProvideTextStyle(
                 titleBaseStyle.copy(
                     color = titleColor,
-                    fontWeight = if (redesigned) FontWeight.SemiBold else titleBaseStyle.fontWeight,
-                    letterSpacing = if (openTracking) (-0.02).em else titleBaseStyle.letterSpacing,
+                    fontSize = 16.sp,
+                    lineHeight = 21.sp,
+                    fontWeight = FontWeight.Normal,
+                    letterSpacing = if (openTracking) .2.sp else titleBaseStyle.letterSpacing,
                 )
             ) {
                 item.title()
             }
 
-            val descColor = if (!item.enabled) {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            }
-
             if (item.descriptionText != null && !hideDescriptions) {
-                Spacer(modifier = Modifier.height(1.dp))
+                Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = item.descriptionText,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = descColor,
-                    maxLines = if (redesigned) 3 else 1,
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, lineHeight = 19.sp),
+                    color = SettingsInk,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
             } else if (item.descriptionText == null) {
                 item.description?.let { desc ->
                     Spacer(modifier = Modifier.height(2.dp))
                     ProvideTextStyle(
-                        MaterialTheme.typography.labelMedium.copy(color = descColor)
+                        MaterialTheme.typography.labelMedium.copy(color = SettingsInk)
                     ) {
 
                         desc()
@@ -453,6 +411,7 @@ data class SettingsItem(
     val detail: String? = null,
     val trailingContent: (@Composable () -> Unit)? = null,
     val showBadge: Boolean = false,
+    val destructive: Boolean = false,
     val isHighlighted: Boolean = false,
     val tintIcon: Boolean = true,
     val iconShape: Shape? = null,

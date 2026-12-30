@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -36,11 +37,11 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>, rowVerti
     if (items.isEmpty()) return
     if (title != null) {
         Text(
-            text = title,
+            text = title.uppercase(java.util.Locale.getDefault()),
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            color = OpusSecondaryForeground,
+            fontSize = 11.sp,
+            color = SettingsInk,
             modifier = Modifier.padding(bottom = 8.dp, start = 4.dp),
         )
     }
@@ -50,7 +51,7 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>, rowVerti
         flatSubOptions = rowVerticalPadding != null,
         rowVerticalPadding = rowVerticalPadding ?: 10.dp,
     )
-    Spacer(Modifier.height(18.dp))
+    Spacer(Modifier.height(26.dp))
 }
 
 internal fun List<SettingsItem>.matching(query: String): List<SettingsItem> {
@@ -71,13 +72,13 @@ internal fun ValueTitle(title: String, value: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(title)
+        Text(title, modifier = Modifier.weight(1f).padding(end = 10.dp))
         Text(
             text = value,
             fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
-            color = OpusSecondaryForeground,
+            fontWeight = FontWeight.Normal,
+            fontSize = 16.sp,
+            color = SettingsInk,
         )
     }
 }

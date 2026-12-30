@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.ui.component.rememberDeviceTilt
 import androidx.compose.foundation.Canvas
@@ -67,8 +68,8 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
         currentOnFinished()
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().setupSky()) {
-        val cardWidth = min(maxWidth.value * 0.86f, 420f).dp
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().setupSky().safeDrawingPadding()) {
+        val cardWidth = minOf(maxWidth.value * 0.90f, maxHeight.value * .85f, 420f).dp
 
         // a faint wave out from the tick as it lands
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -84,12 +85,12 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
         }
 
         Column(
-            modifier = Modifier.align(Alignment.Center).padding(bottom = 42.dp),
+            modifier = Modifier.align(Alignment.Center).padding(bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
                 modifier = Modifier
-                    .size(68.dp)
+                    .size(76.dp)
                     .graphicsLayer {
                         val s = easeOutBack((time / 0.5f).coerceIn(0f, 1f))
                         scaleX = s
@@ -99,17 +100,17 @@ internal fun DoneStep(card: CardInfo, onFinished: () -> Unit) {
                     .background(Onb.Badge),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = Color(0xFF1C1C1C), modifier = Modifier.size(34.dp))
+                Icon(painterResource(R.drawable.podium_check), contentDescription = null, tint = Onb.Title, modifier = Modifier.size(34.dp))
             }
             Spacer(Modifier.height(18.dp))
             Text(
                 stringResource(R.string.onb_all_good),
                 color = Onb.Title,
-                fontSize = 20.sp,
+                fontSize = 30.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.graphicsLayer { alpha = ((time - 0.2f) / 0.4f).coerceIn(0f, 1f) },
             )
-            Spacer(Modifier.height(36.dp))
+            Spacer(Modifier.height(if (this@BoxWithConstraints.maxHeight < 480.dp) 14.dp else 30.dp))
             ProfileIdCard(
                 username = card.username,
                 photo = card.photo,
