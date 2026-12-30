@@ -3,7 +3,13 @@ package com.mochyy.mochymusic.ui.screens.setup
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Text
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButton
+import com.mochyy.mochymusic.importer.PlaylistFileFormat
+import com.mochyy.mochymusic.ui.component.LocalMenuState
+import com.mochyy.mochymusic.ui.component.TopToaster
 import com.mochyy.mochymusic.ui.screens.library.LibraryImportProviders
+import com.mochyy.mochymusic.ui.screens.library.showPlaylistFileSheet
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.LinkImportPage
+import com.mochyy.mochymusic.viewmodels.ImportSyncViewModel
 import com.mochyy.mochymusic.ui.screens.settings.AppLanguagePicker
 import com.mochyy.mochymusic.i18n.activityOrNull
 import com.mochyy.mochymusic.i18n.SetupLanguageConfirmedKey
@@ -97,7 +103,7 @@ import kotlinx.coroutines.launch
 
 internal enum class Step {
     Language, Welcome, BeforeThat,
-    ImportAsk, Providers, ProviderSetup, WhatToSync, SyncOptions,
+    ImportAsk, Providers, PlaylistLink, ProviderSetup, WhatToSync, SyncOptions,
     WelcomeBack, Restoring,
     Google, CreateProfile, Profile, BlurWarning,
     TutorialEditor, TutorialGestures, TutorialMenu,
@@ -222,6 +228,10 @@ fun SetupWizardScreen(
         go(from.afterProfileOrImport(OpusPresentationVisibility.BlurWarning && vm.blur?.verdict == BlurCapability.Verdict.Laggy))
     }
 
+    val fileSheet = LocalMenuState.current
+    val linkVm: ImportSyncViewModel = hiltViewModel(key = "setup-playlist-link")
+    var playlistLink by rememberSaveable { mutableStateOf("") }
+
     // ---- a playlist .csv, from tunemymusic and the like ----
     var importError by remember { mutableStateOf<String?>(null) }
     fun importCsv(uri: Uri, from: Step) {
@@ -321,6 +331,7 @@ fun SetupWizardScreen(
         if (history.size <= 1 || step == null || step in AutoSteps) return
         forward = false
         val leaving = history.removeAt(history.lastIndex)
+        if (leaving == Step.PlaylistLink) linkVm.dismissPending()
         // leaving the sign-in or its playlists returns to choosing a provider, signed out of this one
         if (leaving == Step.ProviderSetup || leaving == Step.WhatToSync) {
             closeBrowser()
@@ -537,17 +548,52 @@ fun SetupWizardScreen(
                             )
 
                             Step.Providers -> LibraryImportProviders(
+                                setup = true,
                                 onPick = { service ->
                                     vm.startProvider(service)
                                     go(Step.ProviderSetup)
                                 },
-                                onFile = {
+                                onPasteLink = {
                                     importError = null
-                                    csvPicker.launch(CsvTypes)
+                                    go(Step.PlaylistLink)
+                                },
+                                onFile = { format ->
+                                    importError = null
+                                    when (format) {
+                                        // Preserve the multi-playlist CSV and backup importer.
+                                        PlaylistFileFormat.CSV -> csvPicker.launch(CsvTypes)
+                                        PlaylistFileFormat.M3U -> fileSheet.showPlaylistFileSheet(format) {
+                                            advanceFrom(Step.Providers)
+                                        }
+                                    }
                                 },
                                 error = importError,
                                 onBack = ::back,
                             )
+
+                            Step.PlaylistLink -> {
+                                val pending by linkVm.pending.collectAsState()
+                                LinkImportPage(
+                                    link = playlistLink,
+                                    onLinkChange = { changed ->
+                                        playlistLink = changed
+                                        linkVm.dismissPending()
+                                    },
+                                    pending = pending,
+                                    onRead = { linkVm.loadLink(playlistLink.trim()) },
+                                    onImport = { parsed ->
+                                        if (history.lastOrNull() == Step.PlaylistLink) {
+                                            if (linkVm.startImport(parsed, mirrorToYouTube = false)) {
+                                                history.removeAt(history.lastIndex)
+                                                advanceFrom(Step.Providers)
+                                            } else {
+                                                TopToaster.show(context.getString(R.string.lib_import_still_running), iconRes = R.drawable.podium_library)
+                                            }
+                                        }
+                                    },
+                                    onBack = ::back,
+                                )
+                            }
 
                             Step.WelcomeBack -> WelcomeBackPage(
                                 waiting = cloud.waiting,

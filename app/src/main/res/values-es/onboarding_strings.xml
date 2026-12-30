@@ -114,7 +114,7 @@
     <!-- perfil -->
     <string name="onb_profile_title">¡Creemos tu perfil!</string>
     <string name="onb_never_store">¡OPUS nunca almacenará tus datos en línea!</string>
-    <string name="onb_username_prompt">¿cuál es tu nombre de usuario?</string>
+    <string name="onb_username_prompt">Escribe tu apodo</string>
     <string name="onb_username_hint">usuario</string>
     <string name="onb_set_photo">¡Elige una foto de perfil aquí!</string>
     <string name="onb_profile_picture">Foto de perfil</string>

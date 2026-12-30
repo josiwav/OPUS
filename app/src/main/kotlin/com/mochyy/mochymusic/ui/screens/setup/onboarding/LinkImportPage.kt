@@ -59,6 +59,7 @@ internal fun LinkImportPage(
     val recognised = remember(link) { LinkImporter.detect(link) != null }
 
     OnboardingPage(
+        sky = Onb.Refined,
         badge = { PageBadge(painterResource(R.drawable.link)) },
         title = stringResource(R.string.onb_link_title),
         subtitle = stringResource(R.string.onb_link_subtitle),
@@ -73,7 +74,7 @@ internal fun LinkImportPage(
                     onClick = onRead,
                 )
             }
-            OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Secondary)
+            OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Back)
         },
     ) {
         LinkField(link = link, onLinkChange = onLinkChange, onDone = { if (recognised && !reading && ready == null) onRead() })

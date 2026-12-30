@@ -4,6 +4,7 @@ import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButton
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbError
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.setupSky
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbTitleTracking
@@ -65,7 +66,8 @@ internal val LibraryImportSurface: Color
 internal fun LibraryImportProviders(
     onPick: (AccountService) -> Unit,
     onBack: () -> Unit,
-    onPasteLink: (() -> Unit)? = null,
+    onPasteLink: () -> Unit,
+    setup: Boolean = false,
     error: String? = null,
     onFile: (PlaylistFileFormat) -> Unit,
 ) {
@@ -75,12 +77,11 @@ internal fun LibraryImportProviders(
         AccountService.YOUTUBE_MUSIC to R.string.onb_provider_youtube_desc,
         AccountService.TIDAL to R.string.onb_provider_tidal_desc,
     )
-    // Setup only supports CSV. Library retains links and every supported file format.
-    val formats = if (onPasteLink == null) listOf(PlaylistFileFormat.CSV) else PlaylistFileFormat.entries
     val surface = Modifier.fillMaxSize().setupSky()
-    Box(if (onPasteLink == null) surface.statusBarsPadding() else surface, contentAlignment = Alignment.TopCenter) {
+    Box(if (setup) surface.statusBarsPadding() else surface, contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 520.dp).fillMaxSize().padding(horizontal = 20.dp)) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    val columns = if (maxWidth < 320.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f) 1 else 2
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState())
                         .padding(top = 28.dp, bottom = 16.dp),
@@ -101,31 +102,58 @@ internal fun LibraryImportProviders(
                         letterSpacing = OnbTitleTracking,
                     )
                     Spacer(Modifier.height(6.dp))
-                    Column(Modifier.fillMaxWidth().clip(SettingsAppearance.groupShape).background(SettingsAppearance.card)) {
-                        providers.forEachIndexed { index, (service, description) ->
-                            if (index > 0) Box(Modifier.fillMaxWidth().padding(start = 72.dp).height(.5.dp).background(SettingsAppearance.rule))
-                            Row(
-                                Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(service) }
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                ProviderSquircle(service, size = 42.dp)
-                                Column(Modifier.weight(1f)) {
-                                    ImportProviderLabel(service.label, stringResource(description))
+                    if (setup) {
+                        providers.chunked(columns).forEach { pair ->
+                            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                pair.forEach { (service, description) ->
+                                    Column(
+                                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 140.dp)
+                                            .providerCard { onPick(service) }.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(7.dp),
+                                    ) {
+                                        ProviderSquircle(service, size = 42.dp)
+                                        ImportProviderLabel(service.label, stringResource(description))
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Column(Modifier.fillMaxWidth().clip(SettingsAppearance.groupShape).background(SettingsAppearance.card)) {
+                            providers.forEachIndexed { index, (service, description) ->
+                                if (index > 0) Box(Modifier.fillMaxWidth().padding(start = 72.dp).height(.5.dp).background(SettingsAppearance.rule))
+                                Row(
+                                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(service) }
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    ProviderSquircle(service, size = 42.dp)
+                                    Column(Modifier.weight(1f)) {
+                                        ImportProviderLabel(service.label, stringResource(description))
+                                    }
                                 }
                             }
                         }
                     }
                     if (error != null) Text(error, color = OnbError, fontSize = 13.sp)
-                    if (onPasteLink != null) Text(
+                    if (setup) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            HorizontalDivider(Modifier.weight(1f), color = LibraryCardBorder)
+                            Text(stringResource(R.string.onb_or), color = SettingsInk, fontWeight = FontWeight.SemiBold)
+                            HorizontalDivider(Modifier.weight(1f), color = LibraryCardBorder)
+                        }
+                    } else Text(
                         text = stringResource(R.string.module_items_add),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = OpusForeground,
                         modifier = Modifier.padding(start = 2.dp, top = 6.dp),
                     )
-                    if (onPasteLink != null) Row(
+                    Row(
                         modifier = Modifier.fillMaxWidth().providerCard(onPasteLink).padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -145,7 +173,7 @@ internal fun LibraryImportProviders(
                         )
                     }
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        formats.forEach { format ->
+                        PlaylistFileFormat.entries.forEach { format ->
                             Row(
                                 modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 50.dp).providerCard { onFile(format) }
                                     .padding(horizontal = 8.dp, vertical = 13.dp),
@@ -165,14 +193,22 @@ internal fun LibraryImportProviders(
                 }
             }
             HorizontalDivider(color = LibraryCardBorder)
-            val footerShape = RoundedCornerShape(50)
-            Box(
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 10.dp)
-                    .clip(footerShape).background(Onb.ButtonSecondary)
-                    .clickable(onClick = onBack).heightIn(min = 56.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(stringResource(R.string.cd_back), color = OpusForeground, fontWeight = FontWeight.SemiBold)
+            if (setup) {
+                OnbButton(
+                    stringResource(R.string.cd_back),
+                    onClick = onBack,
+                    modifier = Modifier.navigationBarsPadding().padding(vertical = 10.dp),
+                )
+            } else {
+                val footerShape = RoundedCornerShape(50)
+                Box(
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 10.dp)
+                        .clip(footerShape).background(Onb.ButtonSecondary)
+                        .clickable(onClick = onBack).heightIn(min = 56.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(stringResource(R.string.cd_back), color = OpusForeground, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }

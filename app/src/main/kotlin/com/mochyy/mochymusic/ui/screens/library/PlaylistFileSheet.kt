@@ -49,15 +49,22 @@ private sealed interface FileImportState {
 internal val PlaylistFileFormat.buttonText: Int
     get() = if (this == PlaylistFileFormat.CSV) R.string.opus_import_csv else R.string.opus_import_m3u
 
-internal fun PopupSheetState.showPlaylistFileSheet(format: PlaylistFileFormat) {
+internal fun PopupSheetState.showPlaylistFileSheet(format: PlaylistFileFormat, onImported: () -> Unit = {}) {
     var handle: PopupSheetHandle? = null
     handle = showWithHandle {
-        PlaylistFileSheet(format, onClose = { handle?.dismiss() }, onLocked = { handle?.setLocked(it) })
+        PlaylistFileSheet(
+            format,
+            onClose = { imported ->
+                handle?.dismiss()
+                if (imported) onImported()
+            },
+            onLocked = { handle?.setLocked(it) },
+        )
     }
 }
 
 @Composable
-private fun PlaylistFileSheet(format: PlaylistFileFormat, onClose: () -> Unit, onLocked: (Boolean) -> Unit) {
+private fun PlaylistFileSheet(format: PlaylistFileFormat, onClose: (Boolean) -> Unit, onLocked: (Boolean) -> Unit) {
     val context = LocalContext.current.applicationContext
     val database = LocalDatabase.current
     val importer = remember(context, database) { PlaylistFileImport(context, database) }
@@ -158,7 +165,7 @@ private fun PlaylistFileSheet(format: PlaylistFileFormat, onClose: () -> Unit, o
         }
         SheetPillButton(
             stringResource(if (state is FileImportState.Finished) R.string.done else R.string.cancel),
-            onClick = onClose,
+            onClick = { onClose(((state as? FileImportState.Finished)?.added ?: 0) > 0) },
             enabled = !saving,
         )
     }

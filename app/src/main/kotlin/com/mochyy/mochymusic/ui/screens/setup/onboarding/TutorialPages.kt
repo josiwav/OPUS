@@ -195,13 +195,11 @@ private fun NextButton(enabled: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(ButtonSize)
-            // sunk back like every button that can't be pressed yet
-            .graphicsLayer { alpha = if (enabled) 1f else 0.25f }
             .clip(CircleShape)
-            .background(Onb.ButtonSecondary)
+            .background(navigationFill(enabled))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = enabled, onClick = onClick),
     ) {
-        Icon(painterResource(R.drawable.podium_chevron_right), contentDescription = stringResource(R.string.onb_next), tint = Onb.Title, modifier = Modifier.size(26.dp))
+        Icon(painterResource(R.drawable.podium_chevron_right), contentDescription = stringResource(R.string.onb_next), tint = navigationInk(enabled), modifier = Modifier.size(26.dp))
     }
 }
 

@@ -172,7 +172,7 @@ internal fun ProviderSetupPage(
                 is AccountImportState.Loading, is AccountImportState.Choosing -> Unit
                 else -> if (!browserOpen) OnbButton(stringResource(R.string.onb_open_sign_in), onClick = onOpenBrowser)
             }
-            OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Secondary)
+            OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Back)
         },
     ) {
         when (state) {
@@ -223,10 +223,11 @@ internal fun WhatToSyncPage(
                         service == AccountService.YOUTUBE_MUSIC -> stringResource(R.string.onb_next)
                         else -> stringResource(R.string.onb_import_count, selectedCount)
                     },
+                    style = if (service == AccountService.YOUTUBE_MUSIC) OnbButtonStyle.Next else OnbButtonStyle.Primary,
                     enabled = selectedCount > 0,
                     onClick = onConfirm,
                 )
-                OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Secondary)
+                OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Back)
             }
         },
     ) {
@@ -372,7 +373,7 @@ internal fun SyncOptionsPage(
             } else {
                 OnbButton(stringResource(R.string.onb_import_and_sync), onClick = onSync)
                 OnbButton(stringResource(R.string.onb_just_import), onClick = onJustImport, style = OnbButtonStyle.Secondary)
-                OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Secondary)
+                OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Back)
             }
         },
     ) {
@@ -417,7 +418,7 @@ internal fun ProfilePage(
 ) {
     OnboardingPage(
         sky = true,
-        badge = { com.mochyy.mochymusic.ui.screens.profile.EditablePhoto(photo, onPhotoClick) },
+        badge = null,
         title = stringResource(R.string.onb_profile_title),
         footer = {
             Text(
@@ -427,10 +428,10 @@ internal fun ProfilePage(
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(start = 4.dp),
             )
-            OnbButton(stringResource(R.string.onb_next), onClick = onNext, enabled = username.isNotBlank())
+            OnbButton(stringResource(R.string.onb_next), onClick = onNext, enabled = username.isNotBlank(), style = OnbButtonStyle.Next)
         },
     ) {
-        ProfileFields(username, onUsernameChange, photo, onPhotoClick, photoInHeader = true)
+        ProfileFields(username, onUsernameChange, photo, onPhotoClick, setupProfile = true)
     }
 }
 
@@ -533,12 +534,17 @@ internal fun BlurWarningPage(
 
 @Composable
 internal fun ProfileFields(
-    name: String, onName: (String) -> Unit, photo: Any?, onPhoto: () -> Unit, editing: Boolean = false, photoInHeader: Boolean = false,
+    name: String, onName: (String) -> Unit, photo: Any?, onPhoto: () -> Unit, editing: Boolean = false, setupProfile: Boolean = false,
 ) {
-    if (photoInHeader) {
-        Text(stringResource(R.string.onb_set_photo), color = Onb.Title, fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.clickable(onClick = onPhoto).padding(vertical = 14.dp))
+    if (setupProfile) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                stringResource(R.string.onb_set_photo), color = Onb.Title, fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+                modifier = Modifier.clickable(onClick = onPhoto).padding(vertical = 14.dp),
+            )
+            com.mochyy.mochymusic.ui.screens.profile.EditablePhoto(photo, onPhoto)
+        }
     } else {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -549,9 +555,17 @@ internal fun ProfileFields(
         }
     }
     Spacer(Modifier.height(20.dp))
-    Text(stringResource(if (editing) R.string.profile_username_label else R.string.onb_username_prompt),
-        color = Onb.Title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp))
+    Text(
+        stringResource(if (editing) R.string.profile_username_label else R.string.onb_username_prompt),
+        color = Onb.Title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+        textAlign = if (setupProfile) TextAlign.Center else TextAlign.Start,
+        modifier = if (setupProfile) Modifier.fillMaxWidth() else Modifier.padding(start = 4.dp),
+    )
     Spacer(Modifier.height(12.dp))
-    OnbTextField(name, { onName(it.take(32)) },
-        stringResource(if (editing) R.string.profile_username_placeholder else R.string.onb_username_hint), nameField = true)
+    OnbTextField(
+        name, { onName(it.take(32)) },
+        stringResource(if (editing) R.string.profile_username_placeholder else R.string.onb_username_hint),
+        nameField = !setupProfile,
+        centeredName = setupProfile,
+    )
 }

@@ -82,7 +82,7 @@ internal fun WelcomeBackPage(
         },
         title = stringResource(R.string.onb_welcome_back_title),
         subtitle = stringResource(R.string.onb_welcome_back_subtitle),
-        footer = { OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Secondary) },
+        footer = { OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Back) },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OnboardingClouds.forEachIndexed { index, kind ->

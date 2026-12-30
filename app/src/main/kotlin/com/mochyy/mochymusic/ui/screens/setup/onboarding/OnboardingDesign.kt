@@ -68,6 +68,8 @@ import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
+// Shared import pages can draw the sky inside Library without entering the setup wizard.
+private val LocalSetupNavigation = androidx.compose.runtime.compositionLocalOf { false }
 private val LocalSetupStyle = androidx.compose.runtime.compositionLocalOf { false }
 
 @Composable
@@ -79,7 +81,7 @@ internal fun SetupAppearance(active: Boolean = true, content: @Composable () -> 
         dark -> com.mochyy.mochymusic.ui.theme.DarkOpusScheme
         else -> com.mochyy.mochymusic.ui.theme.LightOpusScheme
     }
-    androidx.compose.runtime.CompositionLocalProvider(LocalSetupStyle provides active) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalSetupStyle provides active, LocalSetupNavigation provides active) {
         com.mochyy.mochymusic.ui.theme.ProvideOpusColors(scheme, dark, content)
     }
 }
@@ -149,7 +151,7 @@ internal fun Modifier.setupSky(): Modifier {
 
 @Composable
 internal fun OnboardingPage(
-    badge: @Composable () -> Unit,
+    badge: (@Composable () -> Unit)?,
     title: String,
     subtitle: String? = null,
     modifier: Modifier = Modifier,
@@ -191,8 +193,10 @@ internal fun OnboardingPage(
                         Modifier.fillMaxWidth().padding(bottom = if (hero && !compact) 30.dp else 18.dp),
                         horizontalAlignment = if (centerTitle) Alignment.CenterHorizontally else Alignment.Start,
                     ) {
-                        badge()
-                        Spacer(Modifier.height(if (compact || !scrollable) 12.dp else 24.dp))
+                        if (badge != null) {
+                            badge()
+                            Spacer(Modifier.height(if (compact || !scrollable) 12.dp else 24.dp))
+                        }
                         Text(
                             text = title, color = Onb.Title,
                             fontSize = if (compact || !scrollable) 30.sp else 40.sp,
@@ -247,7 +251,15 @@ internal fun PageBadge(icon: Painter, size: Dp = 60.dp) {
     }
 }
 
-internal enum class OnbButtonStyle { Primary, Secondary }
+internal enum class OnbButtonStyle { Primary, Secondary, Back, Next }
+
+@Composable
+internal fun navigationFill(enabled: Boolean): Color =
+    if (enabled) Onb.Action else Onb.Action.copy(alpha = .24f).compositeOver(Onb.Page)
+
+@Composable
+internal fun navigationInk(enabled: Boolean): Color =
+    if (enabled) Color.Black else readableArtworkColor(Onb.Action, Onb.Title, navigationFill(false), 4.56f)
 
 /** the pill buttons, pressing dips the pill like the app's other buttons */
 @Composable
@@ -260,9 +272,11 @@ internal fun OnbButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val refined = Onb.Refined
+    val navigation = LocalSetupNavigation.current && (style == OnbButtonStyle.Back || style == OnbButtonStyle.Next)
     val fill = when {
+        navigation -> navigationFill(enabled)
         !enabled -> Onb.Title.copy(alpha = 0.08f)
-        style == OnbButtonStyle.Primary -> Onb.ButtonPrimary
+        style == OnbButtonStyle.Primary || style == OnbButtonStyle.Next -> Onb.ButtonPrimary
         else -> Onb.ButtonSecondary
     }
     val pressed by interaction.collectIsPressedAsState()
@@ -284,8 +298,9 @@ internal fun OnbButton(
         Text(
             text = text,
             color = when {
+                navigation -> navigationInk(enabled)
                 !enabled -> readableArtworkColor(Onb.Faint, Onb.Title, fill.compositeOver(Onb.Page), 4.56f)
-                style == OnbButtonStyle.Primary -> MaterialTheme.colorScheme.onPrimary
+                style == OnbButtonStyle.Primary || style == OnbButtonStyle.Next -> MaterialTheme.colorScheme.onPrimary
                 else -> Onb.Title
             },
             fontSize = if (refined) 17.sp else 15.sp,
@@ -309,12 +324,24 @@ internal fun OnbTextField(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     nameField: Boolean = false,
+    centeredName: Boolean = false,
 ) {
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        textStyle = TextStyle(color = OpusForeground, fontFamily = InterFontFamily, fontSize = if (nameField) 26.sp else 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = if (nameField) (-.6).sp else 0.sp),
+        textStyle = TextStyle(
+            color = OpusForeground,
+            fontFamily = InterFontFamily,
+            fontSize = when {
+                centeredName -> 18.sp
+                nameField -> 26.sp
+                else -> 16.sp
+            },
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = if (nameField) (-.6).sp else 0.sp,
+            textAlign = if (centeredName) TextAlign.Center else TextAlign.Unspecified,
+        ),
         cursorBrush = SolidColor(ReadableAccent),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
         keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
@@ -330,8 +357,16 @@ internal fun OnbTextField(
                     .heightIn(min = if (nameField) 64.dp else 52.dp),
             ) {
                 leading?.invoke()
-                Box(modifier = Modifier.weight(1f).padding(vertical = 14.dp)) {
-                    if (value.isEmpty()) Text(placeholder, color = Onb.Faint, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Box(
+                    modifier = Modifier.weight(1f).padding(vertical = if (centeredName) 8.dp else 14.dp),
+                    contentAlignment = if (centeredName) Alignment.Center else Alignment.TopStart,
+                    propagateMinConstraints = centeredName,
+                ) {
+                    if (value.isEmpty()) Text(
+                        placeholder, color = Onb.Faint, fontSize = 16.sp, maxLines = 1,
+                        textAlign = if (centeredName) TextAlign.Center else TextAlign.Unspecified,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     inner()
                 }
                 trailing?.invoke()
