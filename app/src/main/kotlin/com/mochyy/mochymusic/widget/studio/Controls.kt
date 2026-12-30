@@ -67,7 +67,11 @@ private fun Target.command(context: Context, f: Frame): PendingIntent {
 }
 
 /** Fit-center is also used by the ImageView. The unused margins never trigger transport commands. */
-internal fun Drawing.remote(ctx: Context, d: Design, f: Frame, options: Bundle, previous: android.graphics.Bitmap? = null): RemoteViews {
+internal fun Drawing.remote(
+    ctx: Context, d: Design, f: Frame, options: Bundle,
+    previous: android.graphics.Bitmap? = null,
+    cachedCommands: MutableMap<Pair<Action, Int>, PendingIntent>? = null,
+): RemoteViews {
     val density = ctx.resources.displayMetrics.density
     fun size(key: String, fallback: Int) = (options.getInt(key).takeIf { it>0 } ?: fallback)*density
     val width = size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, if (d.ratio>1.5) 250 else 125)
@@ -76,7 +80,11 @@ internal fun Drawing.remote(ctx: Context, d: Design, f: Frame, options: Bundle, 
     val short = size(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,(height/density).roundToInt())
     val open = PendingIntent.getActivity(ctx,0,Intent(ctx,MainActivity::class.java)
         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE)
-    val commands = targets.map { it.command(ctx,f) }
+    val commands = targets.map { target ->
+        // The queue index is mutable. Never reuse a track command across queue changes.
+        if (cachedCommands == null || target.action == Action.TRACK) target.command(ctx,f)
+        else cachedCommands.getOrPut(target.action to target.value) { target.command(ctx,f) }
+    }
     val motion = Motion(ctx,d,f)
     fun layout(w: Float, h: Float): RemoteViews {
         val scale = min(w/d.w,h/d.h)

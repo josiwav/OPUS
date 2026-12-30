@@ -1,6 +1,8 @@
 package com.mochyy.mochymusic.widget.studio
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.os.Bundle
 import android.content.*
 import android.database.ContentObserver
 import android.graphics.Bitmap
@@ -270,13 +272,41 @@ internal object WidgetHub {
         }
     }
 
-    private data class Posted(val frame: Frame, val revision: Int, val preview: Bitmap)
-    private val posted = mutableMapOf<Int,Posted>()
+    private data class Posted(
+        val frame: Frame,
+        val revision: Int,
+        val preview: Bitmap,
+        val options: Bundle,
+        val commands: MutableMap<Pair<Action, Int>, PendingIntent>?,
+    )
+
+    // A slow host must not put a timed cue behind a full round of progress updates.
+    // Each consumer owns its last posted state. Only immutable frame snapshots cross lanes.
+    private fun deliveries() = Channel<Update>(Channel.CONFLATED).also { pending ->
+        scope.launch(Dispatchers.Default) {
+            val posted = mutableMapOf<Int,Posted>()
+            for (u in pending) try {
+                deliver(u,posted)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.w(e,"Widget delivery failed")
+            }
+        }
+    }
+    private val folderUpdates = deliveries()
+    private val recordUpdates = deliveries()
+    private val otherUpdates = deliveries()
+
     private var fontsLoaded = false
 
-    private suspend fun deliver(u: Update, f: Frame) {
+    private fun deliver(u: Update, posted: MutableMap<Int,Posted>) {
         if (u.revision != revision) return
-        current.value = f
+        if (u.ids.isEmpty()) {
+            posted.clear()
+            return
+        }
+        val f = u.frame
         val ctx = u.ctx
         val mgr = AppWidgetManager.getInstance(ctx)
         val dm = ctx.resources.displayMetrics
@@ -288,7 +318,11 @@ internal object WidgetHub {
                 val last = posted[id]?.takeIf { it.revision == u.revision }
                 val old = last?.frame
                 if (old == faceState) continue
-                val options = mgr.getAppWidgetOptions(id)
+                // Placement or option changes invalidate the revision in discover().
+                val options = last?.options ?: mgr.getAppWidgetOptions(id)
+                val commands = if (design == Design.W02 || design == Design.W09) {
+                    last?.commands?.takeIf { old?.song?.id == faceState.song?.id } ?: mutableMapOf()
+                } else null
                 val dp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
                 // Leave room in the launcher's bitmap budget for one fade and a small rotating disc.
                 val limit = min(700,sqrt(dm.widthPixels.toDouble()*dm.heightPixels*design.ratio*.55).toInt())
@@ -304,11 +338,11 @@ internal object WidgetHub {
                         setContentDescription(R.id.studio_face,faceState.accessibleLabel(design))
                     })
                 } else {
-                    mgr.updateAppWidget(id,face.remote(ctx,design,faceState,options,if (fade) last?.preview else null))
+                    mgr.updateAppWidget(id,face.remote(ctx,design,faceState,options,if (fade) last.preview else null,commands))
                 }
                 val small = min(width,300)
                 posted[id] = Posted(faceState,u.revision,Bitmap.createScaledBitmap(face.bitmap,small,
-                    (small/design.ratio).roundToInt(),true))
+                    (small/design.ratio).roundToInt(),true),options,commands)
             } catch (e: RuntimeException) {
                 Timber.w(e,"Could not update %s / %d",design,id)
             }
@@ -344,7 +378,13 @@ internal object WidgetHub {
                 )
                 fun withImages() = f.copy(song=f.song?.let { it.copy(cover=artwork[it.url]) },
                     queue=f.queue.map { it.copy(cover=artwork[it.url]) })
-                deliver(u,withImages())
+                if (u.revision != revision) continue
+                val ready = withImages()
+                current.value = ready
+                // An empty update also releases previews and pending intents after removal.
+                folderUpdates.trySend(u.copy(frame=ready,ids=u.ids.filterKeys { it == Design.W02 }))
+                recordUpdates.trySend(u.copy(frame=ready,ids=u.ids.filterKeys { it == Design.W09 }))
+                otherUpdates.trySend(u.copy(frame=ready,ids=u.ids - Design.W02 - Design.W09))
             } catch (e: Exception) {
                 Timber.w(e,"Widget update failed")
             }
