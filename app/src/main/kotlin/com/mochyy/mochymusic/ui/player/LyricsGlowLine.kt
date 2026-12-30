@@ -192,6 +192,12 @@ internal fun lyricsLineInsets(alignment: LyricsAlignment): LyricsLineInsets {
 
 private const val ActiveUnsungAlpha = 0.58f
 
+internal fun activeUnsungAlpha(darkTheme: Boolean, tinted: Boolean) = when {
+    !darkTheme -> 0.69f
+    tinted -> TintedUnsungAlpha
+    else -> ActiveUnsungAlpha
+}
+
 // with tinted lyrics the words still to come are only a faint white in the plain copy; the soft-lit copy under them gives them the background's colour
 private const val TintedUnsungAlpha = 0.22f
 
@@ -303,11 +309,7 @@ fun LyricsGlowLine(
         spec = tween(durationMillis = 600),
     )
     val textColor = remember(lineColor) { ColorProducer { lineColor.value } }
-    val unsungAlpha = when {
-        !darkTheme -> 0.69f
-        blend != null -> TintedUnsungAlpha
-        else -> ActiveUnsungAlpha
-    }
+    val unsungAlpha = activeUnsungAlpha(darkTheme, blend != null)
     val unsungColor = remember(lineColor, unsungAlpha) { ColorProducer { lineColor.value.copy(alpha = unsungAlpha) } }
     val readingColor = remember(lineColor) { ColorProducer { lineColor.value.copy(alpha = 0.4f) } }
     val subLineColor = remember(lineColor) { ColorProducer { lineColor.value.copy(alpha = 0.6f) } }

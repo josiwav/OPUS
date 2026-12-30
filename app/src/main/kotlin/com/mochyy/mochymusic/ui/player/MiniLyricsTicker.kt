@@ -80,7 +80,7 @@ import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.utils.AppMotion
 
 private val TickerFontSize = 17.sp
-private val TickerLineHeight = 22.sp
+internal val TickerLineHeight = 22.sp
 
 /** The letter motion is sized for 32sp lines; scaled down to match. */
 private const val TickerMotionScale = 17f / 32f
@@ -482,7 +482,7 @@ private fun UpcomingLine(text: String, alpha: Float, blur: Dp) {
 }
 
 @Composable
-private fun TickerLine(
+internal fun TickerLine(
     entry: LyricsEntry,
     dim: Boolean,
     lineEndMs: Long,
@@ -490,11 +490,18 @@ private fun TickerLine(
     motionStyle: LyricsMotionStyle,
     waveEnabled: Boolean,
     highBloom: Boolean,
-    morph: CardMorphState,
+    morph: CardMorphState?,
 ) {
+    // The immersive player shares this single-line viewport without the card-to-page animation.
+    val immersive = morph == null
+    val weight = if (immersive) LyricsSungWeight else FontWeight.Bold
+    val waitingAlpha = if (immersive) activeUnsungAlpha(
+        com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current, tinted = false,
+    ) else UnsungAlpha
     // the romanisation as the line when that's set, with its own timed pieces, so the sweep runs over it the same way
     val line = rememberShownLyric(entry).entry
-    val parts = remember(line.text, line.words) { splitBackingVocal(line.text, line.words) }
+    val pieces = if (immersive) line.syllables ?: line.words else line.words
+    val parts = remember(line.text, pieces) { splitBackingVocal(line.text, pieces) }
     val text = parts.lead.ifBlank { line.text }
     val words = parts.leadWords
     val lyricInk = OpusForeground
@@ -540,7 +547,7 @@ private fun TickerLine(
                     settled = true
                 }
                 if (value != scroll.floatValue) scroll.floatValue = value
-                morph.cardLyricScroll = value
+                morph?.cardLyricScroll = value
             }
             // rest when a short line doesn't overflow or playback is paused and settled instead of waking at 120 hz
             if (settled && (!hasOverflow || playingState?.value == false)) {
@@ -589,7 +596,8 @@ private fun TickerLine(
                     positionProvider = positionProvider,
                     waveAmplitudeProvider = { if (waveEnabled) 1f else 0f },
                     riseAmplitudeProvider = { 1f },
-                    baseColor = { lyricInk.copy(alpha = UnsungAlpha) },
+                    baseColor = { lyricInk.copy(alpha = waitingAlpha) },
+                    fontWeight = weight,
                     highlightColor = OpusForeground,
                     fontSize = TickerFontSize,
                     lineHeight = TickerLineHeight,
@@ -603,11 +611,12 @@ private fun TickerLine(
                 Text(
                     text = text,
                     // the same letter features as the sung line, so the words keep their width when the line goes dim
-                    style = MaterialTheme.typography.headlineSmall.copy(
+                    style = (if (immersive) restingLineStyle(MaterialTheme.typography.headlineSmall,
+                        active = true, letterMotion = motionStyle.risesWords) else MaterialTheme.typography.headlineSmall).copy(
                         fontSize = TickerFontSize,
                         lineHeight = TickerLineHeight,
                     ).withLetterMotionFeatures(motionStyle.risesWords),
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = weight,
                     color = OpusForeground.copy(alpha = if (dim) 0.55f else 1f),
                     maxLines = 1,
                     softWrap = false,

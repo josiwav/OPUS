@@ -671,8 +671,20 @@ fun LocalPlaylistScreen(
                 val isThisQueue = queue.collectionId == app.podium.localPlaylistId(currentPlaylist.id) &&
                     (!mixItEnabled || activePlaylistId == currentPlaylist.id)
                 val savedRemote = currentPlaylist.playlist.browseId != null && !currentPlaylist.playlist.isEditable
+                val expandedCover = com.mochyy.mochymusic.ui.component.detail.LocalImmersiveSleeve.current != null
+                val mixBanner: (@Composable () -> Unit)? =
+                    if (mixItEnabled && !isMixItMode && !inSelectMode && songs.size >= 2) {
+                        {
+                            MixItActiveBanner(
+                                customCount = activeCustomCount,
+                                fallbackLabel = fallbackLabel,
+                                onOpenMixIt = { enterMixItMode() },
+                            )
+                        }
+                    } else null
                 Column(modifier = Modifier.fillMaxWidth()) {
                     PlaylistHeader(
+                        below = if (expandedCover) mixBanner else null,
                         actionOpacity = 0.88f,
                         description = currentPlaylist.playlist.description,
                         onSearchClick = { isSearching = true },
@@ -708,13 +720,7 @@ fun LocalPlaylistScreen(
                             )
                         },
                     )
-                    if (mixItEnabled && !isMixItMode && !inSelectMode && songs.size >= 2) {
-                        MixItActiveBanner(
-                            customCount = activeCustomCount,
-                            fallbackLabel = fallbackLabel,
-                            onOpenMixIt = { enterMixItMode() },
-                        )
-                    }
+                    if (!expandedCover) mixBanner?.invoke()
                 }
             }
         }

@@ -23,6 +23,8 @@ class Ia5SecondRoundTest {
     }
 
     @Test fun tickerFollowsPositionAndClearsAtTrackBoundaries() {
+        fun immersiveLine(lines: List<LyricsEntry>, position: Long) =
+            lines.getOrNull(immersiveLineIndex(lines, position))?.text.orEmpty()
         val cues = listOf(LyricsEntry(2000L, "A"), LyricsEntry(6000L, "B"))
         assertEquals("", immersiveLine(cues, 0))
         assertEquals("A", immersiveLine(cues, 2800))

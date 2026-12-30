@@ -33,6 +33,8 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.draw.clipToBounds
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.transitioningArtworkForeground
@@ -602,7 +604,11 @@ fun PlaylistDetailScaffold(
     val sleeve = if (!hasSleeve) null else {
         val tone = indexBackdrop?.top ?: vintageChrome ?: artworkBase.value
         val edgeBlur = rememberCoverBlurAvailable()
-        CollectionSleeve(tone, surfaceColor, viewport.height, backdrop = { layer ->
+        CollectionSleeve(tone, surfaceColor,
+            viewport.height.takeIf { it > 0 } ?: with(LocalDensity.current) { config.screenHeightDp.dp.roundToPx() },
+            listPadding.calculateBottomPadding(),
+            compactDetail = presentation == CollectionPresentation.Album || presentation == CollectionPresentation.Playlist,
+            backdrop = { layer ->
             when {
                 indexBrush != null -> Spacer(layer.background(indexBrush))
                 field != null -> NowPlayingBackdrop(field, layer)
@@ -632,7 +638,7 @@ fun PlaylistDetailScaffold(
     }
     DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkStatusSurface))
     CompositionLocalProvider(
-        com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
+        LocalArtworkForeground provides artworkText,
         LocalImmersiveSleeve provides sleeve,
         LocalPlaylistFramedCover provides framedCover,
         LocalCollectionInterpolatesForeground provides interpolateForeground,
@@ -1355,6 +1361,7 @@ fun PlaylistHeader(
     // on its side the cover is already at the left, so the block heads the songs without a band or a framed cover of its own
     val sideBySide = LocalPlaylistSideBySide.current
     val sleeve = LocalImmersiveSleeve.current
+    val compactDetail = sleeve?.compactDetail == true
     val useMinimal = sleeve == null && (compact || (!sideBySide && playlistStyle == PlaylistStyle.MINIMAL))
     val opusCollection = sleeve != null || (LocalOpusCollection.current && !sideBySide && !compact)
     val useClassic = !sideBySide && !compact && (opusCollection || playlistStyle == PlaylistStyle.CLASSIC ||
@@ -1438,7 +1445,12 @@ fun PlaylistHeader(
                 }
             }
             information()
-            Spacer(Modifier.height(if (sleeve != null) SleeveActionGap else if (titleEnd == null) 16.dp else 24.dp))
+            Spacer(Modifier.height(when {
+                compactDetail -> 20.dp
+                sleeve != null -> SleeveActionGap
+                titleEnd == null -> 16.dp
+                else -> 24.dp
+            }))
             if (aboveActions != null) {
                 aboveActions()
                 Spacer(Modifier.height(10.dp))
@@ -1447,8 +1459,8 @@ fun PlaylistHeader(
         Column(
             horizontalAlignment = alignment,
             modifier = Modifier.fillMaxWidth()
-                .then(if (sleeve != null) Modifier.sleeveGradient(sleeve.surface) else Modifier)
-                .then(insets).padding(bottom = 14.dp),
+                .then(if (sleeve != null && !compactDetail) Modifier.sleeveGradient(sleeve.surface) else Modifier)
+                .then(insets).padding(bottom = if (compactDetail) 8.dp else 14.dp),
         ) {
             val actions: @Composable () -> Unit = {
                 if (onPlayClick != null) {
@@ -1482,15 +1494,25 @@ fun PlaylistHeader(
                     )
                 }
             }
+            val detailInk = if (compactDetail && sleeve != null) artworkForeground(sleeve.surface) else null
             if (opusCollection || presentation == CollectionPresentation.Songs) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = collectionActionArrangement(presentation),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    actionsStart?.invoke()
-                    actions()
-                    actionsEnd?.invoke()
+                    if (detailInk == null) {
+                        actionsStart?.invoke()
+                        actions()
+                        actionsEnd?.invoke()
+                    } else CompositionLocalProvider(
+                        LocalArtworkForeground provides detailInk,
+                        LocalCollectionText provides CollectionInk(detailInk),
+                    ) {
+                        actionsStart?.invoke()
+                        actions()
+                        actionsEnd?.invoke()
+                    }
                 }
             } else {
                 Row(
@@ -1506,25 +1528,30 @@ fun PlaylistHeader(
                     }
                 }
             }
-            if (sortControl != null) {
-                Spacer(Modifier.height(12.dp))
-                sortControl()
+            val details: @Composable () -> Unit = {
+                if (sortControl != null) {
+                    Spacer(Modifier.height(12.dp))
+                    sortControl()
+                }
+                if (!description.isNullOrBlank()) {
+                    Spacer(Modifier.height(12.dp))
+                    val divider = OpusForeground.copy(alpha = 0.16f)
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
+                    PlaylistDescription(
+                        description,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                    )
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
+                }
             }
-            if (!description.isNullOrBlank()) {
-                Spacer(Modifier.height(12.dp))
-                val divider = OpusForeground.copy(alpha = 0.16f)
-                Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
-                PlaylistDescription(
-                    description,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
-                )
-                Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
-            }
+            if (detailInk == null) details() else CompositionLocalProvider(
+                LocalArtworkForeground provides detailInk, LocalCollectionText provides CollectionInk(detailInk), content = details,
+            )
         }
         if (below != null) {
-            Spacer(Modifier.height(4.dp))
+            if (!compactDetail) Spacer(Modifier.height(4.dp))
             below()
-            Spacer(Modifier.height(10.dp))
+            if (!compactDetail) Spacer(Modifier.height(10.dp))
         }
     }
 

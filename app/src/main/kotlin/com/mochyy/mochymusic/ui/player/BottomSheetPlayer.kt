@@ -1695,7 +1695,6 @@ private fun PlayerSheet(
                             }
                     ) {
                         SongInfoRow(
-                            onFullVideo = immersiveVideo,
                             // Only while the sheet is up: during a slide the title's root position
                             // moves every frame, and the header morph that reads it recomposed with
                             // it. Its place on the sheet itself doesn't change.
@@ -1720,7 +1719,9 @@ private fun PlayerSheet(
                                 }
                             } else null,
                             likeBurst = likeBurst,
-                            sideAction = if (opusPortrait && menuLayout.side in OpusPageActions) PlayerMenuAction.LIKE else menuLayout.side,
+                            sideAction = if ((opusPortrait && menuLayout.side in OpusPageActions) ||
+                                (immersive && menuLayout.side == PlayerMenuAction.FULL_VIDEO)
+                            ) PlayerMenuAction.LIKE else menuLayout.side,
                             sideActive = menuActionActive(menuLayout.side),
                             onSideAction = onMenuAction,
                             // measured only on the plain player: in the editor they're moving with it
@@ -2026,7 +2027,12 @@ private fun PlayerSheet(
             com.mochyy.mochymusic.ui.player.styles.ModuleSheetHost(styleActions, playerOpen = { state.isExpanded })
 
             if (opusPortrait && sheetShowing && !lyricsMounted && !queuePageMounted) {
-                if (studio.stage == StudioStage.PLAYER || studio.stage == StudioStage.SELECTOR) OpusNowPlayingChrome(onBack = { if (!studioEngaged) state.collapseSoft() })
+                if (studio.stage == StudioStage.PLAYER || studio.stage == StudioStage.SELECTOR) {
+                    OpusNowPlayingChrome(
+                        onBack = { if (!studioEngaged) state.collapseSoft() },
+                        onFullVideo = immersiveVideo,
+                    )
+                }
                 if (showOpusActions) {
                     OpusPlayerFooter(
                         Modifier.align(Alignment.BottomCenter).padding(bottom = opusFooter),

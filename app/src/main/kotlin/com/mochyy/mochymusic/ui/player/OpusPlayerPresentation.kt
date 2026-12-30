@@ -75,7 +75,10 @@ internal fun Modifier.opusTrackBackdrop(artwork: String?, lyrics: Boolean = fals
     playbackBackdrop(rememberPlaybackBackdrop(artwork), lyrics)
 
 @Composable
-internal fun OpusPlayerHeading(title: String, onBack: () -> Unit, subtitle: String = "", modifier: Modifier = Modifier) {
+internal fun OpusPlayerHeading(
+    title: String, onBack: () -> Unit, subtitle: String = "", modifier: Modifier = Modifier,
+    onFullVideo: (() -> Unit)? = null,
+) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -110,6 +113,11 @@ internal fun OpusPlayerHeading(title: String, onBack: () -> Unit, subtitle: Stri
             onClick = onBack,
             modifier = Modifier.align(Alignment.CenterStart),
         )
+        if (onFullVideo != null) {
+            Box(Modifier.align(Alignment.CenterEnd).size(48.dp), contentAlignment = Alignment.Center) {
+                ImmersiveVideoAction(onFullVideo)
+            }
+        }
     }
 }
 
@@ -221,7 +229,7 @@ internal fun opusPortraitCover(
 }
 
 @Composable
-internal fun OpusNowPlayingChrome(onBack: () -> Unit) {
+internal fun OpusNowPlayingChrome(onBack: () -> Unit, onFullVideo: (() -> Unit)? = null) {
     val connection = LocalPlayerConnection.current ?: return
     val queue by connection.queueSnapshot.collectAsState()
     val track by connection.uiState.trackInfo.collectAsState()
@@ -230,6 +238,7 @@ internal fun OpusNowPlayingChrome(onBack: () -> Unit) {
         title = nowPlaying,
         subtitle = queue.title.takeUnless { it.isBlank() || it == nowPlaying } ?: track.album,
         onBack = onBack,
+        onFullVideo = onFullVideo,
     )
 }
 

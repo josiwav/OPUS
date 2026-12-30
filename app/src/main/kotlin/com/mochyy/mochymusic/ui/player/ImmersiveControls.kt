@@ -4,7 +4,15 @@ import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import com.mochyy.mochymusic.constants.LyricsHighBloomKey
+import com.mochyy.mochymusic.constants.LyricsMotionStyle
+import com.mochyy.mochymusic.constants.LyricsMotionStyleKey
+import com.mochyy.mochymusic.lyrics.LyricsUtils
+import com.mochyy.mochymusic.utils.rememberPreference
+import com.mochyy.mochymusic.utils.rememberEnumPreference
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.IntState
 import androidx.compose.runtime.LaunchedEffect
@@ -16,11 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.constants.PlayerHorizontalPadding
 import com.mochyy.mochymusic.lyrics.LyricsEntry
@@ -41,16 +47,16 @@ internal fun ImmersiveVideoAction(onClick: () -> Unit, size: Dp = 34.dp, ink: Co
     )
 }
 
-internal fun immersiveLine(lines: List<LyricsEntry>, position: Long): String {
-    if (lines.isEmpty() || position < lines.first().time) return ""
+internal fun immersiveLineIndex(lines: List<LyricsEntry>, position: Long): Int {
+    if (lines.isEmpty() || position < lines.first().time) return -1
     val slot = tickerSlot(lines, position)
-    return if (slot.kind == TickerSlot.LINE) lines[slot.index].text else ""
+    return if (slot.kind == TickerSlot.LINE) slot.index else -1
 }
 
 @Composable
 internal fun ImmersiveLyric(active: Boolean, modifier: Modifier = Modifier, preview: Boolean = false) {
     val connection = LocalPlayerConnection.current
-    val line = if (connection == null || !active) "" else {
+    val lyrics = if (connection == null || !active) null else {
         val track by connection.uiState.trackInfo.collectAsState()
         val metadata by connection.mediaMetadata.collectAsState()
         if (!preview) {
@@ -61,26 +67,36 @@ internal fun ImmersiveLyric(active: Boolean, modifier: Modifier = Modifier, prev
         }
         // Shares the parser and the synced-only filter of the other player styles.
         val lyrics = rememberStyleLyrics(readings = false)
-        if (lyrics.mediaId != track.mediaId || lyrics.lines.isEmpty()) "" else key(track.mediaId, lyrics.lines) {
+        lyrics.takeIf { it.mediaId == track.mediaId }
+    }
+    val lines = lyrics?.lines.orEmpty()
+    Box(modifier.fillMaxWidth().padding(horizontal = PlayerHorizontalPadding)
+        .height(with(LocalDensity.current) { TickerLineHeight.toDp() })) {
+        if (connection != null && lines.isNotEmpty()) key(lyrics?.mediaId, lines) {
+            val clock = remember(connection) { PlaybackClock(connection) { connection.lyricsOffsetMs.value.toLong() } }
             val flow = remember(connection) {
                 combine(connection.progressState, connection.lyricsOffsetMs) { progress, offset ->
-                    immersiveLine(lyrics.lines, progress.position + offset)
+                    immersiveLineIndex(lines, progress.position + offset)
                 }.distinctUntilChanged()
             }
-            flow.collectAsState(initial = "").value
+            val slot by flow.collectAsState(initial = immersiveLineIndex(lines, clock()))
+            ImmersiveLyricText(lines, slot, clock)
         }
     }
-    ImmersiveLyricText(line, modifier)
 }
 
 @Composable
-internal fun ImmersiveLyricText(line: String, modifier: Modifier = Modifier) {
-    // Keep the baseline reserved while loading or between verses.
-    Text(
-        text = line, modifier = modifier.padding(horizontal = PlayerHorizontalPadding),
-        color = OpusForeground.copy(alpha = 0.86f), fontSize = 12.sp, lineHeight = 16.sp,
-        maxLines = 1, overflow = TextOverflow.Ellipsis,
-    )
+internal fun ImmersiveLyricText(lines: List<LyricsEntry>, slot: Int, clock: () -> Long) {
+    val entry = lines.getOrNull(slot) ?: return
+    val motion by rememberEnumPreference(LyricsMotionStyleKey, LyricsMotionStyle.MOTION)
+    val bloom by rememberPreference(LyricsHighBloomKey, true)
+    key(slot) {
+        TickerLine(
+            entry = entry, dim = false, lineEndMs = LyricsUtils.lineEndMs(lines, slot),
+            positionProvider = clock, motionStyle = motion, waveEnabled = motion.shaded,
+            highBloom = bloom, morph = null,
+        )
+    }
 }
 
 @Composable

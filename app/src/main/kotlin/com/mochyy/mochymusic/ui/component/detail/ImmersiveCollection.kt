@@ -13,7 +13,9 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
 import com.mochyy.mochymusic.ui.theme.artworkForeground
@@ -22,6 +24,8 @@ internal class CollectionSleeve(
     val tone: Color,
     val surface: Color,
     val viewportHeight: Int,
+    val bottomInset: Dp,
+    val compactDetail: Boolean,
     val backdrop: @Composable (Modifier) -> Unit,
     val art: @Composable () -> Unit,
 )
@@ -39,8 +43,11 @@ internal fun sleeveMix(y: Float, start: Float, end: Float): Float {
 // This column begins at the actual Play row, even with wrapped titles or extra controls.
 // Reveal the theme over the live artwork field, leaving the controls themselves untouched.
 internal fun Modifier.sleeveGradient(surface: Color): Modifier =
-    heightIn(min = SleeveFadeLength + SleeveClearance).drawWithCache {
-        val end = (size.height - SleeveClearance.toPx()).coerceAtLeast(1f)
+    heightIn(min = SleeveFadeLength + SleeveClearance).fadeToPage(surface, SleeveClearance)
+
+private fun Modifier.fadeToPage(surface: Color, clearance: Dp, limit: Dp = Dp.Infinity) =
+    drawWithCache {
+        val end = minOf(size.height - clearance.toPx(), limit.toPx()).coerceAtLeast(1f)
         val stops = IntArray(161) { i -> surface.copy(alpha = sleeveMix(i.toFloat(), 0f, 160f)).toArgb() }
         val paint = android.graphics.Paint(android.graphics.Paint.DITHER_FLAG).apply {
             shader = android.graphics.LinearGradient(0f, 0f, 0f, end, stops, null, android.graphics.Shader.TileMode.CLAMP)
@@ -59,13 +66,55 @@ internal fun SleeveHeader(sleeve: CollectionSleeve, modifier: Modifier, body: @C
             val field = measurable.measure(constraints.copy(minHeight = h, maxHeight = h))
             layout(constraints.maxWidth, constraints.maxHeight) { field.place(0, 0) }
         })
-        Column(Modifier.fillMaxWidth()) {
+        if (sleeve.compactDetail) {
+            DetailCover(sleeve, ink, body)
+        } else Column(Modifier.fillMaxWidth()) {
             sleeve.art()
             CompositionLocalProvider(
                 LocalArtworkForeground provides ink,
                 LocalCollectionText provides CollectionInk(ink),
                 content = body,
             )
+        }
+    }
+}
+
+// The approved layouts place the title about three quarters of a cover width down.
+// Shrink the image first if the actual body and the player leave less room.
+internal fun detailCoverHeight(width: Int, available: Int, body: Int, row: Int, minimum: Int): Int {
+    val target = (width * 0.75f).toInt()
+    return (available - body - 3 * row).coerceIn(minOf(target, minimum), target)
+}
+
+@Composable
+private fun DetailCover(sleeve: CollectionSleeve, ink: Color, body: @Composable () -> Unit) {
+    val minimum = collectionTopBarHeight()
+    val title = TrackTitleStyle.lineHeight
+    val subtitle = TrackSubtitleStyle.lineHeight
+    Layout(
+        modifier = Modifier.fillMaxWidth(),
+        content = {
+            Box(propagateMinConstraints = true) { sleeve.art() }
+            Column(Modifier.fillMaxWidth().fadeToPage(sleeve.surface, 4.dp, SleeveFadeLength)) {
+                CompositionLocalProvider(
+                    LocalArtworkForeground provides ink,
+                    LocalCollectionText provides CollectionInk(ink),
+                    content = body,
+                )
+            }
+        },
+    ) { slots, constraints ->
+        val info = slots[1].measure(constraints.copy(minHeight = 0))
+        // Account for both the album heart hit area and the playlist thumbnail with its padding.
+        val text = title.roundToPx() + subtitle.roundToPx()
+        val row = maxOf(maxOf(48.dp.roundToPx(), text) + 2 * 5.dp.roundToPx(),
+            maxOf(39.dp.roundToPx(), text) + 2 * 9.dp.roundToPx())
+        val height = detailCoverHeight(constraints.maxWidth,
+            sleeve.viewportHeight - sleeve.bottomInset.roundToPx(), info.height, row, minimum.roundToPx())
+        val art = slots[0].measure(constraints.copy(minHeight = height, maxHeight = height))
+        layout(constraints.maxWidth, height + info.height) {
+            art.place(0, 0)
+            info.place(0, height)
         }
     }
 }

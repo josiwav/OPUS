@@ -608,8 +608,12 @@ internal fun FlagshipLandscape(
         }
 
         // stacked like and chevron buttons in their own right-edge gutter so nothing can overlap them
+        if (!onTv && onFullVideo != null) {
+            Box(Modifier.align(Alignment.TopEnd).padding(end = endInset + 14.dp, top = sides.calculateTopPadding() + 8.dp)) {
+                com.mochyy.mochymusic.ui.player.ImmersiveVideoAction(onFullVideo, ButtonSize, Color.White)
+            }
+        }
         if (!onTv) CoverButtons(
-            onFullVideo = onFullVideo,
             liked = track.liked,
             likeBurst = likeBurst,
             onChevron = onChevron,
@@ -1413,7 +1417,6 @@ private fun TitleLines(title: String, artist: String, modifier: Modifier, compac
 // the like over the menu chevron, stacked at the right edge with studio anchors wired
 @Composable
 private fun CoverButtons(
-    onFullVideo: (() -> Unit)?,
     liked: Boolean,
     likeBurst: LikeBurstState,
     onChevron: () -> Unit,
@@ -1429,7 +1432,6 @@ private fun CoverButtons(
         verticalArrangement = Arrangement.spacedBy(ButtonGap),
         modifier = modifier,
     ) {
-        if (onFullVideo != null) com.mochyy.mochymusic.ui.player.ImmersiveVideoAction(onFullVideo, ButtonSize, Color.White)
         PressScaleActionButton(
             icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
             tint = Color.White,
