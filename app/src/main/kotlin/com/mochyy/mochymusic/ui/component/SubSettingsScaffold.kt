@@ -264,10 +264,20 @@ fun SubSettingsScaffold(
 
                     },
             ) {
-                Text(
+                androidx.compose.foundation.text.BasicText(
                     text = title,
-                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-.5).sp),
-                    fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = 34.sp,
+                        lineHeight = 40.sp,
+                        letterSpacing = (-.5).sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = OpusForeground,
+                    ),
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                        minFontSize = 23.sp,
+                        maxFontSize = 34.sp,
+                        stepSize = 1.sp,
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
