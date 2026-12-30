@@ -239,7 +239,7 @@ private fun StatusCard(shown: Shown, mixerRate: Int?, onPermission: () -> Unit) 
         Text(
             stringResource(R.string.audiopass_status_label),
             fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
-            letterSpacing = (-0.02).em, color = Color(0xFF8E8E93),
+            letterSpacing = (-0.02).em, color = LabColors.Secondary,
         )
         Text(
             stringResource(status),

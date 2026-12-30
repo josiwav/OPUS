@@ -4,6 +4,8 @@ package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
 import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.theme.readableArtworkColor
+import androidx.compose.ui.graphics.compositeOver
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -258,6 +260,11 @@ internal fun OnbButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val refined = Onb.Refined
+    val fill = when {
+        !enabled -> Onb.Title.copy(alpha = 0.08f)
+        style == OnbButtonStyle.Primary -> Onb.ButtonPrimary
+        else -> Onb.ButtonSecondary
+    }
     val pressed by interaction.collectIsPressedAsState()
     Box(
         modifier = modifier
@@ -267,15 +274,9 @@ internal fun OnbButton(
                 val s = if (pressed && enabled) 0.97f else 1f
                 scaleX = s
                 scaleY = s
-                // a button that can't be pressed yet sinks well back into the page, so it never reads as ready
-                alpha = if (enabled || refined) 1f else 0.25f
             }
             .clip(CircleShape)
-            .background(when {
-                refined && !enabled -> Onb.Title.copy(alpha = 0.08f)
-                style == OnbButtonStyle.Primary -> Onb.ButtonPrimary
-                else -> Onb.ButtonSecondary
-            })
+            .background(fill)
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
@@ -283,10 +284,9 @@ internal fun OnbButton(
         Text(
             text = text,
             color = when {
-                refined && !enabled -> Onb.Faint
+                !enabled -> readableArtworkColor(Onb.Faint, Onb.Title, fill.compositeOver(Onb.Page), 4.56f)
                 style == OnbButtonStyle.Primary -> MaterialTheme.colorScheme.onPrimary
-                refined -> Onb.Title
-                else -> Onb.Muted
+                else -> Onb.Title
             },
             fontSize = if (refined) 17.sp else 15.sp,
             fontWeight = FontWeight.Bold,
