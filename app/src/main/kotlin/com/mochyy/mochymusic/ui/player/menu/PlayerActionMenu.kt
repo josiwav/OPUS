@@ -195,7 +195,7 @@ fun PlayerActionMenu(
                 // Opened from the lyrics page, the lyrics tools are what the menu is for, so they
                 // come first and take the two big cards.
                 if (fromLyrics) {
-                    SheetActionCardRow {
+                    SheetActionCardRow(separate = true) {
                         SheetActionCard(
                             icon = R.drawable.translate,
                             title = stringResource(R.string.menu_ai_translation),
@@ -216,30 +216,28 @@ fun PlayerActionMenu(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Refetch removed — picking a provider already re-fetches, so a separate
-                    // button that re-ran the same query with unchanged settings had no visible
-                    // outcome.
-                    MenuRow(
-                        icon = R.drawable.podium_lyrics,
-                        title = stringResource(R.string.video_mode_lyrics_provider),
-                        onClick = { showLyricsProvider = true },
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    MenuRow(
-                        icon = R.drawable.podium_fast_forward,
-                        title = stringResource(R.string.video_mode_lyrics_offset),
-                        onClick = { showLyricsOffset = true },
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    MenuRow(
-                        icon = R.drawable.translate,
-                        title = stringResource(R.string.video_mode_lyrics_translation),
-                        onClick = { showLyricsTranslation = true },
-                    )
+                    PlayerMenuGroup {
+                        // Refetch removed — picking a provider already re-fetches, so a separate
+                        // button that re-ran the same query with unchanged settings had no visible
+                        // outcome.
+                        MenuRow(
+                            icon = R.drawable.podium_lyrics,
+                            title = stringResource(R.string.video_mode_lyrics_provider),
+                            onClick = { showLyricsProvider = true },
+                        )
+                        PlayerMenuDivider()
+                        MenuRow(
+                            icon = R.drawable.podium_fast_forward,
+                            title = stringResource(R.string.video_mode_lyrics_offset),
+                            onClick = { showLyricsOffset = true },
+                        )
+                        PlayerMenuDivider()
+                        MenuRow(
+                            icon = R.drawable.translate,
+                            title = stringResource(R.string.video_mode_lyrics_translation),
+                            onClick = { showLyricsTranslation = true },
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(SectionGap))
                 }

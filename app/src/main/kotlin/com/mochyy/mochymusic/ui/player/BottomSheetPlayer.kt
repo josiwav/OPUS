@@ -1192,6 +1192,8 @@ private fun PlayerSheet(
                         },
                 ) {
                     androidx.compose.runtime.CompositionLocalProvider(
+                        com.mochyy.mochymusic.ui.player.video.LocalVideoMenuPalette provides
+                            remember(appColors, appIsDark) { appColors to appIsDark },
                         com.mochyy.mochymusic.ui.player.styles.LocalStyleInteractive provides styleInteractive,
                         com.mochyy.mochymusic.ui.player.styles.LocalStyleCovered provides styleCoveredNow,
                         com.mochyy.mochymusic.ui.player.styles.LocalModuleEditor provides moduleEditor,

@@ -31,7 +31,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -45,7 +44,15 @@ import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.ui.component.SheetActionCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
-import com.mochyy.mochymusic.ui.player.PressScaleActionButton
+import com.mochyy.mochymusic.ui.component.SheetHeaderButton
+import com.mochyy.mochymusic.ui.component.SheetHeaderRow
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.component.homeArtwork
+import com.mochyy.mochymusic.ui.player.menu.PlayerMenuDivider
+import com.mochyy.mochymusic.ui.player.menu.PlayerMenuGroup
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.ProvideOpusColors
 import com.mochyy.mochymusic.ui.player.menu.LocalMenuSheetClose
 import com.mochyy.mochymusic.ui.player.menu.LocalMenuSheetFloating
 import com.mochyy.mochymusic.ui.player.menu.LocalMenuSheetStack
@@ -64,6 +71,16 @@ import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
+
+// The video itself always uses the dark player palette. Only the song menu follows the app.
+internal val LocalVideoMenuPalette =
+    androidx.compose.runtime.compositionLocalOf<Pair<androidx.compose.material3.ColorScheme, Boolean>?> { null }
+
+@Composable
+private fun VideoSongMenuTheme(content: @Composable () -> Unit) {
+    val app = LocalVideoMenuPalette.current
+    if (app == null) content() else ProvideOpusColors(app.first, app.second, content)
+}
 
 // the chevron's menu in the full video mode: a card floating over the video, and every sheet it opens floats the same way
 @Composable
@@ -95,154 +112,143 @@ internal fun VideoModeMenu(
         LocalMenuSheetFloating provides true,
         LocalMenuSheetStack provides stack,
     ) {
-        MenuSheetSurface(
-            onDismiss = {
-                onDismiss()
-                afterClose?.invoke()
-            },
-        ) { _ ->
-            val close = LocalMenuSheetClose.current
-            fun closeThen(action: () -> Unit) {
-                afterClose = action
-                close()
-            }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(top = sheetHandleRoom())
-                    .padding(horizontal = 18.dp)
-                    .padding(top = 6.dp, bottom = 18.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    AsyncImage(
-                        model = track.thumbnailUrl?.resize(240, 240),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(52.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White.copy(alpha = 0.08f)),
-                    )
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = track.title,
-                            color = Color.White,
-                            fontFamily = InterFontFamily,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = track.artist,
-                            color = Color(0xFFB3B3B3),
-                            fontFamily = InterFontFamily,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+        VideoSongMenuTheme {
+            MenuSheetSurface(
+                onDismiss = {
+                    onDismiss()
+                    afterClose?.invoke()
+                },
+            ) { _ ->
+                val close = LocalMenuSheetClose.current
+                fun closeThen(action: () -> Unit) {
+                    afterClose = action
+                    close()
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(top = sheetHandleRoom())
+                        .padding(horizontal = 12.dp)
+                        .padding(top = 6.dp, bottom = 18.dp),
+                ) {
+                    SheetHeaderRow(
+                        title = track.title,
+                        subtitle = track.artist,
+                        modifier = Modifier,
+                        trailing = {
+                            SheetHeaderButton(
+                                icon = if (track.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
+                                tint = if (track.liked) OpusAccentForeground else OpusForeground,
+                                onClick = connection::toggleLike,
+                            )
+                        },
+                    ) {
+                        AsyncImage(
+                            model = track.thumbnailUrl?.resize(240, 240),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(52.dp).homeArtwork(RoundedCornerShape(8.dp)),
                         )
                     }
-                    Spacer(modifier = Modifier.width(10.dp))
-                    PressScaleActionButton(
-                        icon = if (track.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                        tint = Color.White,
-                        containerColor = Color.White.copy(alpha = if (track.liked) 0.3f else 0.15f),
-                        onClick = connection::toggleLike,
-                    )
+
+                    Spacer(modifier = Modifier.height(SheetHeaderGap))
+
+                    SheetActionCardRow(separate = true) {
+                        SheetActionCard(
+                            icon = R.drawable.fullscreen_exit,
+                            title = stringResource(R.string.video_mode_exit),
+                            onClick = { closeThen(onExitVideoMode) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        SheetActionCard(
+                            icon = R.drawable.playlist_add,
+                            title = stringResource(R.string.add_to_playlist),
+                            onClick = { closeThen(onAddToPlaylist) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    PlayerMenuGroup {
+                        MenuRow(
+                            icon = R.drawable.podium_credits,
+                            title = stringResource(R.string.video_mode_song_info),
+                            onClick = { closeThen(onSongInfo) },
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    PlayerMenuGroup {
+                        MenuRow(
+                            icon = R.drawable.tune,
+                            title = stringResource(R.string.video_quality),
+                            onClick = { showQuality = true },
+                            trailing = { TrailingValue(qualityLabel(quality, session)) },
+                        )
+                        PlayerMenuDivider()
+                        MenuRow(
+                            icon = R.drawable.fullscreen_exit,
+                            title = stringResource(R.string.video_mode_whole_video),
+                            onClick = { setWholeVideo(!wholeVideo) },
+                            trailing = { AppSwitch(checked = wholeVideo, onCheckedChange = setWholeVideo) },
+                        )
+                        PlayerMenuDivider()
+                        // a playing video can be swapped for the right one, a song with none can have one found
+                        MenuRow(
+                            icon = R.drawable.slow_motion_video,
+                            title = stringResource(if (session != null) R.string.video_wrong else R.string.video_find),
+                            onClick = { closeThen(onPickVideo) },
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    PlayerMenuGroup {
+                        MenuRow(
+                            icon = R.drawable.podium_lyrics,
+                            title = stringResource(R.string.video_mode_lyrics),
+                            onClick = { closeThen { onOpenPane(VideoPane.LYRICS) } },
+                        )
+                        PlayerMenuDivider()
+                        MenuRow(
+                            icon = R.drawable.podium_queue,
+                            title = stringResource(R.string.video_mode_queue),
+                            onClick = { closeThen { onOpenPane(VideoPane.QUEUE) } },
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    PlayerMenuGroup {
+                        MenuRow(
+                            icon = R.drawable.podium_lyrics,
+                            title = stringResource(R.string.video_mode_lyrics_provider),
+                            onClick = { showProvider = true },
+                        )
+                        PlayerMenuDivider()
+                        MenuRow(
+                            icon = R.drawable.podium_fast_forward,
+                            title = stringResource(R.string.video_mode_lyrics_offset),
+                            onClick = { showOffset = true },
+                        )
+                        PlayerMenuDivider()
+                        MenuRow(
+                            icon = R.drawable.translate,
+                            title = stringResource(R.string.video_mode_lyrics_translation),
+                            onClick = { showTranslation = true },
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    PlayerMenuGroup {
+                        MenuRow(
+                            icon = R.drawable.speed,
+                            title = stringResource(R.string.video_mode_speed),
+                            onClick = { showSpeed = true },
+                        )
+                        PlayerMenuDivider()
+                        MenuRow(
+                            icon = R.drawable.podium_sleep,
+                            title = stringResource(R.string.sleep_timer),
+                            onClick = { showSleep = true },
+                        )
+                    }
                 }
-
-                Spacer(modifier = Modifier.height(SheetHeaderGap))
-
-                SheetActionCardRow {
-                    SheetActionCard(
-                        icon = R.drawable.fullscreen_exit,
-                        title = stringResource(R.string.video_mode_exit),
-                        onClick = { closeThen(onExitVideoMode) },
-                        modifier = Modifier.weight(1f),
-                    )
-                    SheetActionCard(
-                        icon = R.drawable.playlist_add,
-                        title = stringResource(R.string.add_to_playlist),
-                        onClick = { closeThen(onAddToPlaylist) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-                MenuRow(
-                    icon = R.drawable.podium_credits,
-                    title = stringResource(R.string.video_mode_song_info),
-                    onClick = { closeThen(onSongInfo) },
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-                MenuRow(
-                    icon = R.drawable.tune,
-                    title = stringResource(R.string.video_quality),
-                    onClick = { showQuality = true },
-                    trailing = { TrailingValue(qualityLabel(quality, session)) },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuRow(
-                    icon = R.drawable.fullscreen_exit,
-                    title = stringResource(R.string.video_mode_whole_video),
-                    onClick = { setWholeVideo(!wholeVideo) },
-                    trailing = { AppSwitch(checked = wholeVideo, onCheckedChange = setWholeVideo) },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                // a playing video can be swapped for the right one, a song with none can have one found
-                MenuRow(
-                    icon = R.drawable.slow_motion_video,
-                    title = stringResource(if (session != null) R.string.video_wrong else R.string.video_find),
-                    onClick = { closeThen(onPickVideo) },
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-                MenuRow(
-                    icon = R.drawable.podium_lyrics,
-                    title = stringResource(R.string.video_mode_lyrics),
-                    onClick = { closeThen { onOpenPane(VideoPane.LYRICS) } },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuRow(
-                    icon = R.drawable.podium_queue,
-                    title = stringResource(R.string.video_mode_queue),
-                    onClick = { closeThen { onOpenPane(VideoPane.QUEUE) } },
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-                MenuRow(
-                    icon = R.drawable.podium_lyrics,
-                    title = stringResource(R.string.video_mode_lyrics_provider),
-                    onClick = { showProvider = true },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuRow(
-                    icon = R.drawable.podium_fast_forward,
-                    title = stringResource(R.string.video_mode_lyrics_offset),
-                    onClick = { showOffset = true },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuRow(
-                    icon = R.drawable.translate,
-                    title = stringResource(R.string.video_mode_lyrics_translation),
-                    onClick = { showTranslation = true },
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-                MenuRow(
-                    icon = R.drawable.speed,
-                    title = stringResource(R.string.video_mode_speed),
-                    onClick = { showSpeed = true },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuRow(
-                    icon = R.drawable.podium_sleep,
-                    title = stringResource(R.string.sleep_timer),
-                    onClick = { showSleep = true },
-                )
             }
         }
 
@@ -260,7 +266,7 @@ internal fun VideoModeMenu(
 internal fun TrailingValue(text: String) {
     Text(
         text = text,
-        color = Color(0xFF9A9A9A),
+        color = SettingsInk,
         fontSize = 12.sp,
         fontWeight = FontWeight.SemiBold,
     )
