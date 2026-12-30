@@ -1,0 +1,215 @@
+package com.mochyy.mochymusic.widget.studio
+
+import android.graphics.*
+import android.text.TextPaint
+import kotlin.math.*
+
+internal fun color(hex: String) = Color.parseColor("#" + hex)
+internal fun alpha(c: Int, a: Float) = (c and 0xffffff) or ((a.coerceIn(0f,1f)*255).roundToInt() shl 24)
+internal const val white = Color.WHITE
+internal const val black = Color.BLACK
+
+/** The same renderer supplies the home screen and the live catalogue. Hotspots stay in artwork coordinates. */
+internal class Painter(val d: Design, val f: Frame, width: Int, val logo: Bitmap?) {
+    val w = d.w.toFloat()
+    val h = d.h.toFloat()
+    private val bitmap = Bitmap.createBitmap(width, (width/d.ratio).roundToInt(), Bitmap.Config.ARGB_8888)
+    val c = Canvas(bitmap).apply { scale(width/w, bitmap.height/h) }
+    val targets = mutableListOf<Target>()
+    private val p = TextPaint()
+    fun render(): Drawing {
+        when (d) {
+            Design.W01, Design.W13 -> chromatic()
+            Design.W02 -> folder()
+            Design.W03, Design.W04, Design.W05 -> horizontal()
+            Design.W06, Design.W07 -> classic()
+            Design.W08 -> volume()
+            Design.W09 -> deck()
+            Design.W10 -> immersive()
+            Design.W11A, Design.W11D, Design.W11B, Design.W11C -> cards()
+            Design.W12 -> sleeve()
+        }
+        return Drawing(bitmap, targets)
+    }
+
+    fun paint(col: Int, stroke: Float = 0f, fill: Shader? = null): TextPaint = p.apply {
+        reset()
+        isAntiAlias = true
+        isFilterBitmap = true
+        isSubpixelText = true
+        color = col
+        shader = fill
+        if (stroke > 0) {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+    }
+    fun gradient(y: Float, end: Float, vararg colors: Int) =
+        LinearGradient(0f,y,0f,end,colors,null,Shader.TileMode.CLAMP)
+    fun radial(x: Float, y: Float, r: Float, vararg colors: Int) =
+        RadialGradient(x,y,r,colors,null,Shader.TileMode.CLAMP)
+    fun box(x: Float, y: Float, width: Float, height: Float, r: Float, col: Int,
+            stroke: Float = 0f, shader: Shader? = null) =
+        c.drawRoundRect(x,y,x+width,y+height,r,r,paint(col,stroke,shader))
+    fun dot(x: Float, y: Float, r: Float, col: Int, stroke: Float = 0f, shader: Shader? = null) =
+        c.drawCircle(x,y,r,paint(col,stroke,shader))
+    fun line(x: Float, y: Float, x2: Float, y2: Float, weight: Float, col: Int) =
+        c.drawLine(x,y,x2,y2,paint(col,weight))
+    fun text(value: String, x: Float, y: Float, size: Float, col: Int, width: Float,
+             bold: Boolean = false, align: Paint.Align = Paint.Align.LEFT, shadow: Boolean = false) {
+        if (value.isBlank() || width <= 0) return
+        val tp = paint(col).apply {
+            typeface = if (bold) medium else Typeface.DEFAULT
+            textSize = size
+            textAlign = align
+            if (shadow) setShadowLayer(3f,0f,1f,0x99000000.toInt())
+        }
+        val clean = value.replace('\n', ' ')
+        val label = if (tp.measureText(clean) <= width) clean else {
+            val limit = width - tp.measureText("…")
+            if (limit <= 0) return
+            var n = tp.breakText(clean, true, limit, null)
+            if (n > 0 && clean[n - 1].isHighSurrogate()) n--
+            clean.take(n).trimEnd() + "…"
+        }
+        val start = when (align) {
+            Paint.Align.CENTER -> x-width/2
+            Paint.Align.RIGHT -> x-width
+            else -> x
+        }
+        c.save()
+        c.clipRect(start,0f,start+width,h)
+        c.drawText(label,x,y-(tp.ascent()+tp.descent())/2,tp)
+        c.restore()
+    }
+    fun center(value: String, x: Float, y: Float, size: Float, col: Int, width: Float, bold: Boolean = false) =
+        text(value,x,y,size,col,width,bold,Paint.Align.CENTER)
+
+    fun art(x: Float, y: Float, width: Float, height: Float, r: Float,
+            image: Bitmap? = f.song?.cover, shadow: Float = 0f) {
+        val rect = RectF(x,y,x+width,y+height)
+        if (shadow > 0) c.drawRoundRect(rect,r,r,paint(0x44000000).apply {
+            setShadowLayer(shadow,0f,shadow*.25f,0x99000000.toInt())
+        })
+        if (image == null) {
+            box(x,y,width,height,r,black,shader=gradient(y,y+height,color("393840"),color("14141a")))
+            logo?.let { c.drawBitmap(it,null,rect,paint(white).apply { alpha = 155 }) }
+            return
+        }
+        val scale = max(width/image.width,height/image.height)
+        val brush = BitmapShader(image,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP).apply {
+            setLocalMatrix(Matrix().apply {
+                setScale(scale,scale)
+                postTranslate(rect.centerX()-image.width*scale/2,rect.centerY()-image.height*scale/2)
+            })
+        }
+        box(x,y,width,height,r,white,shader=brush)
+    }
+    fun hit(action: Action, x: Float, y: Float, width: Float, height: Float, value: Int = 0) {
+        targets.add(Target(action,x.coerceAtLeast(0f),y.coerceAtLeast(0f),min(x+width,w),min(y+height,h),value))
+    }
+    fun bar(x: Float, y: Float, width: Float, height: Float, track: Int, fill: Int,
+            fraction: Float = f.progress, knob: Float = 0f, seek: Boolean = true, tap: Float = 28f) {
+        box(x,y-height/2,width,height,height/2,track)
+        if (fraction > 0f) {
+            c.save()
+            c.clipRect(x,y-height,x+width*fraction,y+height)
+            box(x,y-height/2,width,height,height/2,fill)
+            c.restore()
+        }
+        if (knob > 0 && f.duration > 0) dot(x+width*fraction,y,knob,fill)
+        if (seek && f.seekable && f.duration > 0) {
+            for (n in 0..7) hit(Action.SEEK,x+n*width/8,y-tap/2,width/8,tap,n)
+        }
+    }
+
+    fun triangle(x: Float, y: Float, size: Float, col: Int) {
+        val tri = Path().apply {
+            moveTo(x-size*.39f,y-size*.5f)
+            lineTo(x+size*.47f,y)
+            lineTo(x-size*.39f,y+size*.5f)
+            close()
+        }
+        c.drawPath(tri,paint(col).apply { pathEffect = CornerPathEffect(size*.093f) })
+    }
+    fun toggle(x: Float, y: Float, size: Float, col: Int, touch: Float = size*2, forced: Boolean? = null) {
+        val ink = if (f.live) col else alpha(col,.4f)
+        if (forced ?: f.playing) {
+            for (i in listOf(-.225f,.225f))
+                box(x+size*(i-.15f),y-size/2,size*.3f,size,size*.065f,ink)
+        } else triangle(x,y,size*1.06f,ink)
+        if (f.live) hit(Action.TOGGLE,x-touch/2,y-touch/2,touch,touch)
+    }
+    fun skip(x: Float, y: Float, size: Float, next: Boolean, col: Int, touch: Float, single: Boolean = false) {
+        val enabled = if (next) f.next else f.previous
+        val ink = if (enabled) col else alpha(col,.31f)
+        c.save()
+        if (!next) c.scale(-1f,1f,x,y)
+        if (single) {
+            triangle(x-size*.13f,y,size,ink)
+            box(x+size*.31f,y-size/2,size*.15f,size,size*.04f,ink)
+        } else {
+            triangle(x-size*.43f,y,size,ink)
+            triangle(x+size*.4f,y,size,ink)
+        }
+        c.restore()
+        if (enabled) hit(if (next) Action.NEXT else Action.BACK,x-touch/2,y-touch/2,touch,touch)
+    }
+    fun transport(x: Float,y: Float,spacing: Float,size: Float,col: Int,touch: Float,single: Boolean=false) {
+        skip(x-spacing,y,size*(if(single) .88f else .61f),false,col,touch,single)
+        toggle(x,y,size,col,touch)
+        skip(x+spacing,y,size*(if(single) .88f else .61f),true,col,touch,single)
+    }
+
+    fun output(x: Float, y: Float, size: Float, col: Int, touch: Float) {
+        c.save()
+        c.translate(x,y)
+        c.scale(size/100f,size/100f)
+        for (r in listOf(46f,28f)) c.drawArc(-r,-r,r,r,137f,266f,false,paint(col,7f))
+        dot(0f,0f,9f,col,7f)
+        c.drawPath(Path().apply {
+            moveTo(-29f,39f); lineTo(0f,14f); lineTo(29f,39f); quadTo(0f,58f,-29f,39f); close()
+        },paint(col).apply { pathEffect=CornerPathEffect(4f) })
+        c.restore()
+        hit(Action.OUTPUT,x-touch/2,y-touch/2,touch,touch)
+    }
+    fun speaker(x: Float, y: Float, size: Float, col: Int, loud: Boolean) {
+        c.save()
+        c.translate(x,y)
+        c.scale(size/20,size/20)
+        c.drawPath(Path().apply {
+            moveTo(-7f,-3f); lineTo(-3f,-3f); lineTo(4f,-9f); lineTo(4f,9f)
+            lineTo(-3f,3f); lineTo(-7f,3f); close()
+        },paint(col))
+        if (loud) for (r in listOf(6f,10f,14f)) c.drawArc(2-r,-r,2+r,r,-37f,74f,false,paint(col,2f))
+        c.restore()
+    }
+    fun headphones(x: Float,y: Float,size: Float,col: Int, buds: Boolean) {
+        c.save()
+        c.translate(x,y)
+        c.scale(size/100f,size/100f)
+        if (buds) {
+            repeat(2) {
+                box(15f,8f,14f,34f,4f,col)
+                c.save()
+                c.rotate(43f,27f,-18f)
+                box(3f,-39f,49f,41f,20f,col)
+                box(21f,-25f,13f,10f,5f,color("482361"))
+                box(41f,-25f,5f,15f,3f,color("482361"))
+                c.restore()
+                c.scale(-1f,1f)
+            }
+        } else {
+            c.drawArc(-44f,-48f,44f,57f,155f,230f,false,paint(col,10f))
+            repeat(2) {
+                c.save(); c.rotate(18f,31f,26f)
+                box(19f,5f,24f,42f,10f,col)
+                c.restore(); c.scale(-1f,1f)
+            }
+        }
+        c.restore()
+    }
+    companion object { val medium: Typeface = Typeface.create("sans-serif-medium",Typeface.NORMAL) }
+}

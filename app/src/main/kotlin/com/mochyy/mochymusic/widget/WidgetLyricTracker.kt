@@ -21,7 +21,7 @@ class WidgetLyricTracker(
     // called when something worth redrawing arrived: a song's lyrics, or the answer that it has none
     private val onLoaded: () -> Unit,
 ) {
-    data class Cue(val current: String, val next: String)
+    data class Cue(val current: String, val next: String, val previous: String = "", val synced: Boolean = false)
 
     private var songId: String? = null
     private var lines: CarLyricLines? = null
@@ -71,7 +71,7 @@ class WidgetLyricTracker(
         if (following != null) {
             wakeInMs = (following.time - position - LyricsUtils.LineLeadInMs).coerceAtLeast(MinWakeMs)
         }
-        return Cue(line, upcoming?.text?.trim().orEmpty())
+        return Cue(line, upcoming?.text?.trim().orEmpty(), found.lines.getOrNull(index - 1)?.text?.trim().orEmpty(), true)
     }
 
     private fun load(metadata: MediaMetadata) {

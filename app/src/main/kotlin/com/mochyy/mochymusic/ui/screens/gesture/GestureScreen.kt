@@ -137,6 +137,7 @@ fun GestureScreen(navController: NavController) = CustomisationScreen(navControl
 private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List<String>, val words: String) {
     THEME(R.string.dark_theme, listOf("Dark theme"), "appearance theme light dark system mode"),
     ICONS(R.string.customise_icons, listOf("Icons", "App icon"), "icon icons app launcher home screen mochy outline anime material you white black dark transparent"),
+    WIDGETS(R.string.opus_widgets, listOf("Widgets"), "widgets pantalla inicio home screen"),
     FONT(R.string.customise_font, listOf(FontHighlightKey), "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴"),
     COLLECTION_COVERS(R.string.opus_collection_covers, listOf("Full-screen collection covers"), "album playlist collection covers full screen portadas pantalla completa"),
     ROUNDING(R.string.customise_cover_rounding, listOf("Cover rounding"), "cover rounding corner radius square rounded art"),
@@ -169,7 +170,7 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
 
 // Keep search targets and preference keys attached to their original sections.
 private val customiseGroups = linkedMapOf(
-    R.string.opus_look to listOf(CustomiseSection.THEME, CustomiseSection.ICONS, CustomiseSection.FONT),
+    R.string.opus_look to listOf(CustomiseSection.THEME, CustomiseSection.ICONS, CustomiseSection.WIDGETS, CustomiseSection.FONT),
     R.string.opus_layouts to listOf(CustomiseSection.HOME, CustomiseSection.PLAYLIST, CustomiseSection.ROUNDING, CustomiseSection.COLLECTION_COVERS),
     R.string.opus_player_layout to listOf(CustomiseSection.PLAYER, CustomiseSection.TOP_BAR, CustomiseSection.BOTTOM_BAR),
     R.string.opus_motion to listOf(CustomiseSection.BLUR, CustomiseSection.ELEMENT_BLUR, CustomiseSection.ANIMATION),
@@ -296,6 +297,18 @@ private fun CustomiseGroups(groups: List<Pair<String, List<CustomiseSection>>>, 
 private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState: FontSectionState) {
     when (section) {
         CustomiseSection.ICONS -> IconsSection()
+        CustomiseSection.WIDGETS -> {
+            var gallery by rememberSaveable { mutableStateOf(false) }
+            LabCard(modifier = Modifier.clickable { gallery = true }, padding = CardPadding) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.opus_widgets), Modifier.weight(1f), fontSize = 16.sp,
+                        fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, color = OpusForeground)
+                    Icon(androidx.compose.ui.res.painterResource(R.drawable.podium_chevron_right), null,
+                        Modifier.size(18.dp), tint = OpusForeground)
+                }
+            }
+            if (gallery) com.mochyy.mochymusic.widget.studio.WidgetGallery { gallery = false }
+        }
         CustomiseSection.FONT -> FontSection(fontSectionState)
         CustomiseSection.COLLECTION_COVERS -> {
             val (enabled, setEnabled) = rememberPreference(com.mochyy.mochymusic.constants.ImmersiveCollectionsKey, false)

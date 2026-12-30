@@ -104,6 +104,7 @@ import com.mochyy.mochymusic.car.CarLyrics
 import com.mochyy.mochymusic.car.CarLyricsPlayer
 import com.mochyy.mochymusic.car.CarLyricsSource
 import com.mochyy.mochymusic.widget.WidgetLyricTracker
+import com.mochyy.mochymusic.widget.studio.WidgetHub
 import com.mochyy.mochymusic.constants.AudioNormalizationKey
 import com.mochyy.mochymusic.constants.AudioOffload
 import com.mochyy.mochymusic.constants.AudioQualityKey
@@ -1017,7 +1018,7 @@ class MusicService :
                 Intent.ACTION_SCREEN_ON -> {
                     screenOnFlow.value = true
                     updateFinePositionWake()
-                    if (player.isPlaying && widgetManager.hasTickingWidgets && widgetUpdateJob == null) {
+                    if (player.isPlaying && (widgetManager.hasTickingWidgets || WidgetHub.active) && widgetUpdateJob == null) {
                         startWidgetUpdates()
                     }
                 }
@@ -1033,7 +1034,7 @@ class MusicService :
             isCrossfading ||
             crossmixMixing.value ||
             crossmixActive ||
-            (screenInteractive && widgetManager.hasTickingWidgets)
+            (screenInteractive && (widgetManager.hasTickingWidgets || WidgetHub.active))
     }
 
     // floating, car and island lyrics follow the song after the app hides, so the playback thread reads their flags live
@@ -1479,6 +1480,7 @@ class MusicService :
         currentSong.map { it?.id to it?.song?.liked }.distinctUntilChanged().collect(scope) {
             updateNotification()
         }
+        WidgetHub.attach(this) { updateWidgetUI(player.isPlaying) }
         currentSong.debounce(1000).collect(scope) { song ->
             updateWidgetUI(player.isPlaying)
         }
@@ -1907,6 +1909,7 @@ class MusicService :
 
         // 3d sims plays differently on headphones and on a speaker, so it follows wherever the music goes
         audioOutputs.devices.collect(scope) {
+            if (WidgetHub.active) updateWidgetUI(player.isPlaying)
             audioLab.setStageOutput(com.mochyy.mochymusic.eq.stage.StageOutput.of(this, audioOutputs.activeDevice()))
         }
         // the room and the mixer render at 48 khz at most: at 192 khz they'd cost four to sixteen times the work for nothing anyone hears
@@ -3711,6 +3714,13 @@ class MusicService :
         player: Player,
         events: Player.Events,
     ) {
+        if (player === this.player && WidgetHub.active && events.containsAny(
+                Player.EVENT_POSITION_DISCONTINUITY, Player.EVENT_MEDIA_ITEM_TRANSITION,
+                Player.EVENT_MEDIA_METADATA_CHANGED, Player.EVENT_PLAYBACK_STATE_CHANGED,
+            )) {
+            val cue = if (WidgetHub.lyrics) widgetLyrics.cue(player.currentMetadata, player.currentPosition) else NoLyricCue
+            WidgetHub.publish(this, currentSong.value, cue)
+        }
         if (player === this.player && events.containsAny(
                 Player.EVENT_AVAILABLE_COMMANDS_CHANGED, Player.EVENT_REPEAT_MODE_CHANGED,
                 Player.EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
@@ -5190,6 +5200,7 @@ class MusicService :
 
     override fun onDestroy() {
         isRunning = false
+        WidgetHub.detach(this)
         androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.removeObserver(appLifecycleObserver)
         if (screenReceiverRegistered) {
             runCatching { unregisterReceiver(screenStateReceiver) }
@@ -5336,9 +5347,10 @@ class MusicService :
 
     private fun updateWidgetUI(isPlaying: Boolean, progressOnly: Boolean = false) {
         // without a lyric widget placed nobody sees the lines, and following them would fetch lyrics for every song
-        val lyricsShown = widgetManager.hasLyricWidgets
+        val lyricsShown = widgetManager.hasLyricWidgets || WidgetHub.lyrics
         // looked up on the main thread the tracker expects, before the launch so the position is the moment of the tick
         val lyricCue = if (lyricsShown) widgetLyrics.cue(currentMediaMetadata.value, player.currentPosition) else NoLyricCue
+        WidgetHub.publish(this, currentSong.value, lyricCue)
         scope.launch {
             try {
                 val songData = currentSong.value
@@ -5363,8 +5375,8 @@ class MusicService :
                     repeatMode = player.repeatMode,
                 )
                 // a lyric widget was just placed, so draw once more now that its lines get looked up
-                if (!lyricsShown && widgetManager.hasLyricWidgets) updateWidgetUI(isPlaying)
-                if (isPlaying && widgetManager.hasTickingWidgets && widgetUpdateJob == null) startWidgetUpdates()
+                if (!lyricsShown && (widgetManager.hasLyricWidgets || WidgetHub.lyrics)) updateWidgetUI(isPlaying)
+                if (isPlaying && (widgetManager.hasTickingWidgets || WidgetHub.active) && widgetUpdateJob == null) startWidgetUpdates()
             } catch (e: Exception) {
 
             }
@@ -5376,19 +5388,19 @@ class MusicService :
     private fun startWidgetUpdates() {
         widgetUpdateJob?.cancel()
         // skip the once-a-second tick completely when no ticking widget is placed on the home screen
-        if (!widgetManager.hasTickingWidgets) {
+        if (!widgetManager.hasTickingWidgets && !WidgetHub.active) {
             widgetUpdateJob = null
             return
         }
         widgetUpdateJob = scope.launch {
             while (isActive) {
-                if (!widgetManager.hasTickingWidgets) break
+                if (!widgetManager.hasTickingWidgets && !WidgetHub.active) break
                 // nobody sees a widget with the screen off, and redrawing it every second there was all cost
                 var wait = WidgetProgressIntervalMs
                 if (player.isPlaying && powerManager?.isInteractive != false) {
                     updateWidgetUI(true, progressOnly = true)
                     // wake early for the next lyric line so it changes on time, not up to a second late
-                    if (widgetManager.hasLyricWidgets) wait = widgetLyrics.wakeInMs.coerceAtMost(WidgetProgressIntervalMs)
+                    if (widgetManager.hasLyricWidgets || WidgetHub.lyrics) wait = widgetLyrics.wakeInMs.coerceAtMost(WidgetProgressIntervalMs)
                 }
                 delay(wait)
             }
