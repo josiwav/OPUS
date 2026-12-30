@@ -480,14 +480,18 @@ private val ActionCardMinHeight = 66.dp
 @Composable
 internal fun SheetActionCardRow(
     modifier: Modifier = Modifier,
+    separate: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min).clip(OptionShape).background(CollectionMenuCard)
-            .padding(horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+            .height(IntrinsicSize.Min)
+            .then(
+                if (separate) Modifier
+                else Modifier.clip(OptionShape).background(CollectionMenuCard).padding(horizontal = 4.dp)
+            ),
+        horizontalArrangement = Arrangement.spacedBy(if (separate) 10.dp else 4.dp),
         content = content,
     )
 }
@@ -522,13 +526,14 @@ internal fun SheetActionCard(
     enabled: Boolean = true,
     containerColor: Color = CollectionMenuCard,
     contentColor: Color = OptionInk,
+    compact: Boolean = false,
 ) {
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxHeight()
-            .heightIn(min = ActionCardMinHeight)
+            .heightIn(min = if (compact) 56.dp else ActionCardMinHeight)
             .clip(OptionShape)
             .background(containerColor)
             .clickable(
@@ -537,10 +542,10 @@ internal fun SheetActionCard(
                 indication = RemoteFocus,
                 onClick = onClick,
             )
-            .padding(horizontal = 4.dp, vertical = 8.dp),
+            .padding(horizontal = 4.dp, vertical = if (compact) 6.dp else 8.dp),
     ) {
         Box(Modifier.graphicsLayer { alpha = if (enabled) 1f else 0.35f }) { icon() }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(if (compact) 4.dp else 6.dp))
         Text(
             text = title,
             color = if (enabled) contentColor else SettingsInk,

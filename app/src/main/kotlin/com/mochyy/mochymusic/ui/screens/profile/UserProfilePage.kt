@@ -190,7 +190,7 @@ private fun Modifier.landedOnly(state: ProfileMorphState): Modifier = graphicsLa
 
 @Composable
 private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = CircleShape
+    val shape = SettingsAppearance.groupShape
     Row(
         modifier = modifier.clip(shape)
             .background(opusColor(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.63f)))
@@ -216,7 +216,8 @@ private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel
     Column(
         Modifier.fillMaxWidth().reveal(state, row = 2)
             .padding(horizontal = 16.dp)
-            .clip(SettingsAppearance.groupShape).background(SettingsAppearance.card)
+            .clip(SettingsAppearance.groupShape)
+            .background(opusColor(Color(0xFF9DB2C7).copy(alpha = .14f), Color.White.copy(alpha = .38f)))
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(

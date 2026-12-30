@@ -356,6 +356,7 @@ fun YouTubePlaylistMenu(
     ) {
         item {
             NewActionGrid(
+                compactPlayback = true,
                 actions = buildList {
                     if (true) {
                         playlist.playEndpoint?.let { playEndpoint ->

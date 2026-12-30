@@ -60,7 +60,7 @@ internal fun SongMenuQuickActions(
     val state = download?.state
     val saved = state == Download.STATE_COMPLETED
     val downloading = state == Download.STATE_QUEUED || state == Download.STATE_DOWNLOADING
-    SheetActionCardRow {
+    SheetActionCardRow(separate = true) {
         PlayerQuickAction(
             icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
             title = stringResource(if (liked) R.string.menu_remove_from_liked else R.string.menu_add_to_liked),

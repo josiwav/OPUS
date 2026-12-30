@@ -303,6 +303,7 @@ fun AlbumMenu(
     ) {
         item {
             NewActionGrid(
+                compactPlayback = true,
                 actions = listOfNotNull(
                         NewAction(
                             icon = {

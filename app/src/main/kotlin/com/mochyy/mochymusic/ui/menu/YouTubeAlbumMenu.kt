@@ -280,6 +280,7 @@ fun YouTubeAlbumMenu(
     ) {
         item {
             NewActionGrid(
+                compactPlayback = true,
                 actions = listOfNotNull(
                         NewAction(
                             icon = {

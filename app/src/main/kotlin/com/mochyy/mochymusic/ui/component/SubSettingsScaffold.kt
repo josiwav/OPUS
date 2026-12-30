@@ -215,15 +215,18 @@ fun SubSettingsScaffold(
                     .padding(top = HeaderTopPadding)
                     .size(BackButtonSize)
                     .clip(CircleShape)
-                    .controlGlass(Modifier.background(opusColor(Color(0xFF2C2C2E), OpusPanel)), controlGlass)
-                    .clickable(onClick = onBack),
+                    .clickable(onClick = onBack)
+                    // Keep the 48 dp hit target and header geometry around the smaller glass disc.
+                    .padding(7.dp)
+                    .clip(CircleShape)
+                    .controlGlass(Modifier.background(opusColor(Color(0xFF2C2C2E), OpusPanel)), controlGlass),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(R.drawable.podium_chevron_left),
                     contentDescription = stringResource(R.string.cd_back),
                     tint = OpusForeground,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 

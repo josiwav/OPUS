@@ -95,7 +95,7 @@ internal fun ProfileCover(
                 fun Action(label: Int, weight: Float, click: () -> Unit) {
                     Box(
                         Modifier.weight(weight).heightIn(min = 48.dp)
-                            .clip(CircleShape).background(MaterialTheme.colorScheme.surface)
+                            .clip(SettingsAppearance.groupShape).background(MaterialTheme.colorScheme.surface)
                             .clickable(onClick = click).padding(horizontal = 8.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center,
                     ) {

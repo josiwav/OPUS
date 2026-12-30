@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import com.mochyy.mochymusic.ui.component.opusCardShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -67,6 +68,8 @@ import com.mochyy.mochymusic.discord.PresenceSettings
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import kotlinx.coroutines.delay
 
+private val ProfileShape = RoundedCornerShape(20.dp)
+private val ActivityShape = RoundedCornerShape(14.dp)
 private val BannerHeight = 86.dp
 private val AvatarSize = 54.dp
 private val AvatarRing = 5.dp
@@ -124,8 +127,10 @@ internal fun DiscordProfileCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(DiscordColors.Profile),
+                .opusCardShadow(ProfileShape, radius = 8.dp, offset = 3.dp)
+                .clip(ProfileShape)
+                .background(DiscordColors.Profile)
+                .border(1.dp, DiscordColors.Edge, ProfileShape),
     ) {
         Box(
             Modifier
@@ -176,7 +181,8 @@ internal fun DiscordProfileCard(
         DiscordActivityPreview(
             track = track,
             settings = settings,
-            modifier = Modifier.padding(start = 13.dp, end = 13.dp, top = 12.dp, bottom = 13.dp),
+            modifier = Modifier.padding(start = 13.dp, end = 13.dp, top = 12.dp, bottom = 13.dp)
+                .opusCardShadow(ActivityShape, radius = 4.dp, opacity = .06f),
         )
     }
 }
@@ -247,8 +253,9 @@ internal fun DiscordActivityPreview(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(ActivityShape)
                 .background(DiscordColors.Activity)
+                .border(1.dp, DiscordColors.Edge, ActivityShape)
                 .padding(14.dp),
     ) {
         val prefix =
@@ -523,8 +530,7 @@ internal fun DiscordFloatingPreview(
             settings = settings,
             modifier =
                 Modifier
-                    .shadow(elevation = 18.dp, shape = RoundedCornerShape(14.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(14.dp)),
+                    .shadow(elevation = 18.dp, shape = ActivityShape),
         )
     }
 }

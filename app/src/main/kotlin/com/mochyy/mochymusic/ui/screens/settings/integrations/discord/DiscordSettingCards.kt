@@ -100,15 +100,18 @@ internal object DiscordColors {
     val Field: Color
         @Composable get() = SettingsAppearance.field
     val FieldSelected: Color
-        @Composable get() = SettingsAppearance.card
+        @Composable get() = opusColor(Color(0xFF2B2B2B), MaterialTheme.colorScheme.primaryContainer)
+    // The embedded Discord profile has its own layers inside the OPUS settings page.
     val Profile: Color
-        @Composable get() = SettingsAppearance.card
+        @Composable get() = opusColor(Color(0xFF0D0D0D), OpusPanel)
     val Activity: Color
-        @Composable get() = SettingsAppearance.card
+        @Composable get() = opusColor(Color(0xFF1E1E1E), Color.White)
     val Cover: Color
-        @Composable get() = SettingsAppearance.card
+        @Composable get() = opusColor(Color(0xFF0C0C0C), OpusPanel)
     val Banner: Color
-        @Composable get() = SettingsAppearance.card
+        @Composable get() = opusColor(Color(0xFF3C3C3C), Color(0xFFD7D9E3))
+    val Edge: Color
+        @Composable get() = opusColor(Color.White.copy(alpha = .08f), Color.Black.copy(alpha = .07f))
     val Primary: Color
         @Composable get() = OpusForeground
     val Secondary: Color
@@ -116,11 +119,11 @@ internal object DiscordColors {
     val Hint: Color
         @Composable get() = SettingsInk
     val Menu: Color
-        @Composable get() = SettingsAppearance.card
+        @Composable get() = opusColor(Color(0xFF1E1F23), OpusPanel)
     val Blurple = Color(0xFF5865F2)
 }
 
-private val CardShape = SettingsAppearance.groupShape
+private val CardShape = RoundedCornerShape(20.dp)
 private val FieldHeight = 48.dp
 
 /** how long the dropdown takes to unfold and fold */
@@ -150,6 +153,7 @@ internal fun DiscordCard(
         modifier =
             modifier
                 .fillMaxWidth()
+                .opusCardShadow(CardShape, opacity = .04f)
                 .clip(CardShape)
                 .background(color)
                 .padding(horizontal = 16.dp, vertical = 15.dp),

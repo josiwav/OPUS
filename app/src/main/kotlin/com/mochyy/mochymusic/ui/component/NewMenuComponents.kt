@@ -50,13 +50,15 @@ fun NewActionGrid(
     actions: List<NewAction>,
     modifier: Modifier = Modifier,
     @Suppress("UNUSED_PARAMETER") columns: Int = 3,
+    compactPlayback: Boolean = false,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (actions.isNotEmpty()) {
-            SheetActionCardRow {
+            SheetActionCardRow(separate = compactPlayback) {
                 actions.take(2).forEach { action ->
                     SheetActionCard(
-                        icon = { TintedMenuIcon(23.dp, OptionInk, action.icon) },
+                        icon = { TintedMenuIcon(if (compactPlayback) 20.dp else 23.dp, OptionInk, action.icon) },
+                        compact = compactPlayback,
                         title = action.text, onClick = rememberTapTrigger(action),
                         enabled = action.enabled, modifier = Modifier.weight(1f),
                     )

@@ -42,10 +42,9 @@ fun AppSwitch(
     val redesigned = LocalRedesignedSettings.current
     // Nested panels share the settings layout but retain their own track and thumb colors.
     val settingsLayout = redesigned || LocalSettingsScroll.current != null
-    val trackWidth = if (settingsLayout) 64.dp else TrackWidth
-    val trackHeight = if (settingsLayout) 28.dp else TrackHeight
-    val thumbSize = if (settingsLayout) 24.dp else ThumbSize
-    val thumbWidth = if (settingsLayout) 40.dp else thumbSize
+    val trackWidth = if (settingsLayout) 48.dp else TrackWidth
+    val trackHeight = if (settingsLayout) 29.dp else TrackHeight
+    val thumbSize = if (settingsLayout) 23.dp else ThumbSize
     val thumbInset = (trackHeight - thumbSize) / 2
     val checkedTrack = checkedTrackColor ?: OpusAccent
     val idleTrack = if (settingsLayout) Grey.copy(alpha = if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) .36f else .22f) else Color.Transparent
@@ -86,7 +85,7 @@ fun AppSwitch(
         label = "thumbColor"
     )
     val thumbOffset by animateDpAsState(
-        targetValue = if (checked) trackWidth - thumbWidth - thumbInset else thumbInset,
+        targetValue = if (checked) trackWidth - thumbSize - thumbInset else thumbInset,
         animationSpec = tween(150),
         label = "thumbOffset"
     )
@@ -113,7 +112,7 @@ fun AppSwitch(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .offset(x = thumbOffset)
-                    .size(thumbWidth, thumbSize)
+                    .size(thumbSize)
                     .then(if (settingsLayout) Modifier.opusCardShadow(CircleShape, 2.dp, 1.dp, 0.18f) else Modifier)
                     .clip(CircleShape)
                     .background(thumbColor),

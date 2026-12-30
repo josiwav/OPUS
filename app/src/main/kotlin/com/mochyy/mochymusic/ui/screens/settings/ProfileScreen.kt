@@ -7,7 +7,6 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.em
@@ -69,7 +68,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -863,22 +861,20 @@ fun ProfileScreen(navController: NavController) {
                             Spacer(Modifier.height(statusBarTop + 30.dp))
                         }
                         Spacer(Modifier.height(12.dp))
-                        Column(Modifier.fillMaxWidth().profileSummarySurface()) {
-                            ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })
-                            ProfileRowDivider(fullWidth = true)
-                            val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
-                            VersionCard(
-                                updateHeadline = if (hasUpdate) stringResource(R.string.opus_update_available) else null,
-                                onCardClick = { zoomOutState.showUpdateSheet(updateState) },
-                                onPillClick = {
-                                    if (hasUpdate) {
-                                        zoomOutState.showUpdateSheet(updateState)
-                                    } else {
-                                        zoomOutState.showAboutSheet()
-                                    }
-                                },
-                            )
-                        }
+                        ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })
+                        Spacer(Modifier.height(12.dp))
+                        val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
+                        VersionCard(
+                            updateHeadline = if (hasUpdate) stringResource(R.string.opus_update_available) else null,
+                            onCardClick = { zoomOutState.showUpdateSheet(updateState) },
+                            onPillClick = {
+                                if (hasUpdate) {
+                                    zoomOutState.showUpdateSheet(updateState)
+                                } else {
+                                    zoomOutState.showAboutSheet()
+                                }
+                            },
+                        )
                         Spacer(Modifier.height(22.dp))
                         Text(
                             stringResource(R.string.general).uppercase(java.util.Locale.getDefault()),
@@ -1094,32 +1090,42 @@ private fun ListeningTimeCard(totalMs: Long, onViewStats: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .profileSummarySurface()
             .clickable(onClick = onViewStats)
-            .padding(CardPadding),
+            .padding(horizontal = 16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
+            val k = widthScale(maxWidth.value + 32f) * when {
+                hours >= 10000 -> .74f
+                hours >= 1000 -> .86f
+                else -> 1f
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TimeValue(hours.toString(), stringResource(R.string.profile_unit_hour_short), k)
+                Box(
+                    Modifier.padding(horizontal = (10 * k).dp).width(1.dp).height((32 * k).dp)
+                        .background(SettingsAppearance.rule),
+                )
+                TimeValue((totalMinutes % 60).toString(), stringResource(R.string.profile_unit_minute_short), k)
+                Text(
+                    stringResource(R.string.profile_total_listening_time),
+                    style = MonoSmall.copy(color = SettingsInk, textAlign = TextAlign.End),
+                    modifier = Modifier.weight(1f).padding(start = 8.dp),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(.5.dp).background(SettingsAppearance.rule))
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.profile_total_listening_time).replace('\n', ' ').uppercase(java.util.Locale.getDefault()),
-                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = .3.sp, color = SettingsInk),
+                stringResource(R.string.profile_view_stats).trimEnd().removeSuffix(">").trimEnd(),
+                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = OpusForeground),
                 modifier = Modifier.weight(1f),
             )
             ProfileRowChevron()
         }
-        Spacer(Modifier.height(6.dp))
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val k = widthScale(maxWidth.value + 34f) * if (hours >= 10000) .74f else if (hours >= 1000) .86f else 1f
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TimeValue(hours.toString(), stringResource(R.string.profile_unit_hour_short), k)
-                Box(Modifier.padding(horizontal = (16 * k).dp).width(1.dp).height((28 * k).dp)
-                    .background(SettingsAppearance.rule))
-                TimeValue((totalMinutes % 60).toString(), stringResource(R.string.profile_unit_minute_short), k)
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(R.string.profile_view_stats).trimEnd().removeSuffix(">").trimEnd(),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = ReadableAccent),
-        )
     }
 }
 
@@ -1128,7 +1134,7 @@ private fun TimeValue(value: String, unit: String, k: Float) {
     Row(verticalAlignment = Alignment.Bottom) {
         OdometerNumber(
             value = value,
-            fontSize = figureSp(34f * k),
+            fontSize = figureSp(36f * k),
             fontWeight = FontWeight.Bold,
             fontFamily = InterFontFamily,
             color = OpusForeground,
@@ -1136,7 +1142,7 @@ private fun TimeValue(value: String, unit: String, k: Float) {
         )
         Text(
             unit,
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(16f * k), color = OpusForeground),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(14f * k), color = SettingsInk),
             modifier = Modifier.padding(start = 1.dp, bottom = (6 * k).dp),
         )
     }
@@ -1148,7 +1154,7 @@ private fun VersionCard(
     onCardClick: () -> Unit,
     onPillClick: () -> Unit,
 ) {
-    BoxWithConstraints {
+    BoxWithConstraints(Modifier.fillMaxWidth().profileSummarySurface()) {
         val k = widthScale(maxWidth.value)
         val stacked = maxWidth < 300.dp || LocalDensity.current.fontScale > 1.2f
         val showAction = updateHeadline == null || OpusPresentationVisibility.ProfileUpdateButton
@@ -1159,27 +1165,29 @@ private fun VersionCard(
                 .padding(CardPadding),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painter = painterResource(R.drawable.opus_isotipo),
-                    contentDescription = null,
-                    tint = OpusForeground,
-                    modifier = Modifier.size(34.dp),
-                )
-                Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.profile_version_about_app), style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = OpusSecondaryForeground))
                     Text(
                         // "7.1.1 build#1093" -> "7.1.1"
                         BuildConfig.VERSION_NAME.substringBefore(' '),
                         style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, letterSpacing = (-0.035).em, color = OpusForeground),
-                        autoSize = TextAutoSize.StepBased(minFontSize = figureSp(14f), maxFontSize = figureSp(20f * k)),
+                        autoSize = TextAutoSize.StepBased(minFontSize = figureSp(14f), maxFontSize = figureSp(26f * k)),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        stringResource(R.string.app_version),
+                        style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = SettingsInk),
                     )
                     if (updateHeadline != null) {
                         Text(updateHeadline, style = TextStyle(fontFamily = InterFontFamily, fontSize = 12.sp, color = opusColor(Color(0xFF88FF76), Color(0xFF2B6521))), maxLines = 2)
                     }
                 }
+                Icon(
+                    painter = painterResource(R.drawable.opus_isotipo),
+                    contentDescription = null,
+                    tint = OpusForeground.copy(alpha = .25f),
+                    modifier = Modifier.padding(horizontal = 8.dp).size((42 * k).dp),
+                )
                 if (showAction && !stacked) {
                     Spacer(Modifier.width(10.dp))
                     VersionCapsule(update = updateHeadline != null, onAbout = onPillClick)
@@ -1227,7 +1235,7 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
                 scaleX = pop.value
                 scaleY = pop.value
             }
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(12.dp))
             .background(surface)
             .clickable(onClick = onAbout)
             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -1293,9 +1301,9 @@ internal fun OpenSettingsRow(
 
 
 @Composable
-private fun ProfileRowDivider(fullWidth: Boolean = false) {
+private fun ProfileRowDivider() {
     Box(
-        Modifier.fillMaxWidth().padding(start = if (fullWidth) 16.dp else SettingsAppearance.titleInset)
+        Modifier.fillMaxWidth().padding(start = SettingsAppearance.titleInset)
             .height(.5.dp).background(SettingsAppearance.rule),
     )
 }
