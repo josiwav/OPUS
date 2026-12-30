@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.IntState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -45,10 +46,29 @@ internal fun sleeveMix(y: Float, start: Float, end: Float): Float {
 internal fun Modifier.sleeveGradient(surface: Color): Modifier =
     heightIn(min = SleeveFadeLength + SleeveClearance).fadeToPage(surface, SleeveClearance)
 
-private fun Modifier.fadeToPage(surface: Color, clearance: Dp, limit: Dp = Dp.Infinity) =
+// Keep the artwork dark under light labels, even when the title wraps. The main
+// transition crosses the middle tone behind the buttons, before the dark description.
+internal fun lightDetailMix(y: Float, labelsEnd: Float, end: Float, actionSpan: Float): Float {
+    val field = sleeveMix(y, 0f, end)
+    val actions = sleeveMix(y, labelsEnd, minOf(end, labelsEnd + actionSpan))
+    return 0.1f * field + 0.9f * actions
+}
+
+private fun Modifier.fadeToPage(
+    surface: Color,
+    clearance: Dp,
+    limit: Dp = Dp.Infinity,
+    labelsHeight: IntState? = null,
+) =
     drawWithCache {
-        val end = minOf(size.height - clearance.toPx(), limit.toPx()).coerceAtLeast(1f)
-        val stops = IntArray(161) { i -> surface.copy(alpha = sleeveMix(i.toFloat(), 0f, 160f)).toArgb() }
+        val labels = labelsHeight?.intValue?.toFloat() ?: 0f
+        val end = minOf(size.height - clearance.toPx(), labels + limit.toPx()).coerceAtLeast(1f)
+        val span = 74.dp.toPx()
+        val stops = IntArray(161) { i ->
+            val mix = if (labelsHeight != null) lightDetailMix(end * i / 160f, labels, end, span)
+                else sleeveMix(i.toFloat(), 0f, 160f)
+            surface.copy(alpha = mix).toArgb()
+        }
         val paint = android.graphics.Paint(android.graphics.Paint.DITHER_FLAG).apply {
             shader = android.graphics.LinearGradient(0f, 0f, 0f, end, stops, null, android.graphics.Shader.TileMode.CLAMP)
         }
@@ -56,7 +76,7 @@ private fun Modifier.fadeToPage(surface: Color, clearance: Dp, limit: Dp = Dp.In
     }
 
 @Composable
-internal fun SleeveHeader(sleeve: CollectionSleeve, modifier: Modifier, body: @Composable () -> Unit) {
+internal fun SleeveHeader(sleeve: CollectionSleeve, modifier: Modifier, labelsHeight: IntState?, body: @Composable () -> Unit) {
     val ink = artworkForeground(sleeve.tone)
     Box(modifier.fillMaxWidth()) {
         // Sample the artist field at viewport scale. Let tall headers extend it, but never
@@ -67,7 +87,7 @@ internal fun SleeveHeader(sleeve: CollectionSleeve, modifier: Modifier, body: @C
             layout(constraints.maxWidth, constraints.maxHeight) { field.place(0, 0) }
         })
         if (sleeve.compactDetail) {
-            DetailCover(sleeve, ink, body)
+            DetailCover(sleeve, ink, labelsHeight, body)
         } else Column(Modifier.fillMaxWidth()) {
             sleeve.art()
             CompositionLocalProvider(
@@ -87,7 +107,7 @@ internal fun detailCoverHeight(width: Int, available: Int, body: Int, row: Int, 
 }
 
 @Composable
-private fun DetailCover(sleeve: CollectionSleeve, ink: Color, body: @Composable () -> Unit) {
+private fun DetailCover(sleeve: CollectionSleeve, ink: Color, labelsHeight: IntState?, body: @Composable () -> Unit) {
     val minimum = collectionTopBarHeight()
     val title = TrackTitleStyle.lineHeight
     val subtitle = TrackSubtitleStyle.lineHeight
@@ -95,7 +115,7 @@ private fun DetailCover(sleeve: CollectionSleeve, ink: Color, body: @Composable 
         modifier = Modifier.fillMaxWidth(),
         content = {
             Box(propagateMinConstraints = true) { sleeve.art() }
-            Column(Modifier.fillMaxWidth().fadeToPage(sleeve.surface, 4.dp, SleeveFadeLength)) {
+            Column(Modifier.fillMaxWidth().fadeToPage(sleeve.surface, 4.dp, SleeveFadeLength, labelsHeight)) {
                 CompositionLocalProvider(
                     LocalArtworkForeground provides ink,
                     LocalCollectionText provides CollectionInk(ink),

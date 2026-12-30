@@ -1,9 +1,13 @@
 package com.mochyy.mochymusic.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import com.mochyy.mochymusic.lyrics.LyricsEntry
 import com.mochyy.mochymusic.ui.component.detail.detailCoverHeight
+import com.mochyy.mochymusic.ui.component.detail.lightDetailMix
 import com.mochyy.mochymusic.ui.player.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -25,6 +29,25 @@ class Ia5Round03Test {
     @Test fun tallDetailDoesNotStretchAndTinyViewportKeepsToolbar() {
         assertEquals(270, detailCoverHeight(360, 900, 160, 58, 77))
         assertEquals(77, detailCoverHeight(360, 420, 200, 58, 77))
+    }
+
+    @Test fun lightCoverFadeKeepsCreditsAndControlsLegibleAsTitlesWrap() {
+        for (height in listOf(42f, 70f, 112f, 180f)) {
+            for (remaining in listOf(64f, 130f, 216f)) {
+                val end = height + remaining
+                fun mix(y: Float) = lightDetailMix(y, height, end, 74f)
+                // A grey at the playback field's upper luminance bound.
+                val labels = Color.White.copy(alpha = mix(height)).compositeOver(Color(0xff515151))
+                val credit = Color.White.copy(alpha = 0.88f).compositeOver(labels)
+                assertTrue((credit.luminance() + 0.05f) / (labels.luminance() + 0.05f) >= 4.5f)
+                val center = Color.White.copy(alpha = mix(height + 40f)).compositeOver(Color.Black)
+                val button = Color.Black.copy(alpha = 0.07f).compositeOver(center)
+                assertTrue((button.luminance() + 0.05f) / 0.05f >= 4.5f)
+                assertEquals(0f, mix(0f), 0f)
+                assertEquals(1f, mix(end), 0.00001f)
+                for (y in 1..end.toInt()) assertTrue(mix(y.toFloat()) >= mix(y - 1f))
+            }
+        }
     }
 
     @Test fun positionSelectsEntryEvenForRepeatedText() {

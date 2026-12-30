@@ -1362,6 +1362,7 @@ fun PlaylistHeader(
     val sideBySide = LocalPlaylistSideBySide.current
     val sleeve = LocalImmersiveSleeve.current
     val compactDetail = sleeve?.compactDetail == true
+    val lightLabels = if (compactDetail && !LocalOpusDarkTheme.current) remember { mutableIntStateOf(0) } else null
     val useMinimal = sleeve == null && (compact || (!sideBySide && playlistStyle == PlaylistStyle.MINIMAL))
     val opusCollection = sleeve != null || (LocalOpusCollection.current && !sideBySide && !compact)
     val useClassic = !sideBySide && !compact && (opusCollection || playlistStyle == PlaylistStyle.CLASSIC ||
@@ -1435,6 +1436,7 @@ fun PlaylistHeader(
                         text = stats,
                         style = PlaylistStatsStyle,
                         color = when {
+                            lightLabels != null -> CollectionText.copy(alpha = 0.94f)
                             isAlbum -> CollectionText.copy(alpha = 0.9f)
                             LocalCollectionInterpolatesForeground.current -> CollectionText.copy(alpha = 0.78f)
                             else -> LocalCollectionText.current?.secondary ?: opusColor(Color.White.copy(alpha = 0.62f), OpusSecondaryForeground)
@@ -1444,7 +1446,12 @@ fun PlaylistHeader(
                     )
                 }
             }
-            information()
+            if (lightLabels != null) {
+                Column(
+                    horizontalAlignment = alignment,
+                    modifier = Modifier.fillMaxWidth().onSizeChanged { lightLabels.intValue = it.height },
+                ) { information() }
+            } else information()
             Spacer(Modifier.height(when {
                 compactDetail -> 20.dp
                 sleeve != null -> SleeveActionGap
@@ -1559,7 +1566,7 @@ fun PlaylistHeader(
         // the list already starts under the back button on its side, so the block needs no gap above it
         Column(modifier = modifier.fillMaxWidth()) { body() }
     } else if (sleeve != null) {
-        SleeveHeader(sleeve, modifier, body)
+        SleeveHeader(sleeve, modifier, lightLabels, body)
     } else if (useMinimal || useClassic) {
         Column(
             modifier = modifier
@@ -1952,7 +1959,9 @@ fun PlaylistTrackRow(
         accented -> controlColor
         else -> text?.primary ?: controlColor
     }
-    val metadataColor = text?.secondary
+    val metadataColor = if (LocalImmersiveSleeve.current?.compactDetail == true && !LocalOpusDarkTheme.current) {
+        OpusForeground.copy(alpha = 0.7f)
+    } else text?.secondary
     val subtitleStyle = TrackSubtitleStyle
     Row(
         verticalAlignment = Alignment.CenterVertically,
