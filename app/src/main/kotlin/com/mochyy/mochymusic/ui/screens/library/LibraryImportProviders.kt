@@ -108,7 +108,7 @@ internal fun LibraryImportProviders(
                                 pair.forEach { (service, description) ->
                                     Column(
                                         modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 140.dp)
-                                            .providerCard { onPick(service) }.padding(14.dp),
+                                            .providerCard(setup) { onPick(service) }.padding(14.dp),
                                         verticalArrangement = Arrangement.spacedBy(7.dp),
                                     ) {
                                         ProviderSquircle(service, size = 42.dp)
@@ -154,7 +154,7 @@ internal fun LibraryImportProviders(
                         modifier = Modifier.padding(start = 2.dp, top = 6.dp),
                     )
                     Row(
-                        modifier = Modifier.fillMaxWidth().providerCard(onPasteLink).padding(14.dp),
+                        modifier = Modifier.fillMaxWidth().providerCard(setup, onPasteLink).padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -175,7 +175,7 @@ internal fun LibraryImportProviders(
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         PlaylistFileFormat.entries.forEach { format ->
                             Row(
-                                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 50.dp).providerCard { onFile(format) }
+                                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 50.dp).providerCard(setup) { onFile(format) }
                                     .padding(horizontal = 8.dp, vertical = 13.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -215,9 +215,12 @@ internal fun LibraryImportProviders(
 }
 
 @Composable
-private fun Modifier.providerCard(onClick: () -> Unit): Modifier {
-    return clip(SettingsAppearance.groupShape)
-        .background(SettingsAppearance.card)
+private fun Modifier.providerCard(setup: Boolean, onClick: () -> Unit): Modifier {
+    val shape = SettingsAppearance.groupShape
+    // The light setup gradient ends in the same gray as the library cards.
+    return clip(shape)
+        .background(if (setup) opusColor(SettingsAppearance.card, Color.White) else SettingsAppearance.card)
+        .then(if (setup) Modifier.border(.75.dp, SettingsAppearance.edge, shape) else Modifier)
         .clickable(role = Role.Button, onClick = onClick)
 }
 
