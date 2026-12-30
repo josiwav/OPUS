@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -220,7 +221,7 @@ internal fun ModuleSectionTitle(title: String, subtitle: String? = null, showDon
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp,
-                letterSpacing = (-0.6).sp, color = OpusSecondaryForeground, modifier = Modifier.weight(1f),
+                letterSpacing = (-0.6).sp, color = SettingsInk, modifier = Modifier.weight(1f),
             )
             AnimatedVisibility(
                 showDone,

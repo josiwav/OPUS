@@ -585,7 +585,7 @@ private fun PlayerGestureCard() {
             checked = anywhere,
             onCheckedChange = setAnywhere,
         )
-        HorizontalDivider(color = SettingsAppearance.divider)
+        HorizontalDivider(color = SettingsAppearance.rule)
         LabToggleRow(
             title = stringResource(R.string.customise_swipe_up_follows),
             subtitle = stringResource(R.string.customise_swipe_up_follows_desc),

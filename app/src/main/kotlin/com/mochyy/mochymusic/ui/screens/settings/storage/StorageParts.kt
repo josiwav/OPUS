@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
@@ -80,7 +81,7 @@ internal val StorageCard: Color
 internal val StorageTrack: Color
         @Composable get() = MaterialTheme.colorScheme.outline
 internal val StorageMuted: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = SettingsInk
 internal val StorageDanger: Color
         @Composable get() = OpusDestructive
 
@@ -121,10 +122,9 @@ internal fun StorageCardColumn(modifier: Modifier = Modifier, content: @Composab
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .opusCardShadow(shape, opacity = 0.05f)
             .clip(shape)
             .background(StorageCard)
-            .padding(horizontal = 18.dp, vertical = 17.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         content = content,
     )
 }
@@ -290,7 +290,7 @@ internal fun StorageActionGroup(
 ) {
     val shape = SettingsAppearance.groupShape
     val surface = if (grouped) {
-        Modifier.opusCardShadow(shape).clip(shape)
+        Modifier.clip(shape)
             .background(StorageCard)
     } else {
         Modifier
@@ -304,7 +304,7 @@ internal fun StorageActionGroup(
 
 @Composable
 internal fun StorageDivider() {
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = .5.dp, color = SettingsAppearance.divider)
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = .5.dp, color = SettingsAppearance.rule)
 }
 
 @Composable

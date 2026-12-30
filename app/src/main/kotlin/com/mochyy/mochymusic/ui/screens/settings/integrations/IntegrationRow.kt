@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.material3.Icon
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -36,10 +37,10 @@ private val IconShape = RoundedCornerShape(11.dp)
 internal fun IntegrationPageSubtitle(text: String) {
     Text(
         text = text,
-        color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+        color = SettingsInk,
         fontSize = 15.sp,
         fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 16.dp, bottom = 10.dp),
+        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
     )
 }
 
@@ -69,12 +70,12 @@ internal fun IntegrationRow(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(if (featured) 52.dp else 40.dp)
+                .size(if (featured) 52.dp else 32.dp)
                 .clip(if (featured) RoundedCornerShape(12.dp) else IconShape)
                 .background(iconBackground)
                 .padding(iconPadding),
         )
-        Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
+        Column(Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
             Text(
                 text = name,
                 color = OpusForeground,
@@ -86,9 +87,9 @@ internal fun IntegrationRow(
             )
             Text(
                 text = description,
-                color = opusColor(Color.White.copy(alpha = 0.55f), OpusSecondaryForeground),
-                fontSize = 13.sp,
-                lineHeight = 17.sp,
+                color = SettingsInk,
+                fontSize = 14.sp,
+                lineHeight = 19.sp,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -96,7 +97,7 @@ internal fun IntegrationRow(
         Icon(
             painter = painterResource(com.mochyy.mochymusic.R.drawable.podium_chevron_right),
             contentDescription = null,
-            tint = OpusSecondaryForeground,
+            tint = SettingsInk,
             modifier = Modifier.size(14.dp),
         )
     }

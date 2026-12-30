@@ -96,7 +96,6 @@ private fun IntegrationGroup(
     val shape = SettingsAppearance.groupShape
     Column(
         Modifier.fillMaxWidth()
-            .opusCardShadow(shape)
             .clip(shape)
             .background(Brush.linearGradient(listOf(tint, SettingsAppearance.card))),
     ) { content() }
@@ -104,7 +103,7 @@ private fun IntegrationGroup(
 
 @Composable
 private fun IntegrationDivider() {
-    HorizontalDivider(Modifier.padding(start = 68.dp, end = 16.dp), thickness = .5.dp, color = SettingsAppearance.divider)
+    HorizontalDivider(Modifier.padding(start = 68.dp, end = 16.dp), thickness = .5.dp, color = SettingsAppearance.rule)
 }
 
 @Composable

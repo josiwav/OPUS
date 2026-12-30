@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
@@ -55,10 +56,10 @@ internal val PageCardColor: Color
     @Composable get() = com.mochyy.mochymusic.ui.component.SettingsAppearance.card
 internal val PageCardShape = SettingsAppearance.groupShape
 internal val PageSoftText: Color
-    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+    @Composable get() = SettingsInk
 
 @Composable
-internal fun PageCard(modifier: Modifier = Modifier, padding: Int = 18, content: @Composable ColumnScope.() -> Unit) {
+internal fun PageCard(modifier: Modifier = Modifier, padding: Int = 16, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()

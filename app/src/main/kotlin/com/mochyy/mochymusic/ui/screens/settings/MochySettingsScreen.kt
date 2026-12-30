@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
@@ -165,7 +166,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
+                        .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     if (results.isEmpty()) {
@@ -181,7 +182,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .clip(SettingsAppearance.groupShape)
                                     .background(BubbleColor)
                                     .clickable {
                                         SettingsHighlight.pending = entry.highlightKey
@@ -236,10 +237,10 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 ) {
                     RecommendedCard(recommendations = recommendations, open = open)
 
-                    Spacer(Modifier.height(22.dp))
+                    Spacer(Modifier.height(26.dp))
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(22.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(26.dp),
                     ) {
                         SettingsCategoryGroup(stringResource(R.string.opus_settings_audio_group)) {
                             CategoryBubble(
@@ -390,7 +391,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                     Icon(
                         painter = painterResource(R.drawable.podium_search),
                         contentDescription = null,
-                        tint = OpusSecondaryForeground,
+                        tint = SettingsInk,
                         modifier = Modifier.size(17.dp),
                     )
                 },
@@ -423,11 +424,11 @@ internal fun CategoryBubble(
     selected: Boolean = false,
     grouped: Boolean = false,
 ) {
-    val shape = if (grouped) RoundedCornerShape(0.dp) else RoundedCornerShape(21.dp)
+    val shape = if (grouped) RoundedCornerShape(0.dp) else SettingsAppearance.groupShape
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = if (grouped) SettingsAppearance.rowHeight else 64.dp)
+            .heightIn(min = if (grouped) SettingsAppearance.rowHeight else 52.dp)
             .clip(shape)
             .background(if (selected) SelectedBubbleColor else if (grouped) SettingsAppearance.card else BubbleColor)
             .clickable(onClick = onClick)
@@ -440,22 +441,22 @@ internal fun CategoryBubble(
         ) {
             Box(
                 modifier = Modifier
-                    .size(if (grouped) SettingsAppearance.iconSlot else 34.dp),
+                    .size(SettingsAppearance.iconSlot),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(iconRes),
                     contentDescription = null,
                     tint = OpusForeground,
-                    modifier = Modifier.size(if (grouped) 21.dp else 20.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(14.dp))
             Text(
                 text = title,
                 fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 17.sp,
+                fontWeight = FontWeight.Normal,
+                fontSize = 16.sp,
                 lineHeight = 22.sp,
                 color = OpusForeground,
                 modifier = Modifier.weight(1f),
@@ -464,7 +465,7 @@ internal fun CategoryBubble(
             Icon(
                 painter = painterResource(R.drawable.podium_chevron_right),
                 contentDescription = null,
-                tint = OpusSecondaryForeground,
+                tint = SettingsInk,
                 modifier = Modifier.size(14.dp),
             )
         }
@@ -476,17 +477,17 @@ private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit
     val shape = SettingsAppearance.groupShape
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text(
-            text = title,
+            text = title.uppercase(java.util.Locale.getDefault()),
             fontFamily = InterFontFamily,
-            fontSize = 15.sp,
-            lineHeight = 20.sp,
+            fontSize = 11.sp,
+            lineHeight = 15.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.sp,
-            color = OpusSecondaryForeground,
-            modifier = Modifier.padding(start = SettingsAppearance.rowInset),
+            letterSpacing = .3.sp,
+            color = SettingsInk,
+            modifier = Modifier.padding(start = 4.dp),
         )
         Column(
-            modifier = Modifier.fillMaxWidth().opusCardShadow(shape, radius = 9.dp, offset = 4.dp, opacity = 0.075f)
+            modifier = Modifier.fillMaxWidth()
                 .clip(shape).background(SettingsAppearance.card),
         ) {
             content()
@@ -496,5 +497,5 @@ private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit
 
 @Composable
 private fun SettingsCategoryDivider() {
-    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = SettingsAppearance.titleInset, end = SettingsAppearance.rowInset), thickness = .5.dp, color = SettingsAppearance.divider)
+    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = SettingsAppearance.titleInset, end = SettingsAppearance.rowInset), thickness = .5.dp, color = SettingsAppearance.rule)
 }

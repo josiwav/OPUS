@@ -146,7 +146,7 @@ fun BackupScreen(
     ) {
         val summaryShape = RoundedCornerShape(16.dp)
         Column(
-            Modifier.fillMaxWidth().opusCardShadow(summaryShape)
+            Modifier.fillMaxWidth()
                 .clip(summaryShape).background(SettingsAppearance.card).padding(13.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

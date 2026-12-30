@@ -118,7 +118,6 @@ internal fun TransitionModeCard(
         ),
         modifier = Modifier
             .pressBounce(interaction, pressedScale = 0.96f)
-            .opusCardShadow(CardShape, opacity = 0.05f)
             .clip(CardShape)
             .background(if (selected) selection else LabColors.Card)
             .border(1.dp, outline, CardShape)

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.component.selectLens
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.component.opusCardShadow
@@ -103,10 +104,10 @@ private val PillTextStyle: TextStyle get() = PillTextStyleCache.current()
 internal fun BlurSection(modifier: Modifier = Modifier) {
     val (disableBlur, onDisableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
     Column(
-        modifier.fillMaxWidth().opusCardShadow(CardShape).clip(CardShape)
-            .background(LabColors.Card).border(1.dp, SettingsAppearance.edge, CardShape),
+        modifier.fillMaxWidth().clip(CardShape)
+            .background(LabColors.Card),
     ) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(end = 8.dp),
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(end = 16.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 CardTitle(title = stringResource(R.string.appearance_blur), canReset = disableBlur, onReset = { onDisableBlur(false) })
@@ -192,7 +193,7 @@ internal fun GlassControls() {
             !available -> R.string.lens_module
             else -> null
         }
-        if (hint != null) Text(stringResource(hint), style = CaptionStyle, color = OpusSecondaryForeground, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+        if (hint != null) Text(stringResource(hint), style = CaptionStyle, color = SettingsInk, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
         if (available && previous.isNotEmpty() && MiniLens.read(previous) != mode) {
             androidx.compose.material3.TextButton(onClick = { applyLens(MiniLens.read(previous)) }) {
                 Text(stringResource(R.string.lens_restore))
@@ -234,7 +235,7 @@ internal fun ElementBlurSection(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.customise_element_blur_desc),
             style = CaptionStyle,
-            color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+            color = SettingsInk,
         )
     }
 }
@@ -259,7 +260,7 @@ internal fun AnimationSection(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(if (speed == 1f) R.string.customise_animation_follows else R.string.customise_animation_on_top),
                 style = CaptionStyle,
-                color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+                color = SettingsInk,
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -363,7 +364,7 @@ internal fun TopBarSection(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(R.string.customise_top_bar_desc),
                 style = CaptionStyle,
-                color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+                color = SettingsInk,
             )
         }
     }
@@ -385,7 +386,7 @@ internal fun BottomBarSection(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.customise_bottom_bar_desc),
             style = CaptionStyle,
-            color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground),
+            color = SettingsInk,
         )
     }
 }
@@ -407,8 +408,8 @@ private fun EffectCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier.fillMaxWidth().opusCardShadow(CardShape).clip(CardShape)
-            .background(LabColors.Card).border(1.dp, SettingsAppearance.edge, CardShape)
+        modifier.fillMaxWidth().clip(CardShape)
+            .background(LabColors.Card)
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(end = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {

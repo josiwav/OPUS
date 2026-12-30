@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -323,84 +324,35 @@ internal fun pickRecommendations(context: Context, count: Int = 2): List<Recomme
 internal fun RecommendedCard(recommendations: List<RecommendedSetting>, open: (String) -> Unit) {
     if (recommendations.isEmpty()) return
     val shape = SettingsAppearance.groupShape
-    val headerStart = MaterialTheme.colorScheme.surfaceVariant
-    val headerEnd = MaterialTheme.colorScheme.surface
-    val dots = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.13f)
-    Column(
-        Modifier.fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .opusCardShadow(shape).clip(shape)
-            .background(SettingsAppearance.card),
-    ) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Text(
-            text = stringResource(R.string.settings_recommended_item),
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 16.sp,
-            color = OpusForeground,
-            modifier = Modifier.fillMaxWidth().drawWithCache {
-                val gradient = Brush.horizontalGradient(listOf(headerStart, headerEnd))
-                val step = 6.dp.toPx()
-                onDrawBehind {
-                    drawRect(gradient)
-                    for (col in 0..(size.width * 0.45f / step).toInt()) {
-                        for (row in 1..(size.height / step).toInt()) {
-                            drawCircle(dots, 0.65.dp.toPx(), Offset(col * step, row * step))
-                        }
-                    }
-                }
-            }.padding(horizontal = 17.dp, vertical = 14.dp),
+            stringResource(R.string.settings_recommended_item).uppercase(java.util.Locale.getDefault()),
+            fontFamily = InterFontFamily, fontSize = 11.sp, letterSpacing = .3.sp,
+            fontWeight = FontWeight.SemiBold, color = SettingsInk,
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp, top = 8.dp),
         )
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val paired = recommendations.size == 2 && maxWidth >= 314.dp && LocalDensity.current.fontScale <= 1.2f
-            @Composable
-            fun Suggestion(item: RecommendedSetting, modifier: Modifier = Modifier) {
-                RecommendationRow(item, modifier, paired) {
-                    item.highlight?.let { SettingsHighlight.pending = it }
-                    open(item.route)
-                }
-            }
-            if (paired) {
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                    Suggestion(recommendations[0], Modifier.weight(1f).fillMaxHeight())
-                    Box(Modifier.padding(vertical = 16.dp).fillMaxHeight().width(.5.dp).background(SettingsAppearance.divider))
-                    Suggestion(recommendations[1], Modifier.weight(1f).fillMaxHeight())
-                }
-            } else {
-                Column {
-                    recommendations.forEachIndexed { index, item ->
-                        if (index > 0) Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(.5.dp).background(SettingsAppearance.divider))
-                        Suggestion(item)
+        Column(Modifier.fillMaxWidth().clip(shape).background(SettingsAppearance.card)) {
+            recommendations.forEachIndexed { index, item ->
+                if (index > 0) Box(Modifier.fillMaxWidth().padding(start = SettingsAppearance.titleInset)
+                    .height(.5.dp).background(SettingsAppearance.rule))
+                Row(
+                    Modifier.fillMaxWidth().clickable {
+                        item.highlight?.let { SettingsHighlight.pending = it }
+                        open(item.route)
+                    }.padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Icon(item.icon(), null, Modifier.size(22.dp), tint = OpusForeground)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(item.titleRes), fontFamily = InterFontFamily,
+                            fontSize = 16.sp, lineHeight = 21.sp, color = OpusForeground)
+                        Text(stringResource(R.string.settings_crumb, stringResource(item.pageRes)),
+                            fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 19.sp, color = SettingsInk)
                     }
+                    NextArrow()
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun RecommendationRow(recommendation: RecommendedSetting, modifier: Modifier, paired: Boolean, onClick: () -> Unit) {
-    val area = modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 15.dp)
-    val icon: @Composable () -> Unit = {
-        Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(SettingsAppearance.iconPlate), contentAlignment = Alignment.Center) {
-            Icon(painter = recommendation.icon(), contentDescription = null, tint = OpusForeground, modifier = Modifier.size(23.dp))
-        }
-    }
-    val copy: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = stringResource(recommendation.titleRes), fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp, color = OpusForeground,
-            )
-            Text(
-                text = stringResource(R.string.settings_crumb, stringResource(recommendation.pageRes)),
-                fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 17.sp, color = OpusSecondaryForeground,
-            )
-        }
-    }
-    if (paired) {
-        Column(area, verticalArrangement = Arrangement.spacedBy(10.dp)) { icon(); copy() }
-    } else {
-        Row(area, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { icon(); copy() }
     }
 }

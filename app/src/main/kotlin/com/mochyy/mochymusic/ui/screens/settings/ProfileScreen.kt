@@ -7,6 +7,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.em
 import com.mochyy.mochymusic.ui.theme.OpusPanel
@@ -512,8 +514,8 @@ fun ProfileScreen(navController: NavController) {
             }
             val cardH = cardW / OpusCredentialAspect
             val coverH = cardW / ProfileCoverAspect
-            val avatarSize = with(density) { (cardW.toDp() * 0.28f).coerceAtMost(104.dp) }
-            val coverSectionHeight = with(density) { (avatarSize + 162.dp * fontScale.coerceAtLeast(1f)).toPx() }
+            val avatarSize = 52.dp
+            val coverSectionHeight = with(density) { (36.dp + maxOf(avatarSize, 44.dp * fontScale) + maxOf(48.dp, 36.dp * fontScale + 12.dp)).toPx() }
             androidx.compose.runtime.SideEffect {
                 collapsedCoverHeight = coverSectionHeight
                 collapsedTextureHeight = coverH
@@ -851,7 +853,7 @@ fun ProfileScreen(navController: NavController) {
                     // ---- everything under the header (beside it, on its side) ----
                     Column(
                         modifier = Modifier
-                            .padding(horizontal = 20.dp)
+                            .padding(horizontal = 16.dp)
                             .graphicsLayer {
                                 alpha = contentIn.value * (1f - expand * 2f).coerceIn(0f, 1f)
                                 translationY = (1f - contentIn.value) * 60.dp.toPx()
@@ -879,9 +881,9 @@ fun ProfileScreen(navController: NavController) {
                         }
                         Spacer(Modifier.height(22.dp))
                         Text(
-                            stringResource(R.string.general),
-                            style = PageTitle.copy(fontSize = 16.sp),
-                            modifier = Modifier.padding(start = 14.dp, bottom = 9.dp),
+                            stringResource(R.string.general).uppercase(java.util.Locale.getDefault()),
+                            style = PageTitle.copy(fontSize = 11.sp, letterSpacing = .3.sp, color = SettingsInk),
+                            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
                         )
                         Column(Modifier.fillMaxWidth().profileSummarySurface()) {
                             OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
@@ -1082,15 +1084,7 @@ private fun widthScale(cardWidthDp: Float): Float = (cardWidthDp / 320f).coerceI
 @Composable
 private fun Modifier.profileSummarySurface(): Modifier {
     val shape = SettingsAppearance.groupShape
-    val surface = Brush.verticalGradient(
-        listOf(
-            SettingsAppearance.card,
-            SettingsAppearance.field,
-        ),
-    )
-    return opusCardShadow(shape, radius = 9.dp, offset = 3.dp, opacity = 0.055f)
-        .clip(shape)
-        .background(surface)
+    return clip(shape).background(SettingsAppearance.card)
 }
 
 @Composable
@@ -1105,8 +1099,8 @@ private fun ListeningTimeCard(totalMs: Long, onViewStats: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.profile_total_listening_time),
-                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = OpusSecondaryForeground),
+                stringResource(R.string.profile_total_listening_time).replace('\n', ' ').uppercase(java.util.Locale.getDefault()),
+                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = .3.sp, color = SettingsInk),
                 modifier = Modifier.weight(1f),
             )
             ProfileRowChevron()
@@ -1117,14 +1111,14 @@ private fun ListeningTimeCard(totalMs: Long, onViewStats: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TimeValue(hours.toString(), stringResource(R.string.profile_unit_hour_short), k)
                 Box(Modifier.padding(horizontal = (16 * k).dp).width(1.dp).height((28 * k).dp)
-                    .background(OpusForeground.copy(alpha = 0.4f)))
+                    .background(SettingsAppearance.rule))
                 TimeValue((totalMinutes % 60).toString(), stringResource(R.string.profile_unit_minute_short), k)
             }
         }
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.profile_view_stats).trimEnd().removeSuffix(">").trimEnd(),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = OpusSecondaryForeground),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = ReadableAccent),
         )
     }
 }
@@ -1134,15 +1128,15 @@ private fun TimeValue(value: String, unit: String, k: Float) {
     Row(verticalAlignment = Alignment.Bottom) {
         OdometerNumber(
             value = value,
-            fontSize = figureSp(41f * k),
+            fontSize = figureSp(34f * k),
             fontWeight = FontWeight.Bold,
             fontFamily = InterFontFamily,
             color = OpusForeground,
-            letterSpacing = (-2).sp,
+            letterSpacing = (-.5).sp,
         )
         Text(
             unit,
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(18f * k), color = OpusForeground),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(16f * k), color = OpusForeground),
             modifier = Modifier.padding(start = 1.dp, bottom = (6 * k).dp),
         )
     }
@@ -1156,7 +1150,7 @@ private fun VersionCard(
 ) {
     BoxWithConstraints {
         val k = widthScale(maxWidth.value)
-        val stacked = maxWidth < 336.dp || LocalDensity.current.fontScale > 1.2f
+        val stacked = maxWidth < 300.dp || LocalDensity.current.fontScale > 1.2f
         val showAction = updateHeadline == null || OpusPresentationVisibility.ProfileUpdateButton
         Column(
             modifier = Modifier
@@ -1168,7 +1162,7 @@ private fun VersionCard(
                 Icon(
                     painter = painterResource(R.drawable.opus_isotipo),
                     contentDescription = null,
-                    tint = OpusForeground.copy(alpha = 0.2f),
+                    tint = OpusForeground,
                     modifier = Modifier.size(34.dp),
                 )
                 Spacer(Modifier.width(12.dp))
@@ -1178,7 +1172,7 @@ private fun VersionCard(
                         // "7.1.1 build#1093" -> "7.1.1"
                         BuildConfig.VERSION_NAME.substringBefore(' '),
                         style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, letterSpacing = (-0.035).em, color = OpusForeground),
-                        autoSize = TextAutoSize.StepBased(minFontSize = figureSp(14f), maxFontSize = figureSp(24f * k)),
+                        autoSize = TextAutoSize.StepBased(minFontSize = figureSp(14f), maxFontSize = figureSp(20f * k)),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1210,7 +1204,7 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
     val surface = if (update) {
         MaterialTheme.colorScheme.outline
     } else {
-        MaterialTheme.colorScheme.surfaceVariant
+        MaterialTheme.colorScheme.surface
     }
 
     // the pop: a quick squash, then a spring that carries past full size and settles
@@ -1283,11 +1277,11 @@ internal fun OpenSettingsRow(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 58.dp)
+            .heightIn(min = 52.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 9.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = OpusForeground, modifier = Modifier.size(21.dp))
+        Icon(painterResource(icon), contentDescription = null, tint = OpusForeground, modifier = Modifier.size(22.dp))
         Text(
             stringResource(title),
             style = PageTitle.copy(fontSize = 16.sp, fontWeight = FontWeight.Medium),
@@ -1301,8 +1295,8 @@ internal fun OpenSettingsRow(
 @Composable
 private fun ProfileRowDivider(fullWidth: Boolean = false) {
     Box(
-        Modifier.fillMaxWidth().padding(start = if (fullWidth) 18.dp else 53.dp, end = 18.dp)
-            .height(.5.dp).background(SettingsAppearance.divider),
+        Modifier.fillMaxWidth().padding(start = if (fullWidth) 16.dp else SettingsAppearance.titleInset)
+            .height(.5.dp).background(SettingsAppearance.rule),
     )
 }
 
@@ -1311,7 +1305,7 @@ private fun ProfileRowChevron() {
     Icon(
         painter = painterResource(R.drawable.podium_chevron_right),
         contentDescription = null,
-        tint = OpusSecondaryForeground,
+        tint = SettingsInk,
         modifier = Modifier.size(14.dp),
     )
 }

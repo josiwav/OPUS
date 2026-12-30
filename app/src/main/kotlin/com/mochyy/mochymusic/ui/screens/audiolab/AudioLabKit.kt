@@ -1,6 +1,7 @@
 // shared pieces of every audio lab page (cards, stage, toggle rows, sliders, chips, segments) so the hub, equalizer and audio fx read as one set
 
 package com.mochyy.mochymusic.ui.screens.audiolab
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.R
 
@@ -123,11 +124,11 @@ object LabColors {
     val Primary: Color
         @Composable get() = MaterialTheme.colorScheme.onSurface
     val Secondary: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = SettingsInk
     val Faint: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = SettingsInk
     val Ink: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = SettingsInk
 
     /** the equalizer's node colours, soft enough to sit on mochy's greys and apart enough to tell */
     val Nodes = listOf(
@@ -151,7 +152,6 @@ fun LabCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (redesigned) Modifier.opusCardShadow(shape, opacity = 0.06f) else Modifier)
             .clip(shape)
             .background(LabColors.Card)
             .padding(horizontal = padding, vertical = verticalPadding),
@@ -167,7 +167,7 @@ fun LabStage(
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val shape = RoundedCornerShape(if (redesigned) 17.dp else 18.dp)
+    val shape = RoundedCornerShape(if (redesigned) 14.dp else 18.dp)
     val surface = if (redesigned) {
         Modifier.background(
             Brush.linearGradient(
@@ -338,7 +338,6 @@ fun LabPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(if (LocalFxPage.current) opusColor(Color(0xFF262628), Color(0xFFF8F8FA)) else LabColors.Row)
-            .then(if (LocalFxPage.current) Modifier.border(1.dp, SettingsAppearance.edge, RoundedCornerShape(18.dp)) else Modifier)
             .padding(horizontal = if (LocalFxPage.current) 14.dp else 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
@@ -449,7 +448,6 @@ private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> 
             .height(if (rectangular) 30.dp else 38.dp)
             .clip(shape)
             .background(bg)
-            .then(if (rectangular && !selected) Modifier.border(1.dp, SettingsAppearance.edge, shape) else Modifier)
             .then(
                 if (onLongPress != null) Modifier.combinedClickableCompat(
                     interaction, onClick = { onSelect(chip.key) }, onLongClick = { onLongPress(chip.key) },
@@ -492,7 +490,7 @@ fun LabSegmented(
             .height(height)
             .clip(shape)
             .background(if (rectangular) SettingsAppearance.field else LabColors.Card)
-            .border(1.dp, if (rectangular) SettingsAppearance.divider else LabColors.StageLine, shape)
+            .border(1.dp, if (rectangular) SettingsAppearance.rule else LabColors.StageLine, shape)
             .padding(4.dp),
     ) {
         val segment = maxWidth / options.size

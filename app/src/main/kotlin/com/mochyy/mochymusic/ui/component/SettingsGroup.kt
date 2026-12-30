@@ -84,10 +84,10 @@ fun SettingsGroup(
     ) {
         title?.let {
             Text(
-                text = it,
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-                color = if (redesigned) OpusForeground else MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = SettingsAppearance.rowInset, bottom = 9.dp, top = 18.dp)
+                text = it.uppercase(java.util.Locale.getDefault()),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp, letterSpacing = .3.sp, fontWeight = FontWeight.SemiBold),
+                color = SettingsInk,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp, top = 26.dp)
             )
         }
 
@@ -117,12 +117,12 @@ private fun GroupedItems(items: List<SettingsItem>, style: SettingsGroupStyle, f
     // Classic options are independently visible. Only grouped items follow a parent.
     val clusters = if (style == SettingsGroupStyle.Classic) items.map { ItemCluster(it) } else clusterItems(items)
     val redesigned = LocalRedesignedSettings.current
-    val flat = redesigned && flatSubOptions
+    val flat = flatSubOptions
     val shape = SettingsAppearance.groupShape
 
     Card(
         modifier = Modifier.fillMaxWidth()
-            .opusCardShadow(shape, opacity = if (flat) 0.04f else 0.05f),
+            .clip(shape),
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
@@ -142,7 +142,7 @@ private fun GroupedItems(items: List<SettingsItem>, style: SettingsGroupStyle, f
                             HorizontalDivider(
                                 modifier = Modifier.padding(start = if (cluster.parent.icon != null) SettingsAppearance.titleInset else SettingsAppearance.rowInset, end = SettingsAppearance.rowInset),
                                 thickness = .5.dp,
-                                color = SettingsAppearance.divider,
+                                color = SettingsAppearance.rule,
                             )
                         }
                         if (style == SettingsGroupStyle.Classic) {
@@ -163,7 +163,7 @@ private fun ClusterRows(cluster: ItemCluster, flat: Boolean, rowVerticalPadding:
         Column {
             SettingsItemRow(cluster.parent, SettingsGroupStyle.Grouped, rowVerticalPadding, openTracking = true)
             val firstVisible = cluster.subs.indexOfFirst { it.isVisible }
-            val surface = opusColor(Color(0xFF19191B), Color(0xFFF1F1F3))
+            val surface = MaterialTheme.colorScheme.surfaceVariant
             cluster.subs.forEachIndexed { index, sub ->
                 AnimatedVisibility(
                     visible = sub.isVisible,
@@ -173,7 +173,7 @@ private fun ClusterRows(cluster: ItemCluster, flat: Boolean, rowVerticalPadding:
                     Column(Modifier.fillMaxWidth().background(surface)) {
                         HorizontalDivider(
                             modifier = if (index == firstVisible) Modifier else Modifier.padding(start = SettingsAppearance.titleInset, end = SettingsAppearance.rowInset),
-                            color = SettingsAppearance.divider,
+                            color = SettingsAppearance.rule,
                         )
                         SettingsItemRow(sub, SettingsGroupStyle.Grouped, rowVerticalPadding, openTracking = true)
                     }
@@ -234,7 +234,7 @@ private fun SettingsItemRow(
     openTracking: Boolean = false,
 ) {
     val redesigned = LocalRedesignedSettings.current
-    val iconColor = if (item.destructive) OpusDestructive else if (redesigned) MaterialTheme.colorScheme.onSurface else Color(0xFF1C1C1E)
+    val iconColor = if (item.destructive) OpusDestructive else MaterialTheme.colorScheme.onSurface
     val iconTint = if (item.enabled) iconColor else iconColor.copy(alpha = 0.38f)
     // app behaviour can hide the line under each title, holding the row still shows it
     val (hideDescriptions) = com.mochyy.mochymusic.utils.rememberPreference(
@@ -333,7 +333,7 @@ private fun SettingsItemRow(
                             painter = icon,
                             contentDescription = null,
                             tint = iconTint,
-                            modifier = Modifier.size(21.dp)
+                            modifier = Modifier.size(22.dp)
                         )
                     } else {
                         Image(
@@ -346,7 +346,7 @@ private fun SettingsItemRow(
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(14.dp))
         }
 
         Column(
@@ -362,7 +362,7 @@ private fun SettingsItemRow(
                 !item.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                 item.destructive -> OpusDestructive
                 redesigned -> MaterialTheme.colorScheme.onSurface
-                style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurfaceVariant
+                style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurface
                 else -> MaterialTheme.colorScheme.onSurface
             }
             ProvideTextStyle(
@@ -370,8 +370,8 @@ private fun SettingsItemRow(
                     color = titleColor,
                     fontSize = 16.sp,
                     lineHeight = 21.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = if (openTracking) (-0.02).em else titleBaseStyle.letterSpacing,
+                    fontWeight = FontWeight.Normal,
+                    letterSpacing = if (openTracking) .2.sp else titleBaseStyle.letterSpacing,
                 )
             ) {
                 item.title()
@@ -380,14 +380,14 @@ private fun SettingsItemRow(
             val descColor = if (!item.enabled) {
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                SettingsInk
             }
 
             if (item.descriptionText != null && !hideDescriptions) {
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = item.descriptionText,
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, lineHeight = 19.sp),
                     color = descColor,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,

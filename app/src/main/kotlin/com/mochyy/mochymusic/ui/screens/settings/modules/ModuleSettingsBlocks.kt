@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -146,7 +147,7 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
                     if (query.isEmpty()) {
                         Text(
                             block.placeholder?.takeIf { it.isNotBlank() } ?: stringResource(R.string.settings_search_placeholder),
-                            fontFamily = InterFontFamily, fontSize = 15.sp, color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground), maxLines = 1,
+                            fontFamily = InterFontFamily, fontSize = 15.sp, color = SettingsInk, maxLines = 1,
                         )
                     }
                     BasicTextField(

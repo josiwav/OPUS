@@ -151,8 +151,7 @@ internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier =
                 scaleY = scale
             }
             .clip(CircleShape)
-            .background(ProfileLook.Pill.copy(alpha = .92f))
-            .border(.85.dp, Onb.Title.copy(alpha = .12f), CircleShape)
+            .background(ProfileLook.Pill)
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 14.dp),
     ) {

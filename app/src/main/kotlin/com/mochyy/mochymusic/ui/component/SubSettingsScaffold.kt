@@ -75,7 +75,7 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.screens.search.rememberScrollCollapseProgress
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 
-private val PagePadding = 20.dp
+private val PagePadding = 16.dp
 private val BackButtonSize = 48.dp
 
 private val HeaderTopPadding = 10.dp
@@ -266,8 +266,8 @@ fun SubSettingsScaffold(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-1).sp),
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-.5).sp),
+                    fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),

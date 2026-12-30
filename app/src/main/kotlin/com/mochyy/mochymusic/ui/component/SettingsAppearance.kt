@@ -13,24 +13,39 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.readableArtworkColor
+import com.mochyy.mochymusic.ui.theme.artworkForeground
+import com.mochyy.mochymusic.ui.theme.OpusAccent
+import com.mochyy.mochymusic.ui.theme.OpusPanel
 
 // Only pages covered by the 2.0 designs opt into these surfaces and controls.
 internal val LocalRedesignedSettings = staticCompositionLocalOf { false }
 
+// Contrast is evaluated against the panel, the more demanding of the two neutral grounds.
+internal val SettingsInk: Color
+    @Composable get() {
+        val colors = MaterialTheme.colorScheme
+        return readableArtworkColor(colors.onSurfaceVariant, colors.onSurface, colors.surfaceVariant, 4.56f)
+    }
+
+internal val ReadableAccent: Color
+    @Composable get() = readableArtworkColor(OpusAccent, artworkForeground(OpusPanel), OpusPanel, 4.56f)
+
+// BitChord 7709344, SettingsSheet.kt. Keep these dimensions local to account and settings UI.
 internal object SettingsAppearance {
     // Geometry shared by the settings index, detail groups and profile.
-    val groupShape = RoundedCornerShape(26.dp)
+    val groupShape = RoundedCornerShape(14.dp)
     val rowInset = 16.dp
-    val iconSlot = 30.dp
-    val titleInset = rowInset + iconSlot + 12.dp
-    val rowHeight = 58.dp
+    val iconSlot = 22.dp
+    val titleInset = rowInset + iconSlot + 14.dp
+    val rowHeight = 52.dp
 
     val page: Color
         @Composable get() = MaterialTheme.colorScheme.background
     val card: Color
-        @Composable get() = androidx.compose.ui.graphics.lerp(
-            MaterialTheme.colorScheme.surfaceVariant, Color.White, if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) .018f else .64f,
-        )
+        @Composable get() = OpusPanel
+    val rule: Color
+        @Composable get() = MaterialTheme.colorScheme.outline
     val field: Color
         @Composable get() = MaterialTheme.colorScheme.surface
     val iconPlate: Color get() = Color.Transparent

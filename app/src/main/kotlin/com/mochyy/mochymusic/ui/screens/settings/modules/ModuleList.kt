@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -108,9 +109,9 @@ internal fun ModuleList(
     val handlesShown by remember { derivedStateOf { reveal.value > 0f } }
     val shown = order.filter { it in byId }
 
-    val shape = RoundedCornerShape(17.dp)
-    val group = if (sorting) Modifier else Modifier.opusCardShadow(shape).clip(shape)
-        .background(SettingsAppearance.divider).border(1.dp, SettingsAppearance.edge, shape)
+    val shape = SettingsAppearance.groupShape
+    val group = if (sorting) Modifier else Modifier.clip(shape)
+        .background(SettingsAppearance.rule)
     Box(
         Modifier.fillMaxWidth().height(rowHeight * shown.size + RowGap * (shown.size - 1).coerceAtLeast(0))
             .then(group),
@@ -238,7 +239,7 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
             .fillMaxWidth()
             .fillMaxHeight()
             .then(if (lifted) Modifier.clip(RoundedCornerShape(16.dp)).opusCardShadow(RoundedCornerShape(16.dp)) else Modifier)
-            .background(if (lifted) opusColor(Color(0xFF222225), MaterialTheme.colorScheme.surfaceContainerHigh) else SettingsAppearance.card)
+            .background(if (lifted) MaterialTheme.colorScheme.surface else SettingsAppearance.card)
             .clickable(onClick = onClick)
             // after the click, so a hold that lets go without moving eats the release instead of opening the module
             .then(hold)
@@ -258,7 +259,7 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
                         Spacer(Modifier.width(6.dp))
                         Text(
                             moduleStatus(entry), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
-                            color = OpusSecondaryForeground, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = SettingsInk, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -267,12 +268,12 @@ private fun ModuleCard(entry: ModuleEntry, lifted: Boolean, updating: Boolean, o
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     featureSummary(entry.module.adds), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp,
-                    color = OpusSecondaryForeground, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                    color = SettingsInk, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 Box(Modifier.padding(horizontal = 6.dp).size(width = 1.dp, height = 7.dp).background(LabColors.Secondary))
                 Text(
                     stringResource(R.string.module_version, info.version), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp, color = OpusSecondaryForeground, maxLines = 1,
+                    fontSize = 10.sp, color = SettingsInk, maxLines = 1,
                 )
             }
         }

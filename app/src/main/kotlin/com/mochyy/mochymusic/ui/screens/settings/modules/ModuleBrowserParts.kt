@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -55,7 +57,7 @@ internal val BrowserCard: Color
 internal val BrowserChipOn: Color
     @Composable get() = MaterialTheme.colorScheme.primary
 internal val BrowserSoft: Color
-    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+    @Composable get() = SettingsInk
 private val BrowserRaised: Color
     @Composable get() = MaterialTheme.colorScheme.surface
 private val BrowserBone: Color
@@ -68,7 +70,7 @@ private val BrowserOnline: Color
     @Composable get() = opusColor(Color(0xFF7CFF5A), Color(0xFF257815))
 
 // every card in the store shares one small corner, and a module's page grows out of it with the same one
-internal val CardRadius = 22.dp
+internal val CardRadius = 14.dp
 private val CardShape = RoundedCornerShape(CardRadius)
 private val PillHeight = 20.dp
 

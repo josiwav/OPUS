@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -95,13 +97,13 @@ import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import com.mochyy.mochymusic.viewmodels.ListenTotal
 import com.mochyy.mochymusic.viewmodels.UserProfileViewModel
 
-internal val ProfilePhotoSize = 106.dp
+internal val ProfilePhotoSize = 88.dp
 internal val ProfilePhotoGrey = Color(0xFF4F4F4F)
 
 // both match the ID card's name and number (weight, tracking), so the copies flying between them
 // are the same text at both ends, only bigger or smaller
 private val ProfileNameStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 1.1.em, letterSpacing = (-0.05).em, color = Color.White),
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 1.1.em, letterSpacing = (-.4).sp, color = Color.White),
 )
 internal val ProfileNameStyle: TextStyle get() = ProfileNameStyleCache.current()
 
@@ -132,9 +134,8 @@ internal fun UserProfilePage(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(statusBarTop + 25.dp))
-        val avatarEdge = ink.copy(alpha = 0.16f)
         Box(
-            Modifier.size(ProfilePhotoSize + 8.dp).border(1.25.dp, avatarEdge, CircleShape).padding(4.dp),
+            Modifier.size(ProfilePhotoSize + 8.dp).padding(4.dp),
             contentAlignment = Alignment.Center,
         ) {
             Box(
@@ -143,10 +144,7 @@ internal fun UserProfilePage(
                     .landedOnly(state)
                     .clip(CircleShape)
                     .background(ink.copy(alpha = 0.10f))
-                    .border(1.dp, avatarEdge, CircleShape)
-                    .padding(5.dp)
-                    .border(1.dp, avatarEdge, CircleShape)
-                    .clip(CircleShape)
+
                     .clickable(onClick = openEditor),
                 contentAlignment = Alignment.Center,
             ) {
@@ -217,23 +215,9 @@ private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel
     val edge = ink.copy(alpha = 0.17f)
     Column(
         Modifier.fillMaxWidth().reveal(state, row = 2)
-            .drawBehind {
-                // One soft field spanning the figures and period controls.
-                val radius = size.width * 0.56f
-                if (radius > 0f) {
-                    val tint = androidx.compose.ui.graphics.lerp(first, second, 0.5f)
-                    scale(1f, size.height * 0.64f / radius, center) {
-                        drawCircle(
-                            Brush.radialGradient(
-                                0f to tint.copy(alpha = 0.23f),
-                                0.54f to tint.copy(alpha = 0.17f),
-                                1f to tint.copy(alpha = 0f),
-                                center = center, radius = radius,
-                            ), radius, center,
-                        )
-                    }
-                }
-            }.padding(horizontal = HomeContentInset),
+            .padding(horizontal = 16.dp)
+            .clip(SettingsAppearance.groupShape).background(SettingsAppearance.card)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
             Modifier.fillMaxWidth().padding(top = 9.dp, start = 2.dp, end = 4.dp),
@@ -331,7 +315,7 @@ private fun <T> ProfileSection(
         items == null -> Spacer(Modifier.height(homeCardSize() + 44.dp))
         items.isEmpty() -> Text(
             text = emptyText,
-            style = EmptyStyle.copy(color = opusColor(EmptyStyle.color, OpusSecondaryForeground)),
+            style = EmptyStyle.copy(color = SettingsInk),
             modifier = Modifier
                 .reveal(state, row, order = 1)
                 .padding(horizontal = HomeContentInset, vertical = 6.dp),
@@ -423,9 +407,9 @@ private fun ProfileTrackCover(song: Song, modifier: Modifier, active: Boolean) {
 @Composable
 private fun ProfileItemText(title: String, subtitle: String, modifier: Modifier = Modifier, active: Boolean = false) {
     Column(modifier) {
-        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
             color = com.mochyy.mochymusic.ui.component.songTitleColor(active, OpusForeground), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(subtitle, fontFamily = InterFontFamily, fontSize = 11.sp, color = OpusSecondaryForeground,
+        Text(subtitle, fontFamily = InterFontFamily, fontSize = 14.sp, color = SettingsInk,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -435,7 +419,7 @@ private fun PlaylistsSection(state: ProfileMorphState, viewModel: UserProfileVie
     val playlists by viewModel.playlists.collectAsState()
     val likedCount by viewModel.likedCount.collectAsState()
     val entries = remember(playlists) { listOf<Playlist?>(null) + playlists.orEmpty() }
-    val shape = RoundedCornerShape(12.dp)
+    val shape = SettingsAppearance.groupShape
     HomeSectionTitle(title = stringResource(R.string.profile_your_playlists), modifier = Modifier.reveal(state, row = 4))
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val width = maxWidth - HomeContentInset * 2 - if (entries.size > 1) 9.dp else 0.dp
@@ -446,7 +430,7 @@ private fun PlaylistsSection(state: ProfileMorphState, viewModel: UserProfileVie
             itemsIndexed(entries, key = { _, item -> item?.id ?: "liked" }) { index, playlist ->
                 val count = playlist?.songCount ?: likedCount
                 Column(Modifier.width(width).reveal(state, row = 4, order = index)) {
-                    HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = OpusForeground.copy(alpha = .13f))
+                    HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = SettingsAppearance.rule)
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable {
                             navController.navigate(if (playlist == null) "auto_playlist/liked" else "local_playlist/${playlist.id}")
