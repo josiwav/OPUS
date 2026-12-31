@@ -45,12 +45,14 @@ internal fun sleeveMix(y: Float, start: Float, end: Float): Float {
 // Keep the artwork dark under light labels, even when the title wraps. The main
 // transition crosses the middle tone behind the buttons, before the dark description.
 internal fun lightDetailMix(y: Float, labelsEnd: Float, end: Float, actionSpan: Float): Float {
-    // Let both curves build behind the labels. A short ramp just under the last
-    // label creates a light stripe on dark covers, even with a long tail.
-    val start = maxOf(0f, labelsEnd - actionSpan * .5f)
-    val field = sleeveMix(y, start, end)
-    val actions = sleeveMix(y, start, minOf(end, labelsEnd + actionSpan * 1.95f))
-    return .32f * field + .68f * actions
+    // Start behind the credits, then cross the midtone behind the action icons.
+    // Bound the lead by the available span too, so a short layout cannot bleach
+    // the last line of white text. Keep a separate long tail behind the tracks.
+    val span = minOf(end - labelsEnd, actionSpan * .95f)
+    val start = maxOf(0f, labelsEnd - span * .36f)
+    val field = sleeveMix(y, labelsEnd, end)
+    val actions = sleeveMix(y, start, labelsEnd + span)
+    return .31f * field + .69f * actions
 }
 
 // Draw in list coordinates so the tail can pass behind the description and first tracks.
