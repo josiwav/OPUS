@@ -2,6 +2,12 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.ui.draw.clipToBounds
+import com.mochyy.mochymusic.importer.account.AccountService
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.readableArtworkColor
@@ -135,18 +141,41 @@ internal val OnbSubtitleTracking = 0.em
 @Composable
 internal fun rememberSidePadding(maxWidth: Dp): Dp = remember(maxWidth) { if (maxWidth < 340.dp) 20.dp else 28.dp }
 
-/** OPUS gradient shared by the setup pages and their profile and library entry points. */
+/** The light source lies off-centre, in a wide ellipse that follows the actual panel. */
+internal fun DrawScope.drawSetupLight(dark: Boolean, service: AccountService? = null, height: Float = size.height, opacity: Float = 1f) {
+    val (edge, glow) = when (service) {
+        AccountService.SPOTIFY -> Color(0xFF044332) to Color(0xFF14A954)
+        AccountService.APPLE_MUSIC -> Color(0xFF590C25) to Color(0xFFD9204C)
+        AccountService.YOUTUBE_MUSIC -> Color(0xFF510809) to Color(0xFFE51017)
+        AccountService.TIDAL -> if (dark) Color(0xFF44464D) to Color(0xFFBFC3CA)
+            else Color(0xFF656770) to Color.Black
+        else -> Color(0xFF062A58) to Color(0xFF0AA7F0)
+    }
+    if (height <= 0f || size.width <= 0f) return
+    val strength = opacity * if (dark) 1f else .35f
+    drawRect(Brush.verticalGradient(
+        0f to edge.copy(alpha = .66f), .23f to edge, .53f to edge.copy(alpha = .67f),
+        .82f to edge.copy(alpha = .16f), 1f to edge.copy(alpha = 0f), endY = height,
+    ), alpha = strength)
+    val center = Offset(size.width * .78f, height * .18f)
+    // Scale the brush around the luminous band, keeping the lower edge transparent.
+    scale(1f, height / size.width * .66f, pivot = center) {
+        drawRect(Brush.radialGradient(
+            0f to glow.copy(alpha = .72f), .35f to glow.copy(alpha = .58f),
+            .72f to glow.copy(alpha = .19f), 1f to glow.copy(alpha = 0f),
+            center = center, radius = size.width * 1.12f,
+        ), topLeft = center - Offset(size.width * 1.12f, size.width * 1.12f),
+            size = androidx.compose.ui.geometry.Size(size.width * 2.24f, size.width * 2.24f), alpha = strength)
+    }
+}
+
 @Composable
-internal fun Modifier.setupSky(): Modifier {
+internal fun Modifier.setupSky(provider: AccountService? = null): Modifier {
     val dark = com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current
-    return background(Onb.Page).background(Brush.verticalGradient(
-        colors = listOf(
-            Color(0xFF008FFA).copy(alpha = if (dark) .8f else .35f),
-            Color(0xFF2563FF).copy(alpha = if (dark) .33f else .13f),
-            Color.Transparent,
-        ),
-        endY = with(androidx.compose.ui.platform.LocalDensity.current) { 246.dp.toPx() },
-    ))
+    return background(Onb.Page).clipToBounds().drawWithCache {
+        val extent = minOf(248.dp.toPx(), size.height * .52f)
+        onDrawBehind { drawSetupLight(dark, provider, extent) }
+    }
 }
 
 @Composable
@@ -157,6 +186,7 @@ internal fun OnboardingPage(
     modifier: Modifier = Modifier,
     scrollable: Boolean = true,
     sky: Boolean = false,
+    provider: AccountService? = null,
     centered: Boolean = false,
     bottomActions: Boolean = false,
     /** space above the badge, a popup sheet has its own handle row so it needs less */
@@ -165,7 +195,7 @@ internal fun OnboardingPage(
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     androidx.compose.runtime.CompositionLocalProvider(LocalSetupStyle provides (sky || Onb.Refined)) {
-        BoxWithConstraints(modifier = modifier.fillMaxSize().then(if (sky) Modifier.setupSky() else Modifier)) {
+        BoxWithConstraints(modifier = modifier.fillMaxSize().then(if (sky) Modifier.setupSky(provider) else Modifier)) {
             val fullPage = Onb.Refined && contentTop == null
             val side = rememberSidePadding(maxWidth)
             val hero = fullPage && scrollable
