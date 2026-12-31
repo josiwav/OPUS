@@ -5,6 +5,8 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import kotlinx.coroutines.launch
 
 import com.mochyy.mochymusic.models.artistCreditText
@@ -445,9 +447,15 @@ internal fun SimilarPage(
 
         }
         if (searchBar != null) {
-            Box(Modifier.fillMaxWidth().onSizeChanged { searchBarHeight = it.height }) { searchBar() }
+            Box(Modifier.fillMaxWidth().onSizeChanged { searchBarHeight = it.height }) {
+                glassState.topEdge?.let {
+                    TopFadeBlur(it, surface, Modifier.matchParentSize(), opacity = rememberEdgeOpacity(listState))
+                }
+                searchBar()
+            }
         } else {
             PlaylistTopBar(
+                surface = surface, edgeOpacity = rememberEdgeOpacity(listState),
                 glassState = glassState, morph = { morph.value }, coverUrl = bandImageUrl, cover = null,
                 background = background, onBackClick = { navController.navigateUp() }, onMoreClick = null,
                 onMiniCoverClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },

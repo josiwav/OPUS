@@ -431,6 +431,7 @@ fun HomeTrackRow(
     songId: String? = null,
     coverSize: Dp = HomeRowHeight,
     compact: Boolean = false,
+    collectionCover: (@Composable () -> Unit)? = null,
 ) {
     val playback = LocalSongPlayback.current
     val active = if (songId != null && playback != null) playback.active(songId) else isActive
@@ -460,7 +461,7 @@ fun HomeTrackRow(
                 .clip(coverShape)
                 .background(BoneColor),
         ) {
-            ItemThumbnail(
+            if (collectionCover != null) collectionCover() else ItemThumbnail(
                 thumbnailUrl = thumbnailUrl,
                 isActive = active,
                 isPlaying = { if (songId != null && playback != null) playback.isPlaying else isPlaying() },

@@ -40,12 +40,15 @@ class LiquidModeTest {
         assertEquals(40, headerBlurHeight(84, 100f, 40))
     }
 
-    @Test fun artistPhotoStaysClearBeforeFadeAndThenReachesFullBlur() {
-        assertEquals(0f, artistEdgeOpacity(0f), 0f)
-        assertEquals(0f, artistEdgeOpacity(0.55f), 0f)
-        assertEquals(0.5f, artistEdgeOpacity(0.70f), 0.0001f)
-        assertEquals(1f, artistEdgeOpacity(0.85f), 0.0001f)
-        assertEquals(1f, artistEdgeOpacity(1.2f), 0f)
+    @Test fun pageEdgeStartsWithTheFirstPixelEvenBeforeArtistTitleCollapses() {
+        val values = (0..100).map { scrollEdgeOpacity(0, it, 80f) }
+        assertEquals(0f, values.first(), 0f)
+        assertEquals(true, values[1] in 0.001f..0.03f)
+        assertEquals(true, values.zipWithNext().all { (a, b) -> b >= a && b - a < 0.03f })
+        assertEquals(1f, values[80], 0f)
+        assertEquals(1f, scrollEdgeOpacity(1, 0, 80f), 0f)
+        assertEquals(0f, scrollEdgeOpacity(0, -5, 80f), 0f)
+        assertEquals(values.reversed(), (100 downTo 0).map { scrollEdgeOpacity(0, it, 80f) })
     }
 
     @Test fun optInOnly() {

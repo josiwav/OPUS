@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import androidx.compose.foundation.background
@@ -148,6 +149,7 @@ fun SearchSidePane(
         }
 
         SearchGlassTopBar(
+            edgeOpacity = rememberEdgeOpacity(listState),
             controlGlass = controlGlass,
             progressProvider = { collapse.value },
             pureBlack = pureBlack,

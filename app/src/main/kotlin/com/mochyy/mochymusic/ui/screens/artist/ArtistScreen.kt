@@ -5,7 +5,7 @@ package com.mochyy.mochymusic.ui.screens.artist
 import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.ui.component.lightweightLiquidGlass
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
-import com.mochyy.mochymusic.ui.component.artistEdgeOpacity
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.component.GlassState
@@ -610,7 +610,7 @@ fun ArtistScreen(
         }
         androidx.compose.runtime.CompositionLocalProvider(LocalControlBackdrop provides controlGlass) {
             ArtistTopBar(
-                edgeOpacity = { artistEdgeOpacity(scrollProgress.value) },
+                edgeOpacity = rememberEdgeOpacity(lazyListState),
                 morph = { morph.value },
                 title = name,
                 background = background,

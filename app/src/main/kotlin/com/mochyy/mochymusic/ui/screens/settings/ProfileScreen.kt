@@ -11,6 +11,12 @@ import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.em
 import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.component.headerTop
+import com.mochyy.mochymusic.ui.component.HomeHeaderHeight
+import com.mochyy.mochymusic.ui.component.rememberPageGlass
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.component.opusCardShadow
@@ -556,10 +562,11 @@ fun ProfileScreen(navController: NavController) {
                 }
             }
 
+            val profileEdge = rememberPageGlass().topEdge
             // ---- the scrolling page ---------------------------------------------------------------
             Box(
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize().captureControlBackdrop(profileEdge),
             ) {
                 ProfilePageLayout(
                     landscape = landscape,
@@ -905,7 +912,10 @@ fun ProfileScreen(navController: NavController) {
             val showTopBarScrim by remember {
                 derivedStateOf { collapseProgress > 0.005f && stage == HeaderStage.Collapsed }
             }
-            if (showTopBarScrim) {
+            if (profileEdge != null && stage == HeaderStage.Collapsed) {
+                TopFadeBlur(profileEdge, pageBackground, Modifier.height(statusBarTop + HomeHeaderHeight),
+                    opacity = rememberEdgeOpacity(scrollState))
+            } else if (showTopBarScrim) {
                 Box(
                     Modifier.fillMaxWidth().height(statusBarTop + 84.dp)
                         .align(Alignment.TopCenter)
@@ -1006,7 +1016,7 @@ fun ProfileScreen(navController: NavController) {
 }
 
 private const val CardTopDp = 54f
-private val TopBarLogoTop = 12.dp
+private val TopBarLogoTop = headerTop(37.dp)
 
 // on its side: the card's pane takes this share of the width, the card starts under the logo and keeps room under it for the hint
 private const val LandscapePaneShare = 0.46f

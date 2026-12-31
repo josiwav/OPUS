@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
@@ -336,6 +337,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         // behind the gradient, matching Library/Search) while the search field glides up to sit
         // beside the profile avatar.
         SearchGlassTopBar(
+            edgeOpacity = rememberEdgeOpacity(scrollState),
             controlGlass = controlGlass,
             progressProvider = { collapseProgress },
             pureBlack = LocalOpusDarkTheme.current,

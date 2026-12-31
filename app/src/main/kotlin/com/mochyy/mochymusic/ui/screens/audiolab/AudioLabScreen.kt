@@ -7,7 +7,6 @@ import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusPanel
-import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Icon
@@ -135,9 +134,9 @@ fun AudioLabScreen(
 
     val bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
     val scroller = rememberScrollState()
-    Column(Modifier.fillMaxSize().background(SettingsAppearance.page).stableStatusBarsPadding()) {
+    LabScrollFrame(scroller, SettingsAppearance.page, header = {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 42.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = com.mochyy.mochymusic.ui.component.headerTop(42.dp)).heightIn(min = 42.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -145,10 +144,11 @@ fun AudioLabScreen(
             Text(stringResource(R.string.opus_audio_lab), color = OpusForeground, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         }
         HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = OpusDivider)
+    }) { barHeight ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 680.dp).fillMaxWidth().verticalScroll(scroller)
-                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = bottom + 20.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = barHeight + 8.dp, bottom = bottom + 20.dp),
             ) {
                 val equalizer: @Composable (Modifier) -> Unit = { modifier ->
                     BigHubCard(

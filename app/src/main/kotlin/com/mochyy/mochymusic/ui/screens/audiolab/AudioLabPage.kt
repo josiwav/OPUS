@@ -2,6 +2,12 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.component.headerTop
+import com.mochyy.mochymusic.ui.component.HomeHeaderHeight
+import com.mochyy.mochymusic.ui.component.rememberPageGlass
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.mutableStateOf
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -207,13 +213,11 @@ fun AudioLabPage(
                     val headerField = rememberHeaderField(controlGlass)
                     val edge = controlGlass?.topEdge
                     if (edge != null) {
-                        val reach = with(LocalDensity.current) { headerHeight - (statusTop + 64.dp).toPx() }
-                        val ramp = with(LocalDensity.current) { 48.dp.toPx() }
-                        TopFadeBlur(edge, page, Modifier.height(statusTop + 64.dp)) { (scroll.value - reach) / ramp }
+                        TopFadeBlur(edge, page, Modifier.height(statusTop + 64.dp), opacity = rememberEdgeOpacity(scroll))
                     } else {
                         TopScrim(scroll, headerHeight, statusTop, Modifier.captureControlBackdrop(headerField))
                     }
-                    LabBackButton(onBack, Modifier.padding(start = inset, top = statusTop + 14.dp), headerField ?: controlGlass)
+                    LabBackButton(onBack, Modifier.padding(start = inset, top = statusTop + headerTop(BackSize)), headerField ?: controlGlass)
                 }
             }.map { it.measure(constraints) }
 
@@ -478,4 +482,31 @@ private fun Modifier.dotGrid(dot: Color): Modifier = drawWithCache {
     androidx.compose.ui.graphics.Canvas(tile).drawCircle(Offset(step / 2f, step / 2f), 0.9.dp.toPx(), paint)
     val brush = ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated))
     onDrawBehind { drawRect(brush) }
+}
+
+/** Fixed lab title over a sibling scroll source. Both layouts reserve the
+ * measured title height so a wrapped heading never covers the first control. */
+@Composable
+internal fun LabScrollFrame(
+    scroll: ScrollState,
+    page: Color,
+    modifier: Modifier = Modifier,
+    header: @Composable () -> Unit,
+    content: @Composable (Dp) -> Unit,
+) {
+    val edge = rememberPageGlass().topEdge
+    val density = LocalDensity.current
+    val top = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
+    val measured = remember(top) { mutableStateOf(top + HomeHeaderHeight) }
+    Box(modifier.fillMaxSize().background(page)) {
+        Box(Modifier.fillMaxSize().captureControlBackdrop(edge)) { content(measured.value) }
+        Box(Modifier.fillMaxWidth().onSizeChanged { measured.value = with(density) { it.height.toDp() } }) {
+            if (edge != null) {
+                TopFadeBlur(edge, page, Modifier.matchParentSize(), opacity = rememberEdgeOpacity(scroll))
+            } else {
+                Box(Modifier.matchParentSize().background(page))
+            }
+            Column(Modifier.padding(top = top)) { header() }
+        }
+    }
 }

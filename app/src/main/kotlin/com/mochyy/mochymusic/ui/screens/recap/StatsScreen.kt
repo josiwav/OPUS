@@ -8,6 +8,9 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.component.headerTop
+import com.mochyy.mochymusic.ui.component.HomeHeaderHeight
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
@@ -337,7 +340,7 @@ fun StatsScreen(navController: NavController) {
 
         // Keep the bar outside the recorded list, as on Home.
         if (edge != null) {
-            TopFadeBlur(edge, page, Modifier.height(topInset + 84.dp)) { collapse }
+            TopFadeBlur(edge, page, Modifier.height(topInset + HomeHeaderHeight), opacity = rememberEdgeOpacity(listState))
         } else Box(
             modifier =
                 Modifier
@@ -373,7 +376,7 @@ fun StatsScreen(navController: NavController) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = PagePadding, end = PagePadding, top = topInset + 32.dp),
+                    .padding(start = PagePadding, end = PagePadding, top = topInset + headerTop(36.dp)),
         ) {
             Box(contentAlignment = Alignment.CenterStart) {
                 Icon(

@@ -6,6 +6,12 @@ import com.mochyy.mochymusic.ui.theme.OpusPage
 import com.mochyy.mochymusic.constants.DefaultCoverRadius
 import com.mochyy.mochymusic.ui.component.LocalRedesignedSettings
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
+import com.mochyy.mochymusic.ui.component.HomeHeaderHeight
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.headerTop
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
+import com.mochyy.mochymusic.ui.component.rememberPageGlass
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.widget.Toast
 import androidx.compose.animation.Crossfade
@@ -210,15 +216,17 @@ fun CustomisationScreen(navController: NavController) {
                 .background(OpusPage),
         ) {
             val landscape = maxWidth > maxHeight && maxWidth - startInset - endInset >= 740.dp
+            val edge = rememberPageGlass().topEdge
             Column(
                 modifier = Modifier
+                    .captureControlBackdrop(edge)
                     .widthIn(max = if (landscape) LandscapePageMaxWidth else PageMaxWidth)
                     .fillMaxWidth()
                     .verticalScroll(scroll)
                     .padding(
                         start = startInset + CustomisePageMargin,
                         end = endInset + CustomisePageMargin,
-                        top = statusTop + if (landscape) 12.dp else 18.dp,
+                        top = statusTop + headerTop(if (landscape) 52.dp else 32.dp),
                         bottom = bottomInset + 32.dp,
                     ),
             ) {
@@ -271,6 +279,14 @@ fun CustomisationScreen(navController: NavController) {
                 } else {
                     CustomiseGroups(shown, fontSectionState)
                 }
+            }
+            if (edge != null) {
+                // This header scrolls away with the page. Keep its controls
+                // readable until they pass under the system inset.
+                val travel = with(LocalDensity.current) { HomeHeaderHeight.toPx() }
+                TopFadeBlur(edge, OpusPage, Modifier.height(statusTop + HomeHeaderHeight),
+                    collapsedByPx = { (travel - scroll.value).coerceAtLeast(0f) },
+                    opacity = rememberEdgeOpacity(scroll))
             }
         }
     }

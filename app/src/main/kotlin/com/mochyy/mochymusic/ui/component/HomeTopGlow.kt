@@ -64,5 +64,5 @@ private fun HomeCoverGlow(url: String?, center: Float, depth: Dp, visibility: ()
 private val GlowPositions = FloatArray(13) { it / 12f }
 private val GlowStops = IntArray(GlowPositions.size) { index ->
     val remaining = 1f - GlowPositions[index]
-    (remaining * remaining * remaining * 0.9f * 255f).toInt() shl 24
+    (remaining * remaining * 0.9f * 255f).toInt() shl 24
 }

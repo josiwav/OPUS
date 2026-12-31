@@ -175,12 +175,16 @@ internal fun PlaylistModeBarRow(
                         stringResource(R.string.mixit_title)
                     },
                     accentDot = Color(0xFFF5D64B),
+                    mixIt = true,
                 )
                 Spacer(Modifier.weight(1f))
                 ModeCircleButton(
                     icon = R.drawable.tune,
                     contentDescription = stringResource(R.string.mixit_playlist_settings_title),
                     onClick = mode.onOptions,
+                    ink = artworkForeground(tint.value),
+                    touchSize = 44.dp,
+                    selectionGlass = glassState,
                 )
                 Spacer(Modifier.width(8.dp))
                 ModeCircleButton(
@@ -323,9 +327,14 @@ private fun EditOrderPill(
     tint: State<Color>,
     label: String = stringResource(R.string.pc_mode_edit_order),
     accentDot: Color? = null,
+    mixIt: Boolean = false,
 ) {
     Box(modifier = Modifier.height(47.dp)) {
-        EditOrderGlass(glassState = glassState, tint = tint)
+        if (mixIt) {
+            Box(Modifier.matchParentSize().clip(ModePillShape)
+                .controlGlass(Modifier.background(Color.Black.copy(alpha = 0.36f)), glassState, ModePillShape)
+                .background(Color.Black.copy(alpha = 0.32f)))
+        } else EditOrderGlass(glassState = glassState, tint = tint)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

@@ -6,6 +6,7 @@ import com.mochyy.mochymusic.ui.component.LocalHomeTitle
 import com.mochyy.mochymusic.ui.component.homeTitle
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.component.rememberHeaderField
+import com.mochyy.mochymusic.ui.component.HomeHeaderHeight
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
@@ -38,7 +39,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -108,6 +108,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -170,7 +171,7 @@ import com.mochyy.mochymusic.ui.component.HomeCardCornerRadius
 import com.mochyy.mochymusic.ui.component.HomeCardSpacing
 import com.mochyy.mochymusic.ui.component.HomeContentInset
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
-import com.mochyy.mochymusic.ui.component.HomeCompactTopBones
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.HomeCoverCard
 import com.mochyy.mochymusic.ui.component.HomeHopInCard
 import com.mochyy.mochymusic.ui.component.HomeTopGlow
@@ -303,9 +304,10 @@ private fun <T> HomeTrackGrid(
     columnWidth: Dp,
     key: (Int, T) -> Any,
     stationLayout: Boolean = false,
+    firstCollection: (@Composable () -> Unit)? = null,
     content: @Composable (index: Int, item: T) -> Unit,
 ) {
-    val rows = min(if (stationLayout) 4 else 3, items.size)
+    val rows = min(if (stationLayout) 4 else 3, items.size + if (firstCollection == null) 0 else 1)
     val snapLayoutInfoProvider = remember(state) {
         SnapLayoutInfoProvider(lazyGridState = state, positionInLayout = { _, _ -> 0f })
     }
@@ -320,6 +322,11 @@ private fun <T> HomeTrackGrid(
             .fillMaxWidth()
             .height(homeRowHeight() * rows + rowSpacing * (rows - 1)),
     ) {
+        if (firstCollection != null) {
+            item(key = "listen_collection_liked", contentType = "home_collection") {
+                Box(Modifier.width(columnWidth)) { firstCollection() }
+            }
+        }
         itemsIndexed(
             items = items,
             key = key,
@@ -332,26 +339,41 @@ private fun <T> HomeTrackGrid(
     }
 }
 
-/** The Listen now section over a glow from its own covers. */
+/** The collection has its own key and never enters song playback or ranking. */
 @Composable
-private fun HomeCompactTop(
-    glowCoverUrls: List<String>,
-    glowVisibility: () -> Float,
-    content: @Composable ColumnScope.() -> Unit,
+internal fun ListenNowShelf(
+    songs: List<Song>,
+    count: Int,
+    grid: LazyGridState,
+    columnWidth: Dp,
+    openLiked: () -> Unit,
+    moreLiked: () -> Unit,
+    track: @Composable (Int, Song) -> Unit,
 ) {
-    val topInset = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
-    Box {
-        // outside the launch rise, so the glow never slides down off the top edge while the intro plays
-        HomeTopGlow(
-            coverUrls = glowCoverUrls,
-            depth = topInset + 150.dp,
-            visibility = glowVisibility,
-            modifier = Modifier.matchParentSize(),
+    Column(modifier = Modifier.launchRise(order = 1)) {
+        HomeSectionTitle(title = stringResource(R.string.home_start_listening))
+        HomeTrackGrid(
+            items = songs,
+            state = grid,
+            rowSpacing = 6.dp,
+            columnWidth = columnWidth,
+            key = { _, song -> "listen_now_${song.id}" },
+            firstCollection = {
+                HomeTrackRow(
+                    thumbnailUrl = null,
+                    title = stringResource(R.string.pc_liked_collection_title),
+                    subtitle = pluralStringResource(R.plurals.n_song, count, count),
+                    isActive = false,
+                    isPlaying = { false },
+                    onClick = openLiked,
+                    onLongClick = moreLiked,
+                    onMoreClick = moreLiked,
+                    collectionCover = { LikedCover(Modifier.fillMaxSize()) },
+                )
+            },
+            content = track,
         )
-        Column(modifier = Modifier.launchRise(order = 1)) {
-            content()
-            Spacer(Modifier.height(34.dp))
-        }
+        Spacer(Modifier.height(14.dp))
     }
 }
 
@@ -523,10 +545,31 @@ fun AllTimeHitsCard(
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 private val HomeMarkWidth = 156.dp
-private val HomeMarkHeight = 62.4.dp
+private val HomeMarkHeight = HomeHeaderHeight - 8.dp
 
 @Composable
-private fun HomeBrand(modifier: Modifier = Modifier) {
+internal fun HomeBrand(symbolOnly: Boolean, modifier: Modifier = Modifier) {
+    if (symbolOnly) {
+        Box(
+            Modifier.launchMarkTarget().size(HomeMarkWidth, HomeMarkHeight).then(modifier),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (!com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) {
+                Icon(
+                    painterResource(R.drawable.opus_isotipo), null,
+                    tint = Color.Black.copy(alpha = .78f),
+                    modifier = Modifier.padding(start = 7.dp).size(HomeMarkHeight)
+                        .graphicsLayer { scaleX = 1.08f; scaleY = 1.08f }
+                        .blur(4.dp),
+                )
+            }
+            Icon(
+                painterResource(R.drawable.opus_isotipo), stringResource(R.string.app_name),
+                tint = Color.White, modifier = Modifier.padding(start = 7.dp).size(HomeMarkHeight),
+            )
+        }
+        return
+    }
     androidx.compose.foundation.Image(
         painter = painterResource(
             if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) R.drawable.opus_logo_horizontal_light
@@ -1339,7 +1382,9 @@ fun HomeScreen(
             var measuredHeader by remember { mutableStateOf(0.dp) }
             val controlGlass = rememberControlBackdrop()
             val likedCount by viewModel.likedCount.collectAsStateWithLifecycle()
-            val bannerTop = maxOf(headerInset + HomeHeaderActionSize + 8.dp, measuredHeader) + 6.dp
+            val listenNow = homeStyle == HomeStyle.LISTEN_NOW
+            val moreLiked = rememberHomeLikedMenu { openLocalPlaylist("liked") }
+            val bannerTop = maxOf(headerInset + HomeHeaderHeight, measuredHeader) + 6.dp
 
             // Capture only the feed. Recording the header here would make each
             // glass button draw its own RenderNode recursively on RenderThread.
@@ -1350,6 +1395,17 @@ fun HomeScreen(
                     LocalHomeTitle provides opusColor(Color.White, Color.Black),
                     com.mochyy.mochymusic.ui.component.LocalGridItemPadding provides 0.dp
                 ) {
+                    if (listenNow) {
+                        val covers = remember(startListeningSongs, launchHold) {
+                            if (launchHold) emptyList() else startListeningSongs.mapNotNull { it.thumbnailUrl }.take(2)
+                        }
+                        HomeTopGlow(
+                            coverUrls = covers,
+                            depth = bannerTop + homeRowHeight() * 3 + 48.dp,
+                            visibility = topGlowVisibility,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    }
                     LazyColumn(
                         state = lazylistState,
                         contentPadding = PaddingValues(
@@ -1362,7 +1418,7 @@ fun HomeScreen(
                 item(key = "opus_home_top", contentType = "hero_compact") {
                     Column(Modifier.fillMaxWidth()) {
                         Spacer(Modifier.height(bannerTop))
-                        if (likedCount > 0) {
+                        if (!listenNow && likedCount > 0) {
                             OpusFavoritesBanner(
                                 count = likedCount,
                                 onClick = { openLocalPlaylist("liked") },
@@ -1393,31 +1449,17 @@ fun HomeScreen(
                                     }
                                 }
                             }
-                            HomeStyle.LISTEN_NOW -> {
-                                // no glow under the launch bones; it fades in with the songs
-                                val glowCoverUrls = remember(startListeningSongs, launchHold) {
-                                    if (launchHold) emptyList() else startListeningSongs.mapNotNull { it.thumbnailUrl }.take(2)
-                                }
-                                HomeCompactTop(glowCoverUrls, topGlowVisibility) {
-                                    if (isFirstLoad && startListeningSongs.isEmpty()) {
-                                        BonesHost {
-                                            HomeCompactTopBones(isHopIn = false)
-                                        }
-                                    } else if (startListeningSongs.isNotEmpty()) {
-                                        HomeSectionTitle(title = stringResource(R.string.home_start_listening))
-                                        HomeTrackGrid(
-                                            items = startListeningSongs,
-                                            state = startListeningGridState,
-                                            rowSpacing = 6.dp,
-                                            columnWidth = trackColumnWidth,
-                                            key = { _, song -> "listen_now_${song.id}" },
-                                            content = trackRow,
-                                        )
-                                    }
-                                }
-                            }
+                            HomeStyle.LISTEN_NOW -> ListenNowShelf(
+                                songs = startListeningSongs,
+                                count = likedCount,
+                                grid = startListeningGridState,
+                                columnWidth = trackColumnWidth,
+                                openLiked = { openLocalPlaylist("liked") },
+                                moreLiked = moreLiked,
+                                track = trackRow,
+                            )
                         }
-                        if (!offline && picks.isNotEmpty()) {
+                        if (!listenNow && !offline && picks.isNotEmpty()) {
                             TopPicksShelf(picks, speedDialOwner, openPick, lazylistState, pendingPick,
                                 playerBottomSheetState?.isExpanded != true)
                         }
@@ -1787,9 +1829,11 @@ fun HomeScreen(
                 val headerField = rememberHeaderField(controlGlass)
                 val edge = controlGlass?.topEdge
                 if (edge != null) {
-                    TopFadeBlur(edge, OpusBackground, Modifier.matchParentSize())
+                    TopFadeBlur(edge, OpusBackground, Modifier.matchParentSize(), opacity = rememberEdgeOpacity(lazylistState))
                 } else {
-                    Box(Modifier.matchParentSize().captureControlBackdrop(headerField).background(OpusBackground))
+                    Box(Modifier.matchParentSize().captureControlBackdrop(headerField)
+                        .graphicsLayer { alpha = if (listenNow) heroScrollProgress else 1f }
+                        .background(OpusBackground))
                 }
 
                 Row(
@@ -1816,6 +1860,7 @@ fun HomeScreen(
                     // it's also where the launch intro lands the splash mark
                     Box(contentAlignment = Alignment.CenterStart) {
                         HomeBrand(
+                            symbolOnly = listenNow,
                             modifier = Modifier.graphicsLayer {
                                     alpha = 1f - topBarProgress
                                     val scale = 1f - topBarProgress * 0.25f
@@ -1907,10 +1952,10 @@ private fun HomeHeaderIcon(icon: Int, label: Int) {
 }
 
 @Composable
-private fun OpusFavoritesBanner(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun OpusFavoritesBanner(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxWidth()
-            .homeArtwork(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(HomeCardCornerRadius))
             .clickable(onClick = onClick),
     ) {
         LikedCover(modifier = Modifier.matchParentSize(), showHeart = false)

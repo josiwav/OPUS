@@ -32,7 +32,42 @@ internal fun rememberPageGlass(): GlassState {
     return remember(enabled) { GlassState(progressiveEdge = enabled) }
 }
 
-private val FADE_RUN = 16.dp
+// Home places its 62.4 dp mark between two 4 dp insets, below the system bars.
+internal val HomeHeaderHeight = 70.4.dp
+internal fun headerTop(control: androidx.compose.ui.unit.Dp) =
+    ((HomeHeaderHeight - control) / 2).coerceAtLeast(0.dp)
+
+private val FADE_RUN = 30.dp
+
+internal fun scrollEdgeOpacity(first: Int, offset: Int, ramp: Float): Float {
+    if (first > 0) return 1f
+    val progress = (offset / ramp.coerceAtLeast(1f)).coerceIn(0f, 1f)
+    return progress * (2f - progress)
+}
+
+// Read viewport motion in the graphics layer. Title visibility and its delayed
+// collapse animation are deliberately independent of the first pixel of scroll.
+@Composable
+internal fun rememberEdgeOpacity(list: androidx.compose.foundation.lazy.LazyListState): () -> Float {
+    val ramp = with(androidx.compose.ui.platform.LocalDensity.current) { 40.dp.toPx() }
+    return remember(list, ramp) {
+        { scrollEdgeOpacity(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset, ramp) }
+    }
+}
+
+@Composable
+internal fun rememberEdgeOpacity(list: androidx.compose.foundation.lazy.grid.LazyGridState): () -> Float {
+    val ramp = with(androidx.compose.ui.platform.LocalDensity.current) { 40.dp.toPx() }
+    return remember(list, ramp) {
+        { scrollEdgeOpacity(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset, ramp) }
+    }
+}
+
+@Composable
+internal fun rememberEdgeOpacity(scroll: androidx.compose.foundation.ScrollState): () -> Float {
+    val ramp = with(androidx.compose.ui.platform.LocalDensity.current) { 40.dp.toPx() }
+    return remember(scroll, ramp) { { scrollEdgeOpacity(0, scroll.value, ramp) } }
+}
 
 /**
  * The blur along the very top edge, where it is at its strongest: enough that
@@ -43,8 +78,9 @@ private val BLUR_MAX = 24.dp
 // Keep a full-strength area behind the glyphs. The old gradient was nearly
 // clear by the title baseline, even with the strip measured to the right size.
 private const val FOOT_FADE_START = 0.72f
+private const val HEADER_FADE_START = 0.64f
 private val HeaderFalloff = androidx.compose.animation.core.Easing { y ->
-    EaseInOut.transform(((y - FOOT_FADE_START) / (1f - FOOT_FADE_START)).coerceIn(0f, 1f))
+    EaseInOut.transform(((y - HEADER_FADE_START) / (1f - HEADER_FADE_START)).coerceIn(0f, 1f))
 }
 
 // Mask the composited sample (including tint and downsampling), even on fallback paths.
@@ -54,13 +90,14 @@ internal fun edgeOpacity(t: Float): Float {
     return 1f - position * position * (3f - 2f * position)
 }
 
-private fun edgeFade(reverse: Boolean) = Brush.verticalGradient(
+private fun edgeFade(reverse: Boolean, start: Float = FOOT_FADE_START) = Brush.verticalGradient(
     colorStops = Array(33) { i ->
         val t = i / 32f
-        val at = FOOT_FADE_START + (0.98f - FOOT_FADE_START) * t
+        val at = start + (0.98f - start) * t
         (if (reverse) 1f - at else at) to Color.Black.copy(alpha = edgeOpacity(t))
     }.apply { if (reverse) this.reverse() },
 )
+private val HeaderFade = edgeFade(false, HEADER_FADE_START)
 private val FootFade = edgeFade(false)
 private val HeadFade = edgeFade(true)
 
@@ -78,7 +115,7 @@ internal fun TopFadeBlur(
     pageColor: Color,
     modifier: Modifier,
     collapsedByPx: () -> Float = { 0f },
-    opacity: () -> Float = { 1f },
+    opacity: () -> Float,
 ) {
     val hazeState = state.hazeState
     val drawReported = remember(state) { booleanArrayOf(false) }
@@ -103,7 +140,7 @@ internal fun TopFadeBlur(
             }
             .drawWithContent {
                 drawContent()
-                drawRect(FootFade, blendMode = BlendMode.DstIn)
+                drawRect(HeaderFade, blendMode = BlendMode.DstIn)
                 if (com.mochyy.mochymusic.BuildConfig.DEBUG && !drawReported[0]) {
                     drawReported[0] = true
                     android.util.Log.i("OpusGlass", "Edge drawn heightDp=${(size.height / density).toInt()}")

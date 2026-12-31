@@ -24,6 +24,9 @@ import app.podium.rememberModernPalette
 import com.mochyy.mochymusic.LocalPlayerConnection
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.layout.onGloballyPositioned
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
+import com.mochyy.mochymusic.ui.component.headerTop
+import androidx.compose.ui.layout.positionInRoot
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.ime
@@ -476,6 +479,7 @@ fun PlaylistDetailScaffold(
     }
     val topBarHeight = collectionTopBarHeight()
     val albumHeaderInset = if (isAlbum && !searchBarUp && !hasSleeve) topBarHeight else 0.dp
+    val halfControls = with(LocalDensity.current) { 47.dp.toPx() / 2 }
     val titleRevealPx = with(LocalDensity.current) { topBarHeight.toPx() }
     var titleBottomPx by remember(collectionTitle, searchBarUp) { mutableStateOf<Float?>(null) }
     val showAlbumBarTitle = isAlbum && (lazyListState.firstVisibleItemIndex > 0 ||
@@ -527,7 +531,7 @@ fun PlaylistDetailScaffold(
     val scrollIndex = headerArtworkUrl != null || presentation == CollectionPresentation.Songs
     val artworkScroll = if (!coverFillsViewport && (hasArtworkBackground || scrollIndex)) {
         val tone = headerIndex?.top ?: vintageChrome ?: artworkBase.value
-        if (immersive) {
+        if (hasSleeve) {
             // Keep the existing sampled field and contrast. Only the scroll-driven fade is disabled.
             remember(tone, pageSurface) {
                 com.mochyy.mochymusic.ui.component.ArtistArtworkScroll(mutableStateOf(0f), tone, pageSurface)
@@ -535,7 +539,14 @@ fun PlaylistDetailScaffold(
         } else rememberArtistArtworkScroll(lazyListState, tone, pageSurface)
     } else null
     val background = artworkScroll?.background ?: artworkBase
-    val darkStatusSurface by remember(background) { derivedStateOf { background.value.luminance() < 0.18f } }
+    val probe = remember(lazyListState, hasSleeve) { SleeveHeaderProbe() }
+    val chrome = if (!hasSleeve) background else remember(background, pageSurface, lazyListState, probe, searchBarUp) {
+        derivedStateOf {
+            if (searchBarUp || lazyListState.firstVisibleItemIndex > 0) pageSurface
+            else androidx.compose.ui.graphics.lerp(background.value, pageSurface, probe.mix.floatValue)
+        }
+    }
+    val darkStatusSurface by remember(chrome) { derivedStateOf { chrome.value.luminance() < 0.18f } }
     val interpolateForeground = interpolateLikedForeground || fadeArtworkToSurface
     val artworkText = artworkScroll?.foreground?.value ?: when {
         ambientColors.value.isEmpty() && coverThemeColor == null -> null
@@ -559,7 +570,7 @@ fun PlaylistDetailScaffold(
     val scope = rememberCoroutineScope()
     // the Edit order pill is frosted even with the cover still showing, so the glass has to run
     // before the bar collapses
-    val pillNeedsGlass = rememberUpdatedState(modeBar is PlaylistModeBar.EditOrder)
+    val pillNeedsGlass = rememberUpdatedState(modeBar is PlaylistModeBar.EditOrder || modeBar is PlaylistModeBar.MixIt)
     val selectionHeight = remember { mutableIntStateOf(0) }
 
     // on its side the cover stays at the left, and the title and the songs take the right
@@ -658,6 +669,7 @@ fun PlaylistDetailScaffold(
     CompositionLocalProvider(
         LocalArtworkForeground provides artworkText,
         LocalImmersiveSleeve provides sleeve,
+        LocalSleeveHeaderProbe provides probe,
         LocalPlaylistFramedCover provides framedCover,
         LocalCollectionInterpolatesForeground provides interpolateForeground,
         LocalOpusCollection provides opusCollection,
@@ -672,6 +684,9 @@ fun PlaylistDetailScaffold(
         modifier = Modifier
             .fillMaxSize()
             .then(if (indexBackdrop != null || hasSleeve) Modifier.onSizeChanged { viewport = it } else Modifier)
+            .then(if (hasSleeve) Modifier.onGloballyPositioned {
+                probe.center = it.positionInRoot().y + titleRevealPx - halfControls
+            } else Modifier)
             .containerTransformTarget(sharedElementKey)
             .background(surfaceColor)
             .then(modifier)
@@ -737,6 +752,9 @@ fun PlaylistDetailScaffold(
                 modifier = Modifier.fillMaxWidth()
                     .onSizeChanged { overrideBarHeightPx.intValue = it.height },
             ) {
+                glassState.topEdge?.let {
+                    TopFadeBlur(it, pageSurface, Modifier.matchParentSize(), opacity = rememberEdgeOpacity(lazyListState))
+                }
                 topBarOverride()
             }
         } else {
@@ -745,9 +763,11 @@ fun PlaylistDetailScaffold(
                 morph = { morph.value },
                 coverUrl = headerArtworkUrl ?: coverUrl,
                 cover = cover,
-                background = background,
+                background = chrome,
+                surface = pageSurface,
+                edgeOpacity = rememberEdgeOpacity(lazyListState),
                 artworkBehindBar = hasArtworkBackground,
-                headerArtwork = indexBrush?.let { brush ->
+                headerArtwork = indexBrush?.takeUnless { hasSleeve }?.let { brush ->
                     { layer ->
                         Box(layer.background(surfaceColor)) {
                             Spacer(Modifier.matchParentSize().artistArtworkOpacity(artworkScroll).background(brush))
@@ -784,12 +804,42 @@ internal fun Modifier.clipBehindSelection(active: Boolean, height: () -> Int): M
     }
 
 internal val LocalAlbumArtwork = staticCompositionLocalOf { false }
+// Read the two measured columns of the expanded header. Neither artwork nor
+// list layout is redrawn or resized by this observer.
+private class SleeveHeaderProbe {
+    var center = 0f
+    val mix = mutableFloatStateOf(0f)
+}
+
+private val LocalSleeveHeaderProbe = staticCompositionLocalOf<SleeveHeaderProbe?> { null }
+
+@Composable
+private fun sleevePosition(compact: Boolean, labels: androidx.compose.runtime.IntState?): Modifier {
+    val probe = LocalSleeveHeaderProbe.current ?: return Modifier
+    val density = LocalDensity.current
+    return Modifier.onGloballyPositioned { info ->
+        // Both columns share a parent ending at the bottom of the actions.
+        val body = info.parentLayoutCoordinates ?: return@onGloballyPositioned
+        val top = info.positionInRoot().y + if (compact) 0f else info.size.height.toFloat()
+        val bottom = body.positionInRoot().y + body.size.height
+        val y = probe.center - top
+        with(density) {
+            val clearance = if (compact) 4.dp else SleeveClearance
+            val height = (bottom - top - clearance.toPx()).coerceAtLeast(1f)
+            val text = if (compact) labels?.intValue?.toFloat() else null
+            val end = if (compact) minOf(height, (text ?: 0f) + SleeveFadeLength.toPx()) else height
+            probe.mix.floatValue = if (text == null) sleeveMix(y, 0f, end)
+                else lightDetailMix(y, text, end, 74.dp.toPx())
+        }
+    }
+}
+
 private val LocalPlaylistHeaderInset = staticCompositionLocalOf { 0.dp }
 private val LocalAlbumTitlePosition = staticCompositionLocalOf<(Float) -> Unit> { {} }
 
 @Composable
 internal fun collectionTopBarHeight(): Dp =
-    WindowInsets.stableStatusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding() + 53.dp
+    WindowInsets.stableStatusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding() + headerTop(47.dp) + 47.dp
 
 internal fun Modifier.collectionHeaderGradient(background: State<Color>, progress: () -> Float): Modifier = drawWithCache {
     val base = background.value
@@ -976,6 +1026,8 @@ private fun PlaylistClassicBackdrop(
 
 @Composable
 internal fun PlaylistTopBar(
+    edgeOpacity: () -> Float,
+    surface: Color,
     glassState: GlassState,
     morph: () -> Float,
     coverUrl: String?,
@@ -1008,7 +1060,7 @@ internal fun PlaylistTopBar(
     val barModifier = Modifier
         .fillMaxWidth()
         .windowInsetsPadding(safeInsets.only(WindowInsetsSides.Top))
-        .padding(top = 6.dp)
+        .padding(top = headerTop(if (mode is PlaylistModeBar.Select) 48.dp else 47.dp))
         .then(if (mode is PlaylistModeBar.Select) Modifier else Modifier.height(47.dp))
         .padding(horizontal = 12.dp + safeSide)
 
@@ -1036,7 +1088,7 @@ internal fun PlaylistTopBar(
                     .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
             )
         }
-        if (album || (showChrome && mode !is PlaylistModeBar.Select)) {
+        if (edge == null && (album || (showChrome && mode !is PlaylistModeBar.Select))) {
             val fieldLayer = layer.captureControlBackdrop(headerField)
             val backdrop = fieldLayer.graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
                 .fadeCollectionHeaderBottom(album)
@@ -1047,10 +1099,10 @@ internal fun PlaylistTopBar(
             }
         }
 
-        // Keep the collection's artwork and scroll timing. Draw the optional
-        // blur above that field, below the animated controls and outside its source.
-        if (edge != null && showChrome && mode !is PlaylistModeBar.Select) {
-            TopFadeBlur(edge, background.value, Modifier.matchParentSize(), opacity = morph)
+        // Only the captured page contributes colour. Never lay the extracted
+        // cover tone over the same pixels a second time.
+        if (edge != null) {
+            TopFadeBlur(edge, surface, Modifier.matchParentSize(), opacity = edgeOpacity)
         }
 
         // keyed on the kind of mode only: a new count or a new lambda updates the bar in place,
@@ -1066,7 +1118,7 @@ internal fun PlaylistTopBar(
             label = "playlistTopBarMode",
             modifier = when (mode) {
                 is PlaylistModeBar.Select -> Modifier.onSizeChanged { onSelectionHeightChanged(it.height) }
-                null -> Modifier
+                null, is PlaylistModeBar.MixIt -> Modifier
                 else -> Modifier.background(background.value)
             },
         ) { shownMode ->
@@ -1081,7 +1133,7 @@ internal fun PlaylistTopBar(
                 )
             } else {
                 PlaylistNormalBarRow(
-                    titleInk = OpusForeground,
+                    titleInk = com.mochyy.mochymusic.ui.theme.artworkForeground(background.value),
                     modifier = barModifier,
                     morph = morph,
                     glassState = headerField.takeIf { album || showChrome } ?: glassState,
@@ -1389,7 +1441,8 @@ fun PlaylistHeader(
     val body: @Composable () -> Unit = {
         val alignment = if (opusCollection) Alignment.CenterHorizontally else Alignment.Start
         val insets = Modifier.padding(start = PlaylistInset + 1.dp, end = PlaylistInset)
-        Column(horizontalAlignment = alignment, modifier = Modifier.fillMaxWidth().then(insets)) {
+        val position = if (sleeve == null) Modifier else sleevePosition(compactDetail, lightLabels)
+        Column(horizontalAlignment = alignment, modifier = Modifier.fillMaxWidth().then(position).then(insets)) {
             if (sleeve == null && useClassic && framedCover != null) {
                 Box(
                     contentAlignment = Alignment.Center,

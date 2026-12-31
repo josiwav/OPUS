@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.*
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.ui.component.*
 import com.mochyy.mochymusic.ui.theme.*
-import com.mochyy.mochymusic.ui.utils.stableStatusBars
 import kotlin.math.*
 
 @Composable
@@ -25,16 +24,17 @@ internal fun FxPage(onBack: () -> Unit, modifier: Modifier, title: String, showH
         LocalFxPage provides true, LocalRedesignedSettings provides true,
         LocalSettingsScroll provides remember(scroll) { SettingsScroll(scroll, 12.dp) },
     ) {
-        Column(modifier.fillMaxSize().background(opusColor(Color(0xFF101011), SettingsAppearance.page))
-            .padding(top = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding())) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 20.dp),
+        LabScrollFrame(scroll, opusColor(Color(0xFF101011), SettingsAppearance.page), modifier, header = {
+            Row(Modifier.fillMaxWidth().heightIn(min = HomeHeaderHeight).padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 LabBackButton(onBack)
                 Text(title, Modifier.padding(start = 10.dp), color = OpusForeground, fontFamily = InterFontFamily,
                     fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = (-.7).sp)
             }
             HorizontalDivider(color = SettingsAppearance.edge)
-            Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 10.dp)) {
+        }) { barHeight ->
+            Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 20.dp)
+                .padding(top = barHeight + 10.dp, bottom = 10.dp)) {
                 if (showHero) LabCard(padding = 12.dp) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 102.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).padding(start = 6.dp)) {

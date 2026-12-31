@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.headerTop
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -288,6 +290,7 @@ fun GenreScreen(
         }
 
         GenreTopBar(
+            edgeOpacity = rememberEdgeOpacity(listState),
             backdrop = controlGlass,
             progressProvider = progressProvider,
             title = title,
@@ -413,6 +416,7 @@ private fun GenreHeader(
 
 @Composable
 private fun GenreTopBar(
+    edgeOpacity: () -> Float,
     backdrop: com.mochyy.mochymusic.ui.component.GlassState?,
     progressProvider: () -> Float,
     title: String,
@@ -429,7 +433,7 @@ private fun GenreTopBar(
         val headerField = rememberHeaderField(backdrop)
         val edge = backdrop?.topEdge
         if (edge != null) {
-            TopFadeBlur(edge, pageColor, Modifier.matchParentSize().captureControlBackdrop(headerField), opacity = progressProvider)
+            TopFadeBlur(edge, pageColor, Modifier.matchParentSize().captureControlBackdrop(headerField), opacity = edgeOpacity)
         } else if (showGlass) {
             val progressiveBar =
                 com.mochyy.mochymusic.ui.component
@@ -462,7 +466,7 @@ private fun GenreTopBar(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(top = statusBar + SearchTopClearance)
+                    .padding(top = statusBar + headerTop(56.dp))
                     .height(56.dp)
                     .padding(horizontal = SearchHorizontalPadding),
             verticalAlignment = Alignment.CenterVertically,

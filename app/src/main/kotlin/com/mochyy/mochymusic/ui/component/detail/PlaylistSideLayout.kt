@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.ArtistArtworkScroll
 import com.mochyy.mochymusic.ui.component.artistArtworkOpacity
 import androidx.compose.foundation.layout.ime
@@ -175,10 +177,14 @@ internal fun PlaylistSideBySide(
                         .padding(start = coverWidth)
                         .onSizeChanged { overrideBarHeightPx.intValue = it.height },
                 ) {
+                    glassState.topEdge?.let {
+                        TopFadeBlur(it, surface, Modifier.matchParentSize(), opacity = rememberEdgeOpacity(lazyListState))
+                    }
                     topBarOverride()
                 }
             } else {
                 PlaylistTopBar(
+                surface = surface, edgeOpacity = rememberEdgeOpacity(lazyListState),
                     glassState = glassState,
                     morph = morph,
                     coverUrl = coverUrl,

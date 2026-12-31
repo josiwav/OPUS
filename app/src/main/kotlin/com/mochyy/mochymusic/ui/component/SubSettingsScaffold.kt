@@ -78,7 +78,7 @@ import com.mochyy.mochymusic.ui.utils.stableStatusBars
 private val PagePadding = 16.dp
 private val BackButtonSize = 48.dp
 
-private val HeaderTopPadding = 10.dp
+private val HeaderTopPadding = headerTop(BackButtonSize)
 
 private val BackButtonCenterY = HeaderTopPadding + BackButtonSize / 2
 
@@ -144,7 +144,7 @@ fun SubSettingsScaffold(
     }
 
     val controlGlass = rememberControlBackdrop()
-    val pageColor = OpusBackground
+    val pageColor = if (redesigned) SettingsAppearance.page else OpusBackground
     Box(
         modifier = modifier.fillMaxSize()
             .then(if (redesigned) Modifier.background(SettingsAppearance.page) else Modifier),
@@ -180,7 +180,7 @@ fun SubSettingsScaffold(
                 (expanded - collapsedBarY - BackButtonSize).toPx()
             }
             TopFadeBlur(
-                edge, pageColor, Modifier.height(expanded),
+                edge, pageColor, Modifier.height(expanded), opacity = rememberEdgeOpacity(scrollState),
                 collapsedByPx = { travel * collapseProgress.coerceIn(0f, 1f) },
             )
         } else Box(

@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.component.headerTop
 import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.homeArtwork
@@ -842,7 +843,7 @@ internal fun ArtistTopBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .stableStatusBarsPadding()
-                    .padding(top = 6.dp)
+                    .padding(top = headerTop(47.dp))
                     .height(47.dp)
                     .padding(start = 26.dp, end = HomeHeaderEndInset)
             ) {

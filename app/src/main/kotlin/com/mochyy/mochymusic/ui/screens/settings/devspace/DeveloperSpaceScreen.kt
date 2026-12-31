@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import com.mochyy.mochymusic.ui.component.headerTop
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -130,7 +132,7 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
         }
 
         if (edge != null) {
-            TopFadeBlur(edge, page, Modifier.height(topInset + 72.dp)) { barP }
+            TopFadeBlur(edge, page, Modifier.height(topInset + 72.dp), opacity = rememberEdgeOpacity(scrollStates[pagerState.currentPage]))
         } else Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -153,7 +155,7 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = DevSideInset - 8.dp, top = topInset + 14.dp),
+            modifier = Modifier.padding(start = DevSideInset - 8.dp, top = topInset + headerTop(36.dp)),
         ) {
             BackButton(onClick = { navController.navigateUp() })
             Spacer(Modifier.size(8.dp))

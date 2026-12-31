@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.headerTop
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
+import com.mochyy.mochymusic.ui.component.HomeHeaderHeight
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.music.innertube.pages.SearchAudience
 import com.music.innertube.pages.SearchSummary
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
@@ -306,7 +310,7 @@ fun OnlineSearchResult(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    top = if (landscape) statusTop + SearchTopClearance + 34.dp + 18.dp else searchTopBarHeight(withTitle = true, extra = 46.dp),
+                    top = if (landscape) statusTop + HomeHeaderHeight else searchTopBarHeight(withTitle = true, extra = 46.dp),
                     bottom = bottomInset + 24.dp,
                 ),
             ) {
@@ -435,17 +439,22 @@ fun OnlineSearchResult(
         }
 
         if (landscape) {
+            val edge = controlGlass?.topEdge
+            if (edge != null) {
+                TopFadeBlur(edge, SearchColors.page(pureBlack), Modifier.height(statusTop + HomeHeaderHeight),
+                    opacity = rememberEdgeOpacity(listState))
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
+                    .then(if (edge != null) Modifier else Modifier.background(
                         Brush.verticalGradient(
                             0f to SearchColors.page(pureBlack),
                             0.7f to SearchColors.page(pureBlack).copy(alpha = 0.9f),
                             1f to Color.Transparent,
                         )
-                    )
-                    .padding(top = statusTop + SearchTopClearance - 4.dp, bottom = 14.dp),
+                    ))
+                    .padding(top = statusTop + headerTop(42.dp), bottom = 14.dp),
             ) {
                 SearchCategoryRow(
                     categories = SearchCategories.map { stringResource(it.first) },
@@ -455,6 +464,7 @@ fun OnlineSearchResult(
                 )
             }
         } else SearchGlassTopBar(
+            edgeOpacity = rememberEdgeOpacity(listState),
             controlGlass = controlGlass,
             progressProvider = progressProvider,
             pureBlack = pureBlack,

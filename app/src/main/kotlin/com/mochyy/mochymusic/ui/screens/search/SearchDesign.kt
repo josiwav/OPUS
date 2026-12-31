@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.headerTop
 import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.homeArtwork
@@ -18,7 +19,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -106,7 +105,7 @@ val AvatarSize = 36.dp
 
 val SearchTitleBlockHeight = 62.dp
 
-val SearchTopClearance = 18.dp
+val SearchTopClearance = headerTop(SearchTitleBlockHeight)
 
 object SearchColors {
     val Field: Color
@@ -209,13 +208,14 @@ fun searchTopBarHeight(
     titleBlockHeight: Dp = SearchTitleBlockHeight,
 ): Dp {
     val statusBar = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
-    return statusBar + SearchTopClearance +
+    return statusBar + headerTop(if (withTitle) titleBlockHeight else SearchFieldHeight) +
         (if (withTitle) titleBlockHeight else 0.dp) +
         SearchFieldHeight + extra + 32.dp
 }
 
 @Composable
 fun SearchGlassTopBar(
+    edgeOpacity: () -> Float,
     progressProvider: () -> Float,
     pureBlack: Boolean,
     title: String?,
@@ -250,10 +250,11 @@ fun SearchGlassTopBar(
     val statusBar = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val pageColor = backgroundColor ?: SearchColors.page(pureBlack)
     val density = LocalDensity.current
-    val titleTravelPx = with(density) { titleBlockHeight.toPx() }
+    val clearance = headerTop(if (title == null) SearchFieldHeight else titleBlockHeight)
+    val titleTravelPx = with(density) { (titleBlockHeight + clearance - headerTop(SearchFieldHeight)).toPx() }
 
     val avatarReservePx = with(density) { (trailingWidth + 12.dp).toPx() }
-    val avatarDropPx = with(density) { (SearchFieldHeight / 2 - titleBlockHeight / 2).toPx() }
+    val avatarDropPx = with(density) { (headerTop(SearchFieldHeight) + SearchFieldHeight / 2 - clearance - titleBlockHeight / 2).toPx() }
 
     val blurCache = remember { mutableMapOf<Int, androidx.compose.ui.graphics.RenderEffect>() }
 
@@ -264,7 +265,7 @@ fun SearchGlassTopBar(
         val edge = controlGlass?.topEdge
         if (edge != null) {
             TopFadeBlur(
-                edge, pageColor, Modifier.matchParentSize(),
+                edge, pageColor, Modifier.matchParentSize(), opacity = edgeOpacity,
                 collapsedByPx = { if (title == null) 0f else titleTravelPx * progressProvider().coerceIn(0f, 1f) },
             )
         } else if (showGlass) {
@@ -288,7 +289,7 @@ fun SearchGlassTopBar(
             )
         }
 
-        Column(modifier = Modifier.padding(top = statusBar + SearchTopClearance)) {
+        Column(modifier = Modifier.padding(top = statusBar + clearance)) {
             if (title != null) {
 
                 Box(
@@ -394,7 +395,7 @@ fun SearchGlassTopBar(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = statusBar + SearchTopClearance, end = SearchHorizontalPadding)
+                    .padding(top = statusBar + clearance, end = SearchHorizontalPadding)
                     // As tall as this page's title block (taller on Library pages with a subtitle),
                     // so the drop below lands its centre on the search field's centre.
                     .height(if (title == null) SearchFieldHeight else titleBlockHeight)
@@ -730,36 +731,7 @@ fun SearchCategoryRow(
     segmented: Boolean = false,
 ) {
     if (segmented) {
-        val radius = 11.dp
-        val inset = 3.dp
-        val shape = RoundedCornerShape(radius)
-        BoxWithConstraints(
-            modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding)
-                .clip(shape).background(SearchColors.Field)
-                .border(1.dp, SearchColors.Primary.copy(alpha = 0.09f), shape).padding(inset),
-        ) {
-            val minimum = maxWidth / categories.size.coerceIn(1, 5)
-            val state = androidx.compose.foundation.lazy.rememberLazyListState()
-            LaunchedEffect(selectedIndex, maxWidth) {
-                // Keep two preceding options in view as the selection moves past Artist.
-                state.animateScrollToItem((selectedIndex - 2).coerceAtLeast(0))
-            }
-            LazyRow(state = state, verticalAlignment = Alignment.CenterVertically) {
-                itemsIndexed(categories) { index, label ->
-                    val selected = selectedIndex == index
-                    val segment = RoundedCornerShape(radius - inset)
-                    Box(
-                        Modifier.widthIn(min = minimum).heightIn(min = 36.dp).clip(segment)
-                            .background(if (selected) opusColor(Color(0xFF3C3C41), Color.White) else Color.Transparent)
-                            .clickable { onSelect(index) }.padding(horizontal = 8.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, lineHeight = 18.sp),
-                            color = SearchColors.Primary, maxLines = 1)
-                    }
-                }
-            }
-        }
+        SlidingFilterRow(categories, selectedIndex, onSelect, modifier)
         return
     }
     LazyRow(

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.models.artistCreditText
@@ -295,6 +296,7 @@ fun SearchScreen(
         }
 
         SearchGlassTopBar(
+            edgeOpacity = rememberEdgeOpacity(if (active) activeListState else browseListState),
             controlGlass = controlGlass,
             progressProvider = progressProvider,
             pureBlack = pureBlack,

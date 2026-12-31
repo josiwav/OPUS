@@ -440,7 +440,7 @@ private fun QueueAndDownloadCards(
 
 // "download new songs": songs added to this list from now on download by themselves
 @Composable
-private fun AutoDownloadRow(playlistId: String) {
+internal fun AutoDownloadRow(playlistId: String) {
     val context = LocalContext.current
     val database = LocalDatabase.current
     val scope = rememberCoroutineScope()

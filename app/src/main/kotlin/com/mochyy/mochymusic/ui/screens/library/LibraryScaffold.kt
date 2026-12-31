@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -113,8 +114,10 @@ internal fun LibraryRootScaffold(
         }
 
         SearchGlassTopBar(
+            edgeOpacity = rememberEdgeOpacity(listState),
             controlGlass = controlGlass,
             progressProvider = collapseProvider,
+            backgroundColor = page,
             pureBlack = pureBlack,
             title = title,
             subtitle = subtitle,

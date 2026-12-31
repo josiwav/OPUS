@@ -96,15 +96,7 @@ constructor(
                 }
                 val (sortType, descending) = prefs.sortType to prefs.descending
                 when (playlist) {
-                    "liked" -> if (prefs.likedSortType == LikedSongSortType.IMPORT_ORDER) {
-                        combine(
-                            database.likedSongs(SongSortType.CREATE_DATE, prefs.likedDescending),
-                            database.likedImportSources(),
-                        ) { songs, imported -> bySource(visible(songs), imported) }
-                    } else {
-                        database.likedSongs(prefs.likedSortType.songSortType, prefs.likedDescending)
-                            .map { AutoPlaylistSongs(visible(it)) }
-                    }
+                    "liked" -> database.likedCollection(prefs.likedSortType, prefs.likedDescending, visible)
 
                     "downloaded" -> database.downloadedSongs(sortType, descending)
                         .map { AutoPlaylistSongs(visible(it)) }
@@ -152,28 +144,6 @@ constructor(
                 lastShown?.takeIf { it.first == playlist }?.second,
             )
 
-    /**
-     * Liked songs by the service each was imported from, the ones liked here first and then the
-     * services in the Library's order. Inside each, the order they were liked in: an imported like
-     * keeps the date it was liked on the service, so that's the service's own order.
-     */
-    private fun bySource(songs: List<Song>, imported: List<ImportedSong>): AutoPlaylistSongs {
-        // a song that came from two services goes with the one it came from first
-        val sourceOf = imported
-            .groupBy { it.songId }
-            .mapValues { (_, rows) ->
-                val first = rows.minWith(compareBy<ImportedSong>({ it.importedAt }, { ImportSource.fromKey(it.source)?.ordinal ?: Int.MAX_VALUE }))
-                ImportSource.fromKey(first.source) ?: ImportSource.OTHER
-            }
-        val bySource = songs.groupBy { sourceOf[it.id] }
-        // nothing imported: one plain list, no headings
-        if (bySource.keys.all { it == null }) return AutoPlaylistSongs(songs)
-        val sections = (listOf<ImportSource?>(null) + ImportSource.entries).mapNotNull { source ->
-            bySource[source]?.let { LikedSourceSection(source, it) }
-        }
-        return AutoPlaylistSongs(songs = sections.flatMap { it.songs }, sections = sections)
-    }
-
     private companion object {
         // the list the page showed last time, so opening it again has its songs from the first frame instead of popping in after the morph; one slot keeps the memory small
         @Volatile
@@ -208,3 +178,38 @@ private val LikedSongSortType.songSortType: SongSortType
         LikedSongSortType.ARTIST -> SongSortType.ARTIST
         LikedSongSortType.PLAY_TIME -> SongSortType.PLAY_TIME
     }
+
+/** The Home collection menu uses the same import grouping and sort as the full page. */
+internal fun MusicDatabase.likedCollection(
+    sort: LikedSongSortType,
+    descending: Boolean,
+    visible: (List<Song>) -> List<Song>,
+) = if (sort == LikedSongSortType.IMPORT_ORDER) {
+    combine(likedSongs(SongSortType.CREATE_DATE, descending), likedImportSources()) { songs, imports ->
+        bySource(visible(songs), imports)
+    }
+} else {
+    likedSongs(sort.songSortType, descending).map { AutoPlaylistSongs(visible(it)) }
+}
+
+/**
+ * Liked songs by the service each was imported from, the ones liked here first and then the
+ * services in the Library's order. Inside each, the order they were liked in: an imported like
+ * keeps the date it was liked on the service, so that's the service's own order.
+ */
+private fun bySource(songs: List<Song>, imported: List<ImportedSong>): AutoPlaylistSongs {
+    // a song that came from two services goes with the one it came from first
+    val sourceOf = imported
+        .groupBy { it.songId }
+        .mapValues { (_, rows) ->
+            val first = rows.minWith(compareBy<ImportedSong>({ it.importedAt }, { ImportSource.fromKey(it.source)?.ordinal ?: Int.MAX_VALUE }))
+            ImportSource.fromKey(first.source) ?: ImportSource.OTHER
+        }
+    val bySource = songs.groupBy { sourceOf[it.id] }
+    // nothing imported: one plain list, no headings
+    if (bySource.keys.all { it == null }) return AutoPlaylistSongs(songs)
+    val sections = (listOf<ImportSource?>(null) + ImportSource.entries).mapNotNull { source ->
+        bySource[source]?.let { LikedSourceSection(source, it) }
+    }
+    return AutoPlaylistSongs(songs = sections.flatMap { it.songs }, sections = sections)
+}

@@ -2,6 +2,17 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.utils.stableStatusBars
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.Color
+import com.mochyy.mochymusic.ui.component.HomeHeaderHeight
+import com.mochyy.mochymusic.ui.component.rememberPageGlass
+import com.mochyy.mochymusic.ui.component.captureControlBackdrop
+import com.mochyy.mochymusic.ui.component.TopFadeBlur
+import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
+import com.mochyy.mochymusic.ui.theme.OpusBackground
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.asPaddingValues
@@ -70,7 +81,11 @@ fun YouTubeBrowseScreen(
         browseResult?.items?.flatMap { it.items }?.distinctBy { it.id } ?: emptyList()
     }
 
+    val grid = rememberLazyGridState()
+    val edge = rememberPageGlass().topEdge
     LazyVerticalGrid(
+        state = grid,
+        modifier = Modifier.captureControlBackdrop(edge),
         columns = GridCells.Adaptive(minSize = GridThumbnailHeight + if (gridItemSize == GridItemSize.BIG) 24.dp else (-24).dp),
         contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
     ) {
@@ -155,7 +170,14 @@ fun YouTubeBrowseScreen(
         }
     }
 
+    if (edge != null) {
+        val status = androidx.compose.foundation.layout.WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
+        TopFadeBlur(edge, OpusBackground, Modifier.height(status + HomeHeaderHeight), opacity = rememberEdgeOpacity(grid))
+    }
     TopAppBar(
+        expandedHeight = HomeHeaderHeight,
+        colors = if (edge == null) TopAppBarDefaults.topAppBarColors() else
+            TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         title = { Text(browseResult?.title.orEmpty()) },
         navigationIcon = {
             IconButton(
