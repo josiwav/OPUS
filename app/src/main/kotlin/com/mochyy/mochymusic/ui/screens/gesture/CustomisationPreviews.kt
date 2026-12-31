@@ -186,16 +186,6 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
                 Bar(40.dp, 22.dp, Bone)
             }
         }
-        PlayerStyle.LYRICS -> Column(
-            verticalArrangement = Arrangement.spacedBy(7.dp),
-            modifier = Modifier.fillMaxSize().padding(start = 12.dp, top = 18.dp),
-        ) {
-            Bar(70.dp, 7.dp, BoneDim)
-            Bar(100.dp, 9.dp)
-            Bar(86.dp, 9.dp)
-            Bar(64.dp, 7.dp, BoneDim)
-            Bar(92.dp, 7.dp, BoneDim)
-        }
         else -> Column(Modifier.fillMaxSize()) {
             if (style == PlayerStyle.TURNTABLE) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().height(96.dp)) {

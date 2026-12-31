@@ -610,8 +610,7 @@ private fun PlayerSheet(
         com.mochyy.mochymusic.ui.player.styles.StyleActions(
             onOtherMenu = {
                 // the styles that perform the lyrics get the lyrics tools too: provider, translation
-                menuFromLyrics = currentPlayerStyleForStudio == PlayerStyle.POSTER ||
-                    currentPlayerStyleForStudio == PlayerStyle.LYRICS
+                menuFromLyrics = currentPlayerStyleForStudio == PlayerStyle.POSTER
                 showActionMenu = true
             },
             onEditPlayer = openStudio,
@@ -842,11 +841,23 @@ private fun PlayerSheet(
         val opusFooter = maxOf(navigationInset, (screenHeight * 0.04f).coerceAtMost(24.dp))
         val immersiveTitle = remember(screenWidth, screenHeight) { mutableStateOf(screenHeight * 0.56f) }
         val noticeHeight = remember { androidx.compose.runtime.mutableIntStateOf(0) }
-        val immersiveVideo = if (immersive && sheetShowing && !studioEngaged) {
+        val immersiveVideo = if (immersive && sheetShowing && !studioEngaged &&
+            !com.mochyy.mochymusic.utils.rememberPreference(com.mochyy.mochymusic.constants.OfflineModeKey, false).value &&
+            !com.mochyy.mochymusic.utils.rememberDataSaverActive()) {
             val metadata by playerConnection.mediaMetadata.collectAsState()
             val confirmed = rememberConfirmedSongVideo(metadata?.takeIf { it.id == trackInfo.mediaId })
-            enterVideoMode.takeIf { confirmed.video != null && !lyricsMounted && !queuePageMounted }
+            val context = androidx.compose.ui.platform.LocalContext.current
+            confirmed.video?.let { source ->
+                var failed by remember(trackInfo.mediaId, source.videoId) { mutableStateOf(false) }
+                if (failed) null else remember(trackInfo.mediaId, source) {
+                    ImmersiveVideo(source) {
+                        failed = true
+                        android.widget.Toast.makeText(context, R.string.immersive_failed, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
         } else null
+        val videoSwitch = immersiveVideo?.takeUnless { lyricsMounted || queuePageMounted }
         val opusCover = if (opusPortrait && shownCoverStyle == PlayerCoverStyle.SQUARED) {
             opusPortraitCover(screenWidth, screenHeight, studioStatusTop, opusFooter + if (showVolumeBar) 28.dp else 0.dp, density.fontScale)
         } else null
@@ -1156,6 +1167,7 @@ private fun PlayerSheet(
                     ambient = if (isFlagship || backgroundStyle == PlayerBackgroundStyle.AMBIENT) ambient else null,
                     frostedCover = isFlagship,
                     immersiveCover = immersive,
+                    immersiveVideo = immersiveVideo,
                     immersiveTitle = if (immersive) immersiveTitle.value else null,
                 )
             },
@@ -1303,7 +1315,8 @@ private fun PlayerSheet(
                     pages = transition,
                     turntable = isTurntable,
                     immersive = immersive,
-                    onFullVideo = immersiveVideo,
+                    immersiveVideo = videoSwitch,
+                    minimize = { state.collapseSoft() },
                     coverStyle = shownCoverStyle,
                     backgroundStyle = backgroundStyle,
                     ambient = if (isFlagship || backgroundStyle == PlayerBackgroundStyle.AMBIENT) ambient else null,
@@ -1698,7 +1711,9 @@ private fun PlayerSheet(
                             onEqualizer = openEqualizer,
                         )
                     }
-                    Spacer(modifier = Modifier.height(if (flowCover != null) opusMetadataGap else 20.dp))
+                    if (videoSwitch != null) {
+                        VideoSwitch(videoSwitch, Modifier.align(Alignment.CenterHorizontally))
+                    } else Spacer(modifier = Modifier.height(if (flowCover != null) opusMetadataGap else 20.dp))
 
                     Box(
                         modifier = Modifier
@@ -1794,7 +1809,6 @@ private fun PlayerSheet(
                     }
 
                     if (immersive) {
-                        Spacer(Modifier.height(4.dp + immersiveInfoLift(screenHeight)))
                         ImmersiveLyric(sheetShowing && !lyricsMounted && !queuePageMounted, Modifier.align(Alignment.Start)) {
                             if (!studioEngaged) onMenuAction(PlayerMenuAction.LYRICS)
                         }
@@ -2052,7 +2066,6 @@ private fun PlayerSheet(
                 if (studio.stage == StudioStage.PLAYER || studio.stage == StudioStage.SELECTOR) {
                     OpusNowPlayingChrome(
                         onBack = { if (!studioEngaged) state.collapseSoft() },
-                        onFullVideo = immersiveVideo,
                         immersive = immersive,
                     )
                 }

@@ -1,34 +1,33 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.IntState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
-import com.mochyy.mochymusic.ui.theme.artworkForeground
 
 internal class CollectionSleeve(
-    val tone: Color,
     val surface: Color,
     val viewportHeight: Int,
     val bottomInset: Dp,
     val compactDetail: Boolean,
     val sectionInset: Dp,
-    val backdrop: @Composable (Modifier) -> Unit,
+    val artHeight: MutableIntState,
+    val labels: MutableIntState,
     val art: @Composable () -> Unit,
 )
 
@@ -42,55 +41,55 @@ internal fun sleeveMix(y: Float, start: Float, end: Float): Float {
     return t * t * (3f - 2f * t)
 }
 
-// This column begins at the actual Play row, even with wrapped titles or extra controls.
-// Reveal the theme over the live artwork field, leaving the controls themselves untouched.
-internal fun Modifier.sleeveGradient(surface: Color): Modifier =
-    heightIn(min = SleeveFadeLength + SleeveClearance).fadeToPage(surface, SleeveClearance)
-
 // Keep the artwork dark under light labels, even when the title wraps. The main
 // transition crosses the middle tone behind the buttons, before the dark description.
 internal fun lightDetailMix(y: Float, labelsEnd: Float, end: Float, actionSpan: Float): Float {
-    val field = sleeveMix(y, 0f, end)
-    val actions = sleeveMix(y, labelsEnd, minOf(end, labelsEnd + actionSpan))
-    return 0.1f * field + 0.9f * actions
+    val span = minOf(end - labelsEnd, actionSpan * .84f)
+    val field = sleeveMix(y, labelsEnd - actionSpan, end)
+    val actions = sleeveMix(y, labelsEnd - minOf(labelsEnd, span * .15f), labelsEnd + span)
+    return .40f * field + .60f * actions
 }
 
-private fun Modifier.fadeToPage(
-    surface: Color,
-    clearance: Dp,
-    limit: Dp = Dp.Infinity,
-    labelsHeight: IntState? = null,
-) =
+// Draw in list coordinates so the tail can pass behind the description and first tracks.
+internal fun Modifier.followSleeve(sleeve: CollectionSleeve, list: LazyListState, dark: Boolean) =
     drawWithCache {
-        val labels = labelsHeight?.intValue?.toFloat() ?: 0f
-        val end = minOf(size.height - clearance.toPx(), labels + limit.toPx()).coerceAtLeast(1f)
-        val span = 74.dp.toPx()
+        val art = sleeve.artHeight.intValue.toFloat()
+        val labels = sleeve.labels.intValue.toFloat()
+        val start = art - 74.dp.toPx()
+        val pivot = art + labels
+        val end = pivot + maxOf(260.dp.toPx(), size.width * .78f)
         val stops = IntArray(161) { i ->
-            val mix = if (labelsHeight != null) lightDetailMix(end * i / 160f, labels, end, span)
-                else sleeveMix(i.toFloat(), 0f, 160f)
-            surface.copy(alpha = mix).toArgb()
+            val y = start + (end - start) * i / 160f
+            val mix = if (dark) sleeveMix(y, start, end)
+                else lightDetailMix(y - start, pivot - start, end - start, 74.dp.toPx())
+            sleeve.surface.copy(alpha = mix).toArgb()
         }
         val paint = android.graphics.Paint(android.graphics.Paint.DITHER_FLAG).apply {
-            shader = android.graphics.LinearGradient(0f, 0f, 0f, end, stops, null, android.graphics.Shader.TileMode.CLAMP)
+            shader = android.graphics.LinearGradient(0f, start, 0f, end, stops, null, android.graphics.Shader.TileMode.CLAMP)
         }
-        onDrawBehind { drawContext.canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint) }
+        onDrawWithContent {
+            if (list.firstVisibleItemIndex == 0) {
+                val dy = list.firstVisibleItemScrollOffset.toFloat()
+                val fade = sleeveMix(dy, art * .6f, pivot)
+                if (fade < 1f) {
+                    translate(top = -dy) {
+                        drawContent()
+                        drawContext.canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint)
+                    }
+                    if (fade > 0f) drawRect(sleeve.surface, alpha = fade)
+                }
+            }
+        }
     }
 
 @Composable
-internal fun SleeveHeader(sleeve: CollectionSleeve, modifier: Modifier, labelsHeight: IntState?, body: @Composable () -> Unit) {
-    val ink = artworkForeground(sleeve.tone)
+internal fun SleeveHeader(sleeve: CollectionSleeve, modifier: Modifier, body: @Composable () -> Unit) {
+    val ink = Color.White
     Box(modifier.fillMaxWidth()) {
-        // Sample the artist field at viewport scale. Let tall headers extend it, but never
-        // let the backdrop size the lazy item or draw into the first track.
-        sleeve.backdrop(Modifier.matchParentSize().clipToBounds().layout { measurable, constraints ->
-            val h = maxOf(constraints.maxHeight, sleeve.viewportHeight)
-            val field = measurable.measure(constraints.copy(minHeight = h, maxHeight = h))
-            layout(constraints.maxWidth, constraints.maxHeight) { field.place(0, 0) }
-        })
         if (sleeve.compactDetail) {
-            DetailCover(sleeve, ink, labelsHeight, body)
+            DetailCover(sleeve, ink, body)
         } else Column(Modifier.fillMaxWidth()) {
-            sleeve.art()
+            Box(Modifier.onSizeChanged { sleeve.artHeight.intValue = it.height }) { sleeve.art() }
             CompositionLocalProvider(
                 LocalArtworkForeground provides ink,
                 LocalCollectionText provides CollectionInk(ink),
@@ -108,7 +107,7 @@ internal fun detailCoverHeight(width: Int, available: Int, body: Int, row: Int, 
 }
 
 @Composable
-private fun DetailCover(sleeve: CollectionSleeve, ink: Color, labelsHeight: IntState?, body: @Composable () -> Unit) {
+private fun DetailCover(sleeve: CollectionSleeve, ink: Color, body: @Composable () -> Unit) {
     val minimum = collectionTopBarHeight()
     val title = TrackTitleStyle.lineHeight
     val subtitle = TrackSubtitleStyle.lineHeight
@@ -116,7 +115,7 @@ private fun DetailCover(sleeve: CollectionSleeve, ink: Color, labelsHeight: IntS
         modifier = Modifier.fillMaxWidth(),
         content = {
             Box(propagateMinConstraints = true) { sleeve.art() }
-            Column(Modifier.fillMaxWidth().fadeToPage(sleeve.surface, 4.dp, SleeveFadeLength, labelsHeight)) {
+            Column(Modifier.fillMaxWidth()) {
                 CompositionLocalProvider(
                     LocalArtworkForeground provides ink,
                     LocalCollectionText provides CollectionInk(ink),
@@ -134,6 +133,7 @@ private fun DetailCover(sleeve: CollectionSleeve, ink: Color, labelsHeight: IntS
             sleeve.viewportHeight - sleeve.bottomInset.roundToPx() - sleeve.sectionInset.roundToPx(), info.height, row, minimum.roundToPx())
         val art = slots[0].measure(constraints.copy(minHeight = height, maxHeight = height))
         layout(constraints.maxWidth, height + info.height) {
+            sleeve.artHeight.intValue = height
             art.place(0, 0)
             info.place(0, height)
         }

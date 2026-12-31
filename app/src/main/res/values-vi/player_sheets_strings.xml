@@ -328,7 +328,6 @@
     <string name="ps_ipod_loading">Đang tải…</string>
     <string name="ps_ipod_no_albums">Chưa có album nào</string>
     <string name="ps_style_repeat_one">Lặp một bài</string>
-    <string name="ps_style_no_synced_lyrics">Bài hát này chưa có lời đồng bộ</string>
     <plurals name="ps_share_lines_selected">
         <item quantity="other">%1$d dòng đã chọn</item>
     </plurals>

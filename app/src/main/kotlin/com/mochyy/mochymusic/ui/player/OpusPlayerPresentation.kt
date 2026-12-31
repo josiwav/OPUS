@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player
 
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -234,16 +235,16 @@ internal fun opusPortraitCover(
 
 @Composable
 internal fun OpusNowPlayingChrome(onBack: () -> Unit, onFullVideo: (() -> Unit)? = null, immersive: Boolean = false) {
+    if (immersive) {
+        ImmersiveHandle(onBack, Modifier.statusBarsPadding())
+        return
+    }
     val connection = LocalPlayerConnection.current ?: return
     val queue by connection.queueSnapshot.collectAsState()
     val track by connection.uiState.trackInfo.collectAsState()
     val nowPlaying = stringResource(R.string.opus_now_playing)
     val subtitle = queue.title.takeUnless { it.isBlank() || it == nowPlaying } ?: track.album
-    if (immersive) {
-        immersiveHeadingColors(track.thumbnailUrl) { ink, sample ->
-            OpusPlayerHeading(nowPlaying, onBack, subtitle, onFullVideo = onFullVideo, ink = ink, sampleArea = sample)
-        }
-    } else OpusPlayerHeading(nowPlaying, onBack, subtitle, onFullVideo = onFullVideo)
+    OpusPlayerHeading(nowPlaying, onBack, subtitle, onFullVideo = onFullVideo)
 }
 
 @Composable

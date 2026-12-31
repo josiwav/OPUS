@@ -57,7 +57,7 @@ private const val BarZoomMs = 700
 private const val SyncIntervalMs = 250L
 
 // a refused link is fetched again this many times, a little further apart each time
-private const val MaxRefreshes = 3
+internal const val MaxRefreshes = 3
 
 // how wide a strip at each side of the picture its edge colour is taken from
 private const val EdgeBand = 0.12f

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.theme.coverAtmosphere
 import app.podium.NowPlayingBackdrop
 import com.mochyy.mochymusic.ui.theme.OpusPlayerTheme
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -454,6 +455,7 @@ fun MorphingCover(
     // the new flagship's cover frosts into the backdrop by itself, so nothing is mirrored under it
     frostedCover: Boolean = false,
     immersiveCover: Boolean = false,
+    immersiveVideo: ImmersiveVideo? = null,
     immersiveTitle: Dp? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current
@@ -482,10 +484,10 @@ fun MorphingCover(
     val songIsVideo = currentMetadata?.id == trackInfo.mediaId && currentMetadata?.isVideoSong == true
     val trackIsVideo = !disableVideoAutoplay && songIsVideo
     val exactAlbum = currentMetadata?.id == trackInfo.mediaId && currentMetadata?.exactAlbumAudio == true
-    val playVideoBackground = !exactAlbum && (if (alternateStyle) miniVideo else forceVideoBackground || playVideoPref || trackIsVideo)
+    val playVideoBackground = if (immersiveCover) immersiveVideo?.active != null else !exactAlbum && (if (alternateStyle) miniVideo else forceVideoBackground || playVideoPref || trackIsVideo)
     // the audio of a track that is a video is that very video, so its own stream lines up exactly and needs no search;
     // the full video mode asked for the video itself, so it plays its own even with autoplay off, as the mode does
-    val videoInfo = rememberSongVideo(
+    val videoInfo = if (immersiveCover) immersiveVideo?.active else rememberSongVideo(
         mediaId = trackInfo.mediaId,
         title = trackInfo.title,
         artist = trackInfo.artist,
@@ -784,6 +786,12 @@ fun MorphingCover(
                 warpTimeState = warpTimeState,
                 lyricsProgressProvider = lyricsProgressProvider,
             )
+        }
+
+        if (fitArt) {
+            Box(Modifier.fillMaxSize()
+                .graphicsLayer { alpha = sheetBackdropAlpha(progressProvider()) * .85f }
+                .coverAtmosphere(trackInfo.thumbnailUrl, Color.Black, player = true))
         }
 
         // kept between frames: a new shape and a new colour filter each frame cost the layer more than they should
@@ -1200,6 +1208,8 @@ fun MorphingCover(
                                     glassState = if (mirrorsOff) null else videoGlassState,
                                     onFrameColors = if (feedsAmbient) ambient?.let { it::live } else null,
                                     onShowingChange = { shown -> liveVideoShown = shown },
+                                    onUnavailable = immersiveVideo?.fail,
+                                    fit = { if (immersiveCover) 1f else 0f },
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .graphicsLayer {

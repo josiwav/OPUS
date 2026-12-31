@@ -334,7 +334,6 @@ internal object SafeAppSettings {
             options = listOf(
                 PlayerStyle.FLAGSHIP,
                 PlayerStyle.POSTER,
-                PlayerStyle.LYRICS,
                 PlayerStyle.MODULE,
             ).map { it.name to it.selectorName },
         ),

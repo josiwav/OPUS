@@ -732,7 +732,6 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     IPOD("Vintage", "Vintage"),
     POSTER("Poster", "Poster"),
     TIMELINE("Timeline", "Timeline"),
-    LYRICS("Lyrics", "Lyrics stage"),
     // a big quiet clock for the nightstand, with the song a swipe away, that can stay up over the lock screen
     BEDSIDE("Bedside clock", "Big clock"),
     // the nightstand as two tiles side by side, the music on one and the lyrics or a clock on the other, each scrolled on its own
@@ -757,7 +756,7 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     val hasFullEditor: Boolean get() = this == FLAGSHIP || this == IMMERSIVE
 
     // the styles whose menu has a rotate button, each with a landscape layout of its own to turn into
-    val turnable: Boolean get() = this == TURNTABLE || this == POSTER || this == TIMELINE || this == LYRICS || this == MODULE || isBedside
+    val turnable: Boolean get() = this == TURNTABLE || this == POSTER || this == TIMELINE || this == MODULE || isBedside
 
     // laid out sideways until someone turns it upright, the way a phone stands on a nightstand
     val startsSideways: Boolean get() = this == BEDSIDE_TILES
@@ -769,7 +768,7 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
         /** the styles these replaced, so a stored choice lands on its nearest successor */
         fun fromStored(name: String?): PlayerStyle? = when (name) {
             "SIMPLE", "SIMPLE_COMPACT" -> FLAGSHIP
-            "LYRICS_ABSTRACT" -> LYRICS
+            "LYRICS", "LYRICS_ABSTRACT" -> FLAGSHIP
             // everyone on the old default or removed classic moves to flagship
             "DEFAULT", "CLASSIC" -> FLAGSHIP
             else -> entries.firstOrNull { it.name == name }
@@ -780,9 +779,7 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
             listOf(FLAGSHIP),
             listOf(IMMERSIVE),
             listOf(VIDEO),
-            listOf(IPOD),
             listOf(POSTER),
-            listOf(LYRICS),
         )
     }
 }

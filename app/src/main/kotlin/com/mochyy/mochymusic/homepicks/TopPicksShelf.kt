@@ -267,16 +267,12 @@ private fun TopPickCard(
     ) {
         val hue = radioHue(pick)
         RadioSleeve(pick, hue)
-        val light = LocalHomeTitle.current == Color.Black
-        if (light) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            .44f to Color.Transparent, .71f to lerp(hue, Color.White, .82f), 1f to lerp(hue, Color.White, .94f),
-        )))
         Icon(
             painter = painterResource(R.drawable.opus_adaptive_reduced_light),
             contentDescription = null, tint = Color.White,
             modifier = Modifier.align(Alignment.TopStart).padding(15.dp).height(16.dp).aspectRatio(1f),
         )
-        CardCaption(text, if (light) lerp(hue, Color.Black, .66f) else lerp(hue, Color.White, .64f), Modifier.align(Alignment.BottomStart))
+        CardCaption(text, lerp(hue, Color.White, .64f), Modifier.align(Alignment.BottomStart))
     }
 }
 
@@ -421,7 +417,7 @@ private fun CardCaption(text: CardText, eyebrowColor: Color, modifier: Modifier)
                 lineHeight = 24.sp,
                 fontWeight = FontWeight.Bold,
             ),
-            color = homeTitle(Color.White),
+            color = Color.White,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -429,7 +425,7 @@ private fun CardCaption(text: CardText, eyebrowColor: Color, modifier: Modifier)
             Text(
                 text = text.subtitle,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 16.sp),
-                color = homeTitle(Color.White).copy(alpha = 0.86f),
+                color = Color.White.copy(alpha = 0.86f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

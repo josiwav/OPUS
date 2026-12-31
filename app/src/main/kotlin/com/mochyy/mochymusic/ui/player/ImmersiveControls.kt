@@ -1,5 +1,8 @@
 package com.mochyy.mochymusic.ui.player
 
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -87,18 +90,29 @@ internal fun ImmersiveLyric(
         lyrics.takeIf { it.mediaId == track.mediaId }
     }
     val lines = lyrics?.lines.orEmpty()
-    Box(modifier.fillMaxWidth().padding(horizontal = PlayerHorizontalPadding)
-        .height(with(LocalDensity.current) { TickerLineHeight.toDp() })) {
-        if (connection != null && lines.isNotEmpty()) key(lyrics?.mediaId, lines) {
-            val clock = remember(connection) { PlaybackClock(connection) { connection.lyricsOffsetMs.value.toLong() } }
-            val flow = remember(connection) {
-                combine(connection.progressState, connection.lyricsOffsetMs) { progress, offset ->
-                    immersiveLineIndex(lines, progress.position + offset)
-                }.distinctUntilChanged()
+    val clock = remember(connection) {
+        if (connection == null) null else PlaybackClock(connection) { connection.lyricsOffsetMs.value.toLong() }
+    }
+    val slot = if (connection != null && clock != null && lines.isNotEmpty()) {
+        val flow = remember(connection, lines) {
+            combine(connection.progressState, connection.lyricsOffsetMs) { progress, offset ->
+                immersiveLineIndex(lines, progress.position + offset)
+            }.distinctUntilChanged()
+        }
+        key(flow) { flow.collectAsState(initial = immersiveLineIndex(lines, clock())).value }
+    } else -1
+    val playing = connection?.isEffectivelyPlaying?.collectAsState()?.value == true || preview
+    val present = !lines.getOrNull(slot)?.text.isNullOrBlank()
+    val lineHeight = with(LocalDensity.current) { TickerLineHeight.toDp() }
+    val space by animateDpAsState(
+        if (present && playing) lineHeight + 8.dp else 0.dp, tween(290), label = "lyricSpace",
+    )
+    Box(modifier.fillMaxWidth().height(space).clipToBounds().padding(horizontal = PlayerHorizontalPadding),
+        contentAlignment = Alignment.BottomStart) {
+        if (clock != null && present) key(lyrics?.mediaId, lines) {
+            Box(Modifier.requiredHeight(lineHeight)) {
+                ImmersiveLyricLink(lines, slot, clock, playing, onOpen)
             }
-            val slot by flow.collectAsState(initial = immersiveLineIndex(lines, clock()))
-            val playing by connection.isEffectivelyPlaying.collectAsState()
-            ImmersiveLyricLink(lines, slot, clock, playing || preview, onOpen)
         }
     }
 }

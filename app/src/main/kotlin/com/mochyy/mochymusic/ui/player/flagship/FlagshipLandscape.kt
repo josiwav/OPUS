@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.player.flagship
 
+import com.mochyy.mochymusic.ui.player.ImmersiveHandle
+import com.mochyy.mochymusic.ui.player.VideoSwitch
+import com.mochyy.mochymusic.ui.player.ImmersiveVideo
+import com.mochyy.mochymusic.ui.player.YouTubeVideoBackground
 import app.podium.NowPlayingBackdrop
 import android.graphics.Bitmap
 import android.graphics.ComposeShader
@@ -252,7 +256,8 @@ internal fun FlagshipLandscape(
     modifier: Modifier = Modifier,
     turntable: Boolean = false,
     immersive: Boolean = false,
-    onFullVideo: (() -> Unit)? = null,
+    immersiveVideo: ImmersiveVideo? = null,
+    minimize: () -> Unit = {},
     coverStyle: PlayerCoverStyle = PlayerCoverStyle.SQUARED,
     backgroundStyle: PlayerBackgroundStyle = PlayerBackgroundStyle.AMBIENT,
     ambient: AmbientColors? = null,
@@ -454,6 +459,10 @@ internal fun FlagshipLandscape(
                     studioModifier = coverStudioModifier,
                 )
             }
+            immersiveVideo?.active?.let {
+                YouTubeVideoBackground(it, transportState.isPlaying, null,
+                    Modifier.width(leftColWidth).fillMaxHeight(), onUnavailable = immersiveVideo.fail, fit = { 1f })
+            }
         }
 
         // progressive horizontal frost across the cover-to-bg transition when blur is enabled, matching portrait's CoverFrost
@@ -607,14 +616,8 @@ internal fun FlagshipLandscape(
         }
 
         // stacked like and chevron buttons in their own right-edge gutter so nothing can overlap them
-        if (!onTv && onFullVideo != null) {
-            Box(Modifier.align(Alignment.TopEnd).padding(end = endInset + 14.dp, top = sides.calculateTopPadding() + 8.dp)) {
-                com.mochyy.mochymusic.ui.player.immersiveHeadingColors(track.thumbnailUrl) { ink, sample ->
-                    Box(sample) {
-                        com.mochyy.mochymusic.ui.player.ImmersiveVideoAction(onFullVideo, ButtonSize, ink?.video ?: Color.White)
-                    }
-                }
-            }
+        if (immersive && !onTv && panelInfoShown) {
+            ImmersiveHandle(minimize, Modifier.align(Alignment.TopCenter).padding(top = sides.calculateTopPadding()))
         }
         if (!onTv) CoverButtons(
             liked = track.liked,
@@ -650,6 +653,7 @@ internal fun FlagshipLandscape(
                                 translationY = -p * 18.dp.toPx()
                             },
                     ) {
+                        if (immersiveVideo != null) VideoSwitch(immersiveVideo, Modifier.align(Alignment.CenterHorizontally))
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
