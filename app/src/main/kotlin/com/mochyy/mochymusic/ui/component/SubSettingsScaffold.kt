@@ -389,15 +389,15 @@ fun SubSettingsSearchBar(
     modifier: Modifier = Modifier,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape
-    val focusOutline = opusColor(Color.Transparent, MaterialTheme.colorScheme.primary)
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(13.dp)
+    val focusOutline = MaterialTheme.colorScheme.primary
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp)
             .clip(shape)
             .background(opusColor(Color(0xFF1C1C1E), OpusPanel))
-            .border(if (focused) 1.dp else .8.dp, if (focused) focusOutline else SettingsAppearance.edge, shape)
+            .then(if (focused) Modifier.border(1.dp, focusOutline, shape) else Modifier)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.CenterStart
     ) {

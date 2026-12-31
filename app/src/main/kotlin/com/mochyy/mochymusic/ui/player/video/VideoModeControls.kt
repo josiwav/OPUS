@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.player.video
 
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.width
@@ -64,9 +66,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.mochyy.mochymusic.ui.player.flagship.AnimatedPlayGlyph
-import com.mochyy.mochymusic.ui.player.flagship.AnimatedSkipGlyph
-import com.mochyy.mochymusic.ui.player.flagship.SkipCycleState
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.player.PressScaleActionButton
@@ -231,10 +230,6 @@ internal fun BoxScope.VideoTransport(
     // the remote plays and skips on a tv
     if (!visible || com.mochyy.mochymusic.ui.utils.isTvLayout()) return
     val connection = LocalPlayerConnection.current ?: return
-    val scope = rememberCoroutineScope()
-    // the flagship's running triangles, each a step on with every press
-    val previous = remember { SkipCycleState() }
-    val next = remember { SkipCycleState() }
     Row(
         horizontalArrangement = Arrangement.spacedBy(TransportGap),
         verticalAlignment = Alignment.CenterVertically,
@@ -252,17 +247,17 @@ internal fun BoxScope.VideoTransport(
             label = stringResource(R.string.previous),
             size = SkipSize,
             background = null,
-            glyph = { AnimatedSkipGlyph(cycle = previous, backwards = true, color = Color.White, width = GlyphSize) },
+            glyph = { Icon(painterResource(R.drawable.podium_previous), null, Modifier.size(GlyphSize), tint = Color.White) },
         ) {
             state.touched()
-            scope.launch { previous.step() }
+
             connection.seekToPrevious()
         }
         TransportButton(
             label = stringResource(if (isPlaying) R.string.pause else R.string.play),
             size = PlaySize,
             background = Color.Black.copy(alpha = 0.3f),
-            glyph = { AnimatedPlayGlyph(playing = isPlaying, color = Color.White, height = GlyphSize) },
+            glyph = { Icon(painterResource(if (isPlaying) R.drawable.podium_pause else R.drawable.podium_play), null, Modifier.size(GlyphSize), tint = Color.White) },
         ) {
             state.touched()
             connection.togglePlayPause()
@@ -271,10 +266,10 @@ internal fun BoxScope.VideoTransport(
             label = stringResource(R.string.next),
             size = SkipSize,
             background = null,
-            glyph = { AnimatedSkipGlyph(cycle = next, backwards = false, color = Color.White, width = GlyphSize) },
+            glyph = { Icon(painterResource(R.drawable.podium_next), null, Modifier.size(GlyphSize), tint = Color.White) },
         ) {
             state.touched()
-            scope.launch { next.step() }
+
             connection.seekToNext()
         }
     }
@@ -406,12 +401,16 @@ internal fun BoxScope.VideoSeekRow(
             if (!connection.player.isPlaying) delay(200)
         }
     }
+    val menuDensity = androidx.compose.ui.platform.LocalDensity.current
     val moreLabel = stringResource(R.string.more_options)
 
     Column(
         modifier = Modifier
             .align(Alignment.BottomStart)
             .fillMaxWidth()
+            .onSizeChanged { size ->
+                state.menuAnchor = frame.edgeEnd to with(menuDensity) { size.height.toDp() + 6.dp }
+            }
             .padding(start = frame.edgeStart, end = frame.edgeEnd, bottom = SeekBottom)
             .graphicsLayer { alpha = controls() },
     ) {

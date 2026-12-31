@@ -20,6 +20,7 @@ internal enum class StreamCeiling {
     // Keep explicit lower preferences and use OPUS's own Low format for both backends.
     fun youtube(selected: AudioQuality, metered: Boolean, saver: Boolean): AudioQuality = when {
         saver || this == LOW -> AudioQuality.LOW
+        this == MEDIUM && selected != AudioQuality.LOW -> AudioQuality.MEDIUM
         selected == AudioQuality.AUTO && this == OPUS && metered -> AudioQuality.MEDIUM
         selected == AudioQuality.AUTO || selected.usesMonochrome -> AudioQuality.HIGH
         else -> selected

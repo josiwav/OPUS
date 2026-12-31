@@ -68,6 +68,7 @@ internal class VideoModeState(private val scope: CoroutineScope) {
 
     var controlsShown by mutableStateOf(false)
 
+    var menuAnchor by mutableStateOf(20.dp to 96.dp)
     var menuOpen by mutableStateOf(false)
 
     // the song info sheet: artists, album, about the song, the stream

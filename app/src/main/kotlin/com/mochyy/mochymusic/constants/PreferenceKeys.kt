@@ -159,6 +159,7 @@ val ProfileCardNumberKey = stringPreferencesKey("profileCardNumber")
 val ProfileJoinedEpochDayKey = longPreferencesKey("profileJoinedEpochDay")
 
 val AudioQualityKey = stringPreferencesKey("audioQuality")
+internal val DirectStreamKey = booleanPreferencesKey("directStream")
 internal val UnmeteredCeilingKey = stringPreferencesKey("unmeteredStreamCeiling")
 internal val MeteredCeilingKey = stringPreferencesKey("meteredStreamCeiling")
 

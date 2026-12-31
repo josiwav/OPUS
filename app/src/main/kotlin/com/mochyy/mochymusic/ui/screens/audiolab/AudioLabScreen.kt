@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.utils.rememberMobileTransport
+import com.mochyy.mochymusic.constants.DirectStreamKey
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -102,6 +104,57 @@ private val Sketch: Color
     @Composable get() = opusColor(Color(0xFF99999F), Color(0xFF5F6168))
 
 @Composable
+internal fun QualitySettings(openSources: () -> Unit, viewModel: AudioLabViewModel = hiltViewModel()) {
+    val spatial by viewModel.spatial.collectAsState()
+    val (wifi, setWifi) = rememberEnumPreference(UnmeteredCeilingKey, StreamCeiling.Default)
+    val (cell, setCell) = rememberEnumPreference(MeteredCeilingKey, StreamCeiling.Default)
+    val (direct, setDirect) = rememberPreference(DirectStreamKey, false)
+    val ceiling = StreamCeiling.ceilingFor(wifi, cell, rememberMobileTransport())
+    val order by viewModel.sources.order.collectAsState()
+    val modules by viewModel.sources.entries.collectAsState()
+    val youTubeOn by viewModel.sources.youTubeEnabled.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.sources.refresh() }
+    // whichever provider plays first sets what "quality" means
+    val available = order.filter { id ->
+        if (id == com.mochyy.mochymusic.modules.SourceModules.YouTubeId) youTubeOn
+        else modules.any { it.module.info.id == id && it.enabled && it.account is com.mochyy.mochymusic.module.AccountState.SignedIn }
+    }
+    val first = available.firstOrNull(ceiling::permits)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+        LabTextAction(stringResource(R.string.stream_sources), R.drawable.podium_chevron_right, onClick = openSources)
+        HorizontalDivider(color = SettingsAppearance.divider)
+        LabToggleRow(title = stringResource(R.string.stream_direct), subtitle = stringResource(R.string.stream_direct_note),
+            checked = direct, onCheckedChange = setDirect)
+        HorizontalDivider(color = SettingsAppearance.divider)
+        CeilingPicker(R.string.stream_wifi, wifi, setWifi, available, compact = true)
+        HorizontalDivider(color = SettingsAppearance.divider)
+        CeilingPicker(R.string.stream_mobile, cell, setCell, available, compact = true)
+        HorizontalDivider(color = SettingsAppearance.divider)
+        LabToggleRow(title = stringResource(R.string.fx_atmos_title), subtitle = stringResource(R.string.opus_surround_note),
+            checked = spatial.surround, onCheckedChange = { on -> viewModel.updateSpatial { it.copy(surround = on) } })
+        Text(stringResource(if (first == null) R.string.ceiling_empty else R.string.opus_limit_note),
+            color = LabColors.Secondary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(6.dp))
+        // Never change the provider order or enable an account from a quality control.
+        for (entry in modules) {
+            if (entry.id !in available || !ceiling.permits(entry.id)) continue
+            for (choice in entry.module.choices) {
+                if (!quickAudioChoice(choice.id, choice.options.map { it.id })) continue
+                androidx.compose.runtime.key(entry.id, choice.id) {
+                    Text(entry.module.info.name + " · " + choice.label, color = OpusForeground,
+                        fontSize = 14.sp, modifier = Modifier.padding(start = 6.dp, top = 10.dp, bottom = 6.dp))
+                    LabChips(
+                        chips = choice.options.map { LabChip(it.id, it.label) },
+                        selectedKey = entry.picks[choice.id]?.takeIf { p -> choice.options.any { it.id == p } }
+                            ?: choice.options.first().id,
+                        onSelect = { viewModel.sources.setPick(entry.id, choice.id, it) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun AudioLabScreen(
     navController: NavController,
     viewModel: AudioLabViewModel = hiltViewModel(),
@@ -116,7 +169,9 @@ fun AudioLabScreen(
     val volume by viewModel.volume.collectAsState()
     val (selectedQuality) = rememberEnumPreference(AudioQualityKey, defaultValue = AudioQuality.AUTO)
     val metered = rememberMeteredConnection()
-    val (ceiling, setCeiling) = rememberEnumPreference(if (metered) MeteredCeilingKey else UnmeteredCeilingKey, StreamCeiling.Default)
+    val (wifi) = rememberEnumPreference(UnmeteredCeilingKey, StreamCeiling.Default)
+    val (cell) = rememberEnumPreference(MeteredCeilingKey, StreamCeiling.Default)
+    val ceiling = StreamCeiling.ceilingFor(wifi, cell, rememberMobileTransport())
     val quality = ceiling.youtube(selectedQuality, metered, rememberDataSaverActive())
     val order by viewModel.sources.order.collectAsState()
     val modules by viewModel.sources.entries.collectAsState()
@@ -212,65 +267,6 @@ fun AudioLabScreen(
                 }
 
                 val shape = RoundedCornerShape(18.dp)
-                // Same settings as Audio Effects, Audio Quality and the provider's own page.
-                // These are requests for future streams, never badges for the currently playing codec.
-                LabCard(padding = 12.dp) {
-                    LabToggleRow(
-                        title = stringResource(R.string.fx_atmos_title),
-                        subtitle = null,
-                        checked = spatial.surround,
-                        onCheckedChange = { on -> viewModel.updateSpatial { it.copy(surround = on) } },
-                    )
-                    Text(
-                        stringResource(R.string.opus_surround_note),
-                        color = LabColors.Secondary, fontSize = 12.sp, lineHeight = 16.sp,
-                        modifier = Modifier.padding(start = 6.dp, bottom = 10.dp),
-                    )
-                    HorizontalDivider(color = SettingsAppearance.divider)
-                    Text(
-                        stringResource(if (metered) R.string.opus_limit_metered else R.string.opus_limit_unmetered),
-                        color = OpusForeground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(start = 6.dp, top = 10.dp, bottom = 8.dp),
-                    )
-                    androidx.compose.runtime.key(metered) {
-                        LabChips(
-                            chips = quickLimits(available, ceiling).map { tier ->
-                                LabChip(tier.name, when (tier) {
-                                    StreamCeiling.LOSSLESS -> stringResource(R.string.web_quality_lossless)
-                                    StreamCeiling.HIGH -> stringResource(R.string.aq_quality_high)
-                                    StreamCeiling.MEDIUM -> stringResource(R.string.aq_quality_medium)
-                                    StreamCeiling.LOW -> stringResource(R.string.aq_quality_low)
-                                    StreamCeiling.OPUS -> stringResource(R.string.ceiling_opus).substringBefore(" · ")
-                                })
-                            },
-                            selectedKey = ceiling.name,
-                            onSelect = { setCeiling(StreamCeiling.valueOf(it)) },
-                        )
-                    }
-                    Text(
-                        stringResource(if (firstProvider == null) R.string.ceiling_empty else R.string.opus_limit_note),
-                        color = LabColors.Secondary, fontSize = 12.sp, lineHeight = 16.sp,
-                        modifier = Modifier.padding(start = 6.dp, top = 6.dp),
-                    )
-                    // Never change the provider order or enable an account from a quality control.
-                    for (entry in modules) {
-                        if (entry.id !in available || !ceiling.permits(entry.id)) continue
-                        for (choice in entry.module.choices) {
-                            if (!quickAudioChoice(choice.id, choice.options.map { it.id })) continue
-                            androidx.compose.runtime.key(entry.id, choice.id) {
-                                Text(entry.module.info.name + " · " + choice.label, color = OpusForeground,
-                                    fontSize = 14.sp, modifier = Modifier.padding(start = 6.dp, top = 10.dp, bottom = 6.dp))
-                                LabChips(
-                                    chips = choice.options.map { LabChip(it.id, it.label) },
-                                    selectedKey = entry.picks[choice.id]?.takeIf { p -> choice.options.any { it.id == p } }
-                                        ?: choice.options.first().id,
-                                    onSelect = { viewModel.sources.setPick(entry.id, choice.id, it) },
-                                )
-                            }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
                 Row(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Min)
                         .opusCardShadow(shape).clip(shape)

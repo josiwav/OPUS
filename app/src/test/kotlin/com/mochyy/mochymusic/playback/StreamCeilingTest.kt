@@ -58,7 +58,9 @@ class StreamCeilingTest {
     @Test fun classicStillUsesTheOriginalAutoPolicy() {
         assertEquals(AudioQuality.MEDIUM, StreamCeiling.OPUS.youtube(AudioQuality.AUTO, true, false))
         assertEquals(AudioQuality.HIGH, StreamCeiling.OPUS.youtube(AudioQuality.AUTO, false, false))
-        assertEquals(AudioQuality.HIGH, StreamCeiling.MEDIUM.youtube(AudioQuality.AUTO, true, false))
+        assertEquals(AudioQuality.MEDIUM, StreamCeiling.MEDIUM.youtube(AudioQuality.AUTO, true, false))
+        assertEquals(AudioQuality.MEDIUM, StreamCeiling.MEDIUM.youtube(AudioQuality.HIGH, false, false))
+        assertEquals(AudioQuality.LOW, StreamCeiling.MEDIUM.youtube(AudioQuality.LOW, false, false))
         assertEquals(AudioQuality.HIGH, StreamCeiling.LOSSLESS.youtube(AudioQuality.LOSSLESS, true, false))
     }
 }

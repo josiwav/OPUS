@@ -396,7 +396,7 @@ private fun Modifier.morphLayout(
 }
 
 @Composable
-fun MorphingCover(
+internal fun MorphingCover(
     progressProvider: () -> Float,
     horizontalOffsetProvider: () -> Float,
     trackInfo: TrackInfo,

@@ -457,6 +457,11 @@ fun PlayerActionMenu(
 private val LocalPlayerMenuGroup = compositionLocalOf { false }
 
 @Composable
+internal fun ContextRows(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalPlayerMenuGroup provides true, content = content)
+}
+
+@Composable
 internal fun PlayerMenuGroup(content: @Composable () -> Unit) {
     OptionPanel {
         CompositionLocalProvider(LocalPlayerMenuGroup provides true, content = content)

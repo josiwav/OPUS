@@ -210,7 +210,6 @@ internal fun WhatToSyncPage(
     val selectedCount = choosing?.selected?.size ?: 0
     OnboardingPage(
         sky = true,
-        provider = service,
         badge = { ProviderSquircle(service, size = 54.dp) },
         title = stringResource(R.string.onb_what_to_import),
         subtitle = choosing?.accountName?.let { stringResource(R.string.onb_signed_in_as, it) },
@@ -359,7 +358,6 @@ internal fun SyncOptionsPage(
 ) {
     OnboardingPage(
         sky = true,
-        provider = service,
         badge = { ProviderSquircle(AccountService.YOUTUBE_MUSIC, size = 54.dp) },
         title = stringResource(R.string.onb_sync_title),
         subtitle = stringResource(R.string.onb_sync_subtitle),

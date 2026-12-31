@@ -94,8 +94,8 @@ internal const val MaxCoverRadius = 45f
 
 internal val CardShape = SettingsAppearance.groupShape
 internal val SliderCardShape = SettingsAppearance.groupShape
-private val RoundingCardHeight = 134.dp
-internal val StyleCardHeight = 139.dp
+private val RoundingCardHeight = 116.dp
+internal val StyleCardHeight = 122.dp
 internal val CardTextInset = 16.dp
 
 // the cover corner in the rounding card: flush with its top right, this big
@@ -151,7 +151,7 @@ fun CoverRoundingSection(
             }
             RoundingSwatch(
                 radiusPx = radiusPx,
-                modifier = Modifier.padding(end = 12.dp).size(112.dp, 110.dp)
+                modifier = Modifier.padding(end = 12.dp).size(98.dp, 96.dp)
                     .clip(RoundedCornerShape(10.dp)).background(SettingsAppearance.field),
             )
         }
@@ -398,7 +398,7 @@ private fun StyleCaption(text: String, modifier: Modifier = Modifier) {
         text = text,
         style = CaptionStyle,
         color = SettingsInk,
-        modifier = modifier.padding(top = 10.dp),
+        modifier = modifier.padding(top = 6.dp),
     )
 }
 

@@ -4,6 +4,8 @@
 
 package com.mochyy.mochymusic.playback
 
+import com.mochyy.mochymusic.utils.mobileTransport
+import com.mochyy.mochymusic.constants.DirectStreamKey
 import androidx.media3.session.MediaNotification
 import com.google.common.collect.ImmutableList
 import androidx.core.graphics.drawable.IconCompat
@@ -457,7 +459,7 @@ class MusicService :
     private val isPlayingFlow = MutableStateFlow(false)
 
     private lateinit var audioQuality: com.mochyy.mochymusic.constants.AudioQuality
-    private fun streamCeiling(metered: Boolean = connectivityManager.isActiveNetworkMetered) =
+    private fun streamCeiling(metered: Boolean = connectivityManager.mobileTransport()) =
         StreamCeiling.ceilingFor(
             dataStore.get(UnmeteredCeilingKey).toEnum(StreamCeiling.Default),
             dataStore.get(MeteredCeilingKey).toEnum(StreamCeiling.Default),
@@ -466,7 +468,7 @@ class MusicService :
 
     private fun nextStreamQuality(): com.mochyy.mochymusic.constants.AudioQuality {
         val metered = connectivityManager.isActiveNetworkMetered
-        val ceiling = streamCeiling(metered)
+        val ceiling = streamCeiling()
         if (ceiling == StreamCeiling.OPUS) return audioQuality
         return ceiling.youtube(audioQuality, metered, com.mochyy.mochymusic.utils.DataSaver.isActive(metered))
     }
@@ -959,7 +961,8 @@ class MusicService :
     private var retryCount = 0
     private var silenceSkipJob: Job? = null
 
-    private val songUrlCache = HashMap<String, Pair<String, Long>>()
+    private data class StreamLink(val url: String, val expires: Long, val quality: com.mochyy.mochymusic.constants.AudioQuality)
+    private val songUrlCache = java.util.concurrent.ConcurrentHashMap<String, StreamLink>()
 
     /**
      * Headers that must accompany the stream request for each track, keyed by media id.
@@ -1063,7 +1066,7 @@ class MusicService :
             }
         }
         synchronized(songUrlCache) {
-            songUrlCache.entries.removeIf { (id, entry) -> id !in keepIds && entry.second <= now }
+            songUrlCache.entries.removeIf { (id, entry) -> id !in keepIds && entry.expires <= now }
             if (songUrlCache.size > 64) {
                 songUrlCache.keys.retainAll(keepIds)
             }
@@ -4431,22 +4434,20 @@ class MusicService :
             .build()
     }
 
-    private fun createCacheDataSource(): CacheDataSource.Factory =
-        CacheDataSource
-            .Factory()
-            .setCache(downloadCache)
-            .setUpstreamDataSourceFactory(
-                CacheDataSource
-                    .Factory()
-                    .setCache(playerCache)
-                    .setUpstreamDataSourceFactory(
-                        DefaultDataSource.Factory(
-                            this,
-                            OkHttpDataSource.Factory(streamHttpClient),
-                        ),
-                    ),
-            ).setCacheWriteDataSinkFactory(null)
+    private fun directStreaming() = dataStore.get(DirectStreamKey, false) &&
+        !com.mochyy.mochymusic.utils.OfflineMode.isOn
+
+    // Direct playback skips temporary read/write caching. Keep downloads, local files,
+    // provider resolution, request headers and the configured proxy on their existing paths.
+    private fun createCacheDataSource(direct: Boolean): CacheDataSource.Factory {
+        val remote = DefaultDataSource.Factory(this, OkHttpDataSource.Factory(streamHttpClient))
+        val upstream = if (direct) remote else CacheDataSource.Factory()
+            .setCache(playerCache).setUpstreamDataSourceFactory(remote)
+        return CacheDataSource.Factory().setCache(downloadCache)
+            .setUpstreamDataSourceFactory(upstream)
+            .setCacheWriteDataSinkFactory(null)
             .setFlags(FLAG_IGNORE_CACHE_ON_ERROR)
+    }
 
     private var isSilenceSkipping = false
 
@@ -4641,9 +4642,14 @@ class MusicService :
     // the song share's preview and video read the song through this, so they hit the same cache and get the same links playback does
     fun shareDataSourceFactory(): DataSource.Factory = createDataSourceFactory()
 
-    private fun createDataSourceFactory(): DataSource.Factory {
+    private fun createDataSourceFactory(): DataSource.Factory = DataSource.Factory {
+        // Snapshot once for both URL resolution and byte delivery on this source.
+        streamFactory(directStreaming()).createDataSource()
+    }
+
+    private fun streamFactory(direct: Boolean): DataSource.Factory {
         // songs already on the phone are read straight from their file; only what comes over the network goes through the caches
-        val upstream = LocalBypassDataSource.Factory(DefaultDataSource.Factory(this), createCacheDataSource())
+        val upstream = LocalBypassDataSource.Factory(DefaultDataSource.Factory(this), createCacheDataSource(direct))
         return ResolvingDataSource.Factory(upstream) { dataSpec ->
             // a stream a source module or backend resolved to a real URL (an HLS playlist, given
             // as a data: URI when the module rewrote it, and its segments) carries no media id:
@@ -4691,7 +4697,7 @@ class MusicService :
             }
 
             if (!shouldBypassCache) {
-                if (holdsWhole(downloadCache, cacheKey, dataSpec) || holdsWhole(playerCache, cacheKey, dataSpec)) {
+                if (holdsWhole(downloadCache, cacheKey, dataSpec) || (!direct && holdsWhole(playerCache, cacheKey, dataSpec))) {
                     scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
                     return@Factory dataSpec
                 }
@@ -4700,11 +4706,13 @@ class MusicService :
                 // already in hand. onPlayerError moves on to the next song that is.
                 if (com.mochyy.mochymusic.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
 
-                songUrlCache[cacheKey]?.takeIf { it.second > System.currentTimeMillis() }?.let { cached ->
+                songUrlCache[cacheKey]?.takeIf {
+                    it.expires > System.currentTimeMillis() && (dataSpec.position > 0L || it.quality == nextStreamQuality())
+                }?.let { cached ->
                     scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
                     // keep each open capped to a chunk so seeks and background decoders never pull the whole file at once
                     return@Factory dataSpec
-                        .withUri(cached.first.toUri())
+                        .withUri(cached.url.toUri())
                         .subrange(dataSpec.uriPositionOffset, CHUNK_LENGTH)
                         .withRequestHeaders(dataSpec.httpRequestHeaders + songStreamHeaders[cacheKey].orEmpty())
                 }
@@ -4804,7 +4812,7 @@ class MusicService :
                 val streamUrl = nonNullPlayback.streamUrl
 
                 songUrlCache[cacheKey] =
-                    streamUrl to System.currentTimeMillis() + (nonNullPlayback.streamExpiresInSeconds * 1000L)
+                    StreamLink(streamUrl, System.currentTimeMillis() + nonNullPlayback.streamExpiresInSeconds * 1000L, requestedQuality)
                 songStreamHeaders[cacheKey] = nonNullPlayback.streamHeaders
                 if (nonNullPlayback.fromStudio) {
                     Handler(Looper.getMainLooper()).post {
@@ -5459,10 +5467,10 @@ class MusicService :
         return withContext(Dispatchers.IO) {
             try {
                 val playbackData = if (albumAudio != null) AlbumAudio.resolve(
-                    albumAudio, audioQuality, connectivityManager,
+                    albumAudio, nextStreamQuality(), connectivityManager,
                 ) else YTPlayerUtils.playerResponseForPlayback(
                     videoId = mediaId,
-                    audioQuality = audioQuality,
+                    audioQuality = nextStreamQuality(),
                     connectivityManager = connectivityManager,
                 ).getOrNull()
                 playbackData?.streamUrl
@@ -5491,10 +5499,10 @@ class MusicService :
         return withContext(Dispatchers.IO) {
             try {
                 val playbackData = if (albumAudio != null) AlbumAudio.resolve(
-                    albumAudio, audioQuality, connectivityManager, preferMp4,
+                    albumAudio, nextStreamQuality(), connectivityManager, preferMp4,
                 ) else YTPlayerUtils.playerResponseForPlayback(
                     videoId = mediaId,
-                    audioQuality = audioQuality,
+                    audioQuality = nextStreamQuality(),
                     connectivityManager = connectivityManager,
                     preferMp4 = preferMp4,
                 ).getOrNull()
@@ -5748,7 +5756,7 @@ class MusicService :
 
     // reads a song's first bytes through the player's own data source, which keeps them in the player's cache
     private fun warmStart(mediaId: String) {
-        if (playerCache.isCached(mediaId, 0, PrefetchBytes)) return
+        if (directStreaming() || playerCache.isCached(mediaId, 0, PrefetchBytes)) return
         val source = createDataSourceFactory().createDataSource()
         try {
             source.open(

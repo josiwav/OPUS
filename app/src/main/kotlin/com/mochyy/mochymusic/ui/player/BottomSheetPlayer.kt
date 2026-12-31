@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.player.menu.ContextCard
+import com.mochyy.mochymusic.ui.player.menu.ContextAction
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
@@ -2093,6 +2095,10 @@ private fun PlayerSheet(
         // Above the player and its controls, so a heart can fly over everything on its way home.
         LikeBurstOverlay(state = likeBurst)
 
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.mochyy.mochymusic.ui.player.video.LocalVideoMenuPalette provides (appColors to appIsDark),
+            com.mochyy.mochymusic.ui.component.LocalControlBackdrop provides morphingGlassState,
+        ) {
         ExpandMenuOverlay(
             // a lambda, so a tap on the chevron recomposes the menu and not the whole player
             visible = { showExpandMenu },
@@ -2123,6 +2129,8 @@ private fun PlayerSheet(
             screenHeight = screenHeight,
             controlsDrawShift = controlsDrawShift,
         )
+
+        }
 
         // pulling past the top of the queue or lyrics only stretches the list, scrolling back to the song's start kept closing the player
         // the full video mode's pane is a side panel turned sideways: past its top it only stretches, the player stays open
@@ -2387,24 +2395,6 @@ private fun PlayerSheet(
     }
 }
 
-/** Transparent margin around each expand-menu item's blur layer - roughly the max blur radius. */
-private val MenuItemBlurRoom = 20.dp
-
-/**
- * Grows the layer that follows by [room] on every side without changing the layout footprint:
- * pair with `.padding(room)` after the layer. Lets a blur render past the content's edges
- * instead of being cut off at them.
- */
-private fun Modifier.blurBleedRoom(room: androidx.compose.ui.unit.Dp): Modifier =
-    layout { measurable, constraints ->
-        val pad = room.roundToPx()
-        val placeable = measurable.measure(constraints.offset(horizontal = 2 * pad, vertical = 2 * pad))
-        val width = constraints.constrainWidth(placeable.width - 2 * pad)
-        val height = constraints.constrainHeight(placeable.height - 2 * pad)
-        layout(width, height) { placeable.place(-pad, -pad) }
-    }
-
-
 // where the cover and the controls sit on screen (root px), for the swipe handler
 private class PlayerRects {
     var cover: androidx.compose.ui.geometry.Rect? = null
@@ -2445,59 +2435,9 @@ private fun ExpandMenuOverlay(
     val menuItems = slots.mapIndexed { i, action -> menuLabels[i] to action.icon }
 
     val density = LocalDensity.current
-    // one per item, so a style that adds items gets its own set instead of reading past the end
-    val itemProgress = remember(menuItems.size) { List(menuItems.size) { androidx.compose.animation.core.Animatable(0f) } }
-    val bgAlpha = remember { androidx.compose.animation.core.Animatable(0f) }
-    var isRendered by remember { mutableStateOf(false) }
     val isVisible = visible()
-
-    LaunchedEffect(isVisible) {
-        if (isVisible) {
-            isRendered = true
-            launch {
-                bgAlpha.animateTo(
-                    targetValue = com.mochyy.mochymusic.ui.player.styles.ChevronMenuDim,
-                    animationSpec = tween(durationMillis = 350, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
-                )
-            }
-            itemProgress.forEachIndexed { index, anim ->
-                launch {
-                    kotlinx.coroutines.delay((menuItems.size - 1 - index) * 40L)
-                    anim.animateTo(
-                        targetValue = 1f,
-                        animationSpec = androidx.compose.animation.core.spring(
-                            dampingRatio = 0.54f,
-                            stiffness = 320f
-                        )
-                    )
-                }
-            }
-        } else if (isRendered) {
-            val bgJob = launch {
-                bgAlpha.animateTo(
-                    targetValue = 0f,
-                    animationSpec = tween(durationMillis = 260, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
-                )
-            }
-            val itemsJob = launch {
-                val exitJobs = itemProgress.mapIndexed { index, anim ->
-                    launch {
-                        kotlinx.coroutines.delay(index * 25L)
-                        anim.animateTo(
-                            targetValue = 0f,
-                            animationSpec = tween(durationMillis = 180, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-                        )
-                    }
-                }
-                exitJobs.forEach { it.join() }
-            }
-            bgJob.join()
-            itemsJob.join()
-            isRendered = false
-        }
-    }
-
-    if (isRendered) {
+    val reveal by animateFloatAsState(if (isVisible) 1f else 0f, tween(200), label = "contextMenu")
+    if (reveal > 0f) {
         val chevronRect = getChevronRect()
         val chevronBottomDp = if (chevronRect != null) {
             val screenHeightPx = with(density) { screenHeight.toPx() }
@@ -2534,115 +2474,44 @@ private fun ExpandMenuOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 // read while drawing, so the dim fading in doesn't recompose the menu every frame
-                .drawBehind { drawRect(Color.Black, alpha = bgAlpha.value) }
+                .drawBehind { drawRect(Color.Black, alpha = reveal * com.mochyy.mochymusic.ui.player.styles.ChevronMenuDim) }
                 .pointerInput(Unit) {
                     detectTapGestures(onTap = { onDismiss() })
                 }
         ) {
-            // Menu items placed directly ON TOP of the chevron:
-            Column(
-                modifier = modifier
-                    .then(
-                        if (fromLeft) {
-                            // the 34dp buttons centred over the chevron
-                            Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(start = chevronStartDp + (chevronSizeDp - 34.dp) / 2, bottom = menuBottomDp)
-                        } else {
-                            Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(end = chevronEndDp, bottom = menuBottomDp)
-                        }
+            val above = menuBottomDp <= screenHeight * .60f
+            val anchor = if (above) {
+                if (fromLeft) Alignment.BottomStart else Alignment.BottomEnd
+            } else if (fromLeft) Alignment.TopStart else Alignment.TopEnd
+            ContextCard(
+                modifier.align(anchor)
+                    .padding(
+                        start = if (fromLeft) chevronStartDp.coerceAtLeast(8.dp) else 8.dp,
+                        end = if (fromLeft) 8.dp else chevronEndDp.coerceAtLeast(8.dp),
+                        top = if (above) 16.dp else (screenHeight - chevronBottomDp + 8.dp).coerceAtLeast(8.dp),
+                        bottom = if (above) menuBottomDp else 16.dp,
                     )
-                    // only a list too tall for the room above the chevron scrolls, from its end; a scroll would clip the rows sliding in
-                    .then(
-                        if ((34.dp + MenuItemBlurRoom * 2 + 16.dp) * menuItems.size > screenHeight - menuBottomDp) {
-                            Modifier.verticalScroll(rememberScrollState(), reverseScrolling = true)
-                        } else {
-                            Modifier
-                        }
-                    ),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalAlignment = if (fromLeft) Alignment.Start else Alignment.End
+                    .graphicsLayer { alpha = reveal },
+                bottom = above,
             ) {
                 menuItems.forEachIndexed { index, item ->
-                    val itemAnim = itemProgress[index]
-                    // each row in a scope of its own: its show flag flips once each way and only rebuilds that row
-                    com.mochyy.mochymusic.ui.utils.OwnScope {
-                    // the spring itself is read in the row's layer, never here
-                    val itemShown by remember(itemAnim) { derivedStateOf { itemAnim.value > 0.005f } }
-                    if (itemShown) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            modifier = Modifier
-                                // The blur's layer used to end exactly at the row's edges, with
-                                // the button circle and text shadow touching them, and CLAMP
-                                // tiling smeared those edge pixels outward - the stray lines at
-                                // the sides. Give it room to fade out, and let it fade to clear.
-                                .blurBleedRoom(MenuItemBlurRoom)
-                                .graphicsLayer {
-                                    val progress = itemAnim.value.coerceIn(0f, 1.25f)
-                                    alpha = progress.coerceIn(0f, 1f)
-                                    translationY = (1f - progress) * 55f
-                                    val scale = (0.7f + 0.3f * progress).coerceAtLeast(0.01f)
-                                    scaleX = scale
-                                    scaleY = scale
-                                    val blurPx = (1f - progress.coerceIn(0f, 1f)) * 20f
-                                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                        // DECAL only exists on API 31+; keep the reference inside
-                                        // the check so older devices never resolve it.
-                                        BlurEffectCache.element(blurPx, android.graphics.Shader.TileMode.DECAL)
-                                    } else {
-                                        null
-                                    }
-                                }
-                                .padding(MenuItemBlurRoom)
-                        ) {
-                            val action = slots[index]
-                            val isToggled = isActive(action)
-                            // a downloaded song's button deletes it, and a turned turntable's turns it back, so the words say that
-                            val removesDownload = action == com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.DOWNLOAD && isToggled
-                            val labelText = when {
-                                removesDownload ->
-                                    stringResource(R.string.player_menu_delete_download)
-                                action == com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.ROTATE && isToggled ->
-                                    stringResource(R.string.player_turn_upright)
-                                else -> item.first
-                            }
-                            val label: @Composable () -> Unit = {
-                            androidx.compose.material3.Text(
-                                text = labelText,
-                                style = chevronMenuLabelStyle(if (removesDownload) OpusDestructive else OpusForeground, 14.sp),
-                                modifier = Modifier.padding(start = if (fromLeft) 4.dp else 0.dp, end = if (fromLeft) 0.dp else 4.dp)
-                            )
-                            }
-
-                            val iconTint = if (removesDownload) OpusDestructive else if (isToggled) OpusForeground else OpusForeground.copy(alpha = 0.85f)
-                            val containerColor = if (isToggled) OpusForeground.copy(alpha = 0.32f) else OpusForeground.copy(alpha = 0.16f)
-
-                            if (!fromLeft) label()
-                            PressScaleActionButton(
-                                icon = item.second,
-                                tint = iconTint,
-                                containerColor = containerColor,
-                                hasShadow = false,
-                                badgeText = if (action == com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.REPEAT &&
-                                    repeatMode == Player.REPEAT_MODE_ONE
-                                ) "1" else null,
-                                onClick = {
-                                    when (action) {
-                                        // toggles that stay open, so the change shows on the button
-                                        com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.REPEAT,
-                                        com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.SHUFFLE,
-                                        com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.LIKE -> onAction(action)
-                                        else -> { onDismiss(); onAction(action) }
-                                    }
-                                }
-                            )
-                            if (fromLeft) label()
-                        }
+                    val action = slots[index]
+                    val selected = isActive(action)
+                    val remove = action == PlayerMenuAction.DOWNLOAD && selected
+                    val single = action == PlayerMenuAction.REPEAT && repeatMode == Player.REPEAT_MODE_ONE
+                    val label = when {
+                        remove -> stringResource(R.string.player_menu_delete_download)
+                        single -> stringResource(R.string.ps_style_repeat_one)
+                        action == PlayerMenuAction.ROTATE && selected -> stringResource(R.string.player_turn_upright)
+                        else -> item.first
                     }
+                    ContextAction(label, if (single) R.drawable.podium_repeat_one else item.second,
+                        selected, index > 0, destructive = remove) {
+                        when (action) {
+                            PlayerMenuAction.REPEAT, PlayerMenuAction.SHUFFLE, PlayerMenuAction.LIKE -> Unit
+                            else -> onDismiss()
+                        }
+                        onAction(action)
                     }
                 }
             }

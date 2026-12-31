@@ -166,7 +166,7 @@ private fun SheetFieldBox(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = ControlMinHeight)
-            .clip(if (search) com.mochyy.mochymusic.ui.screens.search.SearchCardShape else SettingsAppearance.groupShape)
+            .clip(if (search) androidx.compose.foundation.shape.RoundedCornerShape(13.dp) else SettingsAppearance.groupShape)
             .background(MenuRowSurface)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {

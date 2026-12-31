@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.utils.rememberMobileTransport
 import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.component.PanelTextButton
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -115,7 +116,7 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
     val (wifi, setWifi) = rememberEnumPreference(UnmeteredCeilingKey, StreamCeiling.Default)
     val (cellular, setCellular) = rememberEnumPreference(MeteredCeilingKey, StreamCeiling.Default)
     val metered = rememberMeteredConnection()
-    val ceiling = StreamCeiling.ceilingFor(wifi, cellular, metered)
+    val ceiling = StreamCeiling.ceilingFor(wifi, cellular, rememberMobileTransport())
     val saver = rememberDataSaverActive()
     val statusSignIn = stringResource(R.string.aq_status_sign_in)
     val statusSignInAgain = stringResource(R.string.aq_status_sign_in_again)
@@ -224,9 +225,9 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
         Spacer(Modifier.height(24.dp))
         LabSheetTitle(stringResource(R.string.ceiling_title))
         LabGroup {
-            CeilingPicker(R.string.ceiling_wifi, wifi, setWifi, order.filter(usable))
+            CeilingPicker(R.string.stream_wifi, wifi, setWifi, order.filter(usable))
             HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = SettingsAppearance.divider)
-            CeilingPicker(R.string.ceiling_data, cellular, setCellular, order.filter(usable))
+            CeilingPicker(R.string.stream_mobile, cellular, setCellular, order.filter(usable))
         }
         Text(stringResource(R.string.ceiling_help), fontSize = 13.sp,
             color = LabColors.Secondary, modifier = Modifier.padding(12.dp))
@@ -385,25 +386,29 @@ internal fun QualityRow(title: String, description: String, selected: Boolean, e
 }
 
 @Composable
-private fun CeilingPicker(
+internal fun CeilingPicker(
     @StringRes network: Int,
     current: StreamCeiling,
     select: (StreamCeiling) -> Unit,
     available: List<String>,
+    compact: Boolean = false,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val title = stringResource(network)
-    val labels = mapOf(
-        StreamCeiling.OPUS to R.string.ceiling_opus,
-        StreamCeiling.LOW to R.string.ceiling_low,
-        StreamCeiling.MEDIUM to R.string.ceiling_medium,
-        StreamCeiling.HIGH to R.string.ceiling_high,
-        StreamCeiling.LOSSLESS to R.string.ceiling_lossless,
+    val labels = linkedMapOf(
+        StreamCeiling.LOSSLESS to R.string.web_quality_lossless,
+        StreamCeiling.HIGH to R.string.aq_quality_high,
+        StreamCeiling.MEDIUM to R.string.aq_quality_medium,
+        StreamCeiling.LOW to R.string.aq_quality_low,
     )
+    // The advanced source page retains the existing provider-controlled override.
+    if (!compact) labels[StreamCeiling.OPUS] = R.string.ceiling_opus
     Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { expanded = true }
-        .heightIn(min = 48.dp).padding(12.dp)) {
-        Text(title, color = OpusForeground, fontWeight = FontWeight.Bold)
-        Text(stringResource(labels.getValue(current)), color = LabColors.Secondary, fontSize = 13.sp)
+        .heightIn(min = 48.dp).padding(horizontal = if (compact) 6.dp else 12.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), color = OpusForeground, fontWeight = FontWeight.Medium)
+            Text(stringResource(labels[current] ?: R.string.ceiling_opus).substringBefore(" · "), color = LabColors.Secondary, fontSize = 13.sp)
+        }
         if (current != StreamCeiling.OPUS && available.none(current::permits)) {
             Text(stringResource(R.string.ceiling_empty), color = OpusForeground, fontSize = 13.sp)
         }
@@ -413,6 +418,7 @@ private fun CeilingPicker(
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                Text(stringResource(R.string.ceiling_help), fontSize = 13.sp)
                 labels.forEach { (option, label) ->
                     val enabled = option == StreamCeiling.OPUS || available.any(option::permits)
                     Row(

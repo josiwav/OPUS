@@ -202,7 +202,7 @@ internal fun FontSection(state: FontSectionState) {
                 role = Role.Button,
                 onClick = { sheets.showFontCustomizerSheet(state) },
             )
-            .padding(horizontal = CardTextInset, vertical = 20.dp),
+            .padding(horizontal = CardTextInset, vertical = 12.dp),
     ) {
         AnimatedFontSpecimen(customFamily = fontState.families.values.firstOrNull())
         Spacer(Modifier.width(18.dp))

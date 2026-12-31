@@ -44,8 +44,8 @@ internal fun sleeveMix(y: Float, start: Float, end: Float): Float {
 // Keep the artwork dark under light labels, even when the title wraps. The main
 // transition crosses the middle tone behind the buttons, before the dark description.
 internal fun lightDetailMix(y: Float, labelsEnd: Float, end: Float, actionSpan: Float): Float {
-    val span = minOf(end - labelsEnd, actionSpan * .84f)
-    val field = sleeveMix(y, labelsEnd - actionSpan, end)
+    val span = minOf(end - labelsEnd, actionSpan * .77f)
+    val field = sleeveMix(y, maxOf(0f, labelsEnd - actionSpan * .26f), end)
     val actions = sleeveMix(y, labelsEnd - minOf(labelsEnd, span * .15f), labelsEnd + span)
     return .40f * field + .60f * actions
 }
@@ -73,7 +73,7 @@ internal fun Modifier.followSleeve(sleeve: CollectionSleeve, list: LazyListState
                 val fade = sleeveMix(dy, art * .6f, pivot)
                 if (fade < 1f) {
                     translate(top = -dy) {
-                        drawContent()
+                        this@onDrawWithContent.drawContent()
                         drawContext.canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint)
                     }
                     if (fade > 0f) drawRect(sleeve.surface, alpha = fade)

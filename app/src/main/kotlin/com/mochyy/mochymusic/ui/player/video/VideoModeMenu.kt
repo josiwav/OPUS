@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.video
 
+import com.mochyy.mochymusic.ui.player.menu.ContextRows
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -77,7 +78,7 @@ internal val LocalVideoMenuPalette =
     androidx.compose.runtime.compositionLocalOf<Pair<androidx.compose.material3.ColorScheme, Boolean>?> { null }
 
 @Composable
-private fun VideoSongMenuTheme(content: @Composable () -> Unit) {
+internal fun VideoSongMenuTheme(content: @Composable () -> Unit) {
     val app = LocalVideoMenuPalette.current
     if (app == null) content() else ProvideOpusColors(app.first, app.second, content)
 }
@@ -85,6 +86,8 @@ private fun VideoSongMenuTheme(content: @Composable () -> Unit) {
 // the chevron's menu in the full video mode: a card floating over the video, and every sheet it opens floats the same way
 @Composable
 internal fun VideoModeMenu(
+    anchor: Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp>,
+    glass: com.mochyy.mochymusic.ui.component.GlassState,
     session: YouTubeVideoSession?,
     onDismiss: () -> Unit,
     onExitVideoMode: () -> Unit,
@@ -111,9 +114,11 @@ internal fun VideoModeMenu(
     CompositionLocalProvider(
         LocalMenuSheetFloating provides true,
         LocalMenuSheetStack provides stack,
+        com.mochyy.mochymusic.ui.component.LocalControlBackdrop provides glass,
     ) {
         VideoSongMenuTheme {
             MenuSheetSurface(
+                contextAnchor = anchor,
                 onDismiss = {
                     onDismiss()
                     afterClose?.invoke()
@@ -154,31 +159,29 @@ internal fun VideoModeMenu(
 
                     Spacer(modifier = Modifier.height(SheetHeaderGap))
 
-                    SheetActionCardRow(separate = true) {
-                        SheetActionCard(
+                    ContextRows {
+                        MenuRow(
                             icon = R.drawable.fullscreen_exit,
                             title = stringResource(R.string.video_mode_exit),
                             onClick = { closeThen(onExitVideoMode) },
-                            modifier = Modifier.weight(1f),
                         )
-                        SheetActionCard(
+                        MenuRow(
                             icon = R.drawable.playlist_add,
                             title = stringResource(R.string.add_to_playlist),
                             onClick = { closeThen(onAddToPlaylist) },
-                            modifier = Modifier.weight(1f),
                         )
                     }
 
-                    Spacer(Modifier.height(8.dp))
-                    PlayerMenuGroup {
+                    PlayerMenuDivider()
+                    ContextRows {
                         MenuRow(
                             icon = R.drawable.podium_credits,
                             title = stringResource(R.string.video_mode_song_info),
                             onClick = { closeThen(onSongInfo) },
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
-                    PlayerMenuGroup {
+                    PlayerMenuDivider()
+                    ContextRows {
                         MenuRow(
                             icon = R.drawable.tune,
                             title = stringResource(R.string.video_quality),
@@ -200,8 +203,8 @@ internal fun VideoModeMenu(
                             onClick = { closeThen(onPickVideo) },
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
-                    PlayerMenuGroup {
+                    PlayerMenuDivider()
+                    ContextRows {
                         MenuRow(
                             icon = R.drawable.podium_lyrics,
                             title = stringResource(R.string.video_mode_lyrics),
@@ -214,8 +217,8 @@ internal fun VideoModeMenu(
                             onClick = { closeThen { onOpenPane(VideoPane.QUEUE) } },
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
-                    PlayerMenuGroup {
+                    PlayerMenuDivider()
+                    ContextRows {
                         MenuRow(
                             icon = R.drawable.podium_lyrics,
                             title = stringResource(R.string.video_mode_lyrics_provider),
@@ -234,8 +237,8 @@ internal fun VideoModeMenu(
                             onClick = { showTranslation = true },
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
-                    PlayerMenuGroup {
+                    PlayerMenuDivider()
+                    ContextRows {
                         MenuRow(
                             icon = R.drawable.speed,
                             title = stringResource(R.string.video_mode_speed),

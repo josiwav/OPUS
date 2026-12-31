@@ -228,6 +228,7 @@ fun MenuSheetSurface(
     exclusive: Boolean = false,
     dismissEnabled: Boolean = true,
     revealProvider: ((Float) -> Unit)? = null,
+    contextAnchor: Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp>? = null,
     content: @Composable ColumnScope.(dragHandle: Modifier) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -239,7 +240,7 @@ fun MenuSheetSurface(
     // on its side every sheet floats the way the video mode's do, a full-width sheet there is a wall of rows
     val floating = !exclusive && (forcedFloating || com.mochyy.mochymusic.ui.utils.isLandscapeLayout())
     val wraps = wrapHeight || floating
-    val floatingMarginPx = if (floating) with(density) { FloatingMargin.toPx() } else 0f
+    val floatingMarginPx = if (floating) with(density) { (contextAnchor?.second ?: FloatingMargin).toPx() } else 0f
 
     var closing by remember { mutableStateOf(false) }
 
@@ -307,7 +308,7 @@ fun MenuSheetSurface(
         // a floating card sits in a frame of its own with no status bar, just its margin all round
         val belowStatusBarPx = (statusBarBottomPx - parentTopInWindowPx).coerceAtLeast(0f)
         val safeTopPx = when {
-            forcedFloating -> floatingMarginPx
+            forcedFloating -> with(density) { FloatingMargin.toPx() }
             floating -> maxOf(floatingMarginPx, belowStatusBarPx)
             else -> belowStatusBarPx
         }
@@ -556,13 +557,13 @@ fun MenuSheetSurface(
 
         Column(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(if (contextAnchor != null) Alignment.BottomEnd else Alignment.BottomCenter)
                 .then(
                     if (floating) {
                         Modifier
-                            .padding(bottom = FloatingMargin)
+                            .padding(bottom = contextAnchor?.second ?: FloatingMargin, end = contextAnchor?.first ?: 0.dp)
                             .offset { androidx.compose.ui.unit.IntOffset(0, -liftPx.toInt()) }
-                            .widthIn(max = FloatingMaxWidth)
+                            .widthIn(max = if (contextAnchor != null) 294.dp else FloatingMaxWidth)
                     } else Modifier
                 )
                 .fillMaxWidth()
@@ -615,11 +616,11 @@ fun MenuSheetSurface(
                     shape = sheetShape
                     clip = true
                 }
-                .drawBehind {
+                .then(if (contextAnchor != null) Modifier.contextMaterial(sheetShape) else Modifier.drawBehind {
                     // Steps up to the row gray as it recedes, so the strip peeking above the
                     // sheet in front reads as its own layer instead of melting into it.
                     drawRect(surfaceColor())
-                }
+                })
                 .then(if (sheetStroke != null) Modifier.border(sheetStroke, sheetStrokeColor, sheetShape) else Modifier)
         ) {
             val dragHandle = Modifier.draggable(

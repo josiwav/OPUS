@@ -354,6 +354,26 @@ private fun lyricStyleNameRes(style: LyricsMotionStyle): Int = when (style) {
     LyricsMotionStyle.PLAIN -> R.string.customise_style_plain
 }
 
+// Both system bars share the same preview scale in the paired layout.
+@Composable
+internal fun SystemBarCard(top: Boolean) {
+    val (shown, setShown) = if (top) rememberPreference(PlayerStatusBarKey, PlayerStatusBarDefault)
+        else rememberPreference(PlayerNavBarKey, PlayerNavBarDefault)
+    Column(Modifier.fillMaxWidth().clip(CardShape).background(LabColors.Card).padding(10.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(if (top) R.string.customise_top_bar else R.string.customise_bottom_bar),
+                modifier = Modifier.weight(1f), style = CardLabelStyle, color = OpusForeground)
+            AppSwitch(checked = shown, onCheckedChange = setShown)
+        }
+        PreviewFrame(modifier = Modifier.height(102.dp).align(Alignment.CenterHorizontally), top = 2.dp,
+            floating = !top, playerPreview = true) {
+            if (top) StatusBarPreview(shown) else NavBarPreview(shown)
+        }
+        Text(stringResource(if (top) R.string.customise_top_bar_desc else R.string.customise_bottom_bar_desc),
+            Modifier.padding(top = 6.dp), style = CaptionStyle, color = SettingsInk)
+    }
+}
+
 // the phone's status bar over the open player
 @Composable
 internal fun TopBarSection(modifier: Modifier = Modifier) {

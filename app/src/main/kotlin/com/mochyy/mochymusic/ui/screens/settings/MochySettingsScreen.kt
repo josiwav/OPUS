@@ -242,6 +242,9 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(26.dp),
                     ) {
+                        SettingsCategoryGroup(stringResource(R.string.lab_audio_quality)) {
+                            com.mochyy.mochymusic.ui.screens.audiolab.QualitySettings(openSources = { open("audio_quality") })
+                        }
                         SettingsCategoryGroup(stringResource(R.string.opus_settings_audio_group)) {
                             CategoryBubble(
                                     grouped = true,
@@ -379,7 +382,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
             },
         ) {
             SearchField(
-                fieldShape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape,
+                fieldShape = RoundedCornerShape(13.dp),
                 value = query,
                 onValueChange = { query = it },
                 onSearch = {},
