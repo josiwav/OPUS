@@ -16,9 +16,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 
-internal class ImmersiveVideo(val source: SongVideo, val fail: () -> Unit) {
+internal class ImmersiveVideo(private val source: State<SongVideo>, val fail: () -> Unit) {
     var enabled by mutableStateOf(false)
-    val active get() = source.takeIf { enabled }
+    val active get() = source.value.takeIf { enabled }
 }
 
 @Composable

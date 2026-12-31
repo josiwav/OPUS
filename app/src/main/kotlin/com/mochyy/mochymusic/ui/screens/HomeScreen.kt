@@ -2,7 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
-import com.mochyy.mochymusic.homepicks.TopPickKind
+import com.mochyy.mochymusic.homepicks.homeStations
 import com.mochyy.mochymusic.ui.component.LocalHomeTitle
 import com.mochyy.mochymusic.ui.component.homeTitle
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -770,7 +770,7 @@ fun HomeScreen(
     // Only this row uses BitChord stations. The rest of Home keeps OPUS ranking.
     val allPicks by viewModel.homePicks.cards.collectAsStateWithLifecycle()
     val picks = remember(allPicks) {
-        allPicks.filterNot { it.kind == TopPickKind.ARTIST_AND_SIMILAR || it.kind == TopPickKind.FEATURED_ARTIST }
+        allPicks.homeStations()
     }
     val offline by rememberPreference(OfflineModeKey, false)
     val (pendingPick, openPick) = rememberPickPlayback(

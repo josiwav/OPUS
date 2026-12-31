@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.flagship
 
+import com.mochyy.mochymusic.ui.theme.coverAtmosphere
 import com.mochyy.mochymusic.ui.player.ImmersiveHandle
 import com.mochyy.mochymusic.ui.player.VideoSwitch
 import com.mochyy.mochymusic.ui.player.ImmersiveVideo
@@ -403,6 +404,8 @@ internal fun FlagshipLandscape(
                 fadeShare = fadeShare,
             )
 
+            if (immersive) Box(Modifier.fillMaxSize().graphicsLayer { alpha = .78f }
+                .coverAtmosphere(track.thumbnailUrl, Color.Black, player = true))
             when (look) {
                 CoverLook.SQUARE -> PhoneSquareCover(
                     restSide = squareSide,

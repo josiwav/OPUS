@@ -66,7 +66,8 @@ internal fun immersiveLineIndex(lines: List<LyricsEntry>, position: Long): Int {
     return if (slot.kind == TickerSlot.LINE) slot.index else -1
 }
 
-internal fun immersiveInfoLift(height: Dp) = ((height - 550.dp) * 0.13f).coerceIn(8.dp, 44.dp)
+internal fun immersiveInfoLift(lineHeight: Dp, present: Boolean, playing: Boolean) =
+    if (present && playing) lineHeight + 8.dp else 0.dp
 
 @Composable
 internal fun ImmersiveLyric(
@@ -105,7 +106,7 @@ internal fun ImmersiveLyric(
     val present = !lines.getOrNull(slot)?.text.isNullOrBlank()
     val lineHeight = with(LocalDensity.current) { TickerLineHeight.toDp() }
     val space by animateDpAsState(
-        if (present && playing) lineHeight + 8.dp else 0.dp, tween(290), label = "lyricSpace",
+        immersiveInfoLift(lineHeight, present, playing), tween(290), label = "lyricSpace",
     )
     Box(modifier.fillMaxWidth().height(space).clipToBounds().padding(horizontal = PlayerHorizontalPadding),
         contentAlignment = Alignment.BottomStart) {

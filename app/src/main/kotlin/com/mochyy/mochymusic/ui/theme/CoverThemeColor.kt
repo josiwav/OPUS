@@ -60,8 +60,9 @@ internal fun rememberCoverThemeColor(url: String?): State<Color?> {
 /** Original-image palette. No theme-dependent tone mapping or synthetic hue. */
 private val AmbientPaletteCache = LruCache<String, List<Color>>(96)
 
-internal suspend fun extractLikedArtworkColors(context: Context, url: String): List<Color> {
-    AmbientPaletteCache.get(url)?.let { return it }
+internal suspend fun extractLikedArtworkColors(context: Context, url: String, spatial: Boolean = false): List<Color> {
+    val cacheKey = if (spatial) "spatial:$url" else url
+    AmbientPaletteCache.get(cacheKey)?.let { return it }
     return try {
         val colors = withContext(Dispatchers.IO) {
             val request = ImageRequest.Builder(context).data(url).size(160, 160).allowHardware(false).build()
@@ -71,10 +72,11 @@ internal suspend fun extractLikedArtworkColors(context: Context, url: String): L
                 val h = bitmap.height
                 val pixels = IntArray(w * h)
                 bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
-                artworkAmbientPalette(pixels, w, h).map { Color(it) }
+                val palette = artworkAmbientPalette(pixels, w, h).map { Color(it) }
+                if (spatial) coverLightSamples(pixels, w, h, palette) else palette
             }
         }
-        if (colors.isNotEmpty()) AmbientPaletteCache.put(url, colors)
+        if (colors.isNotEmpty()) AmbientPaletteCache.put(cacheKey, colors)
         colors
     } catch (e: CancellationException) {
         throw e

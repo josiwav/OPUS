@@ -30,10 +30,12 @@ class Ia5Round04Test {
         assertEquals(Color.Black, headingInk(pixels, ink).video)
     }
 
-    @Test fun raisesMetadataWithinBounds() {
-        assertEquals(8.dp, immersiveInfoLift(480.dp))
-        assertTrue(immersiveInfoLift(876.dp) in 40.dp..44.dp)
-        assertEquals(44.dp, immersiveInfoLift(1240.dp))
+    @Test fun reservesOnlyTheVisibleLyricAndItsSpacing() {
+        for (height in listOf(18.dp, 24.dp, 36.dp, 52.dp)) {
+            assertEquals(0.dp, immersiveInfoLift(height, present = false, playing = true))
+            assertEquals(0.dp, immersiveInfoLift(height, present = true, playing = false))
+            assertEquals(height + 8.dp, immersiveInfoLift(height, present = true, playing = true))
+        }
     }
 
     @Test fun reserveOnlySectionsBeforeThirdRow() {

@@ -322,7 +322,7 @@ fun MenuSheetSurface(
         }
         // a floating card rests in the middle of the room below the status bar instead of just off the bottom
         fun centerLiftPx(sheetPx: Float): Float =
-            if (floating) ((parentHeightPx - safeTopPx - floatingMarginPx - sheetPx) / 2f).coerceAtLeast(0f) else 0f
+            if (floating && contextAnchor == null) ((parentHeightPx - safeTopPx - floatingMarginPx - sheetPx) / 2f).coerceAtLeast(0f) else 0f
         val liftPx = centerLiftPx(fullHeightPx)
         // how far down the sheet goes to be fully out of sight, its bottom gap and its lift included
         val closedOffsetPx = fullHeightPx + floatingMarginPx + liftPx

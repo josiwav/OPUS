@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.ui.graphics.drawscope.translate
@@ -52,7 +53,12 @@ internal fun lightDetailMix(y: Float, labelsEnd: Float, end: Float, actionSpan: 
 
 // Draw in list coordinates so the tail can pass behind the description and first tracks.
 internal fun Modifier.followSleeve(sleeve: CollectionSleeve, list: LazyListState, dark: Boolean) =
-    drawWithCache {
+    layout { measurable, constraints ->
+        // A short viewport can end before the color tail. Draw beyond it as it scrolls in.
+        val height = maxOf(constraints.maxHeight, constraints.maxWidth * 2)
+        val field = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+        layout(constraints.maxWidth, constraints.maxHeight) { field.place(0, 0) }
+    }.drawWithCache {
         val art = sleeve.artHeight.intValue.toFloat()
         val labels = sleeve.labels.intValue.toFloat()
         val start = art - 74.dp.toPx()
@@ -70,7 +76,7 @@ internal fun Modifier.followSleeve(sleeve: CollectionSleeve, list: LazyListState
         onDrawWithContent {
             if (list.firstVisibleItemIndex == 0) {
                 val dy = list.firstVisibleItemScrollOffset.toFloat()
-                val fade = sleeveMix(dy, art * .6f, pivot)
+                val fade = sleeveMix(dy, pivot, pivot + 110.dp.toPx())
                 if (fade < 1f) {
                     translate(top = -dy) {
                         this@onDrawWithContent.drawContent()

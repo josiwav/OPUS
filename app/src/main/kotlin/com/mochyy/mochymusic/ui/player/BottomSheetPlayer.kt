@@ -849,10 +849,11 @@ private fun PlayerSheet(
             val metadata by playerConnection.mediaMetadata.collectAsState()
             val confirmed = rememberConfirmedSongVideo(metadata?.takeIf { it.id == trackInfo.mediaId })
             val context = androidx.compose.ui.platform.LocalContext.current
-            confirmed.video?.let { source ->
+            confirmed.video?.takeIf { it.streams.tracks.isNotEmpty() || it.streams.sharpTracks.isNotEmpty() }?.let { source ->
+                val liveSource = androidx.compose.runtime.rememberUpdatedState(source)
                 var failed by remember(trackInfo.mediaId, source.videoId) { mutableStateOf(false) }
-                if (failed) null else remember(trackInfo.mediaId, source) {
-                    ImmersiveVideo(source) {
+                if (failed) null else remember(trackInfo.mediaId, source.videoId) {
+                    ImmersiveVideo(liveSource) {
                         failed = true
                         android.widget.Toast.makeText(context, R.string.immersive_failed, android.widget.Toast.LENGTH_SHORT).show()
                     }

@@ -154,3 +154,8 @@ data class TopPick(
     /** Words that steer a mood station toward the listener's own scene, e.g. "bollywood". */
     val hints: List<String> = emptyList(),
 )
+
+/** The station shelf excludes artist radios. Keep those kinds available to radio and search. */
+internal fun List<TopPick>.homeStations() = filterNot {
+    it.kind == TopPickKind.ARTIST_AND_SIMILAR || it.kind == TopPickKind.FEATURED_ARTIST
+}
