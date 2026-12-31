@@ -460,8 +460,14 @@ fun PlaylistDetailScaffold(
     val fieldUrl = (if (hasSleeve) image else coverUrl).takeUnless { coverPalette != null }
     val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).top else null
     val ambientColors = remember(coverPalette) { mutableStateOf(coverPalette.orEmpty()) }
+    val primaryTone = ambientColors.value.firstOrNull() ?: coverThemeColor ?: pageSurface
+    // A mid-tone favourite can leave the scroll interpolation resting on grey text.
+    // Keep the same hue, moving only that narrow band to the light-ink endpoint.
+    val restingTone = if (interpolateLikedForeground && !coverFillsViewport &&
+        primaryTone.luminance() in 0.145f..0.213f
+    ) com.mochyy.mochymusic.ui.theme.ambientInk(primaryTone, .144f) else primaryTone
     val artworkBase = animateColorAsState(
-        targetValue = ambientColors.value.firstOrNull() ?: coverThemeColor ?: pageSurface,
+        targetValue = restingTone,
         animationSpec = tween(600),
         label = "likedArtwork",
     )

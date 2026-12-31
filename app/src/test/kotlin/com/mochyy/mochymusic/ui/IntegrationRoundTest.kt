@@ -32,6 +32,12 @@ class IntegrationRoundTest {
             val end = labels + width * .78f
             fun at(offset: Float) = lightDetailMix(labels + offset, labels, end, 74f)
             assertTrue(at(0f) < .1f)
+            assertTrue(at(40f) in 0.22f..0.43f)
+            assertTrue(at(90f) in 0.50f..0.75f)
+            for (i in -40..210) {
+                val delta = at(i + 1f) - at(i.toFloat())
+                assertTrue(delta >= 0f && delta < .008f)
+            }
             assertTrue(at(90f) < at(150f))
             assertTrue(at(150f) < at(210f))
             assertTrue(at(210f) < 1f)
