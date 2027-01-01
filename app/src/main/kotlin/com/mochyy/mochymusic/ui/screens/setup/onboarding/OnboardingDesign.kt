@@ -150,12 +150,12 @@ internal fun DrawScope.drawDaylight(edge: Color, light: Color, height: Float, op
     val clamp = android.graphics.Shader.TileMode.CLAMP
     // Ease into the highlight well before the centre, with a slight falloff at the far edge.
     val field = android.graphics.LinearGradient(0f, 0f, size.width, 0f,
-        floatArrayOf(0f, .41f, .66f, .88f, 1f, .92f).map {
+        floatArrayOf(0f, .43f, .68f, .88f, 1f, .91f).map {
             androidx.compose.ui.graphics.lerp(edge, light, it).toArgb()
         }.toIntArray(), floatArrayOf(0f, .23f, .38f, .55f, .78f, 1f), clamp)
     val fade = android.graphics.LinearGradient(0f, 0f, 0f, height,
-        intArrayOf(-1, -1, 0xF8FFFFFF.toInt(), 0xE5FFFFFF.toInt(), 0xCDFFFFFF.toInt(),
-            0xB9FFFFFF.toInt(), 0x8BFFFFFF.toInt(), 0x60FFFFFF, 0x40FFFFFF, 0x24FFFFFF, 0x0AFFFFFF, 0),
+        intArrayOf(-1, -1, 0xF8FFFFFF.toInt(), 0xE5FFFFFF.toInt(), 0xD2FFFFFF.toInt(),
+            0xBFFFFFFF.toInt(), 0x91FFFFFF.toInt(), 0x6BFFFFFF, 0x47FFFFFF, 0x28FFFFFF, 0x0BFFFFFF, 0),
         floatArrayOf(0f, .2f, .28f, .37f, .45f, .50f, .58f, .65f, .72f, .79f, .90f, 1f), clamp)
     val paint = android.graphics.Paint(android.graphics.Paint.DITHER_FLAG).apply {
         shader = android.graphics.ComposeShader(field, fade, android.graphics.PorterDuff.Mode.DST_IN)
@@ -177,7 +177,7 @@ internal fun DrawScope.drawSetupLight(dark: Boolean, service: AccountService? = 
     if (height <= 0f || size.width <= 0f) return
     if (!dark) {
         val tones = when (service) {
-            null -> Color(0xFF0C5080) to Color(0xFF0F8DC6)
+            null -> Color(0xFF0C5382) to Color(0xFF0F8DC5)
             AccountService.TIDAL -> Color(0xFF38383D) to Color.Black
             else -> edge to glow
         }

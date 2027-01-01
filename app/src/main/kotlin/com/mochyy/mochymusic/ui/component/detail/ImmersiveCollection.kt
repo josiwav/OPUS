@@ -84,7 +84,7 @@ internal fun lightDetailMix(y: Float, labelsEnd: Float, end: Float, actionSpan: 
     val rise = (atButton - atLabel) / center
     val labelSlope = minOf(rise * .64f, 2f * atLabel / lead.coerceAtLeast(1f))
     val tail = reach - center
-    val buttonSlope = minOf(rise, 2.35f * (1f - atButton) / tail)
+    val buttonSlope = minOf(rise, 2.14f * (1f - atButton) / tail)
     fun curve(t: Float, a: Float, b: Float, da: Float, db: Float): Float {
         val u = t.coerceIn(0f, 1f)
         return a + u * (da + u * (3f * (b - a) - 2f * da - db + u * (da + db - 2f * (b - a))))
@@ -127,7 +127,10 @@ internal fun Modifier.daylightSleeve(sleeve: CollectionSleeve, url: String?, fal
                 val mix = lightDetailMix(y - start, pivot - start, end - start, 74.dp.toPx(), lit)
                 // The open edge catches more light than the area behind the white credits.
                 // Its extra exposure dies away as the wash crosses the controls.
-                val lift = if (rim) .16f * (1f - sleeveMix(y, pivot - 20.dp.toPx(), pivot + 67.dp.toPx())) else 0f
+                val lift = if (rim) {
+                    val highlight = .14f + .095f * sleeveMix(y, start, pivot - 16.dp.toPx())
+                    highlight * (1f - sleeveMix(y, pivot, pivot + 52.dp.toPx()))
+                } else 0f
                 mixSleeve(ink, sleeve.surface, mix + lift * (1f - mix)).toArgb()
             }
             return android.graphics.LinearGradient(0f, start, 0f, end, colors, null, clamp)
