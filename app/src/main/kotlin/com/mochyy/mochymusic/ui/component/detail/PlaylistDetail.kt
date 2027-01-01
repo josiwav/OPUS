@@ -688,7 +688,11 @@ fun PlaylistDetailScaffold(
             when {
                 sleeve != null -> Spacer(
                     Modifier.matchParentSize().followSleeve(sleeve, lazyListState, darkTheme)
-                        .coverAtmosphere(fieldUrl, headerIndex?.top ?: vintageChrome ?: artworkBase.value, ambientColors.value)
+                        .then(if (darkTheme) {
+                            Modifier.coverAtmosphere(fieldUrl, headerIndex?.top ?: vintageChrome ?: artworkBase.value, ambientColors.value)
+                        } else {
+                            Modifier.daylightSleeve(sleeve, fieldUrl, headerIndex?.top ?: vintageChrome ?: artworkBase.value)
+                        })
                 )
                 indexBrush != null -> Spacer(fieldLayer.background(indexBrush))
                 field != null -> NowPlayingBackdrop(field, fieldLayer)

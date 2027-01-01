@@ -11,6 +11,7 @@
 
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.drawDaylight
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.drawSetupLight
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
@@ -350,6 +351,10 @@ private fun ProfileBackdrop(state: ProfileMorphState, first: Color, second: Colo
         drawRect(surface, alpha = alpha)
         if (blue) {
             drawSetupLight(dark, height = size.height * .55f, opacity = alpha)
+            return@drawBehind
+        }
+        if (!dark) {
+            drawDaylight(first, second, size.height * .55f, alpha)
             return@drawBehind
         }
         fun glow(color: Color, x: Float, y: Float, strength: Float) {

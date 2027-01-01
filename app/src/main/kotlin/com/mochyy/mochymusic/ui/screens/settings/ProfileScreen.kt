@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.drawDaylight
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.drawSetupLight
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
@@ -618,7 +619,12 @@ fun ProfileScreen(navController: NavController) {
                             }
                             .then(if (landscape) Modifier.clipEndRounded(cornerPx) else Modifier.clipBottomRounded { cornerPx * (1f - expand) })
                             .drawBehind {
-                                if (portraitTone == null) drawSetupLight(darkProfile) else drawRect(headerGradient)
+                                val photoColor = portraitTone
+                                when {
+                                    photoColor == null -> drawSetupLight(darkProfile)
+                                    darkProfile -> drawRect(headerGradient)
+                                    else -> drawDaylight(lerp(Color.Black, photoColor, .62f), photoColor, size.height)
+                                }
                                 drawRect(expandedBackground, alpha = expand.coerceIn(0f, 1f))
                             }
                             .then(

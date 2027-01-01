@@ -168,12 +168,12 @@ internal fun ProviderSetupPage(
             when (state) {
                 is AccountImportState.Failed -> OnbButton(
                     if (state.signedOut) stringResource(R.string.onb_sign_in_again) else stringResource(R.string.onb_try_again),
-                    onClick = onRetry,
+                    onClick = onRetry, style = OnbButtonStyle.SignIn,
                 )
                 is AccountImportState.Loading, is AccountImportState.Choosing -> Unit
-                else -> if (!browserOpen) OnbButton(stringResource(R.string.onb_open_sign_in), onClick = onOpenBrowser)
+                else -> if (!browserOpen) OnbButton(stringResource(R.string.onb_open_sign_in), onClick = onOpenBrowser, style = OnbButtonStyle.SignIn)
             }
-            OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.Back)
+            OnbButton(stringResource(R.string.onb_go_back), onClick = onBack, style = OnbButtonStyle.ProviderBack)
         },
     ) {
         when (state) {

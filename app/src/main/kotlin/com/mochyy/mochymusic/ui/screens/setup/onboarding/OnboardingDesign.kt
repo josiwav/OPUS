@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.clipToBounds
 import com.mochyy.mochymusic.importer.account.AccountService
 import androidx.compose.ui.draw.drawWithCache
@@ -141,6 +143,27 @@ internal val OnbSubtitleTracking = 0.em
 @Composable
 internal fun rememberSidePadding(maxWidth: Dp): Dp = remember(maxWidth) { if (maxWidth < 340.dp) 20.dp else 28.dp }
 
+// Build the light field in colour first. Mask it once, so only the tail picks
+// up the page surface. Both the sheet and the full page use local coordinates.
+internal fun DrawScope.drawDaylight(edge: Color, light: Color, height: Float, opacity: Float = 1f) {
+    if (height <= 0f || size.width <= 0f || opacity <= 0f) return
+    val clamp = android.graphics.Shader.TileMode.CLAMP
+    // Ease into the highlight well before the centre, with a slight falloff at the far edge.
+    val field = android.graphics.LinearGradient(0f, 0f, size.width, 0f,
+        floatArrayOf(0f, .41f, .66f, .88f, 1f, .92f).map {
+            androidx.compose.ui.graphics.lerp(edge, light, it).toArgb()
+        }.toIntArray(), floatArrayOf(0f, .23f, .38f, .55f, .78f, 1f), clamp)
+    val fade = android.graphics.LinearGradient(0f, 0f, 0f, height,
+        intArrayOf(-1, -1, 0xF8FFFFFF.toInt(), 0xE5FFFFFF.toInt(), 0xCDFFFFFF.toInt(),
+            0xB9FFFFFF.toInt(), 0x8BFFFFFF.toInt(), 0x60FFFFFF, 0x40FFFFFF, 0x24FFFFFF, 0x0AFFFFFF, 0),
+        floatArrayOf(0f, .2f, .28f, .37f, .45f, .50f, .58f, .65f, .72f, .79f, .90f, 1f), clamp)
+    val paint = android.graphics.Paint(android.graphics.Paint.DITHER_FLAG).apply {
+        shader = android.graphics.ComposeShader(field, fade, android.graphics.PorterDuff.Mode.DST_IN)
+        alpha = (opacity.coerceIn(0f, 1f) * 255f).toInt()
+    }
+    drawContext.canvas.nativeCanvas.drawRect(0f, 0f, size.width, height, paint)
+}
+
 /** The light source lies off-centre, in a wide ellipse that follows the actual panel. */
 internal fun DrawScope.drawSetupLight(dark: Boolean, service: AccountService? = null, height: Float = size.height, opacity: Float = 1f) {
     val (edge, glow) = when (service) {
@@ -152,7 +175,16 @@ internal fun DrawScope.drawSetupLight(dark: Boolean, service: AccountService? = 
         else -> Color(0xFF062A58) to Color(0xFF0AA7F0)
     }
     if (height <= 0f || size.width <= 0f) return
-    val strength = opacity * if (dark) 1f else .35f
+    if (!dark) {
+        val tones = when (service) {
+            null -> Color(0xFF0C5080) to Color(0xFF0F8DC6)
+            AccountService.TIDAL -> Color(0xFF38383D) to Color.Black
+            else -> edge to glow
+        }
+        drawDaylight(tones.first, tones.second, height, opacity)
+        return
+    }
+    val strength = opacity
     drawRect(Brush.verticalGradient(
         0f to edge.copy(alpha = .66f), .23f to edge, .53f to edge.copy(alpha = .67f),
         .82f to edge.copy(alpha = .16f), 1f to edge.copy(alpha = 0f), endY = height,
@@ -172,8 +204,12 @@ internal fun DrawScope.drawSetupLight(dark: Boolean, service: AccountService? = 
 @Composable
 internal fun Modifier.setupSky(provider: AccountService? = null): Modifier {
     val dark = com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current
-    return background(Onb.Page).clipToBounds().drawWithCache {
-        val extent = minOf(248.dp.toPx(), size.height * .52f)
+    return background(if (dark || provider != null) Onb.Page else Color.White).clipToBounds().drawWithCache {
+        val extent = when {
+            dark -> minOf(248.dp.toPx(), size.height * .52f)
+            provider != null -> minOf(212.dp.toPx(), size.height * .45f)
+            else -> minOf(285.dp.toPx(), size.height * .59f)
+        }
         onDrawBehind { drawSetupLight(dark, provider, extent) }
     }
 }
@@ -281,7 +317,7 @@ internal fun PageBadge(icon: Painter, size: Dp = 60.dp) {
     }
 }
 
-internal enum class OnbButtonStyle { Primary, Secondary, Back, Next }
+internal enum class OnbButtonStyle { Primary, Secondary, Back, Next, SignIn, ProviderBack }
 
 @Composable
 internal fun navigationFill(enabled: Boolean): Color =
@@ -304,6 +340,8 @@ internal fun OnbButton(
     val refined = Onb.Refined
     val navigation = LocalSetupNavigation.current && (style == OnbButtonStyle.Back || style == OnbButtonStyle.Next)
     val fill = when {
+        enabled && style == OnbButtonStyle.SignIn -> Color.White
+        enabled && style == OnbButtonStyle.ProviderBack -> opusColor(Color(0xFF333336), Color(0xFFE5E5EA))
         navigation -> navigationFill(enabled)
         !enabled -> Onb.Title.copy(alpha = 0.08f)
         style == OnbButtonStyle.Primary || style == OnbButtonStyle.Next -> Onb.ButtonPrimary
@@ -328,6 +366,7 @@ internal fun OnbButton(
         Text(
             text = text,
             color = when {
+                enabled && style == OnbButtonStyle.SignIn -> Color(0xFF141416)
                 navigation -> navigationInk(enabled)
                 !enabled -> readableArtworkColor(Onb.Faint, Onb.Title, fill.compositeOver(Onb.Page), 4.56f)
                 style == OnbButtonStyle.Primary || style == OnbButtonStyle.Next -> MaterialTheme.colorScheme.onPrimary

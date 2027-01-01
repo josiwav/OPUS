@@ -10,7 +10,6 @@ import com.mochyy.mochymusic.ui.screens.setup.onboarding.setupSky
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbTitleTracking
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.PageBadge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Arrangement
@@ -190,10 +189,8 @@ internal fun LibraryImportProviders(
 @Composable
 private fun Modifier.providerCard(onClick: () -> Unit): Modifier {
     val shape = SettingsAppearance.groupShape
-    // The light setup gradient ends in the same gray as the library cards.
     return clip(shape)
-        .background(opusColor(SettingsAppearance.card, Color.White))
-        .border(.5.dp, SettingsAppearance.edge, shape)
+        .background(SettingsAppearance.card)
         .clickable(role = Role.Button, onClick = onClick)
 }
 

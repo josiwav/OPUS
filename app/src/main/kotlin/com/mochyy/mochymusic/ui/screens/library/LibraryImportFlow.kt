@@ -76,9 +76,9 @@ import com.mochyy.mochymusic.ui.component.PopupSheetHandleHeight
 private enum class ImportStep { Providers, ProviderSetup, WhatToSync, SyncOptions, Link }
 
 /** Opens the import sheet over whatever is showing: the onboarding's import pages, in one sheet. */
-fun PopupSheetState.showLibraryImportSheet() {
+fun PopupSheetState.showLibraryImportSheet(dark: Boolean) {
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(fullBleed = true, themedSurface = { LibraryImportSurface }) {
+    sheet = showWithHandle(fullBleed = true, topFade = dark, themedSurface = { LibraryImportSurface }) {
         LibraryImportFlow(onClose = { sheet?.dismiss() }, onFile = { showPlaylistFileSheet(it) })
     }
 }
