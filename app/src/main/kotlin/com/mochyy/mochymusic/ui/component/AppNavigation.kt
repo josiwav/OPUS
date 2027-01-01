@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -386,6 +389,11 @@ internal fun RowScope.NavTab(
                         minFontSize = 10.sp,
                         maxFontSize = 11.sp,
                         stepSize = 0.5.sp,
+                    ),
+                    // Balance long localized words instead of leaving a single letter on line two.
+                    style = LocalTextStyle.current.copy(
+                        lineBreak = LineBreak.Heading,
+                        hyphens = Hyphens.Auto,
                     ),
                     lineHeight = 1.1.em,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
