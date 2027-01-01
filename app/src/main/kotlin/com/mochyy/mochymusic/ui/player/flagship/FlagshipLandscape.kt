@@ -288,6 +288,8 @@ internal fun FlagshipLandscape(
     val coverBlurAvailable = rememberCoverBlurAvailable()
     val useCoverFrost = look == CoverLook.FULL && !onTv && coverBlurAvailable
     val seamGlass = remember { GlassState() }
+    val videoGlass = immersiveVideo != null && com.mochyy.mochymusic.ui.component.LocalLiquidMode.current !=
+        com.mochyy.mochymusic.ui.component.MiniLens.Frost
 
     val handedToBar = animateFloatAsState(
         if (onTv && com.mochyy.mochymusic.ui.player.TvPlayerRemote.controlsShown) 1f else 0f,
@@ -389,7 +391,7 @@ internal fun FlagshipLandscape(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (useCoverFrost) Modifier.glassRoot(seamGlass, isActive = { sheetShowing }) else Modifier),
+                .then(if (useCoverFrost || videoGlass) Modifier.glassRoot(seamGlass, isActive = { sheetShowing }) else Modifier),
         ) {
             LandscapeBackdrop(
                 ambient = ambient,
@@ -656,7 +658,7 @@ internal fun FlagshipLandscape(
                                 translationY = -p * 18.dp.toPx()
                             },
                     ) {
-                        if (immersiveVideo != null) VideoSwitch(immersiveVideo, Modifier.align(Alignment.CenterHorizontally))
+                        if (immersiveVideo != null) VideoSwitch(immersiveVideo, Modifier.align(Alignment.CenterHorizontally), seamGlass)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()

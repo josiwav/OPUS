@@ -1,6 +1,19 @@
 package com.mochyy.mochymusic.ui.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material3.Icon
+import com.mochyy.mochymusic.ui.component.GlassState
+import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.component.LocalLiquidMode
+import com.mochyy.mochymusic.ui.component.LocalTopFadeEnabled
+import com.mochyy.mochymusic.ui.component.MiniLens
+import com.mochyy.mochymusic.ui.component.controlGlass
+import com.mochyy.mochymusic.ui.component.liquidGlassRim
+import com.mochyy.mochymusic.ui.component.glassContentColor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -22,16 +35,34 @@ internal class ImmersiveVideo(private val source: State<SongVideo>, val fail: ()
 }
 
 @Composable
-internal fun VideoSwitch(video: ImmersiveVideo, modifier: Modifier = Modifier) {
+internal fun VideoSwitch(
+    video: ImmersiveVideo,
+    modifier: Modifier = Modifier,
+    backdrop: GlassState? = LocalControlBackdrop.current,
+) {
+    val liquid = LocalLiquidMode.current != MiniLens.Frost
+    val blur = LocalTopFadeEnabled.current
+    val ink = if (liquid) glassContentColor() else Color.White
+    val finish = if (liquid) {
+        Modifier.controlGlass(
+            fallback = Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.surface.copy(alpha = .8f), CircleShape)
+                .liquidGlassRim(CircleShape),
+            state = backdrop,
+        )
+    } else {
+        Modifier.background(Color.Black.copy(alpha = if (blur) .42f else .54f), CircleShape)
+            .border(if (blur) .5.dp else 1.dp, Color.White.copy(alpha = if (blur) .34f else .22f), CircleShape)
+    }
     Box(modifier.heightIn(min = 48.dp).clip(CircleShape)
         .clickable(role = Role.Button) { video.enabled = !video.enabled },
         contentAlignment = Alignment.Center) {
-        Text(
-            stringResource(if (video.enabled) R.string.immersive_audio else R.string.immersive_video),
-            color = Color.White, fontSize = 13.sp,
-            modifier = Modifier.background(Color.Black.copy(alpha = .54f), CircleShape)
-                .padding(horizontal = 15.dp, vertical = 7.dp),
-        )
+        Row(finish.padding(horizontal = 15.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (video.enabled) Icons.Rounded.MusicNote else Icons.Rounded.Videocam,
+                contentDescription = null, tint = ink, modifier = Modifier.size(17.dp))
+            Text(stringResource(if (video.enabled) R.string.immersive_audio else R.string.immersive_video),
+                color = ink, fontSize = 13.sp)
+        }
     }
 }
 
