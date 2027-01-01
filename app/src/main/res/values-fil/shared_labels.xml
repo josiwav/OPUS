@@ -5,7 +5,7 @@
     <string name="account_import_select_none">Pumili ng wala</string>
     <string name="account_import_signin_again">Mag-sign in muli</string>
     <string name="account_import_signin_title">Mag-sign in sa %1$s</string>
-    <string name="account_import_stop">Huminto\nNapili ang</string>
+    <string name="account_import_stop">Huminto</string>
     <string name="account_import_try_again">Subukang muli</string>
     <string name="action_download">I-download</string>
     <string name="action_like">Gustuhin</string>
@@ -83,7 +83,7 @@
     <string name="import_progress_liked_songs_fallback">Mga nagustuhang kanta</string>
     <string name="import_progress_status_done">Tapos na</string>
     <string name="import_provider_tidal_desc">Aking Mga Track at iyong mga playlist</string>
-    <string name="import_sync_import_title">Import\nAng</string>
+    <string name="import_sync_import_title">Mag-import</string>
     <string name="import_sync_title">Pag-import at pag-sync</string>
     <string name="integrations">Mga integrasyon</string>
     <string name="item_kind_artist">Artist</string>
@@ -238,7 +238,7 @@
     <string name="storage_transfer_title">Lilipat ka sa bagong telepono? Dalhin ang lahat</string>
     <string name="suggestion_search_desc">Maghanap</string>
     <string name="suggestion_selected_desc">Napili</string>
-    <string name="transition_auto">Auto Crossfade\nAwtomatikong nag-crossfades ang</string>
+    <string name="transition_auto">Auto Crossfade</string>
     <string name="transition_selected">Napili</string>
     <string name="tv_cached">Nakacache</string>
     <string name="tv_cancel">Kanselahin</string>
@@ -271,4 +271,5 @@
         <item quantity="one">%d kanta</item>
         <item quantity="other">%d kanta</item>
     </plurals>
+    <string name="your_library">Aklatan</string>
 </resources>

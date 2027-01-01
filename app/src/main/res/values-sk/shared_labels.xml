@@ -157,11 +157,11 @@
     <string name="module_sign_in_again">Prihláste sa znova</string>
     <string name="module_sign_in_to">Prihláste sa do %1$s</string>
     <string name="module_store_close_search">Zatvoriť vyhľadávanie</string>
-    <string name="module_store_next">Ďalej\nĎalej</string>
+    <string name="module_store_next">Ďalej</string>
     <string name="module_store_previews">Náhľad</string>
     <string name="module_store_updated">Dátum aktualizácie</string>
     <string name="more_label">Ukázať viac</string>
-    <string name="next">Ďalej\nĎalej</string>
+    <string name="next">Ďalej</string>
     <string name="opus_audio_lab">Zvukové laboratórium</string>
     <string name="opus_eq_off">Ekvalizér vypnutý</string>
     <string name="opus_eq_on">Ekvalizér zapnutý</string>
@@ -235,7 +235,7 @@
     <string name="recent_searches_clear">Číry</string>
     <string name="remote_add_to_playlist">Pridať do playlistu</string>
     <string name="remote_like">Páči sa mi</string>
-    <string name="remote_next">Ďalej\nĎalej</string>
+    <string name="remote_next">Ďalej</string>
     <string name="remote_previous">Predchádzajúca</string>
     <string name="remote_settings_retry">Skúste to znova</string>
     <string name="repeat">Opakovať</string>
@@ -303,18 +303,18 @@
     <string name="update_back_desc">Späť</string>
     <string name="video_mode_lyrics">Text piesne</string>
     <string name="video_mode_queue">Fronta</string>
-    <string name="video_pick_next">Ďalej\nĎalej</string>
+    <string name="video_pick_next">Ďalej</string>
     <string name="video_quality_auto">Automaticky</string>
     <string name="web_quality_high">Vysoká</string>
     <string name="web_quality_low">Nízka</string>
     <string name="widget_music_player">Prehrávač hudby</string>
-    <string name="widget_np_next">Ďalej\nĎalej</string>
+    <string name="widget_np_next">Nasledujúca skladba</string>
     <string name="widget_np_previous">Predchádzajúca</string>
     <string name="widget_np_repeat">Opakovať</string>
     <string name="xmix_back">Zvukové laboratórium</string>
     <string name="xmix_length">Dĺžka</string>
     <string name="yt_login_signed_in_as">Prihlásený ako %1$s</string>
-    <string name="yt_sync_auto_sync_title">Sync pri spustení</string>
+    <string name="yt_sync_auto_sync_title">Synchronizovať knižnicu pri spustení</string>
     <string name="yt_sync_cancel">Zrušiť</string>
     <string name="yt_sync_new_playlists_title">Nové zoznamy skladieb prejdú na YouTube</string>
     <plurals name="tv_song_count">
@@ -323,4 +323,5 @@
         <item quantity="many">%d skladieb</item>
         <item quantity="other">%d skladieb</item>
     </plurals>
+    <string name="your_library">Vaša knižnica</string>
 </resources>

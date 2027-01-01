@@ -301,7 +301,7 @@
     <string name="web_quality_high">Înaltă</string>
     <string name="web_quality_low">Scăzută</string>
     <string name="webdav_connect">Conectează-te</string>
-    <string name="widget_np_previous">Anterioara</string>
+    <string name="widget_np_previous">Anterioară</string>
     <string name="widget_np_repeat">Repetă</string>
     <string name="xmix_back">Laborator audio</string>
     <string name="xmix_length">Lungime</string>
@@ -315,4 +315,5 @@
         <item quantity="few">%d melodii</item>
         <item quantity="other">%d de melodii</item>
     </plurals>
+    <string name="your_library">Biblioteca ta</string>
 </resources>

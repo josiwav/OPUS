@@ -31,7 +31,7 @@
     <string name="onb_import_local_desc">A OPUS 내보내기 또는 백업(.zip) 또는 재생 목록 .csv</string>
     <string name="onb_cloud_in_browser">브라우저에서 %1$s 로그인을 마친 후 여기로 돌아오세요.</string>
     <string name="onb_cloud_unavailable">이 빌드는 %1$s에 로그인할 수 없습니다.</string>
-    <string name="onb_not_a_backup">해당 파일은 Mochy 백업이나 재생 목록 .csv가 아닙니다.\n다른 플랫폼의</string>
+    <string name="onb_not_a_backup">해당 파일은 Mochy 백업이나 재생 목록 .csv가 아닙니다.</string>
     <string name="onb_import_music_subtitle">다른 플랫폼에서</string>
     <string name="onb_import_csv_title">.csv에서 가져오기</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Importify 또는 OPUS의 재생 목록 파일</string>

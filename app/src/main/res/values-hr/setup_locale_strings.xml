@@ -75,7 +75,7 @@
         <item quantity="one">Uvoz pjesme %d</item>
         <item quantity="other">Uvoz %d pjesama\nPostavljanje</item>
     </plurals>
-    <string name="onb_provider_setup_title">%1$s</string>
+    <string name="onb_provider_setup_title">Postavljanje usluge %1$s</string>
     <string name="onb_provider_setup_subtitle">Prijavit ćete se na svoj račun. Nikada ne vidimo vašu lozinku. Otvorit će se web stranica.</string>
     <string name="onb_sign_in_again">Prijavite se ponovo</string>
     <string name="onb_try_again">Pokušajte ponovno</string>
@@ -104,14 +104,14 @@
     <string name="onb_sync_bring_history_desc">Reprodukcije s vaših drugih uređaja pridružuju se povijesti OPUS</string>
     <string name="onb_profile_title">Kreirajmo tvoj profil!</string>
     <string name="onb_never_store">OPUS nikada neće pohraniti vaše podatke online!</string>
-    <string name="onb_username_prompt">koje je vaše korisničko ime?</string>
+    <string name="onb_username_prompt">Unesite nadimak</string>
     <string name="onb_username_hint">korisničko ime</string>
     <string name="onb_set_photo">Ovdje postavite profilnu sliku!</string>
     <string name="onb_profile_picture">Profilna slika</string>
     <string name="onb_add_profile_picture">Dodajte profilnu sliku</string>
     <string name="onb_card_profile_usr">PROFIL USR#%1$s</string>
-    <string name="onb_card_id_of">OSOBNA KARTA OD\nKARTICA</string>
-    <string name="onb_card_of_name">%1$s</string>
+    <string name="onb_card_id_of">OSOBNA KARTA OD</string>
+    <string name="onb_card_of_name">Kartica korisnika %1$s</string>
     <string name="onb_hello">Pozdrav!</string>
     <string name="onb_welcome_to_mochy">dobrodošli u OPUS!</string>
     <string name="onb_all_good">Možete krenuti</string>
@@ -150,10 +150,10 @@
     <string name="tutorial_title">Vodič</string>
     <string name="tutorial_subtitle">Osnove korištenja OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
-    <string name="tutorial_editor_label">uređivač playera</string>
-    <string name="tutorial_gesture_label">pokreti igrača</string>
-    <string name="tutorial_menu_label">izbornik igrača</string>
-    <string name="tutorial_sheet_label">listova</string>
+    <string name="tutorial_editor_label">uređivač reproduktora</string>
+    <string name="tutorial_gesture_label">geste u reproduktoru</string>
+    <string name="tutorial_menu_label">izbornik reproduktora</string>
+    <string name="tutorial_sheet_label">donje ploče</string>
     <string name="tutorial_hold_cover">Držite poklopac playera</string>
     <string name="tutorial_hold_done">To otvara uređivač. Odaberite stil, pomaknite stvari, učinite ih svojima.</string>
     <string name="tutorial_swipe_cover">Povucite poklopac lijevo ili desno</string>

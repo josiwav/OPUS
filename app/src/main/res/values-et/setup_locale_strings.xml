@@ -151,7 +151,7 @@
     <string name="tutorial_editor_label">mängija redaktor</string>
     <string name="tutorial_gesture_label">mängija žestid</string>
     <string name="tutorial_menu_label">mängija menüü</string>
-    <string name="tutorial_sheet_label">lehed</string>
+    <string name="tutorial_sheet_label">alumised paneelid</string>
     <string name="tutorial_hold_cover">Hoidke pleieri katet</string>
     <string name="tutorial_hold_done">See avab redaktori. Valige stiil, liigutage asju ja muutke see enda omaks.</string>
     <string name="tutorial_swipe_cover">Pühkige katet vasakule või paremale</string>

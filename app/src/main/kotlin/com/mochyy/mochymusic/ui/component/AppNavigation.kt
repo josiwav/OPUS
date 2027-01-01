@@ -383,7 +383,8 @@ internal fun RowScope.NavTab(
                     },
                     fontSize = 11.sp,
                     lineHeight = 13.sp,
-                    maxLines = 1,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

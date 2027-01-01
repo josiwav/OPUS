@@ -322,9 +322,10 @@
     <string name="yt_login_signed_in_as">%1$s ആയി സൈൻ ഇൻ ചെയ്‌തു</string>
     <string name="yt_sync_auto_sync_title">സമന്വയ ലൈബ്രറി സമാരംഭിച്ചു</string>
     <string name="yt_sync_cancel">റദ്ദാക്കുക</string>
-    <string name="yt_sync_new_playlists_title">പുതിയ പ്ലേലിസ്റ്റുകൾ YouTube-ലേക്ക് പോകുന്നു\nനിങ്ങൾ ഇവിടെ നിർമ്മിക്കുന്ന</string>
+    <string name="yt_sync_new_playlists_title">പുതിയ പ്ലേലിസ്റ്റുകൾ YouTube-ലേക്ക് പോകുന്നു</string>
     <plurals name="tv_song_count">
         <item quantity="one">%d പാട്ട്</item>
         <item quantity="other">%d പാട്ടുകൾ</item>
     </plurals>
+    <string name="your_library">ലൈബ്രറി</string>
 </resources>

@@ -309,7 +309,7 @@
     <string name="web_quality_high">Высокая</string>
     <string name="web_quality_low">Нізкая</string>
     <string name="widget_music_player">Музычны прайгравальнік</string>
-    <string name="widget_np_next">Далей</string>
+    <string name="widget_np_next">Наступны трэк</string>
     <string name="widget_np_previous">Папярэдні трэк</string>
     <string name="widget_np_repeat">Паўтарыць</string>
     <string name="xmix_back">Аўдыялабараторыя</string>
@@ -324,4 +324,5 @@
         <item quantity="many">%d песен</item>
         <item quantity="other">%d песен</item>
     </plurals>
+    <string name="your_library">Ваша бібліятэка</string>
 </resources>

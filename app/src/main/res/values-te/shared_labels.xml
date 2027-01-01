@@ -316,9 +316,10 @@
     <string name="yt_login_signed_in_as">%1$sగా సైన్ ఇన్ చేసారు</string>
     <string name="yt_sync_auto_sync_title">సమకాలీకరణ లైబ్రరీ ప్రారంభించబడింది</string>
     <string name="yt_sync_cancel">రద్దు చేయి</string>
-    <string name="yt_sync_new_playlists_title">కొత్త ప్లేజాబితాలు YouTubeకి వెళ్తాయి\nమీరు ఇక్కడ రూపొందించే</string>
+    <string name="yt_sync_new_playlists_title">కొత్త ప్లేజాబితాలు YouTubeకి వెళ్తాయి</string>
     <plurals name="tv_song_count">
         <item quantity="one">%d పాట</item>
         <item quantity="other">%dపాటలు</item>
     </plurals>
+    <string name="your_library">లైబ్రరీ</string>
 </resources>

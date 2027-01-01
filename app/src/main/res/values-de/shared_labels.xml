@@ -292,7 +292,7 @@
     <string name="web_quality_high">Hoch</string>
     <string name="web_quality_low">Niedrig</string>
     <string name="webdav_connect">Verbinden</string>
-    <string name="widget_np_next">Weiter</string>
+    <string name="widget_np_next">Nächster Titel</string>
     <string name="widget_np_previous">Vorherige</string>
     <string name="widget_np_repeat">Wiederholen</string>
     <string name="xmix_back">Audiolabor</string>
@@ -306,4 +306,5 @@
         <item quantity="one">%d Song</item>
         <item quantity="other">%d Songs</item>
     </plurals>
+    <string name="your_library">Mediathek</string>
 </resources>

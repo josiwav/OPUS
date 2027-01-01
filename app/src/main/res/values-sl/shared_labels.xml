@@ -292,4 +292,5 @@
         <item quantity="few">%d skladbe</item>
         <item quantity="two">%d skladbi</item>
     </plurals>
+    <string name="your_library">Vaša knjižnica</string>
 </resources>

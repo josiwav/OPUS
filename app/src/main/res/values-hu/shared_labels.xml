@@ -326,4 +326,5 @@
         <item quantity="one">%d dal</item>
         <item quantity="other">%d dal</item>
     </plurals>
+    <string name="your_library">Gyűjtemény</string>
 </resources>

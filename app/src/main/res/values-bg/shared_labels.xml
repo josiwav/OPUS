@@ -337,4 +337,5 @@
         <item quantity="one">%d песен</item>
         <item quantity="other">%d песни</item>
     </plurals>
+    <string name="your_library">Вашата библиотека</string>
 </resources>

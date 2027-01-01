@@ -4,7 +4,7 @@
     <string name="account_import_select_none">Επιλέξτε κανένα</string>
     <string name="account_import_signin_again">Συνδεθείτε ξανά</string>
     <string name="account_import_signin_title">Συνδεθείτε στο %1$s</string>
-    <string name="account_import_stop">Στάση\nΕπιλέχθηκε το</string>
+    <string name="account_import_stop">Στάση</string>
     <string name="account_import_try_again">Δοκιμάστε ξανά</string>
     <string name="album_other_versions">Άλλες εκδόσεις</string>
     <string name="app_icon_default">Προεπιλογή</string>
@@ -41,7 +41,7 @@
     <string name="car_tab_home">Αρχική</string>
     <string name="car_tab_library">Βιβλιοθήκη</string>
     <string name="cd_back">Πίσω</string>
-    <string name="clear">Καθαρή</string>
+    <string name="clear">Εκκαθάριση</string>
     <string name="continue_action">Συνέχεια</string>
     <string name="copied_to_clipboard">Αντιγράφηκε στο πρόχειρο</string>
     <string name="crossmix_length_title">Μήκος</string>
@@ -62,7 +62,7 @@
     <string name="eight_d_room_small">Μικρό</string>
     <string name="eqx_back">Εργαστήριο ήχου</string>
     <string name="eqx_by_source">από %1$s</string>
-    <string name="eqx_clear">Καθαρή</string>
+    <string name="eqx_clear">Εκκαθάριση</string>
     <string name="eqx_preset_loudness">Ηχηρότητα</string>
     <string name="eqx_reset">Επαναφορά</string>
     <string name="eqx_save">Αποθήκευση</string>
@@ -97,7 +97,7 @@
     <string name="import_progress_title_resync">Επανασυγχρονισμός</string>
     <string name="import_provider_tidal_desc">Τα κομμάτια μου και οι λίστες αναπαραγωγής σας</string>
     <string name="import_sync_backup_title">Αντίγραφο ασφαλείας</string>
-    <string name="import_sync_import_title">Εισαγωγή\nΤο</string>
+    <string name="import_sync_import_title">Εισαγωγή</string>
     <string name="import_sync_sync_title">Συγχρονισμός</string>
     <string name="import_sync_title">Εισαγωγή και συγχρονισμός</string>
     <string name="integration_backup_name">Αντίγραφο ασφαλείας</string>
@@ -206,7 +206,7 @@
     <string name="profiles_or">ή</string>
     <string name="profiles_save">Αποθήκευση</string>
     <string name="profiles_username">Όνομα χρήστη</string>
-    <string name="proxy_login_clear">Καθαρή</string>
+    <string name="proxy_login_clear">Εκκαθάριση</string>
     <string name="proxy_status_off">Ανενεργό</string>
     <string name="ps_action_add_to_playlist">Προσθήκη σε λίστα</string>
     <string name="ps_action_download">Λήψη</string>
@@ -238,7 +238,7 @@
     <string name="rc_stats_selected">Επιλεγμένο</string>
     <string name="rc_stats_title">Στατιστικά</string>
     <string name="recent_search_artist">Καλλιτέχνης</string>
-    <string name="recent_searches_clear">Καθαρή</string>
+    <string name="recent_searches_clear">Εκκαθάριση</string>
     <string name="remote_add_to_playlist">Προσθήκη σε λίστα</string>
     <string name="remote_next">Επόμενο</string>
     <string name="remote_previous">Προηγούμενο</string>
@@ -284,8 +284,8 @@
     <string name="start_an_radio">Ραδιόφωνο</string>
     <string name="storage_cache_off">Ανενεργό</string>
     <string name="storage_cache_unlimited">Απεριόριστα</string>
-    <string name="storage_clear_animated_covers_action">Καθαρή</string>
-    <string name="storage_clear_canvas_gifs_action">Καθαρή</string>
+    <string name="storage_clear_animated_covers_action">Εκκαθάριση</string>
+    <string name="storage_clear_canvas_gifs_action">Εκκαθάριση</string>
     <string name="storage_export_layout_albums">Άλμπουμ</string>
     <string name="storage_export_lyrics">Στίχοι</string>
     <string name="storage_legend_cache">Κρυφή μνήμη</string>
@@ -328,4 +328,5 @@
         <item quantity="one">%d τραγούδι</item>
         <item quantity="other">%d τραγούδια</item>
     </plurals>
+    <string name="your_library">Η βιβλιοθήκη σου</string>
 </resources>

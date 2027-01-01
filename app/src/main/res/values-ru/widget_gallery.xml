@@ -22,5 +22,5 @@
     <string name="studio_empty_queue">Очередь пуста</string>
     <string name="rc_new_paused">На паузе</string>
     <string name="profile_period_total">Всего</string>
-    <string name="widget_np_next">Далее</string>
+    <string name="widget_np_next">Следующая композиция</string>
 </resources>

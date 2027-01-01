@@ -32,8 +32,8 @@
     <string name="onb_import_backup_title">Importálás biztonsági másolatból</string>
     <string name="onb_import_backup_desc">, ha véletlenül van Mochy biztonsági másolata</string>
     <string name="onb_all_set">Minden kész!</string>
-    <string name="onb_bringing_over">Hozza át zenéjét\nAz</string>
-    <string name="onb_restart_once">A OPUS egyszer újraindul a befejezéshez. Egy pillanat múlva találkozunk!</string>
+    <string name="onb_bringing_over">Hozza át zenéjét</string>
+    <string name="onb_restart_once">Az OPUS egyszer újraindul a befejezéshez. Egy pillanat!</string>
     <string name="onb_restore_counts">%1$s, %2$s és %3$s a régi alkalmazásból.</string>
     <string name="onb_reading_export">Az exportálás olvasása…</string>
     <string name="onb_restarting">Újraindítás…</string>
@@ -88,8 +88,8 @@
     <string name="onb_select_none">Válasszon egyet sem</string>
     <string name="onb_select_all">Az összes kijelölése</string>
     <string name="onb_nothing_in_account">Ebben a fiókban még nincs semmi.</string>
-    <string name="onb_sync_title">Szinkronban is marad?\nAz</string>
-    <string name="onb_sync_subtitle">A YouTube Music lépést tud tartani a OPUS-vel: lejátszási listáid, kedveléseid és előzményeid mindkét irányban.</string>
+    <string name="onb_sync_title">Szinkronban is marad?</string>
+    <string name="onb_sync_subtitle">A YouTube Music és az OPUS mindkét irányban szinkronizálhatja a lejátszási listákat, kedveléseket és előzményeket.</string>
     <string name="onb_import_and_sync">Importálás és szinkronizálás</string>
     <string name="onb_just_import">Csak importáljon</string>
     <string name="onb_sync_launch_title">Sync könyvtár indításkor</string>
@@ -98,10 +98,10 @@
     <string name="onb_sync_new_playlists_desc">Az itt készített lejátszási listák a YouTube-n is létrejönnek</string>
     <string name="onb_sync_push_plays_title">Push lejátszás a YouTube előzményeihez</string>
     <string name="onb_sync_push_plays_desc">Amit itt játszol, az megjelenik a YouTube előzményeiben</string>
-    <string name="onb_sync_bring_history_title">Hozd ide a YouTube történetét\nAz</string>
-    <string name="onb_sync_bring_history_desc">A többi eszközről származó lejátszások csatlakoznak a OPUS történetéhez</string>
-    <string name="onb_profile_title">Hozd létre a profilodat!\nAz</string>
-    <string name="onb_never_store">OPUS soha nem tárolja az Ön adatait online!</string>
+    <string name="onb_sync_bring_history_title">Hozd ide a YouTube történetét</string>
+    <string name="onb_sync_bring_history_desc">A más eszközökön hallgatott számok is bekerülnek az OPUS előzményeibe</string>
+    <string name="onb_profile_title">Hozd létre a profilodat!</string>
+    <string name="onb_never_store">Az OPUS soha nem tárolja az adataidat az interneten!</string>
     <string name="onb_username_prompt">mi a felhasználóneved?</string>
     <string name="onb_username_hint">felhasználónév</string>
     <string name="onb_set_photo">Állíts be profilképet itt!</string>
@@ -118,8 +118,8 @@
     <string name="onb_disable_blur">Az elmosódás letiltása</string>
     <string name="onb_measured">Mérve: %1$s</string>
     <string name="onb_continue">folytatás</string>
-    <string name="onb_no_continue">nem, folytassa\nAz</string>
-    <string name="onb_blur_needs_android_12">Blur funkcióhoz Android 12 szükséges</string>
+    <string name="onb_no_continue">nem, folytassa</string>
+    <string name="onb_blur_needs_android_12">Az elmosáshoz Android 12 szükséges</string>
     <string name="onb_blur_slow_frames">%1$d%% lassú képkockák %2$d Hz-en</string>
     <string name="onb_blur_low_memory">%1$s · kevés memóriával rendelkező készülék</string>
     <string name="onb_last_one">Utolsó</string>

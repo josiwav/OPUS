@@ -87,7 +87,7 @@
     <string name="import_progress_title_resync">Resynchronisation</string>
     <string name="import_provider_tidal_desc">Mes morceaux et vos listes de lecture</string>
     <string name="import_sync_backup_title">Sauvegarde</string>
-    <string name="import_sync_import_title">Importation</string>
+    <string name="import_sync_import_title">Importer</string>
     <string name="import_sync_sync_title">Synchronisation</string>
     <string name="import_sync_title">Importer et synchroniser</string>
     <string name="integration_backup_name">Sauvegarde</string>
@@ -189,7 +189,7 @@
     <string name="profile_capsule_update">Mise à jour</string>
     <string name="profile_done">Terminé</string>
     <string name="profile_greeting_welcome_back">Bienvenue à nouveau</string>
-    <string name="profile_picture_add_cd">Ajouter une photo de profil\nPROFIL</string>
+    <string name="profile_picture_add_cd">Ajouter une photo de profil</string>
     <string name="profile_picture_cd">Photo de profil</string>
     <string name="profile_settings_title">Paramètres</string>
     <string name="profile_username_label">nom d’utilisateur</string>
@@ -312,7 +312,7 @@
     <string name="xmix_back">Labo audio</string>
     <string name="xmix_length">Durée</string>
     <string name="yt_login_signed_in_as">Connecté sous le nom %1$s</string>
-    <string name="yt_sync_auto_sync_title">au lancement</string>
+    <string name="yt_sync_auto_sync_title">Synchroniser la bibliothèque au démarrage</string>
     <string name="yt_sync_cancel">Annuler</string>
     <string name="yt_sync_new_playlists_title">Les nouvelles listes de lecture vont à YouTube</string>
     <string name="yt_sync_undo_phone">Ce téléphone</string>
@@ -320,4 +320,5 @@
         <item quantity="one">%d titre</item>
         <item quantity="other">%d titres</item>
     </plurals>
+    <string name="your_library">Votre bibliothèque</string>
 </resources>

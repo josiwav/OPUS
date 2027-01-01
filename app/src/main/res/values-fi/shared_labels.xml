@@ -331,4 +331,5 @@
         <item quantity="one">%d kappale</item>
         <item quantity="other">%d kappaletta</item>
     </plurals>
+    <string name="your_library">Kirjasto</string>
 </resources>

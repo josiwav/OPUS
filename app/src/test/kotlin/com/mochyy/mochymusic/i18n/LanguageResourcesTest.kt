@@ -47,7 +47,7 @@ class LanguageResourcesTest {
     @Test fun sharedActionsAndWidgetGalleryAreAvailableInEverySelectableLanguage() {
         val required = setOf(
             "play", "pause", "next", "previous", "repeat", "shuffle", "lyrics", "queue", "album_art",
-            "search", "settings", "songs", "artists", "playlists", "albums", "done", "cancel", "history",
+            "home", "your_library", "opus_vintage_mode", "search", "settings", "songs", "artists", "playlists", "albums", "done", "cancel", "history",
             "action_like", "action_remove_like", "play_next", "add_to_queue", "share", "add_to_playlist",
             "settings_playback_category", "settings_customisation_category", "settings_audio_lab_category",
             "settings_now_playing", "settings_app_behaviour", "settings_clear_search", "signal_unknown",
@@ -94,6 +94,10 @@ class LanguageResourcesTest {
                 for ((quantity, value) in target) {
                     val original = source[quantity] ?: source.getValue("other")
                     if (original.isNotBlank() && value.isBlank()) problems.add("$id [$quantity] empty")
+                    if ((key.startsWith("onb_") || key.startsWith("tutorial_") ||
+                            key in setOf("pause", "next", "app_language", "widget_np_next", "search_in_playlist")) &&
+                        "\\n" !in original && "\\n" in value
+                    ) problems.add("$id unexpected extra line")
                     // A fixed count may be implicit in the noun (e.g. the Arabic dual).
                     // English also spells out "1 minute" where other locales use %d.
                     val expected = arguments(original)

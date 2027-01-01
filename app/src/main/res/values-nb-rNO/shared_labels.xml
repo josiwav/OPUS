@@ -303,4 +303,5 @@
         <item quantity="one">%d sang</item>
         <item quantity="other">%d sanger</item>
     </plurals>
+    <string name="your_library">Bibliotek</string>
 </resources>

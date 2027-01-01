@@ -152,7 +152,7 @@
     <string name="tutorial_editor_label">soitineditori</string>
     <string name="tutorial_gesture_label">soittimen eleet</string>
     <string name="tutorial_menu_label">soitinvalikko</string>
-    <string name="tutorial_sheet_label">arkkia</string>
+    <string name="tutorial_sheet_label">alapaneelit</string>
     <string name="tutorial_hold_cover">Pidä kiinni soittimen kannesta</string>
     <string name="tutorial_hold_done">Tämä avaa editorin. Valitse tyyli, siirrä asioita ja tee siitä omasi.</string>
     <string name="tutorial_swipe_cover">Pyyhkäise kantta vasemmalle tai oikealle</string>

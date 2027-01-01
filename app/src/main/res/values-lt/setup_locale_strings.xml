@@ -10,14 +10,14 @@
     <string name="pause">Pauzė</string>
     <string name="add_to_an_playlist">Pridėti</string>
     <string name="system_default">Sistemos numatytasis nustatymas</string>
-    <string name="onb_next">Kitas\nKitas</string>
+    <string name="onb_next">Kitas</string>
     <string name="onb_next_lower">toliau</string>
     <string name="onb_done">Atlikta</string>
     <string name="onb_close">Uždaryti</string>
     <string name="onb_go_back">po velnių, grįžk atgal</string>
     <string name="onb_yes">Taip!</string>
     <string name="onb_skip">Praleisti</string>
-    <string name="onb_stop">Stop\nPasirinktas</string>
+    <string name="onb_stop">Stop</string>
     <string name="onb_selected">Pasirinkta</string>
     <string name="onb_welcome_title">Sveiki atvykę į\nOpus!</string>
     <string name="onb_welcome_subtitle">Būdas klausytis ir turėti savo\nmuzika, kitaip.</string>
@@ -152,7 +152,7 @@
     <string name="tutorial_editor_label">grotuvo redaktorius</string>
     <string name="tutorial_gesture_label">grotuvo gestai</string>
     <string name="tutorial_menu_label">grotuvo meniu</string>
-    <string name="tutorial_sheet_label">lakštai</string>
+    <string name="tutorial_sheet_label">apatiniai skydeliai</string>
     <string name="tutorial_hold_cover">Laikykite grotuvo dangtelį</string>
     <string name="tutorial_hold_done">Tai atidaro redaktorių. Pasirinkite stilių, perkelkite daiktus ir paverskite jį savo.</string>
     <string name="tutorial_swipe_cover">Braukite dangtelį kairėn arba dešinėn</string>

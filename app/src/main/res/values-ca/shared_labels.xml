@@ -332,4 +332,5 @@
         <item quantity="many">%d de cançons</item>
         <item quantity="other">%d cançons</item>
     </plurals>
+    <string name="your_library">La teva biblioteca</string>
 </resources>

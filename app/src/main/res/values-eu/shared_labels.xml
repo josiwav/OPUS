@@ -274,4 +274,5 @@
     <plurals name="tv_song_count">
         <item quantity="other">%d abesti</item>
     </plurals>
+    <string name="your_library">Liburutegia</string>
 </resources>

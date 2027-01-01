@@ -209,7 +209,7 @@
     <string name="profile_capsule_update">Pembaruan</string>
     <string name="profile_done">Selesai</string>
     <string name="profile_greeting_welcome_back">Selamat datang kembali</string>
-    <string name="profile_picture_add_cd">Tambahkan gambar profil\nPROFIL</string>
+    <string name="profile_picture_add_cd">Tambahkan gambar profil</string>
     <string name="profile_picture_cd">Foto profil</string>
     <string name="profile_settings_title">Pengaturan</string>
     <string name="profile_username_label">nama pengguna</string>
@@ -331,7 +331,7 @@
     <string name="xmix_back">Lab audio</string>
     <string name="xmix_length">Durasi</string>
     <string name="yt_login_signed_in_as">Masuk sebagai %1$s</string>
-    <string name="yt_sync_auto_sync_title">saat diluncurkan</string>
+    <string name="yt_sync_auto_sync_title">Sinkronkan koleksi saat aplikasi dibuka</string>
     <string name="yt_sync_cancel">Batal</string>
     <string name="yt_sync_dialog_upload_create">Buat</string>
     <string name="yt_sync_new_playlists_title">Daftar putar baru masuk ke YouTube</string>

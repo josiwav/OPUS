@@ -328,7 +328,7 @@
     <string name="xmix_back">Zvuková laboratoř</string>
     <string name="xmix_length">Délka</string>
     <string name="yt_login_signed_in_as">Přihlášeno jako %1$s</string>
-    <string name="yt_sync_auto_sync_title">Sync při spuštění</string>
+    <string name="yt_sync_auto_sync_title">Synchronizovat knihovnu při spuštění</string>
     <string name="yt_sync_cancel">Zrušit</string>
     <string name="yt_sync_dialog_upload_create">Vytvořit</string>
     <string name="yt_sync_new_playlists_title">Nové seznamy skladeb přejdou na YouTube</string>
@@ -337,4 +337,5 @@
         <item quantity="few">%d skladby</item>
         <item quantity="other">%d skladeb</item>
     </plurals>
+    <string name="your_library">Vaše knihovna</string>
 </resources>

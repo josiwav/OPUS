@@ -16,7 +16,7 @@
     <string name="onb_go_back">κόλαση, πήγαινε πίσω</string>
     <string name="onb_yes">Ναι!</string>
     <string name="onb_skip">Παράλειψη</string>
-    <string name="onb_stop">Στάση\nΕπιλέχθηκε το</string>
+    <string name="onb_stop">Στάση</string>
     <string name="onb_selected">Επιλεγμένο</string>
     <string name="onb_welcome_title">Καλώς ορίσατε\nOpus!</string>
     <string name="onb_welcome_subtitle">Ένας τρόπος να ακούσετε και να κατέχετε το δικό σας\nμουσική, διαφορετικά.</string>
@@ -27,7 +27,7 @@
     <string name="onb_import_mode_subtitle">τι θέλετε;</string>
     <string name="onb_import_previous_title">Εισαγωγή προηγούμενων δεδομένων</string>
     <string name="onb_import_previous_desc">το .zip που εξαγάγατε από την παλιά σας εφαρμογή, με τη βιβλιοθήκη, το ιστορικό, τις λήψεις και τις ρυθμίσεις σας</string>
-    <string name="onb_import">Εισαγωγή\nΤο</string>
+    <string name="onb_import">Εισαγωγή</string>
     <string name="onb_import_desc">εισάγει μουσική, λίστες αναπαραγωγής και άλμπουμ από υποστηριζόμενους παρόχους όπως Apple Music, Spotify, Tidal και YouTube Music</string>
     <string name="onb_import_backup_title">Εισαγωγή από αντίγραφο ασφαλείας</string>
     <string name="onb_import_backup_desc">εάν έχετε κατά τύχη αντίγραφο ασφαλείας Mochy</string>
@@ -51,8 +51,8 @@
         <item quantity="other">%1$,d παίζει</item>
     </plurals>
     <string name="onb_select_provider">Επιλέξτε πάροχο</string>
-    <string name="onb_provider_spotify_desc">Τραγούδια και λίστες αναπαραγωγής που άρεσαν\nΛίστες αναπαραγωγής της βιβλιοθήκης</string>
-    <string name="onb_provider_apple_desc">και Αγαπημένα τραγούδια</string>
+    <string name="onb_provider_spotify_desc">Τραγούδια και λίστες αναπαραγωγής που άρεσαν</string>
+    <string name="onb_provider_apple_desc">Λίστες αναπαραγωγής της βιβλιοθήκης και αγαπημένα τραγούδια</string>
     <string name="onb_provider_youtube_desc">Μου άρεσε μουσική και λίστες αναπαραγωγής · υποστηρίζει επίσης συγχρονισμό</string>
     <string name="onb_provider_tidal_desc">Τα κομμάτια μου και οι λίστες αναπαραγωγής σας</string>
     <string name="onb_or">ή</string>
@@ -60,9 +60,9 @@
     <string name="onb_import_from_link_desc">Spotify, Apple Music, YouTube, Deezer ή SoundCloud. Δεν απαιτείται σύνδεση.</string>
     <string name="onb_link_title">Επικολλήστε έναν σύνδεσμο</string>
     <string name="onb_link_subtitle">Οποιαδήποτε δημόσια λίστα αναπαραγωγής ή άλμπουμ από Spotify, Apple Music, YouTube Music, Deezer ή SoundCloud.</string>
-    <string name="onb_link_hint">Λίστα αναπαραγωγής ή σύνδεσμος άλμπουμ\nΕπικόλληση</string>
+    <string name="onb_link_hint">Λίστα αναπαραγωγής ή σύνδεσμος άλμπουμ</string>
     <string name="onb_link_paste">Επικόλληση</string>
-    <string name="onb_link_clear">Καθαρή</string>
+    <string name="onb_link_clear">Εκκαθάριση</string>
     <string name="onb_link_read">Διαβάστε τη λίστα αναπαραγωγής</string>
     <string name="onb_link_reading">Ανάγνωση…</string>
     <string name="onb_link_reading_body">Ανάγνωση της λίστας αναπαραγωγής…</string>
@@ -73,7 +73,7 @@
         <item quantity="one">Εισαγωγή τραγουδιού %d</item>
         <item quantity="other">Εισαγωγή τραγουδιών %d\nΡύθμιση</item>
     </plurals>
-    <string name="onb_provider_setup_title">%1$s</string>
+    <string name="onb_provider_setup_title">Ρύθμιση του %1$s</string>
     <string name="onb_provider_setup_subtitle">Θα συνδεθείτε στο λογαριασμό σας. Δεν βλέπουμε ποτέ τον κωδικό πρόσβασής σας. Θα ανοίξει μια ιστοσελίδα.</string>
     <string name="onb_sign_in_again">Συνδεθείτε ξανά</string>
     <string name="onb_try_again">Δοκιμάστε ξανά</string>
@@ -102,14 +102,14 @@
     <string name="onb_sync_bring_history_desc">Παίζει από τις άλλες συσκευές σας στο ιστορικό του OPUS</string>
     <string name="onb_profile_title">Ας δημιουργήσουμε το προφίλ σας!</string>
     <string name="onb_never_store">Το OPUS δεν θα αποθηκεύσει ποτέ τα δεδομένα σας online!</string>
-    <string name="onb_username_prompt">ποιο είναι το όνομα χρήστη σας;\nΌνομα χρήστη</string>
+    <string name="onb_username_prompt">Γράψε το ψευδώνυμό σου</string>
     <string name="onb_username_hint">όνομα χρήστη</string>
     <string name="onb_set_photo">Ορίστε μια φωτογραφία προφίλ εδώ!</string>
     <string name="onb_profile_picture">Εικόνα προφίλ</string>
     <string name="onb_add_profile_picture">Προσθέστε μια φωτογραφία προφίλ</string>
     <string name="onb_card_profile_usr">ΠΡΟΦΙΛ USR#%1$s</string>
-    <string name="onb_card_id_of">ΤΑΥΤΟΤΗΤΑ ΤΗΣ\nΚΑΡΤΑ</string>
-    <string name="onb_card_of_name">%1$s</string>
+    <string name="onb_card_id_of">ΤΑΥΤΟΤΗΤΑ ΤΗΣ</string>
+    <string name="onb_card_of_name">Κάρτα χρήστη %1$s</string>
     <string name="onb_hello">Γεια σας!</string>
     <string name="onb_welcome_to_mochy">καλώς ήρθατε στο OPUS!</string>
     <string name="onb_all_good">Είστε έτοιμοι</string>
@@ -118,14 +118,14 @@
     <string name="onb_disable_blur">Απενεργοποίηση θαμπώματος</string>
     <string name="onb_measured">Μετρήθηκε: %1$s</string>
     <string name="onb_continue">συνέχεια</string>
-    <string name="onb_no_continue">όχι, συνεχίστε\nΤο</string>
-    <string name="onb_blur_needs_android_12">Blur χρειάζεται Android 12</string>
+    <string name="onb_no_continue">όχι, συνεχίστε</string>
+    <string name="onb_blur_needs_android_12">Το θάμπωμα απαιτεί Android 12</string>
     <string name="onb_blur_slow_frames">%1$d%% αργά καρέ σε %2$d Hz</string>
     <string name="onb_blur_low_memory">%1$s · συσκευή χαμηλής μνήμης</string>
     <string name="onb_last_one">Τελευταίο</string>
     <string name="onb_last_one_subtitle">Απενεργοποιήστε οτιδήποτε δεν σας αρέσει</string>
     <string name="onb_auto_crossfade_title">Auto Crossfade</string>
-    <string name="onb_auto_crossfade_desc">Αυτόματη διασταύρωση, αναλύοντας τον τόνο, το ρυθμό και πολλά άλλα για να επιλέξετε την τέλεια στιγμή\nΦίλτρο καλλιτέχνη</string>
+    <string name="onb_auto_crossfade_desc">Αυτόματη διασταύρωση, αναλύοντας τον τόνο, το ρυθμό και πολλά άλλα για να επιλέξετε την τέλεια στιγμή</string>
     <string name="onb_ai_filter_title">Φίλτρο καλλιτεχνών AI</string>
     <string name="onb_ai_filter_desc">Η απενεργοποίηση αυτού μπορεί να σας δώσει προτάσεις τεχνητής νοημοσύνης</string>
     <string name="onb_continue_button">Συνέχεια</string>
@@ -144,13 +144,13 @@
     <string name="onb_not_a_backup">Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας Mochy ή λίστα αναπαραγωγής .csv.</string>
     <string name="onb_import_music_subtitle">από άλλες πλατφόρμες</string>
     <string name="onb_import_csv_title">Εισαγωγή από .csv</string>
-    <string name="onb_import_csv_desc">Ένα αρχείο λίστας αναπαραγωγής από το TuneMyMusic, το Exportify ή το OPUS\nΕκμάθηση</string>
+    <string name="onb_import_csv_desc">Ένα αρχείο λίστας αναπαραγωγής από το TuneMyMusic, το Exportify ή το OPUS</string>
     <string name="tutorial_title">Οδηγός</string>
     <string name="tutorial_subtitle">Τα βασικά της χρήσης του OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
-    <string name="tutorial_editor_label">πρόγραμμα αναπαραγωγής\nΧειρονομίες παίκτη</string>
-    <string name="tutorial_gesture_label">Μενού αναπαραγωγής</string>
-    <string name="tutorial_menu_label">Φύλλα</string>
+    <string name="tutorial_editor_label">επεξεργαστής αναπαραγωγής</string>
+    <string name="tutorial_gesture_label">χειρονομίες αναπαραγωγής</string>
+    <string name="tutorial_menu_label">μενού αναπαραγωγής</string>
     <string name="tutorial_sheet_label">κάτω πλαίσια</string>
     <string name="tutorial_hold_cover">Κρατήστε το κάλυμμα της συσκευής αναπαραγωγής</string>
     <string name="tutorial_hold_done">Αυτό ανοίγει το πρόγραμμα επεξεργασίας. Διαλέξτε ένα στυλ, μετακινήστε τα πράγματα, κάντε το δικό σας.</string>

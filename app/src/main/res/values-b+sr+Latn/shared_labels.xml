@@ -328,4 +328,5 @@
         <item quantity="few">%d pesme</item>
         <item quantity="other">%d pesama</item>
     </plurals>
+    <string name="your_library">Biblioteka</string>
 </resources>

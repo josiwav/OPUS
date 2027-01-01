@@ -29,7 +29,7 @@
     <string name="onb_import_backup_desc">万が一 Mochy のバックアップをお持ちの場合</string>
     <string name="onb_all_set">すべて準備完了!</string>
     <string name="onb_bringing_over">あなたの音楽を届ける</string>
-    <string name="onb_restart_once">OPUS は一度再起動して終了します。それではまたお会いしましょう！\n古いアプリの</string>
+    <string name="onb_restart_once">OPUS は一度再起動して終了します。それではまたお会いしましょう！</string>
     <string name="onb_restore_counts">%1$s、%2$s、および %3$s。</string>
     <string name="onb_reading_export">エクスポートを読み込み中…</string>
     <string name="onb_restarting">再起動中…</string>
@@ -131,7 +131,7 @@
     <string name="onb_import_local_desc">OPUS エクスポートまたはバックアップ (.zip)、またはプレイリスト .csv</string>
     <string name="onb_cloud_in_browser">ブラウザで %1$s へのサインインを完了してから、ここに戻ってください。</string>
     <string name="onb_cloud_unavailable">このビルドは %1$s にサインインできません。</string>
-    <string name="onb_not_a_backup">そのファイルは Mochy バックアップまたはプレイリスト .csv ではありません。\n他のプラットフォームからの</string>
+    <string name="onb_not_a_backup">そのファイルは Mochy バックアップまたはプレイリスト .csv ではありません。</string>
     <string name="onb_import_music_subtitle">他のサービスから</string>
     <string name="onb_import_csv_title">.csv からインポート</string>
     <string name="onb_import_csv_desc">TuneMyMusic、Exportify、または OPUS のプレイリスト ファイル</string>

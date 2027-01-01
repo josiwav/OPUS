@@ -273,4 +273,5 @@
     <plurals name="tv_song_count">
         <item quantity="other">%d sante</item>
     </plurals>
+    <string name="your_library">Ou bibliotek</string>
 </resources>

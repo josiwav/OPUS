@@ -267,4 +267,5 @@
     <plurals name="tv_song_count">
         <item quantity="other">%d mahnı</item>
     </plurals>
+    <string name="your_library">Kitabxana</string>
 </resources>

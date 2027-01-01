@@ -206,7 +206,7 @@
     <string name="player_menu_equalizer">Эквалайзер</string>
     <string name="profile_done">Готово</string>
     <string name="profile_greeting_welcome_back">С возвращением</string>
-    <string name="profile_picture_add_cd">Добавить изображение профиля\nПРОФИЛЬ</string>
+    <string name="profile_picture_add_cd">Добавить изображение профиля</string>
     <string name="profile_picture_cd">Изображение профиля</string>
     <string name="profile_settings_title">Настройки</string>
     <string name="profile_username_label">имя пользователя</string>
@@ -341,4 +341,5 @@
         <item quantity="many">%d композиций</item>
         <item quantity="other">%d композиций</item>
     </plurals>
+    <string name="your_library">Ваша медиатека</string>
 </resources>

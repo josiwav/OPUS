@@ -184,7 +184,7 @@
     <string name="playlists">เพลย์ลิสต์</string>
     <string name="profile_done">เสร็จสิ้น</string>
     <string name="profile_greeting_welcome_back">ยินดีต้อนรับการกลับมา</string>
-    <string name="profile_picture_add_cd">เพิ่มรูปโปรไฟล์\nโปรไฟล์</string>
+    <string name="profile_picture_add_cd">เพิ่มรูปโปรไฟล์</string>
     <string name="profile_picture_cd">รูปโปรไฟล์</string>
     <string name="profile_settings_title">การตั้งค่า</string>
     <string name="profile_username_label">ชื่อผู้ใช้</string>
@@ -310,4 +310,5 @@
     <plurals name="tv_song_count">
         <item quantity="other">%d เพลง</item>
     </plurals>
+    <string name="your_library">คลังของคุณ</string>
 </resources>

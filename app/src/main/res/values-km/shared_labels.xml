@@ -154,7 +154,7 @@
     <string name="previous">មុន</string>
     <string name="profile_done">រួចរាល់</string>
     <string name="profile_greeting_welcome_back">សូមស្វាគមន៍ការត្រឡប់មកវិញ</string>
-    <string name="profile_picture_add_cd">បន្ថែមរូបភាពប្រវត្តិរូប\nកម្រងព័ត៌មាន</string>
+    <string name="profile_picture_add_cd">បន្ថែមរូបភាពប្រវត្តិរូប</string>
     <string name="profile_picture_cd">រូបថតប្រវត្តិរូប</string>
     <string name="profile_settings_title">ការកំណត់</string>
     <string name="profile_username_label">ឈ្មោះអ្នកប្រើ</string>
@@ -263,13 +263,14 @@
     <string name="widget_np_repeat">ចាក់ម្ដងទៀត</string>
     <string name="xmix_back">មន្ទីរពិសោធន៍សំឡេង</string>
     <string name="yt_login_signed_in_as">ចូលជា %1$s</string>
-    <string name="yt_sync_auto_sync_title">សមកាលកម្មនៅពេលចាប់ផ្តើម</string>
+    <string name="yt_sync_auto_sync_title">ធ្វើសមកាលកម្មបណ្ណាល័យនៅពេលបើកកម្មវិធី</string>
     <string name="yt_sync_cancel">បោះបង់</string>
-    <string name="yt_sync_new_playlists_title">បញ្ជីចាក់ថ្មីទៅកាន់ YouTube\nបញ្ជីចាក់</string>
+    <string name="yt_sync_new_playlists_title">បញ្ជីចាក់ថ្មីទៅកាន់ YouTube</string>
     <plurals name="n_song">
         <item quantity="other">%d ចម្រៀង</item>
     </plurals>
     <plurals name="tv_song_count">
         <item quantity="other">%d ចម្រៀង</item>
     </plurals>
+    <string name="your_library">បណ្ណាល័យរបស់អ្នក</string>
 </resources>

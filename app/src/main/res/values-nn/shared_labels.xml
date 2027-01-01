@@ -289,4 +289,5 @@
         <item quantity="one">%d song</item>
         <item quantity="other">%d songar</item>
     </plurals>
+    <string name="your_library">Bibliotek</string>
 </resources>

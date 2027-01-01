@@ -34,7 +34,7 @@
     <string name="onb_import_backup_desc">ਜੇਕਰ ਤੁਹਾਡੇ ਕੋਲ ਮੋਚੀ ਬੈਕਅੱਪ ਹੈ</string>
     <string name="onb_all_set">ਸਭ ਤਿਆਰ ਹੈ!</string>
     <string name="onb_bringing_over">ਤੁਹਾਡੇ ਸੰਗੀਤ ਨੂੰ ਅੱਗੇ ਲਿਆ ਰਿਹਾ ਹੈ</string>
-    <string name="onb_restart_once">OPUS ਨੂੰ ਪੂਰਾ ਕਰਨ ਲਈ ਇੱਕ ਵਾਰ ਮੁੜ ਚਾਲੂ ਹੁੰਦਾ ਹੈ। ਇੱਕ ਸਕਿੰਟ ਵਿੱਚ ਮਿਲਦੇ ਹਾਂ!\nਤੁਹਾਡੀ ਪੁਰਾਣੀ ਐਪ ਤੋਂ</string>
+    <string name="onb_restart_once">OPUS ਨੂੰ ਪੂਰਾ ਕਰਨ ਲਈ ਇੱਕ ਵਾਰ ਮੁੜ ਚਾਲੂ ਹੁੰਦਾ ਹੈ। ਇੱਕ ਸਕਿੰਟ ਵਿੱਚ ਮਿਲਦੇ ਹਾਂ!</string>
     <string name="onb_restore_counts">%1$s, %2$s ਅਤੇ %3$s।</string>
     <string name="onb_reading_export">ਤੁਹਾਡੇ ਨਿਰਯਾਤ ਨੂੰ ਪੜ੍ਹ ਰਿਹਾ ਹੈ...</string>
     <string name="onb_restarting">ਮੁੜ ਚਾਲੂ ਹੋ ਰਿਹਾ ਹੈ...</string>
@@ -97,8 +97,8 @@
     <string name="onb_sync_new_playlists_desc">ਪਲੇਲਿਸਟਾਂ ਜੋ ਤੁਸੀਂ ਇੱਥੇ ਬਣਾਉਂਦੇ ਹੋ ਉਹ YouTube \'ਤੇ ਵੀ ਬਣਾਈਆਂ ਗਈਆਂ ਹਨ</string>
     <string name="onb_sync_push_plays_title">ਪੁਸ਼ YouTube ਇਤਿਹਾਸ ਨੂੰ ਚਲਾਉਂਦਾ ਹੈ</string>
     <string name="onb_sync_push_plays_desc">ਜੋ ਤੁਸੀਂ ਇੱਥੇ ਖੇਡਦੇ ਹੋ ਉਹ ਤੁਹਾਡੇ YouTube ਇਤਿਹਾਸ ਵਿੱਚ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ</string>
-    <string name="onb_sync_bring_history_title">ਇੱਥੇ YouTube ਇਤਿਹਾਸ ਲਿਆਓ\nਤੁਹਾਡੀਆਂ ਹੋਰ ਡਿਵਾਈਸਾਂ ਤੋਂ</string>
-    <string name="onb_sync_bring_history_desc">ਪਲੇਜ਼ OPUS ਦੇ ਇਤਿਹਾਸ ਵਿੱਚ ਸ਼ਾਮਲ ਹੁੰਦੇ ਹਨ</string>
+    <string name="onb_sync_bring_history_title">ਇੱਥੇ YouTube ਇਤਿਹਾਸ ਲਿਆਓ</string>
+    <string name="onb_sync_bring_history_desc">ਤੁਹਾਡੇ ਹੋਰ ਡੀਵਾਈਸਾਂ ਉੱਤੇ ਸੁਣੇ ਗੀਤ OPUS ਦੇ ਇਤਿਹਾਸ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਣਗੇ</string>
     <string name="onb_profile_title">ਆਓ ਤੁਹਾਡਾ ਪ੍ਰੋਫਾਈਲ ਬਣਾਈਏ!</string>
     <string name="onb_never_store">OPUS ਕਦੇ ਵੀ ਤੁਹਾਡੇ ਡੇਟਾ ਨੂੰ ਔਨਲਾਈਨ ਸਟੋਰ ਨਹੀਂ ਕਰੇਗਾ!</string>
     <string name="onb_username_prompt">ਤੁਹਾਡਾ ਉਪਭੋਗਤਾ ਨਾਮ ਕੀ ਹੈ?</string>
@@ -140,7 +140,7 @@
     <string name="onb_import_local_desc">A OPUS ਨਿਰਯਾਤ ਜਾਂ ਬੈਕਅੱਪ (.zip), ਜਾਂ ਇੱਕ ਪਲੇਲਿਸਟ .csv</string>
     <string name="onb_cloud_in_browser">ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ %1$s ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨਾ ਪੂਰਾ ਕਰੋ, ਫਿਰ ਇੱਥੇ ਵਾਪਸ ਆਓ।</string>
     <string name="onb_cloud_unavailable">ਇਹ ਬਿਲਡ %1$s ਵਿੱਚ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕਰ ਸਕਦਾ ਹੈ।</string>
-    <string name="onb_not_a_backup">ਉਹ ਫ਼ਾਈਲ ਮੋਚੀ ਬੈਕਅੱਪ ਜਾਂ ਪਲੇਲਿਸਟ .csv ਨਹੀਂ ਹੈ।\nਹੋਰ ਪਲੇਟਫਾਰਮਾਂ ਤੋਂ</string>
+    <string name="onb_not_a_backup">ਉਹ ਫ਼ਾਈਲ ਮੋਚੀ ਬੈਕਅੱਪ ਜਾਂ ਪਲੇਲਿਸਟ .csv ਨਹੀਂ ਹੈ।</string>
     <string name="onb_import_music_subtitle">ਹੋਰ ਪਲੇਟਫਾਰਮਾਂ ਤੋਂ</string>
     <string name="onb_import_csv_title">.csv ਤੋਂ ਆਯਾਤ ਕਰੋ</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify ਜਾਂ OPUS ਤੋਂ ਇੱਕ ਪਲੇਲਿਸਟ ਫਾਈਲ</string>

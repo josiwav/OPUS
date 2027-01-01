@@ -306,7 +306,7 @@
     <string name="web_quality_high">Visoko</string>
     <string name="web_quality_low">Nisko</string>
     <string name="widget_music_player">Muzički Plejer</string>
-    <string name="widget_np_next">Dalje</string>
+    <string name="widget_np_next">Sljedeća pjesma</string>
     <string name="widget_np_previous">Prethodna</string>
     <string name="widget_np_repeat">Ponovi</string>
     <string name="xmix_back">Audio laboratorij</string>
@@ -320,4 +320,5 @@
         <item quantity="few">%d pjesme</item>
         <item quantity="other">%d pjesama</item>
     </plurals>
+    <string name="your_library">Vaša biblioteka</string>
 </resources>

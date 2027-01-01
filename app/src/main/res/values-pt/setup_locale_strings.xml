@@ -6,7 +6,7 @@
     <string name="app_language_search">Idiomas de pesquisa</string>
     <string name="app_language_follow_device">Igual ao seu telefone</string>
     <string name="app_language_incomplete">Algum texto ainda pode estar em inglês</string>
-    <string name="app_language_update_failed">Não foi possível alterar o idioma do aplicativo. Por favor, tente novamente.\nPausa</string>
+    <string name="app_language_update_failed">Não foi possível alterar o idioma do aplicativo. Por favor, tente novamente.</string>
     <string name="pause">Pausar</string>
     <string name="add_to_an_playlist">Adicionar</string>
     <string name="onb_next">Próximo</string>
@@ -15,7 +15,7 @@
     <string name="onb_close">Fechar</string>
     <string name="onb_go_back">inferno, não, volte</string>
     <string name="onb_yes">Sim!</string>
-    <string name="onb_skip">Pular\nParada</string>
+    <string name="onb_skip">Pular</string>
     <string name="onb_stop">Parar</string>
     <string name="onb_selected">selecionado</string>
     <string name="onb_welcome_title">Bem-vindo ao\nOpus!</string>
@@ -26,7 +26,7 @@
     <string name="onb_import_ask_subtitle">Deseja importar músicas de outras plataformas como Spotify, Apple Music, Tidal ou SoundCloud, ou sincronizar seus dados com YouTube Music?</string>
     <string name="onb_import_mode_subtitle">o que você quer?</string>
     <string name="onb_import_previous_title">Importar dados anteriores</string>
-    <string name="onb_import_previous_desc">o .zip que você exportou do seu aplicativo antigo, com sua biblioteca, histórico, downloads e configurações\nImportação</string>
+    <string name="onb_import_previous_desc">o .zip que você exportou do seu aplicativo antigo, com sua biblioteca, histórico, downloads e configurações</string>
     <string name="onb_import">Importar</string>
     <string name="onb_import_desc">importa músicas, playlists e álbuns de provedores suportados como Apple Music, Spotify, Tidal e YouTube Music</string>
     <string name="onb_import_backup_title">Importar do backup</string>
@@ -53,8 +53,8 @@
         <item quantity="other">%1$,d reproduz</item>
     </plurals>
     <string name="onb_select_provider">Selecionar provedor</string>
-    <string name="onb_provider_spotify_desc">Músicas curtidas e playlists\nPlaylists da biblioteca</string>
-    <string name="onb_provider_apple_desc">e músicas favoritas</string>
+    <string name="onb_provider_spotify_desc">Músicas curtidas e playlists</string>
+    <string name="onb_provider_apple_desc">Listas de reprodução da biblioteca e músicas favoritas</string>
     <string name="onb_provider_youtube_desc">Músicas e playlists favoritas · também suporta sincronização</string>
     <string name="onb_provider_tidal_desc">Minhas faixas e suas playlists</string>
     <string name="onb_or">ou</string>
@@ -62,11 +62,11 @@
     <string name="onb_import_from_link_desc">Spotify, Apple Music, YouTube, Deezer ou SoundCloud. Não é necessário fazer login.</string>
     <string name="onb_link_title">Colar um link</string>
     <string name="onb_link_subtitle">Qualquer lista de reprodução ou álbum público de Spotify, Apple Music, YouTube Music, Deezer ou SoundCloud.</string>
-    <string name="onb_link_hint">Playlist ou link do álbum\nColar</string>
+    <string name="onb_link_hint">Playlist ou link do álbum</string>
     <string name="onb_link_paste">Colar</string>
-    <string name="onb_link_clear">Transparente</string>
-    <string name="onb_link_read">Ler lista de reprodução\nLeitura</string>
-    <string name="onb_link_reading">…</string>
+    <string name="onb_link_clear">Limpar</string>
+    <string name="onb_link_read">Ler lista de reprodução</string>
+    <string name="onb_link_reading">A ler…</string>
     <string name="onb_link_reading_body">Lendo a lista de reprodução…</string>
     <string name="onb_link_unknown">Esse link ainda não é de um serviço que possamos ler.</string>
     <string name="onb_link_source_songs">%1$s · %2$s</string>
@@ -75,7 +75,7 @@
         <item quantity="one">Importar música %d</item>
         <item quantity="other">Importar músicas %d\nConfiguração</item>
     </plurals>
-    <string name="onb_provider_setup_title">%1$s</string>
+    <string name="onb_provider_setup_title">Configuração de %1$s</string>
     <string name="onb_provider_setup_subtitle">Você fará login em sua conta. Nunca vemos sua senha. Uma página da web será aberta.</string>
     <string name="onb_sign_in_again">Faça login novamente</string>
     <string name="onb_try_again">Tente novamente</string>
@@ -84,7 +84,7 @@
     <string name="onb_sign_in_to">Faça login em %1$s</string>
     <string name="onb_what_to_import">O que importar</string>
     <string name="onb_signed_in_as">conectado como %1$s</string>
-    <string name="onb_choose_what_to_import">Escolha o que importar\nImportação</string>
+    <string name="onb_choose_what_to_import">Escolha o que importar</string>
     <string name="onb_import_count">%1$d</string>
     <string name="onb_reading_progress">%1$s (%2$d de %3$d)</string>
     <string name="onb_select_none">Selecionar nenhum</string>
@@ -93,8 +93,8 @@
     <string name="onb_sync_title">Também mantém sincronia?</string>
     <string name="onb_sync_subtitle">YouTube Music pode acompanhar OPUS: suas playlists, curtidas e histórico, nos dois sentidos.</string>
     <string name="onb_import_and_sync">Importação e sincronização</string>
-    <string name="onb_just_import">Basta importar\nBiblioteca de sincronização</string>
-    <string name="onb_sync_launch_title">no lançamento</string>
+    <string name="onb_just_import">Basta importar</string>
+    <string name="onb_sync_launch_title">Sincronizar a biblioteca ao iniciar</string>
     <string name="onb_sync_launch_desc">Curtidas, biblioteca e playlists que você escolheu, cada vez que OPUS abre</string>
     <string name="onb_sync_new_playlists_title">Novas playlists vão para YouTube</string>
     <string name="onb_sync_new_playlists_desc">As listas de reprodução que você cria aqui também são criadas no YouTube</string>
@@ -104,17 +104,17 @@
     <string name="onb_sync_bring_history_desc">Reproduções de seus outros dispositivos juntam-se à história do OPUS</string>
     <string name="onb_profile_title">Vamos criar seu perfil!</string>
     <string name="onb_never_store">OPUS nunca armazenará seus dados online!</string>
-    <string name="onb_username_prompt">qual é o seu nome de usuário?\nNome de usuário</string>
+    <string name="onb_username_prompt">Introduza a sua alcunha</string>
     <string name="onb_username_hint">nome de utilizador</string>
-    <string name="onb_set_photo">Defina uma foto de perfil aqui!\nFoto do perfil</string>
+    <string name="onb_set_photo">Defina uma foto de perfil aqui!</string>
     <string name="onb_profile_picture">Foto de perfil</string>
-    <string name="onb_add_profile_picture">Adicionar uma foto de perfil\nPERFIL</string>
-    <string name="onb_card_profile_usr">USR#%1$s\nCARTÃO DE IDENTIFICAÇÃO</string>
-    <string name="onb_card_id_of">DE\nCARTÃO</string>
-    <string name="onb_card_of_name">%1$s</string>
+    <string name="onb_add_profile_picture">Adicionar uma foto de perfil</string>
+    <string name="onb_card_profile_usr">USR#%1$s</string>
+    <string name="onb_card_id_of">DE</string>
+    <string name="onb_card_of_name">Cartão de %1$s</string>
     <string name="onb_hello">Olá!</string>
     <string name="onb_welcome_to_mochy">bem-vindo ao OPUS!</string>
-    <string name="onb_all_good">Você está pronto para ir\nAviso</string>
+    <string name="onb_all_good">Você está pronto para ir</string>
     <string name="onb_warning">Aviso</string>
     <string name="onb_blur_warning_body">Seu telefone pode estar muito fraco para causar desfoques. Deseja desativar o desfoque? Você sempre pode alterar isso em Configurações.</string>
     <string name="onb_disable_blur">Desativar desfoque</string>
@@ -125,9 +125,9 @@
     <string name="onb_blur_slow_frames">%1$d%% quadros lentos em %2$d Hz</string>
     <string name="onb_blur_low_memory">%1$s · dispositivo com pouca memória</string>
     <string name="onb_last_one">Último</string>
-    <string name="onb_last_one_subtitle">Desative tudo o que você não gosta\nCrossfade automático</string>
+    <string name="onb_last_one_subtitle">Desative tudo o que você não gosta</string>
     <string name="onb_auto_crossfade_title">Transição gradual automática</string>
-    <string name="onb_auto_crossfade_desc">Crossfades automáticos, analisando o tom, o andamento e muito mais para escolher o momento perfeito\nFiltro de artista AI</string>
+    <string name="onb_auto_crossfade_desc">Crossfades automáticos, analisando o tom, o andamento e muito mais para escolher o momento perfeito</string>
     <string name="onb_ai_filter_title">Filtro de artistas de IA</string>
     <string name="onb_ai_filter_desc">Desligar isso pode fornecer recomendações de desperdício de IA</string>
     <string name="onb_continue_button">Continuar</string>
@@ -146,13 +146,13 @@
     <string name="onb_not_a_backup">Esse arquivo não é um backup do Mochy ou uma lista de reprodução .csv.</string>
     <string name="onb_import_music_subtitle">de outras plataformas</string>
     <string name="onb_import_csv_title">Importar de .csv</string>
-    <string name="onb_import_csv_desc">Um arquivo de lista de reprodução do TuneMyMusic, Exportify ou OPUS\nTutorial</string>
+    <string name="onb_import_csv_desc">Um arquivo de lista de reprodução do TuneMyMusic, Exportify ou OPUS</string>
     <string name="tutorial_title">Tutorial</string>
     <string name="tutorial_subtitle">Noções básicas de uso do OPUS</string>
-    <string name="tutorial_step">%1$d/%2$d · %3$s\nEditor de reprodutor</string>
-    <string name="tutorial_editor_label">Gestos do jogador</string>
-    <string name="tutorial_gesture_label">Menu do reprodutor</string>
-    <string name="tutorial_menu_label">Folhas</string>
+    <string name="tutorial_step">%1$d/%2$d · %3$s</string>
+    <string name="tutorial_editor_label">editor do reprodutor</string>
+    <string name="tutorial_gesture_label">gestos do reprodutor</string>
+    <string name="tutorial_menu_label">menu do reprodutor</string>
     <string name="tutorial_sheet_label">painéis inferiores</string>
     <string name="tutorial_hold_cover">Segure a tampa do player</string>
     <string name="tutorial_hold_done">Isso abre o editor. Escolha um estilo, mova as coisas, torne-o seu.</string>
@@ -161,7 +161,7 @@
     <string name="tutorial_gestures_done">A capa pula músicas, o cartão alterna entre as letras e o que vem a seguir.</string>
     <string name="tutorial_open_pill">Toque no pequeno player na parte inferior</string>
     <string name="tutorial_swipe_down">Esta é uma planilha. Deslize para baixo para fechar</string>
-    <string name="tutorial_sheet_done">Qualquer coisa que deslize para cima em OPUS é uma folha e fecha da mesma forma.\nAcabamento</string>
+    <string name="tutorial_sheet_done">Qualquer coisa que deslize para cima em OPUS é uma folha e fecha da mesma forma.</string>
     <string name="tutorial_finish">Concluir</string>
     <string name="tutorial_skip">Pular tutorial</string>
     <string name="tutorial_slide_card">Deslize a placa inferior para cima ou para baixo para trocá-la</string>

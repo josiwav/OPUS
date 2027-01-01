@@ -74,7 +74,7 @@
         <item quantity="one">นำเข้าเพลง %d</item>
         <item quantity="other">นำเข้าเพลง %d\nการตั้งค่า</item>
     </plurals>
-    <string name="onb_provider_setup_title">%1$s</string>
+    <string name="onb_provider_setup_title">ตั้งค่า %1$s</string>
     <string name="onb_provider_setup_subtitle">คุณจะเข้าสู่บัญชีของคุณ เราไม่เคยเห็นรหัสผ่านของคุณ หน้าเว็บจะเปิดขึ้น</string>
     <string name="onb_sign_in_again">เข้าสู่ระบบอีกครั้ง</string>
     <string name="onb_try_again">ลองอีกครั้ง</string>
@@ -103,14 +103,14 @@
     <string name="onb_sync_bring_history_desc">การเล่นจากอุปกรณ์อื่นๆ ของคุณจะเข้าร่วมในประวัติของ OPUS</string>
     <string name="onb_profile_title">มาสร้างโปรไฟล์ของคุณกันเถอะ!</string>
     <string name="onb_never_store">OPUS จะไม่จัดเก็บข้อมูลของคุณทางออนไลน์!</string>
-    <string name="onb_username_prompt">ชื่อผู้ใช้ของคุณคืออะไร?\nชื่อผู้ใช้</string>
+    <string name="onb_username_prompt">ป้อนชื่อเล่นของคุณ</string>
     <string name="onb_username_hint">ชื่อผู้ใช้</string>
     <string name="onb_set_photo">ตั้งรูปโปรไฟล์ที่นี่!</string>
     <string name="onb_profile_picture">รูปโปรไฟล์</string>
-    <string name="onb_add_profile_picture">เพิ่มรูปโปรไฟล์\nโปรไฟล์</string>
+    <string name="onb_add_profile_picture">เพิ่มรูปโปรไฟล์</string>
     <string name="onb_card_profile_usr">USR#%1$s</string>
     <string name="onb_card_id_of">บัตรประจำตัวประชาชนของ</string>
-    <string name="onb_card_of_name">การ์ด %1$s</string>
+    <string name="onb_card_of_name">บัตรของ %1$s</string>
     <string name="onb_hello">สวัสดี!</string>
     <string name="onb_welcome_to_mochy">ยินดีต้อนรับสู่ OPUS!</string>
     <string name="onb_all_good">คุณพร้อมแล้ว</string>
@@ -148,11 +148,11 @@
     <string name="onb_import_csv_desc">ไฟล์เพลย์ลิสต์จาก TuneMyMusic, Exportify หรือ OPUS</string>
     <string name="tutorial_title">บทช่วยสอน</string>
     <string name="tutorial_subtitle">พื้นฐานการใช้งาน OPUS</string>
-    <string name="tutorial_step">%1$d/%2$d · %3$s\nโปรแกรมแก้ไขผู้เล่น</string>
-    <string name="tutorial_editor_label">ท่าทางของผู้เล่น</string>
-    <string name="tutorial_gesture_label">เมนูเครื่องเล่น</string>
+    <string name="tutorial_step">%1$d/%2$d · %3$s</string>
+    <string name="tutorial_editor_label">ตัวแก้ไขเครื่องเล่น</string>
+    <string name="tutorial_gesture_label">ท่าทางควบคุมเครื่องเล่น</string>
     <string name="tutorial_menu_label">เมนูเครื่องเล่น</string>
-    <string name="tutorial_sheet_label">แผ่น</string>
+    <string name="tutorial_sheet_label">แผงด้านล่าง</string>
     <string name="tutorial_hold_cover">จับฝาครอบเครื่องเล่น</string>
     <string name="tutorial_hold_done">ที่เปิดตัวแก้ไข เลือกสไตล์ ย้ายสิ่งของไปรอบๆ ทำให้เป็นของคุณ</string>
     <string name="tutorial_swipe_cover">ปัดฝาครอบไปทางซ้ายหรือขวา</string>

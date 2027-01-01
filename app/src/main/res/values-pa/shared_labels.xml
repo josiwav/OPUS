@@ -331,4 +331,5 @@
         <item quantity="one">%d ਗੀਤ</item>
         <item quantity="other">%d ਗੀਤ</item>
     </plurals>
+    <string name="your_library">ਲਾਇਬ੍ਰੇਰੀ</string>
 </resources>

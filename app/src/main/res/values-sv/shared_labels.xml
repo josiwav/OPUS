@@ -280,4 +280,5 @@
         <item quantity="one">%d låt</item>
         <item quantity="other">%d låtar</item>
     </plurals>
+    <string name="your_library">Bibliotek</string>
 </resources>

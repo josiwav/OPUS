@@ -298,11 +298,12 @@
     <string name="xmix_back">ऑडियो लैब</string>
     <string name="xmix_length">लंबाई</string>
     <string name="yt_login_signed_in_as">%1$s के रूप में साइन इन किया गया</string>
-    <string name="yt_sync_auto_sync_title">सिंक लाइब्रेरी</string>
+    <string name="yt_sync_auto_sync_title">ऐप खुलते ही लाइब्रेरी सिंक करें</string>
     <string name="yt_sync_cancel">रद्द करें</string>
-    <string name="yt_sync_new_playlists_title">नई प्लेलिस्ट YouTube पर जाती हैं\nआपके द्वारा यहां बनाई गई</string>
+    <string name="yt_sync_new_playlists_title">नई प्लेलिस्ट YouTube पर जाती हैं</string>
     <plurals name="tv_song_count">
         <item quantity="one">%d गाना</item>
         <item quantity="other">%d गाने</item>
     </plurals>
+    <string name="your_library">लाइब्रेरी</string>
 </resources>

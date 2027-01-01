@@ -328,4 +328,5 @@
         <item quantity="one">%d lugu</item>
         <item quantity="other">%d lugu</item>
     </plurals>
+    <string name="your_library">Muusikakogu</string>
 </resources>

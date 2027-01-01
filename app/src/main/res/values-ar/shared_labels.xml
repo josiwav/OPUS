@@ -68,7 +68,7 @@
     <string name="eight_d_room_small">صغير</string>
     <string name="eqx_back">مختبر الصوت</string>
     <string name="eqx_by_source">بواسطة %1$s</string>
-    <string name="eqx_clear">واضح</string>
+    <string name="eqx_clear">مسح</string>
     <string name="eqx_preset_loudness">شدة الصوت</string>
     <string name="eqx_reset">إعادة إلى الوضع الأصلي</string>
     <string name="eqx_save">احتفظ</string>
@@ -78,7 +78,7 @@
     <string name="experimental_haptic_sensitivity_low">منخفض</string>
     <string name="experimental_import_sync_title">استيراد ومزامنة</string>
     <string name="flagship_lyrics">الكلمات</string>
-    <string name="flagship_pause">وقفة\nإضافة</string>
+    <string name="flagship_pause">إيقاف مؤقت</string>
     <string name="flagship_play">شغل</string>
     <string name="flagship_queue">قائمة الانتظار</string>
     <string name="flagship_repeat">تكرار</string>
@@ -104,7 +104,7 @@
     <string name="import_progress_title_resync">إعادة المزامنة</string>
     <string name="import_provider_tidal_desc">مساراتي وقوائم التشغيل الخاصة بك</string>
     <string name="import_sync_backup_title">نسخة احتياطيه</string>
-    <string name="import_sync_import_title">يقوم</string>
+    <string name="import_sync_import_title">استيراد</string>
     <string name="import_sync_sync_title">مزامنة</string>
     <string name="import_sync_title">استيراد ومزامنة</string>
     <string name="integration_backup_name">نسخة احتياطيه</string>
@@ -200,7 +200,7 @@
     <string name="platform_device_connected">متصل</string>
     <string name="profile_done">تم</string>
     <string name="profile_greeting_welcome_back">مرحبًا بعودتك</string>
-    <string name="profile_picture_add_cd">إضافة صورة الملف الشخصي\nملف تعريف</string>
+    <string name="profile_picture_add_cd">إضافة صورة الملف الشخصي</string>
     <string name="profile_picture_cd">الصورة الشخصية</string>
     <string name="profile_settings_title">إعدادات</string>
     <string name="profile_username_label">اسم المستخدم</string>
@@ -211,7 +211,7 @@
     <string name="profiles_or">أو</string>
     <string name="profiles_save">احتفظ</string>
     <string name="profiles_username">اسم المستخدم</string>
-    <string name="proxy_login_clear">واضح</string>
+    <string name="proxy_login_clear">مسح</string>
     <string name="proxy_status_off">متوقف</string>
     <string name="ps_action_add_to_playlist">ضف إلى قائمة الأغاني</string>
     <string name="ps_action_download">تنزيل</string>
@@ -242,7 +242,7 @@
     <string name="rc_stats_selected">تم التحديد</string>
     <string name="rc_stats_title">إحصائيات</string>
     <string name="recent_search_artist">الفنان</string>
-    <string name="recent_searches_clear">واضح</string>
+    <string name="recent_searches_clear">مسح</string>
     <string name="remote_add_to_playlist">ضف إلى قائمة الأغاني</string>
     <string name="remote_next">التالي</string>
     <string name="remote_previous">السابق</string>
@@ -270,12 +270,12 @@
     <string name="settings_section_lyrics">الكلمات</string>
     <string name="settings_section_videos">فيديوهات</string>
     <string name="signal_unknown">غير مؤكّد</string>
-    <string name="sleep_timer_pause">وقفة\nإضافة</string>
+    <string name="sleep_timer_pause">إيقاف مؤقت</string>
     <string name="song_edit_add_to_library">ضف إلى المكتبة</string>
     <string name="song_edit_album">ألبوم</string>
     <string name="song_edit_year">السنة</string>
     <string name="song_share_card_blur">ضبابي</string>
-    <string name="song_share_pause">وقفة\nإضافة</string>
+    <string name="song_share_pause">إيقاف مؤقت</string>
     <string name="song_share_preview">معاينة</string>
     <string name="song_share_style_title">شارك</string>
     <string name="spotify_canvas_account">حساب</string>
@@ -289,8 +289,8 @@
     <string name="start_an_radio">راديو</string>
     <string name="storage_cache_off">متوقف</string>
     <string name="storage_cache_unlimited">غير محدود</string>
-    <string name="storage_clear_animated_covers_action">واضح</string>
-    <string name="storage_clear_canvas_gifs_action">واضح</string>
+    <string name="storage_clear_animated_covers_action">مسح</string>
+    <string name="storage_clear_canvas_gifs_action">مسح</string>
     <string name="storage_export_layout_albums">ألبومات</string>
     <string name="storage_export_lyrics">الكلمات</string>
     <string name="storage_legend_cache">ذاكرة التخزين المؤقت</string>
@@ -327,10 +327,10 @@
     <string name="xmix_back">مختبر الصوت</string>
     <string name="xmix_length">المدة</string>
     <string name="yt_login_signed_in_as">تم تسجيل الدخول باسم %1$s</string>
-    <string name="yt_sync_auto_sync_title">Sync عند الإطلاق</string>
+    <string name="yt_sync_auto_sync_title">مزامنة المكتبة عند التشغيل</string>
     <string name="yt_sync_cancel">إلغاء</string>
     <string name="yt_sync_dialog_upload_create">إنشاء</string>
-    <string name="yt_sync_new_playlists_title">تذهب قوائم التشغيل الجديدة إلى YouTube\nقوائم التشغيل</string>
+    <string name="yt_sync_new_playlists_title">تذهب قوائم التشغيل الجديدة إلى YouTube</string>
     <plurals name="tv_song_count">
         <item quantity="zero">%d أغاني</item>
         <item quantity="one">أغنية</item>
@@ -339,4 +339,5 @@
         <item quantity="many">%d أغنية</item>
         <item quantity="other">%d أغنية</item>
     </plurals>
+    <string name="your_library">مكتبتك</string>
 </resources>

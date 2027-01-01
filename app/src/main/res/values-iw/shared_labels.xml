@@ -197,7 +197,7 @@
     <string name="previous">הקודם</string>
     <string name="profile_done">סיום</string>
     <string name="profile_greeting_welcome_back">ברוך הבא</string>
-    <string name="profile_picture_add_cd">הוסף תמונת פרופיל\nפרופיל</string>
+    <string name="profile_picture_add_cd">הוסף תמונת פרופיל</string>
     <string name="profile_picture_cd">תמונת פרופיל</string>
     <string name="profile_settings_title">הגדרות</string>
     <string name="profile_username_label">שם משתמש</string>
@@ -324,7 +324,7 @@
     <string name="xmix_back">מעבדת שמע</string>
     <string name="xmix_length">משך</string>
     <string name="yt_login_signed_in_as">מחובר בתור %1$s</string>
-    <string name="yt_sync_auto_sync_title">בעת ההשקה</string>
+    <string name="yt_sync_auto_sync_title">סנכרון הספרייה בעת ההפעלה</string>
     <string name="yt_sync_cancel">ביטול</string>
     <string name="yt_sync_new_playlists_title">רשימות השמעה חדשות עוברות אל YouTube</string>
     <plurals name="tv_song_count">
@@ -332,4 +332,5 @@
         <item quantity="two">%d שירים</item>
         <item quantity="other">%d שירים</item>
     </plurals>
+    <string name="your_library">הספרייה שלך</string>
 </resources>

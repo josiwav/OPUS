@@ -43,7 +43,7 @@
     <string name="cd_back">পূর্ববর্তী</string>
     <string name="clear">সাফ</string>
     <string name="close">বন্ধ</string>
-    <string name="continue_action">চালিয়ে যান\nতার আগে</string>
+    <string name="continue_action">চালিয়ে যান</string>
     <string name="copied_to_clipboard">ক্লিপবোর্ডে কপি করা হয়েছে</string>
     <string name="crossmix_length_title">গানের লেন্থ</string>
     <string name="crossmix_tempo_off">অফ</string>
@@ -91,7 +91,7 @@
     <string name="fx_state_unknown">আননোন</string>
     <string name="fx_vol_label">ভলিউম</string>
     <string name="home_history">হিস্ট্রি</string>
-    <string name="import_component_continue">চালিয়ে যান\nতার আগে</string>
+    <string name="import_component_continue">চালিয়ে যান</string>
     <string name="import_component_paste">পেস্ট করুন</string>
     <string name="import_progress_done_btn">হয়ে গেছে</string>
     <string name="import_progress_fraction">%2$d এর %1$d</string>
@@ -168,9 +168,9 @@
     <string name="module_sign_in_again">আবার সাইন ইন করুন</string>
     <string name="module_sign_in_to">%1$s এ সাইন ইন করুন</string>
     <string name="module_store_close_search">অনুসন্ধান বন্ধ করুন</string>
-    <string name="module_store_next">পরবর্তী\nপরবর্তী</string>
+    <string name="module_store_next">পরবর্তী</string>
     <string name="module_store_previews">প্রিভিউ</string>
-    <string name="next">পরবর্তী\nপরবর্তী</string>
+    <string name="next">পরবর্তী</string>
     <string name="now_playing">এখন চলছে</string>
     <string name="opus_audio_lab">অডিও ল্যাব</string>
     <string name="opus_eq_off">ইকুয়ালাইজার বন্ধ</string>
@@ -184,7 +184,7 @@
     <string name="pc_about_artist">আর্টিস্ট</string>
     <string name="pc_about_length">গানের লেন্থ</string>
     <string name="pc_create_playlist">প্লেলিস্ট তৈরি করুন</string>
-    <string name="pc_hero_continue">চালিয়ে যান\nতার আগে</string>
+    <string name="pc_hero_continue">চালিয়ে যান</string>
     <string name="pc_hero_now_playing">এখন চলছে</string>
     <string name="pc_hero_similar_to">সদৃশ</string>
     <string name="pc_mode_select_all">সব নির্বাচন করুন</string>
@@ -209,7 +209,7 @@
     <string name="profile_username_label">ব্যবহারকারীর নাম</string>
     <string name="profile_username_placeholder">ব্যবহারকারীর নাম</string>
     <string name="profiles_cancel">বাতিল</string>
-    <string name="profiles_continue">চালিয়ে যান\nতার আগে</string>
+    <string name="profiles_continue">চালিয়ে যান</string>
     <string name="profiles_delete_confirm">ডিলিট</string>
     <string name="profiles_or">বা</string>
     <string name="profiles_save">সেভ</string>
@@ -247,7 +247,7 @@
     <string name="recent_searches_clear">সাফ</string>
     <string name="remote_add_to_playlist">প্লেলিস্টে অ্যাড করুন</string>
     <string name="remote_like">লাইক</string>
-    <string name="remote_next">পরবর্তী\nপরবর্তী</string>
+    <string name="remote_next">পরবর্তী</string>
     <string name="remote_previous">আগেরটি</string>
     <string name="remote_settings_retry">আবার চেষ্টা করুন</string>
     <string name="repeat">পুনরাবৃত্তি</string>
@@ -306,7 +306,7 @@
     <string name="transition_selected">নির্বাচিত৷</string>
     <string name="tv_cached">জমাকৃত</string>
     <string name="tv_cancel">বাতিল</string>
-    <string name="tv_continue">চালিয়ে যান\nতার আগে</string>
+    <string name="tv_continue">চালিয়ে যান</string>
     <string name="tv_done">হয়ে গেছে</string>
     <string name="tv_info_close">বন্ধ</string>
     <string name="tv_library">লাইব্রেরি</string>
@@ -320,12 +320,12 @@
     <string name="video_mode_lyrics">গানের কথা</string>
     <string name="video_mode_queue">কিউ</string>
     <string name="video_mode_volume">ভলিউম</string>
-    <string name="video_pick_next">পরবর্তী\nপরবর্তী</string>
+    <string name="video_pick_next">পরবর্তী</string>
     <string name="video_quality_auto">অটো</string>
     <string name="web_quality_high">হাই</string>
     <string name="web_quality_low">লো</string>
     <string name="widget_music_player">প্লেয়ার</string>
-    <string name="widget_np_next">পরবর্তী\nপরবর্তী</string>
+    <string name="widget_np_next">পরবর্তী</string>
     <string name="widget_np_previous">আগেরটি</string>
     <string name="widget_np_repeat">পুনরাবৃত্তি</string>
     <string name="xmix_back">অডিও ল্যাব</string>
@@ -333,9 +333,10 @@
     <string name="yt_login_signed_in_as">%1$s হিসাবে সাইন ইন করেছেন৷</string>
     <string name="yt_sync_auto_sync_title">সিঙ্ক লাইব্রেরি চালু হয়েছে</string>
     <string name="yt_sync_cancel">বাতিল</string>
-    <string name="yt_sync_new_playlists_title">নতুন প্লেলিস্ট YouTube এ যায়৷\nআপনি এখানে তৈরি করা</string>
+    <string name="yt_sync_new_playlists_title">নতুন প্লেলিস্ট YouTube এ যায়৷</string>
     <plurals name="tv_song_count">
         <item quantity="one">%d গান</item>
         <item quantity="other">%d টা গান</item>
     </plurals>
+    <string name="your_library">লাইব্রেরি</string>
 </resources>

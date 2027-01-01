@@ -280,4 +280,5 @@
     <plurals name="tv_song_count">
         <item quantity="other">%dটা গীত</item>
     </plurals>
+    <string name="your_library">সংগ্ৰহালয়</string>
 </resources>

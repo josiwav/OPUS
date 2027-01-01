@@ -346,8 +346,8 @@
     <string name="web_quality_high">高</string>
     <string name="web_quality_low">低</string>
     <string name="webdav_connect">接続</string>
-    <string name="widget_np_next">次へ</string>
-    <string name="widget_np_previous">前へ</string>
+    <string name="widget_np_next">次の曲</string>
+    <string name="widget_np_previous">前の曲</string>
     <string name="widget_np_repeat">リピート</string>
     <string name="xmix_back">オーディオラボ</string>
     <string name="xmix_length">長さ</string>
@@ -359,4 +359,5 @@
     <plurals name="tv_song_count">
         <item quantity="other">%d 曲</item>
     </plurals>
+    <string name="your_library">ライブラリ</string>
 </resources>

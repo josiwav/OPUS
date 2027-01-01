@@ -41,7 +41,7 @@
     <string name="car_shuffle">مخلوط</string>
     <string name="car_tab_home">خانه</string>
     <string name="cd_back">بازگشت</string>
-    <string name="clear">پاک</string>
+    <string name="clear">پاک کردن</string>
     <string name="continue_action">ادامه دهید</string>
     <string name="copied_to_clipboard">در بُریده‌دان رونوشت‌شد</string>
     <string name="crossmix_length_title">طول</string>
@@ -59,7 +59,7 @@
     <string name="done">انجام شد</string>
     <string name="eqx_back">آزمایشگاه صدا</string>
     <string name="eqx_by_source">توسط %1$s</string>
-    <string name="eqx_clear">پاک</string>
+    <string name="eqx_clear">پاک کردن</string>
     <string name="eqx_preset_loudness">بلندی</string>
     <string name="eqx_reset">بازنشانی</string>
     <string name="eqx_save">ذخیره</string>
@@ -194,7 +194,7 @@
     <string name="previous">قبلی</string>
     <string name="profile_done">انجام شد</string>
     <string name="profile_greeting_welcome_back">به عقب خوش آمدید</string>
-    <string name="profile_picture_add_cd">یک عکس نمایه اضافه کنید\nمشخصات</string>
+    <string name="profile_picture_add_cd">یک عکس نمایه اضافه کنید</string>
     <string name="profile_picture_cd">عکس نمایه</string>
     <string name="profile_settings_title">تنظیمات</string>
     <string name="profile_username_label">نام کاربری</string>
@@ -204,7 +204,7 @@
     <string name="profiles_delete_confirm">حذف</string>
     <string name="profiles_or">یا</string>
     <string name="profiles_save">ذخیره</string>
-    <string name="proxy_login_clear">پاک</string>
+    <string name="proxy_login_clear">پاک کردن</string>
     <string name="proxy_status_off">خاموش</string>
     <string name="ps_action_add_to_playlist">اضافه‌کردن به فهرست‌ پخش</string>
     <string name="ps_action_download">دانلود</string>
@@ -237,7 +237,7 @@
     <string name="rc_stats_selected">انتخاب شد</string>
     <string name="rc_stats_title">آمار</string>
     <string name="recent_search_artist">هنرمند</string>
-    <string name="recent_searches_clear">پاک</string>
+    <string name="recent_searches_clear">پاک کردن</string>
     <string name="remote_add_to_playlist">اضافه‌کردن به فهرست‌ پخش</string>
     <string name="remote_like">پسندیدن</string>
     <string name="remote_next">بعدی</string>
@@ -283,8 +283,8 @@
     <string name="start_an_radio">رادیو</string>
     <string name="storage_cache_off">خاموش</string>
     <string name="storage_cache_unlimited">نامحدود</string>
-    <string name="storage_clear_animated_covers_action">پاک</string>
-    <string name="storage_clear_canvas_gifs_action">پاک</string>
+    <string name="storage_clear_animated_covers_action">پاک کردن</string>
+    <string name="storage_clear_canvas_gifs_action">پاک کردن</string>
     <string name="storage_export_layout_albums">مجموعه‌ها</string>
     <string name="storage_export_lyrics">متن آهنگ</string>
     <string name="storage_legend_cache">حافظه‌ی‌پنهان</string>
@@ -322,11 +322,12 @@
     <string name="xmix_back">آزمایشگاه صدا</string>
     <string name="xmix_length">طول</string>
     <string name="yt_login_signed_in_as">با نام %1$s وارد سیستم شده است</string>
-    <string name="yt_sync_auto_sync_title">همگام سازی در هنگام راه اندازی</string>
+    <string name="yt_sync_auto_sync_title">همگام‌سازی کتابخانه هنگام راه‌اندازی</string>
     <string name="yt_sync_cancel">لغو</string>
-    <string name="yt_sync_new_playlists_title">لیست های پخش جدید به YouTube می روند\nلیست های پخش</string>
+    <string name="yt_sync_new_playlists_title">لیست های پخش جدید به YouTube می روند</string>
     <plurals name="tv_song_count">
         <item quantity="one">%d ترانه</item>
         <item quantity="other">%d ترانه‌ها</item>
     </plurals>
+    <string name="your_library">کتابخانهٔ شما</string>
 </resources>

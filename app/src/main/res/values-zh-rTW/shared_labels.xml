@@ -168,12 +168,12 @@
     <string name="module_sign_in_again">重新登入</string>
     <string name="module_sign_in_to">登入 %1$s</string>
     <string name="module_store_close_search">關閉搜尋</string>
-    <string name="module_store_next">下一頁</string>
+    <string name="module_store_next">下一首</string>
     <string name="module_store_previews">預覽</string>
     <string name="module_store_updated">上次更新</string>
     <string name="more_label">顯示更多</string>
     <string name="more_options">更多選項</string>
-    <string name="next">下一頁</string>
+    <string name="next">下一首</string>
     <string name="opus_audio_lab">音訊實驗室</string>
     <string name="opus_eq_off">等化器已關閉</string>
     <string name="opus_eq_on">等化器已開啟</string>
@@ -252,7 +252,7 @@
     <string name="recent_searches_clear">清除</string>
     <string name="remote_add_to_playlist">加入播放清單</string>
     <string name="remote_like">喜歡</string>
-    <string name="remote_next">下一頁</string>
+    <string name="remote_next">下一首</string>
     <string name="remote_previous">上一首</string>
     <string name="remote_settings_retry">再試一次</string>
     <string name="repeat">重複播放</string>
@@ -323,12 +323,12 @@
     <string name="video_mode_lyrics">歌詞</string>
     <string name="video_mode_queue">播放佇列</string>
     <string name="video_mode_volume">音量</string>
-    <string name="video_pick_next">下一頁</string>
+    <string name="video_pick_next">下一首</string>
     <string name="video_quality_auto">自動</string>
     <string name="web_quality_high">高</string>
     <string name="web_quality_low">低</string>
     <string name="widget_music_player">音樂播放器</string>
-    <string name="widget_np_next">下一頁</string>
+    <string name="widget_np_next">下一首</string>
     <string name="widget_np_previous">上一首</string>
     <string name="widget_np_repeat">重複播放</string>
     <string name="xmix_back">音訊實驗室</string>
@@ -340,4 +340,5 @@
     <plurals name="tv_song_count">
         <item quantity="other">%d 首歌曲</item>
     </plurals>
+    <string name="your_library">資料庫</string>
 </resources>

@@ -9,7 +9,7 @@
     <string name="app_language_update_failed">Nepodarilo sa zmeniť jazyk aplikácie. Skúste to znova.</string>
     <string name="pause">Pauza</string>
     <string name="add_to_an_playlist">Pridať</string>
-    <string name="onb_next">Ďalej\nĎalej</string>
+    <string name="onb_next">Ďalej</string>
     <string name="onb_next_lower">ďalej</string>
     <string name="onb_done">Hotovo</string>
     <string name="onb_close">Zavrieť</string>
@@ -26,7 +26,7 @@
     <string name="onb_import_ask_subtitle">Chcete importovať hudbu z iných platforiem, ako sú Spotify, Apple Music, Tidal alebo SoundCloud, alebo synchronizovať svoje údaje so YouTube Music?</string>
     <string name="onb_import_mode_subtitle">čo chcete?</string>
     <string name="onb_import_previous_title">Importujte predchádzajúce údaje</string>
-    <string name="onb_import_previous_desc">.zip, ktorý ste exportovali zo svojej starej aplikácie, s vašou knižnicou, históriou, stiahnutými súbormi a nastaveniami\nImport</string>
+    <string name="onb_import_previous_desc">.zip, ktorý ste exportovali zo svojej starej aplikácie, s vašou knižnicou, históriou, stiahnutými súbormi a nastaveniami</string>
     <string name="onb_import">Importovať</string>
     <string name="onb_import_desc">importuje hudbu, zoznamy skladieb a albumy od podporovaných poskytovateľov, ako sú Apple Music, Spotify, Tidal a YouTube Music</string>
     <string name="onb_import_backup_title">Import zo zálohy</string>
@@ -64,7 +64,7 @@
     <string name="onb_import_from_link_desc">Spotify, Apple Music, YouTube, Deezer alebo SoundCloud. Nie je potrebné prihlásenie.</string>
     <string name="onb_link_title">Prilepte odkaz</string>
     <string name="onb_link_subtitle">Akýkoľvek verejný zoznam skladieb alebo album zo Spotify, Apple Music, YouTube Music, Deezer alebo SoundCloud.</string>
-    <string name="onb_link_hint">Odkaz na zoznam skladieb alebo album\nPasta</string>
+    <string name="onb_link_hint">Odkaz na zoznam skladieb alebo album</string>
     <string name="onb_link_paste">Prilepiť</string>
     <string name="onb_link_clear">Číry</string>
     <string name="onb_link_read">Prečítajte si zoznam skladieb</string>
@@ -77,7 +77,7 @@
         <item quantity="one">Importujte skladbu %d</item>
         <item quantity="other">Importujte skladby %d\nNastavenie</item>
     </plurals>
-    <string name="onb_provider_setup_title">%1$s</string>
+    <string name="onb_provider_setup_title">Nastavenie služby %1$s</string>
     <string name="onb_provider_setup_subtitle">Prihlásite sa do svojho účtu. Nikdy nevidíme vaše heslo. Otvorí sa webová stránka.</string>
     <string name="onb_sign_in_again">Prihláste sa znova</string>
     <string name="onb_try_again">Skúste to znova</string>
@@ -95,8 +95,8 @@
     <string name="onb_sync_title">Tiež udržiavať synchronizáciu?</string>
     <string name="onb_sync_subtitle">YouTube Music môže zostať v kroku so OPUS: vaše zoznamy skladieb, hodnotenia páči sa mi a história v oboch smeroch.</string>
     <string name="onb_import_and_sync">Import a synchronizácia</string>
-    <string name="onb_just_import">Stačí importovať\nKnižnica</string>
-    <string name="onb_sync_launch_title">Sync pri spustení</string>
+    <string name="onb_just_import">Stačí importovať</string>
+    <string name="onb_sync_launch_title">Synchronizovať knižnicu pri spustení</string>
     <string name="onb_sync_launch_desc">Označenia páči sa mi, knižnica a zoznamy skladieb, ktoré ste si vybrali, pri každom otvorení OPUS</string>
     <string name="onb_sync_new_playlists_title">Nové zoznamy skladieb prejdú na YouTube</string>
     <string name="onb_sync_new_playlists_desc">Playlisty, ktoré tu vytvoríte, sú vytvorené aj na YouTube</string>
@@ -106,17 +106,17 @@
     <string name="onb_sync_bring_history_desc">Prehrávanie z vašich iných zariadení sa pripojí k histórii OPUS</string>
     <string name="onb_profile_title">Vytvorme si váš profil!</string>
     <string name="onb_never_store">OPUS nikdy neuloží vaše údaje online!</string>
-    <string name="onb_username_prompt">aké je vaše používateľské meno?\nPoužívateľské meno</string>
+    <string name="onb_username_prompt">Zadajte prezývku</string>
     <string name="onb_username_hint">používateľské meno</string>
     <string name="onb_set_photo">Tu si nastavte profilový obrázok!</string>
     <string name="onb_profile_picture">Profilová fotka</string>
     <string name="onb_add_profile_picture">Pridajte profilový obrázok</string>
     <string name="onb_card_profile_usr">PROFIL USR#%1$s</string>
-    <string name="onb_card_id_of">ID KARTA OF\nKARTA</string>
-    <string name="onb_card_of_name">%1$s</string>
+    <string name="onb_card_id_of">IDENTIFIKAČNÁ KARTA</string>
+    <string name="onb_card_of_name">Karta používateľa %1$s</string>
     <string name="onb_hello">Dobrý deň!</string>
     <string name="onb_welcome_to_mochy">vitajte v OPUS!</string>
-    <string name="onb_all_good">Môžete začať\nUpozornenie</string>
+    <string name="onb_all_good">Môžete začať</string>
     <string name="onb_warning">Upozornenie</string>
     <string name="onb_blur_warning_body">Váš telefón môže byť príliš slabý na rozmazanie. Chcete zakázať rozmazanie? Toto môžete kedykoľvek zmeniť v Nastaveniach.</string>
     <string name="onb_disable_blur">Zakázať rozmazanie</string>
@@ -129,8 +129,8 @@
     <string name="onb_last_one">Posledný</string>
     <string name="onb_last_one_subtitle">Zakážte všetko, čo sa vám nepáči</string>
     <string name="onb_auto_crossfade_title">Auto Crossfade</string>
-    <string name="onb_auto_crossfade_desc">Automaticky prelína, analyzuje výšku, tempo a ďalšie, aby si vybral dokonalý moment\nFilter</string>
-    <string name="onb_ai_filter_title">AI Artist</string>
+    <string name="onb_auto_crossfade_desc">Automaticky prelína, analyzuje výšku, tempo a ďalšie, aby si vybral dokonalý moment</string>
+    <string name="onb_ai_filter_title">Filter interpretov vytvorených AI</string>
     <string name="onb_ai_filter_desc">Vypnutím tohto nastavenia získate odporúčania pre AI</string>
     <string name="onb_continue_button">Pokračovať</string>
     <string name="onb_before_title">Predtým…</string>
@@ -148,13 +148,13 @@
     <string name="onb_not_a_backup">Tento súbor nie je záloha Mochy ani zoznam skladieb .csv.</string>
     <string name="onb_import_music_subtitle">z iných platforiem</string>
     <string name="onb_import_csv_title">Import z .csv</string>
-    <string name="onb_import_csv_desc">Súbor zoznamu skladieb z TuneMyMusic, Exportify alebo OPUS\nVýukový program</string>
+    <string name="onb_import_csv_desc">Súbor zoznamu skladieb z TuneMyMusic, Exportify alebo OPUS</string>
     <string name="tutorial_title">Sprievodca</string>
     <string name="tutorial_subtitle">Základy používania OPUS</string>
-    <string name="tutorial_step">%1$d/%2$d · %3$s\nEditor prehrávača</string>
-    <string name="tutorial_editor_label">Gestá prehrávača</string>
-    <string name="tutorial_gesture_label">Menu prehrávača</string>
-    <string name="tutorial_menu_label">Listy</string>
+    <string name="tutorial_step">%1$d/%2$d · %3$s</string>
+    <string name="tutorial_editor_label">editor prehrávača</string>
+    <string name="tutorial_gesture_label">gestá prehrávača</string>
+    <string name="tutorial_menu_label">ponuka prehrávača</string>
     <string name="tutorial_sheet_label">spodné panely</string>
     <string name="tutorial_hold_cover">Uchopte kryt prehrávača</string>
     <string name="tutorial_hold_done">Tým sa otvorí editor. Vyberte si štýl, presúvajte veci, prispôsobte si ich.</string>
@@ -163,7 +163,7 @@
     <string name="tutorial_gestures_done">Na obale sa preskakujú skladby, karta sa prevracia medzi textami a tým, čo bude ďalej.</string>
     <string name="tutorial_open_pill">Klepnite na malý prehrávač v spodnej časti</string>
     <string name="tutorial_swipe_down">Toto je list. Zatvorte ho potiahnutím nadol</string>
-    <string name="tutorial_sheet_done">Všetko, čo sa v OPUS vysunie, je list a zatvára sa rovnakým spôsobom.\nPovrchová úprava</string>
+    <string name="tutorial_sheet_done">Všetko, čo sa v OPUS vysunie, je list a zatvára sa rovnakým spôsobom.</string>
     <string name="tutorial_finish">Dokončiť</string>
     <string name="tutorial_skip">Preskočiť návod</string>
     <string name="tutorial_slide_card">Posunutím spodnej karty nahor alebo nadol ju prepnete</string>

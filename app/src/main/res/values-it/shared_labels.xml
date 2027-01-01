@@ -328,4 +328,5 @@
         <item quantity="many">%d brani</item>
         <item quantity="other">%d brani</item>
     </plurals>
+    <string name="your_library">La tua libreria</string>
 </resources>

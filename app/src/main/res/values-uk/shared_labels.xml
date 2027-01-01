@@ -309,7 +309,7 @@
     <string name="web_quality_high">Висока</string>
     <string name="web_quality_low">Низька</string>
     <string name="widget_music_player">Музичний плеєр</string>
-    <string name="widget_np_next">Далі</string>
+    <string name="widget_np_next">Наступна композиція</string>
     <string name="widget_np_previous">Попередній</string>
     <string name="widget_np_repeat">Повторити</string>
     <string name="xmix_back">Аудіолабораторія</string>
@@ -324,4 +324,5 @@
         <item quantity="many">%d композицій</item>
         <item quantity="other">%d композицій</item>
     </plurals>
+    <string name="your_library">Ваша медіатека</string>
 </resources>

@@ -4,7 +4,7 @@
     <string name="account_import_select_none">Wybierz brak</string>
     <string name="account_import_signin_again">Zaloguj się ponownie</string>
     <string name="account_import_signin_title">Zaloguj się do %1$s</string>
-    <string name="account_import_stop">Zatrzymaj\nWybrano</string>
+    <string name="account_import_stop">Zatrzymaj</string>
     <string name="account_import_try_again">Spróbuj ponownie</string>
     <string name="album_other_versions">Inne wersje</string>
     <string name="app_icon_default">Domyślny</string>
@@ -182,7 +182,7 @@
     <string name="pc_style_default">Domyślny</string>
     <string name="profile_done">Gotowe</string>
     <string name="profile_greeting_welcome_back">Witamy ponownie</string>
-    <string name="profile_picture_add_cd">Dodaj zdjęcie profilowe\nPROFIL</string>
+    <string name="profile_picture_add_cd">Dodaj zdjęcie profilowe</string>
     <string name="profile_picture_cd">Zdjęcie profilowe</string>
     <string name="profile_settings_title">Ustawienia</string>
     <string name="profile_username_label">nazwa użytkownika</string>
@@ -311,4 +311,5 @@
         <item quantity="many">%d utworów</item>
         <item quantity="other">%d utworów</item>
     </plurals>
+    <string name="your_library">Twoja biblioteka</string>
 </resources>

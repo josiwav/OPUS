@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="account_import_choose_what">Escolha o que importar\nImportação</string>
+    <string name="account_import_choose_what">Escolha o que importar</string>
     <string name="account_import_select_all">Selecionar tudo</string>
     <string name="account_import_select_none">Selecionar nenhum</string>
     <string name="account_import_signin_again">Faça login novamente</string>
@@ -41,7 +41,7 @@
     <string name="car_tab_home">Início</string>
     <string name="car_tab_library">Biblioteca</string>
     <string name="cd_back">Voltar</string>
-    <string name="clear">Transparente</string>
+    <string name="clear">Limpar</string>
     <string name="continue_action">Continuar</string>
     <string name="copied_to_clipboard">Copiado para a área de transferência</string>
     <string name="crossmix_length_title">Duração</string>
@@ -62,7 +62,7 @@
     <string name="eight_d_room_small">Pequena</string>
     <string name="eqx_back">Laboratório de áudio</string>
     <string name="eqx_by_source">por %1$s</string>
-    <string name="eqx_clear">Transparente</string>
+    <string name="eqx_clear">Limpar</string>
     <string name="eqx_preset_loudness">Sonoridade</string>
     <string name="eqx_reset">Repor</string>
     <string name="eqx_save">Guardar</string>
@@ -200,7 +200,7 @@
     <string name="player_menu_equalizer">Equalizador</string>
     <string name="profile_done">Concluído</string>
     <string name="profile_greeting_welcome_back">Bem vindo de volta</string>
-    <string name="profile_picture_add_cd">Adicionar uma foto de perfil\nPERFIL</string>
+    <string name="profile_picture_add_cd">Adicionar uma foto de perfil</string>
     <string name="profile_picture_cd">Foto de perfil</string>
     <string name="profile_settings_title">Definições</string>
     <string name="profile_username_label">nome de utilizador</string>
@@ -211,7 +211,7 @@
     <string name="profiles_or">ou</string>
     <string name="profiles_save">Guardar</string>
     <string name="profiles_username">Utilizador</string>
-    <string name="proxy_login_clear">Transparente</string>
+    <string name="proxy_login_clear">Limpar</string>
     <string name="proxy_status_off">Inativo</string>
     <string name="ps_action_add_to_playlist">Adicionar à lista de reprodução</string>
     <string name="ps_action_download">Transferir</string>
@@ -243,7 +243,7 @@
     <string name="rc_stats_selected">selecionado</string>
     <string name="rc_stats_title">Estatísticas</string>
     <string name="recent_search_artist">Artista</string>
-    <string name="recent_searches_clear">Transparente</string>
+    <string name="recent_searches_clear">Limpar</string>
     <string name="remote_add_to_playlist">Adicionar à lista de reprodução</string>
     <string name="remote_next">Próximo</string>
     <string name="remote_previous">Retroceder</string>
@@ -289,8 +289,8 @@
     <string name="start_an_radio">Rádio</string>
     <string name="storage_cache_off">Inativo</string>
     <string name="storage_cache_unlimited">Ilimitado</string>
-    <string name="storage_clear_animated_covers_action">Transparente</string>
-    <string name="storage_clear_canvas_gifs_action">Transparente</string>
+    <string name="storage_clear_animated_covers_action">Limpar</string>
+    <string name="storage_clear_canvas_gifs_action">Limpar</string>
     <string name="storage_export_layout_albums">Álbuns</string>
     <string name="storage_export_lyrics">Letra</string>
     <string name="storage_manage_all">Tudo</string>
@@ -322,12 +322,12 @@
     <string name="web_quality_low">Baixa</string>
     <string name="widget_music_player">Reprodutor de Música</string>
     <string name="widget_np_next">Próximo</string>
-    <string name="widget_np_previous">Retroceder</string>
+    <string name="widget_np_previous">Anterior</string>
     <string name="widget_np_repeat">Repetir</string>
     <string name="xmix_back">Laboratório de áudio</string>
     <string name="xmix_length">Duração</string>
     <string name="yt_login_signed_in_as">conectado como %1$s</string>
-    <string name="yt_sync_auto_sync_title">no lançamento</string>
+    <string name="yt_sync_auto_sync_title">Sincronizar a biblioteca ao iniciar</string>
     <string name="yt_sync_cancel">Cancelar</string>
     <string name="yt_sync_new_playlists_title">Novas playlists vão para YouTube</string>
     <plurals name="tv_song_count">
@@ -335,4 +335,5 @@
         <item quantity="many">%d músicas</item>
         <item quantity="other">%d músicas</item>
     </plurals>
+    <string name="your_library">A sua biblioteca</string>
 </resources>
