@@ -1,0 +1,32 @@
+<resources>
+    <string name="mixit_song_number">Lagu %d</string>
+    <string name="mixit_full">Semua</string>
+    <string name="mixit_no_voice">Tanpa vokal</string>
+    <string name="mixit_no_bass">Tanpa bes</string>
+    <string name="mixit_vocals">Vokal</string>
+    <string name="mixit_cut">SENYAP</string>
+    <string name="mixit_free">BEBAS</string>
+    <string name="mixit_lock">TETAP</string>
+    <string name="mixit_default_transition">Tetapan peralihan aplikasi</string>
+    <string name="mixit_no_transition">Tiada peralihan</string>
+    <string name="mixit_custom_fade">Pudar tersuai</string>
+    <string name="mixit_smooth">Campuran lancar</string>
+    <string name="mixit_club">Tukar bes kelab</string>
+    <string name="mixit_drop">Masuk dengan gema</string>
+    <string name="mixit_filter">Sapuan penapis</string>
+    <string name="mixit_dream">Gaung lembut</string>
+    <string name="mixit_hype">Gelung menaik</string>
+    <string name="mixit_dub_echo">Gema dub</string>
+    <string name="mixit_low_pass">Sapuan laluan rendah</string>
+    <string name="mixit_high_pass">Sapuan laluan tinggi</string>
+    <string name="mixit_backspin">Putaran balik vinil</string>
+    <string name="mixit_loop_roll">Gelung memecut</string>
+    <string name="mixit_stutter">Potongan berirama</string>
+    <string name="mixit_riser">Peningkatan tenaga</string>
+    <string name="mixit_phaser">Anjakan fasa</string>
+    <string name="mixit_lofi">Pudar lo-fi</string>
+    <string name="mixit_orbit">Orbit 3D</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d rentak</item>
+    </plurals>
+</resources>

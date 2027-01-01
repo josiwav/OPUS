@@ -1,0 +1,33 @@
+<resources>
+    <string name="mixit_song_number">Song %d</string>
+    <string name="mixit_full">Alt</string>
+    <string name="mixit_no_voice">Utan vokal</string>
+    <string name="mixit_no_bass">Utan bass</string>
+    <string name="mixit_vocals">Vokal</string>
+    <string name="mixit_cut">STUM</string>
+    <string name="mixit_free">FRI</string>
+    <string name="mixit_lock">LÅST</string>
+    <string name="mixit_default_transition">Overgangsinnstilling i appen</string>
+    <string name="mixit_no_transition">Ingen overgang</string>
+    <string name="mixit_custom_fade">Eiga toning</string>
+    <string name="mixit_smooth">Mjuk miks</string>
+    <string name="mixit_club">Klubbassbyte</string>
+    <string name="mixit_drop">Inngang med ekko</string>
+    <string name="mixit_filter">Filtersveip</string>
+    <string name="mixit_dream">Drøymande romklang</string>
+    <string name="mixit_hype">Stigande sløyfe</string>
+    <string name="mixit_dub_echo">Dubbekko</string>
+    <string name="mixit_low_pass">Lågpassveip</string>
+    <string name="mixit_high_pass">Høgpassveip</string>
+    <string name="mixit_backspin">Vinyl baklengs</string>
+    <string name="mixit_loop_roll">Akselererande sløyfe</string>
+    <string name="mixit_stutter">Rytmiske kutt</string>
+    <string name="mixit_riser">Energiauke</string>
+    <string name="mixit_phaser">Fasesveip</string>
+    <string name="mixit_lofi">Lo-fi-toning</string>
+    <string name="mixit_orbit">3D-bane</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d slag</item>
+        <item quantity="other">%d slag</item>
+    </plurals>
+</resources>

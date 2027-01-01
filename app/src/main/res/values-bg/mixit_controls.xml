@@ -1,0 +1,33 @@
+<resources>
+    <string name="mixit_song_number">Песен %d</string>
+    <string name="mixit_full">Всичко</string>
+    <string name="mixit_no_voice">Без вокал</string>
+    <string name="mixit_no_bass">Без бас</string>
+    <string name="mixit_vocals">Вокали</string>
+    <string name="mixit_cut">ТИШИНА</string>
+    <string name="mixit_free">СВОБ.</string>
+    <string name="mixit_lock">ФИКС.</string>
+    <string name="mixit_default_transition">Настройка за преход на приложението</string>
+    <string name="mixit_no_transition">Без преход</string>
+    <string name="mixit_custom_fade">Персонализирано затихване</string>
+    <string name="mixit_smooth">Плавно смесване</string>
+    <string name="mixit_club">Клубна смяна на баса</string>
+    <string name="mixit_drop">Вход с ехо</string>
+    <string name="mixit_filter">Промяна на филтъра</string>
+    <string name="mixit_dream">Мечтателна реверберация</string>
+    <string name="mixit_hype">Нарастващ цикъл</string>
+    <string name="mixit_dub_echo">Дъб ехо</string>
+    <string name="mixit_low_pass">Нискочестотен филтър</string>
+    <string name="mixit_high_pass">Високочестотен филтър</string>
+    <string name="mixit_backspin">Връщане на плочата</string>
+    <string name="mixit_loop_roll">Ускоряващ се цикъл</string>
+    <string name="mixit_stutter">Ритмично прекъсване</string>
+    <string name="mixit_riser">Нарастване на енергията</string>
+    <string name="mixit_phaser">Фазово изместване</string>
+    <string name="mixit_lofi">Лоу-фай преход</string>
+    <string name="mixit_orbit">3D орбита</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d удар</item>
+        <item quantity="other">%d удара</item>
+    </plurals>
+</resources>

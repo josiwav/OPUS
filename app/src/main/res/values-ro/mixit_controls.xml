@@ -1,0 +1,34 @@
+<resources>
+    <string name="mixit_song_number">Melodia %d</string>
+    <string name="mixit_full">Tot</string>
+    <string name="mixit_no_voice">Fără voce</string>
+    <string name="mixit_no_bass">Fără bas</string>
+    <string name="mixit_vocals">Voci</string>
+    <string name="mixit_cut">MUT</string>
+    <string name="mixit_free">LIBER</string>
+    <string name="mixit_lock">FIX</string>
+    <string name="mixit_default_transition">Setarea de tranziție a aplicației</string>
+    <string name="mixit_no_transition">Fără tranziție</string>
+    <string name="mixit_custom_fade">Estompare personalizată</string>
+    <string name="mixit_smooth">Mixaj lin</string>
+    <string name="mixit_club">Schimb de bas de club</string>
+    <string name="mixit_drop">Intrare cu ecou</string>
+    <string name="mixit_filter">Baleierea filtrului</string>
+    <string name="mixit_dream">Reverberație de vis</string>
+    <string name="mixit_hype">Buclă ascendentă</string>
+    <string name="mixit_dub_echo">Ecou dub</string>
+    <string name="mixit_low_pass">Filtru trece-jos</string>
+    <string name="mixit_high_pass">Filtru trece-sus</string>
+    <string name="mixit_backspin">Rotire inversă a discului</string>
+    <string name="mixit_loop_roll">Buclă accelerată</string>
+    <string name="mixit_stutter">Tăiere ritmică</string>
+    <string name="mixit_riser">Creștere de energie</string>
+    <string name="mixit_phaser">Decalaj de fază</string>
+    <string name="mixit_lofi">Estompare lo-fi</string>
+    <string name="mixit_orbit">Orbită 3D</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d bătaie</item>
+        <item quantity="few">%d bătăi</item>
+        <item quantity="other">%d de bătăi</item>
+    </plurals>
+</resources>

@@ -1,0 +1,34 @@
+<resources>
+    <string name="mixit_song_number">Skladba %d</string>
+    <string name="mixit_full">Vše</string>
+    <string name="mixit_no_voice">Bez zpěvu</string>
+    <string name="mixit_no_bass">Bez basů</string>
+    <string name="mixit_vocals">Zpěv</string>
+    <string name="mixit_cut">TICHO</string>
+    <string name="mixit_free">VOLNĚ</string>
+    <string name="mixit_lock">PEVNĚ</string>
+    <string name="mixit_default_transition">Nastavení přechodu v aplikaci</string>
+    <string name="mixit_no_transition">Bez přechodu</string>
+    <string name="mixit_custom_fade">Vlastní prolnutí</string>
+    <string name="mixit_smooth">Plynulé prolnutí</string>
+    <string name="mixit_club">Klubová výměna basů</string>
+    <string name="mixit_drop">Nástup s ozvěnou</string>
+    <string name="mixit_filter">Přejezd filtru</string>
+    <string name="mixit_dream">Snový dozvuk</string>
+    <string name="mixit_hype">Stupňující se smyčka</string>
+    <string name="mixit_dub_echo">Dubová ozvěna</string>
+    <string name="mixit_low_pass">Dolní propust</string>
+    <string name="mixit_high_pass">Horní propust</string>
+    <string name="mixit_backspin">Zpětné otočení desky</string>
+    <string name="mixit_loop_roll">Zrychlující smyčka</string>
+    <string name="mixit_stutter">Rytmické přerušení</string>
+    <string name="mixit_riser">Nárůst energie</string>
+    <string name="mixit_phaser">Posun fáze</string>
+    <string name="mixit_lofi">Lo-fi prolnutí</string>
+    <string name="mixit_orbit">3D oběh</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d doba</item>
+        <item quantity="few">%d doby</item>
+        <item quantity="other">%d dob</item>
+    </plurals>
+</resources>

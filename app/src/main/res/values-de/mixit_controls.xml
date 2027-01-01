@@ -1,0 +1,33 @@
+<resources>
+    <string name="mixit_song_number">Titel %d</string>
+    <string name="mixit_full">Alles</string>
+    <string name="mixit_no_voice">Ohne Gesang</string>
+    <string name="mixit_no_bass">Ohne Bass</string>
+    <string name="mixit_vocals">Gesang</string>
+    <string name="mixit_cut">STUMM</string>
+    <string name="mixit_free">FREI</string>
+    <string name="mixit_lock">FEST</string>
+    <string name="mixit_default_transition">Übergang aus den App-Einstellungen</string>
+    <string name="mixit_no_transition">Kein Übergang</string>
+    <string name="mixit_custom_fade">Eigene Überblendung</string>
+    <string name="mixit_smooth">Sanfter Übergang</string>
+    <string name="mixit_club">Club-Basswechsel</string>
+    <string name="mixit_drop">Echo-Einsatz</string>
+    <string name="mixit_filter">Filterfahrt</string>
+    <string name="mixit_dream">Verträumter Hall</string>
+    <string name="mixit_hype">Aufbauender Loop</string>
+    <string name="mixit_dub_echo">Dub-Echo</string>
+    <string name="mixit_low_pass">Tiefpass-Sweep</string>
+    <string name="mixit_high_pass">Hochpass-Sweep</string>
+    <string name="mixit_backspin">Vinyl-Rücklauf</string>
+    <string name="mixit_loop_roll">Beschleunigter Loop</string>
+    <string name="mixit_stutter">Rhythmische Aussetzer</string>
+    <string name="mixit_riser">Energieanstieg</string>
+    <string name="mixit_phaser">Phaser-Gleiten</string>
+    <string name="mixit_lofi">Lo-Fi-Blende</string>
+    <string name="mixit_orbit">3D-Umlauf</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d Beat</item>
+        <item quantity="other">%d Beats</item>
+    </plurals>
+</resources>

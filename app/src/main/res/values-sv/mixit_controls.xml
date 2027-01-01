@@ -1,0 +1,33 @@
+<resources>
+    <string name="mixit_song_number">Låt %d</string>
+    <string name="mixit_full">Alla</string>
+    <string name="mixit_no_voice">Utan sång</string>
+    <string name="mixit_no_bass">Utan bas</string>
+    <string name="mixit_vocals">Sång</string>
+    <string name="mixit_cut">TYST</string>
+    <string name="mixit_free">FRI</string>
+    <string name="mixit_lock">LÅST</string>
+    <string name="mixit_default_transition">Appens övergångsinställning</string>
+    <string name="mixit_no_transition">Ingen övergång</string>
+    <string name="mixit_custom_fade">Egen toning</string>
+    <string name="mixit_smooth">Mjuk mix</string>
+    <string name="mixit_club">Basbyte i klubbstil</string>
+    <string name="mixit_drop">Ekoinsats</string>
+    <string name="mixit_filter">Filtersvep</string>
+    <string name="mixit_dream">Drömsk efterklang</string>
+    <string name="mixit_hype">Stegrande loop</string>
+    <string name="mixit_dub_echo">Dubbeko</string>
+    <string name="mixit_low_pass">Lågpassvep</string>
+    <string name="mixit_high_pass">Högpassvep</string>
+    <string name="mixit_backspin">Vinylspolning bakåt</string>
+    <string name="mixit_loop_roll">Accelererande loop</string>
+    <string name="mixit_stutter">Rytmiska avbrott</string>
+    <string name="mixit_riser">Energiökning</string>
+    <string name="mixit_phaser">Fassvep</string>
+    <string name="mixit_lofi">Lo-fi-toning</string>
+    <string name="mixit_orbit">3D-omlopp</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d slag</item>
+        <item quantity="other">%d slag</item>
+    </plurals>
+</resources>

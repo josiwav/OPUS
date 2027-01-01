@@ -1,0 +1,32 @@
+<resources>
+    <string name="mixit_song_number">Kanta %d</string>
+    <string name="mixit_full">Lahat</string>
+    <string name="mixit_no_voice">Walang boses</string>
+    <string name="mixit_no_bass">Walang bass</string>
+    <string name="mixit_vocals">Boses</string>
+    <string name="mixit_cut">TAHIMIK</string>
+    <string name="mixit_free">MALAYA</string>
+    <string name="mixit_lock">NAKA-LOCK</string>
+    <string name="mixit_default_transition">Setting ng paglipat sa app</string>
+    <string name="mixit_no_transition">Walang paglipat</string>
+    <string name="mixit_custom_fade">Sariling fade</string>
+    <string name="mixit_smooth">Banayad na halo</string>
+    <string name="mixit_club">Palit-bass sa club</string>
+    <string name="mixit_drop">Pasok na may alingawngaw</string>
+    <string name="mixit_filter">Filter sweep</string>
+    <string name="mixit_dream">Mapanaginip na reverb</string>
+    <string name="mixit_hype">Pataas na loop</string>
+    <string name="mixit_dub_echo">Dub echo</string>
+    <string name="mixit_low_pass">Low-pass sweep</string>
+    <string name="mixit_high_pass">High-pass sweep</string>
+    <string name="mixit_backspin">Pabalik na ikot ng plaka</string>
+    <string name="mixit_loop_roll">Pabilis na loop</string>
+    <string name="mixit_stutter">Maindayog na putol</string>
+    <string name="mixit_riser">Pagtaas ng lakas</string>
+    <string name="mixit_phaser">Paglipat ng phase</string>
+    <string name="mixit_lofi">Lo-fi fade</string>
+    <string name="mixit_orbit">3D na orbit</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d kumpas</item>
+    </plurals>
+</resources>

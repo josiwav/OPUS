@@ -1,0 +1,33 @@
+<resources>
+    <string name="mixit_song_number">Canción %d</string>
+    <string name="mixit_full">Todo</string>
+    <string name="mixit_no_voice">Sin voz</string>
+    <string name="mixit_no_bass">Sin graves</string>
+    <string name="mixit_vocals">Voces</string>
+    <string name="mixit_cut">MUDO</string>
+    <string name="mixit_free">LIBRE</string>
+    <string name="mixit_lock">FIJO</string>
+    <string name="mixit_default_transition">Ajuste de transición de la app</string>
+    <string name="mixit_no_transition">Sin transición</string>
+    <string name="mixit_custom_fade">Fundido personalizado</string>
+    <string name="mixit_smooth">Mezcla suave</string>
+    <string name="mixit_club">Cambio de graves de club</string>
+    <string name="mixit_drop">Entrada con eco</string>
+    <string name="mixit_filter">Barrido de filtro</string>
+    <string name="mixit_dream">Reverberación etérea</string>
+    <string name="mixit_hype">Bucle ascendente</string>
+    <string name="mixit_dub_echo">Eco dub</string>
+    <string name="mixit_low_pass">Barrido de paso bajo</string>
+    <string name="mixit_high_pass">Barrido de paso alto</string>
+    <string name="mixit_backspin">Retroceso de vinilo</string>
+    <string name="mixit_loop_roll">Bucle acelerado</string>
+    <string name="mixit_stutter">Corte rítmico</string>
+    <string name="mixit_riser">Subida de energía</string>
+    <string name="mixit_phaser">Barrido de fase</string>
+    <string name="mixit_lofi">Fundido lo-fi</string>
+    <string name="mixit_orbit">Órbita 3D</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d pulso</item>
+        <item quantity="other">%d pulsos</item>
+    </plurals>
+</resources>

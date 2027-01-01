@@ -44,7 +44,7 @@ class LanguageResourcesTest {
         assertEquals(locales, tags.toSet())
     }
 
-    @Test fun sharedActionsAndWidgetGalleryAreAvailableInEverySelectableLanguage() {
+    @Test fun sharedActionsWidgetsAndMixControlsAreAvailableInEverySelectableLanguage() {
         val required = setOf(
             "play", "pause", "next", "previous", "repeat", "shuffle", "lyrics", "queue", "album_art",
             "home", "your_library", "opus_vintage_mode", "search", "settings", "songs", "artists", "playlists", "albums", "done", "cancel", "history",
@@ -53,7 +53,9 @@ class LanguageResourcesTest {
             "integrations", "remove_download_playlist_confirm", "add_to_queue_desc", "play_next_desc",
             "settings_now_playing", "settings_app_behaviour", "settings_clear_search", "signal_unknown",
             "widget_np_next", "widget_np_previous", "filter_all", "profile_period_total", "n_song", "tv_song_count",
-        ) + children(File(resDir, "values/widget_gallery.xml")).map { it.getAttribute("name") }
+        ) + listOf("widget_gallery", "mixit_controls").flatMap { file ->
+            children(File(resDir, "values/$file.xml")).map { it.getAttribute("name") }
+        }
         val directories = resDir.listFiles().orEmpty().filter { it.isDirectory && it.name.startsWith("values-") }
         val keys = directories.associate { it.name to values(it).keys }
         for ((name, localized) in keys) {

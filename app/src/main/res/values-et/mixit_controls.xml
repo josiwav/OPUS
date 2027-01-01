@@ -1,0 +1,33 @@
+<resources>
+    <string name="mixit_song_number">Lugu %d</string>
+    <string name="mixit_full">Kõik</string>
+    <string name="mixit_no_voice">Lauluta</string>
+    <string name="mixit_no_bass">Bassita</string>
+    <string name="mixit_vocals">Laul</string>
+    <string name="mixit_cut">TUMM</string>
+    <string name="mixit_free">VABA</string>
+    <string name="mixit_lock">LUKUS</string>
+    <string name="mixit_default_transition">Rakenduse üleminekusäte</string>
+    <string name="mixit_no_transition">Üleminekuta</string>
+    <string name="mixit_custom_fade">Kohandatud hajumine</string>
+    <string name="mixit_smooth">Sujuv segu</string>
+    <string name="mixit_club">Klubibassi vahetus</string>
+    <string name="mixit_drop">Kajaga algus</string>
+    <string name="mixit_filter">Filtri liikumine</string>
+    <string name="mixit_dream">Unenäoline kõla</string>
+    <string name="mixit_hype">Kasvav silmus</string>
+    <string name="mixit_dub_echo">Dub-kaja</string>
+    <string name="mixit_low_pass">Madalpääsfilter</string>
+    <string name="mixit_high_pass">Kõrgpääsfilter</string>
+    <string name="mixit_backspin">Plaadi tagasikerimine</string>
+    <string name="mixit_loop_roll">Kiirenev silmus</string>
+    <string name="mixit_stutter">Rütmiline katkestus</string>
+    <string name="mixit_riser">Energia kasv</string>
+    <string name="mixit_phaser">Faasinihe</string>
+    <string name="mixit_lofi">Lo-fi hajumine</string>
+    <string name="mixit_orbit">3D-orbiit</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d löök</item>
+        <item quantity="other">%d lööki</item>
+    </plurals>
+</resources>

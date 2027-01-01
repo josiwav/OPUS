@@ -1,0 +1,32 @@
+<resources>
+    <string name="mixit_song_number">%d. szám</string>
+    <string name="mixit_full">Mind</string>
+    <string name="mixit_no_voice">Ének nélkül</string>
+    <string name="mixit_no_bass">Basszus nélkül</string>
+    <string name="mixit_vocals">Ének</string>
+    <string name="mixit_cut">NÉMA</string>
+    <string name="mixit_free">SZABAD</string>
+    <string name="mixit_lock">RÖGZ.</string>
+    <string name="mixit_default_transition">Az alkalmazás átmeneti beállítása</string>
+    <string name="mixit_no_transition">Nincs átmenet</string>
+    <string name="mixit_custom_fade">Egyéni halkítás</string>
+    <string name="mixit_smooth">Finom keverés</string>
+    <string name="mixit_club">Klubos basszuscsere</string>
+    <string name="mixit_drop">Visszhangos belépés</string>
+    <string name="mixit_filter">Szűrőpásztázás</string>
+    <string name="mixit_dream">Álomszerű zengetés</string>
+    <string name="mixit_hype">Erősödő hurok</string>
+    <string name="mixit_dub_echo">Dub visszhang</string>
+    <string name="mixit_low_pass">Aluláteresztő szűrő</string>
+    <string name="mixit_high_pass">Felüláteresztő szűrő</string>
+    <string name="mixit_backspin">Lemez visszapörgetése</string>
+    <string name="mixit_loop_roll">Gyorsuló hurok</string>
+    <string name="mixit_stutter">Ritmikus vágás</string>
+    <string name="mixit_riser">Energianövelés</string>
+    <string name="mixit_phaser">Fáziseltolás</string>
+    <string name="mixit_lofi">Lo-fi átmenet</string>
+    <string name="mixit_orbit">3D pálya</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d ütés</item>
+    </plurals>
+</resources>

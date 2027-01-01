@@ -1,0 +1,32 @@
+<resources>
+    <string name="mixit_song_number">Şarkı %d</string>
+    <string name="mixit_full">Tümü</string>
+    <string name="mixit_no_voice">Vokalsiz</string>
+    <string name="mixit_no_bass">Bassız</string>
+    <string name="mixit_vocals">Vokal</string>
+    <string name="mixit_cut">SESSİZ</string>
+    <string name="mixit_free">SERBEST</string>
+    <string name="mixit_lock">KİLİTLİ</string>
+    <string name="mixit_default_transition">Uygulama geçiş ayarı</string>
+    <string name="mixit_no_transition">Geçiş yok</string>
+    <string name="mixit_custom_fade">Özel geçiş</string>
+    <string name="mixit_smooth">Yumuşak karışım</string>
+    <string name="mixit_club">Kulüp bas değişimi</string>
+    <string name="mixit_drop">Yankılı giriş</string>
+    <string name="mixit_filter">Filtre taraması</string>
+    <string name="mixit_dream">Rüya gibi yankı</string>
+    <string name="mixit_hype">Yükselen döngü</string>
+    <string name="mixit_dub_echo">Dub yankısı</string>
+    <string name="mixit_low_pass">Alçak geçiren filtre taraması</string>
+    <string name="mixit_high_pass">Yüksek geçiren filtre taraması</string>
+    <string name="mixit_backspin">Plağı geri sarma</string>
+    <string name="mixit_loop_roll">Hızlanan döngü</string>
+    <string name="mixit_stutter">Ritmik kesme</string>
+    <string name="mixit_riser">Enerji artışı</string>
+    <string name="mixit_phaser">Faz kayması</string>
+    <string name="mixit_lofi">Lo-fi geçiş</string>
+    <string name="mixit_orbit">3B yörünge</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d vuruş</item>
+    </plurals>
+</resources>

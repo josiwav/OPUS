@@ -348,7 +348,7 @@ private fun MixItEditorContent(
                     }
                     if (!draft.presetName.isNullOrBlank()) {
                         Text(
-                            text = draft.presetName!!,
+                            text = mixItName(draft.presetName!!),
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 11.5.sp,
@@ -466,8 +466,10 @@ private fun MixItEditorContent(
         ) {
             // Visual Beat-Match pill (shows BPM sync direction directly, zero nasty descriptions!)
             val bmInteraction = remember { MutableInteractionSource() }
-            val bmLabel = remember(tempoSummary) {
-                if (tempoSummary.detail.isNotBlank()) tempoSummary.detail else tempoSummary.title
+            val bmLabel = when {
+                tempoSummary.detail.isNotBlank() -> tempoSummary.detail
+                beatMode == MixItBeatMatchMode.OFF -> stringResource(R.string.crossmix_tempo_off)
+                else -> stringResource(R.string.mixit_beatmatch_title)
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -691,7 +693,7 @@ private fun TrackHeaderStrip(
                 }
             }
             val artistText = song.artists.joinToString { it.name }.ifBlank { "" }
-            val fxText = if (activeFx != MixItEffect.NONE) " · FX: ${activeFx.label}" else ""
+            val fxText = if (activeFx != MixItEffect.NONE) " · FX: ${mixItName(activeFx.label)}" else ""
             if (artistText.isNotBlank() || fxText.isNotBlank()) {
                 Text(
                     text = artistText + fxText,

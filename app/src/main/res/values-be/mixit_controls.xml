@@ -1,0 +1,35 @@
+<resources>
+    <string name="mixit_song_number">Трэк %d</string>
+    <string name="mixit_full">Усё</string>
+    <string name="mixit_no_voice">Без голасу</string>
+    <string name="mixit_no_bass">Без баса</string>
+    <string name="mixit_vocals">Вакал</string>
+    <string name="mixit_cut">ЦІХА</string>
+    <string name="mixit_free">ВОЛЬНА</string>
+    <string name="mixit_lock">ФІКС.</string>
+    <string name="mixit_default_transition">Пераход з налад праграмы</string>
+    <string name="mixit_no_transition">Без пераходу</string>
+    <string name="mixit_custom_fade">Уласнае згасанне</string>
+    <string name="mixit_smooth">Плаўнае звядзенне</string>
+    <string name="mixit_club">Клубная змена баса</string>
+    <string name="mixit_drop">Уступ з рэхам</string>
+    <string name="mixit_filter">Змена фільтра</string>
+    <string name="mixit_dream">Паветраная рэверберацыя</string>
+    <string name="mixit_hype">Нарастанне цыкла</string>
+    <string name="mixit_dub_echo">Даб-рэха</string>
+    <string name="mixit_low_pass">Фільтр нізкіх частот</string>
+    <string name="mixit_high_pass">Фільтр высокіх частот</string>
+    <string name="mixit_backspin">Зваротная пракрутка вінілу</string>
+    <string name="mixit_loop_roll">Паскарэнне цыкла</string>
+    <string name="mixit_stutter">Рытмічныя паўзы</string>
+    <string name="mixit_riser">Рост энергіі</string>
+    <string name="mixit_phaser">Зрух фазы</string>
+    <string name="mixit_lofi">Пераход лоў-фай</string>
+    <string name="mixit_orbit">Арбіта 3D</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d доля</item>
+        <item quantity="few">%d долі</item>
+        <item quantity="many">%d доляў</item>
+        <item quantity="other">%d долі</item>
+    </plurals>
+</resources>

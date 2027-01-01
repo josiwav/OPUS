@@ -1,0 +1,33 @@
+<resources>
+    <string name="mixit_song_number">பாடல் %d</string>
+    <string name="mixit_full">அனைத்தும்</string>
+    <string name="mixit_no_voice">குரல் இன்றி</string>
+    <string name="mixit_no_bass">பேஸ் இன்றி</string>
+    <string name="mixit_vocals">குரல்</string>
+    <string name="mixit_cut">மௌனம்</string>
+    <string name="mixit_free">சுதந்திரம்</string>
+    <string name="mixit_lock">நிலை</string>
+    <string name="mixit_default_transition">செயலியின் மாற்ற அமைப்பு</string>
+    <string name="mixit_no_transition">மாற்றம் இல்லை</string>
+    <string name="mixit_custom_fade">தனிப்பயன் மங்கல்</string>
+    <string name="mixit_smooth">மென்மையான கலவை</string>
+    <string name="mixit_club">கிளப் பேஸ் மாற்றம்</string>
+    <string name="mixit_drop">எதிரொலியுடன் தொடக்கம்</string>
+    <string name="mixit_filter">வடிகட்டி வீச்சு</string>
+    <string name="mixit_dream">கனவு போன்ற எதிரொலி</string>
+    <string name="mixit_hype">உயரும் சுழற்சி</string>
+    <string name="mixit_dub_echo">டப் எதிரொலி</string>
+    <string name="mixit_low_pass">தாழ் அலை வடிகட்டி</string>
+    <string name="mixit_high_pass">உயர் அலை வடிகட்டி</string>
+    <string name="mixit_backspin">தட்டை பின்னால் சுழற்றுதல்</string>
+    <string name="mixit_loop_roll">வேகமடையும் சுழற்சி</string>
+    <string name="mixit_stutter">தாள வெட்டு</string>
+    <string name="mixit_riser">ஆற்றல் உயர்வு</string>
+    <string name="mixit_phaser">கட்ட மாற்றம்</string>
+    <string name="mixit_lofi">லோ-ஃபை மங்கல்</string>
+    <string name="mixit_orbit">3D சுற்றுப்பாதை</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d துடிப்பு</item>
+        <item quantity="other">%d துடிப்புகள்</item>
+    </plurals>
+</resources>

@@ -1,0 +1,32 @@
+<resources>
+    <string name="mixit_song_number">গান %d</string>
+    <string name="mixit_full">সব</string>
+    <string name="mixit_no_voice">কণ্ঠ ছাড়া</string>
+    <string name="mixit_no_bass">বেস ছাড়া</string>
+    <string name="mixit_vocals">কণ্ঠ</string>
+    <string name="mixit_cut">নীরব</string>
+    <string name="mixit_free">মুক্ত</string>
+    <string name="mixit_lock">স্থির</string>
+    <string name="mixit_default_transition">অ্যাপের ট্রানজিশন সেটিং</string>
+    <string name="mixit_no_transition">ট্রানজিশন নেই</string>
+    <string name="mixit_custom_fade">নিজস্ব ফেড</string>
+    <string name="mixit_smooth">মসৃণ মিশ্রণ</string>
+    <string name="mixit_club">ক্লাব বেস বদল</string>
+    <string name="mixit_drop">প্রতিধ্বনি দিয়ে শুরু</string>
+    <string name="mixit_filter">ফিল্টার সুইপ</string>
+    <string name="mixit_dream">স্বপ্নময় রিভার্ব</string>
+    <string name="mixit_hype">ক্রমবর্ধমান লুপ</string>
+    <string name="mixit_dub_echo">ডাব প্রতিধ্বনি</string>
+    <string name="mixit_low_pass">লো-পাস সুইপ</string>
+    <string name="mixit_high_pass">হাই-পাস সুইপ</string>
+    <string name="mixit_backspin">ভিনাইল উল্টো ঘোরানো</string>
+    <string name="mixit_loop_roll">দ্রুততর লুপ</string>
+    <string name="mixit_stutter">ছন্দময় কাট</string>
+    <string name="mixit_riser">শক্তি বৃদ্ধি</string>
+    <string name="mixit_phaser">ফেজ পরিবর্তন</string>
+    <string name="mixit_lofi">লো-ফাই ফেড</string>
+    <string name="mixit_orbit">3D কক্ষপথ</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d বিট</item>
+    </plurals>
+</resources>
