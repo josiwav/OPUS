@@ -61,7 +61,7 @@
     <string name="discord_ph_artist">Імя ваканаўца</string>
     <string name="discord_section_options">Параметры</string>
     <string name="done">Гатова</string>
-    <string name="eqx_back">Аўдыялабараторыя</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">ад %1$s</string>
     <string name="eqx_clear">Ясна</string>
     <string name="eqx_preset_loudness">Гучнасць</string>
@@ -122,7 +122,7 @@
     <string name="link_quality_auto">Аўта</string>
     <string name="link_quality_high">Высокая</string>
     <string name="link_quality_low">Нізкая</string>
-    <string name="link_section_audio_lab">Аўдыялабараторыя</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Прайграванне</string>
     <string name="link_setting_audio_quality">Якасць гуку</string>
     <string name="link_setting_eq">Эквалайзер</string>
@@ -162,7 +162,7 @@
     <string name="more_options">Дадатковыя параметры</string>
     <string name="next">Далей</string>
     <string name="options">Параметры</string>
-    <string name="opus_audio_lab">Аўдыялабараторыя</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Эквалайзер выключаны</string>
     <string name="opus_eq_on">Эквалайзер уключаны</string>
     <string name="opus_look">Выгляд</string>
@@ -253,7 +253,7 @@
     <string name="search_category_artist">Выканаўца</string>
     <string name="search_this_list">Пошук</string>
     <string name="settings_app_behaviour">Паводзіны праграмы</string>
-    <string name="settings_audio_lab_category">Аўдыялабараторыя</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Ачысціць пошук</string>
     <string name="settings_customisation_category">Персаналізацыя</string>
     <string name="settings_now_playing">Зараз грае</string>
@@ -312,7 +312,7 @@
     <string name="widget_np_next">Наступны трэк</string>
     <string name="widget_np_previous">Папярэдні трэк</string>
     <string name="widget_np_repeat">Паўтарыць</string>
-    <string name="xmix_back">Аўдыялабараторыя</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Працягласць</string>
     <string name="yt_login_signed_in_as">Вы ўвайшлі як %1$s</string>
     <string name="yt_sync_auto_sync_title">Сінхранізацыя бібліятэкі пры запуску</string>

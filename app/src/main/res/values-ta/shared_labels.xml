@@ -60,7 +60,7 @@
     <string name="discord_section_options">விருப்பங்கள்</string>
     <string name="done">முடிந்தது</string>
     <string name="eight_d_room_small">சிறிய</string>
-    <string name="eqx_back">ஒலி ஆய்வகம்</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_clear">தெளிவானது</string>
     <string name="eqx_preset_loudness">உரித்தல்</string>
     <string name="eqx_reset">மீட்டமை</string>
@@ -122,7 +122,7 @@
     <string name="link_quality_auto">தானி</string>
     <string name="link_quality_high">உயர்ந்த</string>
     <string name="link_quality_low">குறைந்த</string>
-    <string name="link_section_audio_lab">ஒலி ஆய்வகம்</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">இயக்கம்</string>
     <string name="link_section_player">வீரர்</string>
     <string name="link_setting_audio_quality">ஒலித் தரம்</string>
@@ -165,7 +165,7 @@
     <string name="more_options">கூடுதல் விருப்பங்கள்</string>
     <string name="next">அடுத்து</string>
     <string name="now_playing">இப்போது இயங்குகிறது</string>
-    <string name="opus_audio_lab">ஒலி ஆய்வகம்</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">ஈக்வலைசர் முடக்கம்</string>
     <string name="opus_eq_on">ஈக்வலைசர் இயக்கம்</string>
     <string name="opus_look">தோற்றம்</string>
@@ -256,7 +256,7 @@
     <string name="search_this_list">தேடல்</string>
     <string name="select">அனைத்தையும் தேர்ந்தெடுக்கவும்</string>
     <string name="settings_app_behaviour">செயலியின் நடத்தை</string>
-    <string name="settings_audio_lab_category">ஒலி ஆய்வகம்</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">தேடலை அழி</string>
     <string name="settings_customisation_category">தனிப்பயனாக்கம்</string>
     <string name="settings_now_playing">இப்போது இயங்குகிறது</string>
@@ -318,7 +318,7 @@
     <string name="widget_np_next">அடுத்து</string>
     <string name="widget_np_previous">முந்தையது</string>
     <string name="widget_np_repeat">மீண்டும் இயக்கு</string>
-    <string name="xmix_back">ஒலி ஆய்வகம்</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">நீளம்</string>
     <string name="yt_login_signed_in_as">%1$s ஆக உள்நுழைந்துள்ளார்</string>
     <string name="yt_sync_auto_sync_title">ஒத்திசைவு நூலகம் தொடங்கப்பட்டது</string>

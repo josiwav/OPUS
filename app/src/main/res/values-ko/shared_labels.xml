@@ -60,7 +60,7 @@
     <string name="module_store_next">다음</string>
     <string name="module_store_updated">수정한 날짜</string>
     <string name="module_updates_row_done">최신 버전으로</string>
-    <string name="opus_audio_lab">오디오 실험실</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">이퀄라이저 꺼짐</string>
     <string name="opus_eq_on">이퀄라이저 켜짐</string>
     <string name="opus_look">모양</string>

@@ -34,7 +34,7 @@
     <string name="settings_youtube_plays_detail">Quando uma música toca pelo tempo necessário para entrar no seu histórico, o OPUS informa isso ao YouTube, assim como o aplicativo YouTube Music. Quando você está conectado, a reprodução também aparece no seu histórico do YouTube. Músicas puladas, arquivos locais e qualquer conteúdo reproduzido off-line nunca são enviados</string>
     <string name="settings_playback_category">Reprodução</string>
     <string name="settings_customisation_category">Personalização</string>
-    <string name="settings_audio_lab_category">Laboratório de áudio</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_modules_category">Módulos</string>
     <string name="settings_recommended_item">Recomendado para você</string>
     <string name="settings_nothing_matches">Nada corresponde a “%1$s”.</string>

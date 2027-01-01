@@ -57,7 +57,7 @@
     <string name="discord_section_options">Налаштування</string>
     <string name="done">Готово</string>
     <string name="eight_d_room_small">Малий</string>
-    <string name="eqx_back">Аудіолабораторія</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">від %1$s</string>
     <string name="eqx_clear">Очистити</string>
     <string name="eqx_preset_loudness">Гучність</string>
@@ -121,7 +121,7 @@
     <string name="link_quality_auto">Авто</string>
     <string name="link_quality_high">Висока</string>
     <string name="link_quality_low">Низька</string>
-    <string name="link_section_audio_lab">Аудіолабораторія</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Відтворення</string>
     <string name="link_section_player">Плеєр</string>
     <string name="link_setting_audio_quality">Якість звуку</string>
@@ -162,7 +162,7 @@
     <string name="module_store_updated">Нещодавно оновлені</string>
     <string name="more_label">Показати більше</string>
     <string name="not_playing">Пісня не відтворюється</string>
-    <string name="opus_audio_lab">Аудіолабораторія</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Еквалайзер вимкнено</string>
     <string name="opus_eq_on">Еквалайзер увімкнено</string>
     <string name="opus_look">Зовнішній вигляд</string>
@@ -253,7 +253,7 @@
     <string name="search_this_list">Пошук</string>
     <string name="search_top_result">Найкращий результат</string>
     <string name="settings_app_behaviour">Поведінка застосунку</string>
-    <string name="settings_audio_lab_category">Аудіолабораторія</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Очистити пошук</string>
     <string name="settings_customisation_category">Персоналізація</string>
     <string name="settings_now_playing">Зараз грає</string>
@@ -312,7 +312,7 @@
     <string name="widget_np_next">Наступна композиція</string>
     <string name="widget_np_previous">Попередній</string>
     <string name="widget_np_repeat">Повторити</string>
-    <string name="xmix_back">Аудіолабораторія</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Тривалість</string>
     <string name="yt_login_signed_in_as">Ви ввійшли як %1$s</string>
     <string name="yt_sync_auto_sync_title">Бібліотека синхронізації під час запуску</string>

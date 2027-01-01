@@ -69,7 +69,7 @@
     <string name="discord_status_signing_in">Sedang masuk…</string>
     <string name="eight_d_room_medium">Sedang</string>
     <string name="eight_d_room_small">Kecil</string>
-    <string name="eqx_back">Lab audio</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">oleh %1$s</string>
     <string name="eqx_custom">Kustom</string>
     <string name="eqx_output">Keluaran</string>
@@ -129,7 +129,7 @@
     <string name="link_quality_high">Tinggi</string>
     <string name="link_quality_low">Rendah</string>
     <string name="link_quality_medium">Sedang</string>
-    <string name="link_section_audio_lab">Lab audio</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Pemutaran</string>
     <string name="link_section_player">Pemutar</string>
     <string name="link_setting_audio_quality">Kualitas audio</string>
@@ -175,7 +175,7 @@
     <string name="module_update">Pembaruan</string>
     <string name="module_update_check">Periksa pembaruan</string>
     <string name="module_updates_row_done">terbaru</string>
-    <string name="opus_audio_lab">Lab audio</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Ekualiser nonaktif</string>
     <string name="opus_eq_on">Ekualiser aktif</string>
     <string name="opus_look">Tampilan</string>
@@ -328,7 +328,7 @@
     <string name="widget_np_next">Selanjutnya</string>
     <string name="widget_np_previous">Sebelumnya</string>
     <string name="widget_np_repeat">Ulangi</string>
-    <string name="xmix_back">Lab audio</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Durasi</string>
     <string name="yt_login_signed_in_as">Masuk sebagai %1$s</string>
     <string name="yt_sync_auto_sync_title">Sinkronkan koleksi saat aplikasi dibuka</string>

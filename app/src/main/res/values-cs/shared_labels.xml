@@ -68,7 +68,7 @@
     <string name="discord_section_options">Možnosti</string>
     <string name="done">Hotovo</string>
     <string name="eight_d_room_small">Malé</string>
-    <string name="eqx_back">Zvuková laboratoř</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">od %1$s</string>
     <string name="eqx_preset_loudness">Hlučnost</string>
     <string name="eqx_reset">Resetovat</string>
@@ -134,7 +134,7 @@
     <string name="link_quality_auto">Automatická</string>
     <string name="link_quality_high">Vysoká</string>
     <string name="link_quality_low">Nízká</string>
-    <string name="link_section_audio_lab">Zvuková laboratoř</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Přehrávání</string>
     <string name="link_section_player">Přehrávač</string>
     <string name="link_setting_audio_quality">Kvalita zvuku</string>
@@ -178,7 +178,7 @@
     <string name="module_store_previews">Náhled</string>
     <string name="module_store_updated">Datum změny</string>
     <string name="more_label">Zobrazit více</string>
-    <string name="opus_audio_lab">Zvuková laboratoř</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Ekvalizér vypnutý</string>
     <string name="opus_eq_on">Ekvalizér zapnutý</string>
     <string name="opus_look">Vzhled</string>
@@ -268,7 +268,7 @@
     <string name="search_this_list">Vyhledávání</string>
     <string name="search_top_result">Nejlepší výsledek</string>
     <string name="settings_app_behaviour">Chování aplikace</string>
-    <string name="settings_audio_lab_category">Zvuková laboratoř</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Vymazat hledání</string>
     <string name="settings_customisation_category">Přizpůsobení</string>
     <string name="settings_now_playing">Právě hraje</string>
@@ -325,7 +325,7 @@
     <string name="webdav_connect">Připojit se</string>
     <string name="widget_np_previous">Předchozí</string>
     <string name="widget_np_repeat">Opakovat</string>
-    <string name="xmix_back">Zvuková laboratoř</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Délka</string>
     <string name="yt_login_signed_in_as">Přihlášeno jako %1$s</string>
     <string name="yt_sync_auto_sync_title">Synchronizovat knihovnu při spuštění</string>

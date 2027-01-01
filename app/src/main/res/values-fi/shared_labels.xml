@@ -62,7 +62,7 @@
     <string name="discord_section_options">Asetukset</string>
     <string name="done">Valmis</string>
     <string name="eight_d_room_small">Pieni</string>
-    <string name="eqx_back">Äänilaboratorio</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_clear">Kirkas</string>
     <string name="eqx_preset_loudness">Äänekkyys</string>
     <string name="eqx_reset">Nollaa</string>
@@ -127,7 +127,7 @@
     <string name="link_quality_auto">Automaattinen</string>
     <string name="link_quality_high">Korkea</string>
     <string name="link_quality_low">Matala</string>
-    <string name="link_section_audio_lab">Äänilaboratorio</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Toisto</string>
     <string name="link_section_player">Soitin</string>
     <string name="link_setting_audio_quality">Äänenlaatu</string>
@@ -171,7 +171,7 @@
     <string name="next">Seuraava</string>
     <string name="now_playing">Nyt soi</string>
     <string name="offline">Ladattu</string>
-    <string name="opus_audio_lab">Äänilaboratorio</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Taajuuskorjain pois</string>
     <string name="opus_eq_on">Taajuuskorjain päällä</string>
     <string name="opus_look">Ulkoasu</string>
@@ -263,7 +263,7 @@
     <string name="search_this_list">Etsi</string>
     <string name="select">Valitse kaikki</string>
     <string name="settings_app_behaviour">Sovelluksen toiminta</string>
-    <string name="settings_audio_lab_category">Äänilaboratorio</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Tyhjennä haku</string>
     <string name="settings_customisation_category">Mukauttaminen</string>
     <string name="settings_now_playing">Nyt soi</string>
@@ -321,7 +321,7 @@
     <string name="widget_np_next">Seuraava</string>
     <string name="widget_np_previous">Edellinen</string>
     <string name="widget_np_repeat">Toista uudelleen</string>
-    <string name="xmix_back">Äänilaboratorio</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Pituus</string>
     <string name="yt_login_signed_in_as">Kirjautunut sisään nimellä %1$s</string>
     <string name="yt_sync_auto_sync_title">Sync -kirjasto käynnistettäessä</string>

@@ -348,7 +348,7 @@ private fun MixItEditorContent(
                     }
                     if (!draft.presetName.isNullOrBlank()) {
                         Text(
-                            text = mixItName(draft.presetName!!),
+                            text = draft.presetName!!,
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 11.5.sp,

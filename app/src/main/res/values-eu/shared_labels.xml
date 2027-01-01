@@ -53,7 +53,7 @@
     <string name="discord_section_options">Aukerak</string>
     <string name="done">Eginda</string>
     <string name="downloading">Deskargatzen</string>
-    <string name="eqx_back">Audio-laborategia</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">%1$s arabera</string>
     <string name="eqx_clear">Garbitu</string>
     <string name="eqx_save">Gorde</string>
@@ -101,7 +101,7 @@
     <string name="lib_transfer_n_of_m">%2$deko %1$d</string>
     <string name="like">Atsegin dut</string>
     <string name="liked_songs">Gustuko abestiak</string>
-    <string name="link_section_audio_lab">Audio-laborategia</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Erreprodukzioa</string>
     <string name="link_setting_audio_quality">Audioaren kalitatea</string>
     <string name="lyrics_sort_done">Eginda</string>
@@ -131,7 +131,7 @@
     <string name="module_store_updated">Eguneratze data</string>
     <string name="next">Hurrengoa</string>
     <string name="options">Aukerak</string>
-    <string name="opus_audio_lab">Audio-laborategia</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Ekualizadorea itzalita</string>
     <string name="opus_eq_on">Ekualizadorea piztuta</string>
     <string name="opus_now_playing">Orain erreproduzitzen</string>
@@ -213,7 +213,7 @@
     <string name="search_this_list">Bilatu</string>
     <string name="settings">Ezarpenak</string>
     <string name="settings_app_behaviour">Aplikazioaren portaera</string>
-    <string name="settings_audio_lab_category">Audio-laborategia</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Garbitu bilaketa</string>
     <string name="settings_customisation_category">Pertsonalizazioa</string>
     <string name="settings_now_playing">Orain erreproduzitzen</string>
@@ -263,7 +263,7 @@
     <string name="widget_np_next">Hurrengoa</string>
     <string name="widget_np_previous">Aurrekoa</string>
     <string name="widget_np_repeat">Errepikatu</string>
-    <string name="xmix_back">Audio-laborategia</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="yt_login_signed_in_as">%1$s gisa hasi da saioa</string>
     <string name="yt_sync_auto_sync_title">Sinkronizatu liburutegia abiaraztean</string>
     <string name="yt_sync_cancel">Utzi</string>

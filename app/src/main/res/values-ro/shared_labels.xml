@@ -63,7 +63,7 @@
     <string name="discord_section_options">Opțiuni</string>
     <string name="done">Gata</string>
     <string name="eight_d_room_small">Mică</string>
-    <string name="eqx_back">Laborator audio</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">de %1$s</string>
     <string name="eqx_preset_loudness">Intensitate sonoră</string>
     <string name="eqx_reset">Resetează</string>
@@ -122,7 +122,7 @@
     <string name="link_quality_auto">Automată</string>
     <string name="link_quality_high">Înaltă</string>
     <string name="link_quality_low">Scăzută</string>
-    <string name="link_section_audio_lab">Laborator audio</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Redare</string>
     <string name="link_setting_audio_quality">Calitate audio</string>
     <string name="link_setting_eq">Egalizator</string>
@@ -166,7 +166,7 @@
     <string name="module_store_previews">Previzualizează</string>
     <string name="module_store_updated">Data actualizării</string>
     <string name="more_label">Afișează mai mult</string>
-    <string name="opus_audio_lab">Laborator audio</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Egalizator dezactivat</string>
     <string name="opus_eq_on">Egalizator activat</string>
     <string name="opus_look">Aspect</string>
@@ -248,7 +248,7 @@
     <string name="search_this_list">Caută</string>
     <string name="search_top_result">Rezultat de top</string>
     <string name="settings_app_behaviour">Comportamentul aplicației</string>
-    <string name="settings_audio_lab_category">Laborator audio</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Șterge căutarea</string>
     <string name="settings_customisation_category">Personalizare</string>
     <string name="settings_now_playing">Se redă acum</string>
@@ -303,7 +303,7 @@
     <string name="webdav_connect">Conectează-te</string>
     <string name="widget_np_previous">Anterioară</string>
     <string name="widget_np_repeat">Repetă</string>
-    <string name="xmix_back">Laborator audio</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Lungime</string>
     <string name="yt_login_signed_in_as">Conectat ca %1$s</string>
     <string name="yt_sync_auto_sync_title">Biblioteca de sincronizare la lansare</string>

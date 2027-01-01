@@ -61,7 +61,7 @@
     <string name="discord_section_options">বিকল্পসমূহ</string>
     <string name="done">হয়ে গেছে</string>
     <string name="eight_d_room_small">ছোট</string>
-    <string name="eqx_back">অডিও ল্যাব</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">%1$s-এর তৈরি</string>
     <string name="eqx_clear">সাফ</string>
     <string name="eqx_preset_loudness">লাউডনেস</string>
@@ -130,7 +130,7 @@
     <string name="link_quality_auto">অটো</string>
     <string name="link_quality_high">হাই</string>
     <string name="link_quality_low">লো</string>
-    <string name="link_section_audio_lab">অডিও ল্যাব</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">প্লেব্যাক</string>
     <string name="link_section_player">প্লয়ার</string>
     <string name="link_setting_audio_quality">অডিওর মান</string>
@@ -172,7 +172,7 @@
     <string name="module_store_previews">প্রিভিউ</string>
     <string name="next">পরবর্তী</string>
     <string name="now_playing">এখন চলছে</string>
-    <string name="opus_audio_lab">অডিও ল্যাব</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">ইকুয়ালাইজার বন্ধ</string>
     <string name="opus_eq_on">ইকুয়ালাইজার চালু</string>
     <string name="opus_look">স্টাইল</string>
@@ -266,7 +266,7 @@
     <string name="search_top_result">শীর্ষ ফলাফল</string>
     <string name="select">সব নির্বাচন করুন</string>
     <string name="settings_app_behaviour">অ্যাপের আচরণ</string>
-    <string name="settings_audio_lab_category">অডিও ল্যাব</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">অনুসন্ধান মুছুন</string>
     <string name="settings_customisation_category">ব্যক্তিগতকরণ</string>
     <string name="settings_now_playing">এখন চলছে</string>
@@ -328,7 +328,7 @@
     <string name="widget_np_next">পরবর্তী</string>
     <string name="widget_np_previous">আগেরটি</string>
     <string name="widget_np_repeat">পুনরাবৃত্তি</string>
-    <string name="xmix_back">অডিও ল্যাব</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">গানের লেন্থ</string>
     <string name="yt_login_signed_in_as">%1$s হিসাবে সাইন ইন করেছেন৷</string>
     <string name="yt_sync_auto_sync_title">সিঙ্ক লাইব্রেরি চালু হয়েছে</string>

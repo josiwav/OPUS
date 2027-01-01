@@ -10,22 +10,6 @@
     <string name="mixit_default_transition">ਐਪ ਦੀ ਟ੍ਰਾਂਜ਼ਿਸ਼ਨ ਸੈਟਿੰਗ</string>
     <string name="mixit_no_transition">ਕੋਈ ਟ੍ਰਾਂਜ਼ਿਸ਼ਨ ਨਹੀਂ</string>
     <string name="mixit_custom_fade">ਕਸਟਮ ਫੇਡ</string>
-    <string name="mixit_smooth">ਨਰਮ ਮਿਲਾਵਟ</string>
-    <string name="mixit_club">ਕਲੱਬ ਬੇਸ ਬਦਲਾਅ</string>
-    <string name="mixit_drop">ਗੂੰਜ ਨਾਲ ਸ਼ੁਰੂਆਤ</string>
-    <string name="mixit_filter">ਫਿਲਟਰ ਸਵੀਪ</string>
-    <string name="mixit_dream">ਸੁਪਨਮਈ ਰੀਵਰਬ</string>
-    <string name="mixit_hype">ਵਧਦਾ ਲੂਪ</string>
-    <string name="mixit_dub_echo">ਡੱਬ ਈਕੋ</string>
-    <string name="mixit_low_pass">ਲੋਅ-ਪਾਸ ਸਵੀਪ</string>
-    <string name="mixit_high_pass">ਹਾਈ-ਪਾਸ ਸਵੀਪ</string>
-    <string name="mixit_backspin">ਰਿਕਾਰਡ ਉਲਟਾ ਘੁਮਾਉਣਾ</string>
-    <string name="mixit_loop_roll">ਤੇਜ਼ ਹੁੰਦਾ ਲੂਪ</string>
-    <string name="mixit_stutter">ਤਾਲ ਵਿੱਚ ਕੱਟ</string>
-    <string name="mixit_riser">ਊਰਜਾ ਵਿੱਚ ਵਾਧਾ</string>
-    <string name="mixit_phaser">ਫੇਜ਼ ਬਦਲਾਅ</string>
-    <string name="mixit_lofi">ਲੋ-ਫਾਈ ਫੇਡ</string>
-    <string name="mixit_orbit">3D ਪੰਧ</string>
     <plurals name="mixit_beats">
         <item quantity="other">%d ਬੀਟ</item>
     </plurals>

@@ -68,7 +68,7 @@
     <string name="discord_section_options">Настройки</string>
     <string name="done">Готово</string>
     <string name="eight_d_room_small">Маленький</string>
-    <string name="eqx_back">Аудиолаборатория</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">от %1$s</string>
     <string name="eqx_clear">Очистить</string>
     <string name="eqx_preset_loudness">Громкость</string>
@@ -132,7 +132,7 @@
     <string name="link_quality_auto">Авто</string>
     <string name="link_quality_high">Высокое</string>
     <string name="link_quality_low">Низкое</string>
-    <string name="link_section_audio_lab">Аудиолаборатория</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Воспроизведение</string>
     <string name="link_section_player">Плеер</string>
     <string name="link_setting_audio_quality">Качество звука</string>
@@ -176,7 +176,7 @@
     <string name="module_store_previews">Предпросмотр</string>
     <string name="module_store_updated">Дата обновления</string>
     <string name="more_label">Показать больше</string>
-    <string name="opus_audio_lab">Аудиолаборатория</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Эквалайзер выключен</string>
     <string name="opus_eq_on">Эквалайзер включён</string>
     <string name="opus_look">Внешний вид</string>
@@ -269,7 +269,7 @@
     <string name="search_this_list">Поиск</string>
     <string name="search_top_result">Лучший результат</string>
     <string name="settings_app_behaviour">Поведение приложения</string>
-    <string name="settings_audio_lab_category">Аудиолаборатория</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Очистить поиск</string>
     <string name="settings_customisation_category">Персонализация</string>
     <string name="settings_now_playing">Сейчас играет</string>
@@ -328,7 +328,7 @@
     <string name="webdav_connect">Подключиться</string>
     <string name="widget_np_previous">Предыдущий</string>
     <string name="widget_np_repeat">Повторять</string>
-    <string name="xmix_back">Аудиолаборатория</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Длительность</string>
     <string name="yt_login_signed_in_as">Выполнен вход как %1$s</string>
     <string name="yt_sync_auto_sync_title">Библиотека синхронизации при запуске</string>

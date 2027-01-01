@@ -59,7 +59,7 @@
     <string name="discord_section_options">אפשרויות</string>
     <string name="done">סיום</string>
     <string name="eight_d_room_small">קטן</string>
-    <string name="eqx_back">מעבדת שמע</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">מאת %1$s</string>
     <string name="eqx_clear">ברור</string>
     <string name="eqx_preset_loudness">עוצמת קול</string>
@@ -124,7 +124,7 @@
     <string name="link_quality_auto">אוטומטי</string>
     <string name="link_quality_high">גבוה</string>
     <string name="link_quality_low">נמוך</string>
-    <string name="link_section_audio_lab">מעבדת שמע</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">הפעלה</string>
     <string name="link_section_player">נגן</string>
     <string name="link_setting_audio_quality">איכות השמע</string>
@@ -164,7 +164,7 @@
     <string name="module_store_next">הבא</string>
     <string name="module_store_previews">תצוגה מקדימה</string>
     <string name="now_playing">מתנגן עכשיו</string>
-    <string name="opus_audio_lab">מעבדת שמע</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">אקולייזר כבוי</string>
     <string name="opus_eq_on">אקולייזר פעיל</string>
     <string name="opus_look">נראות</string>
@@ -259,7 +259,7 @@
     <string name="search_this_list">חיפוש</string>
     <string name="select">בחר הכל</string>
     <string name="settings_app_behaviour">התנהגות האפליקציה</string>
-    <string name="settings_audio_lab_category">מעבדת שמע</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">ניקוי החיפוש</string>
     <string name="settings_customisation_category">התאמה אישית</string>
     <string name="settings_now_playing">מתנגן עכשיו</string>
@@ -321,7 +321,7 @@
     <string name="widget_np_next">הבא</string>
     <string name="widget_np_previous">הקודם</string>
     <string name="widget_np_repeat">חזרה</string>
-    <string name="xmix_back">מעבדת שמע</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">משך</string>
     <string name="yt_login_signed_in_as">מחובר בתור %1$s</string>
     <string name="yt_sync_auto_sync_title">סנכרון הספרייה בעת ההפעלה</string>

@@ -40,7 +40,7 @@
     <string name="settings_youtube_plays_detail">Una vez que una canción se reproduce durante el tiempo necesario para registrarse en el historial, OPUS lo notifica a YouTube del mismo modo que la aplicación YouTube Music. Al iniciar sesión, también aparecerá en tu historial de YouTube. Las canciones saltadas, archivos locales o música escuchada sin conexión nunca se envían</string>
     <string name="settings_playback_category">Reproducción</string>
     <string name="settings_customisation_category">Personalización</string>
-    <string name="settings_audio_lab_category">Laboratorio de audio</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_modules_category">Módulos</string>
     <string name="settings_recommended_item">Recomendado para ti</string>
     <string name="settings_nothing_matches">No hay coincidencias para “%1$s”.</string>

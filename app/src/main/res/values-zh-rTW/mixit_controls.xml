@@ -10,22 +10,6 @@
     <string name="mixit_default_transition">使用應用程式的轉場設定</string>
     <string name="mixit_no_transition">無轉場</string>
     <string name="mixit_custom_fade">自訂淡入淡出</string>
-    <string name="mixit_smooth">平滑混音</string>
-    <string name="mixit_club">夜店低音切換</string>
-    <string name="mixit_drop">回音切入</string>
-    <string name="mixit_filter">濾波掃頻</string>
-    <string name="mixit_dream">夢幻殘響</string>
-    <string name="mixit_hype">漸強循環</string>
-    <string name="mixit_dub_echo">Dub 回音</string>
-    <string name="mixit_low_pass">低通掃頻</string>
-    <string name="mixit_high_pass">高通掃頻</string>
-    <string name="mixit_backspin">黑膠迴旋</string>
-    <string name="mixit_loop_roll">加速循環</string>
-    <string name="mixit_stutter">節奏切分</string>
-    <string name="mixit_riser">能量上升</string>
-    <string name="mixit_phaser">相位滑動</string>
-    <string name="mixit_lofi">低傳真淡變</string>
-    <string name="mixit_orbit">3D 環繞</string>
     <plurals name="mixit_beats">
         <item quantity="other">%d拍</item>
     </plurals>

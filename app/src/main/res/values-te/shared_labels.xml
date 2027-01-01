@@ -55,7 +55,7 @@
     <string name="discord_section_options">ఎంపికలు</string>
     <string name="done">పూర్తయింది</string>
     <string name="eight_d_room_small">చిన్నది</string>
-    <string name="eqx_back">ఆడియో ల్యాబ్</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">%1$s ద్వారా</string>
     <string name="eqx_clear">క్లియర్</string>
     <string name="eqx_preset_loudness">శబ్ద తీవ్రత</string>
@@ -116,7 +116,7 @@
     <string name="link_quality_auto">స్వీయ</string>
     <string name="link_quality_high">ఎక్కువ</string>
     <string name="link_quality_low">తక్కువ</string>
-    <string name="link_section_audio_lab">ఆడియో ల్యాబ్</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">ప్లేబ్యాక్</string>
     <string name="link_section_player">ప్లేయర్</string>
     <string name="link_setting_audio_quality">ఆడియో నాణ్యత</string>
@@ -158,7 +158,7 @@
     <string name="module_store_previews">పరిదృశ్యం</string>
     <string name="module_store_updated">నవీకరించబడిన తేదీ</string>
     <string name="next">తదుపరి</string>
-    <string name="opus_audio_lab">ఆడియో ల్యాబ్</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">ఈక్వలైజర్ ఆఫ్</string>
     <string name="opus_eq_on">ఈక్వలైజర్ ఆన్</string>
     <string name="opus_look">ప్రదర్శన</string>
@@ -249,7 +249,7 @@
     <string name="search_category_artist">కళాకారుడు</string>
     <string name="search_this_list">వెతుకు</string>
     <string name="settings_app_behaviour">యాప్ ప్రవర్తన</string>
-    <string name="settings_audio_lab_category">ఆడియో ల్యాబ్</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">శోధనను క్లియర్ చేయండి</string>
     <string name="settings_customisation_category">వ్యక్తిగతీకరణ</string>
     <string name="settings_now_playing">ప్రస్తుతం ప్లే అవుతోంది</string>
@@ -311,7 +311,7 @@
     <string name="widget_np_next">తదుపరి</string>
     <string name="widget_np_previous">మునుపటిది</string>
     <string name="widget_np_repeat">పునరావృతం</string>
-    <string name="xmix_back">ఆడియో ల్యాబ్</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">పొడవు</string>
     <string name="yt_login_signed_in_as">%1$sగా సైన్ ఇన్ చేసారు</string>
     <string name="yt_sync_auto_sync_title">సమకాలీకరణ లైబ్రరీ ప్రారంభించబడింది</string>

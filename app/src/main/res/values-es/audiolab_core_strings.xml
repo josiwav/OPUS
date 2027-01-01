@@ -20,7 +20,7 @@
     <string name="lab_quality_high">Alta</string>
     <string name="lab_quality_auto">Automática</string>
     <string name="lab_effects_and_more">%1$s y %2$d más</string>
-    <string name="lab_effect_reverb">Reverberación</string>
+    <string name="lab_effect_reverb">Reverb</string>
     <string name="lab_effect_loudness">Sonoridad</string>
     <string name="lab_effect_spatial">Espacial</string>
     <string name="lab_effect_surround">Envolvente</string>

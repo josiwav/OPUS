@@ -537,7 +537,7 @@ internal fun PopupSheetState.showMixItPresetsPicker(
                             .padding(horizontal = 16.dp, vertical = 13.dp),
                     ) {
                         Text(
-                            text = mixItName(preset.title),
+                            text = preset.title,
                             fontFamily = InterFontFamily,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 15.sp,

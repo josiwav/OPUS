@@ -10,22 +10,6 @@
     <string name="mixit_default_transition">การตั้งค่าการเปลี่ยนเพลงของแอป</string>
     <string name="mixit_no_transition">ไม่ใช้เอฟเฟกต์เปลี่ยนเพลง</string>
     <string name="mixit_custom_fade">เฟดแบบกำหนดเอง</string>
-    <string name="mixit_smooth">มิกซ์นุ่มนวล</string>
-    <string name="mixit_club">สลับเบสแบบคลับ</string>
-    <string name="mixit_drop">เปิดด้วยเสียงสะท้อน</string>
-    <string name="mixit_filter">กวาดฟิลเตอร์</string>
-    <string name="mixit_dream">เสียงก้องชวนฝัน</string>
-    <string name="mixit_hype">ลูปไต่ระดับ</string>
-    <string name="mixit_dub_echo">เสียงสะท้อนแบบดั๊บ</string>
-    <string name="mixit_low_pass">กวาดความถี่ต่ำผ่าน</string>
-    <string name="mixit_high_pass">กวาดความถี่สูงผ่าน</string>
-    <string name="mixit_backspin">หมุนแผ่นย้อนกลับ</string>
-    <string name="mixit_loop_roll">ลูปเร่งจังหวะ</string>
-    <string name="mixit_stutter">ตัดตามจังหวะ</string>
-    <string name="mixit_riser">เพิ่มพลัง</string>
-    <string name="mixit_phaser">เลื่อนเฟส</string>
-    <string name="mixit_lofi">เฟดแบบโลไฟ</string>
-    <string name="mixit_orbit">วงโคจร 3 มิติ</string>
     <plurals name="mixit_beats">
         <item quantity="other">%d จังหวะ</item>
     </plurals>

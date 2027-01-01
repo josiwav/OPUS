@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="xmix_title">크로스페이드</string>
-    <string name="xmix_back">오디오 랩</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_off">꺼짐</string>
     <string name="xmix_off_desc">변화 없이 그대로 재생합니다</string>
     <string name="xmix_auto">자동 크로스페이드</string>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="xmix_title">Fundido cruzado (Crossfade)</string>
-    <string name="xmix_back">Laboratorio de audio</string>
+    <string name="xmix_title">Crossfade</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_off">Desactivado</string>
     <string name="xmix_off_desc">Sin mezclas entre canciones</string>
-    <string name="xmix_auto">Fundido cruzado automático</string>
+    <string name="xmix_auto">Crossfade automático</string>
     <string name="xmix_auto_desc">Una mezcla suave de %1$d segundos entre cada canción</string>
-    <string name="xmix_manual">Fundido cruzado manual</string>
-    <string name="xmix_manual_desc">Configurar tiempo de fundido personalizable</string>
+    <string name="xmix_manual">Crossfade manual</string>
+    <string name="xmix_manual_desc">Elige cuánto dura la mezcla entre canciones</string>
     <string name="xmix_length">Duración</string>
     <string name="xmix_crossmix">CrossMix</string>
     <string name="xmix_crossmix_desc">Estilo DJ: analiza tempo, ritmos, tono y energía de cada canción para aplicar la transición óptima</string>
@@ -24,9 +24,9 @@
     <string name="xmix_effect_none">Ninguno</string>
     <string name="xmix_effect_echo">Eco</string>
     <string name="xmix_effect_rewind">Rebobinar</string>
-    <string name="xmix_effect_tape_stop">Freno de cinta</string>
-    <string name="xmix_effect_far_away">Alejamiento progresivo</string>
-    <string name="xmix_effect_reverb">Reverberación envolvente</string>
+    <string name="xmix_effect_tape_stop">Tape Stop</string>
+    <string name="xmix_effect_far_away">Fade to Far</string>
+    <string name="xmix_effect_reverb">Reverb Wash</string>
     <string name="xmix_effect_filter">Barrido de filtro</string>
     <string name="xmix_status_title">Estado de Crossmix</string>
     <string name="xmix_status_empty">Nada por ahora. Reproduce una canción con otra en cola</string>

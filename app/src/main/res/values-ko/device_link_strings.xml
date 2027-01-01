@@ -72,7 +72,7 @@
     <string name="remote_setting_failed">%1$s에서 설정을 변경할 수 없습니다</string>
     <string name="remote_seconds">%1$d초</string>
     <string name="link_section_playback">재생</string>
-    <string name="link_section_audio_lab">오디오 실험실</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_youtube">YouTube</string>
     <string name="link_section_player">플레이어</string>
     <string name="link_setting_transition">곡 전환</string>

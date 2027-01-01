@@ -198,7 +198,7 @@
     <string name="pc_stat_eq_bands">Ecualizador (%1$d bandas)</string>
     <string name="pc_stat_spatial">Espacial</string>
     <string name="pc_stat_mono">Mono</string>
-    <string name="pc_stat_reverb">Reverberación</string>
+    <string name="pc_stat_reverb">Reverb</string>
     <string name="pc_stat_volume_curve">Curva de volumen</string>
     <string name="pc_stat_skip_silence">Omitir silencios</string>
     <string name="pc_stat_haptics">Respuesta háptica</string>
@@ -245,7 +245,7 @@
     <string name="pc_stat_dev_usb">DAC USB</string>
     <string name="pc_stat_dev_bluetooth">Dispositivo Bluetooth</string>
     <string name="pc_stat_crossmix">Crossmix</string>
-    <string name="pc_stat_crossfade">Fundido cruzado</string>
+    <string name="pc_stat_crossfade">Crossfade</string>
     <plurals name="pc_detail_songs">
         <item quantity="one">%1$d canción</item>
         <item quantity="many">%1$d canciones</item>

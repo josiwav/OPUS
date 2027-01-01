@@ -70,7 +70,7 @@
     <string name="discord_section_options">オプション</string>
     <string name="done">完了</string>
     <string name="eight_d_room_small">小</string>
-    <string name="eqx_back">オーディオラボ</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_output">出力</string>
     <string name="eqx_preset_loudness">ラウドネス</string>
     <string name="eqx_reset">リセット</string>
@@ -138,7 +138,7 @@
     <string name="link_quality_auto">自動</string>
     <string name="link_quality_high">高</string>
     <string name="link_quality_low">低</string>
-    <string name="link_section_audio_lab">オーディオラボ</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">再生</string>
     <string name="link_section_player">プレーヤー</string>
     <string name="link_setting_audio_quality">音質</string>
@@ -185,7 +185,7 @@
     <string name="module_update">アップデート</string>
     <string name="module_update_check">アップデートを確認</string>
     <string name="more_label">続きを読む</string>
-    <string name="opus_audio_lab">オーディオラボ</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">イコライザー無効</string>
     <string name="opus_eq_on">イコライザー有効</string>
     <string name="opus_look">外観</string>
@@ -349,7 +349,7 @@
     <string name="widget_np_next">次の曲</string>
     <string name="widget_np_previous">前の曲</string>
     <string name="widget_np_repeat">リピート</string>
-    <string name="xmix_back">オーディオラボ</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">長さ</string>
     <string name="yt_login_signed_in_as">%1$s としてサインインしました</string>
     <string name="yt_sync_auto_sync_title">起動時にライブラリを同期</string>

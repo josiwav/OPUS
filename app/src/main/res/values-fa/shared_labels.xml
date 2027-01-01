@@ -57,7 +57,7 @@
     <string name="discord_ph_artist">نام هنرمند</string>
     <string name="discord_section_options">گزینه‌ها</string>
     <string name="done">انجام شد</string>
-    <string name="eqx_back">آزمایشگاه صدا</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">توسط %1$s</string>
     <string name="eqx_clear">پاک کردن</string>
     <string name="eqx_preset_loudness">بلندی</string>
@@ -122,7 +122,7 @@
     <string name="link_quality_auto">خودکار</string>
     <string name="link_quality_high">بالا</string>
     <string name="link_quality_low">پایین</string>
-    <string name="link_section_audio_lab">آزمایشگاه صدا</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">پخش</string>
     <string name="link_setting_audio_quality">کیفیت صدا</string>
     <string name="link_setting_eq">میزان‌گر</string>
@@ -163,7 +163,7 @@
     <string name="more_label">نمایش بیشتر</string>
     <string name="next">بعدی</string>
     <string name="options">گزینه‌ها</string>
-    <string name="opus_audio_lab">آزمایشگاه صدا</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">اکولایزر خاموش</string>
     <string name="opus_eq_on">اکولایزر روشن</string>
     <string name="opus_look">ظاهر</string>
@@ -258,7 +258,7 @@
     <string name="search_this_list">جستجو</string>
     <string name="search_top_result">نتایج برتر</string>
     <string name="settings_app_behaviour">رفتار برنامه</string>
-    <string name="settings_audio_lab_category">آزمایشگاه صدا</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">پاک کردن جستجو</string>
     <string name="settings_customisation_category">شخصی‌سازی</string>
     <string name="settings_now_playing">در حال پخش</string>
@@ -319,7 +319,7 @@
     <string name="widget_np_next">بعدی</string>
     <string name="widget_np_previous">قبلی</string>
     <string name="widget_np_repeat">تکرار</string>
-    <string name="xmix_back">آزمایشگاه صدا</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">طول</string>
     <string name="yt_login_signed_in_as">با نام %1$s وارد سیستم شده است</string>
     <string name="yt_sync_auto_sync_title">همگام‌سازی کتابخانه هنگام راه‌اندازی</string>

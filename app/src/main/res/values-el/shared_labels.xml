@@ -60,7 +60,7 @@
     <string name="discord_section_options">Επιλογές</string>
     <string name="done">Τέλος</string>
     <string name="eight_d_room_small">Μικρό</string>
-    <string name="eqx_back">Εργαστήριο ήχου</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">από %1$s</string>
     <string name="eqx_clear">Εκκαθάριση</string>
     <string name="eqx_preset_loudness">Ηχηρότητα</string>
@@ -123,7 +123,7 @@
     <string name="link_quality_auto">Αυτόματο</string>
     <string name="link_quality_high">Υψηλή</string>
     <string name="link_quality_low">Χαμηλή</string>
-    <string name="link_section_audio_lab">Εργαστήριο ήχου</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Αναπαραγωγή</string>
     <string name="link_section_player">Aναπαραγωγέας</string>
     <string name="link_setting_audio_quality">Ποιότητα ήχου</string>
@@ -167,7 +167,7 @@
     <string name="module_store_updated">Ημερομηνία ενημέρωσης</string>
     <string name="more_label">Επίδειξη περισσοτέρων</string>
     <string name="not_playing">Δεν παίζει κανένα τραγούδι</string>
-    <string name="opus_audio_lab">Εργαστήριο ήχου</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Ισοσταθμιστής ανενεργός</string>
     <string name="opus_eq_on">Ισοσταθμιστής ενεργός</string>
     <string name="opus_look">Εμφάνιση</string>
@@ -258,7 +258,7 @@
     <string name="search_this_list">Αναζήτηση</string>
     <string name="search_top_result">Κορυφαίο αποτέλεσμα</string>
     <string name="settings_app_behaviour">Συμπεριφορά εφαρμογής</string>
-    <string name="settings_audio_lab_category">Εργαστήριο ήχου</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Εκκαθάριση αναζήτησης</string>
     <string name="settings_customisation_category">Εξατομίκευση</string>
     <string name="settings_now_playing">Τώρα παίζει</string>
@@ -318,7 +318,7 @@
     <string name="widget_np_next">Επόμενο</string>
     <string name="widget_np_previous">Προηγούμενο</string>
     <string name="widget_np_repeat">Επανάληψη</string>
-    <string name="xmix_back">Εργαστήριο ήχου</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Μήκος</string>
     <string name="yt_login_signed_in_as">Έχει συνδεθεί ως %1$s</string>
     <string name="yt_sync_auto_sync_title">Συγχρονισμός βιβλιοθήκης κατά την κυκλοφορία</string>

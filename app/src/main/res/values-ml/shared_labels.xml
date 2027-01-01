@@ -60,7 +60,7 @@
     <string name="discord_section_options">ഓപ്ഷനുകൾ</string>
     <string name="done">പൂർത്തിയായി</string>
     <string name="eight_d_room_small">ചെറുത്</string>
-    <string name="eqx_back">ഓഡിയോ ലാബ്</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_clear">ക്ലിയർ</string>
     <string name="eqx_preset_loudness">ശബ്ദ തീവ്രത</string>
     <string name="eqx_reset">റീസെറ്റ്</string>
@@ -122,7 +122,7 @@
     <string name="liked">ഇഷ്ടപ്പെട്ടത്</string>
     <string name="link_quality_high">കൂടി</string>
     <string name="link_quality_low">കുറഞ്ഞ്</string>
-    <string name="link_section_audio_lab">ഓഡിയോ ലാബ്</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">പ്ലേബാക്ക്</string>
     <string name="link_section_player">മ്യൂസിക് പ്ലെയർ</string>
     <string name="link_setting_audio_quality">ഓഡിയോ നിലവാരം</string>
@@ -166,7 +166,7 @@
     <string name="next">അടുത്തത്</string>
     <string name="now_playing">ഇപ്പോൾ പ്ലേ ചെയ്യുന്നു</string>
     <string name="offline">ഡൌൺലോഡ് ചെയ്തത്</string>
-    <string name="opus_audio_lab">ഓഡിയോ ലാബ്</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">ഇക്വലൈസർ ഓഫ്</string>
     <string name="opus_eq_on">ഇക്വലൈസർ ഓൺ</string>
     <string name="opus_look">രൂപഭംഗി</string>
@@ -257,7 +257,7 @@
     <string name="search_this_list">തിരയുക</string>
     <string name="select">എല്ലാം തിരഞ്ഞെടുക്കുക</string>
     <string name="settings_app_behaviour">ആപ്പിന്റെ പ്രവർത്തനം</string>
-    <string name="settings_audio_lab_category">ഓഡിയോ ലാബ്</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">തിരയൽ മായ്ക്കുക</string>
     <string name="settings_customisation_category">വ്യക്തിഗതമാക്കൽ</string>
     <string name="settings_now_playing">ഇപ്പോൾ പ്ലേ ചെയ്യുന്നു</string>
@@ -317,7 +317,7 @@
     <string name="widget_np_next">അടുത്തത്</string>
     <string name="widget_np_previous">മുമ്പുള്ളത്</string>
     <string name="widget_np_repeat">ആവർത്തിക്കുക</string>
-    <string name="xmix_back">ഓഡിയോ ലാബ്</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">ദൈർഘ്യം</string>
     <string name="yt_login_signed_in_as">%1$s ആയി സൈൻ ഇൻ ചെയ്‌തു</string>
     <string name="yt_sync_auto_sync_title">സമന്വയ ലൈബ്രറി സമാരംഭിച്ചു</string>

@@ -48,7 +48,7 @@
 
     <string name="fx_speed_normal">Normal</string>
     <string name="fx_speed_slowed">Lento</string>
-    <string name="fx_speed_slowed_reverb">Lento + reverberación</string>
+    <string name="fx_speed_slowed_reverb">Slowed + reverb</string>
     <string name="fx_speed_nightcore">Nightcore</string>
     <string name="fx_speed_title">Velocidad de reproducción</string>
     <string name="fx_pitch_stays">El tono se mantiene</string>
@@ -69,7 +69,7 @@
     <string name="fx_volume_limit">Límite de volumen</string>
     <string name="fx_volume_note">Ajusta la curva de volumen del reproductor.</string>
 
-    <string name="fx_reverb_title">Reverberación</string>
+    <string name="fx_reverb_title">Reverb</string>
     <string name="fx_reverb_sub">Añade reflejos y una cola al sonido.</string>
     <string name="fx_reverb_room">Habitación</string>
     <string name="fx_reverb_studio">Estudio</string>

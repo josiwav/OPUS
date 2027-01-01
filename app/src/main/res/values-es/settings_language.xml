@@ -25,7 +25,7 @@
     <string name="appearance_youtube_background_desc">Transmitir fondo de video en el reproductor cuando esté disponible</string>
     <string name="appearance_timestamp_matching">Coincidencia por marca de tiempo</string>
     <string name="appearance_timestamp_matching_desc">Basado en subtítulos</string>
-    <string name="appearance_canvas">Habilitar canvas animado</string>
+    <string name="appearance_canvas">Activar Canvas animado</string>
     <string name="appearance_canvas_desc">Visuales en bucle para canciones compatibles</string>
     <string name="appearance_canvas_wifi">Canvas solo en Wi-Fi</string>
     <string name="appearance_canvas_wifi_desc">Omitir en datos móviles</string>
@@ -117,8 +117,8 @@
     <string name="settings_section_videos">Videos</string>
     <string name="settings_section_canvas">Canvas</string>
     <string name="settings_playback_link_desc">Reproducción en segundo plano, Bluetooth, aleatorio y saltos</string>
-    <string name="settings_now_playing_link_desc">Letras, videos, canvas e insignia de formato</string>
-    <string name="settings_transition_link_desc">Fundido cruzado y mezcla entre canciones, en Laboratorio de audio</string>
+    <string name="settings_now_playing_link_desc">Letras, videos, Canvas e indicador de formato</string>
+    <string name="settings_transition_link_desc">Crossfade y mezcla entre canciones en Audio Lab</string>
     <string name="settings_lyrics_animation_link_desc">Cómo se mueven las letras, en Personalizar</string>
     <string name="settings_hide_descriptions">Desactivar descripciones en ajustes</string>
     <string name="settings_hide_descriptions_desc">Solo se mostrarán los títulos; mantén presionado una opción para leer qué hace</string>
@@ -126,7 +126,7 @@
     <string name="settings_hide_top_bar_desc">La barra de estado sobre el reproductor, en Personalizar</string>
     <string name="settings_hide_bottom_bar">Ocultar barra inferior</string>
     <string name="settings_hide_bottom_bar_desc">La barra de navegación debajo del reproductor, en Personalizar</string>
-    <string name="settings_audio_pass_desc">Salida, DAC USB y reproducción Bit-Perfect, en Laboratorio de audio</string>
+    <string name="settings_audio_pass_desc">Salida de audio, DAC USB y reproducción bit-perfect en Audio Lab</string>
     <string name="settings_crumb">Ajustes › %1$s</string>
     <string name="settings_rec_blur">Ajustar la claridad o nitidez del efecto cristal</string>
     <string name="settings_rec_crossfade">Mezclar suavemente cada canción con la siguiente</string>

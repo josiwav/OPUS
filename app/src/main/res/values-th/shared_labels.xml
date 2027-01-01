@@ -71,7 +71,7 @@
     <string name="discord_section_options">ตัวเลือก</string>
     <string name="done">เสร็จสิ้น</string>
     <string name="downloading">กำลังดาวน์โหลด</string>
-    <string name="eqx_back">แล็บเสียง</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">โดย %1$s</string>
     <string name="eqx_save">บันทึก</string>
     <string name="eqx_title">อีควอไลเซอร์</string>
@@ -122,7 +122,7 @@
     <string name="lib_transfer_create_playlist">สร้างเพลย์ลิสต์</string>
     <string name="lib_transfer_n_of_m">%1$d จาก %2$d</string>
     <string name="liked_songs">เพลงที่ชอบ</string>
-    <string name="link_section_audio_lab">แล็บเสียง</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">การเล่น</string>
     <string name="link_setting_audio_quality">คุณภาพเสียง</string>
     <string name="link_setting_eq">อีควอไลเซอร์</string>
@@ -159,7 +159,7 @@
     <string name="more_label">แสดงเพิ่มเติม</string>
     <string name="music_player">เครื่องเล่นเพลง</string>
     <string name="options">ตัวเลือก</string>
-    <string name="opus_audio_lab">แล็บเสียง</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">ปิดอีควอไลเซอร์</string>
     <string name="opus_eq_on">เปิดอีควอไลเซอร์</string>
     <string name="opus_now_playing">กำลังเล่น</string>
@@ -247,7 +247,7 @@
     <string name="search_top_result">ผลลัพธ์อันดับแรก</string>
     <string name="settings">การตั้งค่า</string>
     <string name="settings_app_behaviour">การทำงานของแอป</string>
-    <string name="settings_audio_lab_category">แล็บเสียง</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">ล้างการค้นหา</string>
     <string name="settings_customisation_category">การปรับแต่ง</string>
     <string name="settings_now_playing">กำลังเล่น</string>
@@ -298,7 +298,7 @@
     <string name="widget_np_next">ถัดไป</string>
     <string name="widget_np_previous">ก่อนหน้า</string>
     <string name="widget_np_repeat">เล่นซ้ำ</string>
-    <string name="xmix_back">แล็บเสียง</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="yt_login_signed_in_as">ลงชื่อเข้าใช้เป็น %1$s</string>
     <string name="yt_sync_auto_sync_title">Sync ไลบรารี่เมื่อเปิดตัว</string>
     <string name="yt_sync_cancel">ยกเลิก</string>

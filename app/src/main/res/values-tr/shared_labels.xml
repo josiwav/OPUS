@@ -67,7 +67,7 @@
     <string name="module_store_install_link">Bağla</string>
     <string name="module_store_updated">Güncelleme tarihi</string>
     <string name="module_updates_row_done">Güncellendi</string>
-    <string name="opus_audio_lab">Ses laboratuvarı</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Ekolayzer kapalı</string>
     <string name="opus_eq_on">Ekolayzer açık</string>
     <string name="opus_look">Görünüm</string>

@@ -62,7 +62,7 @@
     <string name="discord_section_options">選項</string>
     <string name="done">完成</string>
     <string name="eight_d_room_small">小</string>
-    <string name="eqx_back">音訊實驗室</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_clear">清除</string>
     <string name="eqx_preset_loudness">響度</string>
     <string name="eqx_reset">重設</string>
@@ -129,7 +129,7 @@
     <string name="link_quality_auto">自動</string>
     <string name="link_quality_high">高</string>
     <string name="link_quality_low">低</string>
-    <string name="link_section_audio_lab">音訊實驗室</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">播放</string>
     <string name="link_section_player">播放器</string>
     <string name="link_setting_audio_quality">音質</string>
@@ -174,7 +174,7 @@
     <string name="more_label">顯示更多</string>
     <string name="more_options">更多選項</string>
     <string name="next">下一首</string>
-    <string name="opus_audio_lab">音訊實驗室</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">等化器已關閉</string>
     <string name="opus_eq_on">等化器已開啟</string>
     <string name="opus_look">外觀</string>
@@ -268,7 +268,7 @@
     <string name="search_this_list">搜尋</string>
     <string name="search_top_result">最佳結果</string>
     <string name="settings_app_behaviour">應用程式行為</string>
-    <string name="settings_audio_lab_category">音訊實驗室</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">清除搜尋</string>
     <string name="settings_customisation_category">個人化</string>
     <string name="settings_now_playing">正在播放</string>
@@ -331,7 +331,7 @@
     <string name="widget_np_next">下一首</string>
     <string name="widget_np_previous">上一首</string>
     <string name="widget_np_repeat">重複播放</string>
-    <string name="xmix_back">音訊實驗室</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">長度</string>
     <string name="yt_login_signed_in_as">以 %1$s 登入</string>
     <string name="yt_sync_auto_sync_title">同步庫即將推出</string>

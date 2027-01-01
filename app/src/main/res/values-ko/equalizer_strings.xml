@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="eqx_title">이퀄라이저</string>
-    <string name="eqx_back">오디오 랩</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_tab_graph">그래프</string>
     <string name="eqx_tab_bands">밴드</string>
     <string name="eqx_tab_autoeq">AutoEQ</string>

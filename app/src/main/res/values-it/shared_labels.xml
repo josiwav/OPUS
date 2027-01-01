@@ -66,7 +66,7 @@
     <string name="discord_section_options">Opzioni</string>
     <string name="done">Fine</string>
     <string name="eight_d_room_small">Piccolo</string>
-    <string name="eqx_back">Laboratorio audio</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">di %1$s</string>
     <string name="eqx_preset_loudness">Rumorosità</string>
     <string name="eqx_reset">Ricomincia</string>
@@ -126,7 +126,7 @@
     <string name="link_quality_auto">Automatica</string>
     <string name="link_quality_high">Alta</string>
     <string name="link_quality_low">Bassa</string>
-    <string name="link_section_audio_lab">Laboratorio audio</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Riproduzione</string>
     <string name="link_section_player">Lettore</string>
     <string name="link_setting_audio_quality">Qualità audio</string>
@@ -172,7 +172,7 @@
     <string name="module_store_previews">Anteprima</string>
     <string name="module_store_updated">Data di aggiornamento</string>
     <string name="more_label">Mostra di più</string>
-    <string name="opus_audio_lab">Laboratorio audio</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Equalizzatore disattivato</string>
     <string name="opus_eq_on">Equalizzatore attivo</string>
     <string name="opus_look">Aspetto</string>
@@ -261,7 +261,7 @@
     <string name="search_this_list">Cerca</string>
     <string name="search_top_result">Migliori risultati</string>
     <string name="settings_app_behaviour">Comportamento dell’app</string>
-    <string name="settings_audio_lab_category">Laboratorio audio</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Cancella ricerca</string>
     <string name="settings_customisation_category">Personalizzazione</string>
     <string name="settings_now_playing">In riproduzione</string>
@@ -316,7 +316,7 @@
     <string name="webdav_connect">Connetti</string>
     <string name="widget_np_previous">Precedente</string>
     <string name="widget_np_repeat">Ripeti</string>
-    <string name="xmix_back">Laboratorio audio</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Durata</string>
     <string name="yt_login_signed_in_as">Accesso effettuato come %1$s</string>
     <string name="yt_sync_auto_sync_title">Sincronizza libreria all\'avvio</string>

@@ -10,22 +10,6 @@
     <string name="mixit_default_transition">Cài đặt chuyển bài của ứng dụng</string>
     <string name="mixit_no_transition">Không chuyển tiếp</string>
     <string name="mixit_custom_fade">Chuyển âm tùy chỉnh</string>
-    <string name="mixit_smooth">Hòa âm mượt</string>
-    <string name="mixit_club">Đổi âm trầm kiểu câu lạc bộ</string>
-    <string name="mixit_drop">Vào bài với tiếng vang</string>
-    <string name="mixit_filter">Quét bộ lọc</string>
-    <string name="mixit_dream">Âm vang mơ màng</string>
-    <string name="mixit_hype">Vòng lặp tăng dần</string>
-    <string name="mixit_dub_echo">Tiếng vang dub</string>
-    <string name="mixit_low_pass">Quét lọc thông thấp</string>
-    <string name="mixit_high_pass">Quét lọc thông cao</string>
-    <string name="mixit_backspin">Quay ngược đĩa than</string>
-    <string name="mixit_loop_roll">Vòng lặp tăng tốc</string>
-    <string name="mixit_stutter">Ngắt theo nhịp</string>
-    <string name="mixit_riser">Tăng năng lượng</string>
-    <string name="mixit_phaser">Dịch pha</string>
-    <string name="mixit_lofi">Chuyển âm lo-fi</string>
-    <string name="mixit_orbit">Quỹ đạo 3D</string>
     <plurals name="mixit_beats">
         <item quantity="other">%d nhịp</item>
     </plurals>

@@ -57,7 +57,7 @@
     <string name="discord_section_options">Opcje</string>
     <string name="done">Gotowe</string>
     <string name="eight_d_room_small">Mały</string>
-    <string name="eqx_back">Laboratorium dźwięku</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">firmy %1$s</string>
     <string name="eqx_clear">Wyczyść</string>
     <string name="eqx_preset_loudness">Natężenie</string>
@@ -118,7 +118,7 @@
     <string name="link_quality_auto">Automatyczna</string>
     <string name="link_quality_high">Wysoka</string>
     <string name="link_quality_low">Niska</string>
-    <string name="link_section_audio_lab">Laboratorium dźwięku</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Odtwarzanie</string>
     <string name="link_section_player">Odtwarzacz</string>
     <string name="link_setting_audio_quality">Jakość dźwięku</string>
@@ -158,7 +158,7 @@
     <string name="module_store_updated">Data zaktualizowania</string>
     <string name="more_label">Pokaż więcej</string>
     <string name="not_playing">Nic nie jest odtwarzane</string>
-    <string name="opus_audio_lab">Laboratorium dźwięku</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Korektor wyłączony</string>
     <string name="opus_eq_on">Korektor włączony</string>
     <string name="opus_look">Wygląd</string>
@@ -241,7 +241,7 @@
     <string name="search_this_list">Szukaj</string>
     <string name="search_top_result">Najlepszy wynik</string>
     <string name="settings_app_behaviour">Działanie aplikacji</string>
-    <string name="settings_audio_lab_category">Laboratorium dźwięku</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Wyczyść wyszukiwanie</string>
     <string name="settings_customisation_category">Personalizacja</string>
     <string name="settings_now_playing">Teraz odtwarzane</string>
@@ -299,7 +299,7 @@
     <string name="widget_music_player">Odtwarzacz</string>
     <string name="widget_np_previous">Poprzedni</string>
     <string name="widget_np_repeat">Powtarzaj</string>
-    <string name="xmix_back">Laboratorium dźwięku</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Długość</string>
     <string name="yt_login_signed_in_as">Zalogowano się jako %1$s</string>
     <string name="yt_sync_auto_sync_title">Synchronizuj bibliotekę przy uruchomieniu</string>

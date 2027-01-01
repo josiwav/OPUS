@@ -24,7 +24,7 @@
     <string name="customise_lyrics_translation">Dịch nghĩa</string>
     <string name="devices_connect">Kết nối</string>
     <string name="devices_options">Tùy chọn</string>
-    <string name="eqx_back">Phòng thí nghiệm âm thanh</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_bass">Trầm</string>
     <string name="flagship_repeat">Lặp lại</string>
     <string name="floating_lyrics_close">Đóng</string>
@@ -45,7 +45,7 @@
     <string name="link_quality_auto">Tự động</string>
     <string name="link_quality_high">Cao</string>
     <string name="link_quality_low">Thấp</string>
-    <string name="link_section_audio_lab">Phòng thí nghiệm âm thanh</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Phát nhạc</string>
     <string name="link_section_player">Trình phát</string>
     <string name="link_setting_audio_quality">Chất lượng âm thanh</string>
@@ -98,7 +98,7 @@
     <string name="module_update">Cập nhật</string>
     <string name="module_update_check">Kiểm tra cập nhật</string>
     <string name="module_updates_row_done">Cập nhật</string>
-    <string name="opus_audio_lab">Phòng thí nghiệm âm thanh</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Bộ cân bằng tắt</string>
     <string name="opus_eq_on">Bộ cân bằng bật</string>
     <string name="opus_look">Hiển thị</string>
@@ -131,7 +131,7 @@
     <string name="rw_by_artist">bởi %1$s</string>
     <string name="rw_card_share">Chia sẻ</string>
     <string name="rw_hero_share">Chia sẻ</string>
-    <string name="settings_audio_lab_category">Phòng thí nghiệm âm thanh</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_now_playing">Đang phát</string>
     <string name="settings_section_listening">Khi bạn nghe nhạc</string>
     <string name="settings_section_lyrics">Lời bài hát</string>
@@ -174,7 +174,7 @@
     <string name="webdav_connecting">Đang kiểm tra…</string>
     <string name="widget_np_previous">Bài trước</string>
     <string name="widget_np_repeat">Lặp lại</string>
-    <string name="xmix_back">Phòng thí nghiệm âm thanh</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="mixit_bass_swap">Đổi âm trầm</string>
     <string name="mixit_beatmatch_title">Khớp nhịp</string>
 </resources>

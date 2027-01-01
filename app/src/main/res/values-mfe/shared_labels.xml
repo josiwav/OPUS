@@ -54,7 +54,7 @@
     <string name="discord_section_options">Opsion</string>
     <string name="done">Fini</string>
     <string name="downloading">Pe telezarze</string>
-    <string name="eqx_back">Laboratwar odyo</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">par %1$s</string>
     <string name="eqx_clear">Kler</string>
     <string name="eqx_save">Anrezistre</string>
@@ -101,7 +101,7 @@
     <string name="lib_transfer_n_of_m">%1$d lor %2$d</string>
     <string name="like">Kontan</string>
     <string name="liked_songs">Sante ki mo kontan</string>
-    <string name="link_section_audio_lab">Laboratwar odyo</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Lektir</string>
     <string name="link_setting_audio_quality">Kalite son</string>
     <string name="lyrics_sort_done">Fini</string>
@@ -130,7 +130,7 @@
     <string name="module_store_updated">Dat miz-azour</string>
     <string name="next">Prosin</string>
     <string name="options">Opsion</string>
-    <string name="opus_audio_lab">Laboratwar odyo</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Egalizer dezaktive</string>
     <string name="opus_eq_on">Egalizer aktive</string>
     <string name="opus_now_playing">Pe zwe aster</string>
@@ -213,7 +213,7 @@
     <string name="search_top_result">Bann meyer rezilta</string>
     <string name="settings">Paramet</string>
     <string name="settings_app_behaviour">Konportman aplikasion</string>
-    <string name="settings_audio_lab_category">Laboratwar odyo</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Efase resers</string>
     <string name="settings_customisation_category">Personalizasion</string>
     <string name="settings_now_playing">Pe zwe aster</string>
@@ -262,7 +262,7 @@
     <string name="widget_np_next">Prosin</string>
     <string name="widget_np_previous">Presedan</string>
     <string name="widget_np_repeat">Repete</string>
-    <string name="xmix_back">Laboratwar odyo</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="yt_login_signed_in_as">Finn konekte kouma %1$s</string>
     <string name="yt_sync_auto_sync_title">Bibliotek senkroniz lor lansman</string>
     <string name="yt_sync_cancel">Anile</string>

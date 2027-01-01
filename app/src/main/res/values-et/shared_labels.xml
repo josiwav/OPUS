@@ -59,7 +59,7 @@
     <string name="discord_section_options">Valikud</string>
     <string name="done">Valmis</string>
     <string name="eight_d_room_small">Väike</string>
-    <string name="eqx_back">Helilabor</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">, %1$s</string>
     <string name="eqx_clear">Selge</string>
     <string name="eqx_preset_loudness">Valjus</string>
@@ -123,7 +123,7 @@
     <string name="link_quality_auto">Automaatne</string>
     <string name="link_quality_high">Kõrge</string>
     <string name="link_quality_low">Madal</string>
-    <string name="link_section_audio_lab">Helilabor</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Taasesitus</string>
     <string name="link_section_player">Muusikamängija</string>
     <string name="link_setting_audio_quality">Helikvaliteet</string>
@@ -166,7 +166,7 @@
     <string name="module_store_updated">Uuendamise kuupäev</string>
     <string name="more_label">Kuva rohkem</string>
     <string name="next">Järgmine</string>
-    <string name="opus_audio_lab">Helilabor</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Ekvalaiser väljas</string>
     <string name="opus_eq_on">Ekvalaiser sees</string>
     <string name="opus_look">Välimus</string>
@@ -258,7 +258,7 @@
     <string name="search_this_list">Otsi</string>
     <string name="search_top_result">Parim vaste</string>
     <string name="settings_app_behaviour">Rakenduse käitumine</string>
-    <string name="settings_audio_lab_category">Helilabor</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Tühjenda otsing</string>
     <string name="settings_customisation_category">Kohandamine</string>
     <string name="settings_now_playing">Praegu mängib</string>
@@ -318,7 +318,7 @@
     <string name="widget_np_next">Järgmine</string>
     <string name="widget_np_previous">Eelmine</string>
     <string name="widget_np_repeat">Korda</string>
-    <string name="xmix_back">Helilabor</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Pikkuse alusel</string>
     <string name="yt_login_signed_in_as">Sisse logitud kui %1$s</string>
     <string name="yt_sync_auto_sync_title">Sünkroonimise teek käivitamisel</string>

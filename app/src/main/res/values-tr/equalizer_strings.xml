@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="eqx_title">Ekolayzer</string>
-    <string name="eqx_back">Ses Laboratuvarı</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_tab_graph">Grafik</string>
     <string name="eqx_tab_bands">Bantlar</string>
     <string name="eqx_tab_autoeq">AutoEQ</string>

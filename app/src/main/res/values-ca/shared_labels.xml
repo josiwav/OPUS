@@ -66,7 +66,7 @@
     <string name="discord_section_options">Opcions</string>
     <string name="done">Fet</string>
     <string name="eight_d_room_small">Petita</string>
-    <string name="eqx_back">Laboratori d’àudio</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">per %1$s</string>
     <string name="eqx_preset_loudness">Sonoritat</string>
     <string name="eqx_reset">Reinicialitza</string>
@@ -127,7 +127,7 @@
     <string name="link_quality_auto">Automàtica</string>
     <string name="link_quality_high">Alta</string>
     <string name="link_quality_low">Baixa</string>
-    <string name="link_section_audio_lab">Laboratori d’àudio</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Reproducció</string>
     <string name="link_section_player">Reproductor</string>
     <string name="link_setting_audio_quality">Qualitat de l’àudio</string>
@@ -172,7 +172,7 @@
     <string name="module_store_previews">Previsualitza</string>
     <string name="module_store_updated">Data d\'actualització</string>
     <string name="more_label">Mostra\'n més</string>
-    <string name="opus_audio_lab">Laboratori d’àudio</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Equalitzador desactivat</string>
     <string name="opus_eq_on">Equalitzador activat</string>
     <string name="opus_look">Aspecte</string>
@@ -262,7 +262,7 @@
     <string name="search_this_list">Cerca</string>
     <string name="search_top_result">Millor resultat</string>
     <string name="settings_app_behaviour">Comportament de l’aplicació</string>
-    <string name="settings_audio_lab_category">Laboratori d’àudio</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Esborra la cerca</string>
     <string name="settings_customisation_category">Personalització</string>
     <string name="settings_now_playing">En reproducció</string>
@@ -320,7 +320,7 @@
     <string name="widget_np_next">Següent</string>
     <string name="widget_np_previous">Anterior</string>
     <string name="widget_np_repeat">Repeteix</string>
-    <string name="xmix_back">Laboratori d’àudio</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Durada</string>
     <string name="yt_login_signed_in_as">S\'ha iniciat la sessió com a %1$s</string>
     <string name="yt_sync_auto_sync_title">Sincronitza la biblioteca al llançament</string>

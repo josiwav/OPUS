@@ -55,7 +55,7 @@
     <string name="discord_section_options">বিকল্পসমূহ</string>
     <string name="done">সম্পূৰ্ণ</string>
     <string name="downloading">ডাউনলোড হৈ আছে</string>
-    <string name="eqx_back">অডিঅ’ লেব</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">দ্বাৰা %1$s</string>
     <string name="eqx_clear">পৰিষ্কাৰ কৰক</string>
     <string name="eqx_save">সংৰক্ষণ কৰক</string>
@@ -104,7 +104,7 @@
     <string name="lib_transfer_n_of_m">%2$dৰ %1$d</string>
     <string name="like">পছন্দ কৰক</string>
     <string name="liked_songs">পছন্দ কৰা গীতসমূহ</string>
-    <string name="link_section_audio_lab">অডিঅ’ লেব</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">প্লেবেক</string>
     <string name="link_setting_audio_quality">অডিঅ’ৰ মান</string>
     <string name="lyrics">গীতৰ কথা</string>
@@ -136,7 +136,7 @@
     <string name="next">পৰৱৰ্তী</string>
     <string name="now_playing">এতিয়া বাজি আছে</string>
     <string name="options">বিকল্পসমূহ</string>
-    <string name="opus_audio_lab">অডিঅ’ লেব</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">ইকুৱেলাইজাৰ বন্ধ</string>
     <string name="opus_eq_on">ইকুৱেলাইজাৰ সক্ৰিয়</string>
     <string name="opus_now_playing">এতিয়া বাজি আছে</string>
@@ -219,7 +219,7 @@
     <string name="select">সকলো নিৰ্ব্বাচন কৰক</string>
     <string name="settings">ছেটিংছ</string>
     <string name="settings_app_behaviour">এপৰ আচৰণ</string>
-    <string name="settings_audio_lab_category">অডিঅ’ লেব</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">সন্ধান মচক</string>
     <string name="settings_customisation_category">ব্যক্তিগতকৰণ</string>
     <string name="settings_now_playing">এতিয়া বাজি আছে</string>
@@ -269,7 +269,7 @@
     <string name="widget_np_next">পৰৱৰ্তী</string>
     <string name="widget_np_previous">পূৰ্বৱৰ্তী</string>
     <string name="widget_np_repeat">পুনৰাবৃত্তি</string>
-    <string name="xmix_back">অডিঅ’ লেব</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="yt_login_signed_in_as">%1$s হিচাপে চাইন ইন কৰা হৈছে</string>
     <string name="yt_sync_auto_sync_title">আৰম্ভ কৰাৰ সময়ত লাইব্ৰেৰী ছিঙ্ক কৰক</string>
     <string name="yt_sync_cancel">বাতিল কৰক</string>

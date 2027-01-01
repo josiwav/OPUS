@@ -10,22 +10,6 @@
     <string name="mixit_default_transition">Reglaz tranzision aplikasion</string>
     <string name="mixit_no_transition">San tranzision</string>
     <string name="mixit_custom_fade">Fondu personalize</string>
-    <string name="mixit_smooth">Melanz dous</string>
-    <string name="mixit_club">Sanzman bas klib</string>
-    <string name="mixit_drop">Lantre avek leko</string>
-    <string name="mixit_filter">Balayaz filt</string>
-    <string name="mixit_dream">Reverb dous</string>
-    <string name="mixit_hype">Bouk ki monte</string>
-    <string name="mixit_dub_echo">Leko dub</string>
-    <string name="mixit_low_pass">Filt frekans ba</string>
-    <string name="mixit_high_pass">Filt frekans ot</string>
-    <string name="mixit_backspin">Vir disk an aryer</string>
-    <string name="mixit_loop_roll">Bouk ki akselere</string>
-    <string name="mixit_stutter">Koup ritmik</string>
-    <string name="mixit_riser">Ogmantasion lenerzi</string>
-    <string name="mixit_phaser">Sanzman faz</string>
-    <string name="mixit_lofi">Fondu lo-fi</string>
-    <string name="mixit_orbit">Orbit 3D</string>
     <plurals name="mixit_beats">
         <item quantity="other">%d tan</item>
     </plurals>

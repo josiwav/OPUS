@@ -57,7 +57,7 @@
     <string name="discord_ph_artist">ਕਲਾਕਾਰ ਦਾ ਨਾਮ</string>
     <string name="discord_section_options">ਵਿਕਲਪ</string>
     <string name="done">ਹੋ ਗਿਆ</string>
-    <string name="eqx_back">ਆਡੀਓ ਲੈਬ</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">%1$s ਵੱਲੋਂ</string>
     <string name="eqx_clear">ਸਾਫ਼</string>
     <string name="eqx_preset_loudness">ਤੀਬਰਤਾ</string>
@@ -124,7 +124,7 @@
     <string name="link_quality_auto">ਆਟੋ</string>
     <string name="link_quality_high">ਉੱਚ</string>
     <string name="link_quality_low">ਘੱਟ</string>
-    <string name="link_section_audio_lab">ਆਡੀਓ ਲੈਬ</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">ਪਲੇਬੈਕ</string>
     <string name="link_setting_audio_quality">ਆਡੀਓ ਦੀ ਗੁਣਵੱਤਾ</string>
     <string name="link_setting_eq">ਈਕੋਲਾਈਜ਼ਰ</string>
@@ -167,7 +167,7 @@
     <string name="now_playing">ਹੁਣ ਚੱਲ ਰਿਹਾ ਹੈ</string>
     <string name="offline">ਡਾਊਨਲੋਡ ਕੀਤੇ</string>
     <string name="options">ਵਿਕਲਪ</string>
-    <string name="opus_audio_lab">ਆਡੀਓ ਲੈਬ</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">ਇਕੁਆਲਾਈਜ਼ਰ ਬੰਦ</string>
     <string name="opus_eq_on">ਇਕੁਆਲਾਈਜ਼ਰ ਚਾਲੂ</string>
     <string name="opus_look">ਦਿੱਖ</string>
@@ -260,7 +260,7 @@
     <string name="search_this_list">ਖੋਜੋ</string>
     <string name="select">ਸਭ ਨੂੰ ਚੁਣੋ</string>
     <string name="settings_app_behaviour">ਐਪ ਦਾ ਵਿਹਾਰ</string>
-    <string name="settings_audio_lab_category">ਆਡੀਓ ਲੈਬ</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">ਖੋਜ ਮਿਟਾਓ</string>
     <string name="settings_customisation_category">ਵਿਅਕਤੀਗਤ ਬਣਾਉਣਾ</string>
     <string name="settings_now_playing">ਹੁਣ ਚੱਲ ਰਿਹਾ ਹੈ</string>
@@ -321,7 +321,7 @@
     <string name="widget_np_next">ਅੱਗੇ</string>
     <string name="widget_np_previous">ਪਿਛਲਾ</string>
     <string name="widget_np_repeat">ਦੁਹਰਾਓ</string>
-    <string name="xmix_back">ਆਡੀਓ ਲੈਬ</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">ਲੰਬਾਈ</string>
     <string name="yt_login_signed_in_as">%1$s ਵਜੋਂ ਸਾਈਨ ਇਨ ਕੀਤਾ</string>
     <string name="yt_sync_auto_sync_title">ਸਿੰਕ ਲਾਇਬ੍ਰੇਰੀ ਲਾਂਚ ਹੋਣ \'ਤੇ</string>

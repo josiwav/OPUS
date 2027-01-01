@@ -10,22 +10,6 @@
     <string name="mixit_default_transition">ആപ്പിലെ മാറ്റത്തിനുള്ള ക്രമീകരണം</string>
     <string name="mixit_no_transition">മാറ്റമില്ല</string>
     <string name="mixit_custom_fade">ഇഷ്‌ടാനുസൃത ഫേഡ്</string>
-    <string name="mixit_smooth">മൃദുവായ മിശ്രണം</string>
-    <string name="mixit_club">ക്ലബ് ബാസ് മാറ്റം</string>
-    <string name="mixit_drop">പ്രതിധ്വനിയോടെ തുടക്കം</string>
-    <string name="mixit_filter">ഫിൽട്ടർ സ്വീപ്പ്</string>
-    <string name="mixit_dream">സ്വപ്നതുല്യമായ റിവർബ്</string>
-    <string name="mixit_hype">ഉയരുന്ന ലൂപ്പ്</string>
-    <string name="mixit_dub_echo">ഡബ് എക്കോ</string>
-    <string name="mixit_low_pass">ലോ പാസ് സ്വീപ്പ്</string>
-    <string name="mixit_high_pass">ഹൈ പാസ് സ്വീപ്പ്</string>
-    <string name="mixit_backspin">വിനൈൽ പിന്നോട്ട് കറക്കൽ</string>
-    <string name="mixit_loop_roll">വേഗമേറുന്ന ലൂപ്പ്</string>
-    <string name="mixit_stutter">താളത്തിലുള്ള മുറിക്കൽ</string>
-    <string name="mixit_riser">ഊർജവർധന</string>
-    <string name="mixit_phaser">ഫേസ് മാറ്റം</string>
-    <string name="mixit_lofi">ലോ ഫൈ ഫേഡ്</string>
-    <string name="mixit_orbit">3D ഭ്രമണപഥം</string>
     <plurals name="mixit_beats">
         <item quantity="other">%d ബീറ്റ്</item>
     </plurals>

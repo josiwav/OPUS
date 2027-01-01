@@ -83,37 +83,17 @@ internal fun fallbackDisplayLabel(
 @Composable
 internal fun mixItBeats(count: Int): String = pluralStringResource(R.plurals.mixit_beats, count, count)
 
-// Preset names are persisted as part of a transition. Only translate them at presentation time.
+// Localize the control or state, keeping named effects and saved presets identifiable.
 @Composable
 internal fun mixItName(name: String): String {
     val resource = when (name) {
         "None" -> R.string.none
         "Crossfade" -> R.string.crossfade
         "Echo" -> R.string.xmix_effect_echo
-        "Dub Echo" -> R.string.mixit_dub_echo
-        "Reverb Wash" -> R.string.xmix_effect_reverb
-        "Low-Pass Sweep" -> R.string.mixit_low_pass
-        "High-Pass Lift" -> R.string.mixit_high_pass
-        "Vinyl Backspin" -> R.string.mixit_backspin
-        "Tape Stop" -> R.string.xmix_effect_tape_stop
-        "Loop Roll" -> R.string.mixit_loop_roll
-        "Stutter Gate" -> R.string.mixit_stutter
-        "Energy Riser" -> R.string.mixit_riser
-        "Phaser Glide" -> R.string.mixit_phaser
-        "Lo-Fi Melt" -> R.string.mixit_lofi
-        "3D Orbit" -> R.string.mixit_orbit
-        "Fade to Far" -> R.string.xmix_effect_far_away
         "Your Transition Setting" -> R.string.mixit_default_transition
         "Auto Crossfade" -> R.string.transition_auto
         "No Transition" -> R.string.mixit_no_transition
-        "Bass Swap" -> R.string.mixit_bass_swap
         "Custom Fade" -> R.string.mixit_custom_fade
-        "Smooth Blend" -> R.string.mixit_smooth
-        "Club Bass Swap" -> R.string.mixit_club
-        "Echo Drop" -> R.string.mixit_drop
-        "Filter Ride" -> R.string.mixit_filter
-        "Dreamy Reverb" -> R.string.mixit_dream
-        "Hype Loop Roll" -> R.string.mixit_hype
         else -> return name
     }
     return stringResource(resource)

@@ -56,7 +56,7 @@
     <string name="discord_section_options">Opcije</string>
     <string name="done">Gotovo</string>
     <string name="eight_d_room_small">Malo</string>
-    <string name="eqx_back">Audiolaboratorij</string>
+    <string name="eqx_back">Audio Lab</string>
     <string name="eqx_by_source">od %1$s</string>
     <string name="eqx_clear">Jasno</string>
     <string name="eqx_preset_loudness">Glasnoća</string>
@@ -121,7 +121,7 @@
     <string name="link_quality_auto">Automatski</string>
     <string name="link_quality_high">Visoka</string>
     <string name="link_quality_low">Niska</string>
-    <string name="link_section_audio_lab">Audiolaboratorij</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_playback">Reprodukcija</string>
     <string name="link_section_player">Plejer</string>
     <string name="link_setting_audio_quality">Kvaliteta zvuka</string>
@@ -163,7 +163,7 @@
     <string name="module_store_previews">Pregled</string>
     <string name="module_store_updated">Datum ažuriranja</string>
     <string name="next">Dalje</string>
-    <string name="opus_audio_lab">Audiolaboratorij</string>
+    <string name="opus_audio_lab">Audio Lab</string>
     <string name="opus_eq_off">Ekvalizator isključen</string>
     <string name="opus_eq_on">Ekvalizator uključen</string>
     <string name="opus_look">Izgled</string>
@@ -253,7 +253,7 @@
     <string name="search_category_artist">Izvođač</string>
     <string name="search_this_list">Pretraži</string>
     <string name="settings_app_behaviour">Ponašanje aplikacije</string>
-    <string name="settings_audio_lab_category">Audiolaboratorij</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_clear_search">Očisti pretraživanje</string>
     <string name="settings_customisation_category">Prilagodba</string>
     <string name="settings_now_playing">Trenutno svira</string>
@@ -313,7 +313,7 @@
     <string name="widget_np_next">Sljedeća skladba</string>
     <string name="widget_np_previous">Prethodna</string>
     <string name="widget_np_repeat">Ponovi</string>
-    <string name="xmix_back">Audiolaboratorij</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_length">Dužina</string>
     <string name="yt_login_signed_in_as">Prijavljen kao %1$s</string>
     <string name="yt_sync_auto_sync_title">Sinkronizirajte biblioteku pri pokretanju</string>
