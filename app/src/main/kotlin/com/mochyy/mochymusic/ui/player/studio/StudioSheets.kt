@@ -442,7 +442,7 @@ private fun LabelField(key: androidx.datastore.preferences.core.Preferences.Key<
             .background(Color.White.copy(alpha = 0.08f))
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
-        if (field.text.isEmpty()) Text(placeholder, color = Color.White.copy(alpha = 0.4f), style = studioText(StudioType.Body))
+        if (field.text.isEmpty()) Text(placeholder, color = Color.White.copy(alpha = 0.6f), style = studioText(StudioType.Body))
         BasicTextField(
             value = field,
             onValueChange = { next ->

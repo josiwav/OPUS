@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.animation.AnimatedVisibility
@@ -67,7 +68,6 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.EqPresets
 import com.mochyy.mochymusic.playback.audio.pass.AudioPass
 import com.mochyy.mochymusic.ui.screens.equalizer.builtInPresetName
-import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.player.models.TrackInfo
 import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
 
@@ -141,7 +141,7 @@ internal fun OpusPlayerAction(
         Icon(
             painter = painterResource(icon),
             contentDescription = label,
-            tint = if (active) OpusAccentForeground else tint,
+            tint = if (active) ReadableAccent else tint,
             modifier = Modifier
                 .then(if (filled) {
                     val base = Modifier.background(tint.copy(alpha = 0.15f), CircleShape)

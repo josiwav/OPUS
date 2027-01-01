@@ -36,7 +36,7 @@ internal object MixItColors {
 
     val TextPrimary = Color.White
     val TextSecondary = Color.White.copy(alpha = 0.62f)
-    val TextMuted = Color.White.copy(alpha = 0.38f)
+    val TextMuted = Color.White.copy(alpha = 0.58f)
 }
 
 internal fun formatMixClock(ms: Long): String {

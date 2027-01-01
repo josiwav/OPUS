@@ -251,7 +251,7 @@ fun ThumbnailCornerRadiusModal(
                                 .fillMaxWidth()
                                 .padding(top = 8.dp),
                             textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.primary
+                            color = ReadableAccent
                         )
                     }
 

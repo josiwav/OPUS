@@ -107,6 +107,7 @@ internal val LightOpusScheme = opusScheme(false)
 internal fun opusColor(dark: Color, light: Color): Color =
     if (LocalOpusDarkTheme.current) dark else light
 
+internal val LocalArtworkBackdrop = compositionLocalOf<androidx.compose.runtime.State<Color>?> { null }
 internal val LocalArtworkForeground = compositionLocalOf<Color?> { null }
 internal val LocalDarkArtworkEntries = staticCompositionLocalOf<SnapshotStateMap<String, Unit>?> { null }
 
@@ -125,12 +126,37 @@ private val LocalOpusSecondaryInk = compositionLocalOf { DarkOpusScheme.onSurfac
 
 /** Readable foreground chosen from the actual artwork, not the app's theme. */
 internal fun transitioningArtworkForeground(backdrop: Color, lightInk: Color = OpusInk): Color {
-    val mix = ((backdrop.luminance() - 0.145f) / 0.068f).coerceIn(0f, 1f)
-    return lerp(Color.White, lightInk, mix * mix * (3f - 2f * mix))
+    val level = backdrop.luminance()
+    // At the polarity switch (L = .179) the 4.5:1 ranges end at #fdfdfd and #020202.
+    // Ease inside those ranges. Clamping each frame separately reverses the fade near the switch.
+    fun ease(value: Float): Float {
+        val t = value.coerceIn(0f, 1f)
+        return t * t * (3f - 2f * t)
+    }
+    return when {
+        level <= 0.145f -> Color.White
+        level <= 0.179f -> lerp(Color.White, Color(0xFFFDFDFD), ease((level - 0.145f) / 0.034f))
+        level < 0.213f -> lerp(Color(0xFF020202), lightInk, ease((level - 0.179f) / 0.034f))
+        else -> lightInk
+    }
 }
 
 internal fun artworkForeground(color: Color): Color =
     if (color.luminance() > 0.179f) Color.Black else Color.White
+
+/** Check the visible color, including transparency. Preserve already legible colors exactly. */
+internal fun readableInk(ink: Color, background: Color, ratio: Float = 4.56f): Color {
+    val visible = if (ink.alpha == 1f) ink else ink.compositeOver(background)
+    val adjusted = readableArtworkColor(visible, artworkForeground(background), background, ratio)
+    return if (adjusted == visible) ink else adjusted
+}
+
+@Composable
+internal fun rememberPlaybackInk(): Color {
+    val accent = rememberOpusAccent()
+    val backdrop = LocalArtworkBackdrop.current?.value ?: OpusPanel
+    return remember(accent, backdrop) { readableInk(accent, backdrop) }
+}
 
 internal val OpusForeground: Color
     @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current ?: MaterialTheme.colorScheme.onSurface
@@ -139,7 +165,10 @@ internal val OpusBackground: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.background
 
 internal val OpusSecondaryForeground: Color
-    @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current?.copy(alpha = 0.78f) ?: LocalOpusSecondaryInk.current
+    @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current?.let { ink ->
+        val muted = ink.copy(alpha = 0.78f)
+        LocalArtworkBackdrop.current?.value?.let { readableInk(muted, it) } ?: muted
+    } ?: LocalOpusSecondaryInk.current
 
 internal val OpusPage: Color
     @Composable @ReadOnlyComposable get() = OpusBackground
@@ -195,6 +224,7 @@ internal fun ProvideOpusColors(scheme: ColorScheme, darkTheme: Boolean, content:
         CompositionLocalProvider(
             LocalOpusDarkTheme provides darkTheme,
             LocalArtworkForeground provides null,
+            LocalArtworkBackdrop provides null,
             LocalContentColor provides scheme.onSurface,
             LocalOpusSecondaryInk provides scheme.onSurfaceVariant,
             content = content,
@@ -220,7 +250,7 @@ fun MochyTheme(
         label = "Theme secondary text",
     ).value
     val ink = transitioningArtworkForeground(surface, LightOpusScheme.onSurface)
-    val variantInk = if (darkTheme) target.onSurfaceVariant else secondary
+    val variantInk = readableInk(secondary, surface, 4.5f)
     val colorScheme = remember(target, page, surface, ink, variantInk) {
         target.copy(background = page, surface = surface, onBackground = ink, onSurface = ink, onSurfaceVariant = variantInk)
     }
@@ -236,9 +266,10 @@ fun MochyTheme(
         CompositionLocalProvider(
             LocalOpusDarkTheme provides darkTheme,
             LocalArtworkForeground provides null,
+            LocalArtworkBackdrop provides null,
             LocalContentColor provides colorScheme.onSurface,
             LocalArtworkLoader provides loader,
-            LocalOpusSecondaryInk provides secondary,
+            LocalOpusSecondaryInk provides variantInk,
         ) {
             ProvideTextStyle(value = typography.bodyLarge, content = content)
         }

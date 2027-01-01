@@ -215,7 +215,7 @@ private fun DonateLinkRow(
                     text = subtitle,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.White.copy(alpha = 0.45f),
+                    color = Color.White.copy(alpha = 0.58f),
                 )
             }
         }

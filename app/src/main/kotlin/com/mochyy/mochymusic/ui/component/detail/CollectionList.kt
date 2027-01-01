@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.readableInk
+import com.mochyy.mochymusic.ui.theme.LocalArtworkBackdrop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,8 +34,12 @@ internal fun collectionActionArrangement(presentation: CollectionPresentation) =
     if (presentation == CollectionPresentation.Songs) Alignment.Start else Alignment.CenterHorizontally,
 )
 
-internal data class CollectionInk(val primary: Color, val fade: androidx.compose.runtime.State<Float>? = null) {
-    val secondary = primary.copy(alpha = 0.82f)
+internal data class CollectionInk(
+    val primary: Color,
+    val fade: androidx.compose.runtime.State<Float>? = null,
+    val backdrop: Color? = null,
+) {
+    val secondary = primary.copy(alpha = 0.82f).let { muted -> backdrop?.let { readableInk(muted, it) } ?: muted }
 }
 
 internal val LocalCollectionText = compositionLocalOf<CollectionInk?> { null }
@@ -52,8 +58,9 @@ internal fun CollectionList(
     val foreground = if (sleeve != null) com.mochyy.mochymusic.ui.theme.artworkForeground(sleeve.surface)
         else com.mochyy.mochymusic.ui.theme.LocalArtworkForeground.current
     CompositionLocalProvider(
+        LocalArtworkBackdrop provides (artworkScroll?.background ?: LocalArtworkBackdrop.current),
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides foreground,
-        LocalCollectionText provides artworkScroll?.let { CollectionInk(it.foreground.value, it.fade) },
+        LocalCollectionText provides artworkScroll?.let { CollectionInk(it.foreground.value, it.fade, it.background.value) },
     ) {
         LazyColumn(
             modifier = modifier,

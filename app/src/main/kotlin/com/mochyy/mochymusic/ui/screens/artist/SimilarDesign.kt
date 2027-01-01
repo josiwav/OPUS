@@ -5,6 +5,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.LocalArtworkBackdrop
 import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import kotlinx.coroutines.launch
@@ -274,7 +275,10 @@ internal fun SimilarPage(
         }
     }
 
-    CompositionLocalProvider(LocalArtworkForeground provides ink) {
+    CompositionLocalProvider(
+        LocalArtworkBackdrop provides background.takeIf { ink != null },
+        LocalArtworkForeground provides ink,
+    ) {
     Box(Modifier.fillMaxSize().background(surface)) {
         Box(Modifier.fillMaxSize().glassRoot(glassState, isActive = { liquid || morph.value > 0.01f })) {
         if (hasArtwork) {

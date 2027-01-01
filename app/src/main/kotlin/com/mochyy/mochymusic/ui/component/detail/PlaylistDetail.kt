@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
+import com.mochyy.mochymusic.ui.theme.LocalArtworkBackdrop
 import com.mochyy.mochymusic.ui.theme.coverAtmosphere
 import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
@@ -670,6 +672,7 @@ fun PlaylistDetailScaffold(
     }
     DarkArtworkSystemBars(hasArtworkBackground && (darkTheme || darkStatusSurface))
     CompositionLocalProvider(
+        LocalArtworkBackdrop provides background.takeIf { artworkText != null },
         LocalArtworkForeground provides artworkText,
         LocalImmersiveSleeve provides sleeve,
         LocalSleeveHeaderProbe provides probe,
@@ -2041,7 +2044,7 @@ fun PlaylistTrackRow(
     }
     val text = LocalCollectionText.current
     val titleColor = when {
-        songId != null && playback.active -> com.mochyy.mochymusic.ui.theme.rememberOpusAccent()
+        songId != null && playback.active -> com.mochyy.mochymusic.ui.theme.rememberPlaybackInk()
         accented -> controlColor
         else -> text?.primary ?: controlColor
     }
@@ -2134,7 +2137,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(if (liked) R.drawable.opus_collection_heart_filled else R.drawable.opus_collection_heart),
                     contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
-                    tint = if (liked) com.mochyy.mochymusic.ui.theme.OpusAccentForeground else opusColor(Color.Unspecified, controlColor),
+                    tint = if (liked) ReadableAccent else opusColor(Color.Unspecified, controlColor),
                     modifier = Modifier.size(20.dp),
                 )
             }

@@ -338,7 +338,7 @@ fun PreferenceGroupTitle(
     Text(
         text = title.uppercase(),
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
+        color = ReadableAccent,
         modifier = modifier.padding(16.dp),
     )
 }

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.heightIn
@@ -160,11 +161,11 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
 private fun TimerOption(label: String, checked: Boolean, more: Boolean = false, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick)
         .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), color = if (checked) OpusAccent else OpusForeground,
+        Text(label, Modifier.weight(1f), color = if (checked) ReadableAccent else OpusForeground,
             fontSize = 16.sp, fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium)
         if (checked || more) {
             Icon(painterResource(if (checked) R.drawable.podium_check else R.drawable.podium_chevron_right),
-                null, Modifier.size(16.dp), tint = if (checked) OpusAccent else Muted)
+                null, Modifier.size(16.dp), tint = if (checked) ReadableAccent else Muted)
         }
     }
 }
@@ -416,7 +417,7 @@ private fun CustomTimeCard(onSet: (Long) -> Unit) {
 private fun FieldColon() {
     Text(
         text = ":",
-        color = Color(0xFF666666),
+        color = Muted,
         fontSize = 24.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 16.dp),
@@ -450,7 +451,7 @@ private fun TimeField(value: String, onValueChange: (String) -> Unit, label: Str
                 modifier = Modifier.fillMaxWidth(),
             )
             if (value.isEmpty()) {
-                Text(text = "00", color = Color(0xFF555555), fontSize = 24.sp, textAlign = TextAlign.Center)
+                Text(text = "00", color = Muted, fontSize = 24.sp, textAlign = TextAlign.Center)
             }
         }
         Spacer(modifier = Modifier.height(4.dp))

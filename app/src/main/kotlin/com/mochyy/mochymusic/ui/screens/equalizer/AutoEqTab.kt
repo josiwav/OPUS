@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.equalizer
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.material3.HorizontalDivider
@@ -412,7 +413,7 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val shape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape
-    val outline = opusColor(Color(0xFF83ACFF), MaterialTheme.colorScheme.primary)
+    val outline = opusColor(Color(0xFF83ACFF), ReadableAccent)
     Row(
         modifier = Modifier
             .fillMaxWidth()

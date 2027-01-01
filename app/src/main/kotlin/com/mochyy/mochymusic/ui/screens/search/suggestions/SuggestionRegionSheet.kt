@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.search.suggestions
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -226,7 +227,7 @@ fun RegionListItem(
                         MaterialTheme.colorScheme.primaryContainer.copy(
                             alpha = 0.3f,
                         ),
-                    leadingIconColor = MaterialTheme.colorScheme.primary,
+                    leadingIconColor = ReadableAccent,
                 )
             } else {
                 ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))

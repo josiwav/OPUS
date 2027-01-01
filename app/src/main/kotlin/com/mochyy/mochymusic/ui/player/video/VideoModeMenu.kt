@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.video
 
+import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.player.menu.ContextRows
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,7 +52,6 @@ import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.ui.player.menu.PlayerMenuDivider
 import com.mochyy.mochymusic.ui.player.menu.PlayerMenuGroup
-import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.ProvideOpusColors
 import com.mochyy.mochymusic.ui.player.menu.LocalMenuSheetClose
@@ -144,7 +144,7 @@ internal fun VideoModeMenu(
                         trailing = {
                             SheetHeaderButton(
                                 icon = if (track.liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                                tint = if (track.liked) OpusAccentForeground else OpusForeground,
+                                tint = if (track.liked) ReadableAccent else OpusForeground,
                                 onClick = connection::toggleLike,
                             )
                         },

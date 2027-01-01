@@ -142,7 +142,7 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                             .focusRequester(addressFocus)
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                         decorationBox = { inner ->
-                            if (address.isEmpty()) Text(stringResource(R.string.tv_pair_address_hint), color = opusColor(Color.White.copy(alpha = 0.3f), OpusSecondaryForeground), fontSize = 18.sp, fontFamily = InterFontFamily)
+                            if (address.isEmpty()) Text(stringResource(R.string.tv_pair_address_hint), color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground), fontSize = 18.sp, fontFamily = InterFontFamily)
                             inner()
                         },
                     )

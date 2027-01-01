@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.LocalArtworkBackdrop
 import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.TopFadeBlur
 import com.mochyy.mochymusic.ui.component.ArtistArtworkScroll
@@ -121,6 +122,7 @@ internal fun PlaylistSideBySide(
     val overrideBarHeight = with(density) { overrideBarHeightPx.intValue.toDp() }
 
     CompositionLocalProvider(
+        LocalArtworkBackdrop provides background.takeIf { artworkText != null },
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
         LocalPlaylistSideBySide provides true,
         LocalCollectionInterpolatesForeground provides interpolateForeground,

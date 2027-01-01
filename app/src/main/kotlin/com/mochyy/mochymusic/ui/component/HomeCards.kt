@@ -173,7 +173,7 @@ fun HomeSectionTitle(
                 Text(
                     text = label,
                     style = HomeCardSubtitleStyle,
-                    color = opusColor(Color.White.copy(alpha = 0.45f), OpusSecondaryForeground),
+                    color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

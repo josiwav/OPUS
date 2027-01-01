@@ -167,7 +167,7 @@ private fun QueueRow(
             Spacer(Modifier.width(10.dp))
         } else if (playback.playing) {
             com.mochyy.mochymusic.ui.component.PlayingIndicator(
-                color = com.mochyy.mochymusic.ui.theme.rememberOpusAccent(), modifier = Modifier.size(16.dp),
+                color = com.mochyy.mochymusic.ui.theme.rememberPlaybackInk(), modifier = Modifier.size(16.dp),
             )
             Spacer(Modifier.width(4.dp))
         }

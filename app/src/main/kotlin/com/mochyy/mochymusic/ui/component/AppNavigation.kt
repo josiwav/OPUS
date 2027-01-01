@@ -377,9 +377,9 @@ internal fun RowScope.NavTab(
                 Text(
                     text = stringResource(screen.titleId),
                     color = when {
-                        LocalLiquidMode.current != MiniLens.Frost && !isSelected -> glassContentColor().copy(alpha = 0.65f)
+                        LocalLiquidMode.current != MiniLens.Frost && !isSelected -> glassContentColor().copy(alpha = 0.78f)
                         !isSelected -> MaterialTheme.colorScheme.onSurfaceVariant
-                        else -> OpusAccent
+                        else -> ReadableAccent
                     },
                     fontSize = 11.sp,
                     lineHeight = 13.sp,
@@ -416,7 +416,7 @@ private fun TabIcons(
         Icon(
             painter = litIcon,
             contentDescription = null,
-            tint = OpusAccent,
+            tint = ReadableAccent,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {

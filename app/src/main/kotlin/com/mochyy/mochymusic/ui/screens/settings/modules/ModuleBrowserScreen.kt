@@ -217,7 +217,7 @@ fun ModuleBrowserScreen(
                     item(key = "sign-out", contentType = "footer") {
                         Text(
                             stringResource(R.string.module_browser_sign_out),
-                            color = opusColor(Color.White.copy(alpha = 0.45f), OpusSecondaryForeground),
+                            color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground),
                             fontFamily = InterFontFamily,
                             fontSize = 13.sp,
                             textAlign = TextAlign.Center,

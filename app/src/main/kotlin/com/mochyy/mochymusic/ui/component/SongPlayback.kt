@@ -7,7 +7,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.mochyy.mochymusic.playback.PlayerConnection
-import com.mochyy.mochymusic.ui.theme.rememberOpusAccent
+import com.mochyy.mochymusic.ui.theme.rememberPlaybackInk
 
 /** Share the player's verified recording aliases across screens, including local copies. */
 internal class SongPlayback(
@@ -30,7 +30,7 @@ internal fun rememberSongPlayback(connection: PlayerConnection?): SongPlayback? 
 
 @Composable
 internal fun songTitleColor(active: Boolean, normal: Color) =
-    if (active) rememberOpusAccent() else normal
+    if (active) rememberPlaybackInk() else normal
 
 internal data class RowPlayback(val active: Boolean, val playing: Boolean)
 

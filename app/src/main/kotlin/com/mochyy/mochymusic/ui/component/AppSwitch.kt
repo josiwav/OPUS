@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.readableInk
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -48,8 +49,8 @@ fun AppSwitch(
     val thumbInset = (trackHeight - thumbSize) / 2
     val checkedTrack = checkedTrackColor ?: OpusAccent
     val idleTrack = if (settingsLayout) Grey.copy(alpha = if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) .36f else .22f) else Color.Transparent
-    val idleThumb = if (settingsLayout) Color.White else opusColor(Grey, Color(0xFF68758A))
-    val idleOutline = if (settingsLayout) SettingsInk else idleThumb.copy(alpha = 0.45f)
+    val idleThumb = if (settingsLayout) MaterialTheme.colorScheme.onSurface else opusColor(Grey, Color(0xFF68758A))
+    val idleOutline = if (settingsLayout) SettingsInk else idleThumb
     val alpha = if (enabled) 1f else 0.38f
     val disabledTrack = if (checked) opusColor(Color(0xFF54555D), Color(0xFFA2A4AD)) else idleTrack
     val disabledThumb = if (checked) opusColor(Color(0xFFB6B7BF), Color(0xFFE9E9ED)) else idleThumb
@@ -67,8 +68,7 @@ fun AppSwitch(
     val borderColor by animateColorAsState(
         targetValue = when {
             redesigned && !enabled -> idleOutline
-            checked && settingsLayout -> com.mochyy.mochymusic.ui.theme.readableArtworkColor(checkedTrack, MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.surfaceVariant, 3.05f)
-            checked -> Color.Transparent
+            checked -> readableInk(checkedTrack, MaterialTheme.colorScheme.surfaceVariant, 3.05f).copy(alpha = alpha)
             else -> idleOutline.copy(alpha = alpha * idleOutline.alpha)
         },
         animationSpec = animSpec,
@@ -77,8 +77,7 @@ fun AppSwitch(
     val thumbColor by animateColorAsState(
         targetValue = when {
             redesigned && !enabled -> disabledThumb
-            checked && settingsLayout -> com.mochyy.mochymusic.ui.theme.artworkForeground(checkedTrack).copy(alpha = alpha)
-            checked -> (if (checkedTrackColor == null) MaterialTheme.colorScheme.onPrimary else Color.White).copy(alpha = alpha)
+            checked -> com.mochyy.mochymusic.ui.theme.artworkForeground(checkedTrack).copy(alpha = alpha)
             else -> idleThumb.copy(alpha = alpha)
         },
         animationSpec = animSpec,

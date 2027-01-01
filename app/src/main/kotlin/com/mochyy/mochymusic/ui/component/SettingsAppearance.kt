@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.readableInk
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
@@ -17,7 +18,6 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.readableArtworkColor
-import com.mochyy.mochymusic.ui.theme.artworkForeground
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 
@@ -32,7 +32,7 @@ internal val SettingsInk: Color
     }
 
 internal val ReadableAccent: Color
-    @Composable get() = readableArtworkColor(OpusAccent, artworkForeground(OpusPanel), OpusPanel, 4.56f)
+    @Composable get() = readableInk(OpusAccent, OpusPanel)
 
 // Material text buttons normally use the fill accent, which is too pale on a light panel.
 @Composable

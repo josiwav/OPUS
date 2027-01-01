@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import com.mochyy.mochymusic.ui.theme.OpusAccent
+import com.mochyy.mochymusic.ui.component.ReadableAccent
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import com.mochyy.mochymusic.ui.theme.*
@@ -108,7 +110,7 @@ internal fun PopupSheetState.showKindPage(session: SongShareSession, onVerses: (
                     Icon(
                         painterResource(R.drawable.link),
                         contentDescription = null,
-                        tint = OpusAccent,
+                        tint = ReadableAccent,
                         modifier = Modifier.align(Alignment.Center).size(40.dp),
                     )
                 }
@@ -248,7 +250,7 @@ internal fun ChoiceTile(
             }
             .clip(shape)
             .background(OpusPanel)
-            .border(if (selected) 2.dp else 0.dp, if (selected) OpusAccent else Color.Transparent, shape)
+            .border(if (selected) 2.dp else 0.dp, if (selected) ReadableAccent else Color.Transparent, shape)
             .clickable(interactionSource = interaction, indication = RemoteFocus) {
                 if (enabled) {
                     onClick()

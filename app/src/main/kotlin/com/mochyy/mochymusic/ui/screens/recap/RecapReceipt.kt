@@ -307,7 +307,7 @@ internal fun RecapReceiptPaper(
         Spacer(Modifier.height(8.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
-                text = "TOTAL",
+                text = stringResource(R.string.profile_period_total).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
                 style = ReceiptMonoStyle.copy(textAlign = TextAlign.Start, fontWeight = FontWeight.Bold),
             )
             Text(

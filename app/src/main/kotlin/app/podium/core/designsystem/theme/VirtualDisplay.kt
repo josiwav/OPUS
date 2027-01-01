@@ -1,5 +1,6 @@
 package app.podium.core.designsystem.theme
 
+import com.mochyy.mochymusic.ui.theme.readableInk
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -162,7 +163,20 @@ object DisplayColors {
             }
             DisplayTheme.CUSTOM -> custom(surface ?: DisplaySurface(Color(display.solidArgb), null, 0f), image)
         }
-        return if (display.contrast == TextContrast.HIGH) base.highContrast() else base
+        val palette = if (display.contrast == TextContrast.HIGH) base.highContrast() else base
+        // An image uses its own luminance and veil. For solid backgrounds check both surfaces.
+        if (surface?.image != null) return palette
+        val raised = readablePaper(palette.canvasRaised, palette.labelPrimary)
+        val limiting = if (contrast(palette.labelPrimary.luminance(), raised.luminance()) <
+            contrast(palette.labelPrimary.luminance(), palette.canvas.luminance())
+        ) raised else palette.canvas
+        return palette.copy(
+            canvasRaised = raised,
+            labelSecondary = readableInk(palette.labelSecondary, limiting),
+            labelTertiary = readableInk(palette.labelTertiary, limiting),
+            highlightText = readableInk(palette.highlightText, limiting),
+            onHighlight = readableInk(palette.onHighlight, palette.highlight),
+        )
     }
 
     /**
@@ -224,7 +238,7 @@ object DisplayColors {
 
     private const val PRIMARY_MIN_CONTRAST = 4.6f
     private const val SECONDARY_MIN_CONTRAST = 4.5f
-    private const val TERTIARY_MIN_CONTRAST = 3f
+    private const val TERTIARY_MIN_CONTRAST = 4.5f
 
     /** True when near-black ink has more contrast than near-white ink against [luminance]. */
     fun prefersDarkInk(luminance: Float): Boolean =

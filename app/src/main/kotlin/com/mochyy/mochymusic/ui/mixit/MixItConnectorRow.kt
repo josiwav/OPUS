@@ -91,7 +91,7 @@ internal fun MixItTransitionConnectorRow(
                         text = cueSummary,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
-                        color = Color.White.copy(alpha = 0.45f),
+                        color = Color.White.copy(alpha = 0.58f),
                         maxLines = 1,
                     )
                 }

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.artist
 
+import com.mochyy.mochymusic.ui.theme.LocalArtworkBackdrop
 import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.ui.component.lightweightLiquidGlass
 import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
@@ -367,6 +368,7 @@ fun ArtistScreen(
     }
 
     androidx.compose.runtime.CompositionLocalProvider(
+        LocalArtworkBackdrop provides background.takeIf { artworkText != null },
         com.mochyy.mochymusic.ui.theme.LocalArtworkForeground provides artworkText,
     ) {
     Box(

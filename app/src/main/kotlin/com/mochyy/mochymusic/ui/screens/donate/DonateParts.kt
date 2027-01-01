@@ -93,7 +93,7 @@ internal fun DonatePillButton(
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.4).sp,
-            color = if (quiet) Color.White.copy(alpha = 0.38f) else Color.White,
+            color = if (quiet) Color.White.copy(alpha = 0.58f) else Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

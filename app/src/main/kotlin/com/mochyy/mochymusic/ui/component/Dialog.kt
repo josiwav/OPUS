@@ -109,7 +109,7 @@ fun DefaultDialog(
                     FlowRow(
                         modifier = Modifier.align(Alignment.End)
                     ) {
-                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
+                        CompositionLocalProvider(LocalContentColor provides ReadableAccent) {
                             ProvideTextStyle(
                                 value = MaterialTheme.typography.labelLarge
                             ) {
