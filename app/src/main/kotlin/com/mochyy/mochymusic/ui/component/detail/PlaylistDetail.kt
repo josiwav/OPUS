@@ -373,6 +373,7 @@ fun PlaylistDetailScaffold(
     collectionTitle: String? = null,
     isAlbum: Boolean = false,
     shareText: String? = null,
+    onShareAlbum: (() -> Unit)? = null,
     // Fade the artwork field with the same header travel used by Liked Songs.
     fadeArtworkToSurface: Boolean = false,
     interpolateLikedForeground: Boolean = false,
@@ -609,6 +610,7 @@ fun PlaylistDetailScaffold(
                 isAlbum = isAlbum,
                 morph = { morph.value },
                 shareText = shareText,
+                onShareAlbum = onShareAlbum,
                 coverFillsViewport = coverFillsViewport,
                 modifier = modifier,
                 overlay = overlay,
@@ -791,6 +793,7 @@ fun PlaylistDetailScaffold(
                 onSelectionHeightChanged = { selectionHeight.intValue = it },
                 title = barTitle.takeIf { !isAlbum || showAlbumBarTitle },
                 shareText = shareText,
+                onShareAlbum = onShareAlbum,
                 albumActions = isAlbum,
                 showBackAction = showBackAction,
                 headerBackStyle = headerBackStyle,
@@ -1048,6 +1051,7 @@ internal fun PlaylistTopBar(
     mode: PlaylistModeBar? = null,
     title: String? = null,
     shareText: String? = null,
+    onShareAlbum: (() -> Unit)? = null,
     albumActions: Boolean = false,
     artworkBehindBar: Boolean = false,
     headerArtwork: (@Composable (Modifier) -> Unit)? = null,
@@ -1154,6 +1158,7 @@ internal fun PlaylistTopBar(
                     roundCapsule = roundCapsule,
                     title = title,
                     shareText = shareText,
+                    onShareAlbum = onShareAlbum,
                     albumActions = albumActions,
                     showBackAction = showBackAction,
                     headerBackStyle = headerBackStyle,
@@ -1185,6 +1190,7 @@ private fun PlaylistNormalBarRow(
     roundCapsule: Boolean,
     title: String?,
     shareText: String?,
+    onShareAlbum: (() -> Unit)?,
     albumActions: Boolean,
     showBackAction: Boolean,
     headerBackStyle: CollectionBackStyle,
@@ -1196,7 +1202,7 @@ private fun PlaylistNormalBarRow(
     val artistTopSongs = headerBackStyle == CollectionBackStyle.ArtistTopSongs
     val plainBack = headerBackStyle == CollectionBackStyle.Plain
     val leftWidth = if (!showBackAction) 0.dp else if (plainBack) 40.dp else 114.dp
-    val rightWidth = trailingWidth + (if (shareText.isNullOrBlank()) 0.dp else 48.dp) +
+    val rightWidth = trailingWidth + (if (onShareAlbum == null && shareText.isNullOrBlank()) 0.dp else 48.dp) +
         (if (onMoreClick == null) 0.dp else 48.dp)
     val titleInset = maxOf(leftWidth, rightWidth) + 4.dp
     Box(modifier = modifier) {
@@ -1231,8 +1237,8 @@ private fun PlaylistNormalBarRow(
         val actionTint = opusColor(Color.White, Color(0xFF0B0F1A))
         Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
             CompositionLocalProvider(LocalControlBackdrop provides glassState) { trailing?.invoke() }
-            if (!shareText.isNullOrBlank()) {
-                androidx.compose.material3.IconButton(onClick = {
+            if (onShareAlbum != null || !shareText.isNullOrBlank()) {
+                androidx.compose.material3.IconButton(onClick = onShareAlbum ?: {
                     val intent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, shareText)

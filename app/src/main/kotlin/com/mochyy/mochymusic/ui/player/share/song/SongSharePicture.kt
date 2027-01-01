@@ -2,6 +2,13 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.nativeCanvas
+import com.mochyy.mochymusic.ui.player.share.ShareFill
+import com.mochyy.mochymusic.ui.player.share.coverSwatches
+import com.mochyy.mochymusic.ui.player.share.shareBackdrop
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +33,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
@@ -47,14 +53,11 @@ import com.mochyy.mochymusic.ui.component.DownscaledBlur
 import com.mochyy.mochymusic.ui.player.share.CinematicLayout
 import com.mochyy.mochymusic.ui.player.share.LiquidCoverBackdrop
 import com.mochyy.mochymusic.ui.player.share.LyricsShareSession
-import com.mochyy.mochymusic.ui.player.share.MusicCloudsRestPhase
 import com.mochyy.mochymusic.ui.player.share.ShareBackground
 import com.mochyy.mochymusic.ui.player.share.ShareHeight
 import com.mochyy.mochymusic.ui.player.share.ShareRegions
 import com.mochyy.mochymusic.ui.player.share.ShareStyle
 import com.mochyy.mochymusic.ui.player.share.ShareWidth
-import com.mochyy.mochymusic.ui.player.share.drawMusicClouds
-import kotlin.math.PI
 import kotlin.math.ceil
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
@@ -146,6 +149,18 @@ internal fun SongSharePicture(
     }
 }
 
+private fun glassTint(session: SongShareSession) =
+    androidx.compose.ui.graphics.lerp(session.cardTint, Color.Black, .58f)
+        .copy(alpha = .28f + .28f * session.cardOpacity)
+
+private fun Modifier.glassEdge(session: SongShareSession, kind: SongShareKind, shape: RoundedCornerShape): Modifier {
+    if (kind != SongShareKind.MusicOnly || !session.glass) return this
+    return border(1.25.dp, Brush.linearGradient(listOf(
+        Color.White.copy(alpha = .76f), Color.White.copy(alpha = .18f),
+        Color.White.copy(alpha = .44f), Color.White.copy(alpha = .14f),
+    )), shape)
+}
+
 // just the card itself, with the outer 9:16 story background removed: solid colour, blurred cover, or moving cover
 @Composable
 internal fun SongShareCardOnly(
@@ -163,6 +178,7 @@ internal fun SongShareCardOnly(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
+            .glassEdge(session, kind, shape)
             .then(if (corner > 0.dp) Modifier.clip(shape) else Modifier.clipToBounds())
             .then(
                 if (onCardTap != null) {
@@ -175,7 +191,9 @@ internal fun SongShareCardOnly(
         if (layers.background) {
             when (val bg = session.cardOnlyBg) {
                 CardOnlyBackground.Colour -> {
-                    Spacer(Modifier.matchParentSize().background(session.cardTint))
+                    Spacer(Modifier.matchParentSize().background(
+                        if (session.glass && kind == SongShareKind.MusicOnly) glassTint(session) else session.cardTint
+                    ))
                 }
                 CardOnlyBackground.BlurredCover -> {
                     Box(Modifier.matchParentSize().background(Color.Black)) {
@@ -275,6 +293,7 @@ private fun BoxScope.CardSlot(
     Box(
         modifier = Modifier
             .align(Alignment.Center)
+            .glassEdge(session, kind, shape)
             .onPlaced { coords ->
                 origin = coords.positionInParent()
                 if (reportsCard) {
@@ -301,7 +320,10 @@ private fun BoxScope.CardSlot(
         if (backdrop != null) {
             CardGlass(backdrop, origin = { origin }, radiusPx = { session.cardBlur * maxBlurPx }, modifier = Modifier.matchParentSize())
         }
-        Spacer(Modifier.matchParentSize().background(session.cardTint.copy(alpha = session.cardOpacity)))
+        Spacer(Modifier.matchParentSize().background(
+            if (session.glass && kind == SongShareKind.MusicOnly) glassTint(session)
+            else session.cardTint.copy(alpha = session.cardOpacity)
+        ))
         when (kind) {
             SongShareKind.MusicOnly -> MusicOnlyCard(session, positionMs, moving)
             SongShareKind.Lyrics -> LyricsCard(session, positionMs, moving)
@@ -366,7 +388,7 @@ private fun SongShareBackdrop(
                 },
         ) {
             when (val background = session.background) {
-                is SongBackground.Still -> StillBackdrop(session, background.background, positionMs, moving)
+                is SongBackground.Still -> StillBackdrop(session, background.background, moving)
                 is SongBackground.Video -> if (background.source == ShareVideoSource.LiquidCover) {
                     LiquidCoverBackdrop(
                         coverBlur = session.art.coverBlur,
@@ -384,7 +406,7 @@ private fun SongShareBackdrop(
 }
 
 @Composable
-private fun StillBackdrop(session: SongShareSession, background: ShareBackground, positionMs: () -> Long, moving: Boolean) {
+private fun StillBackdrop(session: SongShareSession, background: ShareBackground, moving: Boolean) {
     val art = session.art
     when (background) {
         is ShareBackground.Solid -> Spacer(Modifier.fillMaxSize().background(background.color))
@@ -399,22 +421,21 @@ private fun StillBackdrop(session: SongShareSession, background: ShareBackground
                 )
             }
         }
-        ShareBackground.FromMusic -> Box(Modifier.fillMaxSize().quarterSize().background(session.palette.firstOrNull() ?: Color(0xFF2A2A2E))) {
-            art.coverBlur?.let {
-                Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.75f })
+        ShareBackground.FromMusic -> if (session.ambient) {
+            val palette = remember(art.cover) { coverSwatches(art.cover?.asAndroidBitmap()) }
+            Spacer(Modifier.fillMaxSize().drawBehind {
+                drawContext.canvas.nativeCanvas.shareBackdrop(null, ShareFill.Ambient, palette, size.width, size.height)
+            })
+        } else {
+            Box(Modifier.fillMaxSize()
+                .then(if (moving) Modifier.quarterSize() else Modifier)
+                .background(session.palette.firstOrNull() ?: Color(0xFF2A2A2E))) {
+                art.coverBlur?.let {
+                    Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = .75f })
+                }
+                Spacer(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                    listOf(Color.Transparent, Color.Black.copy(alpha = .38f)))))
             }
-            Spacer(
-                Modifier
-                    .fillMaxSize()
-                    .drawBehind {
-                        val phase = if (moving) {
-                            MusicCloudsRestPhase + (2 * PI).toFloat() * (positionMs() - session.windowStartMs) / CloudLapMs
-                        } else {
-                            MusicCloudsRestPhase
-                        }
-                        drawMusicClouds(session.palette, phase)
-                    },
-            )
         }
     }
 }

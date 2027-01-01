@@ -306,6 +306,20 @@ internal suspend fun exportVideo(
             web = webSources(context, background?.headers.orEmpty()),
         )
         runTransformer(context, composition, out, sources, quality, fps, job, trackProgress = source == null)
+        // Some sources can finish with only the carrier video. Never hand that off as an audio clip.
+        withContext(Dispatchers.IO) {
+            val extractor = android.media.MediaExtractor()
+            try {
+                extractor.setDataSource(out.absolutePath)
+                val track = (0 until extractor.trackCount).first {
+                    extractor.getTrackFormat(it).getString(android.media.MediaFormat.KEY_MIME)?.startsWith("audio/") == true
+                }
+                extractor.selectTrack(track)
+                check(extractor.sampleTime >= 0)
+            } finally {
+                extractor.release()
+            }
+        }
         return out
     } finally {
         // kept in release builds, so a phone where the card goes missing can say why

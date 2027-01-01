@@ -118,9 +118,15 @@ internal class SongShareSession(val song: MediaMetadata) {
     val share = ShareSong(song.title, song.artists.joinToString { it.name }, song.thumbnailUrl)
 
     // youtube music by default; a song that only lives on this phone has no link to give
-    val link: String? = if (song.localUri != null || song.id.startsWith("LOCAL_")) null else "https://music.youtube.com/watch?v=${song.id}"
+    val link: String? = if (song.localUri != null || song.id.isBlank() || song.id.startsWith("LOCAL_")) null else "https://music.youtube.com/watch?v=${song.id}"
 
     val durationMs: Long = song.duration.coerceAtLeast(0) * 1000L
+
+    var glass by mutableStateOf(false)
+    var ambient by mutableStateOf(false)
+    var customBackground by mutableStateOf<Color?>(null)
+    var rawLyrics: String? = null
+    var lyricsProvider by mutableStateOf<String?>(null)
 
     var kind by mutableStateOf(SongShareKind.MusicOnly)
 
@@ -130,12 +136,13 @@ internal class SongShareSession(val song: MediaMetadata) {
     // the part of the song a video plays
     var windowStartMs by mutableLongStateOf(0L)
         private set
-    var windowLengthMs by mutableLongStateOf(ShareWindowMs)
+    var windowLengthMs by mutableLongStateOf(if (durationMs > 0) minOf(durationMs, ShareWindowMs) else ShareWindowMs)
         private set
     val windowEndMs: Long get() = windowStartMs + windowLengthMs
 
     // set once the timeline has been moved by hand, so a late lyrics load doesn't pull the window somewhere else
     var windowTouched = false
+    var waveform by mutableStateOf<SongWave?>(null)
 
     // a page with the picture on it is up and wants the song playing under it
     var previewWanted by mutableStateOf(false)
@@ -157,6 +164,9 @@ internal class SongShareSession(val song: MediaMetadata) {
 
     // cut away the outer 9:16 background and share just the card itself
     var cardOnly by mutableStateOf(false)
+        private set
+    private var cardAudio by mutableStateOf<Boolean?>(null)
+    fun selectCardAudio(audio: Boolean) { cardAudio = audio }
     var cardOnlyBg by mutableStateOf<CardOnlyBackground>(CardOnlyBackground.Colour)
     var cardOnlyBgTouched = false
     var cardOnlyDim by mutableFloatStateOf(0.78f)
@@ -187,7 +197,9 @@ internal class SongShareSession(val song: MediaMetadata) {
 
     val hasVideoBackground: Boolean get() = activeVideoSource != null
 
-    val isVideo: Boolean get() = hasVideoBackground || shareAsVideo
+    // Follow the source by default. An explicit photo choice always freezes Flow inside the card.
+    val isVideo: Boolean get() = if (isCardOnly) cardAudio ?: (hasVideoBackground || shareAsVideo)
+        else hasVideoBackground || shareAsVideo
 
     fun toggleCardOnly(on: Boolean) {
         if (on && !cardOnly && !cardOnlyBgTouched) {
@@ -259,6 +271,7 @@ internal class SongShareSession(val song: MediaMetadata) {
     // dark words on a light solid/opaque card, white over blurred/animated covers and dark cards
     val cardInk: Color
         get() = when {
+            glass && kind == SongShareKind.MusicOnly -> Color.White
             isCardOnly && cardOnlyBg != CardOnlyBackground.Colour -> Color.White
             isCardOnly -> if (cardTint.luminance() > 0.55f) Color(0xFF111111) else Color.White
             cardOpacity > 0.5f && cardTint.luminance() > 0.55f -> Color(0xFF111111)

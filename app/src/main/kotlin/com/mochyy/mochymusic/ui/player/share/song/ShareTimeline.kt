@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import com.mochyy.mochymusic.ui.theme.OpusAccent
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDecay
@@ -48,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.player.share.ShareMuted
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -56,7 +57,6 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-internal val ShareYellow = Color(0xFFF7E35A)
 
 private val TrackColor = Color(0xFF2C2C2E)
 private val StripHeight = 44.dp
@@ -87,6 +87,7 @@ internal fun ShareTimeline(
     marks: List<Long> = emptyList(),
     drawStrip: DrawScope.(timeToX: (Long) -> Float) -> Unit = {},
 ) {
+    val accent = OpusAccent
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val decay = rememberSplineBasedDecay<Float>()
@@ -218,7 +219,7 @@ internal fun ShareTimeline(
                     val windowRight = left + length * px
                     drawTrack(timeToX(0L), timeToX(totalMs))
                     drawStrip(timeToX)
-                    drawWindow(windowLeft, windowRight, playheadMs()?.let(timeToX))
+                    drawWindow(windowLeft, windowRight, playheadMs()?.let(timeToX), accent)
                 },
         )
         Spacer(Modifier.height(6.dp))
@@ -245,7 +246,7 @@ internal fun ShareTimeline(
 
 @Composable
 private fun TimeLabel(text: String) {
-    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = ShareMuted)
+    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = OpusSecondaryForeground)
 }
 
 internal fun formatShareTime(ms: Long): String {
@@ -262,7 +263,7 @@ private fun DrawScope.drawTrack(fromX: Float, toX: Float) {
     drawRoundRect(TrackColor, Offset(left, top), Size(right - left, height), CornerRadius(8.dp.toPx()))
 }
 
-private fun DrawScope.drawWindow(left: Float, right: Float, playheadX: Float?) {
+private fun DrawScope.drawWindow(left: Float, right: Float, playheadX: Float?, accent: Color) {
     val stroke = 3.dp.toPx()
     val corner = CornerRadius(WindowCorner.toPx())
     val stripHeight = StripHeight.toPx()
@@ -270,17 +271,17 @@ private fun DrawScope.drawWindow(left: Float, right: Float, playheadX: Float?) {
     // the song outside the window sits back on the track itself, so the part that plays reads as picked
     if (left > 0f) drawRect(Color.Black.copy(alpha = 0.4f), Offset(0f, stripTop), Size(left, stripHeight))
     if (right < size.width) drawRect(Color.Black.copy(alpha = 0.4f), Offset(right, stripTop), Size(size.width - right, stripHeight))
-    drawRoundRect(ShareYellow.copy(alpha = 0.2f), Offset(left, 0f), Size(right - left, size.height), corner)
+    drawRoundRect(accent.copy(alpha = 0.2f), Offset(left, 0f), Size(right - left, size.height), corner)
     if (playheadX != null && playheadX in left..right) {
         drawLine(Color.White, Offset(playheadX, stroke * 2), Offset(playheadX, size.height - stroke * 2), strokeWidth = 2.dp.toPx())
     }
-    drawRoundRect(ShareYellow, Offset(left + stroke / 2f, stroke / 2f), Size(right - left - stroke, size.height - stroke), corner, style = Stroke(stroke))
+    drawRoundRect(accent, Offset(left + stroke / 2f, stroke / 2f), Size(right - left - stroke, size.height - stroke), corner, style = Stroke(stroke))
     // the arrows just outside each end, the handles that make the part longer or shorter
-    drawArrow(left - 14.dp.toPx(), pointsLeft = true)
-    drawArrow(right + 14.dp.toPx(), pointsLeft = false)
+    drawArrow(left - 14.dp.toPx(), pointsLeft = true, accent = accent)
+    drawArrow(right + 14.dp.toPx(), pointsLeft = false, accent = accent)
 }
 
-private fun DrawScope.drawArrow(x: Float, pointsLeft: Boolean) {
+private fun DrawScope.drawArrow(x: Float, pointsLeft: Boolean, accent: Color) {
     val half = 9.dp.toPx()
     val reach = 6.dp.toPx() * if (pointsLeft) -1f else 1f
     val mid = size.height / 2f
@@ -289,33 +290,24 @@ private fun DrawScope.drawArrow(x: Float, pointsLeft: Boolean) {
         lineTo(x + reach / 2f, mid)
         lineTo(x - reach / 2f, mid + half)
     }
-    drawPath(arrow, ShareYellow, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(arrow, accent, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
-// the song on the strip: a soft block for each lyric line, or a tick every second when there are no lyrics
-internal fun DrawScope.drawSongStrip(lineStarts: List<Long>, totalMs: Long, timeToX: (Long) -> Float) {
-    val mid = size.height / 2f
-    if (lineStarts.isEmpty()) {
-        val tick = 1.dp.toPx()
-        var t = 0L
-        while (t <= totalMs) {
-            val x = timeToX(t)
-            if (x in 0f..size.width) {
-                val tall = (t / 1000L) % 5L == 0L
-                val half = (if (tall) 12.dp else 6.dp).toPx()
-                drawLine(Color.White.copy(alpha = if (tall) 0.35f else 0.18f), Offset(x, mid - half), Offset(x, mid + half), strokeWidth = tick)
-            }
-            t += 1000L
-        }
-        return
-    }
-    val height = 16.dp.toPx()
-    val gap = 3.dp.toPx()
-    val radius = CornerRadius(height / 2f)
-    for (i in lineStarts.indices) {
-        val from = timeToX(lineStarts[i])
-        val to = timeToX(lineStarts.getOrNull(i + 1) ?: (lineStarts[i] + 4_000L).coerceAtMost(totalMs)) - gap
-        if (to < 0f || from > size.width || to - from < 2f) continue
-        drawRoundRect(Color.White.copy(alpha = 0.3f), Offset(from, mid - height / 2f), Size(to - from, height), radius)
+// Sample only visible bins. The playhead never participates in amplitude or scale.
+internal fun DrawScope.drawSongStrip(wave: SongWave.Ready, timeToX: (Long) -> Float) {
+    val origin = timeToX(0L)
+    val step = (timeToX(wave.binMs) - origin).coerceAtLeast(.01f)
+    val first = (-origin / step).toInt().coerceAtLeast(0)
+    val end = minOf(wave.levels.size, ((size.width - origin) / step).toInt() + 1)
+    val mid = size.height * .5f
+    val height = StripHeight.toPx() * .43f
+    val stride = (2.dp.toPx() / step).toInt().coerceAtLeast(1)
+    for (i in first until end step stride) {
+        var level = 0f
+        for (j in i until minOf(i + stride, end)) level = maxOf(level, wave.levels[j])
+        if (level <= 0f) continue
+        val x = origin + (i + stride * .5f) * step
+        drawLine(Color.White.copy(alpha = .83f), Offset(x, mid - height * level), Offset(x, mid + height * level),
+            strokeWidth = (step * stride * .8f).coerceAtLeast(1f), cap = StrokeCap.Round)
     }
 }

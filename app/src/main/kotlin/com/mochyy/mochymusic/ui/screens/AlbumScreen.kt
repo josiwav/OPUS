@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.mochyy.mochymusic.ui.player.share.album.AlbumShare
 import com.mochyy.mochymusic.models.artistCreditText
 import com.mochyy.mochymusic.models.displayArtists
 
@@ -192,7 +193,9 @@ fun AlbumScreen(
             ?: album?.songs?.firstOrNull { !it.song.thumbnailUrl.isNullOrBlank() }?.song?.thumbnailUrl,
         collectionTitle = album?.album?.title.orEmpty(),
         isAlbum = true,
-        shareText = album?.album?.playlistId?.let { "https://music.youtube.com/playlist?list=$it" },
+        onShareAlbum = album?.album?.let { current ->
+            { AlbumShare.open(current.id, current.title, current.thumbnailUrl, current.playlistId, !current.isLocal) }
+        },
         lazyListState = lazyListState,
         onBackClick = { navController.navigateUp() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),

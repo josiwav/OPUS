@@ -2,15 +2,19 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
+import com.mochyy.mochymusic.ui.player.share.ShareGroup
+import com.mochyy.mochymusic.ui.player.share.ShareCaption
+import com.mochyy.mochymusic.ui.player.share.ShareButton
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.theme.OpusAccent
+import com.mochyy.mochymusic.ui.player.share.ShareOptions
+import com.mochyy.mochymusic.ui.player.share.shareLabel
+import com.mochyy.mochymusic.ui.player.share.shareSwipe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,7 +39,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,17 +52,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.SheetPillButton
-import com.mochyy.mochymusic.ui.component.TopToaster
-import com.mochyy.mochymusic.ui.component.pressBounce
-import com.mochyy.mochymusic.ui.menu.songedit.showYouTubeVideoPicker
-import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
 import com.mochyy.mochymusic.ui.player.share.EditOutlines
 import com.mochyy.mochymusic.ui.player.share.ShareHeight
-import com.mochyy.mochymusic.ui.player.share.ShareMuted
 import com.mochyy.mochymusic.ui.player.share.ShareRegions
 import com.mochyy.mochymusic.ui.player.share.ShareTitle
 import com.mochyy.mochymusic.ui.player.share.ShareWidth
@@ -70,14 +67,15 @@ import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlin.math.roundToInt
-import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
 // the picture, the background that moves under your fingers, and, for a video, the part of the song it plays
 internal fun PopupSheetState.showEditor(session: SongShareSession) {
     val popup = this
-    show(buttonBar = { SheetPillButton(text = stringResource(R.string.song_share_share_button), onClick = { popup.showSendPage(session) }) }) {
-        EditorContent(session, popup)
+    show(buttonBar = { ShareButton(Modifier.fillMaxWidth()) { popup.showSendPage(session) } }) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = sheetHandleRoom())) {
+            EditorContent(session, popup)
+        }
     }
 }
 
@@ -90,26 +88,28 @@ private fun ColumnScope.EditorContent(session: SongShareSession, popup: PopupShe
     val hasCard = session.hasCard
     val cardOnly = session.isCardOnly
     // a video background plays a part of the song, so it gets the timeline; a still one is a picture
-    val timeline = session.hasVideoBackground
+    val timeline = session.isVideo
     ShareTitle(
-        stringResource(R.string.song_share_editor_title),
-        stringResource(
-            when {
-                cinematic -> R.string.song_share_editor_hint_words
-                cardOnly -> R.string.song_share_editor_hint_card_only
-                else -> R.string.song_share_editor_hint
-            },
-        ),
+        shareLabel("Compartir", "Share"),
+        when {
+            cinematic -> stringResource(R.string.song_share_editor_hint_words)
+            cardOnly -> shareLabel("Toca la tarjeta para personalizarla", stringResource(R.string.song_share_editor_hint_card_only))
+            else -> shareLabel("Desliza para cambiar de estilo o toca la tarjeta para editarla",
+                stringResource(R.string.song_share_editor_hint))
+        },
     )
     val regions = remember { ShareRegions() }
     val heightFactor = when {
         hasCard && timeline -> 0.39f
-        hasCard -> 0.49f
+        hasCard && !cardOnly -> 0.35f
+        hasCard -> 0.42f
         timeline -> 0.47f
         else -> 0.58f
     }
     val height = (LocalConfiguration.current.screenHeightDp * heightFactor).dp
-    Box(Modifier.fillMaxWidth().height(height)) {
+    Box(Modifier.fillMaxWidth().height(height).shareSwipe(
+        session.kind == SongShareKind.MusicOnly && (cardOnly || session.bgZoom <= 1f)
+    ) { session.glass = !session.glass }) {
         SongSharePreview(
             session = session,
             live = live,
@@ -129,19 +129,23 @@ private fun ColumnScope.EditorContent(session: SongShareSession, popup: PopupShe
                 null
             },
         )
-        EditBackgroundPill(
-            text = stringResource(if (cardOnly) R.string.song_share_card_bg else R.string.song_share_edit_background),
-            modifier = Modifier.align(Alignment.TopEnd),
-        ) {
-            if (cardOnly) popup.showCardStyle(session) else popup.showBackgroundType(session)
+    }
+    Spacer(Modifier.height(14.dp))
+    ShareGroup {
+        if (session.kind == SongShareKind.MusicOnly) {
+            ShareOptions(listOf("Original", shareLabel("Cristal", "Glass")),
+                if (session.glass) 1 else 0, title = shareLabel("Tarjeta", "Card")) { session.glass = it == 1 }
         }
+        if (!cardOnly) SongBackgroundControls(session)
+        else CardFormat(session)
     }
     if (hasCard) {
         Spacer(Modifier.height(12.dp))
         ShareSwitchRow(
-            title = stringResource(R.string.song_share_card_only),
-            hint = stringResource(R.string.song_share_card_only_hint),
+            title = shareLabel("Solo tarjeta", "Card only"),
+            hint = shareLabel("Exportar sin el fondo exterior", "Export without the outer background"),
             checked = session.cardOnly,
+            switchOnly = true,
             enabled = true,
             onCheckedChange = { on -> session.toggleCardOnly(on) },
         )
@@ -161,7 +165,22 @@ private fun PlaysThePreview(session: SongShareSession, front: Boolean) {
 }
 
 @Composable
-private fun SongTimeline(session: SongShareSession, live: Boolean) {
+internal fun CardFormat(session: SongShareSession, enabled: Boolean = true) {
+    ShareOptions(listOf(shareLabel("Con audio", "With audio"), shareLabel("Solo foto", "Photo only")),
+        if (session.isVideo) 0 else 1, enabled, shareLabel("Formato", "Format")) {
+        session.selectCardAudio(it == 0)
+    }
+}
+
+@Composable
+internal fun SongTimeline(session: SongShareSession, live: Boolean) {
+    val wave = rememberSongWave(session)
+    ShareCaption(when (wave) {
+        null -> shareLabel("Analizando audio…", "Analyzing audio…")
+        is SongWave.Ready -> shareLabel("Fragmento de audio", "Audio clip")
+        SongWave.Unavailable -> shareLabel("Onda no disponible para esta fuente", "Waveform unavailable for this source")
+    })
+    Spacer(Modifier.height(6.dp))
     val lineStarts = remember(session.lyrics) { session.lyrics.found.orEmpty().map { it.time - session.lyricsOffsetMs } }
     ShareTimeline(
         totalMs = session.durationMs.coerceAtLeast(session.windowLengthMs),
@@ -173,27 +192,7 @@ private fun SongTimeline(session: SongShareSession, live: Boolean) {
         },
         playheadMs = { if (live) session.playheadMs() else null },
         marks = lineStarts,
-        drawStrip = { timeToX -> drawSongStrip(lineStarts, session.durationMs, timeToX) },
-    )
-}
-
-@Composable
-private fun EditBackgroundPill(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    Text(
-        text,
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
-        letterSpacing = (-0.2).sp,
-        color = Color.White,
-        modifier = modifier
-            .padding(12.dp)
-            .pressBounce(interaction)
-            .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.38f))
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+        drawStrip = { timeToX -> if (wave is SongWave.Ready) drawSongStrip(wave, timeToX) },
     )
 }
 
@@ -204,89 +203,45 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
         val context = LocalContext.current
         val live = popup.rememberIsFront()
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = sheetHandleRoom())) {
-            ShareTitle(stringResource(R.string.song_share_card_title))
+            ShareTitle(shareLabel("Personalizar tarjeta", stringResource(R.string.song_share_card_title)))
             CardCloseUp(session, live)
             Spacer(Modifier.height(20.dp))
             if (session.isCardOnly) {
-                val scope = rememberCoroutineScope()
-                val videoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-                    if (uri == null) return@rememberLauncherForActivityResult
-                    scope.launch {
-                        val duration = videoDurationMs(context, uri)
-                        if (duration <= 0L) return@launch
-                        val own = ShareVideoSource.Own(uri, startMs = 0L, lengthMs = duration.coerceAtMost(OwnVideoLongestMs), durationMs = duration)
-                        session.lastOwnVideo = own
-                        session.cardOnlyBgTouched = true
-                        session.cardOnlyBg = CardOnlyBackground.Video(own)
-                        if (session.pick != null && !session.windowTouched) session.fitWindowToPick()
-                        if (duration > OwnVideoLongestMs) popup.showVideoPart(session)
-                    }
+                val choices = listOf(CardOnlyBackground.Colour, CardOnlyBackground.BlurredCover,
+                    CardOnlyBackground.Video(ShareVideoSource.LiquidCover))
+                ShareOptions(listOf("Color", shareLabel("Degradado", "Gradient"), shareLabel("Fluido", "Flow")),
+                    choices.indexOf(session.cardOnlyBg), title = shareLabel("Interior de la tarjeta", "Card surface")) {
+                    session.cardOnlyBgTouched = true
+                    session.cardOnlyBg = choices[it]
                 }
-                val pickVideo = { videoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }
-                val pickYouTubeVideo: () -> Unit = {
-                    val initialQuery = "${session.song.title} ${session.share.artist}".trim()
-                    popup.showYouTubeVideoPicker(
-                        initialQuery = initialQuery,
-                        currentVideoId = session.pickedYouTubeVideo.found?.videoId,
-                        currentTitle = session.pickedYouTubeTitle,
-                        subtitle = context.getString(R.string.song_share_bg_youtube_picker_subtitle),
-                    ) { videoId, title ->
-                        val ok = loadPickedYouTubeVideo(session, videoId, title)
-                        if (ok) {
-                            session.cardOnlyBgTouched = true
-                            session.cardOnlyBg = CardOnlyBackground.Video(ShareVideoSource.YouTube)
-                            if (session.pick != null && !session.windowTouched) session.fitWindowToPick()
-                        } else {
-                            TopToaster.show(context.getString(R.string.song_share_bg_youtube_failed))
-                        }
-                        ok
-                    }
-                }
-                SectionLabel(stringResource(R.string.song_share_card_bg))
-                Spacer(Modifier.height(10.dp))
-                CardOnlyBackgroundPicker(
-                    session = session,
-                    onPickOwnVideo = pickVideo,
-                    onPickYouTubeVideo = pickYouTubeVideo,
-                )
                 Spacer(Modifier.height(18.dp))
-                when (val bg = session.cardOnlyBg) {
+                when (session.cardOnlyBg) {
                     CardOnlyBackground.Colour -> {
-                        SectionLabel(stringResource(R.string.song_share_card_colour))
+                        SectionLabel(shareLabel("Color", stringResource(R.string.song_share_card_colour)))
                         Spacer(Modifier.height(10.dp))
                         CardColours(session)
                     }
                     CardOnlyBackground.BlurredCover, is CardOnlyBackground.Video -> {
                         LabCard(padding = 10.dp) {
                             LabSlider(
-                                label = stringResource(R.string.song_share_bg_brightness),
+                                label = shareLabel("Brillo", stringResource(R.string.song_share_bg_brightness)),
                                 valueText = "${(session.cardOnlyDim * 100).roundToInt()}%",
                                 value = session.cardOnlyDim,
                                 onValueChange = { session.cardOnlyDim = it },
                                 valueRange = 0.25f..1f,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
                             )
-                            if (bg is CardOnlyBackground.Video && bg.source is ShareVideoSource.Own) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-                                    CardActionText(stringResource(R.string.song_share_bg_which_part)) { popup.showVideoPart(session) }
-                                    CardActionText(stringResource(R.string.song_share_bg_change_video), onClick = pickVideo)
-                                }
-                            } else if (bg is CardOnlyBackground.Video && bg.source == ShareVideoSource.YouTube) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-                                    CardActionText(stringResource(R.string.song_share_bg_change_video), onClick = pickYouTubeVideo)
-                                }
-                            }
                         }
                     }
                 }
             } else {
-                SectionLabel(stringResource(R.string.song_share_card_colour))
+                SectionLabel(shareLabel("Color", stringResource(R.string.song_share_card_colour)))
                 Spacer(Modifier.height(10.dp))
                 CardColours(session)
                 Spacer(Modifier.height(18.dp))
                 LabCard(padding = 10.dp) {
                     LabSlider(
-                        label = stringResource(R.string.song_share_card_opacity),
+                        label = shareLabel("Opacidad", stringResource(R.string.song_share_card_opacity)),
                         valueText = "${(session.cardOpacity * 100).roundToInt()}%",
                         value = session.cardOpacity,
                         onValueChange = { session.cardOpacity = it },
@@ -294,7 +249,7 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
                     )
                     LabSlider(
-                        label = stringResource(R.string.song_share_card_blur),
+                        label = shareLabel("Desenfoque", stringResource(R.string.song_share_card_blur)),
                         valueText = "${(session.cardBlur * 100).roundToInt()}%",
                         value = session.cardBlur,
                         onValueChange = { session.cardBlur = it },
@@ -306,11 +261,11 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
                 if (ShareApp.entries.any { it.takesSticker(context) }) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        stringResource(R.string.song_share_card_blur_note),
+                        shareLabel("El desenfoque se elimina al enviar la tarjeta como pegatina a Instagram o Facebook.", stringResource(R.string.song_share_card_blur_note)),
                         fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 11.sp,
-                        color = ShareMuted,
+                        color = OpusSecondaryForeground,
                         modifier = Modifier.padding(horizontal = 4.dp),
                     )
                 }
@@ -320,124 +275,9 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
     }
 }
 
-private enum class CardBgChoice { Colour, Blurred, Liquid, Moving, MusicVideo, YouTubeVideo, OwnVideo }
-
-@Composable
-private fun CardOnlyBackgroundPicker(
-    session: SongShareSession,
-    onPickOwnVideo: () -> Unit,
-    onPickYouTubeVideo: () -> Unit,
-) {
-    val hasAnimated = session.animatedCover is Fetched.Found
-    val hasMusicVideo = session.musicVideo is Fetched.Found
-    val choices = remember(hasAnimated, hasMusicVideo) {
-        buildList {
-            add(CardBgChoice.Colour to R.string.song_share_card_bg_colour)
-            add(CardBgChoice.Blurred to R.string.song_share_card_bg_blurred)
-            add(CardBgChoice.Liquid to R.string.song_share_card_bg_liquid)
-            if (hasAnimated) add(CardBgChoice.Moving to R.string.song_share_card_bg_moving)
-            if (hasMusicVideo) add(CardBgChoice.MusicVideo to R.string.song_share_card_bg_music_video)
-            add(CardBgChoice.YouTubeVideo to R.string.song_share_card_bg_youtube)
-            add(CardBgChoice.OwnVideo to R.string.song_share_card_bg_own_video)
-        }
-    }
-    val current = when (val bg = session.cardOnlyBg) {
-        CardOnlyBackground.Colour -> CardBgChoice.Colour
-        CardOnlyBackground.BlurredCover -> CardBgChoice.Blurred
-        is CardOnlyBackground.Video -> when (bg.source) {
-            ShareVideoSource.LiquidCover -> CardBgChoice.Liquid
-            ShareVideoSource.AnimatedCover -> CardBgChoice.Moving
-            ShareVideoSource.MusicVideo -> CardBgChoice.MusicVideo
-            ShareVideoSource.YouTube -> CardBgChoice.YouTubeVideo
-            is ShareVideoSource.Own -> CardBgChoice.OwnVideo
-        }
-    }
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-    ) {
-        choices.forEach { (choice, label) ->
-            val on = current == choice
-            Text(
-                stringResource(label),
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
-                color = Color.White,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(if (on) MenuRowSurface else Color.Transparent)
-                    .border(1.dp, Color.White.copy(alpha = if (on) 0.55f else 0.16f), CircleShape)
-                    .clickable(remember { MutableInteractionSource() }, indication = RemoteFocus) {
-                        when (choice) {
-                            CardBgChoice.Colour -> {
-                                session.cardOnlyBgTouched = true
-                                session.cardOnlyBg = CardOnlyBackground.Colour
-                            }
-                            CardBgChoice.Blurred -> {
-                                session.cardOnlyBgTouched = true
-                                session.cardOnlyBg = CardOnlyBackground.BlurredCover
-                            }
-                            CardBgChoice.Liquid -> {
-                                session.cardOnlyBgTouched = true
-                                session.cardOnlyBg = CardOnlyBackground.Video(ShareVideoSource.LiquidCover)
-                                if (session.pick != null && !session.windowTouched) session.fitWindowToPick()
-                            }
-                            CardBgChoice.Moving -> {
-                                session.cardOnlyBgTouched = true
-                                session.cardOnlyBg = CardOnlyBackground.Video(ShareVideoSource.AnimatedCover)
-                                if (session.pick != null && !session.windowTouched) session.fitWindowToPick()
-                            }
-                            CardBgChoice.MusicVideo -> {
-                                session.cardOnlyBgTouched = true
-                                session.cardOnlyBg = CardOnlyBackground.Video(ShareVideoSource.MusicVideo)
-                                if (session.pick != null && !session.windowTouched) session.fitWindowToPick()
-                            }
-                            CardBgChoice.YouTubeVideo -> {
-                                if (session.pickedYouTubeVideo is Fetched.Found) {
-                                    session.cardOnlyBgTouched = true
-                                    session.cardOnlyBg = CardOnlyBackground.Video(ShareVideoSource.YouTube)
-                                    if (session.pick != null && !session.windowTouched) session.fitWindowToPick()
-                                } else {
-                                    onPickYouTubeVideo()
-                                }
-                            }
-                            CardBgChoice.OwnVideo -> {
-                                val own = session.lastOwnVideo
-                                if (own != null) {
-                                    session.cardOnlyBgTouched = true
-                                    session.cardOnlyBg = CardOnlyBackground.Video(own)
-                                    if (session.pick != null && !session.windowTouched) session.fitWindowToPick()
-                                } else {
-                                    onPickOwnVideo()
-                                }
-                            }
-                        }
-                    }
-                    .padding(horizontal = 16.dp, vertical = 9.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun CardActionText(text: String, onClick: () -> Unit) {
-    Text(
-        text,
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        color = Color.White,
-        modifier = Modifier
-            .clip(CircleShape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-    )
-}
-
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, letterSpacing = (-0.4).sp, color = Color.White)
+    Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, letterSpacing = (-0.4).sp, color = OpusForeground)
 }
 
 // the card cut out of the real picture, background and blur included, so every change shows as it will look
@@ -496,7 +336,7 @@ private fun CardColours(session: SongShareSession) {
                     .size(30.dp)
                     .clip(CircleShape)
                     .background(colour)
-                    .border(if (on) 3.dp else 1.dp, Color.White.copy(alpha = if (on) 0.95f else 0.18f), CircleShape)
+                    .border(if (on) 3.dp else 1.dp, if (on) OpusAccent else OpusForeground.copy(.18f), CircleShape)
                     .clickable { session.cardColor = colour },
             )
         }

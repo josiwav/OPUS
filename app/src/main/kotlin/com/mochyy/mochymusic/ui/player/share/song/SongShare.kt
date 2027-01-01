@@ -39,15 +39,10 @@ import com.mochyy.mochymusic.constants.LyricsHighBloomKey
 import com.mochyy.mochymusic.constants.LyricsMotionStyle
 import com.mochyy.mochymusic.constants.LyricsMotionStyleKey
 import com.mochyy.mochymusic.extensions.toMediaItem
-import com.mochyy.mochymusic.lyrics.LyricsEntry
 import com.mochyy.mochymusic.lyrics.LyricsUtils
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.ui.component.PopupSheetHost
 import com.mochyy.mochymusic.ui.component.PopupSheetState
-import com.mochyy.mochymusic.ui.player.share.LyricsShareSession
-import com.mochyy.mochymusic.ui.player.share.ShareBackground
-import com.mochyy.mochymusic.ui.player.share.ShareFlight
-import com.mochyy.mochymusic.ui.player.share.showLinePicker
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.flow.collectLatest
@@ -70,6 +65,7 @@ object SongShare {
 
 @Composable
 fun SongShareHost() {
+    com.mochyy.mochymusic.ui.player.share.album.AlbumShareHost()
     val song = SongShare.song ?: return
     key(song.id) { SongShareDialog(song, onDismiss = SongShare::close) }
 }
@@ -112,42 +108,20 @@ private fun SongShareDialog(
         }
         LaunchedEffect(session) {
             launch { loadShareArt(context, session) }
-            launch { loadAnimatedCover(context, session) }
-            launch { findMusicVideo(session) }
             loadShareLyrics(session, database, playerConnection?.service?.lyricsHelper)
             val playing = playerConnection?.player?.takeIf { it.currentMediaItem?.mediaId == song.id }?.currentPosition
             pickStartingMoment(session, playing)
         }
         // the line picker is tinted with the cover's colours too
         LaunchedEffect(session) { snapshotFlow { session.palette }.collect { session.pick?.palette = it } }
-        // your own picture is read again whenever a different one is picked
-        LaunchedEffect(session) {
-            snapshotFlow { ((session.background as? SongBackground.Still)?.background as? ShareBackground.Picture)?.uri }
-                .collect { uri -> if (uri != null) loadPictureArt(context, session, uri) }
-        }
-        // lining the music video up means listening to both; it only happens once the music video is picked (full canvas or card only)
-        LaunchedEffect(session) {
-            snapshotFlow { session.activeVideoSource == ShareVideoSource.MusicVideo }.first { it }
-            matchMusicVideo(session, playerConnection?.service)
-        }
-        // if the user picks a YouTube video from search that happens to match the song's audio, line it up automatically too
-        LaunchedEffect(session) {
-            var matchedId: String? = null
-            snapshotFlow { session.pickedYouTubeVideo.found?.videoId }.collectLatest { videoId ->
-                if (videoId != null && videoId != matchedId) {
-                    matchedId = videoId
-                    matchPickedYouTubeVideo(session, videoId, playerConnection?.service)
-                }
-            }
-        }
         MovesThePlayhead(session)
         SongPreviewAudio(session)
 
         Box(Modifier.fillMaxSize()) {
             PopupSheetHost(states = listOf(sheets)) {}
             if (picker.active) {
-                com.mochyy.mochymusic.ui.player.share.verse.MenuVersePicker(
-                    picker, song, session.lyrics.found.orEmpty(), session.lyricsSynced, session.lyricsOffsetMs,
+                com.mochyy.mochymusic.ui.player.share.verse.OpusVerseSelection(
+                    picker, song, session.lyrics.found.orEmpty(), session.lyricsSynced, session.lyricsOffsetMs, session.lyricsProvider, session.rawLyrics,
                 )
             }
             // never drawn by the window: export frames are drawn from here by hand, at full size

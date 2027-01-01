@@ -285,6 +285,7 @@ fun LyricsScreen(
     val unsynced = parsedLyrics.second
     val picker = remember(mediaMetadata?.id, lines) { VersePicker() }
     val picking = picker.active
+    val selectionInk = if (picking) com.mochyy.mochymusic.ui.theme.rememberOpusAccent() else Color.Unspecified
     val canShare = lines.isNotEmpty() && mediaMetadata != null && lyricsEntity?.id == mediaMetadata?.id
     androidx.activity.compose.BackHandler(enabled = picking && picker.request == null) { picker.cancel() }
 
@@ -753,94 +754,98 @@ fun LyricsScreen(
                                     derivedStateOf { morph != null && index == cardLine }
                                 }
                                 val textStart = remember { floatArrayOf(Float.NaN) }
-                                LyricsGlowLine(
-                                    onTextStart = if (growsFromCard) {
-                                        { x -> textStart[0] = x }
-                                    } else {
-                                        null
-                                    },
-                                    modifier = Modifier
-                                        .then(
-                                            if (growsFromCard) {
-                                                Modifier.onGloballyPositioned { coords ->
-                                                    // Before this row's own layer, so the flight
-                                                    // below doesn't move the point it flies to.
-                                                    val origin = coords.positionInRoot()
-                                                    val startX = textStart[0].takeUnless { it.isNaN() } ?: LineAnchorX.toPx(density)
-                                                    morph!!.pageLyricAnchor = androidx.compose.ui.geometry.Offset(
-                                                        origin.x + startX,
-                                                        origin.y + LineAnchorY.toPx(density),
-                                                    )
-                                                }
-                                            } else {
-                                                Modifier
-                                            }
-                                        )
-                                        .graphicsLayer {
-                                            translationY = stagger.lagOf(rowIndex)
-                                            val e = enterProgressProvider()
-                                            val flew = growsFromCard && applyCardFlight(
-                                                e = e,
-                                                cardAnchor = morph!!.cardLyricAnchor.let {
-                                                    if (it == androidx.compose.ui.geometry.Offset.Unspecified) it
-                                                    else androidx.compose.ui.geometry.Offset(it.x - morph.cardLyricScroll, it.y)
-                                                },
-                                                pageAnchor = morph.pageLyricAnchor,
-                                                localAnchor = androidx.compose.ui.geometry.Offset(
-                                                    textStart[0].takeUnless { it.isNaN() } ?: LineAnchorX.toPx(),
-                                                    LineAnchorY.toPx(),
-                                                ),
-                                                cardToPage = CardToPageLyricScale,
-                                            )
-                                            if (!flew) applyPageRowEnter(e, rowIndex - cardLineRow.coerceAtLeast(0))
-                                            if (picker.active) alpha = if (index in picker.choices) 1f else 0.48f
-                                            // a buffer here would cut the soft light off from the background while the row fades in
-                                            if (blend != null) compositingStrategy = CompositingStrategy.ModulateAlpha
+                                CompositionLocalProvider(
+                                    LocalArtworkForeground provides if (picking && index in picker.choices) selectionInk else pageInk,
+                                ) {
+                                    LyricsGlowLine(
+                                        onTextStart = if (growsFromCard) {
+                                            { x -> textStart[0] = x }
+                                        } else {
+                                            null
                                         },
-                                    entry = shown.entry,
-                                    state = state,
-                                    blurStage = blurStage,
-                                    suppressEffectsProvider = suppressEffectsProvider,
-                                    holdSharpProvider = holdSharpProvider,
-                                    positionProvider = positionProvider,
-                                    accentColor = accent,
-                                    subLine = shown.subLine,
-                                    ruby = shown.ruby,
-                                    // Readings sit under the line normally. With a translation on
-                                    // screen they move above it, so the line keeps one thing on
-                                    // each side instead of two stacked underneath.
-                                    //
-                                    // Keyed on "translation requested", not "translation arrived",
-                                    // so the layout settles once when you press the button rather
-                                    // than shifting a second time when the text lands.
-                                    rubyPlacement = if (isTranslating || shown.translation != null) {
-                                        RubyPlacement.ABOVE
-                                    } else {
-                                        RubyPlacement.BELOW
-                                    },
-                                    translationLoading = isTranslating && shown.translation == null,
-                                    translation = shown.translation,
-                                    alignment = lineAlignment,
-                                    waveEnabled = lyricsWaveAnimation,
-                                    motionStyle = motionStyle,
-                                    highBloom = lyricsHighBloom,
-                                    blend = blend,
-                                    onClick = {
-                                        // Untimed lines have nowhere to seek to.
-                                        if (picking) {
-                                            picker.toggle(context, index, shown)
-                                        } else if (!unsynced) {
-                                            playerConnection.player.seekTo(entry.time)
-                                            followPlayback = true
-                                        }
-                                    },
-                                    onLongClick = {
-                                        if (canShare) {
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            picker.toggle(context, index, shown)
-                                        }
-                                    },
-                                )
+                                        modifier = Modifier
+                                            .then(
+                                                if (growsFromCard) {
+                                                    Modifier.onGloballyPositioned { coords ->
+                                                        // Before this row's own layer, so the flight
+                                                        // below doesn't move the point it flies to.
+                                                        val origin = coords.positionInRoot()
+                                                        val startX = textStart[0].takeUnless { it.isNaN() } ?: LineAnchorX.toPx(density)
+                                                        morph!!.pageLyricAnchor = androidx.compose.ui.geometry.Offset(
+                                                            origin.x + startX,
+                                                            origin.y + LineAnchorY.toPx(density),
+                                                        )
+                                                    }
+                                                } else {
+                                                    Modifier
+                                                }
+                                            )
+                                            .graphicsLayer {
+                                                translationY = stagger.lagOf(rowIndex)
+                                                val e = enterProgressProvider()
+                                                val flew = growsFromCard && applyCardFlight(
+                                                    e = e,
+                                                    cardAnchor = morph!!.cardLyricAnchor.let {
+                                                        if (it == androidx.compose.ui.geometry.Offset.Unspecified) it
+                                                        else androidx.compose.ui.geometry.Offset(it.x - morph.cardLyricScroll, it.y)
+                                                    },
+                                                    pageAnchor = morph.pageLyricAnchor,
+                                                    localAnchor = androidx.compose.ui.geometry.Offset(
+                                                        textStart[0].takeUnless { it.isNaN() } ?: LineAnchorX.toPx(),
+                                                        LineAnchorY.toPx(),
+                                                    ),
+                                                    cardToPage = CardToPageLyricScale,
+                                                )
+                                                if (!flew) applyPageRowEnter(e, rowIndex - cardLineRow.coerceAtLeast(0))
+                                                if (picker.active) alpha = if (index in picker.choices) 1f else 0.48f
+                                                // a buffer here would cut the soft light off from the background while the row fades in
+                                                if (blend != null) compositingStrategy = CompositingStrategy.ModulateAlpha
+                                            },
+                                        entry = shown.entry,
+                                        state = state,
+                                        blurStage = blurStage,
+                                        suppressEffectsProvider = suppressEffectsProvider,
+                                        holdSharpProvider = holdSharpProvider,
+                                        positionProvider = positionProvider,
+                                        accentColor = accent,
+                                        subLine = shown.subLine,
+                                        ruby = shown.ruby,
+                                        // Readings sit under the line normally. With a translation on
+                                        // screen they move above it, so the line keeps one thing on
+                                        // each side instead of two stacked underneath.
+                                        //
+                                        // Keyed on "translation requested", not "translation arrived",
+                                        // so the layout settles once when you press the button rather
+                                        // than shifting a second time when the text lands.
+                                        rubyPlacement = if (isTranslating || shown.translation != null) {
+                                            RubyPlacement.ABOVE
+                                        } else {
+                                            RubyPlacement.BELOW
+                                        },
+                                        translationLoading = isTranslating && shown.translation == null,
+                                        translation = shown.translation,
+                                        alignment = lineAlignment,
+                                        waveEnabled = lyricsWaveAnimation,
+                                        motionStyle = motionStyle,
+                                        highBloom = lyricsHighBloom,
+                                        blend = blend,
+                                        onClick = {
+                                            // Untimed lines have nowhere to seek to.
+                                            if (picking) {
+                                                picker.toggle(context, index, shown)
+                                            } else if (!unsynced) {
+                                                playerConnection.player.seekTo(entry.time)
+                                                followPlayback = true
+                                            }
+                                        },
+                                        onLongClick = {
+                                            if (canShare) {
+                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                picker.toggle(context, index, shown)
+                                            }
+                                        },
+                                    )
+                                }
                             }
                         }
                     }

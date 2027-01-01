@@ -1,6 +1,10 @@
 // Adapted from TeamBitChord/BitChord 7709344 (GPL-3.0). See NOTICE.
 package com.mochyy.mochymusic.ui.player.share.verse
 
+import com.mochyy.mochymusic.ui.player.share.solidSurface
+import com.mochyy.mochymusic.ui.player.share.coverSwatches
+import com.mochyy.mochymusic.ui.player.share.ShareFill
+import com.mochyy.mochymusic.ui.player.share.shareBackdrop
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -24,11 +28,9 @@ import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.toBitmap
-import kotlinx.coroutines.ensureActive
-import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+
+internal enum class VerseStyle { Original, Wide, Bold }
 
 internal data class LyricsShareRequest(val song: ShareSong, val lines: List<LyricsShareLine>)
 
@@ -104,26 +106,22 @@ internal fun ellipsised(text: String, paint: Paint, width: Float): String {
     return text.take(end).trimEnd() + "…"
 }
 
-private suspend fun loadBitmap(context: Context, url: String): Bitmap? {
+internal suspend fun loadVerseCover(context: Context, url: String): Bitmap? {
     val request = ImageRequest.Builder(context).data(url).size(512).allowHardware(false).build()
     return context.imageLoader.execute(request).image?.toBitmap()
 }
-internal suspend fun lyricsCardPainter(
-    context: Context,
-    card: LyricsShareRequest,
-    story: Boolean = false,
-    showLogo: Boolean = true,
-    transparent: Boolean = false,
-): LyricsCardPainter = withContext(Dispatchers.Default) {
+
+internal fun composeVerses(
+    context: Context, card: LyricsShareRequest, cover: Bitmap?, story: Boolean,
+    showLogo: Boolean, fill: ShareFill, style: VerseStyle, solidCard: Boolean = false,
+): LyricsCardPainter {
     val type = Fonts(context)
-    val cover = card.song.thumbnailUrl?.let { loadBitmap(context, it) }
-    coroutineContext.ensureActive()
-    val layout = if (story) {
-        layoutStory(context, type, card, cover, showLogo, transparent)
-    } else {
-        layoutCard(context, type, card, cover, showLogo, transparent)
+    val layout = when {
+        style != VerseStyle.Original -> layoutFeature(context, type, card, cover, story, showLogo, fill, style, solidCard)
+        story -> layoutStory(context, type, card, cover, showLogo, fill)
+        else -> layoutCard(context, type, card, cover, showLogo, fill)
     }
-    LyricsCardPainter(layout, card.lines)
+    return LyricsCardPainter(layout, card.lines)
 }
 
 internal class PlacedRow internal constructor(val row: VerseRow, val x: Float, val baseline: Float)
@@ -148,7 +146,7 @@ private fun layoutCard(
     card: LyricsShareRequest,
     cover: Bitmap?,
     showLogo: Boolean,
-    transparent: Boolean,
+    fillMode: ShareFill,
 ): CardLayout {
 
     val headTop = if (showLogo) HEADER_BOTTOM + GAP_ABOVE_BODY else FOOTER_PAD
@@ -162,7 +160,7 @@ private fun layoutCard(
 
     val bitmap = Bitmap.createBitmap(CARD_W, ((cardH.roundToInt() + 1) / 2) * 2, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
-    if (!transparent) drawPlayerBackdrop(canvas, cover, cardH)
+    canvas.shareBackdrop(cover, fillMode)
 
     if (showLogo) {
         val brand = type.heading(46f, 0xE6FFFFFF.toInt()).apply {
@@ -195,12 +193,12 @@ private fun layoutStory(
     card: LyricsShareRequest,
     cover: Bitmap?,
     showLogo: Boolean,
-    transparent: Boolean,
+    fillMode: ShareFill,
 ): CardLayout {
     val height = MAX_CARD_H
     val bitmap = Bitmap.createBitmap(CARD_W, height.roundToInt(), Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
-    if (!transparent) drawPlayerBackdrop(canvas, cover, height)
+    canvas.shareBackdrop(cover, fillMode)
 
     val left = (CARD_W - STORY_PANEL_W) / 2f
     val contentW = STORY_PANEL_W - STORY_PAD * 2
@@ -773,17 +771,53 @@ internal class LyricsCardPainter internal constructor(
     }
 }
 
-private fun drawPlayerBackdrop(canvas: Canvas, backdrop: Bitmap?, height: Float) {
-    canvas.drawColor(Color.BLACK)
-    val source = backdrop ?: return
-
-    val image = Bitmap.createScaledBitmap(source, 8, 8, true)
-    val scale = maxOf(CARD_W / image.width.toFloat(), height / image.height)
-    val w = image.width * scale
-    val h = image.height * scale
-    val dst = RectF((CARD_W - w) / 2f, (height - h) / 2f, (CARD_W + w) / 2f, (height + h) / 2f)
-    canvas.drawBitmap(image, null, dst, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
-    canvas.drawColor(0x75000000)
+private fun layoutFeature(
+    context: Context, type: Fonts, card: LyricsShareRequest, cover: Bitmap?,
+    story: Boolean, showLogo: Boolean, fill: ShareFill, style: VerseStyle, solidCard: Boolean,
+): CardLayout {
+    val wide = style == VerseStyle.Wide
+    val w = if (story) 948f else if (wide) 1600f else 1080f
+    val unit = w / 1080f
+    val margin = 64f * unit
+    val head = (if (wide) 192f else 236f) * unit
+    val foot = (if (showLogo) 150f else 76f) * unit
+    val limit = if (wide) w * .78f else w * 1.42f
+    val sizes = ((if (wide) 68 else 96) downTo 18 step 2).map { it * unit }.toFloatArray()
+    val plan = fittestPlan(type, card.lines, limit - head - foot, w - margin * 2, sizes)
+    val h = maxOf(if (wide) w * .58f else w, head + foot + plan.content)
+    require(h <= limit + 1f) { "Too many rows for this card" }
+    val width = if (story) CARD_W else w.toInt()
+    val height = if (story) MAX_CARD_H.toInt() else ((h.roundToInt() + 1) / 2) * 2
+    val base = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(base)
+    val surface = if (solidCard) solidSurface(coverSwatches(cover)) else 0x35000000
+    if (solidCard && !story) canvas.drawColor(surface) else canvas.shareBackdrop(cover, fill)
+    val x = (width - w) / 2
+    val y = (height - h) / 2
+    if (story) {
+        val box = RectF(x, y, x+w, y+h)
+        val panel = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = surface }
+        canvas.drawRoundRect(box, 42f, 42f, panel)
+        panel.apply { color = 0x33ffffff; strokeWidth = 2f; this.style = Paint.Style.STROKE }
+        canvas.drawRoundRect(box, 42f, 42f, panel)
+    }
+    val side = (if (wide) 94f else 142f) * unit
+    val left = x + margin
+    val top = y + 50f * unit
+    drawArtwork(canvas, cover, card.song.title, left, top, side, false)
+    val tx = left + side + 26f * unit
+    val room = x + w - margin - tx
+    val title = type.body((if (wide) 37f else 53f) * unit, Color.WHITE, true)
+    val artist = type.body((if (wide) 31f else 43f) * unit, 0xceffffff.toInt())
+    canvas.drawText(ellipsised(card.song.title, title, room), tx, top + .43f * side, title)
+    canvas.drawText(ellipsised(card.song.artist, artist, room), tx, top + .86f * side, artist)
+    val body = y + head + (h - head - foot - plan.content) * .5f
+    if (showLogo) {
+        val baseline = y + h - margin
+        drawLogo(canvas, context, left + LOGO_W, baseline)
+        canvas.drawText(BRAND, left + LOGO_W + 15f, baseline, type.heading(38f, Color.WHITE))
+    }
+    return CardLayout(width, height, base, place(plan, left, body))
 }
 
 internal class VerseRow internal constructor(
@@ -821,7 +855,13 @@ private fun fittestPlan(
         val plan = planAt(type, lines, size, width)
         if (plan.content <= room) return plan
     }
-    return planAt(type, lines, ladder.last(), width)
+    var size = ladder.last()
+    while (size > 16f) {
+        size -= 1f
+        val plan = planAt(type, lines, size, width)
+        if (plan.content <= room) return plan
+    }
+    return planAt(type, lines, size, width)
 }
 
 private fun planAt(type: Fonts, lines: List<LyricsShareLine>, size: Float, width: Float): Plan {

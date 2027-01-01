@@ -2,7 +2,19 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import com.mochyy.mochymusic.ui.theme.*
+import com.mochyy.mochymusic.ui.player.share.shareLabel
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.shadow
+import androidx.compose.material3.TextButton
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.mochyy.mochymusic.ui.component.sheetHandleRoom
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,7 +25,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,7 +43,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -40,74 +50,68 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.lyrics.LyricsUtils
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.SheetPillButton
 import com.mochyy.mochymusic.ui.component.TopToaster
 import com.mochyy.mochymusic.ui.component.pressBounce
-import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
-import com.mochyy.mochymusic.ui.player.share.BackdropOf
-import com.mochyy.mochymusic.ui.player.share.LyricsShareSession
-import com.mochyy.mochymusic.ui.player.share.ShareMuted
 import com.mochyy.mochymusic.ui.player.share.ShareStyle
 import com.mochyy.mochymusic.ui.player.share.ShareTitle
 import com.mochyy.mochymusic.ui.player.share.shake
-import com.mochyy.mochymusic.ui.player.share.showLinePicker
 import com.mochyy.mochymusic.ui.player.share.song.export.copySongLink
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 // from a menu: the song on a card, its lyrics, or just the link
 internal fun PopupSheetState.showKindPage(session: SongShareSession, onVerses: () -> Unit): PopupSheetHandle {
     val popup = this
-    return showWithHandle(buttonBar = { GoBackButton(popup::dismiss) }) {
+    return showWithHandle(buttonBar = {
+        TextButton(onClick = popup::dismiss, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.cancel), color = OpusForeground)
+        }
+    }) {
         val context = LocalContext.current
-        ShareTitle(stringResource(R.string.song_share_music_title))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 20.dp)) {
-            ChoiceTile(
-                title = stringResource(R.string.song_share_music_only),
-                subtitle = stringResource(R.string.song_share_music_only_hint),
-                onClick = {
-                    session.kind = SongShareKind.MusicOnly
-                    popup.showEditor(session)
-                },
-            ) { TilePicture(session, SongShareKind.MusicOnly) }
-            val lyrics = session.lyrics
-            ChoiceTile(
-                title = stringResource(R.string.song_share_lyrics),
-                subtitle = stringResource(
-                    when {
-                        lyrics is Fetched.Looking -> R.string.song_share_lyrics_looking
-                        lyrics is Fetched.Missing -> R.string.song_share_lyrics_missing
-                        session.lyricsSynced -> R.string.song_share_lyrics_synced
-                        else -> R.string.song_share_lyrics_unsynced
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = sheetHandleRoom())) {
+            ShareTitle(shareLabel("Compartir música", "Share music"), session.share.title)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 20.dp)) {
+                ChoiceTile(
+                    title = shareLabel("Canción", "Song"),
+                    subtitle = shareLabel("Portada y datos de la canción", "Artwork and song details"),
+                    onClick = {
+                        session.kind = SongShareKind.MusicOnly
+                        popup.showEditor(session)
                     },
-                ),
-                enabled = session.lyrics.found?.any { it.text.isNotBlank() } == true,
-                onClick = onVerses,
-            ) { TilePicture(session, SongShareKind.Lyrics, ShareStyle.Card) }
-            ChoiceTile(
-                title = stringResource(R.string.song_share_type_link),
-                subtitle = stringResource(if (session.link != null) R.string.song_share_type_link_hint else R.string.song_share_type_link_missing),
-                enabled = session.link != null,
-                onClick = {
-                    if (copySongLink(context, session)) {
-                        TopToaster.show(context.getString(R.string.song_share_link_copied), thumbnail = session.song.thumbnailUrl)
-                    }
-                    popup.dismissAll()
-                },
-            ) {
-                Icon(
-                    painterResource(R.drawable.link),
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.8f),
-                    modifier = Modifier.align(Alignment.Center).size(40.dp),
-                )
+                ) { TilePicture(session, SongShareKind.MusicOnly) }
+                ChoiceTile(
+                    title = shareLabel("Letra", "Lyrics"),
+                    subtitle = when (session.lyrics) {
+                        Fetched.Looking -> shareLabel("Buscando la letra…", "Looking for lyrics…")
+                        Fetched.Missing -> shareLabel("Letra no disponible", "Lyrics unavailable")
+                        else -> shareLabel("Selecciona las líneas que quieras", "Choose lines to share")
+                    },
+                    enabled = session.lyrics.found?.any { it.text.isNotBlank() } == true,
+                    onClick = onVerses,
+                ) { TilePicture(session, SongShareKind.Lyrics, ShareStyle.Card) }
+                ChoiceTile(
+                    title = shareLabel("Copiar enlace", "Copy link"),
+                    subtitle = if (session.link != null) "YouTube Music" else shareLabel("Sin enlace disponible", "No link available"),
+                    enabled = session.link != null,
+                    onClick = {
+                        if (copySongLink(context, session)) {
+                            TopToaster.show(context.getString(R.string.song_share_link_copied), thumbnail = session.song.thumbnailUrl)
+                        }
+                        popup.dismissAll()
+                    },
+                ) {
+                    Icon(
+                        painterResource(R.drawable.link),
+                        contentDescription = null,
+                        tint = OpusAccent,
+                        modifier = Modifier.align(Alignment.Center).size(40.dp),
+                    )
+                }
             }
         }
     }
@@ -175,57 +179,25 @@ private fun ReadingSwitches(session: SongShareSession) {
 
 // one switch in the share's sheets: what it does, a line on what that means, and the switch
 @Composable
-internal fun ShareSwitchRow(title: String, hint: String, checked: Boolean, enabled: Boolean, onCheckedChange: (Boolean) -> Unit) {
+internal fun ShareSwitchRow(title: String, hint: String, checked: Boolean, enabled: Boolean, switchOnly: Boolean = false, onCheckedChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clip(RoundedCornerShape(16.dp))
-            .background(MenuRowSurface)
+            .background(OpusPanel)
+            .then(if (switchOnly) Modifier else Modifier.toggleable(
+                value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange))
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
-            Text(hint, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = ShareMuted)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = OpusForeground)
+            Text(hint, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = OpusSecondaryForeground)
         }
-        AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
-    }
-}
-
-// "Edit background" asks this first: a moving background, or a still one
-internal fun PopupSheetState.showBackgroundType(session: SongShareSession) {
-    val popup = this
-    lateinit var typePage: PopupSheetHandle
-    typePage = showWithHandle(buttonBar = { GoBackButton(popup::dismiss) }) {
-        ShareTitle(stringResource(R.string.song_share_type_title), stringResource(R.string.song_share_type_subtitle))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 20.dp)) {
-            ChoiceTile(
-                title = stringResource(R.string.song_share_type_video),
-                subtitle = stringResource(R.string.song_share_type_video_hint),
-                selected = session.hasVideoBackground,
-                onClick = { popup.showBackgroundPager(session, video = true, typePage) },
-            ) {
-                AsyncImage(
-                    model = session.song.thumbnailUrl?.resize(544, 544),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                Icon(
-                    painterResource(R.drawable.podium_play),
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.align(Alignment.Center).size(34.dp),
-                )
-            }
-            ChoiceTile(
-                title = stringResource(R.string.song_share_type_still),
-                subtitle = stringResource(R.string.song_share_type_still_hint),
-                selected = !session.hasVideoBackground,
-                onClick = { popup.showBackgroundPager(session, video = false, typePage) },
-            ) { BackdropOf(session.lastStill, session.song.thumbnailUrl, session.palette, animate = false) }
-        }
+        AppSwitch(checked = checked, onCheckedChange = if (switchOnly) onCheckedChange else null,
+            modifier = if (switchOnly) Modifier.semantics { contentDescription = title } else Modifier,
+            enabled = enabled)
     }
 }
 
@@ -268,14 +240,15 @@ internal fun ChoiceTile(
         modifier = Modifier
             .pressBounce(interaction, pressedScale = 0.97f)
             .fillMaxWidth()
-            .height(136.dp)
+            .heightIn(min = 94.dp)
+            .shadow(5.dp, shape, spotColor = Color.Black.copy(alpha = 0.20f))
             .graphicsLayer {
                 alpha = if (enabled) 1f else 0.45f
                 translationX = shake.value
             }
             .clip(shape)
-            .background(MenuRowSurface)
-            .border(if (selected) 2.dp else 0.dp, if (selected) Color.White.copy(alpha = 0.7f) else Color.Transparent, shape)
+            .background(OpusPanel)
+            .border(if (selected) 2.dp else 0.dp, if (selected) OpusAccent else Color.Transparent, shape)
             .clickable(interactionSource = interaction, indication = RemoteFocus) {
                 if (enabled) {
                     onClick()
@@ -287,26 +260,27 @@ internal fun ChoiceTile(
     ) {
         Box(
             modifier = Modifier
-                .padding(start = 18.dp, top = 18.dp)
-                .width(118.dp)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
+                .align(Alignment.CenterVertically)
+                .padding(12.dp)
+                .size(70.dp)
+                .clip(RoundedCornerShape(15.dp))
+                .background(OpusAccent.copy(alpha = 0.12f)),
             content = preview,
         )
-        Spacer(Modifier.width(22.dp))
-        Column(Modifier.weight(1f).align(Alignment.CenterVertically).padding(end = 16.dp)) {
+        Spacer(Modifier.width(4.dp))
+        Column(Modifier.weight(1f).align(Alignment.CenterVertically).padding(end = 16.dp, top = 12.dp, bottom = 12.dp)) {
             Text(
                 title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
+                fontSize = 16.sp,
                 lineHeight = 23.sp,
                 letterSpacing = (-0.7).sp,
-                color = Color.White,
+                color = OpusForeground,
             )
             if (subtitle != null) {
                 Spacer(Modifier.height(4.dp))
-                Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = ShareMuted)
+                Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp, color = OpusSecondaryForeground)
             }
         }
     }
