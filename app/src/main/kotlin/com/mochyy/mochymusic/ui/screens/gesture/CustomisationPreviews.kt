@@ -78,13 +78,14 @@ internal fun PreviewFrame(
     // the whole screen, lifted off the card's foot, for a preview whose point sits at its bottom edge
     floating: Boolean = false,
     playerPreview: Boolean = false,
+    parallel: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val foot = if (floating) Modifier else sinkingFoot(LabColors.Card)
     val frame: @Composable () -> Unit = {
         Box(
             modifier = modifier
-                .padding(top = top, end = 18.dp, bottom = if (floating) 18.dp else 0.dp)
+                .padding(top = top, end = if (parallel) 0.dp else 18.dp, bottom = if (floating && !parallel) 18.dp else 0.dp)
                 .width(width)
                 .fillMaxHeight()
                 .clip(if (floating) FloatingFrameShape else FrameShape)

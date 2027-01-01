@@ -2,8 +2,12 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import com.mochyy.mochymusic.ui.component.ReadableAccent
-import com.mochyy.mochymusic.ui.component.PanelTextButton
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.component.selectLens
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
@@ -116,8 +120,8 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
             }
             AppSwitch(!disableBlur, onCheckedChange = { onDisableBlur(!it) })
         }
-        if (!disableBlur) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { GlassControls() }
+        GlassExpansion(!disableBlur) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { GlassControls(interactive = !disableBlur) }
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
             PreviewFrame(modifier = Modifier.height(106.dp), width = 114.dp, top = 6.dp) {
@@ -128,9 +132,18 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun GlassControls() {
-    val blurOn = !rememberPreference(DisableBlurKey, false).value
-    if (!blurOn) return
+private fun GlassExpansion(visible: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = expandVertically(tween(300), expandFrom = Alignment.Top) + fadeIn(tween(210)),
+        exit = shrinkVertically(tween(260), shrinkTowards = Alignment.Top) + fadeOut(tween(160)),
+    ) { content() }
+}
+
+@Composable
+internal fun GlassControls(interactive: Boolean = true) {
+    // BlurSection owns visibility. Keep the measured content stable during its exit:
+    // turning off blur is not a loss of hardware support.
     val (edge, setEdge) = rememberPreference(com.mochyy.mochymusic.ui.component.LiquidEdgeKey, false)
     val (current) = rememberPreference(MiniLensKey, MiniLens.Frost.name)
     val (previous) = rememberPreference(PreviousLensKey, "")
@@ -138,59 +151,60 @@ internal fun GlassControls() {
     val liquidOn = mode != MiniLens.Frost
     val app = LocalContext.current.applicationContext as com.mochyy.mochymusic.App
     val store = app.dataStore
-    val edgeAvailable = headerBlurSupported(Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated, blurOn)
+    val edgeAvailable = headerBlurSupported(Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated, blurEnabled = true)
     val module = com.mochyy.mochymusic.ui.component.rememberChromeModuleGlass() != null
     val available = edgeAvailable && !module
-    val selected = mode.effective(Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated, blurOn, module)
+    val selected = mode.effective(Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated, blurEnabled = true, moduleGlass = module)
     fun applyLens(mode: MiniLens) {
         app.applicationScope.launch {
             store.edit { preferences -> preferences.selectLens(mode) }
         }
     }
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().clip(CardShape).background(LabColors.Row)) {
         GlassSwitchRow(
             title = stringResource(R.string.lens_title),
             checked = liquidOn,
-            enabled = available || liquidOn,
+            enabled = interactive && (available || liquidOn),
             onChange = { applyLens(mode.switched(it, previous)) },
         )
-        if (liquidOn && available) {
-            Column(Modifier.fillMaxWidth().padding(start = 12.dp).selectableGroup()) {
-                for (option in listOf(MiniLens.Soft, MiniLens.Deep)) {
-                    val enabled = option == MiniLens.Soft || Build.VERSION.SDK_INT >= 33
-                    val checked = selected == option
-                    Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
-                            enabled = enabled,
-                            selected = checked,
-                            role = Role.RadioButton,
-                            onClick = { applyLens(option) },
-                        ),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(
-                            checked, onClick = null, enabled = enabled, modifier = Modifier.size(48.dp),
-                            colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = ReadableAccent),
-                        )
-                        Text(
-                            stringResource(if (option == MiniLens.Soft) R.string.lens_soft else R.string.lens_deep),
-                            color = if (enabled) OpusForeground else OpusSecondaryForeground,
-                        )
+        GlassExpansion(liquidOn && available) {
+            Column(Modifier.fillMaxWidth()) {
+                GlassDivider()
+                Column(Modifier.fillMaxWidth().padding(start = 12.dp).selectableGroup()) {
+                    for (option in listOf(MiniLens.Soft, MiniLens.Deep)) {
+                        val enabled = interactive && (option == MiniLens.Soft || Build.VERSION.SDK_INT >= 33)
+                        val checked = selected == option
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
+                                enabled = enabled,
+                                selected = checked,
+                                role = Role.RadioButton,
+                                onClick = { applyLens(option) },
+                            ),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(
+                                checked, onClick = null, enabled = enabled, modifier = Modifier.size(48.dp),
+                                colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = ReadableAccent),
+                            )
+                            Text(
+                                stringResource(if (option == MiniLens.Soft) R.string.lens_soft else R.string.lens_deep),
+                                color = if (enabled) OpusForeground else OpusSecondaryForeground,
+                            )
+                        }
                     }
                 }
+                if (Build.VERSION.SDK_INT < 33) {
+                    Text(stringResource(R.string.lens_refraction_api), style = CaptionStyle, color = OpusSecondaryForeground)
+                }
+                GlassDivider()
+                GlassSwitchRow(
+                    title = stringResource(R.string.lens_edge),
+                    checked = edge,
+                    enabled = interactive,
+                    onChange = setEdge,
+                )
             }
-            if (Build.VERSION.SDK_INT < 33) {
-                Text(stringResource(R.string.lens_refraction_api), style = CaptionStyle, color = OpusSecondaryForeground)
-            }
-        }
-        if (liquidOn && available) {
-            Spacer(Modifier.height(8.dp))
-            GlassSwitchRow(
-                title = stringResource(R.string.lens_edge),
-                checked = edge,
-                enabled = true,
-                onChange = setEdge,
-            )
         }
         val hint = when {
             LocalGlassRecovery.current -> R.string.lens_recovery
@@ -199,19 +213,20 @@ internal fun GlassControls() {
             else -> null
         }
         if (hint != null) Text(stringResource(hint), style = CaptionStyle, color = SettingsInk, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-        if (available && previous.isNotEmpty() && MiniLens.read(previous) != mode) {
-            PanelTextButton(onClick = { applyLens(MiniLens.read(previous)) }) {
-                Text(stringResource(R.string.lens_restore))
-            }
-        }
+
     }
+}
+
+@Composable
+private fun GlassDivider() {
+    androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 14.dp),
+        thickness = .5.dp, color = com.mochyy.mochymusic.ui.component.SettingsAppearance.rule)
 }
 
 @Composable
 private fun GlassSwitchRow(title: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-            .clip(PillShape).background(LabColors.Row)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(start = 14.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -365,8 +380,8 @@ internal fun SystemBarCard(top: Boolean) {
                 modifier = Modifier.weight(1f), style = CardLabelStyle, color = OpusForeground)
             AppSwitch(checked = shown, onCheckedChange = setShown)
         }
-        PreviewFrame(modifier = Modifier.height(102.dp).align(Alignment.CenterHorizontally), top = 2.dp,
-            floating = !top, playerPreview = true) {
+        PreviewFrame(modifier = Modifier.height(108.dp).align(Alignment.CenterHorizontally), top = 4.dp,
+            floating = !top, playerPreview = true, parallel = true) {
             if (top) StatusBarPreview(shown) else NavBarPreview(shown)
         }
         Text(stringResource(if (top) R.string.customise_top_bar_desc else R.string.customise_bottom_bar_desc),

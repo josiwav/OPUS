@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusPage
 import com.mochyy.mochymusic.constants.DefaultCoverRadius
@@ -283,8 +285,8 @@ private fun CustomiseGroups(groups: List<Pair<String, List<CustomiseSection>>>, 
     groups.forEachIndexed { index, (title, members) ->
         val widgets = members == listOf(CustomiseSection.WIDGETS)
         if (index > 0) Spacer(Modifier.height(if (widgets) 0.dp else 18.dp))
-        if (!widgets) Text(title, modifier = Modifier.padding(start = 12.dp), color = OpusForeground,
-            fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = InterFontFamily)
+        if (!widgets) Text(title, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp), color = OpusForeground,
+            fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, fontFamily = InterFontFamily)
         val bars = listOf(CustomiseSection.TOP_BAR, CustomiseSection.BOTTOM_BAR)
         val pair = members.containsAll(bars) && LocalDensity.current.fontScale <= 1.12f
         members.forEach { section ->
@@ -294,9 +296,9 @@ private fun CustomiseGroups(groups: List<Pair<String, List<CustomiseSection>>>, 
                 if (pair && section == CustomiseSection.TOP_BAR) {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         if (maxWidth >= 320.dp) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 bars.forEach { bar ->
-                                    Box(Modifier.weight(1f).highlightTarget(bar.keys)) {
+                                    Box(Modifier.weight(1f).fillMaxHeight().highlightTarget(bar.keys), propagateMinConstraints = true) {
                                         SystemBarCard(top = bar == CustomiseSection.TOP_BAR)
                                     }
                                 }

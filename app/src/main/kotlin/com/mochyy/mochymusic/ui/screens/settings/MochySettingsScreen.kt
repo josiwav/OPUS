@@ -243,7 +243,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         verticalArrangement = Arrangement.spacedBy(26.dp),
                     ) {
                         SettingsCategoryGroup(stringResource(R.string.lab_audio_quality)) {
-                            com.mochyy.mochymusic.ui.screens.audiolab.QualitySettings(openSources = { open("audio_quality") })
+                            com.mochyy.mochymusic.ui.screens.audiolab.QualitySettings()
                         }
                         SettingsCategoryGroup(stringResource(R.string.opus_settings_audio_group)) {
                             CategoryBubble(
@@ -499,6 +499,6 @@ private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit
 }
 
 @Composable
-private fun SettingsCategoryDivider() {
+internal fun SettingsCategoryDivider() {
     androidx.compose.material3.HorizontalDivider(Modifier.padding(start = SettingsAppearance.titleInset, end = SettingsAppearance.rowInset), thickness = .5.dp, color = SettingsAppearance.rule)
 }
