@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.utils
 
 import android.content.Context
+import com.mochyy.mochymusic.viewmodels.initialArtists
 import androidx.datastore.preferences.core.edit
 import com.music.innertube.YouTube
 import com.music.innertube.models.AlbumItem
@@ -964,7 +965,9 @@ class SyncUtils @Inject constructor(
                 val localArtists = database.artistsBookmarkedByNameAsc().first()
 
                 if (page.continuation == null) {
-                    localArtists.filterNot { it.id in remoteIds }.forEach { artist ->
+                    // The onboarding hearts are local choices, independent of YouTube subscriptions.
+                    val localPicks = context.initialArtists().first().toSet()
+                    localArtists.filterNot { it.id in remoteIds || it.id in localPicks }.forEach { artist ->
                         try {
                             database.update(artist.artist.copy(bookmarkedAt = null))
                             delay(DB_OPERATION_DELAY_MS)

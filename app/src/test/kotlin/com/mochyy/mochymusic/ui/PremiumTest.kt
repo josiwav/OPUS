@@ -11,8 +11,9 @@ import org.junit.Test
 
 class PremiumTest {
     @Test fun noTermsRouteAndNoChangeToAuthChoices() {
+        assertFalse(Step.entries.any { it.name == "Language" })
         assertFalse(Step.entries.any { it.name.contains("Terms") })
-        assertTrue(Step.entries.containsAll(listOf(Step.Language, Step.BeforeThat, Step.Google, Step.WelcomeBack, Step.CreateProfile)))
+        assertTrue(Step.entries.containsAll(listOf(Step.Artists, Step.BeforeThat, Step.Google, Step.WelcomeBack, Step.CreateProfile)))
     }
 
     @Test fun dividerAlphaNeverReversesAtTheEndsOfTheFade() {

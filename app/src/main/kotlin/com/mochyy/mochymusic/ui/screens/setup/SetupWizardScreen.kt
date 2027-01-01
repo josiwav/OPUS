@@ -1,8 +1,5 @@
 package com.mochyy.mochymusic.ui.screens.setup
 
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Text
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButton
 import com.mochyy.mochymusic.importer.PlaylistFileFormat
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.TopToaster
@@ -10,10 +7,6 @@ import com.mochyy.mochymusic.ui.screens.library.LibraryImportProviders
 import com.mochyy.mochymusic.ui.screens.library.showPlaylistFileSheet
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.LinkImportPage
 import com.mochyy.mochymusic.viewmodels.ImportSyncViewModel
-import com.mochyy.mochymusic.ui.screens.settings.AppLanguagePicker
-import com.mochyy.mochymusic.i18n.activityOrNull
-import com.mochyy.mochymusic.i18n.SetupLanguageConfirmedKey
-import com.mochyy.mochymusic.i18n.AppLanguage
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -74,7 +67,6 @@ import com.mochyy.mochymusic.ui.screens.setup.onboarding.CardInfo
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.CurtainSpan
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.CurtainTravel
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.DoneStep
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.setupSky
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ImportAskPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnboardingBrowserSheet
@@ -97,17 +89,16 @@ import com.mochyy.mochymusic.viewmodels.YouTubeSyncChoices
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import com.mochyy.mochymusic.utils.dataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 internal enum class Step {
-    Language, Welcome, BeforeThat,
+    Welcome, BeforeThat,
     ImportAsk, Providers, PlaylistLink, ProviderSetup, WhatToSync, SyncOptions,
     WelcomeBack, Restoring,
     Google, CreateProfile, Profile, BlurWarning,
     TutorialEditor, TutorialGestures, TutorialMenu,
-    Done,
+    Artists, Done,
 }
 
 /** pages that play once and move on by themselves, back never returns to them */
@@ -128,7 +119,7 @@ internal fun Step.afterProfileOrImport(blurWarning: Boolean): Step = when (this)
     Step.CreateProfile -> Step.ImportAsk
     Step.WelcomeBack -> Step.Profile
     Step.Profile, Step.ImportAsk, Step.Providers, Step.WhatToSync, Step.SyncOptions ->
-        if (blurWarning) Step.BlurWarning else VisibleTutorialSteps.firstOrNull() ?: Step.Done
+        if (blurWarning) Step.BlurWarning else VisibleTutorialSteps.firstOrNull() ?: Step.Artists
     else -> error("Unexpected profile/import step: $this")
 }
 
@@ -177,28 +168,12 @@ fun SetupWizardScreen(
     // after a restore the profile came back with the backup, and the card at the end shows it as it was
     var resumed by remember { mutableStateOf(false) }
     val nextAfterWelcome = Step.BeforeThat
-    var language by rememberSaveable { mutableStateOf<String?>(null) }
-    var applyingLanguage by remember { mutableStateOf(false) }
-    var languageError by remember { mutableStateOf(false) }
     var restoredCard by remember { mutableStateOf<CardInfo?>(null) }
 
     LaunchedEffect(Unit) {
         vm.reset()
-        val prefs = context.dataStore.data.first()
         if (!vm.resumingAfterRestore()) {
-            if (prefs[SetupLanguageConfirmedKey] != true) {
-                if (language == null) {
-                    language = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AppLanguage.selection(context) }
-                }
-                history.add(Step.Language)
-            } else {
-                history.add(
-                    when {
-                        OpusPresentationVisibility.Welcome -> Step.Welcome
-                        else -> Step.BeforeThat
-                    }
-                )
-            }
+            history.add(if (OpusPresentationVisibility.Welcome) Step.Welcome else Step.BeforeThat)
             return@LaunchedEffect
         }
         resumed = true
@@ -210,7 +185,7 @@ fun SetupWizardScreen(
             cardNumber = profile.cardNumber ?: vm.cardNumber,
             joinedText = vm.joinedText(profile.joinedEpochDay),
         )
-        history.add(VisibleTutorialSteps.firstOrNull() ?: Step.Done)
+        history.add(VisibleTutorialSteps.firstOrNull() ?: Step.Artists)
     }
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
@@ -328,7 +303,7 @@ fun SetupWizardScreen(
     }
 
     fun back() {
-        if (history.size <= 1 || step == null || step in AutoSteps) return
+        if (vm.savingArtists || history.size <= 1 || step == null || step in AutoSteps) return
         forward = false
         val leaving = history.removeAt(history.lastIndex)
         if (leaving == Step.PlaylistLink) linkVm.dismissPending()
@@ -459,47 +434,6 @@ fun SetupWizardScreen(
                             .onGloballyPositioned { onInitialStepReady() },
                     ) { current ->
                         when (current) {
-                            Step.Language -> Column(
-                                Modifier.fillMaxSize().setupSky().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 14.dp),
-                            ) {
-                                AppLanguagePicker(
-                                    selected = language.orEmpty(),
-                                    modifier = Modifier.weight(1f).padding(bottom = 12.dp),
-                                    setup = true,
-                                    onPick = { if (!applyingLanguage) language = it },
-                                )
-                                if (languageError) Text(
-                                    stringResource(R.string.app_language_update_failed),
-                                    color = com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbError,
-                                    modifier = Modifier.padding(bottom = 8.dp),
-                                )
-                                OnbButton(
-                                    text = stringResource(R.string.onb_continue_button),
-                                    enabled = !applyingLanguage && language != null,
-                                    onClick = {
-                                        val activity = context.activityOrNull()
-                                        val tag = language
-                                        if (activity != null && tag != null && !applyingLanguage) {
-                                            applyingLanguage = true
-                                            languageError = false
-                                            scope.launch {
-                                                try {
-                                                    if (AppLanguage.confirmSetupLanguage(activity, tag)) {
-                                                        applyingLanguage = false
-                                                        go(if (OpusPresentationVisibility.Welcome) Step.Welcome else Step.BeforeThat)
-                                                    }
-                                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                                    throw cancelled
-                                                } catch (_: Exception) {
-                                                    languageError = true
-                                                    applyingLanguage = false
-                                                }
-                                            }
-                                        }
-                                    },
-                                )
-                            }
-
                             // A tap anywhere on the welcome page moves on.
                             Step.Welcome -> WelcomeStep(isHiding = isLeavingWelcome, onNext = ::leaveWelcome)
 
@@ -671,18 +605,24 @@ fun SetupWizardScreen(
                                 disableBlur = disableBlur,
                                 onDisableBlurChange = onDisableBlurChange,
                                 detected = vm.blur?.summary,
-                                onContinue = { go(VisibleTutorialSteps.firstOrNull() ?: Step.Done) },
+                                onContinue = { go(VisibleTutorialSteps.firstOrNull() ?: Step.Artists) },
                             )
 
                             Step.TutorialEditor, Step.TutorialGestures, Step.TutorialMenu -> {
                                 val page = TutorialSteps.indexOf(current)
-                                val next = VisibleTutorialSteps.getOrNull(VisibleTutorialSteps.indexOf(current) + 1) ?: Step.Done
+                                val next = VisibleTutorialSteps.getOrNull(VisibleTutorialSteps.indexOf(current) + 1) ?: Step.Artists
                                 TutorialPage(
                                     page = page,
                                     onNext = { go(next) },
                                     onSkip = { go(next) },
                                 )
                             }
+
+                            Step.Artists -> com.mochyy.mochymusic.ui.screens.setup.onboarding.ArtistSelectionPage(
+                                vm = vm,
+                                onBack = if (history.size > 1) ::back else null,
+                                onSaved = { if (history.lastOrNull() == Step.Artists) go(Step.Done) },
+                            )
 
                             Step.Done -> DoneStep(
                                 card = card,

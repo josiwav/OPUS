@@ -3,6 +3,8 @@
 package com.mochyy.mochymusic.viewmodels
 
 import android.content.Context
+import com.mochyy.mochymusic.db.MusicDatabase
+import com.mochyy.mochymusic.db.entities.ArtistEntity
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
@@ -60,9 +62,42 @@ data class YouTubeSyncChoices(
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val database: MusicDatabase,
     private val importService: MusicImportService,
     private val youTubeSync: YouTubeSyncManager,
 ) : ViewModel() {
+
+    internal val savedArtists = database.artistsBookmarkedByCreateDateAsc()
+    internal var selected by mutableStateOf(emptyList<ArtistEntity>())
+        private set
+    internal var savingArtists by mutableStateOf(false)
+        private set
+    internal var selectionError by mutableStateOf(false)
+        private set
+
+    internal fun select(artist: ArtistEntity) {
+        if (!savingArtists) selected = selected.toggleSelection(artist)
+    }
+
+    internal fun finishArtists(onSaved: () -> Unit) {
+        if (savingArtists || !selected.canFinishSelection()) return
+        savingArtists = true
+        selectionError = false
+        viewModelScope.launch {
+            try {
+                saveInitialArtists(context, database, selected)
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (failure: Exception) {
+                Timber.w(failure, "Could not save initial artists")
+                selectionError = true
+                return@launch
+            } finally {
+                savingArtists = false
+            }
+            onSaved()
+        }
+    }
 
     var session by mutableStateOf<AccountImportSession?>(null)
         private set

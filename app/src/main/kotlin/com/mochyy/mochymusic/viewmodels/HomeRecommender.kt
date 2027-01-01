@@ -91,7 +91,7 @@ class HomeRecommender(
 ) {
     private val gate = Semaphore(4)
 
-    suspend fun profile(signals: ListeningSignals): TasteProfile {
+    suspend fun profile(signals: ListeningSignals, initial: List<Artist> = emptyList()): TasteProfile {
         val now = LocalDateTime.now()
         val events = database.events().first()
         val liked = database.likedSongsByCreateDateAsc().first()
@@ -143,7 +143,9 @@ class HomeRecommender(
             .ifEmpty {
                 // nothing played yet: the artists picked during onboarding (saved to the library)
                 // stand in until listening history takes over
-                database.artists(com.mochyy.mochymusic.constants.ArtistSortType.CREATE_DATE, true).first()
+                initial.ifEmpty {
+                    database.artists(com.mochyy.mochymusic.constants.ArtistSortType.CREATE_DATE, true).first()
+                }
                     .filter { it.artist.isYouTubeArtist && it.artist.name.lowercase() !in avoidArtists }
                     .take(14)
             }

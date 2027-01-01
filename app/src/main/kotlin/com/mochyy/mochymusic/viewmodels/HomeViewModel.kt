@@ -80,6 +80,7 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -136,7 +137,8 @@ class HomeViewModel @Inject constructor(
     val starterSongs = MutableStateFlow<List<StarterSong>?>(null)
 
     /** Library artists (onboarding's picks on a new install), for the hero before there's any history. */
-    val libraryArtists = database.artists(com.mochyy.mochymusic.constants.ArtistSortType.CREATE_DATE, true)
+    private val starterArtists = database.starterArtists(context)
+    val libraryArtists = starterArtists
         .map { artists -> artists.filter { it.artist.isYouTubeArtist }.take(5) }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
@@ -635,8 +637,8 @@ class HomeViewModel @Inject constructor(
     /** Home's recommendation rows. each kind shows as soon as it's ready rather than waiting on the slowest */
     private suspend fun loadCategories() {
         val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-        val profile = recommender.profile(signals)
-        val artistSeeds = profile.topArtists.take(8).shuffled().take(3)
+        val profile = recommender.profile(signals, starterArtists.first())
+        val artistSeeds = profile.topArtists.take(if (profile.heard.isEmpty()) MaxInitialArtists else 8).shuffled().take(3)
 
         supervisorScope {
             launchSafely {
@@ -870,7 +872,7 @@ class HomeViewModel @Inject constructor(
             return
         }
         val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-        val picked = database.artists(com.mochyy.mochymusic.constants.ArtistSortType.CREATE_DATE, true).first()
+        val picked = starterArtists.first()
             .filter { it.artist.isYouTubeArtist }
             .take(5)
         try {
@@ -1268,6 +1270,19 @@ class HomeViewModel @Inject constructor(
     }
 
     init {
+
+        // The Home screen can already be mounted behind the setup wizard.
+        viewModelScope.launch(Dispatchers.IO) {
+            context.initialArtists().drop(1).collectLatest { ids ->
+                if (ids.isNotEmpty()) {
+                    database.artistsBookmarkedByCreateDateAsc().first { rows ->
+                        selectedArtists(ids, rows).size == ids.size
+                    }
+                    launchSafely { loadStarterSongs() }
+                    launchSafely { loadCategories() }
+                }
+            }
+        }
 
         // every finished import brings new songs, playlists and likes: rebuild Home around them
         viewModelScope.launch {
