@@ -203,7 +203,7 @@
     <string name="scrobble_now_playing">Pinapatugtog ngayon</string>
     <string name="scrobble_sign_in_title">Mag-sign in sa %1$s</string>
     <string name="scrobble_signed_in_as">Naka-sign in bilang %1$s</string>
-    <string name="search">Maghanap</string>
+    <string name="search">Hanap</string>
     <string name="search_by_artist">ng %1$s</string>
     <string name="search_category_album">Album</string>
     <string name="search_category_artist">Artist</string>

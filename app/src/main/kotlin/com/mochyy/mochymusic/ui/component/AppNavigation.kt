@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -381,8 +382,12 @@ internal fun RowScope.NavTab(
                         !isSelected -> MaterialTheme.colorScheme.onSurfaceVariant
                         else -> ReadableAccent
                     },
-                    fontSize = 11.sp,
-                    lineHeight = 13.sp,
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                        minFontSize = 10.sp,
+                        maxFontSize = 11.sp,
+                        stepSize = 0.5.sp,
+                    ),
+                    lineHeight = 1.1.em,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

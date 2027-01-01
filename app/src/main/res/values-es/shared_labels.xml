@@ -1088,4 +1088,10 @@
     <string name="yt_sync_undo_nothing">No hay nada que deshacer. Sincroniza primero.</string>
     <string name="yt_sync_undo_phone">Este teléfono</string>
     <string name="yt_sync_undo_title">Deshacer última sincronización</string>
+    <string name="eq_label_bass">Graves</string>
+    <string name="eq_label_treble">Agudos</string>
+    <string name="ip_version_auto">Automático</string>
+    <string name="paused_status">En pausa</string>
+    <string name="install">Instalar</string>
+    <string name="app_update_uptodate">Al día</string>
 </resources>
