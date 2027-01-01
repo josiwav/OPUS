@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.menuSurface
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,8 +22,8 @@ import com.mochyy.mochymusic.ui.theme.*
 internal fun Modifier.contextMaterial(shape: RoundedCornerShape): Modifier {
     val solid = MaterialTheme.colorScheme.surface
     return clip(shape)
-        .controlGlass(Modifier.background(solid), shape = shape)
-        .background(solid.copy(alpha = .44f))
+        .menuSurface(shape, solid, fallback = Modifier.controlGlass(Modifier.background(solid), shape = shape),
+            player = true, contextual = true)
         .border(.6.dp, OpusForeground.copy(alpha = .12f), shape)
 }
 

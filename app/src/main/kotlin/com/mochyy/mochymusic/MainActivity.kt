@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic
 
+import com.mochyy.mochymusic.ui.component.LocalChromeLayer
+import com.mochyy.mochymusic.ui.component.backdrop.backdrops.layerBackdrop
+import com.mochyy.mochymusic.ui.component.backdrop.backdrops.rememberLayerBackdrop
 import androidx.compose.runtime.produceState
 import app.podium.player.service.SystemVolumeController
 import com.mochyy.mochymusic.ui.player.LocalPlayerVolumeFeedback
@@ -1069,7 +1072,17 @@ class MainActivity : ComponentActivity() {
                     onDispose { handleLocalVolume = { false } }
                 }
                 val liquidStartup = com.mochyy.mochymusic.ui.component.rememberLiquidStartup(glassState, launchIntro.done)
+                // BitChord MainActivity.paintBackdrop. Keep the window base in the
+                // sample when a navigation transition exposes a transparent page.
+                val windowBase = androidx.compose.material3.MaterialTheme.colorScheme.background
+                val chrome = if (liquidStartup.mode != com.mochyy.mochymusic.ui.component.MiniLens.Frost) {
+                    val paint: androidx.compose.ui.graphics.drawscope.ContentDrawScope.() -> Unit = remember(windowBase) {
+                        { drawRect(windowBase); drawContent() }
+                    }
+                    rememberLayerBackdrop(onDraw = paint)
+                } else null
                 CompositionLocalProvider(
+                    LocalChromeLayer provides chrome?.let { glassState to it },
                     LocalPlayerVolumeFeedback provides renderedVolume,
                     LocalDatabase provides database,
                     com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState provides playerBottomSheetState,
@@ -1407,7 +1420,9 @@ class MainActivity : ComponentActivity() {
                                             .windowInsetsPadding(WindowInsets.stableSystemBars.only(WindowInsetsSides.Horizontal))
                                             .glassRoot(glassState, isActive = { !vintageCovered && playerBottomSheetState.progress < 0.999f })
                                     ) {
-                                    Box(Modifier.fillMaxSize().graphicsLayer()) {
+                                        Box(Modifier.fillMaxSize()
+                                            .then(if (chrome != null) Modifier.layerBackdrop(chrome) else Modifier)
+                                            .graphicsLayer()) {
                                     com.mochyy.mochymusic.ui.screens.settings.modules.ModuleAppBackground(
                                         currentRoute = currentRoute,
                                         modifier = Modifier.fillMaxSize(),

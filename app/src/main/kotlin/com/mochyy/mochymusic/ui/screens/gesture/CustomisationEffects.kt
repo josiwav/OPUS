@@ -154,7 +154,8 @@ internal fun GlassControls(interactive: Boolean = true) {
     val edgeAvailable = headerBlurSupported(Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated, blurEnabled = true)
     val module = com.mochyy.mochymusic.ui.component.rememberChromeModuleGlass() != null
     val available = edgeAvailable && !module
-    val selected = mode.effective(Build.VERSION.SDK_INT, LocalView.current.isHardwareAccelerated, blurEnabled = true, moduleGlass = module)
+    // On Android 12 the two blur profiles remain distinct even without AGSL refraction.
+    val selected = mode
     fun applyLens(mode: MiniLens) {
         app.applicationScope.launch {
             store.edit { preferences -> preferences.selectLens(mode) }
@@ -172,7 +173,7 @@ internal fun GlassControls(interactive: Boolean = true) {
                 GlassDivider()
                 Column(Modifier.fillMaxWidth().padding(start = 12.dp).selectableGroup()) {
                     for (option in listOf(MiniLens.Soft, MiniLens.Deep)) {
-                        val enabled = interactive && (option == MiniLens.Soft || Build.VERSION.SDK_INT >= 33)
+                        val enabled = interactive && available
                         val checked = selected == option
                         Row(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
@@ -195,7 +196,7 @@ internal fun GlassControls(interactive: Boolean = true) {
                     }
                 }
                 if (Build.VERSION.SDK_INT < 33) {
-                    Text(stringResource(R.string.lens_refraction_api), style = CaptionStyle, color = OpusSecondaryForeground)
+                    Text("AGSL · Android 13+", style = CaptionStyle, color = OpusSecondaryForeground)
                 }
                 GlassDivider()
                 GlassSwitchRow(

@@ -135,11 +135,9 @@ internal fun ChromeFrost(
     val (disabled) = rememberPreference(DisableBlurKey, false)
     val container = MaterialTheme.colorScheme.surface
     val style = chromeMaterial(surface, container)
-    val sourceReady by remember(state) {
-        androidx.compose.runtime.derivedStateOf {
-            state.hazeState.areas.any { it.contentLayer?.isReleased == false }
-        }
-    }
+    // Subscribe to membership, not a snapshot of a layer's release flag.
+    // Haze manages recording/replacement of each area during navigation.
+    val sourceReady = state.hazeState.areas.isNotEmpty()
     val accelerated = androidx.compose.ui.platform.LocalView.current.isHardwareAccelerated
     val clipped = modifier.clip(shape)
     Box(
