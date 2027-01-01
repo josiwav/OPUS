@@ -1,6 +1,7 @@
 // Adapted from TeamBitChord/BitChord 7709344, GPL-3.0. See NOTICE.
 package com.mochyy.mochymusic.ui.player.share.verse
-import com.mochyy.mochymusic.ui.component.MenuFrostDark
+import com.mochyy.mochymusic.ui.theme.OpusBackground
+import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.component.liveMenuFrost
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.constants.DisableBlurKey
@@ -59,7 +60,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
 import kotlin.math.roundToInt
 
@@ -217,7 +217,8 @@ fun PlayerDrawer(
                 .clip(DRAWER_SHAPE)
                 // The ⋯ menu's frost, so the drawers and the menu read as one
                 // material over the player — see [playerMenuSurface].
-                .then(if (blurOff) Modifier.background(MenuFrostDark) else Modifier.liveMenuFrost(hazeState, MenuFrostDark))
+                .then(if (blurOff) Modifier.background(OpusBackground) else Modifier.liveMenuFrost(hazeState, OpusBackground)
+                    .background(OpusBackground.copy(alpha = .3f)))
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
@@ -248,7 +249,7 @@ fun PlayerDrawer(
                     .padding(bottom = 12.dp)
                     .size(width = 36.dp, height = 4.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.25f)),
+                    .background(OpusForeground.copy(alpha = 0.25f)),
             )
             Text(
                 text = title,
@@ -256,7 +257,7 @@ fun PlayerDrawer(
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
                 ),
-                color = Color.White,
+                color = OpusForeground,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 4.dp, bottom = titleGap),

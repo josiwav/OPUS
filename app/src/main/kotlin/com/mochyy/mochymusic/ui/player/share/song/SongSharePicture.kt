@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +28,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
@@ -146,6 +147,18 @@ internal fun SongSharePicture(
     }
 }
 
+private fun glassTint(session: SongShareSession) =
+    androidx.compose.ui.graphics.lerp(session.cardTint, Color.Black, .58f)
+        .copy(alpha = .28f + .28f * session.cardOpacity)
+
+private fun Modifier.glassEdge(session: SongShareSession, kind: SongShareKind, shape: RoundedCornerShape): Modifier {
+    if (kind != SongShareKind.MusicOnly || !session.glass) return this
+    return border(1.25.dp, Brush.linearGradient(listOf(
+        Color.White.copy(alpha = .76f), Color.White.copy(alpha = .18f),
+        Color.White.copy(alpha = .44f), Color.White.copy(alpha = .14f),
+    )), shape)
+}
+
 // just the card itself, with the outer 9:16 story background removed: solid colour, blurred cover, or moving cover
 @Composable
 internal fun SongShareCardOnly(
@@ -163,6 +176,7 @@ internal fun SongShareCardOnly(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
+            .glassEdge(session, kind, shape)
             .then(if (corner > 0.dp) Modifier.clip(shape) else Modifier.clipToBounds())
             .then(
                 if (onCardTap != null) {
@@ -175,7 +189,9 @@ internal fun SongShareCardOnly(
         if (layers.background) {
             when (val bg = session.cardOnlyBg) {
                 CardOnlyBackground.Colour -> {
-                    Spacer(Modifier.matchParentSize().background(session.cardTint))
+                    Spacer(Modifier.matchParentSize().background(
+                        if (session.glass && kind == SongShareKind.MusicOnly) glassTint(session) else session.cardTint
+                    ))
                 }
                 CardOnlyBackground.BlurredCover -> {
                     Box(Modifier.matchParentSize().background(Color.Black)) {
@@ -275,6 +291,7 @@ private fun BoxScope.CardSlot(
     Box(
         modifier = Modifier
             .align(Alignment.Center)
+            .glassEdge(session, kind, shape)
             .onPlaced { coords ->
                 origin = coords.positionInParent()
                 if (reportsCard) {
@@ -301,7 +318,10 @@ private fun BoxScope.CardSlot(
         if (backdrop != null) {
             CardGlass(backdrop, origin = { origin }, radiusPx = { session.cardBlur * maxBlurPx }, modifier = Modifier.matchParentSize())
         }
-        Spacer(Modifier.matchParentSize().background(session.cardTint.copy(alpha = session.cardOpacity)))
+        Spacer(Modifier.matchParentSize().background(
+            if (session.glass && kind == SongShareKind.MusicOnly) glassTint(session)
+            else session.cardTint.copy(alpha = session.cardOpacity)
+        ))
         when (kind) {
             SongShareKind.MusicOnly -> MusicOnlyCard(session, positionMs, moving)
             SongShareKind.Lyrics -> LyricsCard(session, positionMs, moving)
@@ -399,8 +419,10 @@ private fun StillBackdrop(session: SongShareSession, background: ShareBackground
                 )
             }
         }
-        ShareBackground.FromMusic -> Box(Modifier.fillMaxSize().quarterSize().background(session.palette.firstOrNull() ?: Color(0xFF2A2A2E))) {
-            art.coverBlur?.let {
+        ShareBackground.FromMusic -> Box(Modifier.fillMaxSize()
+            .then(if (moving) Modifier.quarterSize() else Modifier)
+            .background(session.palette.firstOrNull() ?: Color(0xFF2A2A2E))) {
+            if (!session.ambient) art.coverBlur?.let {
                 Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.75f })
             }
             Spacer(
@@ -412,7 +434,11 @@ private fun StillBackdrop(session: SongShareSession, background: ShareBackground
                         } else {
                             MusicCloudsRestPhase
                         }
-                        drawMusicClouds(session.palette, phase)
+                        if (session.ambient) {
+                            drawMusicClouds(session.palette, phase)
+                        } else {
+                            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .38f))))
+                        }
                     },
             )
         }

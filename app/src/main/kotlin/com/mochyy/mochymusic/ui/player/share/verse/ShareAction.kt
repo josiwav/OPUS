@@ -54,7 +54,7 @@ internal fun ShareAction(
     }
     val foreground = when {
         accent -> MaterialTheme.colorScheme.onPrimary
-        plainFill != null -> Color.White
+        plainFill != null -> MaterialTheme.colorScheme.onSurface
         else -> MaterialTheme.colorScheme.onSurface
     }
     Row(

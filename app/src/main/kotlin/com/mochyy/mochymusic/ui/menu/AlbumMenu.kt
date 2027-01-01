@@ -12,7 +12,7 @@ import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetHeaderButton
 import com.mochyy.mochymusic.ui.component.SheetHeader
 import android.annotation.SuppressLint
-import android.content.Intent
+import com.mochyy.mochymusic.ui.player.share.album.AlbumShare
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -354,29 +354,24 @@ fun AlbumMenu(
                                 }
                             }
                         ),
-                    // only an album youtube knows has a link, a local album or one not opened yet has none
-                    album.album.playlistId?.let { listId ->
-                        NewAction(
-                            icon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.podium_share),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(28.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            },
-                            text = stringResource(R.string.share),
-                            onClick = {
-                                onDismiss()
-                                val intent = Intent().apply {
-                                    action = Intent.ACTION_SEND
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, "https://music.youtube.com/playlist?list=$listId")
-                                }
-                                context.startActivity(Intent.createChooser(intent, null))
-                            }
-                        )
-                    },
+                    NewAction(
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.podium_share),
+                                contentDescription = null,
+                                modifier = Modifier.size(28.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        text = stringResource(R.string.share),
+                        onClick = {
+                            onDismiss()
+                            AlbumShare.open(
+                                album.album.id, album.album.title, album.album.thumbnailUrl,
+                                album.album.playlistId, !album.album.isLocal,
+                            )
+                        }
+                    ),
                     if (insideAlbum) null else NewAction(
                         icon = {
                             Icon(

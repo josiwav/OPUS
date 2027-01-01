@@ -6,6 +6,8 @@
 
 package com.mochyy.mochymusic.ui.player.share
 
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
@@ -103,7 +105,7 @@ internal fun ShareTitle(
                 fontWeight = FontWeight.Bold,
                 fontSize = 34.sp,
                 letterSpacing = (-1.6).sp,
-                color = Color.White,
+                color = OpusForeground,
             )
             if (beta) {
                 Spacer(Modifier.width(12.dp))
@@ -113,7 +115,7 @@ internal fun ShareTitle(
         if (subtitleSlot != null) {
             subtitleSlot()
         } else if (subtitle != null) {
-            Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = ShareMuted)
+            Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = OpusSecondaryForeground)
         }
     }
 }

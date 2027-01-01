@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import com.mochyy.mochymusic.ui.player.share.ShareOptions
+import com.mochyy.mochymusic.ui.player.share.shareLabel
+import com.mochyy.mochymusic.ui.player.share.shareSwipe
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -54,7 +57,6 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.SheetPillButton
 import com.mochyy.mochymusic.ui.component.TopToaster
-import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.menu.songedit.showYouTubeVideoPicker
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
 import com.mochyy.mochymusic.ui.player.share.EditOutlines
@@ -76,8 +78,10 @@ import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 // the picture, the background that moves under your fingers, and, for a video, the part of the song it plays
 internal fun PopupSheetState.showEditor(session: SongShareSession) {
     val popup = this
-    show(buttonBar = { SheetPillButton(text = stringResource(R.string.song_share_share_button), onClick = { popup.showSendPage(session) }) }) {
-        EditorContent(session, popup)
+    show(buttonBar = { SheetPillButton(text = stringResource(R.string.share), onClick = { popup.showSendPage(session) }) }) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = sheetHandleRoom())) {
+            EditorContent(session, popup)
+        }
     }
 }
 
@@ -92,24 +96,26 @@ private fun ColumnScope.EditorContent(session: SongShareSession, popup: PopupShe
     // a video background plays a part of the song, so it gets the timeline; a still one is a picture
     val timeline = session.hasVideoBackground
     ShareTitle(
-        stringResource(R.string.song_share_editor_title),
-        stringResource(
-            when {
-                cinematic -> R.string.song_share_editor_hint_words
-                cardOnly -> R.string.song_share_editor_hint_card_only
-                else -> R.string.song_share_editor_hint
-            },
-        ),
+        shareLabel("Compartir", "Share"),
+        when {
+            cinematic -> stringResource(R.string.song_share_editor_hint_words)
+            cardOnly -> shareLabel("Toca la tarjeta para personalizarla", stringResource(R.string.song_share_editor_hint_card_only))
+            else -> shareLabel("Desliza para cambiar de estilo o toca la tarjeta para editarla",
+                stringResource(R.string.song_share_editor_hint))
+        },
     )
     val regions = remember { ShareRegions() }
     val heightFactor = when {
         hasCard && timeline -> 0.39f
-        hasCard -> 0.49f
+        hasCard && !cardOnly -> 0.35f
+        hasCard -> 0.42f
         timeline -> 0.47f
         else -> 0.58f
     }
     val height = (LocalConfiguration.current.screenHeightDp * heightFactor).dp
-    Box(Modifier.fillMaxWidth().height(height)) {
+    Box(Modifier.fillMaxWidth().height(height).shareSwipe(
+        session.kind == SongShareKind.MusicOnly && (cardOnly || session.bgZoom <= 1f)
+    ) { session.glass = !session.glass }) {
         SongSharePreview(
             session = session,
             live = live,
@@ -129,18 +135,21 @@ private fun ColumnScope.EditorContent(session: SongShareSession, popup: PopupShe
                 null
             },
         )
-        EditBackgroundPill(
-            text = stringResource(if (cardOnly) R.string.song_share_card_bg else R.string.song_share_edit_background),
-            modifier = Modifier.align(Alignment.TopEnd),
-        ) {
-            if (cardOnly) popup.showCardStyle(session) else popup.showBackgroundType(session)
-        }
+    }
+    if (session.kind == SongShareKind.MusicOnly) {
+        Spacer(Modifier.height(12.dp))
+        ShareOptions(listOf(shareLabel("Original", "Original"), shareLabel("Cristal", "Glass")),
+            if (session.glass) 1 else 0) { session.glass = it == 1 }
+    }
+    if (!cardOnly) {
+        Spacer(Modifier.height(8.dp))
+        SongBackgroundControls(session, popup)
     }
     if (hasCard) {
         Spacer(Modifier.height(12.dp))
         ShareSwitchRow(
-            title = stringResource(R.string.song_share_card_only),
-            hint = stringResource(R.string.song_share_card_only_hint),
+            title = shareLabel("Solo tarjeta", "Card only"),
+            hint = shareLabel("Exportar sin el fondo exterior", "Export without the outer background"),
             checked = session.cardOnly,
             enabled = true,
             onCheckedChange = { on -> session.toggleCardOnly(on) },
@@ -174,26 +183,6 @@ private fun SongTimeline(session: SongShareSession, live: Boolean) {
         playheadMs = { if (live) session.playheadMs() else null },
         marks = lineStarts,
         drawStrip = { timeToX -> drawSongStrip(lineStarts, session.durationMs, timeToX) },
-    )
-}
-
-@Composable
-private fun EditBackgroundPill(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    Text(
-        text,
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
-        letterSpacing = (-0.2).sp,
-        color = Color.White,
-        modifier = modifier
-            .padding(12.dp)
-            .pressBounce(interaction)
-            .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.38f))
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
     )
 }
 

@@ -71,6 +71,8 @@ private suspend fun loadBitmap(context: Context, data: Any?, size: Int, blur: So
 internal suspend fun loadShareLyrics(session: SongShareSession, database: MusicDatabase, lyricsHelper: LyricsHelper?) {
     val id = session.song.id
     val stored = withContext(Dispatchers.IO) { database.lyrics(id).first() }
+    session.lyricsProvider = stored?.provider
+    session.rawLyrics = stored?.lyrics
     val raw = stored?.lyrics ?: lyricsHelper?.let { helper ->
         val fetched = runCatching { helper.getLyrics(session.song) }.getOrNull()
         if (fetched != null && fetched.provider != LyricsHelper.NoConnectionProvider) {
@@ -78,6 +80,8 @@ internal suspend fun loadShareLyrics(session: SongShareSession, database: MusicD
                 database.query { upsert(LyricsEntity(id = id, lyrics = fetched.lyrics, provider = fetched.provider)) }
             }
         }
+        session.lyricsProvider = fetched?.provider
+        session.rawLyrics = fetched?.lyrics
         fetched?.lyrics
     }
     loadLyricsOffset(session, database)

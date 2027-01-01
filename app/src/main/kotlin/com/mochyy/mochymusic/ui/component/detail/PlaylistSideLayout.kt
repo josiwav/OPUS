@@ -95,6 +95,7 @@ internal fun PlaylistSideBySide(
     isAlbum: Boolean,
     morph: () -> Float,
     shareText: String?,
+    onShareAlbum: (() -> Unit)?,
     coverFillsViewport: Boolean,
     modifier: Modifier,
     overlay: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
@@ -194,6 +195,7 @@ internal fun PlaylistSideBySide(
                     headerBackStyle = headerBackStyle,
                     headerPortraitUrl = headerPortraitUrl,
                     shareText = shareText,
+                    onShareAlbum = onShareAlbum,
                     albumActions = isAlbum,
                 )
             }

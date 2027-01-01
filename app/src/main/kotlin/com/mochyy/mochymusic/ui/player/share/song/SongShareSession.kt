@@ -122,6 +122,11 @@ internal class SongShareSession(val song: MediaMetadata) {
 
     val durationMs: Long = song.duration.coerceAtLeast(0) * 1000L
 
+    var glass by mutableStateOf(false)
+    var ambient by mutableStateOf(false)
+    var rawLyrics: String? = null
+    var lyricsProvider by mutableStateOf<String?>(null)
+
     var kind by mutableStateOf(SongShareKind.MusicOnly)
 
     // the lyrics half: which lines are picked, card or cinematic, and how each word looks; null for music only
@@ -259,6 +264,7 @@ internal class SongShareSession(val song: MediaMetadata) {
     // dark words on a light solid/opaque card, white over blurred/animated covers and dark cards
     val cardInk: Color
         get() = when {
+            glass && kind == SongShareKind.MusicOnly -> Color.White
             isCardOnly && cardOnlyBg != CardOnlyBackground.Colour -> Color.White
             isCardOnly -> if (cardTint.luminance() > 0.55f) Color(0xFF111111) else Color.White
             cardOpacity > 0.5f && cardTint.luminance() > 0.55f -> Color(0xFF111111)

@@ -39,15 +39,11 @@ import com.mochyy.mochymusic.constants.LyricsHighBloomKey
 import com.mochyy.mochymusic.constants.LyricsMotionStyle
 import com.mochyy.mochymusic.constants.LyricsMotionStyleKey
 import com.mochyy.mochymusic.extensions.toMediaItem
-import com.mochyy.mochymusic.lyrics.LyricsEntry
 import com.mochyy.mochymusic.lyrics.LyricsUtils
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.ui.component.PopupSheetHost
 import com.mochyy.mochymusic.ui.component.PopupSheetState
-import com.mochyy.mochymusic.ui.player.share.LyricsShareSession
 import com.mochyy.mochymusic.ui.player.share.ShareBackground
-import com.mochyy.mochymusic.ui.player.share.ShareFlight
-import com.mochyy.mochymusic.ui.player.share.showLinePicker
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.flow.collectLatest
@@ -70,6 +66,7 @@ object SongShare {
 
 @Composable
 fun SongShareHost() {
+    com.mochyy.mochymusic.ui.player.share.album.AlbumShareHost()
     val song = SongShare.song ?: return
     key(song.id) { SongShareDialog(song, onDismiss = SongShare::close) }
 }
@@ -146,8 +143,8 @@ private fun SongShareDialog(
         Box(Modifier.fillMaxSize()) {
             PopupSheetHost(states = listOf(sheets)) {}
             if (picker.active) {
-                com.mochyy.mochymusic.ui.player.share.verse.MenuVersePicker(
-                    picker, song, session.lyrics.found.orEmpty(), session.lyricsSynced, session.lyricsOffsetMs,
+                com.mochyy.mochymusic.ui.player.share.verse.OpusVerseSelection(
+                    picker, song, session.lyrics.found.orEmpty(), session.lyricsSynced, session.lyricsOffsetMs, session.lyricsProvider, session.rawLyrics,
                 )
             }
             // never drawn by the window: export frames are drawn from here by hand, at full size

@@ -1,10 +1,13 @@
 // Adapted from TeamBitChord/BitChord 7709344, GPL-3.0. See NOTICE.
 package com.mochyy.mochymusic.ui.player.share.verse
+import com.mochyy.mochymusic.ui.player.share.ShareOptions
+import com.mochyy.mochymusic.ui.player.share.ShareFill
+import com.mochyy.mochymusic.ui.player.share.shareLabel
+import com.mochyy.mochymusic.ui.theme.*
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.Switch
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.constants.CanvasSource
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.ui.player.CanvasArtworkPlayer
-import com.mochyy.mochymusic.ui.player.shareClipsFor
 import com.mochyy.mochymusic.ui.player.share.song.export.*
 import com.mochyy.mochymusic.utils.rememberPreference
 import android.content.ClipData
@@ -15,14 +18,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 
 
 import android.content.Intent
 import android.graphics.Bitmap
-import androidx.annotation.StringRes
-import androidx.compose.ui.draw.blur
-import java.io.File
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.toggleable
@@ -57,7 +58,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -70,11 +70,9 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.Dispatchers
@@ -106,33 +104,16 @@ internal fun VerseSheet(
     val scope = rememberCoroutineScope()
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
 
-    var image by remember(request) { mutableStateOf<Bitmap?>(null) }
-    var failed by remember(request) { mutableStateOf(false) }
-    var saved by remember(request) { mutableStateOf(false) }
     // The 9:16 story is what these are mostly made for, so it is where the
     // sheet opens; the card cut to its lines is one tap away.
     var story by remember(request) { mutableStateOf(true) }
     // Remembered across shares: someone who takes the mark off wants it off.
     var showLogo by rememberPreference(logoKey, true)
 
-    var clips by remember(request) { mutableStateOf(emptyMap<CanvasSource, String>()) }
-    LaunchedEffect(request) {
-        shareClipsFor(context, song, request.song.artist) { provider, url ->
-            clips = clips + (provider to url)
-        }
-    }
-    var background by remember(request) { mutableStateOf(ShareBackground.GRADIENT) }
-    // Video — the song, the words sweeping with it, on the gradient or a
-    // Canvas — or Image: the still card, every line lit white. Image has no
-    // background choice; the clip only exists in motion.
-    var asVideo by remember(request) { mutableStateOf(true) }
-    val clip = background.source?.takeIf { asVideo }?.let(clips::get)
-    // Synced lines carry where they are sung: the share becomes a video of
-    // that stretch of the song, each line lighting up as the vocal reaches it.
+    var fill by remember(request) { mutableStateOf(ShareFill.Blur) }
+    var style by remember(request) { mutableStateOf(VerseStyle.Original) }
     val timeline = remember(request) { shareTimeline(request.lines) }
-    // Nothing would move in a video with no vocal to follow and no clip.
-    val videoPossible = timeline != null || clips.isNotEmpty()
-    val isVideo = asVideo && (clip != null || timeline != null)
+    var isVideo by remember(request) { mutableStateOf(timeline != null) }
     // Saving runs from the tap until the file is in the gallery: the export,
     // then the copy. "Saved!" only once both are done.
     var saving by remember(request) { mutableStateOf(false) }
@@ -140,14 +121,29 @@ internal fun VerseSheet(
     // The card laid out once and drawable at any moment of the song: the
     // preview runs it on the song's own clock, so what is shared is what was
     // seen. [image] is the still card, for the frame's shape and for a PNG.
-    var painter by remember(request) { mutableStateOf<LyricsCardPainter?>(null) }
-    LaunchedEffect(request, story, showLogo, clip, asVideo) {
-        image = null
-        painter = null
-        failed = false
-        saved = false
+    var image by remember(request, story, showLogo, fill, style, isVideo) { mutableStateOf<Bitmap?>(null) }
+    var failed by remember(request, story, showLogo, fill, style, isVideo) { mutableStateOf(false) }
+    var saved by remember(request, story, showLogo, fill, style, isVideo) { mutableStateOf(false) }
+    var painter by remember(request, story, showLogo, fill, style, isVideo) { mutableStateOf<LyricsCardPainter?>(null) }
+    // Decode once per selection. Preview and encoder use the same cover but separate mutable paints.
+    val cover = remember(request) {
+        scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            try {
+                request.song.thumbnailUrl?.let { loadVerseCover(context, it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+    suspend fun newPainter(): LyricsCardPainter {
+        val art = cover.await()
+        return withContext(Dispatchers.Default) { composeVerses(context, request, art, story, showLogo, fill, style) }
+    }
+    LaunchedEffect(request, story, showLogo, fill, style, isVideo) {
         runCatching {
-            val paint = lyricsCardPainter(context, request, story, showLogo, transparent = clip != null)
+            val paint = newPainter()
             image = withContext(Dispatchers.Default) { paint.render(null) }
             painter = paint
         }.onFailure {
@@ -160,7 +156,7 @@ internal fun VerseSheet(
     var exporting by remember(request) { mutableStateOf(false) }
     var exportProgress by remember(request) { mutableStateOf<Int?>(null) }
     val audio = song.localUri?.let(Uri::parse)?.takeIf { it.scheme == "content" || it.scheme == "file" }
-    var exported by remember(request, story, showLogo, clip, isVideo) { mutableStateOf<ShareFile?>(null) }
+    var exported by remember(request, story, showLogo, fill, style, isVideo) { mutableStateOf<ShareFile?>(null) }
     var pending by remember { mutableStateOf<ShareFile?>(null) }
     fun notifyResult(ok: Boolean) {
         Toast.makeText(context, if (ok) R.string.saved else R.string.verse_error, Toast.LENGTH_LONG).show()
@@ -200,8 +196,8 @@ internal fun VerseSheet(
             try {
                 val output = exported?.takeIf { it.file.isFile } ?: run {
                     // The preview owns its own bitmap and painter while the encoder draws.
-                    val ready = lyricsCardPainter(context, request, story, showLogo, transparent = clip != null)
-                    exportVerses(context, ready, isVideo, timeline, audio, clip, job)
+                    val ready = newPainter()
+                    exportVerses(context, ready, isVideo, timeline, audio, null, job)
                 }.also { exported = it }
                 if (!save) {
                     val uri = uriOf(context, output.file)
@@ -240,217 +236,176 @@ internal fun VerseSheet(
 
 
     androidx.activity.compose.BackHandler(onBack = onDismiss)
-    PlayerDrawer(
-        hazeState = hazeState,
-        title = stringResource(R.string.lyrics_share_title),
-        onDismiss = onDismiss,
-        modifier = modifier,
-        titleGap = 2.dp,
-        // Tall enough that Save and Share are on screen without a scroll.
-        maxHeight = (LocalConfiguration.current.screenHeightDp * DRAWER_SCREEN_SHARE).dp,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    CompositionLocalProvider(LocalArtworkForeground provides null) {
+        PlayerDrawer(
+            hazeState = hazeState,
+            title = shareLabel("Compartir la letra", "Share lyrics"),
+            onDismiss = onDismiss,
+            modifier = modifier,
+            titleGap = 2.dp,
+            // Tall enough that Save and Share are on screen without a scroll.
+            maxHeight = (LocalConfiguration.current.screenHeightDp * DRAWER_SCREEN_SHARE).dp,
         ) {
-            Text(
-                text = stringResource(R.string.lyrics_share_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.7f),
-                textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
-            )
-
-            PillSegmentedControl(
-                    enabled = !exporting,
-                options = listOf(
-                    stringResource(R.string.lyrics_share_video),
-                    stringResource(R.string.lyrics_share_image),
-                ),
-                selectedIndex = if (asVideo && videoPossible) 0 else 1,
-                onSelect = {
-                    asVideo = it == 0
-                },
-                disabled = if (videoPossible) emptySet() else setOf(0),
-            )
-
-            if (asVideo && videoPossible) {
-                // Apple and Spotify are always shown, greyed out when the song
-                // has none; the other providers' clip only when there is one.
-                val choices = ShareBackground.entries.filter {
-                    it != ShareBackground.OTHER || CanvasSource.TIDAL in clips
-                }
-                PillSegmentedControl(
-                    enabled = !exporting,
-                    options = choices.map { stringResource(it.label) },
-                    selectedIndex = choices.indexOf(background).coerceAtLeast(0),
-                    onSelect = { background = choices[it] },
-                    disabled = choices.withIndex()
-                        .filter { (_, choice) -> choice.source != null && choice.source !in clips }
-                        .mapTo(HashSet()) { it.index },
-                )
-            }
-
-            val bitmap = image
-            // The card is only as tall as its lines, so the frame follows it:
-            // a strip comes out wide, a full verse narrow. Sized off the
-            // screen's height so the whole drawer, actions and all, fits.
-            val ratio = bitmap?.let { it.width.toFloat() / it.height } ?: (9f / 16f)
-            val previewH = (LocalConfiguration.current.screenHeightDp * PREVIEW_SCREEN_SHARE).dp
-            val preview = Modifier
-                .fillMaxWidth(0.92f)
-                .wrapContentWidth()
-                .height(previewH)
-                .aspectRatio(ratio, matchHeightConstraintsFirst = true)
-                .clip(RoundedCornerShape(18.dp))
-            if (bitmap == null) {
-                Box(
-                    modifier = preview
-                        .background(Color.White.copy(alpha = 0.06f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(26.dp),
-                        strokeWidth = 2.5.dp,
-                        color = Color.White.copy(alpha = 0.75f),
-                    )
-                }
-            } else if (clip != null) {
-                // The clip live under the card, blurred and dimmed the way the
-                // export draws it.
-                Box(modifier = preview, contentAlignment = Alignment.Center) {
-                    CanvasArtworkPlayer(
-                        clip, null, true,
-                        modifier = Modifier.matchParentSize().blur(PREVIEW_BLUR),
-                    )
-                    // As dark as the export's: about the player's own backdrop.
-                    Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = CLIP_SCRIM)))
-                    CardPreview(painter, bitmap, timeline.takeIf { isVideo }, Modifier.matchParentSize())
-                    if (exporting) ExportSpinner(exportProgress)
-                }
-            } else {
-                Box(modifier = preview, contentAlignment = Alignment.Center) {
-                    CardPreview(painter, bitmap, timeline.takeIf { isVideo }, Modifier.matchParentSize())
-                    if (exporting) ExportSpinner(exportProgress)
-                }
-            }
-
-            // Opens as a story; this switches between the two shapes.
-            ShareAction(
-                label = stringResource(if (story) R.string.lyrics_share_story_revert else R.string.lyrics_share_story),
-                icon = if (story) Icons.Rounded.Image else ImageVector.vectorResource(R.drawable.bc_story),
-                accent = false,
-                enabled = image != null && !exporting,
-                plainFill = PlainFill,
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-                    story = !story
-                },
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ShareOptions(
+                    listOf(shareLabel("Vídeo", "Video"), shareLabel("Imagen", "Image")),
+                    if (isVideo) 0 else 1, !exporting,
+                ) { isVideo = it == 0 }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(PlainFill)
-                    .toggleable(
-                        value = showLogo,
-                        enabled = !exporting,
-                        role = Role.Switch,
-                        onValueChange = {
+                val bitmap = image
+                // The card is only as tall as its lines, so the frame follows it:
+                // a strip comes out wide, a full verse narrow. Sized off the
+                // screen's height so the whole drawer, actions and all, fits.
+                val ratio = bitmap?.let { it.width.toFloat() / it.height } ?: (9f / 16f)
+                val previewH = (LocalConfiguration.current.screenHeightDp * PREVIEW_SCREEN_SHARE).dp
+                val preview = Modifier
+                    .fillMaxWidth(0.92f)
+                    .wrapContentWidth()
+                    .heightIn(max = previewH)
+                    .aspectRatio(ratio, matchHeightConstraintsFirst = true)
+                    .clip(RoundedCornerShape(18.dp))
+                if (bitmap == null && failed) {
+                    Text(stringResource(R.string.verse_render_error), color = MaterialTheme.colorScheme.error)
+                } else if (bitmap == null) {
+                    Box(
+                        modifier = preview
+                            .background(OpusPanel),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(26.dp),
+                            strokeWidth = 2.5.dp,
+                            color = OpusAccent,
+                        )
+                    }
+                } else {
+                    Box(modifier = preview, contentAlignment = Alignment.Center) {
+                        CardPreview(painter, bitmap, timeline.takeIf { isVideo }, Modifier.matchParentSize())
+                        if (exporting) ExportSpinner(exportProgress)
+                    }
+                }
+
+                ShareOptions(
+                    listOf("Original", shareLabel("Horizontal", "Wide"), shareLabel("Grande", "Bold")),
+                    style.ordinal, !exporting,
+                ) { style = VerseStyle.entries[it] }
+                ShareOptions(
+                    listOf(shareLabel("Degradado", "Gradient"), shareLabel("Ambiental", "Ambient"),
+                        shareLabel("Sólido", "Solid")),
+                    fill.ordinal, !exporting,
+                ) { fill = ShareFill.entries[it] }
+
+                // Opens as a story; this switches between the two shapes.
+                ShareAction(
+                    label = stringResource(if (story) R.string.lyrics_share_story_revert else R.string.lyrics_share_story),
+                    icon = if (story) Icons.Rounded.Image else ImageVector.vectorResource(R.drawable.bc_story),
+                    accent = false,
+                    enabled = image != null && !exporting,
+                    plainFill = OpusPanel,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                        story = !story
+                    },
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(OpusPanel)
+                        .toggleable(
+                            value = showLogo,
+                            enabled = !exporting,
+                            role = Role.Switch,
+                            onValueChange = {
+                                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                showLogo = it
+                            },
+                        )
+                        .padding(start = 18.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.lyrics_share_show_logo),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = OpusForeground,
+                        modifier = Modifier.weight(1f),
+                    )
+                    // The row is the toggle; the switch only shows its state.
+                    Switch(checked = showLogo, onCheckedChange = null, enabled = !exporting)
+                }
+
+                if (isVideo && (audio == null || timeline == null)) {
+                    Text(stringResource(R.string.verse_silent), color = OpusSecondaryForeground,
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                if (failed && bitmap != null) {
+                    Text(
+                        text = stringResource(R.string.couldnt_draw_picture),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ShareAction(
+                        label = stringResource(R.string.save),
+                        icon = Icons.Rounded.Download,
+                        accent = false,
+                        enabled = image != null && !exporting && !saving,
+                        plainFill = OpusPanel,
+                        modifier = Modifier.weight(1f),
+                        // Once the file is in the gallery the button says so
+                        // itself — a check and "Saved!" — so the line under the
+                        // card does not have to. Until then it says it's working.
+                        saved = saved,
+                        savedLabel = stringResource(R.string.saved_bang),
+                        busy = saving,
+                        busyLabel = if (exportProgress != null && exportProgress!! > 0) {
+                            stringResource(R.string.save)
+                        } else {
+                            stringResource(R.string.lyrics_share_saving)
+                        },
+                        progress = if (saving) exportProgress else null,
+                        onClick = {
                             haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-                            showLogo = it
+                            send(true)
                         },
                     )
-                    .padding(start = 18.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.lyrics_share_show_logo),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Color.White,
-                    modifier = Modifier.weight(1f),
-                )
-                // The row is the toggle; the switch only shows its state.
-                IosSwitch(checked = showLogo, onCheckedChange = null)
-            }
-
-            if (isVideo && (audio == null || timeline == null)) {
-                Text(stringResource(R.string.verse_silent), color = Color.White.copy(alpha = 0.8f),
-                    style = MaterialTheme.typography.bodySmall)
-            }
-            if (failed) {
-                Text(
-                    text = stringResource(R.string.couldnt_draw_picture),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center,
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                ShareAction(
-                    label = stringResource(R.string.save),
-                    icon = Icons.Rounded.Download,
-                    accent = false,
-                    enabled = image != null && !exporting && !saving,
-                    plainFill = PlainFill,
-                    modifier = Modifier.weight(1f),
-                    // Once the file is in the gallery the button says so
-                    // itself — a check and "Saved!" — so the line under the
-                    // card does not have to. Until then it says it's working.
-                    saved = saved,
-                    savedLabel = stringResource(R.string.saved_bang),
-                    busy = saving,
-                    busyLabel = if (exportProgress != null && exportProgress!! > 0) {
-                        stringResource(R.string.save)
-                    } else {
-                        stringResource(R.string.lyrics_share_saving)
-                    },
-                    progress = if (saving) exportProgress else null,
-                    onClick = {
-                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-                        send(true)
-                    },
-                )
-                ShareAction(
-                    label = stringResource(R.string.share),
-                    icon = Icons.Rounded.IosShare,
-                    accent = true,
-                    enabled = image != null && !exporting && !saving,
-                    modifier = Modifier.weight(1f),
-                    busy = exporting && !saving,
-                    busyLabel = if (exportProgress != null && exportProgress!! > 0) {
-                        stringResource(R.string.share)
-                    } else {
-                        stringResource(R.string.lyrics_share_saving)
-                    },
-                    progress = if (exporting && !saving) exportProgress else null,
-                    onClick = {
-                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-                        send(false)
-                    },
-                )
+                    ShareAction(
+                        label = stringResource(R.string.share),
+                        icon = Icons.Rounded.IosShare,
+                        accent = true,
+                        enabled = image != null && !exporting && !saving,
+                        modifier = Modifier.weight(1f),
+                        busy = exporting && !saving,
+                        busyLabel = if (exportProgress != null && exportProgress!! > 0) {
+                            stringResource(R.string.share)
+                        } else {
+                            stringResource(R.string.lyrics_share_saving)
+                        },
+                        progress = if (exporting && !saving) exportProgress else null,
+                        onClick = {
+                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                            send(false)
+                        },
+                    )
+                }
             }
         }
     }
 }
 
 private val logoKey = booleanPreferencesKey("verseShareLogo")
-
-private enum class ShareBackground(@param:StringRes val label: Int, val source: CanvasSource?) {
-    GRADIENT(R.string.lyrics_share_gradient, null),
-    APPLE(R.string.lyrics_share_apple_canvas, CanvasSource.APPLE_MUSIC),
-    SPOTIFY(R.string.lyrics_share_spotify_canvas, CanvasSource.SPOTIFY),
-
-    /** The player's clip when it came from Tidal or the community index: offered only then. */
-    OTHER(R.string.lyrics_share_canvas, CanvasSource.TIDAL),
-}
 
 /** Over the preview while the video is being made. */
 @Composable
@@ -532,10 +487,3 @@ private const val PREVIEW_SCREEN_SHARE = 0.3f
 
 /** A beat on the finished verse before the preview loops back to the start. */
 private const val PREVIEW_REST_MS = 1_200L
-
-/** The black over the Canvas clip in the preview: the export's 60% dim. */
-private const val CLIP_SCRIM = 0.4f
-
-/** About the blur the export draws, at the preview's size. */
-private val PREVIEW_BLUR = 10.dp
-private val PlainFill = Color.White.copy(alpha = 0.10f)

@@ -1,6 +1,14 @@
 // LyricsPickBar and selection from TeamBitChord/BitChord 7709344 (GPL-3.0). See NOTICE.
 package com.mochyy.mochymusic.ui.player.share.verse
 
+import com.mochyy.mochymusic.ui.theme.*
+import com.mochyy.mochymusic.ui.player.OpusLyricsHeader
+import com.mochyy.mochymusic.ui.player.opusTrackBackdrop
+import com.mochyy.mochymusic.ui.player.LyricsSourceFooter
+import com.mochyy.mochymusic.ui.player.lyricsSourceName
+import com.mochyy.mochymusic.ui.player.models.TrackInfo
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -152,14 +160,14 @@ private fun RowScope.PickAction(
     onClick: () -> Unit,
 ) {
     val background = if (accent) {
-        Color.White.copy(alpha = if (enabled) 1f else 0.3f)
+        OpusAccent.copy(alpha = if (enabled) 1f else 0.3f)
     } else {
         Color.White.copy(alpha = if (enabled) 0.10f else 0.05f)
     }
     // The drawer's own base colour, so the label on the solid button reads as
     // cut out of it rather than as black paint laid over white.
     val foreground = if (accent) {
-        Color(0xFF121212).copy(alpha = if (enabled) 1f else 0.4f)
+        artworkForeground(OpusAccent).copy(alpha = if (enabled) 1f else 0.4f)
     } else {
         Color.White.copy(alpha = if (enabled) 0.85f else 0.4f)
     }
@@ -192,21 +200,54 @@ private fun RowScope.PickAction(
 
 // The share menu may target a song other than the one playing.
 @Composable
-internal fun MenuVersePicker(picker: VersePicker, song: MediaMetadata, lines: List<LyricsEntry>, synced: Boolean, offset: Long) {
+internal fun OpusVerseSelection(
+    picker: VersePicker, song: MediaMetadata, lines: List<LyricsEntry>, synced: Boolean, offset: Long,
+    provider: String?, rawLyrics: String?,
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val haze = remember { HazeState() }
+    val track = remember(song) {
+        TrackInfo(song.id, song.title, song.artists.joinToString { it.name }, thumbnailUrl = song.thumbnailUrl)
+    }
+    val credit = provider?.takeUnless { it.isBlank() || it == "Unknown" ||
+        it == com.mochyy.mochymusic.lyrics.LyricsHelper.NoConnectionProvider }
+    val accent = rememberOpusAccent()
     androidx.activity.compose.BackHandler { picker.back() }
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding()) {
-        androidx.compose.foundation.lazy.LazyColumn(
-            Modifier.fillMaxSize().hazeSource(haze), contentPadding = PaddingValues(20.dp, 24.dp, 20.dp, 112.dp),
-        ) {
-            item { Text(song.title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface) }
-            items(lines.size) { i ->
-                if (lines[i].text.isNotBlank()) {
+    Box(Modifier.fillMaxSize().navigationBarsPadding()) {
+        CompositionLocalProvider(LocalArtworkForeground provides Color.White) {
+            androidx.compose.foundation.lazy.LazyColumn(
+                Modifier.fillMaxSize().hazeSource(haze).opusTrackBackdrop(song.thumbnailUrl, lyrics = true),
+                contentPadding = PaddingValues(bottom = 116.dp),
+            ) {
+                item {
+                    OpusLyricsHeader(track, picker::cancel) {}
+                    HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 12.dp), color = Color.White.copy(.2f))
+                    credit?.let {
+                        Text(stringResource(R.string.opus_lyrics_credit, lyricsSourceName(it)),
+                            color = Color.White.copy(.76f), style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(horizontal = 28.dp))
+                    }
+                    Spacer(Modifier.height(36.dp))
+                }
+                items(lines.size) { i ->
                     val shown = com.mochyy.mochymusic.ui.player.rememberShownLyric(lines[i])
-                    Text(shown.entry.text, style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (i in picker.choices) 1f else 0.55f),
-                        modifier = Modifier.fillMaxWidth().clickable { picker.toggle(context, i, shown) }.padding(vertical = 12.dp))
+                    val selected = i in picker.choices
+                    Column(Modifier.fillMaxWidth().selectable(selected) { picker.toggle(context, i, shown) }
+                        .padding(horizontal = 28.dp, vertical = 12.dp)) {
+                        Text(shown.entry.text, fontSize = 30.sp, lineHeight = 36.sp,
+                            fontWeight = FontWeight.Bold, letterSpacing = (-.75).sp,
+                            color = if (selected) accent else Color.White.copy(.66f))
+                        (shown.translation ?: shown.subLine)?.let {
+                            Text(it, style = MaterialTheme.typography.bodyMedium,
+                                color = if (selected) accent else Color.White.copy(.70f))
+                        }
+                    }
+                }
+                if (credit != null) item {
+                    CompositionLocalProvider(LocalOpusDarkTheme provides true) {
+                        LyricsSourceFooter(credit, null, Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
+                            rawLyrics = rawLyrics)
+                    }
                 }
             }
         }
