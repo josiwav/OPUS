@@ -2,6 +2,10 @@
 // See NOTICE. OPUS keeps its own source IDs and adds an opt-out for each network.
 package com.mochyy.mochymusic.playback
 
+import androidx.datastore.preferences.core.Preferences
+import com.mochyy.mochymusic.constants.MeteredCeilingKey
+import com.mochyy.mochymusic.constants.UnmeteredCeilingKey
+import com.mochyy.mochymusic.extensions.toEnum
 import com.mochyy.mochymusic.constants.AudioQuality
 import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
 import com.mochyy.mochymusic.module.jiosaavn.JioSaavnModule
@@ -30,6 +34,12 @@ internal enum class StreamCeiling {
         // BitChord defaults both network classes to LOSSLESS. No enabled source is
         // excluded, and a manually selected lower tier still wins.
         val Default = LOSSLESS
+
+        fun from(preferences: Preferences, mobile: Boolean) = ceilingFor(
+            preferences[UnmeteredCeilingKey].toEnum(Default),
+            preferences[MeteredCeilingKey].toEnum(Default),
+            mobile,
+        )
 
         fun ceilingFor(wifi: StreamCeiling, cellular: StreamCeiling, metered: Boolean?): StreamCeiling =
             if (metered == true) cellular else wifi

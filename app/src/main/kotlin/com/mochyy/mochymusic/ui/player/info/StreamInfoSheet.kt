@@ -95,7 +95,7 @@ fun StreamInfoSheet(onDismiss: () -> Unit) {
                     InfoDivider()
                     InfoSectionTitle(stringResource(R.string.pc_info_provider))
                     Spacer(Modifier.height(12.dp))
-                    ProviderRow(service, from, onForce = { showForce = true })
+                    ProviderRow(service, song.id, from, onForce = { showForce = true })
                     NerdsDivider()
                     InfoSectionTitle(stringResource(R.string.pc_info_format_about))
                     Spacer(Modifier.height(14.dp))
@@ -115,7 +115,7 @@ fun StreamInfoSheet(onDismiss: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProviderRow(service: MusicService, from: PlayingFrom?, onForce: () -> Unit) {
+private fun ProviderRow(service: MusicService, mediaId: String, from: PlayingFrom?, onForce: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         if (from == null) {
@@ -141,7 +141,8 @@ private fun ProviderRow(service: MusicService, from: PlayingFrom?, onForce: () -
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            val quality = from.quality
+            val facts by service.streamFacts.collectAsState()
+            val quality = facts[mediaId]?.describe(null)
             quality?.let {
                 Text(text = it, color = InfoMuted, fontSize = 12.sp, lineHeight = 16.sp)
             }

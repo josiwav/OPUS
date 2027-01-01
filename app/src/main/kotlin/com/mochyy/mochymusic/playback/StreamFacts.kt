@@ -12,7 +12,7 @@ import com.mochyy.mochymusic.db.entities.FormatEntity
 
 /** What a song is actually playing as, for the player's format badge. */
 data class StreamFacts(
-    /** "OPUS", "AAC", "FLAC"...: the decoder's own format once it's known, the provider's before */
+    /** "OPUS", "AAC", "FLAC"...: the input format observed by Media3, never the requested tier */
     val codec: String? = null,
     /** samples per second, as the decoder is given them */
     val sampleRate: Int? = null,
@@ -24,7 +24,7 @@ data class StreamFacts(
      * stream; without one (lossless files, modules) the sample rate stands in: "FLAC · 44.1 kHz".
      */
     fun describe(youtubeFormat: FormatEntity?): String? {
-        val kbps = youtubeFormat?.bitrate?.takeIf { it > 0 }?.let { "${(it + 500) / 1000} kbps" }
+        val kbps = youtubeFormat?.takeUnless { fromModule }?.bitrate?.takeIf { it > 0 }?.let { "${(it + 500) / 1000} kbps" }
         val rate = sampleRate?.let { String.format(java.util.Locale.US, "%.1f kHz", it / 1000f) }
         return listOfNotNull(codec, kbps ?: rate).joinToString(" · ").ifEmpty { null }
     }
@@ -34,30 +34,49 @@ data class StreamFacts(
         fun codecOf(mimeType: String?, codecs: String? = null): String? {
             val mime = mimeType?.lowercase().orEmpty()
             val codec = codecs?.lowercase().orEmpty()
-            return when {
-                mime == MimeTypes.AUDIO_OPUS || codec.startsWith("opus") -> "OPUS"
-                mime == MimeTypes.AUDIO_FLAC || codec == "flac" -> "FLAC"
-                mime == MimeTypes.AUDIO_ALAC || codec == "alac" -> "ALAC"
-                mime == MimeTypes.AUDIO_E_AC3_JOC || codec == "ec+3" -> "DOLBY ATMOS"
-                mime == MimeTypes.AUDIO_E_AC3 || codec == "ec-3" -> "E-AC-3"
-                mime == MimeTypes.AUDIO_AC3 || codec == "ac-3" -> "AC-3"
-                mime == MimeTypes.AUDIO_AC4 || codec.startsWith("ac-4") -> "AC-4"
-                // mp4a.40.5 and .29 are HE-AAC, the rest plain AAC
-                codec.startsWith("mp4a.40.5") || codec.startsWith("mp4a.40.29") -> "HE-AAC"
-                mime == MimeTypes.AUDIO_AAC || codec.startsWith("mp4a") -> "AAC"
-                mime == MimeTypes.AUDIO_VORBIS || codec == "vorbis" -> "VORBIS"
-                mime == MimeTypes.AUDIO_MPEG || codec == "mp3" -> "MP3"
-                mime == MimeTypes.AUDIO_RAW -> "PCM"
-                // YouTube's container types, when its record has no codec
-                mime == "audio/webm" -> "OPUS"
-                mime == "audio/mp4" -> "AAC"
-                else -> null
+            // A manifest/codec hint may describe a different representation. The sample
+            // MIME supplied to the decoder wins, including ordinary E-AC-3 vs JOC.
+            val he = codec == "mp4a.40.5" || codec == "mp4a.40.29"
+            return when (mime) {
+                MimeTypes.AUDIO_OPUS -> "OPUS"
+                MimeTypes.AUDIO_FLAC -> "FLAC"
+                MimeTypes.AUDIO_ALAC -> "ALAC"
+                MimeTypes.AUDIO_E_AC3_JOC -> "DOLBY ATMOS"
+                MimeTypes.AUDIO_E_AC3 -> "E-AC-3"
+                MimeTypes.AUDIO_AC3 -> "AC-3"
+                MimeTypes.AUDIO_AC4 -> "AC-4"
+                MimeTypes.AUDIO_AAC -> if (he) "HE-AAC" else "AAC"
+                MimeTypes.AUDIO_VORBIS -> "VORBIS"
+                MimeTypes.AUDIO_MPEG -> "MP3"
+                MimeTypes.AUDIO_RAW -> "PCM"
+                else -> when {
+                    codec.startsWith("opus") -> "OPUS"
+                    he -> "HE-AAC"
+                    codec.startsWith("mp4a") -> "AAC"
+                    codec == "ec-3" -> "E-AC-3"
+                    codec == "ac-3" -> "AC-3"
+                    codec.startsWith("ac-4") -> "AC-4"
+                    codec == "vorbis" -> "VORBIS"
+                    codec == "mp3" -> "MP3"
+                    mime == "audio/webm" -> "OPUS"
+                    mime == "audio/mp4" && codec.isEmpty() -> "AAC"
+                    else -> null
+                }
             }
+        }
+
+        fun input(format: Format, fromModule: Boolean): StreamFacts {
+            val codec = codecOf(format.sampleMimeType, format.codecs)
+            val rate = format.sampleRate.takeIf { it > 0 }
+            return StreamFacts(codec, rate, fromModule)
         }
 
         /** from YouTube's record of the format it handed over */
         fun of(format: FormatEntity): StreamFacts = StreamFacts(
-            codec = codecOf(format.mimeType, format.codecs),
+            // A saved download row can describe an older stream of this song.
+            codec = codecOf(format.mimeType, format.codecs)?.takeUnless {
+                it == "FLAC" || it == "ALAC" || it == "PCM" || it == "DOLBY ATMOS"
+            },
             sampleRate = format.sampleRate?.takeIf { it > 0 },
         )
 

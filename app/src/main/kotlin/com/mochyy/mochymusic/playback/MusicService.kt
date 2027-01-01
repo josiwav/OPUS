@@ -110,8 +110,6 @@ import com.mochyy.mochymusic.widget.studio.WidgetHub
 import com.mochyy.mochymusic.constants.AudioNormalizationKey
 import com.mochyy.mochymusic.constants.AudioOffload
 import com.mochyy.mochymusic.constants.AudioQualityKey
-import com.mochyy.mochymusic.constants.UnmeteredCeilingKey
-import com.mochyy.mochymusic.constants.MeteredCeilingKey
 import com.mochyy.mochymusic.constants.AutoDownloadOnLikeKey
 import com.mochyy.mochymusic.constants.AutoLoadMoreKey
 import com.mochyy.mochymusic.constants.AutoSkipNextOnErrorKey
@@ -460,11 +458,7 @@ class MusicService :
 
     private lateinit var audioQuality: com.mochyy.mochymusic.constants.AudioQuality
     private fun streamCeiling(metered: Boolean = connectivityManager.mobileTransport()) =
-        StreamCeiling.ceilingFor(
-            dataStore.get(UnmeteredCeilingKey).toEnum(StreamCeiling.Default),
-            dataStore.get(MeteredCeilingKey).toEnum(StreamCeiling.Default),
-            metered,
-        )
+        StreamCeiling.from(com.mochyy.mochymusic.utils.PreferencesCache.current(dataStore), metered)
 
     private fun nextStreamQuality(): com.mochyy.mochymusic.constants.AudioQuality {
         val metered = connectivityManager.isActiveNetworkMetered
@@ -1755,7 +1749,7 @@ class MusicService :
         val silenceProcessor = SilenceDetectorAudioProcessor { handleLongSilenceDetected() }
         val crossmixProcessor = CrossmixTransitionAudioProcessor()
         val spectrum = com.mochyy.mochymusic.playback.audio.AudioSpectrum()
-        val inspector = StreamInspector()
+        val inspector = StreamInspector(::recordDecodedFormat)
 
         val hapticVibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val vibratorManager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
@@ -1860,7 +1854,6 @@ class MusicService :
                 if (player !== this@MusicService.player) updateTrackLevel(player)
                 val mediaId = player.currentMediaItem?.mediaId
                 val format = StreamFacts.selectedAudio(tracks)
-                if (mediaId != null && format != null) recordDecodedFormat(mediaId, format)
                 // audio that no decoder on this phone takes isn't an error to the player: the song
                 // "plays" on in silence. Only the main player's song: a Crossmix's next one waits
                 if (mediaId != null && player === this@MusicService.player &&
@@ -6017,23 +6010,11 @@ class MusicService :
         playerEqProcessors.remove(player)?.let { equalizerService.removeAudioProcessor(it) }
     }
 
-    /**
-     * The decoder's format for [mediaId]. A module's own codec name stands (it knows its encode
-     * better than the container says: HE-AAC reads as plain AAC there); otherwise the decoder's
-     * format is the whole story, YouTube's record filling in what it leaves out.
-     */
+    /** Input of the actual renderer, including changes within adaptive streams. */
     private fun recordDecodedFormat(mediaId: String, format: androidx.media3.common.Format) {
-        val codec = StreamFacts.codecOf(format.sampleMimeType, format.codecs)
-        val sampleRate = format.sampleRate.takeIf { it > 0 }
         streamFacts.update { all ->
             val old = all[mediaId]
-            val merged = if (old?.fromModule == true) {
-                old.copy(codec = old.codec ?: codec, sampleRate = sampleRate ?: old.sampleRate)
-            } else StreamFacts(codec = codec, sampleRate = sampleRate)
-            // HE-AAC's container can give its core's rate; the decoder plays it at twice that
-            val facts = if (merged.codec == "HE-AAC" && (merged.sampleRate ?: 0) in 1..24_000) {
-                merged.copy(sampleRate = merged.sampleRate!! * 2)
-            } else merged
+            val facts = StreamFacts.input(format, fromModule = old?.fromModule == true)
             if (facts == old) all else all + (mediaId to facts)
         }
     }
@@ -6131,7 +6112,7 @@ class MusicService :
         val first = sourceModules.order.value.firstOrNull { it !in skip && sourceModules.isUsable(it) }
         if (first == com.mochyy.mochymusic.modules.SourceModules.YouTubeId) return youTubeRoute(mediaId)
         val track = trackQueryOf(mediaId)
-        val route = sourceModules.route(track, skip) { id, passed ->
+        val route = sourceModules.route(track, skip, stereoOnly = audioPass.engaged) { id, passed ->
             if (!decoderNotices.containsKey(mediaId)) noteMissingDecoder(mediaId, passed.codec?.uppercase(), passed.sampleRateHz, from = id)
         }
         return when (route) {
@@ -6168,9 +6149,13 @@ class MusicService :
         resolvedSourceIds[mediaId] = module.info.id
         // the youtube path saves the song, a module has to as well or its plays never reach history
         scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
-        val cacheKey = "$ModuleCacheKeyPrefix${module.info.id}|$mediaId"
+        // Do not serve cached stereo bytes for a new JOC request (or AAC for FLAC).
+        // Preserve the mediaId suffix used by eviction. Never include signed URLs.
+        val variant = listOf(stream.matched.id, stream.format, stream.codec, stream.sampleRateHz, stream.qualityLabel)
+            .joinToString("|") { android.net.Uri.encode(it.toString()) }
+        val cacheKey = "$ModuleCacheKeyPrefix${module.info.id}|$variant|$mediaId"
         moduleStreamHeaders[cacheKey] = stream.headers
-        streamFacts.update { it + (mediaId to StreamFacts(codec = stream.codec, fromModule = true)) }
+        streamFacts.update { it + (mediaId to StreamFacts(fromModule = true)) }
         notePlayingFrom(mediaId, PlayingFrom(module.info.id, module.info.name, stream.qualityLabel, stream.matched.id))
         Timber.tag("StreamFetch").i("$mediaId plays from ${module.info.name}: ${stream.matched.title} · ${stream.qualityLabel}")
         return com.mochyy.mochymusic.playback.custom.CustomStreamResult(
@@ -6211,7 +6196,7 @@ class MusicService :
 
     private suspend fun resolveWith(module: com.mochyy.mochymusic.module.SourceModule, mediaId: String): com.mochyy.mochymusic.module.SourceStream? {
         val track = trackQueryOf(mediaId) ?: return null
-        val result = module.resolve(track, sourceModules.picks(module.info.id))
+        val result = module.resolve(track, sourceModules.playbackPicks(module.info.id, module, stereoOnly = audioPass.engaged))
         return (result as? com.mochyy.mochymusic.module.ResolveResult.Found)?.stream
             ?.let(com.mochyy.mochymusic.modules.security.ModuleUrlGuard::sanitizeStream)
             ?.takeIf { com.mochyy.mochymusic.modules.DeviceDecoders.canPlay(it) }

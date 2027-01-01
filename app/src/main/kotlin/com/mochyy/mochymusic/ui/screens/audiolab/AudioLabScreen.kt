@@ -78,8 +78,6 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.AudioQuality
 import com.mochyy.mochymusic.constants.AudioQualityKey
-import com.mochyy.mochymusic.constants.MeteredCeilingKey
-import com.mochyy.mochymusic.constants.UnmeteredCeilingKey
 import com.mochyy.mochymusic.playback.StreamCeiling
 import com.mochyy.mochymusic.utils.rememberDataSaverActive
 import com.mochyy.mochymusic.utils.rememberMeteredConnection
@@ -104,9 +102,7 @@ private val Sketch: Color
 @Composable
 internal fun QualitySettings(viewModel: AudioLabViewModel = hiltViewModel()) {
     val spatial by viewModel.spatial.collectAsState()
-    val (wifi, setWifi) = rememberEnumPreference(UnmeteredCeilingKey, StreamCeiling.Default)
-    val (cell, setCell) = rememberEnumPreference(MeteredCeilingKey, StreamCeiling.Default)
-    val ceiling = StreamCeiling.ceilingFor(wifi, cell, rememberMobileTransport())
+    val ceiling = activeStreamCeiling()
     val order by viewModel.sources.order.collectAsState()
     val modules by viewModel.sources.entries.collectAsState()
     val youTubeOn by viewModel.sources.youTubeEnabled.collectAsState()
@@ -118,12 +114,10 @@ internal fun QualitySettings(viewModel: AudioLabViewModel = hiltViewModel()) {
     }
     val first = available.firstOrNull(ceiling::permits)
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        CeilingPicker(R.string.stream_wifi, wifi, setWifi, available, compact = true)
-        SettingsCategoryDivider()
-        CeilingPicker(R.string.stream_mobile, cell, setCell, available, compact = true)
+        NetworkQualityRows(available, compact = true)
         SettingsCategoryDivider()
         Column(Modifier.padding(horizontal = 12.dp)) {
-            LabToggleRow(title = stringResource(R.string.fx_atmos_title), subtitle = stringResource(R.string.opus_surround_note),
+            LabToggleRow(title = stringResource(R.string.lab_effect_surround), subtitle = stringResource(R.string.opus_surround_note),
                 checked = spatial.surround, onCheckedChange = { on -> viewModel.updateSpatial { it.copy(surround = on) } })
             Text(stringResource(if (first == null) R.string.ceiling_empty else R.string.opus_limit_note),
                 color = LabColors.Secondary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(6.dp))
@@ -135,7 +129,11 @@ internal fun QualitySettings(viewModel: AudioLabViewModel = hiltViewModel()) {
                     androidx.compose.runtime.key(entry.id, choice.id) {
                         Text(entry.module.info.name + " · " + choice.label, color = OpusForeground,
                             fontSize = 14.sp, modifier = Modifier.padding(start = 6.dp, top = 10.dp, bottom = 6.dp))
-                        LabChips(
+                        if (choice.id == "mix") {
+                            AtmosChoice(entry.picks[choice.id], enabled = true) {
+                                viewModel.sources.setPick(entry.id, choice.id, it)
+                            }
+                        } else LabChips(
                             chips = choice.options.map { LabChip(it.id, it.label) },
                             selectedKey = entry.picks[choice.id]?.takeIf { p -> choice.options.any { it.id == p } }
                                 ?: choice.options.first().id,
@@ -163,9 +161,7 @@ fun AudioLabScreen(
     val volume by viewModel.volume.collectAsState()
     val (selectedQuality) = rememberEnumPreference(AudioQualityKey, defaultValue = AudioQuality.AUTO)
     val metered = rememberMeteredConnection()
-    val (wifi) = rememberEnumPreference(UnmeteredCeilingKey, StreamCeiling.Default)
-    val (cell) = rememberEnumPreference(MeteredCeilingKey, StreamCeiling.Default)
-    val ceiling = StreamCeiling.ceilingFor(wifi, cell, rememberMobileTransport())
+    val ceiling = activeStreamCeiling()
     val quality = ceiling.youtube(selectedQuality, metered, rememberDataSaverActive())
     val order by viewModel.sources.order.collectAsState()
     val modules by viewModel.sources.entries.collectAsState()
@@ -221,11 +217,8 @@ fun AudioLabScreen(
                 val qualityCard: @Composable (Modifier) -> Unit = { modifier ->
                     SmallHubCard(
                         title = stringResource(R.string.lab_audio_quality),
-                        status = when (firstProvider) {
-                            null -> stringResource(R.string.aq_nothing_on)
-                            com.mochyy.mochymusic.modules.SourceModules.YouTubeId -> qualityName(quality, firstProvider)
-                            else -> viewModel.sources.nameOf(firstProvider)
-                        },
+                        status = if (firstProvider == null) stringResource(R.string.aq_nothing_on)
+                            else ceilingTitle(ceiling),
                         onClick = { navController.navigate("audio_quality") },
                         modifier = modifier,
                     ) { QualitySketch(quality, firstProvider) }
@@ -319,22 +312,6 @@ private fun equalizerStatus(eq: EqSettings, userPresets: Map<String, String>): S
     return (if (correction != null) "$curve · $correction" else curve).uppercase()
 }
 
-@Composable
-private fun qualityName(q: AudioQuality, firstProvider: String?): String = when (firstProvider) {
-    com.mochyy.mochymusic.module.monochrome.MonochromeModule.Id -> stringResource(R.string.lab_quality_monochrome)
-    com.mochyy.mochymusic.module.applemusic.AppleMusicModule.Id -> stringResource(R.string.lab_quality_apple_music)
-    else -> stringResource(
-        R.string.lab_quality_youtube,
-        stringResource(
-            when (q) {
-                AudioQuality.LOW -> R.string.lab_quality_low
-                AudioQuality.MEDIUM -> R.string.lab_quality_medium
-                AudioQuality.HIGH -> R.string.lab_quality_high
-                else -> R.string.lab_quality_auto
-            },
-        ),
-    )
-}
 
 /** the equalizer's and effects' card, a green dot and the state in small type with the name under it */
 @Composable
