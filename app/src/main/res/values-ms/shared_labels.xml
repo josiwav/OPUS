@@ -275,4 +275,5 @@
         <item quantity="other">%d lagu</item>
     </plurals>
     <string name="your_library">Pustaka anda</string>
+    <string name="remove_download_playlist_confirm">Buang semua lagu dalam senarai main “%s” daripada lagu yang dimuat turun?</string>
 </resources>

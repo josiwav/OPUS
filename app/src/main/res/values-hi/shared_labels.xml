@@ -306,4 +306,8 @@
         <item quantity="other">%d गाने</item>
     </plurals>
     <string name="your_library">लाइब्रेरी</string>
+    <string name="play_next_desc">कतार की शुरुआत में जोड़ें</string>
+    <string name="add_to_queue_desc">कतार के अंत में जोड़ें</string>
+    <string name="integrations">इंटीग्रेशन</string>
+    <string name="already_in_playlist">प्लेलिस्ट में पहले से है</string>
 </resources>

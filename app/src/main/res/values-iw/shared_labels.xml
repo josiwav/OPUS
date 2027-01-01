@@ -333,4 +333,8 @@
         <item quantity="other">%d שירים</item>
     </plurals>
     <string name="your_library">הספרייה שלך</string>
+    <string name="play_next_desc">הוספה לראש התור</string>
+    <string name="add_to_queue_desc">הוספה לסוף התור</string>
+    <string name="integrations">שילובים</string>
+    <string name="already_in_playlist">כבר בפלייליסט</string>
 </resources>

@@ -50,6 +50,7 @@ class LanguageResourcesTest {
             "home", "your_library", "opus_vintage_mode", "search", "settings", "songs", "artists", "playlists", "albums", "done", "cancel", "history",
             "action_like", "action_remove_like", "play_next", "add_to_queue", "share", "add_to_playlist",
             "settings_playback_category", "settings_customisation_category", "settings_audio_lab_category",
+            "integrations", "remove_download_playlist_confirm", "add_to_queue_desc", "play_next_desc",
             "settings_now_playing", "settings_app_behaviour", "settings_clear_search", "signal_unknown",
             "widget_np_next", "widget_np_previous", "filter_all", "profile_period_total", "n_song", "tv_song_count",
         ) + children(File(resDir, "values/widget_gallery.xml")).map { it.getAttribute("name") }

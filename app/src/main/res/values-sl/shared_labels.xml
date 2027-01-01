@@ -293,4 +293,5 @@
         <item quantity="two">%d skladbi</item>
     </plurals>
     <string name="your_library">Vaša knjižnica</string>
+    <string name="remove_download_playlist_confirm">Ali želite iz prenesenih skladb odstraniti vse skladbe s seznama predvajanja »%s«?</string>
 </resources>

@@ -339,4 +339,8 @@
         <item quantity="other">%d টা গান</item>
     </plurals>
     <string name="your_library">লাইব্রেরি</string>
+    <string name="play_next_desc">সারির শুরুতে যোগ করুন</string>
+    <string name="add_to_queue_desc">সারির শেষে যোগ করুন</string>
+    <string name="integrations">ইন্টিগ্রেশন</string>
+    <string name="already_in_playlist">আগেই প্লেলিস্টে আছে</string>
 </resources>

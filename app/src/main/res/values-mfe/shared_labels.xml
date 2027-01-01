@@ -274,4 +274,5 @@
         <item quantity="other">%d sante</item>
     </plurals>
     <string name="your_library">Ou bibliotek</string>
+    <string name="remove_download_playlist_confirm">Ou anvi tir tou sante playlist «%s» depi bann sante ki ou finn telezarze?</string>
 </resources>

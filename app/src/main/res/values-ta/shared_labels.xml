@@ -329,4 +329,8 @@
         <item quantity="other">%d பாடல்கள்</item>
     </plurals>
     <string name="your_library">நூலகம்</string>
+    <string name="play_next_desc">வரிசையின் தொடக்கத்தில் சேர்</string>
+    <string name="add_to_queue_desc">வரிசையின் முடிவில் சேர்</string>
+    <string name="integrations">ஒருங்கிணைப்புகள்</string>
+    <string name="already_in_playlist">ஏற்கெனவே பிளேலிஸ்ட்டில் உள்ளது</string>
 </resources>

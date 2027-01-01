@@ -341,4 +341,5 @@
         <item quantity="other">%d 首歌曲</item>
     </plurals>
     <string name="your_library">資料庫</string>
+    <string name="add_to_queue_desc">加到播放佇列結尾</string>
 </resources>

@@ -329,4 +329,6 @@
         <item quantity="other">%d lugu</item>
     </plurals>
     <string name="your_library">Muusikakogu</string>
+    <string name="play_next_desc">Lisa järjekorra algusesse</string>
+    <string name="add_to_queue_desc">Lisa järjekorra lõppu</string>
 </resources>

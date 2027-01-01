@@ -325,4 +325,6 @@
         <item quantity="other">%d pjesama</item>
     </plurals>
     <string name="your_library">Vaša biblioteka</string>
+    <string name="play_next_desc">Dodaj na početak reda</string>
+    <string name="add_to_queue_desc">Dodaj na kraj reda</string>
 </resources>

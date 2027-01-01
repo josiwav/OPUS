@@ -311,4 +311,5 @@
         <item quantity="other">%d เพลง</item>
     </plurals>
     <string name="your_library">คลังของคุณ</string>
+    <string name="remove_download_playlist_confirm">ต้องการนำเพลงทั้งหมดในเพลย์ลิสต์ “%s” ออกจากเพลงที่ดาวน์โหลดไว้ไหม</string>
 </resources>

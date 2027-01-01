@@ -281,4 +281,6 @@
         <item quantity="other">%dটা গীত</item>
     </plurals>
     <string name="your_library">সংগ্ৰহালয়</string>
+    <string name="already_in_playlist">ইতিমধ্যে প্লেলিষ্টত আছে</string>
+    <string name="remove_download_playlist_confirm">ডাউনলোড কৰা গীতৰ পৰা «%s» প্লেলিষ্টৰ সকলো গীত আঁতৰাব বিচাৰেনে?</string>
 </resources>

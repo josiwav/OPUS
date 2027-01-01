@@ -328,4 +328,8 @@
         <item quantity="other">%d പാട്ടുകൾ</item>
     </plurals>
     <string name="your_library">ലൈബ്രറി</string>
+    <string name="play_next_desc">ക്യൂവിന്റെ തുടക്കത്തിൽ ചേർക്കുക</string>
+    <string name="add_to_queue_desc">ക്യൂവിന്റെ അവസാനം ചേർക്കുക</string>
+    <string name="integrations">സംയോജനങ്ങൾ</string>
+    <string name="already_in_playlist">പ്ലേലിസ്റ്റിൽ ഇതിനകം ഉണ്ട്</string>
 </resources>

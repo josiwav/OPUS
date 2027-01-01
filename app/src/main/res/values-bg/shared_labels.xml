@@ -338,4 +338,6 @@
         <item quantity="other">%d песни</item>
     </plurals>
     <string name="your_library">Вашата библиотека</string>
+    <string name="play_next_desc">Добавяне в началото на опашката</string>
+    <string name="add_to_queue_desc">Добавяне в края на опашката</string>
 </resources>

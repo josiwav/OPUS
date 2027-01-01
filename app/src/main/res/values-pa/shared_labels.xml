@@ -332,4 +332,9 @@
         <item quantity="other">%d ਗੀਤ</item>
     </plurals>
     <string name="your_library">ਲਾਇਬ੍ਰੇਰੀ</string>
+    <string name="play_next_desc">ਕਤਾਰ ਦੇ ਸ਼ੁਰੂ ਵਿੱਚ ਜੋੜੋ</string>
+    <string name="add_to_queue_desc">ਕਤਾਰ ਦੇ ਅੰਤ ਵਿੱਚ ਜੋੜੋ</string>
+    <string name="integrations">ਏਕੀਕਰਨ</string>
+    <string name="already_in_playlist">ਪਹਿਲਾਂ ਹੀ ਪਲੇਲਿਸਟ ਵਿੱਚ ਹੈ</string>
+    <string name="remove_download_playlist_confirm">ਕੀ ਤੁਸੀਂ ਪਲੇਲਿਸਟ “%s” ਦੇ ਸਾਰੇ ਗੀਤ ਡਾਊਨਲੋਡ ਕੀਤੇ ਗੀਤਾਂ ਵਿੱਚੋਂ ਹਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?</string>
 </resources>

@@ -330,4 +330,7 @@
         <item quantity="other">%d ترانه‌ها</item>
     </plurals>
     <string name="your_library">کتابخانهٔ شما</string>
+    <string name="play_next_desc">افزودن به ابتدای صف پخش</string>
+    <string name="add_to_queue_desc">افزودن به انتهای صف پخش</string>
+    <string name="integrations">یکپارچه‌سازی‌ها</string>
 </resources>

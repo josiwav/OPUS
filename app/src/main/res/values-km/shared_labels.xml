@@ -273,4 +273,6 @@
         <item quantity="other">%d ចម្រៀង</item>
     </plurals>
     <string name="your_library">បណ្ណាល័យរបស់អ្នក</string>
+    <string name="already_in_playlist">មានក្នុងបញ្ជីចាក់រួចហើយ</string>
+    <string name="remove_download_playlist_confirm">តើអ្នកចង់លុបចម្រៀងទាំងអស់នៃបញ្ជីចាក់ «%s» ចេញពីចម្រៀងដែលបានទាញយកមែនទេ?</string>
 </resources>

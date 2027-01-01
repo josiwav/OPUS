@@ -268,4 +268,5 @@
         <item quantity="other">%d mahnı</item>
     </plurals>
     <string name="your_library">Kitabxana</string>
+    <string name="remove_download_playlist_confirm">Endirilmiş mahnılardan «%s» pleylistinin bütün mahnıları silinsin?</string>
 </resources>

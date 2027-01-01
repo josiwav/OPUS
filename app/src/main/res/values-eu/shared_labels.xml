@@ -275,4 +275,5 @@
         <item quantity="other">%d abesti</item>
     </plurals>
     <string name="your_library">Liburutegia</string>
+    <string name="remove_download_playlist_confirm">«%s» erreprodukzio-zerrendako abesti guztiak kendu nahi dituzu deskargatutako abestietatik?</string>
 </resources>

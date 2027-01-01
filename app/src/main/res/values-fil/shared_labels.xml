@@ -272,4 +272,5 @@
         <item quantity="other">%d kanta</item>
     </plurals>
     <string name="your_library">Aklatan</string>
+    <string name="remove_download_playlist_confirm">Alisin ang lahat ng kanta ng playlist na “%s” sa mga na-download na kanta?</string>
 </resources>

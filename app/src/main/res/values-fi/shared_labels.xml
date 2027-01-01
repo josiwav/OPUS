@@ -332,4 +332,8 @@
         <item quantity="other">%d kappaletta</item>
     </plurals>
     <string name="your_library">Kirjasto</string>
+    <string name="play_next_desc">Lisää jonon alkuun</string>
+    <string name="add_to_queue_desc">Lisää jonon loppuun</string>
+    <string name="integrations">Integraatiot</string>
+    <string name="already_in_playlist">Jo soittolistalla</string>
 </resources>

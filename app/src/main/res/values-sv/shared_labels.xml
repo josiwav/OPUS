@@ -281,4 +281,5 @@
         <item quantity="other">%d låtar</item>
     </plurals>
     <string name="your_library">Bibliotek</string>
+    <string name="remove_download_playlist_confirm">Vill du ta bort alla låtar i spellistan ”%s” från hämtade låtar?</string>
 </resources>

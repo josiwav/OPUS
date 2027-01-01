@@ -322,4 +322,7 @@
         <item quantity="other">%dపాటలు</item>
     </plurals>
     <string name="your_library">లైబ్రరీ</string>
+    <string name="play_next_desc">వరుస ప్రారంభంలో జోడించండి</string>
+    <string name="add_to_queue_desc">వరుస చివర జోడించండి</string>
+    <string name="integrations">అనుసంధానాలు</string>
 </resources>

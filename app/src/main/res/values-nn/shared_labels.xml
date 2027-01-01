@@ -290,4 +290,5 @@
         <item quantity="other">%d songar</item>
     </plurals>
     <string name="your_library">Bibliotek</string>
+    <string name="remove_download_playlist_confirm">Vil du fjerne alle songane i spelelista «%s» frå dei nedlasta songane?</string>
 </resources>

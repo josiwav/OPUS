@@ -295,4 +295,5 @@
         <item quantity="many">%d dainos</item>
     </plurals>
     <string name="your_library">Biblioteka</string>
+    <string name="remove_download_playlist_confirm">Pašalinti visas grojaraščio „%s“ dainas iš atsisiųstų dainų?</string>
 </resources>
