@@ -324,7 +324,7 @@
         <item quantity="many">%d композицій</item>
         <item quantity="other">%d композицій</item>
     </plurals>
-    <string name="your_library">Ваша медіатека</string>
+    <string name="your_library">Медіатека</string>
     <string name="crossfade">Плавний перехід</string>
     <string name="xmix_effect_echo">Відлуння</string>
     <string name="xmix_effect_reverb">Реверберація</string>

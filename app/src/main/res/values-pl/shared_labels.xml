@@ -311,7 +311,7 @@
         <item quantity="many">%d utworów</item>
         <item quantity="other">%d utworów</item>
     </plurals>
-    <string name="your_library">Twoja biblioteka</string>
+    <string name="your_library">Biblioteka</string>
     <string name="crossfade">Przenikanie</string>
     <string name="xmix_effect_echo">Echo</string>
     <string name="xmix_effect_reverb">Pogłos</string>

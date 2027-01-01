@@ -335,7 +335,7 @@
         <item quantity="many">%d músicas</item>
         <item quantity="other">%d músicas</item>
     </plurals>
-    <string name="your_library">A sua biblioteca</string>
+    <string name="your_library">Biblioteca</string>
     <string name="xmix_effect_echo">Eco</string>
     <string name="xmix_effect_reverb">Reverberação</string>
     <string name="xmix_effect_tape_stop">Paragem da fita</string>

@@ -324,7 +324,7 @@
         <item quantity="many">%d песен</item>
         <item quantity="other">%d песен</item>
     </plurals>
-    <string name="your_library">Ваша бібліятэка</string>
+    <string name="your_library">Бібліятэка</string>
     <string name="play_next_desc">Дадаць у пачатак чаргі</string>
     <string name="add_to_queue_desc">Дадаць у канец чаргі</string>
     <string name="integrations">Інтэграцыі</string>

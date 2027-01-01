@@ -341,7 +341,7 @@
         <item quantity="many">%d композиций</item>
         <item quantity="other">%d композиций</item>
     </plurals>
-    <string name="your_library">Ваша медиатека</string>
+    <string name="your_library">Медиатека</string>
     <string name="xmix_effect_echo">Эхо</string>
     <string name="xmix_effect_reverb">Реверберация</string>
     <string name="xmix_effect_tape_stop">Остановка ленты</string>

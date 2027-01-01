@@ -320,7 +320,7 @@
         <item quantity="one">%d titre</item>
         <item quantity="other">%d titres</item>
     </plurals>
-    <string name="your_library">Votre bibliothèque</string>
+    <string name="your_library">Bibliothèque</string>
     <string name="xmix_effect_echo">Écho</string>
     <string name="xmix_effect_reverb">Réverbération</string>
     <string name="xmix_effect_tape_stop">Arrêt de bande</string>

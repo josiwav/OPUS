@@ -332,7 +332,7 @@
         <item quantity="many">%d de cançons</item>
         <item quantity="other">%d cançons</item>
     </plurals>
-    <string name="your_library">La teva biblioteca</string>
+    <string name="your_library">Biblioteca</string>
     <string name="xmix_effect_echo">Eco</string>
     <string name="xmix_effect_reverb">Reverberació</string>
     <string name="xmix_effect_tape_stop">Aturada de cinta</string>
