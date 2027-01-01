@@ -128,8 +128,8 @@
     <string name="onb_last_one_subtitle">Onemogućite sve što vam se ne sviđa</string>
     <string name="onb_auto_crossfade_title">Auto Crossfade</string>
     <string name="onb_auto_crossfade_desc">Automatski prelazi, analizira visinu, tempo i više za odabir savršenog trenutka</string>
-    <string name="onb_ai_filter_title">AI umjetnički filter</string>
-    <string name="onb_ai_filter_desc">Isključivanjem ove opcije možda ćete dobiti preporuke za AI slop</string>
+    <string name="onb_ai_filter_title">Filtar izvođača stvorenih umjetnom inteligencijom</string>
+    <string name="onb_ai_filter_desc">Isključivanjem ove opcije u preporukama se može pojaviti glazba stvorena umjetnom inteligencijom.</string>
     <string name="onb_continue_button">Nastavi</string>
     <string name="onb_before_title">Prije toga...</string>
     <string name="onb_new_title">Ja sam novi u OPUS</string>

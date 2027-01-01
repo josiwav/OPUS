@@ -128,8 +128,8 @@
     <string name="onb_last_one_subtitle">Disabilita tutto ciò che non ti piace</string>
     <string name="onb_auto_crossfade_title">Dissolvenza incrociata automatica</string>
     <string name="onb_auto_crossfade_desc">Dissolvenze incrociate automatiche, analizzando l\'intonazione, il tempo e altro per scegliere il momento perfetto</string>
-    <string name="onb_ai_filter_title">Filtro artista AI</string>
-    <string name="onb_ai_filter_desc">La disattivazione di questa opzione potrebbe fornire consigli sullo slop dell\'IA</string>
+    <string name="onb_ai_filter_title">Filtro per artisti generati con IA</string>
+    <string name="onb_ai_filter_desc">Se disattivi il filtro, potresti ricevere consigli di musica generata con intelligenza artificiale.</string>
     <string name="onb_continue_button">Continua</string>
     <string name="onb_before_title">Prima di ciò...</string>
     <string name="onb_new_title">Sono nuovo in OPUS</string>

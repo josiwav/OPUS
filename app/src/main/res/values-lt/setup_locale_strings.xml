@@ -17,7 +17,7 @@
     <string name="onb_go_back">po velnių, grįžk atgal</string>
     <string name="onb_yes">Taip!</string>
     <string name="onb_skip">Praleisti</string>
-    <string name="onb_stop">Stop</string>
+    <string name="onb_stop">Stabdyti</string>
     <string name="onb_selected">Pasirinkta</string>
     <string name="onb_welcome_title">Sveiki atvykę į\nOpus!</string>
     <string name="onb_welcome_subtitle">Būdas klausytis ir turėti savo\nmuzika, kitaip.</string>
@@ -127,8 +127,8 @@
     <string name="onb_last_one_subtitle">Išjunkite viską, kas jums nepatinka</string>
     <string name="onb_auto_crossfade_title">Auto Crossfade</string>
     <string name="onb_auto_crossfade_desc">Automatiškai persišviečia, analizuoja aukštį, tempą ir dar daugiau, kad pasirinktų tobulą akimirką</string>
-    <string name="onb_ai_filter_title">AI Artist filtras</string>
-    <string name="onb_ai_filter_desc">Tai išjungus gali būti pateikta DI rekomendacijų</string>
+    <string name="onb_ai_filter_title">DI sukurtų atlikėjų filtras</string>
+    <string name="onb_ai_filter_desc">Išjungus šią parinktį gali būti rekomenduojama dirbtinio intelekto sukurta muzika.</string>
     <string name="onb_continue_button">Tęsti</string>
     <string name="onb_before_title">Prieš tai…</string>
     <string name="onb_new_title">Aš naujokas OPUS</string>

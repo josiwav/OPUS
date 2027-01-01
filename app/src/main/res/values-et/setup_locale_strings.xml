@@ -27,7 +27,7 @@
     <string name="onb_import_mode_subtitle">mida sa tahad?</string>
     <string name="onb_import_previous_title">Varasemate andmete importimine</string>
     <string name="onb_import_previous_desc">.zip, mille eksportisite oma vanast rakendusest koos teie teegi, ajaloo, allalaadimiste ja seadetega</string>
-    <string name="onb_import">Import</string>
+    <string name="onb_import">Impordi</string>
     <string name="onb_import_desc">importige muusikat, esitusloendeid ja albumeid toetatud pakkujatelt, nagu Apple Music, Spotify, Tidal ja YouTube Music</string>
     <string name="onb_import_backup_title">Import varukoopiast</string>
     <string name="onb_import_backup_desc">, kui teil on juhuslikult Mochy varukoopia</string>
@@ -83,7 +83,7 @@
     <string name="onb_what_to_import">Mida importida</string>
     <string name="onb_signed_in_as">Sisse logitud kui %1$s</string>
     <string name="onb_choose_what_to_import">Valige, mida importida</string>
-    <string name="onb_import_count">Import %1$d</string>
+    <string name="onb_import_count">Impordi %1$d</string>
     <string name="onb_reading_progress">%1$s (%2$d ja %3$d)</string>
     <string name="onb_select_none">Valige mitte ühtegi</string>
     <string name="onb_select_all">Valige kõik</string>
@@ -124,10 +124,10 @@
     <string name="onb_blur_low_memory">%1$s · vähese mäluga seade</string>
     <string name="onb_last_one">Viimane</string>
     <string name="onb_last_one_subtitle">Keelake kõik, mis teile ei meeldi</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Automaatne ristüleminek</string>
     <string name="onb_auto_crossfade_desc">Häirib automaatselt, analüüsides helikõrgust, tempot ja muud, et valida ideaalne hetk</string>
-    <string name="onb_ai_filter_title">AI Artist filter</string>
-    <string name="onb_ai_filter_desc">Selle väljalülitamine võib anda teile tehisintellekti ebapiisava soovituse</string>
+    <string name="onb_ai_filter_title">Tehisintellektiga loodud esitajate filter</string>
+    <string name="onb_ai_filter_desc">Kui lülitad selle välja, võid saada tehisintellektiga loodud muusika soovitusi.</string>
     <string name="onb_continue_button">Jätka</string>
     <string name="onb_before_title">Enne seda…</string>
     <string name="onb_new_title">Olen OPUS uus kasutaja</string>

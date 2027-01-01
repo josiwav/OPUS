@@ -27,7 +27,7 @@
     <string name="onb_import_mode_subtitle">Was möchten Sie?</string>
     <string name="onb_import_previous_title">Vorherige Daten importieren</string>
     <string name="onb_import_previous_desc">die ZIP-Datei, die Sie aus Ihrer alten App exportiert haben, mit Ihrer Bibliothek, Ihrem Verlauf, Ihren Downloads und Ihren Einstellungen</string>
-    <string name="onb_import">Import</string>
+    <string name="onb_import">Importieren</string>
     <string name="onb_import_desc">importiert Musik, Wiedergabelisten und Alben von unterstützten Anbietern wie Apple Music, Spotify, Tidal und YouTube Music</string>
     <string name="onb_import_backup_title">Import aus Backup</string>
     <string name="onb_import_backup_desc">, wenn Sie zufällig ein Mochy-Backup haben</string>
@@ -83,7 +83,7 @@
     <string name="onb_what_to_import">Was importiert werden soll</string>
     <string name="onb_signed_in_as">Angemeldet als %1$s</string>
     <string name="onb_choose_what_to_import">Wählen Sie aus, was importiert werden soll</string>
-    <string name="onb_import_count">Import %1$d</string>
+    <string name="onb_import_count">%1$d importieren</string>
     <string name="onb_reading_progress">%1$s (%2$d von %3$d)</string>
     <string name="onb_select_none">Wählen Sie „Keine“ aus</string>
     <string name="onb_select_all">Alles auswählen</string>
@@ -126,8 +126,8 @@
     <string name="onb_last_one_subtitle">Deaktivieren Sie alles, was Ihnen nicht gefällt</string>
     <string name="onb_auto_crossfade_title">Automatische Überblendung</string>
     <string name="onb_auto_crossfade_desc">Überblendet automatisch und analysiert Tonhöhe, Tempo und mehr, um den perfekten Moment auszuwählen</string>
-    <string name="onb_ai_filter_title">AI Artist-Filter</string>
-    <string name="onb_ai_filter_desc">Wenn Sie diese Option deaktivieren, erhalten Sie möglicherweise AI-Slop-Empfehlungen</string>
+    <string name="onb_ai_filter_title">Filter für KI-Künstler</string>
+    <string name="onb_ai_filter_desc">Wenn du diese Option ausschaltest, kann dir auch KI-generierte Musik empfohlen werden.</string>
     <string name="onb_continue_button">Weiter</string>
     <string name="onb_before_title">Davor…</string>
     <string name="onb_new_title">Ich bin neu bei OPUS</string>
@@ -160,7 +160,7 @@
     <string name="tutorial_open_pill">Tippen Sie unten auf den kleinen Player</string>
     <string name="tutorial_swipe_down">Dies ist ein Blatt. Wischen Sie zum Schließen nach unten</string>
     <string name="tutorial_sheet_done">Alles, was in OPUS nach oben gleitet, ist ein Blatt und wird auf die gleiche Weise geschlossen.</string>
-    <string name="tutorial_finish">Finish</string>
+    <string name="tutorial_finish">Fertig</string>
     <string name="tutorial_skip">Tutorial überspringen</string>
     <string name="tutorial_slide_card">Schieben Sie die untere Karte nach oben oder unten, um sie zu wechseln</string>
     <string name="tutorial_swipe_up_lyrics">Wischen Sie auf den Steuerelementen nach oben, um den Liedtext zu öffnen</string>

@@ -27,7 +27,7 @@
     <string name="onb_import_mode_subtitle">ce vrei?</string>
     <string name="onb_import_previous_title">Importați datele anterioare</string>
     <string name="onb_import_previous_desc">.zip pe care l-ați exportat din vechea aplicație, cu biblioteca, istoricul, descărcările și setările dvs.</string>
-    <string name="onb_import">Import</string>
+    <string name="onb_import">Importă</string>
     <string name="onb_import_desc">importă muzică, playlisturi și albume de la furnizori acceptați precum Apple Music, Spotify, Tidal și YouTube Music</string>
     <string name="onb_import_backup_title">Import din backup</string>
     <string name="onb_import_backup_desc">dacă, din întâmplare, aveți o copie de rezervă Mochy</string>
@@ -85,7 +85,7 @@
     <string name="onb_what_to_import">Ce să importați</string>
     <string name="onb_signed_in_as">Conectat ca %1$s</string>
     <string name="onb_choose_what_to_import">Alegeți ce să importați</string>
-    <string name="onb_import_count">Import %1$d</string>
+    <string name="onb_import_count">Importă %1$d</string>
     <string name="onb_reading_progress">%1$s (%2$d din %3$d)</string>
     <string name="onb_select_none">Selectați niciunul</string>
     <string name="onb_select_all">Selectați tot</string>
@@ -128,8 +128,8 @@
     <string name="onb_last_one_subtitle">Dezactivați orice nu vă place</string>
     <string name="onb_auto_crossfade_title">Fade încrucișată automată</string>
     <string name="onb_auto_crossfade_desc">Disfuncții încrucișate automat, analizând înălțimea, tempo-ul și multe altele pentru a alege momentul perfect</string>
-    <string name="onb_ai_filter_title">Filtru AI Artist</string>
-    <string name="onb_ai_filter_desc">Dezactivarea acestei opțiuni vă poate oferi recomandări de slop AI</string>
+    <string name="onb_ai_filter_title">Filtru pentru artiști generați de IA</string>
+    <string name="onb_ai_filter_desc">Dacă îl dezactivezi, recomandările pot include muzică generată de inteligența artificială.</string>
     <string name="onb_continue_button">Continuați</string>
     <string name="onb_before_title">Înainte de asta...</string>
     <string name="onb_new_title">Sunt nou la OPUS</string>

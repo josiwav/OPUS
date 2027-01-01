@@ -84,7 +84,7 @@
     <string name="onb_signed_in_as">Aangemeld als %1$s</string>
     <string name="onb_choose_what_to_import">Kies wat u wilt importeren</string>
     <string name="onb_import_count">Importeer %1$d</string>
-    <string name="onb_reading_progress">%1$s (%2$d of %3$d)</string>
+    <string name="onb_reading_progress">%1$s (%2$d van %3$d)</string>
     <string name="onb_select_none">Selecteer niets</string>
     <string name="onb_select_all">Alles selecteren</string>
     <string name="onb_nothing_in_account">Nog niets in dit account.</string>
@@ -126,8 +126,8 @@
     <string name="onb_last_one_subtitle">Schakel alles uit wat u niet bevalt</string>
     <string name="onb_auto_crossfade_title">Automatische crossfade</string>
     <string name="onb_auto_crossfade_desc">Crossfadet automatisch en analyseert de toonhoogte, het tempo en meer om het perfecte moment te kiezen</string>
-    <string name="onb_ai_filter_title">AI Artiestenfilter</string>
-    <string name="onb_ai_filter_desc">Als u dit uitschakelt, krijgt u mogelijk AI-slop-aanbevelingen</string>
+    <string name="onb_ai_filter_title">Filter voor AI-artiesten</string>
+    <string name="onb_ai_filter_desc">Als je dit uitschakelt, kun je ook met AI gemaakte muziek aanbevolen krijgen.</string>
     <string name="onb_continue_button">Ga verder</string>
     <string name="onb_before_title">Daarvoor…</string>
     <string name="onb_new_title">Ik ben nieuw bij OPUS</string>

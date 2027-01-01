@@ -13,7 +13,7 @@
     <string name="onb_link_reading_body">재생목록을 읽는 중…</string>
     <string name="onb_link_unknown">해당 링크는 아직 읽을 수 있는 서비스의 링크가 아닙니다.</string>
     <string name="onb_link_source_songs">%1$s · %2$s</string>
-    <string name="onb_link_by">by %1$s</string>
+    <string name="onb_link_by">제작자 %1$s</string>
     <plurals name="onb_link_import_songs">
         <item quantity="one">%d 노래 가져오기</item>
         <item quantity="other">%d 노래 가져오기</item>

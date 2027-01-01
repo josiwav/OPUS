@@ -85,7 +85,7 @@
     <string name="onb_what_to_import">Apa yang hendak diimport</string>
     <string name="onb_signed_in_as">Dilog masuk sebagai %1$s</string>
     <string name="onb_choose_what_to_import">Pilih perkara yang hendak diimport</string>
-    <string name="onb_import_count">Import %1$d</string>
+    <string name="onb_import_count">Import %1$d item</string>
     <string name="onb_reading_progress">%1$s (%2$d daripada %3$d)</string>
     <string name="onb_select_none">Pilih tiada</string>
     <string name="onb_select_all">Pilih semua</string>
@@ -112,7 +112,7 @@
     <string name="onb_card_profile_usr">PROFIL USR#%1$s</string>
     <string name="onb_card_id_of">DARI</string>
     <string name="onb_card_of_name">Kad %1$s</string>
-    <string name="onb_hello">Hello!</string>
+    <string name="onb_hello">Helo!</string>
     <string name="onb_welcome_to_mochy">selamat datang ke OPUS!</string>
     <string name="onb_all_good">Anda boleh pergi</string>
     <string name="onb_warning">Amaran</string>
@@ -126,10 +126,10 @@
     <string name="onb_blur_low_memory">%1$s · peranti memori rendah</string>
     <string name="onb_last_one">Yang terakhir</string>
     <string name="onb_last_one_subtitle">Lumpuhkan apa sahaja yang anda tidak suka</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Peralihan automatik</string>
     <string name="onb_auto_crossfade_desc">Secara automatik menyilang, menganalisis pic, tempo dan banyak lagi untuk memilih detik yang sesuai</string>
-    <string name="onb_ai_filter_title">AI Penapis artis</string>
-    <string name="onb_ai_filter_desc">Mematikan ini mungkin memberi anda pengesyoran slop AI</string>
+    <string name="onb_ai_filter_title">Penapis artis AI</string>
+    <string name="onb_ai_filter_desc">Jika dimatikan, anda mungkin menerima cadangan muzik yang dijana oleh AI.</string>
     <string name="onb_continue_button">Teruskan</string>
     <string name="onb_before_title">Sebelum itu…</string>
     <string name="onb_new_title">Saya baru mengenali OPUS</string>

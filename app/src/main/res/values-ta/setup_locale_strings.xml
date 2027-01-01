@@ -69,7 +69,7 @@
     <string name="onb_link_reading_body">பிளேலிஸ்ட்டைப் படிக்கிறது…</string>
     <string name="onb_link_unknown">அந்த இணைப்பு இதுவரை நாம் படிக்கக்கூடிய சேவையிலிருந்து இல்லை.</string>
     <string name="onb_link_source_songs">%1$s · %2$s</string>
-    <string name="onb_link_by">by %1$s</string>
+    <string name="onb_link_by">%1$s வழங்கியது</string>
     <plurals name="onb_link_import_songs">
         <item quantity="one">%d பாடலை இறக்குமதி செய்யவும்</item>
         <item quantity="other">%d பாடல்களை இறக்குமதி செய்யவும்</item>

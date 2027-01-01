@@ -63,7 +63,7 @@
     <string name="onb_link_title">Kol enn lien</string>
     <string name="onb_link_subtitle">Ninport ki playlist piblik ou albem depi Spotify, Apple Music, YouTube Music, Deezer ou SoundCloud.</string>
     <string name="onb_link_hint">Playlist ou lien albem</string>
-    <string name="onb_link_paste">Paste</string>
+    <string name="onb_link_paste">Kole</string>
     <string name="onb_link_clear">Kler</string>
     <string name="onb_link_read">Lir playlist</string>
     <string name="onb_link_reading">Lektir...</string>
@@ -128,8 +128,8 @@
     <string name="onb_last_one_subtitle">Dezaktive ninport ki zafer ki ou pa kontan</string>
     <string name="onb_auto_crossfade_title">Auto Crossfade</string>
     <string name="onb_auto_crossfade_desc">Fer bann crossfade otomatik, analiz ton, tempo ek lezot ankor pou swazir moman parfe</string>
-    <string name="onb_ai_filter_title">Filtre artis AI</string>
-    <string name="onb_ai_filter_desc">Si ou dezaktiv sa, sa kapav donn ou bann rekomandasion AI slop</string>
+    <string name="onb_ai_filter_title">Filtre artis IA</string>
+    <string name="onb_ai_filter_desc">Si ou dezaktiv sa, ou kapav gagn rekomandasion lamizik ki IA finn kree.</string>
     <string name="onb_continue_button">Kontign</string>
     <string name="onb_before_title">Avan sa...</string>
     <string name="onb_new_title">Mo nouvo dan OPUS</string>
@@ -138,7 +138,7 @@
     <string name="onb_old_desc">Konnekte dan cloud ou backup, ouswa amenn ou bann done depi enn fisie lor sa telefonn-la.</string>
     <string name="onb_welcome_back_title">Bienveni</string>
     <string name="onb_welcome_back_subtitle">Retourne par</string>
-    <string name="onb_log_in_to">Log in to</string>
+    <string name="onb_log_in_to">Konekte lor</string>
     <string name="onb_import_local_title">Inport depi lokal</string>
     <string name="onb_import_local_desc">Enn exportasion ou backup OPUS (.zip), ou enn playlist .csv</string>
     <string name="onb_cloud_in_browser">Fini konekte dan %1$s dan ou navigater, apre retourn isi.</string>

@@ -66,7 +66,7 @@
     <string name="onb_link_reading_body">正在讀取播放清單...</string>
     <string name="onb_link_unknown">该链接不是来自我们还可以读取的服务。</string>
     <string name="onb_link_source_songs">%1$s · %2$s</string>
-    <string name="onb_link_by">by %1$s</string>
+    <string name="onb_link_by">作者為 %1$s</string>
     <plurals name="onb_link_import_songs">
         <item quantity="one">進口%d歌</item>
         <item quantity="other">匯入%d歌曲</item>
@@ -124,8 +124,8 @@
     <string name="onb_last_one_subtitle">停用任何您不喜歡的內容</string>
     <string name="onb_auto_crossfade_title">自動交叉淡入淡出</string>
     <string name="onb_auto_crossfade_desc">自動交叉淡入淡出、分析音高、節奏等以選擇完美時刻</string>
-    <string name="onb_ai_filter_title">AI藝術家濾鏡</string>
-    <string name="onb_ai_filter_desc">關閉此功能可能會為您提供 AI slop 建議</string>
+    <string name="onb_ai_filter_title">AI 藝人篩選器</string>
+    <string name="onb_ai_filter_desc">關閉後，推薦內容可能包含由 AI 產生的音樂。</string>
     <string name="onb_continue_button">繼續</string>
     <string name="onb_before_title">在那之前…</string>
     <string name="onb_new_title">我是 OPUS 的新手</string>

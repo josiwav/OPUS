@@ -6,7 +6,7 @@
     <string name="account_import_select_none">Nepasirinkti nė vieno</string>
     <string name="account_import_signin_again">Prisijunkite dar kartą</string>
     <string name="account_import_signin_title">Prisijunkite prie %1$s</string>
-    <string name="account_import_stop">Stop</string>
+    <string name="account_import_stop">Stabdyti</string>
     <string name="account_import_try_again">Bandykite dar kartą</string>
     <string name="action_download">Atsisiųsti</string>
     <string name="action_like">Patinka</string>

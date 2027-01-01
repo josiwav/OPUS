@@ -15,8 +15,8 @@
     <string name="onb_close">Zatvori</string>
     <string name="onb_go_back">dovraga, ne, vrati se</string>
     <string name="onb_yes">Da!</string>
-    <string name="onb_skip">Skip</string>
-    <string name="onb_stop">Stop</string>
+    <string name="onb_skip">Preskoči</string>
+    <string name="onb_stop">Zaustavi</string>
     <string name="onb_selected">Odabrano</string>
     <string name="onb_welcome_title">Dobrodošli na\nOpus!</string>
     <string name="onb_welcome_subtitle">Način da slušate i posjedujete svoje\nmuzika, drugačije.</string>
@@ -63,7 +63,7 @@
     <string name="onb_link_title">Zalijepite vezu</string>
     <string name="onb_link_subtitle">Bilo koja javna lista za reprodukciju ili album od Spotify, Apple Music, YouTube Music, Deezer ili SoundCloud.</string>
     <string name="onb_link_hint">Plejlista ili link do albuma</string>
-    <string name="onb_link_paste">Paste</string>
+    <string name="onb_link_paste">Zalijepi</string>
     <string name="onb_link_clear">Jasno</string>
     <string name="onb_link_read">Pročitaj plejlistu</string>
     <string name="onb_link_reading">Čitanje…</string>
@@ -126,10 +126,10 @@
     <string name="onb_blur_low_memory">%1$s · uređaj sa malo memorije</string>
     <string name="onb_last_one">Posljednji</string>
     <string name="onb_last_one_subtitle">Onemogućite sve što vam se ne sviđa</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Automatski prijelaz</string>
     <string name="onb_auto_crossfade_desc">Automatski krosfadi, analizirajući visinu, tempo i još mnogo toga kako bi odabrao savršen trenutak</string>
-    <string name="onb_ai_filter_title">AI Artist filter</string>
-    <string name="onb_ai_filter_desc">Isključivanje ovog može vam dati preporuke za AI slop</string>
+    <string name="onb_ai_filter_title">Filter izvođača generiranih pomoću AI</string>
+    <string name="onb_ai_filter_desc">Ako isključite ovu opciju, preporuke mogu uključivati muziku generiranu umjetnom inteligencijom.</string>
     <string name="onb_continue_button">Nastavite</string>
     <string name="onb_before_title">Prije toga…</string>
     <string name="onb_new_title">Ja sam nov u OPUS</string>
@@ -147,7 +147,7 @@
     <string name="onb_import_music_subtitle">sa drugih platformi</string>
     <string name="onb_import_csv_title">Uvoz iz .csv</string>
     <string name="onb_import_csv_desc">Fajl liste za reprodukciju sa TuneMyMusic, Exportify ili OPUS</string>
-    <string name="tutorial_title">Tutorial</string>
+    <string name="tutorial_title">Vodič</string>
     <string name="tutorial_subtitle">Osnove korištenja OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
     <string name="tutorial_editor_label">uređivač plejera</string>
@@ -162,7 +162,7 @@
     <string name="tutorial_open_pill">Dodirnite mali igrač na dnu</string>
     <string name="tutorial_swipe_down">Ovo je list. Prevucite ga prema dolje da zatvorite</string>
     <string name="tutorial_sheet_done">Sve što klizi prema gore u OPUS je list i zatvara se na isti način.</string>
-    <string name="tutorial_finish">Finish</string>
+    <string name="tutorial_finish">Završi</string>
     <string name="tutorial_skip">Preskoči vodič</string>
     <string name="tutorial_slide_card">Povucite donju karticu nagore ili nadole da je promenite</string>
     <string name="tutorial_swipe_up_lyrics">Prevucite nagore na kontrolama da biste otvorili stihove</string>

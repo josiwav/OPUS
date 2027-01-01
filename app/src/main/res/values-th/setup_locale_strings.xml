@@ -127,8 +127,8 @@
     <string name="onb_last_one_subtitle">ปิดการใช้งานสิ่งที่คุณไม่ชอบ</string>
     <string name="onb_auto_crossfade_title">ครอสเฟดอัตโนมัติ</string>
     <string name="onb_auto_crossfade_desc">ครอสเฟดอัตโนมัติ วิเคราะห์ระดับเสียง จังหวะ และอื่นๆ เพื่อเลือกช่วงเวลาที่สมบูรณ์แบบ</string>
-    <string name="onb_ai_filter_title">ฟิลเตอร์ศิลปิน AI</string>
-    <string name="onb_ai_filter_desc">การปิดสิ่งนี้อาจให้คำแนะนำเรื่อง AI slop แก่คุณได้</string>
+    <string name="onb_ai_filter_title">ตัวกรองศิลปินที่สร้างด้วย AI</string>
+    <string name="onb_ai_filter_desc">หากปิดตัวกรองนี้ ระบบอาจแนะนำเพลงที่สร้างด้วย AI</string>
     <string name="onb_continue_button">ดำเนินการต่อ</string>
     <string name="onb_before_title">ก่อนหน้านั้น…</string>
     <string name="onb_new_title">ฉันเพิ่งเคยใช้ OPUS</string>

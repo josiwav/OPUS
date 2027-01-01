@@ -67,7 +67,7 @@
     <string name="onb_link_reading_body">പ്ലേലിസ്റ്റ് വായിക്കുന്നു...</string>
     <string name="onb_link_unknown">ആ ലിങ്ക് ഞങ്ങൾക്ക് ഇതുവരെ വായിക്കാൻ കഴിയുന്ന ഒരു സേവനത്തിൽ നിന്നുള്ളതല്ല.</string>
     <string name="onb_link_source_songs">%1$s · %2$s</string>
-    <string name="onb_link_by">by %1$s</string>
+    <string name="onb_link_by">%1$s തയ്യാറാക്കിയത്</string>
     <plurals name="onb_link_import_songs">
         <item quantity="one">%d ഗാനം ഇറക്കുമതി ചെയ്യുക</item>
         <item quantity="other">%d ഗാനങ്ങൾ ഇറക്കുമതി ചെയ്യുക</item>
@@ -83,7 +83,7 @@
     <string name="onb_signed_in_as">%1$s ആയി സൈൻ ഇൻ ചെയ്‌തു</string>
     <string name="onb_choose_what_to_import">എന്താണ് ഇറക്കുമതി ചെയ്യേണ്ടതെന്ന് തിരഞ്ഞെടുക്കുക</string>
     <string name="onb_import_count">ഇറക്കുമതി %1$d</string>
-    <string name="onb_reading_progress">%1$s (%2$d of %3$d)</string>
+    <string name="onb_reading_progress">%1$s (%3$d-ൽ %2$d)</string>
     <string name="onb_select_none">ഒന്നും തിരഞ്ഞെടുക്കരുത്</string>
     <string name="onb_select_all">എല്ലാം തിരഞ്ഞെടുക്കുക</string>
     <string name="onb_nothing_in_account">ഈ അക്കൗണ്ടിൽ ഇതുവരെ ഒന്നുമില്ല.</string>

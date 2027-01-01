@@ -126,8 +126,8 @@
     <string name="onb_last_one_subtitle">قم بتعطيل أي شيء لا يعجبك</string>
     <string name="onb_auto_crossfade_title">التلاشي التلقائي</string>
     <string name="onb_auto_crossfade_desc">يتلاشى تلقائيًا، ويحلل درجة الصوت والإيقاع والمزيد لاختيار اللحظة المثالية</string>
-    <string name="onb_ai_filter_title">مرشح الفنان AI</string>
-    <string name="onb_ai_filter_desc">قد يؤدي إيقاف تشغيل هذا إلى توفير توصيات AI slop</string>
+    <string name="onb_ai_filter_title">فلتر فناني الذكاء الاصطناعي</string>
+    <string name="onb_ai_filter_desc">قد تتضمن الاقتراحات موسيقى مولّدة بالذكاء الاصطناعي إذا أوقفت هذا الخيار.</string>
     <string name="onb_continue_button">متابعة</string>
     <string name="onb_before_title">قبل ذلك…</string>
     <string name="onb_new_title">أنا جديد على OPUS</string>

@@ -127,8 +127,8 @@
     <string name="onb_last_one_subtitle">Desgaitu gustatzen ez zaizuna</string>
     <string name="onb_auto_crossfade_title">gurutzatze automatikoa</string>
     <string name="onb_auto_crossfade_desc">Automatikoki gurutzatzen da, tonua, tempoa eta gehiago aztertuz, momentu ezin hobea aukeratzeko</string>
-    <string name="onb_ai_filter_title">AI Artistaren iragazkia</string>
-    <string name="onb_ai_filter_desc">Hau desaktibatuz gero, baliteke AI slop gomendioak ematea</string>
+    <string name="onb_ai_filter_title">AA bidez sortutako artisten iragazkia</string>
+    <string name="onb_ai_filter_desc">Desaktibatuz gero, adimen artifizialak sortutako musika jaso dezakezu gomendioetan.</string>
     <string name="onb_continue_button">Jarraitu</string>
     <string name="onb_before_title">Hori baino lehen...</string>
     <string name="onb_new_title">OPUS berria naiz</string>

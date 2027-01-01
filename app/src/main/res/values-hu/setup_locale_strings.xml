@@ -126,8 +126,8 @@
     <string name="onb_last_one_subtitle">Tiltsa le mindazt, ami nem tetszik</string>
     <string name="onb_auto_crossfade_title">Auto Crossfade</string>
     <string name="onb_auto_crossfade_desc">Automatikusan áthalványul, elemzi a hangmagasságot, a tempót és egyebeket a tökéletes pillanat kiválasztásához</string>
-    <string name="onb_ai_filter_title">AI Artist szűrő</string>
-    <string name="onb_ai_filter_desc">Ennek kikapcsolása mesterséges intelligenciára vonatkozó ajánlásokat adhat</string>
+    <string name="onb_ai_filter_title">MI-előadók szűrése</string>
+    <string name="onb_ai_filter_desc">Ha kikapcsolod, mesterséges intelligenciával készült zenét is kaphatsz az ajánlások között.</string>
     <string name="onb_continue_button">Folytatás</string>
     <string name="onb_before_title">Előtte…</string>
     <string name="onb_new_title">Új vagyok a OPUS-ben</string>

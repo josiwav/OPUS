@@ -61,7 +61,7 @@
     <string name="onb_link_reading_body">プレイリストを読み込んでいます…</string>
     <string name="onb_link_unknown">そのリンクは、まだ読み取ることができるサービスからのものではありません。</string>
     <string name="onb_link_source_songs">%1$s・%2$s</string>
-    <string name="onb_link_by">by %1$s</string>
+    <string name="onb_link_by">作成者 %1$s</string>
     <plurals name="onb_link_import_songs">
         <item quantity="one">%d の曲をインポート</item>
         <item quantity="other">%d の曲をインポート</item>

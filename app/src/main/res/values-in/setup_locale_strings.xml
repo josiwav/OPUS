@@ -119,7 +119,7 @@
     <string name="onb_auto_crossfade_title">Crossfade Otomatis</string>
     <string name="onb_auto_crossfade_desc">Secara otomatis melakukan crossfade, menganalisis nada, tempo, dan lainnya untuk memilih momen yang tepat</string>
     <string name="onb_ai_filter_title">Filter artis AI</string>
-    <string name="onb_ai_filter_desc">Mematikan ini mungkin memberi Anda rekomendasi AI slop</string>
+    <string name="onb_ai_filter_desc">Jika dinonaktifkan, rekomendasi dapat mencakup musik buatan AI.</string>
     <string name="onb_continue_button">Lanjutkan</string>
     <string name="onb_before_title">Sebelumnya…</string>
     <string name="onb_new_title">Saya baru mengenal OPUS</string>
