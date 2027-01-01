@@ -23,17 +23,12 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ui.theme.LocalArtworkForeground
 
 internal class CollectionSleeve(
     val surface: Color,
-    val viewportHeight: Int,
-    val bottomInset: Dp,
     val compactDetail: Boolean,
-    val sectionInset: Dp,
     val artHeight: MutableIntState,
     val labels: MutableIntState,
     val art: @Composable () -> Unit,
@@ -108,7 +103,7 @@ internal fun Modifier.daylightSleeve(sleeve: CollectionSleeve, url: String?, fal
     val context = LocalContext.current
     val samples by produceState(emptyList<Color>(), url) {
         value = emptyList()
-        if (url != null) value = extractLikedArtworkColors(context, url, spatial = true)
+        value = if (url == null) emptyList() else extractLikedArtworkColors(context, url, collection = true)
     }
     @Composable fun tone(index: Int, lit: Boolean): androidx.compose.runtime.State<Color> {
         val sample = samples.getOrNull(index) ?: samples.firstOrNull() ?: fallback
@@ -153,7 +148,8 @@ internal fun Modifier.daylightSleeve(sleeve: CollectionSleeve, url: String?, fal
 internal fun Modifier.followSleeve(sleeve: CollectionSleeve, list: LazyListState, dark: Boolean) =
     layout { measurable, constraints ->
         // A short viewport can end before the color tail. Draw beyond it as it scrolls in.
-        val height = maxOf(constraints.maxHeight, constraints.maxWidth * 2)
+        val height = maxOf(constraints.maxHeight, constraints.maxWidth * 2,
+            sleeve.artHeight.intValue + sleeve.labels.intValue + maxOf(260.dp.roundToPx(), constraints.maxWidth))
         val field = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
         layout(constraints.maxWidth, constraints.maxHeight) { field.place(0, 0) }
     }.drawWithCache {
@@ -188,9 +184,7 @@ internal fun Modifier.followSleeve(sleeve: CollectionSleeve, list: LazyListState
 internal fun SleeveHeader(sleeve: CollectionSleeve, modifier: Modifier, body: @Composable () -> Unit) {
     val ink = Color.White
     Box(modifier.fillMaxWidth()) {
-        if (sleeve.compactDetail) {
-            DetailCover(sleeve, ink, body)
-        } else Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth()) {
             Box(Modifier.onSizeChanged { sleeve.artHeight.intValue = it.height }) { sleeve.art() }
             CompositionLocalProvider(
                 LocalArtworkForeground provides ink,
@@ -201,43 +195,11 @@ internal fun SleeveHeader(sleeve: CollectionSleeve, modifier: Modifier, body: @C
     }
 }
 
-// The approved layouts place the title about three quarters of a cover width down.
-// Shrink the image first if the actual body and the player leave less room.
-internal fun detailCoverHeight(width: Int, available: Int, body: Int, row: Int, minimum: Int): Int {
-    val target = (width * 0.75f).toInt()
-    return (available - body - 3 * row).coerceIn(minOf(target, minimum), target)
-}
+internal fun detailCoverHeight(width: Float, aspect: Float): Float =
+    width / (aspect.takeIf { it.isFinite() && it > 0f } ?: 1f)
 
-@Composable
-private fun DetailCover(sleeve: CollectionSleeve, ink: Color, body: @Composable () -> Unit) {
-    val minimum = collectionTopBarHeight()
-    val title = TrackTitleStyle.lineHeight
-    val subtitle = TrackSubtitleStyle.lineHeight
-    Layout(
-        modifier = Modifier.fillMaxWidth(),
-        content = {
-            Box(propagateMinConstraints = true) { sleeve.art() }
-            Column(Modifier.fillMaxWidth()) {
-                CompositionLocalProvider(
-                    LocalArtworkForeground provides ink,
-                    LocalCollectionText provides CollectionInk(ink),
-                    content = body,
-                )
-            }
-        },
-    ) { slots, constraints ->
-        val info = slots[1].measure(constraints.copy(minHeight = 0))
-        // Account for both the album heart hit area and the playlist thumbnail with its padding.
-        val text = title.roundToPx() + subtitle.roundToPx()
-        val row = maxOf(maxOf(48.dp.roundToPx(), text) + 2 * 5.dp.roundToPx(),
-            maxOf(39.dp.roundToPx(), text) + 2 * 9.dp.roundToPx())
-        val height = detailCoverHeight(constraints.maxWidth,
-            sleeve.viewportHeight - sleeve.bottomInset.roundToPx() - sleeve.sectionInset.roundToPx(), info.height, row, minimum.roundToPx())
-        val art = slots[0].measure(constraints.copy(minHeight = height, maxHeight = height))
-        layout(constraints.maxWidth, height + info.height) {
-            sleeve.artHeight.intValue = height
-            art.place(0, 0)
-            info.place(0, height)
-        }
-    }
-}
+// Google's -p thumbnail transformation crops before the image ever reaches Coil.
+internal fun String.uncroppedArtwork(): String =
+    if (contains("googleusercontent.com/") || contains("yt3.ggpht.com/"))
+        replace(Regex("=(?:w|s)[0-9]+[-a-zA-Z0-9]*$"), "=s1440")
+    else this

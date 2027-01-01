@@ -15,22 +15,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class Ia5Round03Test {
-    @Test fun keepsThreeRowsAbovePlayerAndNavigation() {
-        for (width in listOf(320, 360, 393, 412)) {
-            for (height in listOf(640, 720, 800, 870, 920)) {
-                for (body in listOf(128, 204, 245, 281)) {
-                    val available = height - 134
-                    val art = detailCoverHeight(width, available, body, 58, 80)
-                    assertTrue(art in 80..(width * .75f).toInt())
-                    if (available >= 80 + body + 3 * 58) assertTrue(art + body + 3 * 58 <= available)
-                }
-            }
+    @Test fun fullArtworkPrecedesRowsRegardlessOfAvailableHeight() {
+        for (width in listOf(320f, 360f, 393f, 412f, 840f)) {
+            assertEquals(width, detailCoverHeight(width, 1f), .01f)
+            assertEquals(width * .75f, detailCoverHeight(width, 4f / 3f), .01f)
+            assertEquals(width * 1.5f, detailCoverHeight(width, 2f / 3f), .01f)
         }
     }
 
-    @Test fun tallDetailDoesNotStretchAndTinyViewportKeepsToolbar() {
-        assertEquals(270, detailCoverHeight(360, 900, 160, 58, 77))
-        assertEquals(77, detailCoverHeight(360, 420, 200, 58, 77))
+    @Test fun missingDimensionsStartSquare() {
+        assertEquals(360f, detailCoverHeight(360f, 0f), .01f)
+        assertEquals(360f, detailCoverHeight(360f, Float.NaN), .01f)
     }
 
     @Test fun lightCoverFadeKeepsCreditsAndControlsLegibleAsTitlesWrap() {

@@ -438,7 +438,13 @@ fun PlaylistDetailScaffold(
     val hasSleeve = immersive && (cover != null || (!image.isNullOrBlank() && !unavailable))
     val headerIndex = indexBackdrop.takeUnless { hasSleeve && immersiveSectionCount != null }
     val config = LocalConfiguration.current
-    val sleeveHeight = minOf(config.screenWidthDp.dp, config.screenHeightDp.dp * 0.62f)
+    var viewport by remember { mutableStateOf(IntSize.Zero) }
+    val sleeveUrl = remember(image) { image?.uncroppedArtwork() }
+    var ratio by remember(sleeveUrl, cover != null) { mutableFloatStateOf(1f) }
+    val sleeveWidth = with(LocalDensity.current) {
+        if (viewport.width > 0) viewport.width.toDp() else config.screenWidthDp.dp
+    }
+    val sleeveHeight = detailCoverHeight(sleeveWidth.value, ratio).dp
     val opusCollection = showCover && !roundCapsule && collectionTitle != null && playlistStyle == PlaylistStyle.FLOW
     val effectiveShowCover = showCover && !opusCollection && (roundCapsule || playlistStyle == PlaylistStyle.FLOW)
     val effectiveRoundCapsule = roundCapsule || (showCover && playlistStyle == PlaylistStyle.MINIMAL)
@@ -461,7 +467,7 @@ fun PlaylistDetailScaffold(
     val darkTheme = LocalOpusDarkTheme.current
     val pageSurface = pageColor ?: MaterialTheme.colorScheme.background
     // Liked collections already supply their own palette and drawing rules.
-    val fieldUrl = (if (hasSleeve) image else coverUrl).takeUnless { coverPalette != null }
+    val fieldUrl = (if (hasSleeve) sleeveUrl else coverUrl).takeUnless { coverPalette != null }
     val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).top else null
     val ambientColors = remember(coverPalette) { mutableStateOf(coverPalette.orEmpty()) }
     val primaryTone = ambientColors.value.firstOrNull() ?: coverThemeColor ?: pageSurface
@@ -622,29 +628,12 @@ fun PlaylistDetailScaffold(
 
     val surfaceColor = pageSurface
     val field = fieldUrl?.takeUnless { hasSleeve }?.let { rememberPlaybackBackdrop(it) }
-    var viewport by remember { mutableStateOf(IntSize.Zero) }
     val indexBrush = remember(headerIndex, viewport) { headerIndex?.brush(viewport) }
     val sleeve = if (!hasSleeve) null else {
         val edgeBlur = rememberCoverBlurAvailable()
         CollectionSleeve(surfaceColor,
-            viewport.height.takeIf { it > 0 } ?: with(LocalDensity.current) { config.screenHeightDp.dp.roundToPx() },
-            listPadding.calculateBottomPadding(),
             compactDetail = presentation == CollectionPresentation.Album ||
                 presentation == CollectionPresentation.Playlist || immersiveSectionCount != null,
-            sectionInset = with(LocalDensity.current) {
-                val count = immersiveSectionCount ?: 0
-                if (count == 0) 0.dp else {
-                    // The font's actual line box can exceed the specified line height.
-                    val index = presentation == CollectionPresentation.Songs
-                    val style = if (index) androidx.compose.material3.LocalTextStyle.current.copy(
-                        fontFamily = com.mochyy.mochymusic.ui.theme.InterFontFamily,
-                        fontSize = 37.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold,
-                    ) else SectionTitleStyle
-                    val text = androidx.compose.ui.text.rememberTextMeasurer().measure("M", style = style)
-                    val padding = if (index) 8.dp else 28.dp
-                    (text.size.height.toDp() + padding) * count
-                }
-            },
             artHeight = remember { mutableIntStateOf(0) },
             labels = remember { mutableIntStateOf(0) },
         ) {
@@ -658,7 +647,8 @@ fun PlaylistDetailScaffold(
                     }
                 } else {
                     ArtistBanner(
-                        photoUrl = image?.resize(1080, 1080),
+                        photoUrl = sleeveUrl,
+                        onPhotoAspect = { ratio = it },
                         onPhotoError = { unavailable = true },
                         stillUrl = null, motionUrl = null, playMotion = { false },
                         edgeBlur = edgeBlur, height = sleeveHeight,
@@ -706,7 +696,7 @@ fun PlaylistDetailScaffold(
                 sleeve != null -> Spacer(
                     Modifier.matchParentSize().followSleeve(sleeve, lazyListState, darkTheme)
                         .then(if (darkTheme) {
-                            Modifier.coverAtmosphere(fieldUrl, headerIndex?.top ?: vintageChrome ?: artworkBase.value, ambientColors.value)
+                            Modifier.coverAtmosphere(fieldUrl, headerIndex?.top ?: vintageChrome ?: artworkBase.value, ambientColors.value, sleeveHeight = sleeve.artHeight)
                         } else {
                             Modifier.daylightSleeve(sleeve, fieldUrl, headerIndex?.top ?: vintageChrome ?: artworkBase.value)
                         })
@@ -1432,6 +1422,7 @@ fun PlaylistHeader(
     shuffleSelected: Boolean? = null,
     actionOpacity: Float = 1f,
     aboveActions: (@Composable () -> Unit)? = null,
+    artistPortrait: String? = null,
     titleEnd: (@Composable () -> Unit)? = null,
     actionsStart: (@Composable () -> Unit)? = null,
 ) {
@@ -1477,6 +1468,10 @@ fun PlaylistHeader(
                         framedCover(Modifier.fillMaxSize())
                     }
                 }
+            }
+            if (sleeve == null && artistPortrait != null) {
+                AsyncImage(artistPortrait, null, Modifier.size(98.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                Spacer(Modifier.height(12.dp))
             }
             val heading: @Composable (Modifier) -> Unit = { titleModifier ->
                 Text(
@@ -1526,7 +1521,7 @@ fun PlaylistHeader(
                             LocalCollectionInterpolatesForeground.current -> CollectionText.copy(alpha = 0.78f)
                             else -> LocalCollectionText.current?.secondary ?: opusColor(Color.White.copy(alpha = 0.62f), OpusSecondaryForeground)
                         },
-                        maxLines = 1,
+                        maxLines = if (artistPortrait != null) 3 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

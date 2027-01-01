@@ -175,6 +175,7 @@ private val ArtistCardShape = RoundedCornerShape(22.dp)
 internal fun ArtistBanner(
     photoUrl: String?,
     onPhotoError: (String) -> Unit = {},
+    onPhotoAspect: ((Float) -> Unit)? = null,
     stillUrl: String?,
     motionUrl: String?,
     playMotion: () -> Boolean,
@@ -185,8 +186,10 @@ internal fun ArtistBanner(
 ) {
     val context = LocalContext.current
     val mediaLayer = rememberGraphicsLayer()
-    val photoRequest = remember(photoUrl) {
-        ImageRequest.Builder(context).data(photoUrl).crossfade(250).build()
+    val photoRequest = remember(photoUrl, onPhotoAspect != null) {
+        ImageRequest.Builder(context).data(photoUrl).apply {
+            if (onPhotoAspect != null) size(1440, 1440).scale(coil3.size.Scale.FIT)
+        }.crossfade(250).build()
     }
     var stillShown by remember(stillUrl) { mutableStateOf(false) }
     val stillAlpha by animateFloatAsState(
@@ -227,7 +230,11 @@ internal fun ArtistBanner(
                         model = photoRequest,
                         contentDescription = null,
                         onError = { onPhotoError(photoUrl) },
-                        contentScale = ContentScale.Crop,
+                        onSuccess = { result ->
+                            val photo = result.result.image
+                            if (photo.width > 0 && photo.height > 0) onPhotoAspect?.invoke(photo.width.toFloat() / photo.height)
+                        },
+                        contentScale = if (onPhotoAspect != null) ContentScale.Fit else ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

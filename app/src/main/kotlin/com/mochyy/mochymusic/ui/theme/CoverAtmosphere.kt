@@ -60,10 +60,11 @@ internal fun Modifier.coverAtmosphere(
     fallback: Color,
     palette: List<Color> = emptyList(),
     player: Boolean = false,
+    sleeveHeight: androidx.compose.runtime.IntState? = null,
 ): Modifier {
     val context = LocalContext.current
-    val samples by produceState(palette, url, palette) {
-        value = if (url == null) palette else extractLikedArtworkColors(context, url, spatial = true)
+    val samples by produceState(palette, url, palette, sleeveHeight != null) {
+        value = if (url == null) palette else extractLikedArtworkColors(context, url, spatial = true, collection = sleeveHeight != null)
     }
     val primary = samples.firstOrNull() ?: fallback
     @Composable fun tone(index: Int, limit: Float) =
@@ -74,7 +75,7 @@ internal fun Modifier.coverAtmosphere(
     val tail = tone(1, .095f)
     return drawWithCache {
         val w = size.width
-        val y = if (player) size.height * .78f else w * .94f
+        val y = if (player) size.height * .78f else (sleeveHeight?.intValue?.toFloat() ?: w) * .94f
         val radius = maxOf(w * .84f, size.height * .4f, 1f)
         fun glow(sample: Color, x: Float, dy: Float) = Brush.radialGradient(
             listOf(sample, sample.copy(alpha = 0f)), Offset(w * x, y + w * dy), radius
@@ -90,4 +91,37 @@ internal fun Modifier.coverAtmosphere(
             drawRect(c)
         }
     }
+}
+
+// Keep the existing four lights. For the two edge lights, average only the dominant
+// local colour family, so e.g. neighbouring red and blue don't produce a purple wash.
+internal fun collectionSamples(pixels: IntArray, width: Int, height: Int, palette: List<Color>): List<Color> {
+    val key = palette.firstOrNull() ?: return emptyList()
+    fun edge(right: Boolean): Color {
+        val weights = FloatArray(4096)
+        val reds = FloatArray(4096)
+        val greens = FloatArray(4096)
+        val blues = FloatArray(4096)
+        var best = 0
+        for (y in height / 3 until height) for (x in 0 until width) {
+            val argb = pixels[y * width + x]
+            if (argb ushr 24 < 224) continue
+            val r = argb ushr 16 and 255
+            val g = argb ushr 8 and 255
+            val b = argb and 255
+            val bin = (r shr 4) * 256 + (g shr 4) * 16 + (b shr 4)
+            val side = (if (right) x + .5f else width - x - .5f) / width
+            val chroma = (maxOf(r, g, b) - minOf(r, g, b)) / 255f
+            val weight = side * side * (y + 1) * (.22f + chroma)
+            weights[bin] += weight
+            reds[bin] += r * weight
+            greens[bin] += g * weight
+            blues[bin] += b * weight
+            if (weights[bin] > weights[best]) best = bin
+        }
+        if (weights[best] == 0f) return key
+        fun channel(sum: Float) = (sum / weights[best] / 255f).coerceIn(0f, 1f)
+        return Color(channel(reds[best]), channel(greens[best]), channel(blues[best]))
+    }
+    return listOf(key, palette.getOrElse(1) { key }, edge(false), edge(true))
 }
