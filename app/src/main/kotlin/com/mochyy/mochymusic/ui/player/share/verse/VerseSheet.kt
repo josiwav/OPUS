@@ -1,11 +1,13 @@
 // Adapted from TeamBitChord/BitChord 7709344, GPL-3.0. See NOTICE.
 package com.mochyy.mochymusic.ui.player.share.verse
+import com.mochyy.mochymusic.ui.player.share.ShareActions
+import com.mochyy.mochymusic.ui.player.share.ShareGroup
 import com.mochyy.mochymusic.ui.player.share.ShareOptions
 import com.mochyy.mochymusic.ui.player.share.ShareFill
 import com.mochyy.mochymusic.ui.player.share.shareLabel
 import com.mochyy.mochymusic.ui.theme.*
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.Switch
+import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.ui.player.share.song.export.*
@@ -112,6 +114,8 @@ internal fun VerseSheet(
 
     var fill by remember(request) { mutableStateOf(ShareFill.Blur) }
     var style by remember(request) { mutableStateOf(VerseStyle.Original) }
+    var solidCard by remember(request) { mutableStateOf(false) }
+    val solid = style != VerseStyle.Original && solidCard
     val timeline = remember(request) { shareTimeline(request.lines) }
     var isVideo by remember(request) { mutableStateOf(timeline != null) }
     // Saving runs from the tap until the file is in the gallery: the export,
@@ -121,10 +125,10 @@ internal fun VerseSheet(
     // The card laid out once and drawable at any moment of the song: the
     // preview runs it on the song's own clock, so what is shared is what was
     // seen. [image] is the still card, for the frame's shape and for a PNG.
-    var image by remember(request, story, showLogo, fill, style, isVideo) { mutableStateOf<Bitmap?>(null) }
-    var failed by remember(request, story, showLogo, fill, style, isVideo) { mutableStateOf(false) }
-    var saved by remember(request, story, showLogo, fill, style, isVideo) { mutableStateOf(false) }
-    var painter by remember(request, story, showLogo, fill, style, isVideo) { mutableStateOf<LyricsCardPainter?>(null) }
+    var image by remember(request, story, showLogo, fill, style, solid, isVideo) { mutableStateOf<Bitmap?>(null) }
+    var failed by remember(request, story, showLogo, fill, style, solid, isVideo) { mutableStateOf(false) }
+    var saved by remember(request, story, showLogo, fill, style, solid, isVideo) { mutableStateOf(false) }
+    var painter by remember(request, story, showLogo, fill, style, solid, isVideo) { mutableStateOf<LyricsCardPainter?>(null) }
     // Decode once per selection. Preview and encoder use the same cover but separate mutable paints.
     val cover = remember(request) {
         scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
@@ -139,9 +143,9 @@ internal fun VerseSheet(
     }
     suspend fun newPainter(): LyricsCardPainter {
         val art = cover.await()
-        return withContext(Dispatchers.Default) { composeVerses(context, request, art, story, showLogo, fill, style) }
+        return withContext(Dispatchers.Default) { composeVerses(context, request, art, story, showLogo, fill, style, solid) }
     }
-    LaunchedEffect(request, story, showLogo, fill, style, isVideo) {
+    LaunchedEffect(request, story, showLogo, fill, style, solid, isVideo) {
         runCatching {
             val paint = newPainter()
             image = withContext(Dispatchers.Default) { paint.render(null) }
@@ -156,7 +160,7 @@ internal fun VerseSheet(
     var exporting by remember(request) { mutableStateOf(false) }
     var exportProgress by remember(request) { mutableStateOf<Int?>(null) }
     val audio = song.localUri?.let(Uri::parse)?.takeIf { it.scheme == "content" || it.scheme == "file" }
-    var exported by remember(request, story, showLogo, fill, style, isVideo) { mutableStateOf<ShareFile?>(null) }
+    var exported by remember(request, story, showLogo, fill, style, solid, isVideo) { mutableStateOf<ShareFile?>(null) }
     var pending by remember { mutableStateOf<ShareFile?>(null) }
     fun notifyResult(ok: Boolean) {
         Toast.makeText(context, if (ok) R.string.saved else R.string.verse_error, Toast.LENGTH_LONG).show()
@@ -289,15 +293,23 @@ internal fun VerseSheet(
                     }
                 }
 
-                ShareOptions(
-                    listOf("Original", shareLabel("Horizontal", "Wide"), shareLabel("Grande", "Bold")),
-                    style.ordinal, !exporting,
-                ) { style = VerseStyle.entries[it] }
-                ShareOptions(
-                    listOf(shareLabel("Degradado", "Gradient"), shareLabel("Ambiental", "Ambient"),
-                        shareLabel("Sólido", "Solid")),
-                    fill.ordinal, !exporting,
-                ) { fill = ShareFill.entries[it] }
+                ShareGroup {
+                    ShareOptions(
+                        listOf("Original", shareLabel("Horizontal", "Wide"), shareLabel("Grande", "Bold")),
+                        style.ordinal, !exporting, shareLabel("Tarjeta", "Card"),
+                    ) { style = VerseStyle.entries[it] }
+                    if (style != VerseStyle.Original) {
+                        ShareOptions(listOf(shareLabel("Transparente", "Transparent"), shareLabel("Sólido", "Solid")),
+                            if (solidCard) 1 else 0, !exporting, shareLabel("Acabado de la tarjeta", "Card finish")) {
+                            solidCard = it == 1
+                        }
+                    }
+                    if (story || !solid) ShareOptions(
+                        listOf(shareLabel("Degradado", "Gradient"), shareLabel("Ambiental", "Ambient"),
+                            shareLabel("Sólido", "Solid")),
+                        fill.ordinal, !exporting, shareLabel("Fondo", "Background"),
+                    ) { fill = ShareFill.entries[it] }
+                }
 
                 // Opens as a story; this switches between the two shapes.
                 ShareAction(
@@ -337,7 +349,7 @@ internal fun VerseSheet(
                         modifier = Modifier.weight(1f),
                     )
                     // The row is the toggle; the switch only shows its state.
-                    Switch(checked = showLogo, onCheckedChange = null, enabled = !exporting)
+                    AppSwitch(checked = showLogo, onCheckedChange = null, enabled = !exporting)
                 }
 
                 if (isVideo && (audio == null || timeline == null)) {
@@ -353,17 +365,14 @@ internal fun VerseSheet(
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                ShareActions { action ->
                     ShareAction(
-                        label = stringResource(R.string.save),
+                        label = shareLabel("Guardar", stringResource(R.string.save)),
                         icon = Icons.Rounded.Download,
                         accent = false,
                         enabled = image != null && !exporting && !saving,
                         plainFill = OpusPanel,
-                        modifier = Modifier.weight(1f),
+                        modifier = action,
                         // Once the file is in the gallery the button says so
                         // itself — a check and "Saved!" — so the line under the
                         // card does not have to. Until then it says it's working.
@@ -386,7 +395,7 @@ internal fun VerseSheet(
                         icon = Icons.Rounded.IosShare,
                         accent = true,
                         enabled = image != null && !exporting && !saving,
-                        modifier = Modifier.weight(1f),
+                        modifier = action,
                         busy = exporting && !saving,
                         busyLabel = if (exportProgress != null && exportProgress!! > 0) {
                             stringResource(R.string.share)

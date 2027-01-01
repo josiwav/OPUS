@@ -5,6 +5,9 @@
 
 package com.mochyy.mochymusic.ui.player.share
 
+import com.mochyy.mochymusic.ui.theme.OpusAccent
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -127,7 +130,7 @@ internal fun ColourBackgroundControls(colour: Color, palette: List<Color>, onPic
                         .size(36.dp)
                         .clip(CircleShape)
                         .background(c)
-                        .border(if (c == colour) 3.dp else 1.dp, Color.White.copy(alpha = if (c == colour) 0.9f else 0.15f), CircleShape)
+                        .border(if (c == colour) 3.dp else 1.dp, if (c == colour) OpusAccent else OpusForeground.copy(.15f), CircleShape)
                         .clickable { onPick(c) },
                 )
             }
@@ -136,11 +139,11 @@ internal fun ColourBackgroundControls(colour: Color, palette: List<Color>, onPic
         LabCard(padding = 10.dp) {
             Row(Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 10.dp)) {
                 Text(
-                    stringResource(R.string.ps_share_bg_own_colour),
+                    shareLabel("Color personalizado", stringResource(R.string.ps_share_bg_own_colour)),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 13.sp,
-                    color = Color.White,
+                    color = OpusForeground,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
@@ -148,7 +151,7 @@ internal fun ColourBackgroundControls(colour: Color, palette: List<Color>, onPic
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 13.sp,
-                    color = ShareMuted,
+                    color = OpusSecondaryForeground,
                 )
             }
             ColourSpectrum(colour, onPick = onPick)
@@ -163,7 +166,7 @@ internal fun ShareHint(text: String) {
         fontFamily = InterFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 13.sp,
-        color = ShareMuted,
+        color = OpusSecondaryForeground,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(horizontal = 24.dp),
     )

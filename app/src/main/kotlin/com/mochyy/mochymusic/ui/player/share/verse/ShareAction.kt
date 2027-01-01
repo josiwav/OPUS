@@ -1,6 +1,9 @@
 // Adapted from TeamBitChord/BitChord 7709344, GPL-3.0. See NOTICE.
 package com.mochyy.mochymusic.ui.player.share.verse
 
+import androidx.compose.foundation.border
+import com.mochyy.mochymusic.ui.theme.OpusForeground
+import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,31 +50,16 @@ internal fun ShareAction(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val background = when {
-        accent -> MaterialTheme.colorScheme.primary
-        plainFill != null -> plainFill
-        else -> MaterialTheme.colorScheme.surfaceVariant
-    }
-    val foreground = when {
-        accent -> MaterialTheme.colorScheme.onPrimary
-        plainFill != null -> MaterialTheme.colorScheme.onSurface
-        else -> MaterialTheme.colorScheme.onSurface
-    }
+    val background = if (accent) Color.White else plainFill ?: MaterialTheme.colorScheme.surfaceVariant
+    val foreground = if (accent) Color(0xff17181b) else OpusForeground
+    val shape = RoundedCornerShape(17.dp)
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(
-                if (plainFill != null && !accent) {
-                    background.copy(alpha = background.alpha * if (enabled) 1f else 0.4f)
-                } else {
-                    background.copy(alpha = if (enabled) 1f else 0.4f)
-                },
-            )
+            .clip(shape)
+            .background(if (enabled || accent) background else background.copy(alpha = .45f))
+            .border(1.dp, Color.Black.copy(alpha = if (accent) .16f else .05f), shape)
             .clickable(enabled = enabled, onClick = onClick)
-            // The sides carried nothing but the label's own advance, so the
-            // words sat against the pill's edges; the vertical rhythm is the
-            // one the Replay's buttons use.
-            .padding(horizontal = 18.dp, vertical = 15.dp),
+            .padding(horizontal = 10.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -94,13 +82,13 @@ internal fun ShareAction(
                             progress = { progress / 100f },
                             modifier = Modifier.size(17.dp),
                             strokeWidth = 2.dp,
-                            color = foreground,
+                            color = if (enabled || busy || saved) foreground else foreground.copy(alpha = .52f),
                         )
                     } else {
                         CircularProgressIndicator(
                             modifier = Modifier.size(17.dp),
                             strokeWidth = 2.dp,
-                            color = foreground,
+                            color = if (enabled || busy || saved) foreground else foreground.copy(alpha = .52f),
                         )
                     }
                 } else {
@@ -120,8 +108,9 @@ internal fun ShareAction(
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.W700,
-                    color = foreground,
-                    maxLines = 1,
+                    color = if (enabled || busy || saved) foreground else foreground.copy(alpha = .52f),
+                    fontFamily = InterFontFamily,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (now == ActionState.BUSY && progress != null && progress > 0) {
@@ -130,7 +119,7 @@ internal fun ShareAction(
                         text = "$progress%",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = foreground,
+                        color = if (enabled || busy || saved) foreground else foreground.copy(alpha = .52f),
                     )
                 }
             }

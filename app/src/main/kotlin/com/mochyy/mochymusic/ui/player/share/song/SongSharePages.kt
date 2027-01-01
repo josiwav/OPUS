@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import com.mochyy.mochymusic.ui.theme.*
 import com.mochyy.mochymusic.ui.player.share.shareLabel
 import androidx.compose.foundation.layout.heightIn
@@ -177,7 +179,7 @@ private fun ReadingSwitches(session: SongShareSession) {
 
 // one switch in the share's sheets: what it does, a line on what that means, and the switch
 @Composable
-internal fun ShareSwitchRow(title: String, hint: String, checked: Boolean, enabled: Boolean, onCheckedChange: (Boolean) -> Unit) {
+internal fun ShareSwitchRow(title: String, hint: String, checked: Boolean, enabled: Boolean, switchOnly: Boolean = false, onCheckedChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -185,14 +187,17 @@ internal fun ShareSwitchRow(title: String, hint: String, checked: Boolean, enabl
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clip(RoundedCornerShape(16.dp))
             .background(OpusPanel)
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .then(if (switchOnly) Modifier else Modifier.toggleable(
+                value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange))
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = OpusForeground)
             Text(hint, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = OpusSecondaryForeground)
         }
-        AppSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
+        AppSwitch(checked = checked, onCheckedChange = if (switchOnly) onCheckedChange else null,
+            modifier = if (switchOnly) Modifier.semantics { contentDescription = title } else Modifier,
+            enabled = enabled)
     }
 }
 
@@ -268,14 +273,14 @@ internal fun ChoiceTile(
                 title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 17.sp,
+                fontSize = 16.sp,
                 lineHeight = 23.sp,
                 letterSpacing = (-0.7).sp,
                 color = OpusForeground,
             )
             if (subtitle != null) {
                 Spacer(Modifier.height(4.dp))
-                Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = OpusSecondaryForeground)
+                Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp, color = OpusSecondaryForeground)
             }
         }
     }

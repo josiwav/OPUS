@@ -103,8 +103,8 @@ internal fun ShareTitle(
                 title,
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 34.sp,
-                letterSpacing = (-1.6).sp,
+                fontSize = 28.sp,
+                letterSpacing = (-0.85).sp,
                 color = OpusForeground,
             )
             if (beta) {
@@ -115,7 +115,7 @@ internal fun ShareTitle(
         if (subtitleSlot != null) {
             subtitleSlot()
         } else if (subtitle != null) {
-            Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = OpusSecondaryForeground)
+            Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp, color = OpusSecondaryForeground)
         }
     }
 }

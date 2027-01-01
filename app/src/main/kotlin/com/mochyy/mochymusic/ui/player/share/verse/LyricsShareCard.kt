@@ -1,6 +1,8 @@
 // Adapted from TeamBitChord/BitChord 7709344 (GPL-3.0). See NOTICE.
 package com.mochyy.mochymusic.ui.player.share.verse
 
+import com.mochyy.mochymusic.ui.player.share.solidSurface
+import com.mochyy.mochymusic.ui.player.share.coverSwatches
 import com.mochyy.mochymusic.ui.player.share.ShareFill
 import com.mochyy.mochymusic.ui.player.share.shareBackdrop
 import android.content.Context
@@ -111,11 +113,11 @@ internal suspend fun loadVerseCover(context: Context, url: String): Bitmap? {
 
 internal fun composeVerses(
     context: Context, card: LyricsShareRequest, cover: Bitmap?, story: Boolean,
-    showLogo: Boolean, fill: ShareFill, style: VerseStyle,
+    showLogo: Boolean, fill: ShareFill, style: VerseStyle, solidCard: Boolean = false,
 ): LyricsCardPainter {
     val type = Fonts(context)
     val layout = when {
-        style != VerseStyle.Original -> layoutFeature(context, type, card, cover, story, showLogo, fill, style)
+        style != VerseStyle.Original -> layoutFeature(context, type, card, cover, story, showLogo, fill, style, solidCard)
         story -> layoutStory(context, type, card, cover, showLogo, fill)
         else -> layoutCard(context, type, card, cover, showLogo, fill)
     }
@@ -771,7 +773,7 @@ internal class LyricsCardPainter internal constructor(
 
 private fun layoutFeature(
     context: Context, type: Fonts, card: LyricsShareRequest, cover: Bitmap?,
-    story: Boolean, showLogo: Boolean, fill: ShareFill, style: VerseStyle,
+    story: Boolean, showLogo: Boolean, fill: ShareFill, style: VerseStyle, solidCard: Boolean,
 ): CardLayout {
     val wide = style == VerseStyle.Wide
     val w = if (story) 948f else if (wide) 1600f else 1080f
@@ -788,12 +790,13 @@ private fun layoutFeature(
     val height = if (story) MAX_CARD_H.toInt() else ((h.roundToInt() + 1) / 2) * 2
     val base = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(base)
-    canvas.shareBackdrop(cover, fill)
+    val surface = if (solidCard) solidSurface(coverSwatches(cover)) else 0x35000000
+    if (solidCard && !story) canvas.drawColor(surface) else canvas.shareBackdrop(cover, fill)
     val x = (width - w) / 2
     val y = (height - h) / 2
     if (story) {
         val box = RectF(x, y, x+w, y+h)
-        val panel = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x35000000 }
+        val panel = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = surface }
         canvas.drawRoundRect(box, 42f, 42f, panel)
         panel.apply { color = 0x33ffffff; strokeWidth = 2f; this.style = Paint.Style.STROKE }
         canvas.drawRoundRect(box, 42f, 42f, panel)

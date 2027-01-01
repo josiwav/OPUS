@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.nativeCanvas
+import com.mochyy.mochymusic.ui.player.share.ShareFill
+import com.mochyy.mochymusic.ui.player.share.coverSwatches
+import com.mochyy.mochymusic.ui.player.share.shareBackdrop
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.Image
@@ -48,14 +53,11 @@ import com.mochyy.mochymusic.ui.component.DownscaledBlur
 import com.mochyy.mochymusic.ui.player.share.CinematicLayout
 import com.mochyy.mochymusic.ui.player.share.LiquidCoverBackdrop
 import com.mochyy.mochymusic.ui.player.share.LyricsShareSession
-import com.mochyy.mochymusic.ui.player.share.MusicCloudsRestPhase
 import com.mochyy.mochymusic.ui.player.share.ShareBackground
 import com.mochyy.mochymusic.ui.player.share.ShareHeight
 import com.mochyy.mochymusic.ui.player.share.ShareRegions
 import com.mochyy.mochymusic.ui.player.share.ShareStyle
 import com.mochyy.mochymusic.ui.player.share.ShareWidth
-import com.mochyy.mochymusic.ui.player.share.drawMusicClouds
-import kotlin.math.PI
 import kotlin.math.ceil
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
@@ -386,7 +388,7 @@ private fun SongShareBackdrop(
                 },
         ) {
             when (val background = session.background) {
-                is SongBackground.Still -> StillBackdrop(session, background.background, positionMs, moving)
+                is SongBackground.Still -> StillBackdrop(session, background.background, moving)
                 is SongBackground.Video -> if (background.source == ShareVideoSource.LiquidCover) {
                     LiquidCoverBackdrop(
                         coverBlur = session.art.coverBlur,
@@ -404,7 +406,7 @@ private fun SongShareBackdrop(
 }
 
 @Composable
-private fun StillBackdrop(session: SongShareSession, background: ShareBackground, positionMs: () -> Long, moving: Boolean) {
+private fun StillBackdrop(session: SongShareSession, background: ShareBackground, moving: Boolean) {
     val art = session.art
     when (background) {
         is ShareBackground.Solid -> Spacer(Modifier.fillMaxSize().background(background.color))
@@ -419,28 +421,21 @@ private fun StillBackdrop(session: SongShareSession, background: ShareBackground
                 )
             }
         }
-        ShareBackground.FromMusic -> Box(Modifier.fillMaxSize()
-            .then(if (moving) Modifier.quarterSize() else Modifier)
-            .background(session.palette.firstOrNull() ?: Color(0xFF2A2A2E))) {
-            if (!session.ambient) art.coverBlur?.let {
-                Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.75f })
+        ShareBackground.FromMusic -> if (session.ambient) {
+            val palette = remember(art.cover) { coverSwatches(art.cover?.asAndroidBitmap()) }
+            Spacer(Modifier.fillMaxSize().drawBehind {
+                drawContext.canvas.nativeCanvas.shareBackdrop(null, ShareFill.Ambient, palette, size.width, size.height)
+            })
+        } else {
+            Box(Modifier.fillMaxSize()
+                .then(if (moving) Modifier.quarterSize() else Modifier)
+                .background(session.palette.firstOrNull() ?: Color(0xFF2A2A2E))) {
+                art.coverBlur?.let {
+                    Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = .75f })
+                }
+                Spacer(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                    listOf(Color.Transparent, Color.Black.copy(alpha = .38f)))))
             }
-            Spacer(
-                Modifier
-                    .fillMaxSize()
-                    .drawBehind {
-                        val phase = if (moving) {
-                            MusicCloudsRestPhase + (2 * PI).toFloat() * (positionMs() - session.windowStartMs) / CloudLapMs
-                        } else {
-                            MusicCloudsRestPhase
-                        }
-                        if (session.ambient) {
-                            drawMusicClouds(session.palette, phase)
-                        } else {
-                            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .38f))))
-                        }
-                    },
-            )
         }
     }
 }

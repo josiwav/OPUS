@@ -37,9 +37,10 @@ internal fun coverSwatches(cover: Bitmap?): List<Int> {
     return colors.ifEmpty { fallback }
 }
 
-internal fun Canvas.shareBackdrop(cover: Bitmap?, fill: ShareFill, palette: List<Int> = coverSwatches(cover)) {
-    val w = width.toFloat()
-    val h = height.toFloat()
+internal fun Canvas.shareBackdrop(
+    cover: Bitmap?, fill: ShareFill, palette: List<Int> = coverSwatches(cover),
+    w: Float = width.toFloat(), h: Float = height.toFloat(),
+) {
     val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     fun tone(index: Int, light: Float): Int {
         val hsl = FloatArray(3)
@@ -70,14 +71,16 @@ internal fun Canvas.shareBackdrop(cover: Bitmap?, fill: ShareFill, palette: List
             glow(.94f, .99f, .52f, tone(3, .28f))
             drawColor(0x45000000)
         }
-        ShareFill.Solid -> {
-            var color = palette.firstOrNull {
-                val rgb = intArrayOf(Color.red(it), Color.green(it), Color.blue(it))
-                rgb.max() - rgb.min() >= 40
-            } ?: palette.first()
-            while (ColorUtils.calculateContrast(Color.WHITE, color) < 5.0)
-                color = ColorUtils.blendARGB(color, Color.BLACK, .1f)
-            drawColor(color)
-        }
+        ShareFill.Solid -> drawColor(solidSurface(palette))
     }
+}
+
+internal fun solidSurface(palette: List<Int>): Int {
+    var color = palette.firstOrNull {
+        val rgb = intArrayOf(Color.red(it), Color.green(it), Color.blue(it))
+        rgb.max() - rgb.min() >= 40
+    } ?: palette.first()
+    while (ColorUtils.calculateContrast(Color.WHITE, color) < 5.0)
+        color = ColorUtils.blendARGB(color, Color.BLACK, .1f)
+    return color
 }

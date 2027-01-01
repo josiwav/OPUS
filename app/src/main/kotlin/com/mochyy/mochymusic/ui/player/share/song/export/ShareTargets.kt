@@ -103,6 +103,24 @@ private suspend fun ShareRequest.openStory(app: ShareApp, target: String): Boole
     return true
 }
 
+// A text share must never inherit an attachment. An image share grants access to this PNG only.
+internal fun linkIntent(link: String, image: Uri? = null): Intent = Intent(Intent.ACTION_SEND).apply {
+    require(link.isNotBlank())
+    type = if (image == null) "text/plain" else "image/png"
+    putExtra(Intent.EXTRA_TEXT, link)
+    if (image != null) {
+        putExtra(Intent.EXTRA_STREAM, image)
+        clipData = ClipData.newRawUri("OPUS", image)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+}
+
+internal suspend fun ShareRequest.shareLinkedImage() {
+    val link = checkNotNull(session.link)
+    val image = exportStill(context, session, theme, quality, ShareLayers.Everything)
+    context.startActivity(Intent.createChooser(linkIntent(link, uriOf(context, image)), session.share.title))
+}
+
 // keeps a copy in the gallery, then opens the phone's own share sheet with it and the link
 internal suspend fun ShareRequest.exportAndShare(): Boolean {
     val baked = export(ShareLayers.Everything)

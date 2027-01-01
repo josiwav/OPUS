@@ -1,5 +1,9 @@
 package com.mochyy.mochymusic.ui.player.share.album
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
+import com.mochyy.mochymusic.ui.player.share.verse.ShareAction
+import com.mochyy.mochymusic.ui.player.share.song.export.linkIntent
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -184,7 +188,7 @@ internal fun AlbumEditor(
             } catch (_: Exception) { result(false) } finally { busy = false }
         }
     }
-    fun send(save: Boolean) {
+    fun send(save: Boolean, link: String? = null) {
         val picture = preview ?: return
         if (busy) return
         busy = true
@@ -199,7 +203,7 @@ internal fun AlbumEditor(
                     if (save) result(saveToGallery(context, file))
                     else {
                         val uri = uriOf(context, file.file)
-                        val intent = Intent(Intent.ACTION_SEND).apply {
+                        val intent = if (link != null) linkIntent(link, uri) else Intent(Intent.ACTION_SEND).apply {
                             type = file.mimeType
                             putExtra(Intent.EXTRA_STREAM, uri)
                             clipData = ClipData.newRawUri("OPUS", uri)
@@ -215,12 +219,12 @@ internal fun AlbumEditor(
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(OpusBackground).safeDrawingPadding(),
         contentAlignment = Alignment.Center) {
-        val height = (maxHeight * .52f).coerceIn(220.dp, 580.dp)
+        val height = (maxHeight * .36f).coerceIn(210.dp, 540.dp)
         Column(Modifier.widthIn(max = 550.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(shareLabel("Compartir álbum", "Share album"), style = MaterialTheme.typography.headlineSmall,
+                    Text(shareLabel("Compartir álbum", "Share album"), style = MaterialTheme.typography.headlineSmall, fontFamily = InterFontFamily,
                         fontWeight = FontWeight.Bold, color = OpusForeground)
                     Text(target.title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = OpusSecondaryForeground)
                 }
@@ -238,36 +242,37 @@ internal fun AlbumEditor(
                     else -> CircularProgressIndicator()
                 }
             }
-            ShareOptions(listOf(shareLabel("Portada", "Cover"), shareLabel("Póster I", "Poster I"),
-                shareLabel("Póster II", "Poster II"), shareLabel("Vinilo", "Vinyl")), style.ordinal, !busy) {
-                style = AlbumStyle.entries[it]
+            ShareGroup {
+                ShareOptions(listOf(shareLabel("Portada", "Cover"), shareLabel("Póster I", "Poster I"),
+                    shareLabel("Póster II", "Poster II"), shareLabel("Vinilo", "Vinyl")), style.ordinal, !busy, shareLabel("Diseño", "Design")) {
+                    style = AlbumStyle.entries[it]
+                }
+                when (style) {
+                    AlbumStyle.Cover -> Unit
+                    AlbumStyle.Vinyl -> ShareOptions(listOf(shareLabel("Degradado", "Gradient"),
+                        shareLabel("Ambiental", "Ambient"), shareLabel("Sólido", "Solid")), fill.ordinal, !busy, shareLabel("Fondo", "Background")) {
+                        fill = ShareFill.entries[it]
+                    }
+                    else -> {
+                        ShareOptions(listOf(shareLabel("Papel claro", "Light paper"), shareLabel("Papel oscuro", "Dark paper")),
+                            if (dark) 1 else 0, !busy) { dark = it == 1 }
+                        if (!loading && album?.tracks.isNullOrEmpty()) Text(
+                            shareLabel("Lista de pistas no disponible", "Track list unavailable"), color = OpusSecondaryForeground)
+                    }
+                }
             }
-            when (style) {
-                AlbumStyle.Cover -> Unit
-                AlbumStyle.Vinyl -> ShareOptions(listOf(shareLabel("Degradado", "Gradient"),
-                    shareLabel("Ambiental", "Ambient"), shareLabel("Sólido", "Solid")), fill.ordinal, !busy) {
-                    fill = ShareFill.entries[it]
-                }
-                else -> {
-                    ShareOptions(listOf(shareLabel("Papel claro", "Light paper"), shareLabel("Papel oscuro", "Dark paper")),
-                        if (dark) 1 else 0, !busy) { dark = it == 1 }
-                    if (!loading && album?.tracks.isNullOrEmpty()) Text(
-                        shareLabel("Lista de pistas no disponible", "Track list unavailable"), color = OpusSecondaryForeground)
-                }
+            LinkActions(target.link, !busy, preview != null) { link, withImage ->
+                if (withImage) send(false, link)
+                else try {
+                    context.startActivity(Intent.createChooser(linkIntent(link), target.title))
+                } catch (_: RuntimeException) { result(false) }
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FilledTonalButton(onClick = { send(true) }, enabled = !busy && preview != null,
-                    modifier = Modifier.weight(1f).heightIn(min = 50.dp)) { Text(stringResource(R.string.save)) }
-                Button(onClick = { send(false) }, enabled = !busy && preview != null,
-                    modifier = Modifier.weight(1f).heightIn(min = 50.dp)) { Text(stringResource(R.string.share)) }
-            }
-            target.link?.let { link ->
-                TextButton(onClick = {
-                    val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)
-                    try { context.startActivity(Intent.createChooser(intent, target.title)) }
-                    catch (_: RuntimeException) { result(false) }
-                }, modifier = Modifier.fillMaxWidth()) { Text(shareLabel("Compartir enlace", "Share link")) }
+            ShareActions { action ->
+                ShareAction(shareLabel("Guardar", stringResource(R.string.save)), Icons.Rounded.Download,
+                    accent = false, enabled = !busy && preview != null, plainFill = OpusPanel,
+                    modifier = action) { send(true) }
+                ShareButton(action, !busy && preview != null) { send(false) }
             }
         }
     }

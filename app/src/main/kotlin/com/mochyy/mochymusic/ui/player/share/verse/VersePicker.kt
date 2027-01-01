@@ -1,6 +1,7 @@
 // LyricsPickBar and selection from TeamBitChord/BitChord 7709344 (GPL-3.0). See NOTICE.
 package com.mochyy.mochymusic.ui.player.share.verse
 
+import com.mochyy.mochymusic.ui.player.share.ShareActions
 import com.mochyy.mochymusic.ui.theme.*
 import com.mochyy.mochymusic.ui.player.OpusLyricsHeader
 import com.mochyy.mochymusic.ui.player.opusTrackBackdrop
@@ -105,7 +106,7 @@ internal fun LyricsPickBar(
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val (off) = com.mochyy.mochymusic.utils.rememberPreference(com.mochyy.mochymusic.constants.DisableBlurKey, false)
     val shape = RoundedCornerShape(18.dp)
-    Row(
+    ShareActions(
         modifier = modifier
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .fillMaxWidth()
@@ -113,14 +114,13 @@ internal fun LyricsPickBar(
                 Modifier.liveMenuFrost(hazeState, MenuFrostDark, 0.45f))
             .border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
             .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    ) { action ->
         PickAction(
             label = stringResource(R.string.cancel),
             icon = Icons.Rounded.Close,
             accent = false,
             enabled = true,
-            modifier = Modifier.weight(1f),
+            modifier = action,
             onClick = {
                 haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                 onCancel()
@@ -131,7 +131,7 @@ internal fun LyricsPickBar(
             icon = Icons.Rounded.IosShare,
             accent = true,
             enabled = shareEnabled,
-            modifier = Modifier.weight(1f),
+            modifier = action,
             onClick = {
                 haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                 onShare()
@@ -150,7 +150,7 @@ internal fun LyricsPickBar(
  * should be the thing the eye lands on.
  */
 @Composable
-private fun RowScope.PickAction(
+private fun PickAction(
     label: String,
     icon: ImageVector,
     /** The one that sends it, which is the one that should be reached for. */
@@ -160,14 +160,12 @@ private fun RowScope.PickAction(
     onClick: () -> Unit,
 ) {
     val background = if (accent) {
-        OpusAccent.copy(alpha = if (enabled) 1f else 0.3f)
+        Color.White
     } else {
         Color.White.copy(alpha = if (enabled) 0.10f else 0.05f)
     }
-    // The drawer's own base colour, so the label on the solid button reads as
-    // cut out of it rather than as black paint laid over white.
     val foreground = if (accent) {
-        artworkForeground(OpusAccent).copy(alpha = if (enabled) 1f else 0.4f)
+        Color(0xff17181b).copy(alpha = if (enabled) 1f else 0.4f)
     } else {
         Color.White.copy(alpha = if (enabled) 0.85f else 0.4f)
     }
@@ -176,7 +174,7 @@ private fun RowScope.PickAction(
             .clip(RoundedCornerShape(14.dp))
             .background(background)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 15.dp),
+            .padding(horizontal = 9.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -192,7 +190,8 @@ private fun RowScope.PickAction(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.W700,
             color = foreground,
-            maxLines = 1,
+            fontFamily = InterFontFamily,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
