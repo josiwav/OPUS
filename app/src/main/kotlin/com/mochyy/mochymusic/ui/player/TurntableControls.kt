@@ -161,7 +161,7 @@ fun TurntableControls(
  * forward plays slower or faster while held. The Poster wears the same stack.
  */
 @Composable
-fun TurntablePills(modifier: Modifier = Modifier, likeBurst: LikeBurstState? = null, horizontal: Boolean = false) {
+fun TurntablePills(modifier: Modifier = Modifier, likeBurst: LikeBurstState? = null, horizontal: Boolean = false, poster: Boolean = false) {
     val connection = LocalPlayerConnection.current ?: return
     val track by connection.uiState.trackInfo.collectAsState()
     val transport by connection.uiState.transportState.collectAsState()
@@ -185,7 +185,8 @@ fun TurntablePills(modifier: Modifier = Modifier, likeBurst: LikeBurstState? = n
         Pill {
             AnimatedPressScaleSkipButton(
                 icon = R.drawable.avd_skip_previous,
-                flagshipGlyph = true,
+                flagshipGlyph = !poster,
+                immersiveGlyph = poster,
                 onClick = connection::seekToPrevious,
                 enabled = transport.canSkipPrevious,
                 tint = Color.White,
@@ -199,7 +200,8 @@ fun TurntablePills(modifier: Modifier = Modifier, likeBurst: LikeBurstState? = n
         }
         Pill {
             AnimatedPressScalePlayPauseButton(
-                flagshipGlyph = true,
+                flagshipGlyph = !poster,
+                immersiveGlyph = poster,
                 isPlaying = transport.isPlaying,
                 playbackState = transport.playbackState,
                 onClick = {
@@ -219,7 +221,8 @@ fun TurntablePills(modifier: Modifier = Modifier, likeBurst: LikeBurstState? = n
         Pill {
             AnimatedPressScaleSkipButton(
                 icon = R.drawable.avd_skip_next,
-                flagshipGlyph = true,
+                flagshipGlyph = !poster,
+                immersiveGlyph = poster,
                 onClick = connection::seekToNext,
                 enabled = transport.canSkipNext,
                 tint = Color.White,

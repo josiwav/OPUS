@@ -364,7 +364,7 @@ private fun PosterPlayerStyle(actions: StyleActions, modifier: Modifier, preview
                         .align(Alignment.BottomEnd)
                         .padding(end = 22.dp, bottom = bottom),
                 ) {
-                    com.mochyy.mochymusic.ui.player.TurntablePills()
+                    com.mochyy.mochymusic.ui.player.TurntablePills(poster = true)
                 }
                 // the menu at the top, opening down, clear of the transport
                 StyleMenu(
@@ -418,7 +418,7 @@ private fun PosterPlayerStyle(actions: StyleActions, modifier: Modifier, preview
                         .align(Alignment.TopEnd)
                         .padding(top = 18.dp, end = 20.dp + insets.end + PosterChevron + 8.dp),
                 ) {
-                    com.mochyy.mochymusic.ui.player.TurntablePills(horizontal = true)
+                    com.mochyy.mochymusic.ui.player.TurntablePills(horizontal = true, poster = true)
                 }
                 StyleMenu(
                     open = menuOpen, onOpenChange = setMenuOpen, tones = tones, actions = actions,

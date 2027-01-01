@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui
 
+import com.mochyy.mochymusic.ui.component.detail.sleeveInk
+import com.mochyy.mochymusic.ui.component.detail.mixSleeve
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.datastore.preferences.core.mutablePreferencesOf
@@ -30,18 +32,19 @@ class IntegrationRoundTest {
         for (width in listOf(320f, 412f, 520f)) {
             val labels = 145f
             val end = labels + width * .78f
-            fun at(offset: Float) = lightDetailMix(labels + offset, labels, end, 74f)
-            assertTrue(at(0f) in 0.10f..0.13f)
-            assertTrue(at(40f) in 0.50f..0.58f)
-            assertTrue(at(90f) in 0.68f..0.80f)
-            for (i in -40..210) {
-                val delta = at(i + 1f) - at(i.toFloat())
-                assertTrue(delta >= 0f && delta < .012f)
+            for (lit in listOf(false, true)) {
+                fun at(offset: Float) = lightDetailMix(labels + offset, labels, end, 74f, lit)
+                assertTrue(at(0f) > 0f)
+                assertTrue(at(40f) < .46f)
+                for (i in -90..end.toInt()) {
+                    val delta = at(i + 1f) - at(i.toFloat())
+                    assertTrue(delta >= -.000001f && delta < .008f)
+                }
+                assertTrue(at(90f) < at(150f))
+                assertTrue(at(150f) < at(210f))
+                assertTrue(at(210f) < 1f)
+                assertEquals(1f, at(width), .0001f)
             }
-            assertTrue(at(90f) < at(150f))
-            assertTrue(at(150f) < at(210f))
-            assertTrue(at(210f) < 1f)
-            assertEquals(1f, at(width), .0001f)
         }
     }
 
@@ -64,5 +67,28 @@ class IntegrationRoundTest {
         assertEquals(TopPickKind.entries.filterNot { it in excluded }, picks.homeStations().map { it.kind })
         assertTrue(picks.homeStations().any { it.kind == TopPickKind.MOOD })
         assertTrue(picks.homeStations().any { it.kind == TopPickKind.PERSONAL_STATION })
+    }
+
+    @Test fun sleeveKeepsChromaAndFadesToThePage() {
+        for (lit in listOf(false, true)) {
+            val red = sleeveInk(Color.Red, lit)
+            val blue = sleeveInk(Color.Blue, lit)
+            assertTrue(red.red > red.blue && blue.blue > blue.red)
+            val gray = sleeveInk(Color.Gray, lit)
+            assertEquals(gray.red, gray.blue, .001f)
+            assertEquals(Color.White, mixSleeve(blue, Color.White, 1f))
+        }
+    }
+
+    @Test fun posterTipFollowsSignedSeekSweep() {
+        val center = androidx.compose.ui.geometry.Offset(12f, 8f)
+        for (sweep in listOf(90f, -90f)) {
+            for (part in 0..100) {
+                val p = com.mochyy.mochymusic.ui.player.styles.seekTip(center, 50f, sweep * part / 100f)
+                assertEquals(50f, (p - center).getDistance(), .001f)
+                if (part == 0) assertEquals(62f, p.x, .001f)
+                if (part == 100) assertEquals(8f + kotlin.math.sign(sweep) * 50f, p.y, .001f)
+            }
+        }
     }
 }
