@@ -91,6 +91,33 @@ private const val OneFavoritePerRecording = """
 
 @Dao
 interface DatabaseDao {
+    // Album membership alone, playback history and the streaming cache are not library sources.
+    @Transaction
+    @Query("""
+        SELECT song.* FROM song
+        WHERE (song.inLibrary IS NOT NULL AND NOT song.addedByLike)
+           OR song.liked OR song.isDownloaded OR song.isUploaded OR song.isLocal
+           OR EXISTS (
+               SELECT 1 FROM playlist_song_map AS link
+               JOIN playlist AS p ON p.id = link.playlistId
+               WHERE link.songId = song.id AND p.bookmarkedAt IS NOT NULL
+           )
+        ORDER BY COALESCE(song.inLibrary, song.likedDate, song.dateDownload) DESC, song.rowid DESC
+    """)
+    fun libraryMembership(): Flow<List<Song>>
+
+    @Query("""
+        SELECT artist.* FROM artist
+        JOIN song_artist_map AS credit ON credit.artistId = artist.id
+        JOIN event ON event.songId = credit.songId
+        WHERE event.playTime > 0 AND TRIM(artist.name) <> ''
+        GROUP BY artist.id
+        ORDER BY SUM(event.playTime) DESC, MAX(event.timestamp) DESC, artist.id
+        LIMIT 1
+    """)
+    fun mostListenedLibraryArtist(): Flow<ArtistEntity?>
+
+
     @Transaction
     @Query("SELECT * FROM song WHERE inLibrary IS NOT NULL ORDER BY rowId")
     fun songsByRowIdAsc(): Flow<List<Song>>

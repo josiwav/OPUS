@@ -120,10 +120,6 @@ internal sealed interface CollectionRow<out T> {
         override val key = "i_${entry.id}"
     }
 
-    class Featured<T>(val item: T, val entry: CollectionEntry) : CollectionRow<T> {
-        override val key = "f_${entry.id}"
-    }
-
     class Tiles<T>(override val key: String, val tiles: List<Pair<T, CollectionEntry>>) : CollectionRow<T>
 }
 
@@ -150,8 +146,9 @@ internal fun <T> layoutOf(
 ): CollectionLayout<T> {
     val pairs = items.map { it to toEntry(it) }
     val q = query.trim()
+    val leader = topArtist?.takeIf { q.isEmpty() }?.let(toEntry)
     val visible = if (q.isEmpty()) {
-        pairs
+        if (leader == null) pairs else pairs.filterNot { it.second.id == leader.id }
     } else {
         pairs.filter { (_, e) -> e.title.contains(q, ignoreCase = true) || e.subtitle?.contains(q, ignoreCase = true) == true }
     }
@@ -166,9 +163,7 @@ internal fun <T> layoutOf(
     val ordered = if (gridColumns != null) {
         visible.sortedWith(compareByDescending<Pair<T, CollectionEntry>> { addedAt(it.first) }.thenBy { it.second.id })
             .also { entries ->
-                val leader = topArtist?.takeIf { q.isEmpty() }?.let { it to toEntry(it) }
-                if (leader != null) rows += CollectionRow.Featured(leader.first, leader.second)
-                entries.filterNot { it.second.id == leader?.second?.id }.chunked(gridColumns).forEach { chunk ->
+                entries.chunked(gridColumns).forEach { chunk ->
                     rows += CollectionRow.Tiles("t_${chunk.first().second.id}", chunk)
                 }
             }
@@ -187,7 +182,7 @@ internal fun <T> layoutOf(
         firstRowOf = firstRowOf,
         count = items.size,
         totalSeconds = secondsOf?.let { seconds -> items.sumOf(seconds) } ?: 0,
-        coverUrl = pairs.firstNotNullOfOrNull { it.second.thumbnailUrl?.takeIf(String::isNotEmpty) },
+        coverUrl = if (leader != null) leader.thumbnailUrl else pairs.firstNotNullOfOrNull { it.second.thumbnailUrl?.takeIf(String::isNotEmpty) },
     )
 }
 
@@ -243,9 +238,12 @@ fun <T> LibraryCollectionPage(
     // a letter picked on the rail glides in just under the collapsed bar instead of hiding behind it
     val glide = rememberIndexGlide(listState, landing = indexLandingUnderBar())
 
-    val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, locale, design, topArtist) {
+    val leader = topArtist.takeUnless { searching }
+    val featured = leader?.let(toEntry)
+    val portrait = featured?.let { rememberArtistPortrait(it.id, it.title, it.thumbnailUrl) }
+    val layout by produceState<CollectionLayout<T>?>(null, items, query.text, gridColumns, locale, design, leader) {
         value = withContext(Dispatchers.Default) {
-            layoutOf(items, toEntry, query.text, gridColumns, addedAt, locale, topArtist = topArtist, secondsOf = secondsOf)
+            layoutOf(items, toEntry, query.text, gridColumns, addedAt, locale, topArtist = leader, secondsOf = secondsOf)
         }
     }
 
@@ -259,14 +257,16 @@ fun <T> LibraryCollectionPage(
         }
     }.orEmpty()
 
+    val artwork = if (design == LibraryCollectionDesign.Artists) portrait else shown?.coverUrl
+    val mainTitle = if (locale.language == "es") "Artista principal" else "Top artist"
     PlaylistDetailScaffold(
         supportsImmersiveCover = design == LibraryCollectionDesign.Artists,
         sideBySide = false,
         headerBackStyle = CollectionBackStyle.Plain,
         sharedElementKey = null,
         coverUrl = null,
-        headerArtworkUrl = shown?.coverUrl,
-        indexBackdrop = libraryCollectionBackdrop(design, shown?.coverUrl),
+        headerArtworkUrl = artwork,
+        indexBackdrop = libraryCollectionBackdrop(design, artwork),
         lazyListState = listState,
         onBackClick = { navController.navigateUp() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
@@ -297,21 +297,31 @@ fun <T> LibraryCollectionPage(
         },
     ) {
         if (!searching) item(key = "collection_header", contentType = "header") {
-            PlaylistHeader(
-                title = title,
-                creators = emptyList(),
-                stats = stats,
-                isPlaying = false,
-                compact = true,
-                aboveActions = headerActions,
-            )
+            Column {
+                PlaylistHeader(
+                    title = if (featured == null) title else mainTitle,
+                    creators = emptyList(),
+                    stats = if (featured == null) stats else listOfNotNull(featured.title, featured.subtitle).joinToString(" • "),
+                    isPlaying = false,
+                    compact = true,
+                    aboveActions = headerActions,
+                    artistPortrait = portrait,
+                    modifier = if (leader == null) Modifier else Modifier.combinedClickable(
+                        onClick = { onOpen(leader, items) }, onLongClick = { onMenu(leader) },
+                    ),
+                )
+                if (featured != null && shown?.rows?.isNotEmpty() == true) {
+                    androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+                    GeneratedGroupHeader(title)
+                }
+            }
         }
 
         if (shown == null) {
             item(key = "loading", contentType = "loading") { PlaylistTrackBones() }
             return@PlaylistDetailScaffold
         }
-        if (shown.rows.isEmpty()) {
+        if (shown.rows.isEmpty() && featured == null) {
             item(key = "empty", contentType = "empty") {
                 if (query.text.isNotBlank()) GeneratedNoResults(query.text) else LibraryEmptyState()
             }
@@ -324,7 +334,6 @@ fun <T> LibraryCollectionPage(
                 when (row) {
                     is CollectionRow.Letter -> "letter"
                     is CollectionRow.Single -> "row"
-                    is CollectionRow.Featured -> "feature"
                     is CollectionRow.Tiles -> "tiles"
                 }
             },
@@ -348,12 +357,6 @@ fun <T> LibraryCollectionPage(
                         songId = entry.songId,
                     )
                 }
-                is CollectionRow.Featured -> LibraryFeaturedCollection(
-                    entry = row.entry,
-                    design = design,
-                    onOpen = { onOpen(row.item, shown.ordered) },
-                    onMenu = { onMenu(row.item) },
-                )
                 is CollectionRow.Tiles -> if (design == LibraryCollectionDesign.Albums) {
                     val (item, entry) = row.tiles.single()
                     LibraryAlbumFeature(

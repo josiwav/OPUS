@@ -54,7 +54,6 @@ import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
 import com.mochyy.mochymusic.ui.utils.resize
-import com.mochyy.mochymusic.utils.rememberArtistPortrait
 
 internal enum class LibraryCollectionDesign { Albums, Artists, Playlists, Songs }
 
@@ -96,43 +95,6 @@ internal fun LibraryCollectionSearchButton(onClick: () -> Unit) {
             painterResource(R.drawable.podium_search), stringResource(R.string.opus_search_collection),
             tint = opusColor(OpusForeground, Color(0xFF0B0F1A)), modifier = Modifier.size(17.dp),
         )
-    }
-}
-
-@Composable
-internal fun LibraryFeaturedCollection(
-    entry: CollectionEntry,
-    design: LibraryCollectionDesign,
-    onOpen: () -> Unit,
-    onMenu: () -> Unit,
-) {
-    val shape = RoundedCornerShape(16.dp)
-    val fallback = libraryCollectionAccent(design)
-    val artwork = rememberArtistPortrait(entry.id, entry.title, entry.thumbnailUrl)
-    val artworkTone by rememberCoverThemeColor(artwork)
-    val tint = artworkTone ?: fallback
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 14.dp)) {
-        Box(
-            modifier = Modifier.fillMaxWidth().aspectRatio(1.66f).opusCardShadow(shape)
-                .clip(shape)
-                .background(Brush.horizontalGradient(listOf(lerp(tint, Color(0xFFCE5834), 0.38f), lerp(tint, Color.Black, 0.58f))))
-                .border(1.dp, OpusForeground.copy(alpha = 0.10f), shape)
-                .combinedClickable(interactionSource = null, indication = HomeCardHighlight, onClick = onOpen, onLongClick = onMenu),
-            contentAlignment = Alignment.Center,
-        ) {
-            AsyncImage(
-                model = artwork?.resize(680, 460), contentDescription = null,
-                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
-            )
-        }
-        Row(
-            Modifier.fillMaxWidth().combinedClickable(onClick = onOpen, onLongClick = onMenu).padding(vertical = 9.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            LibraryFeatureCaption(entry, Modifier.weight(1f))
-        }
-        HorizontalDivider(color = OpusForeground.copy(alpha = 0.11f))
     }
 }
 

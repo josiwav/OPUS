@@ -68,10 +68,25 @@ constructor(
     val pinnedItems = database.pinnedItems()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val songs = database.songs(SongSortType.CREATE_DATE, true)
+    private val deviceRevision = kotlinx.coroutines.flow.MutableStateFlow(0)
+    fun refreshDeviceAccess() { deviceRevision.value++ }
+
+    val songs = combine(database.libraryMembership(), context.deviceLibrary(deviceRevision)) { stored, device ->
+        libraryUnion(stored, device, context::localFileKey)
+    }.flowOn(Dispatchers.IO)
+        .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val artists = database.artistsBookmarked(ArtistSortType.CREATE_DATE, true)
+    private val counts = songs.map { it.artistCounts() }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    val leader = combine(database.mostListenedLibraryArtist(), counts) { artist, totals ->
+        artist?.let { Artist(it, totals[it.id] ?: 0) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val artists = combine(database.artistsBookmarked(ArtistSortType.CREATE_DATE, true), counts) { saved, totals ->
+        saved.map { it.copy(songCount = totals[it.id] ?: 0) }
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val albums = database.savedAndLocalAlbums()

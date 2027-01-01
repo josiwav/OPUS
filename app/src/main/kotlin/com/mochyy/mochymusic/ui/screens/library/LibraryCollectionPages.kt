@@ -107,10 +107,8 @@ internal fun LibraryAlbumsPage(navController: NavController, includeDevice: Bool
 internal fun LibraryArtistsPage(navController: NavController) {
     val viewModel: LibraryHomeViewModel = hiltViewModel()
     val artists by viewModel.artists.collectAsState()
-    val db = com.mochyy.mochymusic.LocalDatabase.current
-    val ranking by androidx.compose.runtime.remember(db) {
-        db.mostPlayedArtists(0L, limit = 1, toTimeStamp = Long.MAX_VALUE)
-    }.collectAsState(initial = emptyList())
+    ObserveLibraryAccess(viewModel)
+    val leader by viewModel.leader.collectAsState()
     val resources = LocalContext.current.resources
     val menuState = LocalMenuState.current
     val scope = rememberCoroutineScope()
@@ -120,7 +118,7 @@ internal fun LibraryArtistsPage(navController: NavController) {
         title = title,
         pageKey = "artists",
         items = artists,
-        topArtist = ranking.firstOrNull()?.takeIf { (it.timeListened ?: 0) > 0 && it.title.isNotBlank() },
+        topArtist = leader,
         addedAt = { it.artist.bookmarkedAt },
         toEntry = { artist ->
             CollectionEntry(

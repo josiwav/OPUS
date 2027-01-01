@@ -110,6 +110,7 @@ fun LibrarySongsScreen(
     @Suppress("UNUSED_PARAMETER") pureBlack: Boolean = false,
 ) {
     val viewModel: LibraryHomeViewModel = hiltViewModel()
+    ObserveLibraryAccess(viewModel)
     val songs by viewModel.songs.collectAsState()
     val playerConnection = LocalPlayerConnection.current ?: return
     val menuState = LocalMenuState.current

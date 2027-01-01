@@ -58,9 +58,8 @@ class Ia6Test {
             val grid = layoutOf(saved, { CollectionEntry(it, it, null, null) }, "", 3, { null },
                 Locale.ROOT, topArtist = top, secondsOf = null)
             assertEquals(3, grid.count)
-            val leaders = grid.rows.filterIsInstance<CollectionRow.Featured<String>>()
             val tiles = grid.rows.filterIsInstance<CollectionRow.Tiles<String>>().flatMap { it.tiles }.map { it.first }
-            assertEquals(listOfNotNull(top), leaders.map { it.item })
+            assertEquals(tiles, grid.ordered)
             assertEquals(saved.filterNot { it == top }, tiles)
         }
     }

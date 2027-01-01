@@ -97,6 +97,7 @@ fun LibraryHomeScreen(
     val menuState = LocalMenuState.current
 
     val pinnedItems by viewModel.pinnedItems.collectAsState()
+    ObserveLibraryAccess(viewModel)
     val songs by viewModel.songs.collectAsState()
     val artists by viewModel.artists.collectAsState()
     val albums by viewModel.albums.collectAsState()
@@ -531,5 +532,12 @@ private fun OpusLibraryShortcut(
         if (showChevron) {
             Icon(painterResource(R.drawable.podium_chevron_right), contentDescription = null, tint = OpusForeground, modifier = Modifier.size(15.dp))
         }
+    }
+}
+
+@Composable
+internal fun ObserveLibraryAccess(viewModel: LibraryHomeViewModel) {
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        viewModel.refreshDeviceAccess()
     }
 }
