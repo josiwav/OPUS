@@ -109,7 +109,7 @@
     <string name="onb_profile_title">Давайте создадим ваш профиль!</string>
     <string name="onb_never_store">OPUS никогда не будет хранить ваши данные в Интернете!</string>
     <string name="onb_username_prompt">какое у тебя имя пользователя?\nИмя пользователя</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">имя пользователя</string>
     <string name="onb_set_photo">Установите здесь изображение профиля!</string>
     <string name="onb_profile_picture">Изображение профиля</string>
     <string name="onb_add_profile_picture">Добавить изображение профиля\nПРОФИЛЬ</string>
@@ -154,10 +154,10 @@
     <string name="tutorial_title">Учебное пособие</string>
     <string name="tutorial_subtitle">Основы использования OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s\nРедактор проигрывателя</string>
-    <string name="tutorial_editor_label"></string>
+    <string name="tutorial_editor_label">редактор плеера</string>
     <string name="tutorial_gesture_label">жесты игрока\nМеню плеера</string>
     <string name="tutorial_menu_label">Листы</string>
-    <string name="tutorial_sheet_label"></string>
+    <string name="tutorial_sheet_label">нижние панели</string>
     <string name="tutorial_hold_cover">Держите крышку плеера.</string>
     <string name="tutorial_hold_done">Откроется редактор. Выберите стиль, перемещайте вещи, сделайте его своим.</string>
     <string name="tutorial_swipe_cover">Смахните крышку влево или вправо</string>

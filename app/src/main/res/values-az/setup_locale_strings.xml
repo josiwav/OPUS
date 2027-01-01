@@ -142,7 +142,7 @@
     <string name="onb_cloud_in_browser">Brauzerinizdə %1$s-ə daxil olmağı tamamlayın, sonra bura qayıdın.</string>
     <string name="onb_cloud_unavailable">Bu quruluş %1$s-ə daxil ola bilməz.</string>
     <string name="onb_not_a_backup">Bu fayl Mochy ehtiyat nüsxəsi və ya pleylist .csv deyil.\nDigər platformalardan</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_import_music_subtitle">digər platformalardan</string>
     <string name="onb_import_csv_title">.csv-dən idxal edin</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify və ya OPUS-dən çalğı siyahısı faylı</string>
     <string name="tutorial_title">Dərslik</string>

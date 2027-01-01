@@ -105,7 +105,7 @@
     <string name="onb_profile_title">Creiamo il tuo profilo!</string>
     <string name="onb_never_store">OPUS non memorizzerà mai i tuoi dati online!</string>
     <string name="onb_username_prompt">qual è il tuo nome utente?\nNome utente</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">nome utente</string>
     <string name="onb_set_photo">Imposta un\'immagine del profilo qui!</string>
     <string name="onb_profile_picture">Immagine del profilo</string>
     <string name="onb_add_profile_picture">Aggiungi un\'immagine del profilo</string>
@@ -153,7 +153,7 @@
     <string name="tutorial_editor_label">Gesti del giocatore</string>
     <string name="tutorial_gesture_label">Menù del lettore</string>
     <string name="tutorial_menu_label">Fogli</string>
-    <string name="tutorial_sheet_label"></string>
+    <string name="tutorial_sheet_label">pannelli inferiori</string>
     <string name="tutorial_hold_cover">Tenere il coperchio del lettore</string>
     <string name="tutorial_hold_done">Questo apre l\'editor. Scegli uno stile, sposta le cose, rendilo tuo.</string>
     <string name="tutorial_swipe_cover">Far scorrere la copertura verso sinistra o verso destra</string>
@@ -162,7 +162,7 @@
     <string name="tutorial_open_pill">Tocca il piccolo player in basso</string>
     <string name="tutorial_swipe_down">Questo è un foglio. Scorri verso il basso per chiudere</string>
     <string name="tutorial_sheet_done">Tutto ciò che scorre verso l\'alto in OPUS è un foglio e si chiude allo stesso modo.\nFinitura</string>
-    <string name="tutorial_finish"></string>
+    <string name="tutorial_finish">Fine</string>
     <string name="tutorial_skip">Salta il tutorial</string>
     <string name="tutorial_slide_card">Far scorrere la scheda inferiore verso l\'alto o verso il basso per cambiarla</string>
     <string name="tutorial_swipe_up_lyrics">Scorri verso l\'alto sui controlli per aprire i testi</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_language"></string>
+    <string name="app_language">ភាសាកម្មវិធី</string>
     <string name="search_in_playlist">ស្វែងរកក្នុងបញ្ជីចាក់នេះ...</string>
     <string name="search_in_album">ស្វែងរកក្នុងអាល់ប៊ុមនេះ...</string>
     <string name="close_search">បិទការស្វែងរក</string>
@@ -29,7 +29,7 @@
     <string name="onb_import_mode_subtitle">តើអ្នកចង់បានអ្វី?</string>
     <string name="onb_import_previous_title">នាំចូលទិន្នន័យពីមុន</string>
     <string name="onb_import_previous_desc">.zip ដែលអ្នកបាននាំចេញពីកម្មវិធីចាស់របស់អ្នក ជាមួយនឹងបណ្ណាល័យ ប្រវត្តិទាញយក និងការកំណត់របស់អ្នក។\nនាំចូល</string>
-    <string name="onb_import"></string>
+    <string name="onb_import">នាំចូល</string>
     <string name="onb_import_desc">នាំចូលតន្ត្រី បញ្ជីចាក់ និងអាល់ប៊ុមពីអ្នកផ្តល់សេវាដែលគាំទ្រដូចជា Apple Music, Spotify, Tidal និង YouTube Music</string>
     <string name="onb_import_backup_title">នាំចូលពីការបម្រុងទុក</string>
     <string name="onb_import_backup_desc">ប្រសិនបើអ្នកមានឱកាសណាមួយមានការបម្រុងទុក Mochy</string>
@@ -63,7 +63,7 @@
     <string name="onb_link_title">បិទភ្ជាប់តំណ</string>
     <string name="onb_link_subtitle">បញ្ជីចាក់សាធារណៈ ឬអាល់ប៊ុមពី Spotify, Apple Music, YouTube Music, Deezer ឬ SoundCloud ។</string>
     <string name="onb_link_hint">បញ្ជីចាក់ ឬតំណអាល់ប៊ុម\nបិទភ្ជាប់</string>
-    <string name="onb_link_paste"></string>
+    <string name="onb_link_paste">បិទភ្ជាប់</string>
     <string name="onb_link_clear">ច្បាស់</string>
     <string name="onb_link_read">អានបញ្ជីចាក់\nការអាន</string>
     <string name="onb_link_reading">…</string>
@@ -105,9 +105,9 @@
     <string name="onb_profile_title">តោះបង្កើតប្រវត្តិរូបរបស់អ្នក!</string>
     <string name="onb_never_store">OPUS នឹងមិនរក្សាទុកទិន្នន័យរបស់អ្នកនៅលើអ៊ីនធឺណិតទេ!</string>
     <string name="onb_username_prompt">តើអ្នកប្រើឈ្មោះអ្វី?\nឈ្មោះអ្នកប្រើ</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">ឈ្មោះអ្នកប្រើ</string>
     <string name="onb_set_photo">កំណត់រូបភាពប្រវត្តិរូបនៅទីនេះ!\nរូបថតព័ត៌មានផ្ទាល់ខ្លួនរបស់</string>
-    <string name="onb_profile_picture"></string>
+    <string name="onb_profile_picture">រូបថតប្រវត្តិរូប</string>
     <string name="onb_add_profile_picture">បន្ថែមរូបភាពប្រវត្តិរូប\nកម្រងព័ត៌មាន</string>
     <string name="onb_card_profile_usr">USR#%1$s\nអត្តសញ្ញាណប័ណ្ណ</string>
     <string name="onb_card_id_of">នៃ\nកាតរបស់</string>
@@ -115,7 +115,7 @@
     <string name="onb_hello">សួស្តី!</string>
     <string name="onb_welcome_to_mochy">សូមស្វាគមន៍មកកាន់ OPUS!</string>
     <string name="onb_all_good">អ្នកល្អណាស់ក្នុងការទៅ\nការព្រមាន</string>
-    <string name="onb_warning"></string>
+    <string name="onb_warning">ការព្រមាន</string>
     <string name="onb_blur_warning_body">ទូរសព្ទរបស់អ្នកប្រហែលជាខ្សោយពេកក្នុងការដំណើរការព្រិល។ តើអ្នកចង់បិទភាពព្រិលទេ? អ្នកតែងតែអាចផ្លាស់ប្តូរវានៅក្នុងការកំណត់។</string>
     <string name="onb_disable_blur">បិទការព្រិល</string>
     <string name="onb_measured">វាស់វែង៖ %1$s</string>
@@ -147,13 +147,13 @@
     <string name="onb_import_music_subtitle">ពីវេទិកាផ្សេងទៀត។</string>
     <string name="onb_import_csv_title">នាំចូលពី .csv</string>
     <string name="onb_import_csv_desc">ឯកសារបញ្ជីចាក់ពី TuneMyMusic នាំចេញ ឬ OPUS\nការបង្រៀន</string>
-    <string name="tutorial_title"></string>
+    <string name="tutorial_title">ការណែនាំ</string>
     <string name="tutorial_subtitle">មូលដ្ឋានគ្រឹះនៃការប្រើប្រាស់ OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s\nកម្មវិធីនិពន្ធអ្នកលេង</string>
     <string name="tutorial_editor_label">កាយវិការអ្នកលេង</string>
     <string name="tutorial_gesture_label">ម៉ឺនុយអ្នកលេង</string>
     <string name="tutorial_menu_label">សន្លឹក</string>
-    <string name="tutorial_sheet_label"></string>
+    <string name="tutorial_sheet_label">ផ្ទាំងខាងក្រោម</string>
     <string name="tutorial_hold_cover">កាន់គម្របអ្នកលេង</string>
     <string name="tutorial_hold_done">ដែលបើកកម្មវិធីនិពន្ធ។ ជ្រើសរើសរចនាប័ទ្ម ផ្លាស់ទីអ្វីៗនៅជុំវិញ ធ្វើឱ្យវាក្លាយជារបស់អ្នក។</string>
     <string name="tutorial_swipe_cover">អូសគម្របទៅឆ្វេង ឬស្តាំ</string>

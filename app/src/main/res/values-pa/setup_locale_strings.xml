@@ -141,7 +141,7 @@
     <string name="onb_cloud_in_browser">ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ %1$s ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨਾ ਪੂਰਾ ਕਰੋ, ਫਿਰ ਇੱਥੇ ਵਾਪਸ ਆਓ।</string>
     <string name="onb_cloud_unavailable">ਇਹ ਬਿਲਡ %1$s ਵਿੱਚ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕਰ ਸਕਦਾ ਹੈ।</string>
     <string name="onb_not_a_backup">ਉਹ ਫ਼ਾਈਲ ਮੋਚੀ ਬੈਕਅੱਪ ਜਾਂ ਪਲੇਲਿਸਟ .csv ਨਹੀਂ ਹੈ।\nਹੋਰ ਪਲੇਟਫਾਰਮਾਂ ਤੋਂ</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_import_music_subtitle">ਹੋਰ ਪਲੇਟਫਾਰਮਾਂ ਤੋਂ</string>
     <string name="onb_import_csv_title">.csv ਤੋਂ ਆਯਾਤ ਕਰੋ</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify ਜਾਂ OPUS ਤੋਂ ਇੱਕ ਪਲੇਲਿਸਟ ਫਾਈਲ</string>
     <string name="tutorial_title">ਟਿਊਟੋਰਿਅਲ</string>

@@ -30,7 +30,7 @@
     <string name="onb_cloud_in_browser">Tarayıcınızda %1$s\'de oturum açmayı tamamlayın ve ardından buraya geri dönün.</string>
     <string name="onb_cloud_unavailable">Bu yapı %1$s\'de oturum açamıyor.</string>
     <string name="onb_not_a_backup">Bu dosya bir Mochy yedeği veya çalma listesi .csv değil.\nDiğer platformlardan</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_import_music_subtitle">diğer platformlardan</string>
     <string name="onb_import_csv_title">.csv\'den içe aktar</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify veya OPUS\'den bir çalma listesi dosyası</string>
     <string name="tutorial_title">Eğitimi</string>

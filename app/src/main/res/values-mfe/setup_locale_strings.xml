@@ -105,7 +105,7 @@
     <string name="onb_profile_title">Anou kree ou profil!</string>
     <string name="onb_never_store">OPUS zame pa pou stok ou bann done an-lign!</string>
     <string name="onb_username_prompt">ki ou nom itilizater?\nnom itilizater</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">nom itilizater</string>
     <string name="onb_set_photo">Met enn foto profil isi!</string>
     <string name="onb_profile_picture">Foto profil</string>
     <string name="onb_add_profile_picture">Azout enn foto profil</string>
@@ -115,7 +115,7 @@
     <string name="onb_hello">Bonzour!</string>
     <string name="onb_welcome_to_mochy">bienveni dan OPUS!</string>
     <string name="onb_all_good">To pare pou ale\nAvertisman</string>
-    <string name="onb_warning"></string>
+    <string name="onb_warning">Atansion</string>
     <string name="onb_blur_warning_body">Ou telefonn kapav tro feb pou fer bann flou. Eski ou anvi dezaktiv flou? Ou kapav touzour sanz sa dan Paramet.</string>
     <string name="onb_disable_blur">Dezaktive Flou</string>
     <string name="onb_measured">Mezire: %1$s</string>
@@ -153,7 +153,7 @@
     <string name="tutorial_editor_label">Bann zes zwer</string>
     <string name="tutorial_gesture_label">Meni zwer</string>
     <string name="tutorial_menu_label">Bann fey</string>
-    <string name="tutorial_sheet_label"></string>
+    <string name="tutorial_sheet_label">pano anba</string>
     <string name="tutorial_hold_cover">Tini kouvertir zwer-la</string>
     <string name="tutorial_hold_done">Sa ouver editer-la. Swazir enn stil, bouz bann zafer, fer li vinn pou twa.</string>
     <string name="tutorial_swipe_cover">Glis kouvertir-la a gos ouswa a drwat</string>

@@ -149,9 +149,9 @@
     <string name="tutorial_title">opetusohjelma</string>
     <string name="tutorial_subtitle">OPUS:n käytön perusteet</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
-    <string name="tutorial_editor_label">-soitineditori</string>
-    <string name="tutorial_gesture_label">-soittimen eleet</string>
-    <string name="tutorial_menu_label">-soitinvalikko</string>
+    <string name="tutorial_editor_label">soitineditori</string>
+    <string name="tutorial_gesture_label">soittimen eleet</string>
+    <string name="tutorial_menu_label">soitinvalikko</string>
     <string name="tutorial_sheet_label">arkkia</string>
     <string name="tutorial_hold_cover">Pidä kiinni soittimen kannesta</string>
     <string name="tutorial_hold_done">Tämä avaa editorin. Valitse tyyli, siirrä asioita ja tee siitä omasi.</string>

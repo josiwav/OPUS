@@ -7,7 +7,7 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
-/** Check the selector and the Indonesian format strings against the actual resource tree. */
+/** Check the selector and localized format strings against the actual resource tree. */
 class LanguageResourcesTest {
     private val resDir = listOf(File("src/main/res"), File("app/src/main/res"))
         .first { it.isDirectory }
@@ -42,6 +42,50 @@ class LanguageResourcesTest {
             }.toSet() + "en"
         assertEquals("Duplicate language tags", tags.size, tags.toSet().size)
         assertEquals(locales, tags.toSet())
+    }
+
+    @Test fun translationsPreserveContentsAndArguments() {
+        val defaults = values(File(resDir, "values"))
+        val token = Regex("""%%|%n|%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([a-zA-Z])""")
+        fun arguments(text: String): Set<Pair<Int, String>> {
+            var implicit = 0
+            return token.findAll(text).mapNotNull { m ->
+                val type = m.groupValues[2].lowercase()
+                if (type.isEmpty()) null else (m.groupValues[1].toIntOrNull() ?: ++implicit) to type
+            }.toSet()
+        }
+
+        fun variants(element: Element): Map<String, String> {
+            if (element.tagName == "string") return mapOf("" to element.textContent)
+            val items = element.getElementsByTagName("item")
+            return (0 until items.length).associate {
+                val item = items.item(it) as Element
+                item.getAttribute("quantity") to item.textContent
+            }
+        }
+
+        val problems = mutableListOf<String>()
+        resDir.listFiles().orEmpty().filter { it.isDirectory && it.name.startsWith("values-") }.forEach { dir ->
+            for ((key, localized) in values(dir)) {
+                val reference = defaults[key] ?: continue
+                val source = variants(reference)
+                val target = variants(localized)
+                val id = "$dir/$key"
+                if (source.containsKey("other") && "other" !in target) problems.add("$id missing other")
+                for ((quantity, value) in target) {
+                    val original = source[quantity] ?: source.getValue("other")
+                    if (original.isNotBlank() && value.isBlank()) problems.add("$id [$quantity] empty")
+                    // A fixed count may be implicit in the noun (e.g. the Arabic dual).
+                    // English also spells out "1 minute" where other locales use %d.
+                    val expected = arguments(original)
+                    val actual = arguments(value)
+                    val implicitNumber = quantity in setOf("zero", "one", "two") &&
+                        (expected + actual) == setOf(1 to "d")
+                    if (!implicitNumber && expected != actual) problems.add("$id [$quantity] $actual vs $expected")
+                }
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 
     @Test fun `Indonesian strings preserve the default format arguments`() {

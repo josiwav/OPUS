@@ -350,8 +350,8 @@
     <string name="wrapped_create_playlist">Playlist erstellen</string>
     <string name="wrapped_playlist_saved">Playlist gespeichert</string>
     <plurals name="profiles_count">
-        <item quantity="one">Equalizer-Benutzeroberfläche</item>
-        <item quantity="other"/>
+        <item quantity="one">%d Profil</item>
+        <item quantity="other">%d Profile</item>
     </plurals>
     <string name="equalizer_header">Equalizer</string>
     <string name="no_profiles">Keine Equalizer-Profile</string>

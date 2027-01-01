@@ -104,7 +104,7 @@
     <string name="onb_profile_title">มาสร้างโปรไฟล์ของคุณกันเถอะ!</string>
     <string name="onb_never_store">OPUS จะไม่จัดเก็บข้อมูลของคุณทางออนไลน์!</string>
     <string name="onb_username_prompt">ชื่อผู้ใช้ของคุณคืออะไร?\nชื่อผู้ใช้</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">ชื่อผู้ใช้</string>
     <string name="onb_set_photo">ตั้งรูปโปรไฟล์ที่นี่!</string>
     <string name="onb_profile_picture">รูปโปรไฟล์</string>
     <string name="onb_add_profile_picture">เพิ่มรูปโปรไฟล์\nโปรไฟล์</string>
@@ -151,7 +151,7 @@
     <string name="tutorial_step">%1$d/%2$d · %3$s\nโปรแกรมแก้ไขผู้เล่น</string>
     <string name="tutorial_editor_label">ท่าทางของผู้เล่น</string>
     <string name="tutorial_gesture_label">เมนูเครื่องเล่น</string>
-    <string name="tutorial_menu_label"></string>
+    <string name="tutorial_menu_label">เมนูเครื่องเล่น</string>
     <string name="tutorial_sheet_label">แผ่น</string>
     <string name="tutorial_hold_cover">จับฝาครอบเครื่องเล่น</string>
     <string name="tutorial_hold_done">ที่เปิดตัวแก้ไข เลือกสไตล์ ย้ายสิ่งของไปรอบๆ ทำให้เป็นของคุณ</string>

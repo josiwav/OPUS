@@ -101,7 +101,7 @@
     <string name="onb_profile_title">Créons votre profil !</string>
     <string name="onb_never_store">OPUS ne stockera jamais vos données en ligne !</string>
     <string name="onb_username_prompt">quel est votre nom d\'utilisateur ?\nNom d\'utilisateur</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">nom d’utilisateur</string>
     <string name="onb_set_photo">Définissez une photo de profil ici !</string>
     <string name="onb_profile_picture">Photo de profil</string>
     <string name="onb_add_profile_picture">Ajouter une photo de profil\nPROFIL</string>
@@ -143,13 +143,13 @@
     <string name="onb_import_music_subtitle">à partir d\'autres plates-formes</string>
     <string name="onb_import_csv_title">Importer depuis .csv</string>
     <string name="onb_import_csv_desc">Un fichier de playlist de TuneMyMusic, Exportify ou OPUS\nTutoriel</string>
-    <string name="tutorial_title"></string>
+    <string name="tutorial_title">Tutoriel</string>
     <string name="tutorial_subtitle">Les bases de l\'utilisation de OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s\nÉditeur de lecteur</string>
     <string name="tutorial_editor_label">Gestes du joueur</string>
     <string name="tutorial_gesture_label">Menu du lecteur</string>
     <string name="tutorial_menu_label">Feuilles</string>
-    <string name="tutorial_sheet_label"></string>
+    <string name="tutorial_sheet_label">panneaux inférieurs</string>
     <string name="tutorial_hold_cover">Maintenez le capot du lecteur</string>
     <string name="tutorial_hold_done">Cela ouvre l\'éditeur. Choisissez un style, déplacez les choses, personnalisez-le.</string>
     <string name="tutorial_swipe_cover">Faites glisser le couvercle vers la gauche ou la droite</string>
@@ -158,7 +158,7 @@
     <string name="tutorial_open_pill">Appuyez sur le petit lecteur en bas</string>
     <string name="tutorial_swipe_down">Ceci est une feuille. Faites-le glisser vers le bas pour fermer</string>
     <string name="tutorial_sheet_done">Tout ce qui glisse vers le haut dans OPUS est une feuille et se ferme de la même manière.\nFinition</string>
-    <string name="tutorial_finish"></string>
+    <string name="tutorial_finish">Terminer</string>
     <string name="tutorial_skip">Passer le didacticiel</string>
     <string name="tutorial_slide_card">Faites glisser la carte inférieure vers le haut ou vers le bas pour la changer</string>
     <string name="tutorial_swipe_up_lyrics">Faites glisser les commandes vers le haut pour ouvrir les paroles</string>

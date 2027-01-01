@@ -103,7 +103,7 @@
     <string name="onb_profile_title">Laten we uw profiel aanmaken!</string>
     <string name="onb_never_store">OPUS zal uw gegevens nooit online opslaan!</string>
     <string name="onb_username_prompt">wat is uw gebruikersnaam?</string>
-    <string name="onb_username_hint">-gebruikersnaam</string>
+    <string name="onb_username_hint">gebruikersnaam</string>
     <string name="onb_set_photo">Stel hier een profielfoto in!</string>
     <string name="onb_profile_picture">Profielfoto</string>
     <string name="onb_add_profile_picture">Voeg een profielfoto toe</string>
@@ -145,13 +145,13 @@
     <string name="onb_import_music_subtitle">van andere platforms</string>
     <string name="onb_import_csv_title">Importeren uit .csv</string>
     <string name="onb_import_csv_desc">Een afspeellijstbestand van TuneMyMusic, Exportify of OPUS</string>
-    <string name="tutorial_title">-zelfstudie</string>
+    <string name="tutorial_title">zelfstudie</string>
     <string name="tutorial_subtitle">De basisprincipes van het gebruik van OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
-    <string name="tutorial_editor_label">-speler-editor</string>
-    <string name="tutorial_gesture_label">-spelergebaren</string>
-    <string name="tutorial_menu_label">-spelermenu</string>
-    <string name="tutorial_sheet_label">-bladen</string>
+    <string name="tutorial_editor_label">speler-editor</string>
+    <string name="tutorial_gesture_label">spelergebaren</string>
+    <string name="tutorial_menu_label">spelermenu</string>
+    <string name="tutorial_sheet_label">onderpanelen</string>
     <string name="tutorial_hold_cover">Houd het deksel van de speler vast</string>
     <string name="tutorial_hold_done">Hiermee wordt de editor geopend. Kies een stijl, verplaats dingen, maak het de jouwe.</string>
     <string name="tutorial_swipe_cover">Veeg de cover naar links of rechts</string>

@@ -11,7 +11,7 @@
     <string name="pause">বিরতি</string>
     <string name="add_to_an_playlist">যোগ করুন</string>
     <string name="onb_next">পরবর্তী\nপরবর্তী</string>
-    <string name="onb_next_lower"></string>
+    <string name="onb_next_lower">পরবর্তী</string>
     <string name="onb_done">হয়ে গেছে</string>
     <string name="onb_close">বন্ধ</string>
     <string name="onb_go_back">জাহান্নাম না, ফিরে যান</string>
@@ -141,7 +141,7 @@
     <string name="onb_cloud_in_browser">আপনার ব্রাউজারে %1$s এ সাইন ইন করা শেষ করুন, তারপর এখানে ফিরে আসুন।</string>
     <string name="onb_cloud_unavailable">এই বিল্ডটি %1$s এ সাইন ইন করতে পারে না৷</string>
     <string name="onb_not_a_backup">ফাইলটি একটি মোচি ব্যাকআপ বা একটি প্লেলিস্ট .csv নয়৷\nঅন্যান্য প্ল্যাটফর্ম থেকে</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_import_music_subtitle">অন্যান্য প্ল্যাটফর্ম থেকে</string>
     <string name="onb_import_csv_title">.csv থেকে আমদানি করুন</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify বা OPUS থেকে একটি প্লেলিস্ট ফাইল</string>
     <string name="tutorial_title">টিউটোরিয়াল</string>

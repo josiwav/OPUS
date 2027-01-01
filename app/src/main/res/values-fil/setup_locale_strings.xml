@@ -19,7 +19,7 @@
     <string name="onb_yes">Oo!</string>
     <string name="onb_skip">Laktawan</string>
     <string name="onb_stop">Huminto\nNapili ang</string>
-    <string name="onb_selected"></string>
+    <string name="onb_selected">Napili</string>
     <string name="onb_welcome_title">Maligayang pagdating sa\nOpus!</string>
     <string name="onb_welcome_subtitle">Isang paraan ng pakikinig at pagmamay-ari ng iyong\nmusika, iba.</string>
     <string name="onb_adjust_photo">Ayusin ang iyong profile sa larawan</string>

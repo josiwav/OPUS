@@ -358,8 +358,8 @@
     <string name="wrapped_create_playlist">Crea playlist</string>
     <string name="wrapped_playlist_saved">Playlist salvata</string>
     <plurals name="profiles_count">
-        <item quantity="one">Interfaccia Equalizzatore</item>
-        <item quantity="many">%d profilo</item>
+        <item quantity="one">%d profilo</item>
+        <item quantity="many">%d profili</item>
         <item quantity="other">%d profili</item>
     </plurals>
     <string name="equalizer_header">Equalizzatore</string>

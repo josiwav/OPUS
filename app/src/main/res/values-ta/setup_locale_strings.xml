@@ -11,7 +11,7 @@
     <string name="pause">இடைநிறுத்தம்</string>
     <string name="add_to_an_playlist">சேர்</string>
     <string name="onb_next">அடுத்து\nஅடுத்தது</string>
-    <string name="onb_next_lower"></string>
+    <string name="onb_next_lower">அடுத்து</string>
     <string name="onb_done">முடிந்தது</string>
     <string name="onb_close">மூடு</string>
     <string name="onb_go_back">நரகமில்லை, திரும்பிப் போ</string>
@@ -143,7 +143,7 @@
     <string name="onb_cloud_in_browser">உங்கள் உலாவியில் %1$s இல் உள்நுழைவதை முடித்துவிட்டு, மீண்டும் இங்கு வரவும்.</string>
     <string name="onb_cloud_unavailable">இந்த கட்டமைப்பால் %1$s இல் உள்நுழைய முடியாது.</string>
     <string name="onb_not_a_backup">அந்த கோப்பு Mochy காப்புப்பிரதி அல்லது பிளேலிஸ்ட் .csv அல்ல.\nமற்ற தளங்களில் இருந்து</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_import_music_subtitle">பிற தளங்களிலிருந்து</string>
     <string name="onb_import_csv_title">.csv இலிருந்து இறக்குமதி</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify அல்லது OPUS இலிருந்து ஒரு பிளேலிஸ்ட் கோப்பு</string>
     <string name="tutorial_title">பயிற்சி</string>

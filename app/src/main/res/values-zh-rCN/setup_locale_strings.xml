@@ -140,7 +140,7 @@
     <string name="onb_cloud_in_browser">在浏览器中完成登录 %1$s，然后返回此处。</string>
     <string name="onb_cloud_unavailable">此版本无法登录 %1$s。</string>
     <string name="onb_not_a_backup">该文件不是 Mochy 备份或播放列表 .csv。\n其他平台的</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_import_music_subtitle">从其他平台导入</string>
     <string name="onb_import_csv_title">从 .csv 导入</string>
     <string name="onb_import_csv_desc">来自 TuneMyMusic、Exportify 或 OPUS 的播放列表文件</string>
     <string name="tutorial_title">教程</string>

@@ -17,7 +17,7 @@
     <string name="onb_yes">Ναι!</string>
     <string name="onb_skip">Παράλειψη</string>
     <string name="onb_stop">Στάση\nΕπιλέχθηκε το</string>
-    <string name="onb_selected"></string>
+    <string name="onb_selected">Επιλεγμένο</string>
     <string name="onb_welcome_title">Καλώς ορίσατε\nOpus!</string>
     <string name="onb_welcome_subtitle">Ένας τρόπος να ακούσετε και να κατέχετε το δικό σας\nμουσική, διαφορετικά.</string>
     <string name="onb_adjust_photo">Προσαρμόστε το προφίλ φωτογραφίας σας</string>
@@ -61,7 +61,7 @@
     <string name="onb_link_title">Επικολλήστε έναν σύνδεσμο</string>
     <string name="onb_link_subtitle">Οποιαδήποτε δημόσια λίστα αναπαραγωγής ή άλμπουμ από Spotify, Apple Music, YouTube Music, Deezer ή SoundCloud.</string>
     <string name="onb_link_hint">Λίστα αναπαραγωγής ή σύνδεσμος άλμπουμ\nΕπικόλληση</string>
-    <string name="onb_link_paste"></string>
+    <string name="onb_link_paste">Επικόλληση</string>
     <string name="onb_link_clear">Καθαρή</string>
     <string name="onb_link_read">Διαβάστε τη λίστα αναπαραγωγής</string>
     <string name="onb_link_reading">Ανάγνωση…</string>
@@ -103,7 +103,7 @@
     <string name="onb_profile_title">Ας δημιουργήσουμε το προφίλ σας!</string>
     <string name="onb_never_store">Το OPUS δεν θα αποθηκεύσει ποτέ τα δεδομένα σας online!</string>
     <string name="onb_username_prompt">ποιο είναι το όνομα χρήστη σας;\nΌνομα χρήστη</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">όνομα χρήστη</string>
     <string name="onb_set_photo">Ορίστε μια φωτογραφία προφίλ εδώ!</string>
     <string name="onb_profile_picture">Εικόνα προφίλ</string>
     <string name="onb_add_profile_picture">Προσθέστε μια φωτογραφία προφίλ</string>
@@ -145,13 +145,13 @@
     <string name="onb_import_music_subtitle">από άλλες πλατφόρμες</string>
     <string name="onb_import_csv_title">Εισαγωγή από .csv</string>
     <string name="onb_import_csv_desc">Ένα αρχείο λίστας αναπαραγωγής από το TuneMyMusic, το Exportify ή το OPUS\nΕκμάθηση</string>
-    <string name="tutorial_title"></string>
+    <string name="tutorial_title">Οδηγός</string>
     <string name="tutorial_subtitle">Τα βασικά της χρήσης του OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
     <string name="tutorial_editor_label">πρόγραμμα αναπαραγωγής\nΧειρονομίες παίκτη</string>
     <string name="tutorial_gesture_label">Μενού αναπαραγωγής</string>
     <string name="tutorial_menu_label">Φύλλα</string>
-    <string name="tutorial_sheet_label"></string>
+    <string name="tutorial_sheet_label">κάτω πλαίσια</string>
     <string name="tutorial_hold_cover">Κρατήστε το κάλυμμα της συσκευής αναπαραγωγής</string>
     <string name="tutorial_hold_done">Αυτό ανοίγει το πρόγραμμα επεξεργασίας. Διαλέξτε ένα στυλ, μετακινήστε τα πράγματα, κάντε το δικό σας.</string>
     <string name="tutorial_swipe_cover">Σύρετε το κάλυμμα αριστερά ή δεξιά</string>

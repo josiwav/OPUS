@@ -142,7 +142,7 @@
     <string name="onb_cloud_in_browser">अपने ब्राउज़र में %1$s में साइन इन करना समाप्त करें, फिर यहां वापस आएं।</string>
     <string name="onb_cloud_unavailable">यह बिल्ड %1$s में साइन इन नहीं कर सकता।</string>
     <string name="onb_not_a_backup">वह फ़ाइल मोची बैकअप या प्लेलिस्ट .csv नहीं है।\nअन्य प्लेटफार्मों से</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_import_music_subtitle">दूसरे प्लैटफ़ॉर्म से</string>
     <string name="onb_import_csv_title">.csv से आयात करें</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Manufacturerify या OPUS से एक प्लेलिस्ट फ़ाइल</string>
     <string name="tutorial_title">ट्यूटोरियल</string>

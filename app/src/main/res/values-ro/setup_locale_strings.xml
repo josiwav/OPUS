@@ -105,7 +105,7 @@
     <string name="onb_profile_title">Haideți să vă creăm profilul!</string>
     <string name="onb_never_store">OPUS nu vă va stoca niciodată datele online!</string>
     <string name="onb_username_prompt">care este numele tău de utilizator?\nnume de utilizator</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">nume de utilizator</string>
     <string name="onb_set_photo">Setează o poză de profil aici!</string>
     <string name="onb_profile_picture">Poză de profil</string>
     <string name="onb_add_profile_picture">Adăugați o fotografie de profil</string>
@@ -147,12 +147,12 @@
     <string name="onb_import_music_subtitle">de pe alte platforme</string>
     <string name="onb_import_csv_title">Import din .csv</string>
     <string name="onb_import_csv_desc">Un fișier de listă de redare de la TuneMyMusic, Exportify sau OPUS\nTutorial</string>
-    <string name="tutorial_title"></string>
+    <string name="tutorial_title">Ghid</string>
     <string name="tutorial_subtitle">Elementele de bază ale utilizării OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s\nEditor de player</string>
-    <string name="tutorial_editor_label"></string>
+    <string name="tutorial_editor_label">editorul playerului</string>
     <string name="tutorial_gesture_label">gesturi ale jucătorului\nMeniul playerului</string>
-    <string name="tutorial_menu_label"></string>
+    <string name="tutorial_menu_label">meniul playerului</string>
     <string name="tutorial_sheet_label">foi</string>
     <string name="tutorial_hold_cover">Țineți capacul playerului</string>
     <string name="tutorial_hold_done">Asta deschide editorul. Alege un stil, mută lucrurile, fă-l al tău.</string>

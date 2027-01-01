@@ -63,7 +63,7 @@
     <string name="onb_link_title">Tampal pautan</string>
     <string name="onb_link_subtitle">Mana-mana senarai main awam atau album daripada Spotify, Apple Music, YouTube Music, Deezer atau SoundCloud.</string>
     <string name="onb_link_hint">Senarai main atau pautan album\nTampal</string>
-    <string name="onb_link_paste"></string>
+    <string name="onb_link_paste">Tampal</string>
     <string name="onb_link_clear">Jelas</string>
     <string name="onb_link_read">Baca senarai main</string>
     <string name="onb_link_reading">Membaca…</string>
@@ -105,7 +105,7 @@
     <string name="onb_profile_title">Mari buat profil anda!</string>
     <string name="onb_never_store">OPUS tidak akan menyimpan data anda dalam talian!</string>
     <string name="onb_username_prompt">apakah nama pengguna anda?\nNama pengguna</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">nama pengguna</string>
     <string name="onb_set_photo">Tetapkan gambar profil di sini!</string>
     <string name="onb_profile_picture">Gambar profil</string>
     <string name="onb_add_profile_picture">Tambah gambar profil</string>
@@ -115,7 +115,7 @@
     <string name="onb_hello">Hello!</string>
     <string name="onb_welcome_to_mochy">selamat datang ke OPUS!</string>
     <string name="onb_all_good">Anda boleh pergi\nAmaran</string>
-    <string name="onb_warning"></string>
+    <string name="onb_warning">Amaran</string>
     <string name="onb_blur_warning_body">Telefon anda mungkin terlalu lemah untuk kabur. Adakah anda mahu melumpuhkan kabur? Anda sentiasa boleh menukar ini dalam Tetapan.</string>
     <string name="onb_disable_blur">Lumpuhkan Kabur</string>
     <string name="onb_measured">Diukur: %1$s</string>
@@ -147,13 +147,13 @@
     <string name="onb_import_music_subtitle">daripada platform lain</string>
     <string name="onb_import_csv_title">Import daripada .csv</string>
     <string name="onb_import_csv_desc">Fail senarai main daripada TuneMyMusic, Exportify atau OPUS\nTutorial</string>
-    <string name="tutorial_title"></string>
+    <string name="tutorial_title">Panduan</string>
     <string name="tutorial_subtitle">Asas penggunaan OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s\nEditor pemain</string>
-    <string name="tutorial_editor_label"></string>
+    <string name="tutorial_editor_label">editor pemain</string>
     <string name="tutorial_gesture_label">gerak isyarat pemain</string>
     <string name="tutorial_menu_label">menu pemain\nHelaian</string>
-    <string name="tutorial_sheet_label"></string>
+    <string name="tutorial_sheet_label">panel bawah</string>
     <string name="tutorial_hold_cover">Pegang penutup pemain</string>
     <string name="tutorial_hold_done">Itu membuka editor. Pilih gaya, gerakkan sesuatu, jadikan ia milik anda.</string>
     <string name="tutorial_swipe_cover">Leret penutup ke kiri atau kanan</string>

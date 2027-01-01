@@ -27,7 +27,7 @@
     <string name="onb_import_mode_subtitle">چه می خواهید؟</string>
     <string name="onb_import_previous_title">داده های قبلی را وارد کنید</string>
     <string name="onb_import_previous_desc">.zip که از برنامه قدیمی خود با کتابخانه، تاریخچه، دانلودها و تنظیمات خود صادر کرده اید\nواردات</string>
-    <string name="onb_import"></string>
+    <string name="onb_import">وارد کردن</string>
     <string name="onb_import_desc">موسیقی، لیست های پخش و آلبوم ها را از ارائه دهندگان پشتیبانی شده مانند Apple Music، Spotify، Tidal و YouTube Music وارد می کند.</string>
     <string name="onb_import_backup_title">وارد کردن از پشتیبان</string>
     <string name="onb_import_backup_desc">اگر به طور شانسی یک نسخه پشتیبان از Mochy دارید</string>
@@ -61,7 +61,7 @@
     <string name="onb_link_title">پیوندی را جایگذاری کنید</string>
     <string name="onb_link_subtitle">هر لیست پخش عمومی یا آلبوم از Spotify، Apple Music، YouTube Music، Deezer یا SoundCloud.\nلینک لیست پخش یا آلبوم</string>
     <string name="onb_link_hint">چسب</string>
-    <string name="onb_link_paste"></string>
+    <string name="onb_link_paste">جای‌گذاری</string>
     <string name="onb_link_clear">پاک</string>
     <string name="onb_link_read">لیست پخش را بخوانید</string>
     <string name="onb_link_reading">خواندن…</string>
@@ -103,9 +103,9 @@
     <string name="onb_profile_title">بیایید نمایه شما را ایجاد کنیم!</string>
     <string name="onb_never_store">OPUS هرگز داده های شما را به صورت آنلاین ذخیره نمی کند!</string>
     <string name="onb_username_prompt">نام کاربری شما چیست؟\nنام کاربری</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">نام کاربری</string>
     <string name="onb_set_photo">یک عکس نمایه را در اینجا تنظیم کنید!\nعکس پروفایل</string>
-    <string name="onb_profile_picture"></string>
+    <string name="onb_profile_picture">عکس نمایه</string>
     <string name="onb_add_profile_picture">یک عکس نمایه اضافه کنید\nمشخصات</string>
     <string name="onb_card_profile_usr">USR#%1$s\nکارت شناسایی</string>
     <string name="onb_card_id_of">کارت</string>
@@ -113,7 +113,7 @@
     <string name="onb_hello">سلام!</string>
     <string name="onb_welcome_to_mochy">به OPUS خوش آمدید!</string>
     <string name="onb_all_good">شما آماده هستید\nهشدار</string>
-    <string name="onb_warning"></string>
+    <string name="onb_warning">هشدار</string>
     <string name="onb_blur_warning_body">ممکن است تلفن شما برای اجرای تاری‌ها بسیار ضعیف باشد. آیا می خواهید تاری را غیرفعال کنید؟ همیشه می‌توانید این را در تنظیمات تغییر دهید.</string>
     <string name="onb_disable_blur">Blur را غیرفعال کنید</string>
     <string name="onb_measured">اندازه گیری شده: %1$s</string>
@@ -124,7 +124,7 @@
     <string name="onb_blur_low_memory">%1$s · دستگاه کم حافظه</string>
     <string name="onb_last_one">آخرین</string>
     <string name="onb_last_one_subtitle">هر چیزی را که دوست ندارید غیرفعال کنید\nCrossfade خودکار</string>
-    <string name="onb_auto_crossfade_title"></string>
+    <string name="onb_auto_crossfade_title">محو متقابل خودکار</string>
     <string name="onb_auto_crossfade_desc">به صورت خودکار متقاطع می شود، زمین، سرعت و موارد دیگر را تجزیه و تحلیل می کند تا لحظه ای عالی را انتخاب کنید.\nفیلتر</string>
     <string name="onb_ai_filter_title">AI Artist</string>
     <string name="onb_ai_filter_desc">خاموش کردن این گزینه ممکن است به شما توصیه‌هایی برای شیب هوش مصنوعی بدهد</string>
@@ -145,13 +145,13 @@
     <string name="onb_import_music_subtitle">از سایر سیستم عامل ها</string>
     <string name="onb_import_csv_title">وارد کردن از csv</string>
     <string name="onb_import_csv_desc">یک فایل لیست پخش از TuneMyMusic، Exportify یا OPUS\nآموزش</string>
-    <string name="tutorial_title"></string>
+    <string name="tutorial_title">راهنما</string>
     <string name="tutorial_subtitle">اصول اولیه استفاده از OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s\nویرایشگر پخش کننده</string>
     <string name="tutorial_editor_label">حرکات پخش کننده</string>
     <string name="tutorial_gesture_label">منوی پخش</string>
     <string name="tutorial_menu_label">ورق های</string>
-    <string name="tutorial_sheet_label"></string>
+    <string name="tutorial_sheet_label">پنل‌های پایین</string>
     <string name="tutorial_hold_cover">جلد پخش کننده را نگه دارید</string>
     <string name="tutorial_hold_done">که ویرایشگر را باز می کند. سبکی را انتخاب کنید، چیزها را جابجا کنید، آن را از آن خود کنید.</string>
     <string name="tutorial_swipe_cover">روی جلد را به چپ یا راست بکشید</string>

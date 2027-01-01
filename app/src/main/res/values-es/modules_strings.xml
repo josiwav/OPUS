@@ -124,7 +124,7 @@
     <string name="module_check_items">Comprobar %1$s</string>
     <string name="module_items_add">Añadir desde un archivo o enlace</string>
     <string name="module_items_add_to">Añadir a %1$s</string>
-    <string name="module_items_add_body">Elige un archivo .zip o pega un enlace.</string>
+    <string name="module_items_add_body">Elige un archivo .zip o pega un enlace a un archivo individual o comprimido. %1$s conservará los elementos compatibles.</string>
     <string name="module_items_add_link">Añadir desde el enlace</string>
     <string name="module_items_adding">Añadiendo…</string>
     <string name="module_items_added">Se añadió %1$s</string>

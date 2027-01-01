@@ -139,7 +139,7 @@
     <string name="onb_cloud_in_browser">మీ బ్రౌజర్‌లో %1$sకి సైన్ ఇన్ చేయడాన్ని ముగించి, ఆపై ఇక్కడకు తిరిగి రండి.</string>
     <string name="onb_cloud_unavailable">ఈ బిల్డ్ %1$sకి సైన్ ఇన్ చేయలేదు.</string>
     <string name="onb_not_a_backup">ఆ ఫైల్ Mochy బ్యాకప్ లేదా ప్లేజాబితా .csv కాదు.\nఇతర ప్లాట్‌ఫారమ్‌ల నుండి</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_import_music_subtitle">ఇతర ప్లాట్‌ఫారమ్‌ల నుండి</string>
     <string name="onb_import_csv_title">.csv నుండి దిగుమతి</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify లేదా OPUS నుండి ప్లేజాబితా ఫైల్</string>
     <string name="tutorial_title">ట్యుటోరియల్</string>

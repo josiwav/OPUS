@@ -10,7 +10,7 @@
     <string name="pause">Pauza</string>
     <string name="add_to_an_playlist">Přidat</string>
     <string name="onb_next">Další\nDalší</string>
-    <string name="onb_next_lower"></string>
+    <string name="onb_next_lower">další</string>
     <string name="onb_done">Hotovo</string>
     <string name="onb_close">Zavřít</string>
     <string name="onb_go_back">sakra ne, vrať se</string>
@@ -27,7 +27,7 @@
     <string name="onb_import_mode_subtitle">co chcete?</string>
     <string name="onb_import_previous_title">Import předchozích dat</string>
     <string name="onb_import_previous_desc">.zip, který jste exportovali ze své staré aplikace, s vaší knihovnou, historií, staženými soubory a nastaveními\nImport</string>
-    <string name="onb_import"></string>
+    <string name="onb_import">Importovat</string>
     <string name="onb_import_desc">importuje hudbu, seznamy skladeb a alba od podporovaných poskytovatelů, jako jsou Apple Music, Spotify, Tidal a YouTube Music</string>
     <string name="onb_import_backup_title">Import ze zálohy</string>
     <string name="onb_import_backup_desc">pokud náhodou máte zálohu Mochy</string>
@@ -63,7 +63,7 @@
     <string name="onb_link_title">Vložte odkaz</string>
     <string name="onb_link_subtitle">Libovolný veřejný seznam skladeb nebo album ze Spotify, Apple Music, YouTube Music, Deezer nebo SoundCloud.</string>
     <string name="onb_link_hint">Odkaz na seznam skladeb nebo album\nPasta</string>
-    <string name="onb_link_paste"></string>
+    <string name="onb_link_paste">Vložit</string>
     <string name="onb_link_clear">Čirý</string>
     <string name="onb_link_read">Přečtěte si seznam skladeb</string>
     <string name="onb_link_reading">Čtení…</string>
@@ -105,7 +105,7 @@
     <string name="onb_profile_title">Vytvořte si váš profil!</string>
     <string name="onb_never_store">OPUS nikdy neuloží vaše data online!</string>
     <string name="onb_username_prompt">jaké je vaše uživatelské jméno?\nUživatelské jméno</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">uživatelské jméno</string>
     <string name="onb_set_photo">Zde si nastavte profilový obrázek!</string>
     <string name="onb_profile_picture">Profilový obrázek</string>
     <string name="onb_add_profile_picture">Přidejte profilový obrázek</string>
@@ -115,7 +115,7 @@
     <string name="onb_hello">Dobrý den!</string>
     <string name="onb_welcome_to_mochy">vítejte v OPUS!</string>
     <string name="onb_all_good">Jste připraveni\nVarování</string>
-    <string name="onb_warning"></string>
+    <string name="onb_warning">Upozornění</string>
     <string name="onb_blur_warning_body">Váš telefon může být příliš slabý na to, aby se rozmazal. Chcete zakázat rozmazání? Toto můžete kdykoli změnit v Nastavení.</string>
     <string name="onb_disable_blur">Zakázat rozmazání</string>
     <string name="onb_measured">Měřeno: %1$s</string>
@@ -147,13 +147,13 @@
     <string name="onb_import_music_subtitle">z jiných platforem</string>
     <string name="onb_import_csv_title">Import z .csv</string>
     <string name="onb_import_csv_desc">Soubor seznamu skladeb z TuneMyMusic, Exportify nebo OPUS\nVýukový program</string>
-    <string name="tutorial_title"></string>
+    <string name="tutorial_title">Průvodce</string>
     <string name="tutorial_subtitle">Základy používání OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s\nEditor přehrávače</string>
     <string name="tutorial_editor_label">Gesta hráče</string>
     <string name="tutorial_gesture_label">Nabídka přehrávače</string>
     <string name="tutorial_menu_label">Listy</string>
-    <string name="tutorial_sheet_label"></string>
+    <string name="tutorial_sheet_label">spodní panely</string>
     <string name="tutorial_hold_cover">Uchopte kryt přehrávače</string>
     <string name="tutorial_hold_done">Tím se otevře editor. Vyberte si styl, posouvejte věci, udělejte to podle sebe.</string>
     <string name="tutorial_swipe_cover">Přejeďte krytem doleva nebo doprava</string>
@@ -162,7 +162,7 @@
     <string name="tutorial_open_pill">Klepněte na malý přehrávač ve spodní části</string>
     <string name="tutorial_swipe_down">Toto je list. Přejetím dolů ji zavřete</string>
     <string name="tutorial_sheet_done">Cokoli, co se v OPUS vysune, je list a zavírá se stejným způsobem.\nPovrchová úprava</string>
-    <string name="tutorial_finish"></string>
+    <string name="tutorial_finish">Dokončit</string>
     <string name="tutorial_skip">Přeskočit tutoriál</string>
     <string name="tutorial_slide_card">Posunutím spodní karty nahoru nebo dolů ji přepnete</string>
     <string name="tutorial_swipe_up_lyrics">Přejetím nahoru po ovládacích prvcích otevřete text</string>

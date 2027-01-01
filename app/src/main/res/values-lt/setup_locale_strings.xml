@@ -11,14 +11,14 @@
     <string name="add_to_an_playlist">Pridėti</string>
     <string name="system_default">Sistemos numatytasis nustatymas</string>
     <string name="onb_next">Kitas\nKitas</string>
-    <string name="onb_next_lower"></string>
+    <string name="onb_next_lower">toliau</string>
     <string name="onb_done">Atlikta</string>
     <string name="onb_close">Uždaryti</string>
     <string name="onb_go_back">po velnių, grįžk atgal</string>
     <string name="onb_yes">Taip!</string>
     <string name="onb_skip">Praleisti</string>
     <string name="onb_stop">Stop\nPasirinktas</string>
-    <string name="onb_selected"></string>
+    <string name="onb_selected">Pasirinkta</string>
     <string name="onb_welcome_title">Sveiki atvykę į\nOpus!</string>
     <string name="onb_welcome_subtitle">Būdas klausytis ir turėti savo\nmuzika, kitaip.</string>
     <string name="onb_adjust_photo">Koreguokite savo nuotraukos profilį</string>

@@ -104,7 +104,7 @@
     <string name="onb_profile_title">Ustvarimo vaš profil!</string>
     <string name="onb_never_store">OPUS ne bo nikoli shranil vaših podatkov na spletu!</string>
     <string name="onb_username_prompt">kakšno je vaše uporabniško ime?\nUporabniško ime</string>
-    <string name="onb_username_hint"></string>
+    <string name="onb_username_hint">uporabniško ime</string>
     <string name="onb_set_photo">Tukaj nastavite profilno sliko!</string>
     <string name="onb_profile_picture">Slika profila</string>
     <string name="onb_add_profile_picture">Dodajte sliko profila</string>
@@ -150,7 +150,7 @@
     <string name="tutorial_subtitle">Osnove uporabe OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
     <string name="tutorial_editor_label">urejevalnik predvajalnika\nPoteze igralca</string>
-    <string name="tutorial_gesture_label"></string>
+    <string name="tutorial_gesture_label">poteze predvajalnika</string>
     <string name="tutorial_menu_label">meni predvajalnika</string>
     <string name="tutorial_sheet_label">listi</string>
     <string name="tutorial_hold_cover">Držite pokrov predvajalnika</string>

@@ -103,7 +103,7 @@
     <string name="onb_profile_title">Lassen Sie uns Ihr Profil erstellen!</string>
     <string name="onb_never_store">OPUS speichert Ihre Daten niemals online!</string>
     <string name="onb_username_prompt">Wie lautet Ihr Benutzername?</string>
-    <string name="onb_username_hint">-Benutzername</string>
+    <string name="onb_username_hint">Benutzername</string>
     <string name="onb_set_photo">Legen Sie hier ein Profilbild fest!</string>
     <string name="onb_profile_picture">Profilbild</string>
     <string name="onb_add_profile_picture">Fügen Sie ein Profilbild hinzu</string>
@@ -145,13 +145,13 @@
     <string name="onb_import_music_subtitle">von anderen Plattformen</string>
     <string name="onb_import_csv_title">Import aus .csv</string>
     <string name="onb_import_csv_desc">Eine Playlist-Datei von TuneMyMusic, Exportify oder OPUS</string>
-    <string name="tutorial_title">-Tutorial</string>
+    <string name="tutorial_title">Tutorial</string>
     <string name="tutorial_subtitle">Die Grundlagen der Verwendung von OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
     <string name="tutorial_editor_label">Player-Editor</string>
     <string name="tutorial_gesture_label">Spielergesten</string>
     <string name="tutorial_menu_label">Player-Menü</string>
-    <string name="tutorial_sheet_label">-Blätter</string>
+    <string name="tutorial_sheet_label">untere Bedienfelder</string>
     <string name="tutorial_hold_cover">Halten Sie die Player-Abdeckung fest</string>
     <string name="tutorial_hold_done">Das öffnet den Editor. Wählen Sie einen Stil, verschieben Sie die Dinge, machen Sie ihn zu Ihrem.</string>
     <string name="tutorial_swipe_cover">Wischen Sie über die Abdeckung nach links oder rechts</string>
