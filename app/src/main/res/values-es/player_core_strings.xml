@@ -278,4 +278,8 @@
     <string name="pc_guest_artists">Artistas invitados</string>
     <string name="pc_appearing_artists">Artistas que aparecen</string>
     <string name="opus_end_of_artist_top">FIN DEL TOP</string>
+    <string name="immersive_video">Cambiar a video</string>
+    <string name="immersive_audio">Cambiar a audio</string>
+    <string name="immersive_minimize">Minimizar reproductor</string>
+    <string name="immersive_failed">Video no disponible. Continúa el audio.</string>
 </resources>

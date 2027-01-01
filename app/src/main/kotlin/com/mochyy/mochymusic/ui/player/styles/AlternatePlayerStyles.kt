@@ -79,7 +79,6 @@ fun AlternatePlayerStyle(
     when (style) {
         PlayerStyle.POSTER -> PosterPlayerStyle(actions, modifier, preview)
         PlayerStyle.TIMELINE -> TimelinePlayerStyle(actions, modifier, preview)
-        PlayerStyle.LYRICS -> LyricsPlayerStyle(actions, modifier, preview)
         PlayerStyle.IPOD -> com.mochyy.mochymusic.ui.player.ipod.IpodPlayerStyle(modifier, preview)
         PlayerStyle.VIDEO -> com.mochyy.mochymusic.ui.player.video.VideoPlayerStyle(actions, modifier, preview)
         PlayerStyle.BEDSIDE -> com.mochyy.mochymusic.ui.player.bedside.BedsidePlayerStyle(actions, modifier, preview)
@@ -365,7 +364,7 @@ private fun PosterPlayerStyle(actions: StyleActions, modifier: Modifier, preview
                         .align(Alignment.BottomEnd)
                         .padding(end = 22.dp, bottom = bottom),
                 ) {
-                    com.mochyy.mochymusic.ui.player.TurntablePills()
+                    com.mochyy.mochymusic.ui.player.TurntablePills(poster = true)
                 }
                 // the menu at the top, opening down, clear of the transport
                 StyleMenu(
@@ -419,7 +418,7 @@ private fun PosterPlayerStyle(actions: StyleActions, modifier: Modifier, preview
                         .align(Alignment.TopEnd)
                         .padding(top = 18.dp, end = 20.dp + insets.end + PosterChevron + 8.dp),
                 ) {
-                    com.mochyy.mochymusic.ui.player.TurntablePills(horizontal = true)
+                    com.mochyy.mochymusic.ui.player.TurntablePills(horizontal = true, poster = true)
                 }
                 StyleMenu(
                     open = menuOpen, onOpenChange = setMenuOpen, tones = tones, actions = actions,
@@ -720,69 +719,7 @@ private fun TimelinePlayerStyle(actions: StyleActions, modifier: Modifier, previ
     }
 }
 
-// ---- Lyrics ------------------------------------------------------------------------------
-
-/**
- * The words, performed: the current line set huge and sung through letter by letter, over the
- * same played/remaining split and riding times as the timeline.
- */
-@Composable
-private fun LyricsPlayerStyle(actions: StyleActions, modifier: Modifier, preview: Boolean) {
-    val tones = rememberStyleTones()
-    val track = rememberStyleTrack()
-    val position = rememberLivePosition(animated = !preview)
-    val r = rememberResponsive()
-    val duration = rememberDurationMs()
-    val lyrics = rememberStyleLyrics(readings = !preview)
-    val carousel = rememberStyleCarousel(preview)
-    StyleFrame(preview, modifier, tones) { landscape, menuOpen, setMenuOpen ->
-        val insets = styleInsets(landscape)
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val lyricHeight = if (landscape) maxHeight * 0.52f else maxHeight * 0.3f
-            RidingTimes(
-                tones = tones,
-                position = position,
-                duration = duration,
-                landscape = landscape,
-                insets = insets,
-                topReserve = if (landscape) 0.dp else 18.dp + lyricHeight + 8.dp,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .padding(start = 24.dp + insets.start, top = insets.top + 18.dp, end = 64.dp + insets.end)
-                        .fillMaxWidth()
-                        .height(lyricHeight),
-                ) {
-                    // each song's words ride the row: the leaving song's go with it, the next one's come in
-                    StyleSongs(carousel, track, lyrics) { song, slotModifier ->
-                        Box(Modifier.fillMaxSize().then(slotModifier)) {
-                            if (song.lines.isEmpty()) {
-                                Column {
-                                    ExpressiveTitle(text = song.track.title, baseSize = r.sp(0.112f, 32f, 56f), color = tones.ink.copy(alpha = 0.55f))
-                                    Spacer(Modifier.height(10.dp))
-                                    Text(androidx.compose.ui.res.stringResource(R.string.ps_style_no_synced_lyrics), color = tones.inkSoft, fontSize = r.sp(0.034f, 12f, 15f), fontWeight = FontWeight.Medium)
-                                }
-                            } else {
-                                ExpressiveLyrics(
-                                    lines = song.lines,
-                                    position = position.withLyricsOffset(),
-                                    color = tones.ink,
-                                    baseSize = if (landscape) r.sp(0.092f, 28f, 46f) else r.sp(0.118f, 34f, 58f),
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
-                        }
-                    }
-                }
-                StyleControls(tones, landscape, insets, menuOpen, setMenuOpen, actions, menuTop = insets.top + 20.dp)
-            }
-        }
-    }
-}
-
-// ---- shared pieces -----------------------------------------------------------------------
-
-/** the transport circles and the ••• menu where the timeline and lyrics styles keep them */
+/** the transport circles and the ••• menu where the timeline keeps them */
 @Composable
 private fun BoxScope.StyleControls(
     tones: StyleTones,

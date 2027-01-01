@@ -273,4 +273,8 @@
     <string name="pc_guest_artists">Guest artists</string>
     <string name="pc_appearing_artists">Artists featured</string>
     <string name="opus_end_of_artist_top">END OF TOP SONGS</string>
+    <string name="immersive_video">Switch to video</string>
+    <string name="immersive_audio">Switch to audio</string>
+    <string name="immersive_minimize">Minimize player</string>
+    <string name="immersive_failed">Video unavailable. Continuing with audio.</string>
 </resources>

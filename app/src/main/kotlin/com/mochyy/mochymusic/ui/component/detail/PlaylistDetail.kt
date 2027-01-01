@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.coverAtmosphere
 import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.homeArtwork
@@ -462,8 +463,14 @@ fun PlaylistDetailScaffold(
     val fieldUrl = (if (hasSleeve) image else coverUrl).takeUnless { coverPalette != null }
     val vintageChrome = if (fieldUrl != null) rememberModernPalette(fieldUrl).top else null
     val ambientColors = remember(coverPalette) { mutableStateOf(coverPalette.orEmpty()) }
+    val primaryTone = ambientColors.value.firstOrNull() ?: coverThemeColor ?: pageSurface
+    // A mid-tone favourite can leave the scroll interpolation resting on grey text.
+    // Keep the same hue, moving only that narrow band to the light-ink endpoint.
+    val restingTone = if (interpolateLikedForeground && !coverFillsViewport &&
+        primaryTone.luminance() in 0.145f..0.213f
+    ) com.mochyy.mochymusic.ui.theme.ambientInk(primaryTone, .144f) else primaryTone
     val artworkBase = animateColorAsState(
-        targetValue = ambientColors.value.firstOrNull() ?: coverThemeColor ?: pageSurface,
+        targetValue = restingTone,
         animationSpec = tween(600),
         label = "likedArtwork",
     )
@@ -612,13 +619,12 @@ fun PlaylistDetailScaffold(
     }
 
     val surfaceColor = pageSurface
-    val field = fieldUrl?.let { rememberPlaybackBackdrop(it) }
+    val field = fieldUrl?.takeUnless { hasSleeve }?.let { rememberPlaybackBackdrop(it) }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val indexBrush = remember(headerIndex, viewport) { headerIndex?.brush(viewport) }
     val sleeve = if (!hasSleeve) null else {
-        val tone = headerIndex?.top ?: vintageChrome ?: artworkBase.value
         val edgeBlur = rememberCoverBlurAvailable()
-        CollectionSleeve(tone, surfaceColor,
+        CollectionSleeve(surfaceColor,
             viewport.height.takeIf { it > 0 } ?: with(LocalDensity.current) { config.screenHeightDp.dp.roundToPx() },
             listPadding.calculateBottomPadding(),
             compactDetail = presentation == CollectionPresentation.Album ||
@@ -637,14 +643,9 @@ fun PlaylistDetailScaffold(
                     (text.size.height.toDp() + padding) * count
                 }
             },
-            backdrop = { layer ->
-            when {
-                indexBrush != null -> Spacer(layer.background(indexBrush))
-                field != null -> NowPlayingBackdrop(field, layer)
-                coverPalette != null -> Spacer(layer.ambientArtworkBackdrop(artworkBase, ambientColors))
-                else -> Spacer(layer.background(tone))
-            }
-        }) {
+            artHeight = remember { mutableIntStateOf(0) },
+            labels = remember { mutableIntStateOf(0) },
+        ) {
             Box(Modifier.fillMaxWidth().height(sleeveHeight)) {
                 if (cover != null) {
                     // Generated covers have no photo URL. Apply the artist's alpha mask to their own artwork.
@@ -700,7 +701,14 @@ fun PlaylistDetailScaffold(
         ) {
             val fieldLayer = Modifier.matchParentSize().artistArtworkOpacity(artworkScroll)
             when {
-                hasSleeve -> Unit
+                sleeve != null -> Spacer(
+                    Modifier.matchParentSize().followSleeve(sleeve, lazyListState, darkTheme)
+                        .then(if (darkTheme) {
+                            Modifier.coverAtmosphere(fieldUrl, headerIndex?.top ?: vintageChrome ?: artworkBase.value, ambientColors.value)
+                        } else {
+                            Modifier.daylightSleeve(sleeve, fieldUrl, headerIndex?.top ?: vintageChrome ?: artworkBase.value)
+                        })
+                )
                 indexBrush != null -> Spacer(fieldLayer.background(indexBrush))
                 field != null -> NowPlayingBackdrop(field, fieldLayer)
                 coverPalette != null && !coverFillsViewport -> Spacer(fieldLayer.ambientArtworkBackdrop(artworkBase, ambientColors))
@@ -1432,7 +1440,7 @@ fun PlaylistHeader(
     val sideBySide = LocalPlaylistSideBySide.current
     val sleeve = LocalImmersiveSleeve.current
     val compactDetail = sleeve?.compactDetail == true
-    val lightLabels = if (compactDetail && !LocalOpusDarkTheme.current) remember { mutableIntStateOf(0) } else null
+    val lightLabels = sleeve?.labels
     val useMinimal = sleeve == null && (compact || (!sideBySide && playlistStyle == PlaylistStyle.MINIMAL))
     val opusCollection = sleeve != null || (LocalOpusCollection.current && !sideBySide && !compact)
     val useClassic = !sideBySide && !compact && (opusCollection || playlistStyle == PlaylistStyle.CLASSIC ||
@@ -1537,7 +1545,7 @@ fun PlaylistHeader(
         Column(
             horizontalAlignment = alignment,
             modifier = Modifier.fillMaxWidth()
-                .then(if (sleeve != null && !compactDetail) Modifier.sleeveGradient(sleeve.surface) else Modifier)
+                .then(if (sleeve != null && !compactDetail) Modifier.heightIn(min = SleeveFadeLength + SleeveClearance) else Modifier)
                 .then(insets).padding(bottom = if (compactDetail) 8.dp else 14.dp),
         ) {
             val actions: @Composable () -> Unit = {
@@ -1572,7 +1580,7 @@ fun PlaylistHeader(
                     )
                 }
             }
-            val detailInk = if (compactDetail && sleeve != null) artworkForeground(sleeve.surface) else null
+            val detailInk = if (sleeve != null) artworkForeground(sleeve.surface) else null
             if (opusCollection || presentation == CollectionPresentation.Songs) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -1637,7 +1645,7 @@ fun PlaylistHeader(
         // the list already starts under the back button on its side, so the block needs no gap above it
         Column(modifier = modifier.fillMaxWidth()) { body() }
     } else if (sleeve != null) {
-        SleeveHeader(sleeve, modifier, lightLabels, body)
+        SleeveHeader(sleeve, modifier, body)
     } else if (useMinimal || useClassic) {
         Column(
             modifier = modifier

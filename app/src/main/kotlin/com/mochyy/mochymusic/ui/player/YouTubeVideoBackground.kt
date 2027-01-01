@@ -33,6 +33,7 @@ fun YouTubeVideoBackground(
     onFrameColors: ((List<androidx.compose.ui.graphics.Color>) -> Unit)? = null,
     // told when the video's picture is up over the cover, and when it's gone again
     onShowingChange: ((Boolean) -> Unit)? = null,
+    onUnavailable: (() -> Unit)? = null,
     // 0 zooms the video to fill, 1 shows all of it with room round it
     fit: () -> Float = { 0f },
 ) {
@@ -41,6 +42,16 @@ fun YouTubeVideoBackground(
     val settledId = rememberSettled(video.videoId, VideoSettleMs) ?: return
     if (settledId != video.videoId) return
     val session = rememberYouTubeVideoSession(settledId)
+    if (onUnavailable != null) {
+        val failed by rememberUpdatedState(onUnavailable)
+        androidx.compose.runtime.LaunchedEffect(session, session.hasFrame, session.isStalled, session.failures, isPlaying) {
+            if (session.failures > com.mochyy.mochymusic.ui.player.video.MaxRefreshes) failed()
+            else if (isPlaying && (!session.hasFrame || session.isStalled)) {
+                kotlinx.coroutines.delay(20000)
+                failed()
+            }
+        }
+    }
     val currentOnShowing by rememberUpdatedState(onShowingChange)
     androidx.compose.runtime.LaunchedEffect(session) {
         androidx.compose.runtime.snapshotFlow { session.hasFrame }.collect { currentOnShowing?.invoke(it) }
@@ -60,7 +71,7 @@ fun YouTubeVideoBackground(
         )
         // the cover shows until the first picture, so only a picture that froze mid-song gets a loader
         VideoLoadingIndicator(
-            loading = session.hasFrame && session.isStalled,
+            loading = (onUnavailable != null && !session.hasFrame) || (session.hasFrame && session.isStalled),
             modifier = Modifier.align(Alignment.Center),
         )
     }

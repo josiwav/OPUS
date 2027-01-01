@@ -11,6 +11,8 @@
 
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.drawDaylight
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.drawSetupLight
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.extractLikedArtworkColors
@@ -328,7 +330,7 @@ internal fun ProfileMorphHost(
         val second = colors.getOrNull(1) ?: if (colors.isEmpty()) Color(0xFF008FFA) else first
         val ink = if (colors.isEmpty()) opusColor(Color(0xFFBCD7FB), Color(0xFF285890))
             else lerp(first, OpusForeground, 0.63f)
-        ProfileBackdrop(state, first, second)
+        ProfileBackdrop(state, first, second, colors.isEmpty())
         UserProfilePage(state, username, photo, nameStyle, navController, viewModel, ink, first, second)
         FlyingParts(state, name, photo, nameStyle, nameMaxWidth)
     }
@@ -341,11 +343,20 @@ private fun ProfileBackHandler(state: ProfileMorphState) {
 }
 
 @Composable
-private fun ProfileBackdrop(state: ProfileMorphState, first: Color, second: Color) {
+private fun ProfileBackdrop(state: ProfileMorphState, first: Color, second: Color, blue: Boolean) {
+    val dark = com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current
     val surface = OpusPage
     Box(Modifier.fillMaxSize().drawBehind {
         val alpha = state.backdrop.value
         drawRect(surface, alpha = alpha)
+        if (blue) {
+            drawSetupLight(dark, height = size.height * .55f, opacity = alpha)
+            return@drawBehind
+        }
+        if (!dark) {
+            drawDaylight(first, second, size.height * .55f, alpha)
+            return@drawBehind
+        }
         fun glow(color: Color, x: Float, y: Float, strength: Float) {
             drawRect(Brush.radialGradient(
                 colors = listOf(color.copy(alpha = strength), color.copy(alpha = 0f)),

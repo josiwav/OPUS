@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.styles
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -265,7 +266,11 @@ fun CoverRing(
                     live -> position.positionMs()
                     else -> (duration * 0.38f).toLong()
                 }
-                drawSeekArc(geometry, e, if (duration > 0) at.toFloat() / duration else 0.38f, at, duration, measurer, labelStyle)
+                drawSeekArc(geometry, e, when {
+                    duration > 0 -> at.toFloat() / duration
+                    live -> 0f
+                    else -> .38f
+                }, at, duration, measurer, labelStyle, live)
             },
     )
 }
@@ -421,6 +426,11 @@ private fun DrawScope.drawBars(g: RingGeometry, bars: BarLevels, e: Float, previ
     }
 }
 
+internal fun seekTip(center: Offset, radius: Float, degrees: Float): Offset {
+    val angle = degrees * PI / 180.0
+    return center + Offset(radius * cos(angle).toFloat(), radius * sin(angle).toFloat())
+}
+
 private fun DrawScope.drawSeekArc(
     g: RingGeometry,
     e: Float,
@@ -429,6 +439,7 @@ private fun DrawScope.drawSeekArc(
     durationMs: Long,
     measurer: TextMeasurer,
     labelStyle: TextStyle,
+    live: Boolean,
 ) {
     val r = g.barRadius(e)
     val (start, end) = g.barEnds(e)
@@ -451,6 +462,20 @@ private fun DrawScope.drawSeekArc(
         topLeft = topLeft, size = arcSize,
         style = Stroke(stroke, cap = StrokeCap.Round),
     )
+    if (live && durationMs > 0 && r > 0f) {
+        // Both drag and playback use the very same angle as the drawn arc, including
+        // its signed sweep when the cover is on the side of the screen.
+        val tip = seekTip(g.center, r, start + played)
+        val halo = (9f + e * 3f).dp.toPx()
+        drawCircle(
+            Brush.radialGradient(
+                0f to Color.White, .23f to Color(0xEAFFF5DA),
+                .50f to Color(0x6AFFB45A), 1f to Color(0x00FF9944),
+                center = tip, radius = halo,
+            ), radius = halo, center = tip,
+        )
+        drawCircle(Color.White, radius = stroke * .36f + 1.2.dp.toPx(), center = tip)
+    }
     val shown = ((e - 0.3f) / 0.7f).coerceIn(0f, 1f)
     if (shown <= 0.001f || durationMs <= 0L) return
     val toward = kotlin.math.sign(sweep)

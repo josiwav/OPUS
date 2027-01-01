@@ -243,6 +243,9 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(26.dp),
                     ) {
+                        SettingsCategoryGroup(stringResource(R.string.lab_audio_quality)) {
+                            com.mochyy.mochymusic.ui.screens.audiolab.QualitySettings()
+                        }
                         SettingsCategoryGroup(stringResource(R.string.opus_settings_audio_group)) {
                             CategoryBubble(
                                     grouped = true,
@@ -381,7 +384,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
             },
         ) {
             SearchField(
-                fieldShape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape,
+                fieldShape = RoundedCornerShape(13.dp),
                 value = query,
                 onValueChange = { query = it },
                 onSearch = {},
@@ -498,6 +501,6 @@ private fun SettingsCategoryGroup(title: String, content: @Composable () -> Unit
 }
 
 @Composable
-private fun SettingsCategoryDivider() {
+internal fun SettingsCategoryDivider() {
     androidx.compose.material3.HorizontalDivider(Modifier.padding(start = SettingsAppearance.titleInset, end = SettingsAppearance.rowInset), thickness = .5.dp, color = SettingsAppearance.rule)
 }

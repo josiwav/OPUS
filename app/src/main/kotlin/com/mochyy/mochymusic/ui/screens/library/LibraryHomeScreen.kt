@@ -8,6 +8,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.component.controlGlass
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
@@ -92,6 +93,7 @@ fun LibraryHomeScreen(
     val viewModel: LibraryHomeViewModel = hiltViewModel()
     val importViewModel: LibraryImportViewModel = hiltViewModel()
     val playerConnection = LocalPlayerConnection.current
+    val darkSheet = LocalOpusDarkTheme.current
     val menuState = LocalMenuState.current
 
     val pinnedItems by viewModel.pinnedItems.collectAsState()
@@ -148,7 +150,7 @@ fun LibraryHomeScreen(
     val collapse = rememberCollapseProgress(listState)
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
-    val openImportSheet = { menuState.showLibraryImportSheet() }
+    val openImportSheet = { menuState.showLibraryImportSheet(darkSheet) }
     val openImportProgress = { navController.navigate(ImportProgressRoute) }
     val resyncAll = rememberResyncAll(navController)
     val openTransfer = { kind: TransferKind -> menuState.showTransferSheet(kind, importViewModel) }

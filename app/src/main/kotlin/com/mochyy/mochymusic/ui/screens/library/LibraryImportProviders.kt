@@ -10,7 +10,6 @@ import com.mochyy.mochymusic.ui.screens.setup.onboarding.setupSky
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbTitleTracking
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.PageBadge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Arrangement
@@ -102,59 +101,32 @@ internal fun LibraryImportProviders(
                         letterSpacing = OnbTitleTracking,
                     )
                     Spacer(Modifier.height(6.dp))
-                    if (setup) {
-                        providers.chunked(columns).forEach { pair ->
-                            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                pair.forEach { (service, description) ->
-                                    Column(
-                                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 140.dp)
-                                            .providerCard(setup) { onPick(service) }.padding(14.dp),
-                                        verticalArrangement = Arrangement.spacedBy(7.dp),
-                                    ) {
-                                        ProviderSquircle(service, size = 42.dp)
-                                        ImportProviderLabel(service.label, stringResource(description))
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        Column(Modifier.fillMaxWidth().clip(SettingsAppearance.groupShape).background(SettingsAppearance.card)) {
-                            providers.forEachIndexed { index, (service, description) ->
-                                if (index > 0) Box(Modifier.fillMaxWidth().padding(start = 72.dp).height(.5.dp).background(SettingsAppearance.rule))
-                                Row(
-                                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(service) }
-                                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                    providers.chunked(columns).forEach { pair ->
+                        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            pair.forEach { (service, description) ->
+                                Column(
+                                    modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 140.dp)
+                                        .providerCard { onPick(service) }.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp),
                                 ) {
                                     ProviderSquircle(service, size = 42.dp)
-                                    Column(Modifier.weight(1f)) {
-                                        ImportProviderLabel(service.label, stringResource(description))
-                                    }
+                                    ImportProviderLabel(service.label, stringResource(description))
                                 }
                             }
                         }
                     }
                     if (error != null) Text(error, color = OnbError, fontSize = 13.sp)
-                    if (setup) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            HorizontalDivider(Modifier.weight(1f), color = LibraryCardBorder)
-                            Text(stringResource(R.string.onb_or), color = SettingsInk, fontWeight = FontWeight.SemiBold)
-                            HorizontalDivider(Modifier.weight(1f), color = LibraryCardBorder)
-                        }
-                    } else Text(
-                        text = stringResource(R.string.module_items_add),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = OpusForeground,
-                        modifier = Modifier.padding(start = 2.dp, top = 6.dp),
-                    )
                     Row(
-                        modifier = Modifier.fillMaxWidth().providerCard(setup, onPasteLink).padding(14.dp),
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        HorizontalDivider(Modifier.weight(1f), color = LibraryCardBorder)
+                        Text(stringResource(R.string.onb_or).uppercase(), color = SettingsInk, fontWeight = FontWeight.SemiBold)
+                        HorizontalDivider(Modifier.weight(1f), color = LibraryCardBorder)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().providerCard(onPasteLink).padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -175,7 +147,7 @@ internal fun LibraryImportProviders(
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         PlaylistFileFormat.entries.forEach { format ->
                             Row(
-                                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 50.dp).providerCard(setup) { onFile(format) }
+                                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 50.dp).providerCard { onFile(format) }
                                     .padding(horizontal = 8.dp, vertical = 13.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -215,12 +187,10 @@ internal fun LibraryImportProviders(
 }
 
 @Composable
-private fun Modifier.providerCard(setup: Boolean, onClick: () -> Unit): Modifier {
+private fun Modifier.providerCard(onClick: () -> Unit): Modifier {
     val shape = SettingsAppearance.groupShape
-    // The light setup gradient ends in the same gray as the library cards.
     return clip(shape)
-        .background(if (setup) opusColor(SettingsAppearance.card, Color.White) else SettingsAppearance.card)
-        .then(if (setup) Modifier.border(.75.dp, SettingsAppearance.edge, shape) else Modifier)
+        .background(SettingsAppearance.card)
         .clickable(role = Role.Button, onClick = onClick)
 }
 

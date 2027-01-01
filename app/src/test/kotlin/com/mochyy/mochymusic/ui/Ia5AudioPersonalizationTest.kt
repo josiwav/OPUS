@@ -39,7 +39,10 @@ class Ia5AudioPersonalizationTest {
     @Test fun studioCanSelectAndEditWithoutSharingFlagshipSettings() {
         val choices = PlayerStyle.selectorColumns.flatten()
         assertEquals(1, choices.count { it == PlayerStyle.IMMERSIVE })
-        assertEquals(listOf("FLAGSHIP", "VIDEO", "IPOD", "POSTER", "LYRICS"),
+        for (former in listOf("LYRICS", "LYRICS_ABSTRACT")) {
+            assertEquals(PlayerStyle.FLAGSHIP, PlayerStyle.fromStored(former))
+        }
+        assertEquals(listOf("FLAGSHIP", "VIDEO", "POSTER"),
             choices.filterNot { it == PlayerStyle.IMMERSIVE }.map { it.name })
         assertTrue(PlayerStyle.IMMERSIVE.hasFullEditor && PlayerStyle.IMMERSIVE.editable)
         assertTrue(PlayerStyle.IMMERSIVE.flagshipFamily)

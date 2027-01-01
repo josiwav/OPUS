@@ -217,7 +217,6 @@ internal fun OpusStudioPreview(modifier: Modifier = Modifier, immersive: Boolean
             } else Spacer(Modifier.height(20.dp))
             SongInfoRow(onSongMenu = {})
             if (immersive) {
-                Spacer(Modifier.height(4.dp + com.mochyy.mochymusic.ui.player.immersiveInfoLift(this@BoxWithConstraints.maxHeight)))
                 com.mochyy.mochymusic.ui.player.ImmersiveLyric(true, Modifier.align(Alignment.Start), preview = true)
             }
             Spacer(Modifier.height(if (immersive) 10.dp else 16.dp))

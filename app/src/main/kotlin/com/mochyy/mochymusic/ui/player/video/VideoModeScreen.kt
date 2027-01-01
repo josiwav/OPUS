@@ -234,6 +234,8 @@ private fun VideoModeScreen(actions: StyleActions, modifier: Modifier) {
                     )
                     if (state.menuOpen) {
                         VideoModeMenu(
+                            anchor = state.menuAnchor,
+                            glass = glass,
                             session = session,
                             onDismiss = { state.menuOpen = false },
                             onExitVideoMode = actions.onExitVideoMode,
@@ -329,7 +331,7 @@ private fun VideoModeLayout(
                     .fillMaxSize()
                     .graphicsLayer { translationX = -slidePx * state.pane.value }
                     // recorded here rather than on the video itself, so the pane blurs the picture with its fade
-                    .glassRoot(glass, isActive = { state.paneMounted })
+                    .glassRoot(glass, isActive = { state.paneMounted || state.menuOpen })
                     .drawWithContent {
                         drawContent()
                         // with the lyrics open the picture dims a touch and melts into the light behind it before

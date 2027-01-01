@@ -243,4 +243,11 @@
     <string name="opus_limit_metered">Calidad máxima · red con límite de datos</string>
     <string name="opus_limit_unmetered">Calidad máxima · red sin límite de datos</string>
     <string name="opus_limit_note">El audio sin pérdida depende de la fuente. YouTube Music ofrece audio con pérdida.</string>
+    <string name="stream_sources">Fuentes · origen y prioridad</string>
+    <string name="stream_direct">Transmisión directa desde la fuente</string>
+    <string name="stream_direct_note">Omite la caché temporal de reproducción. Conserva las descargas.</string>
+    <string name="stream_wifi">Con Wi-Fi</string>
+    <string name="stream_mobile">Con datos móviles</string>
+    <string name="ceiling_title">Calidad de transmisión</string>
+    <string name="ceiling_help">Se aplica a nuevas transmisiones. El ahorro de datos y los límites inferiores del proveedor tienen prioridad. El audio sin pérdida depende de la grabación y la fuente.</string>
 </resources>

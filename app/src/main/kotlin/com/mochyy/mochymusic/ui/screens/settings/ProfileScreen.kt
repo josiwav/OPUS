@@ -7,6 +7,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.drawDaylight
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.drawSetupLight
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.em
@@ -303,6 +305,7 @@ fun ProfileScreen(navController: NavController) {
     // The mark's cyan, blue and indigo (opus_logo_vertical) carry an empty profile.
     val headerTopColor = lerp(pageBackground, portraitTone ?: Color(0xFF00C6FF), 0.44f)
     val headerMidColor = lerp(pageBackground, portraitTone ?: Color(0xFF008FFA), 0.32f)
+    val darkProfile = com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current
     val headerGradient = Brush.verticalGradient(
         0f to headerTopColor,
         0.54f to headerMidColor,
@@ -623,7 +626,12 @@ fun ProfileScreen(navController: NavController) {
                             }
                             .then(if (landscape) Modifier.clipEndRounded(cornerPx) else Modifier.clipBottomRounded { cornerPx * (1f - expand) })
                             .drawBehind {
-                                drawRect(headerGradient)
+                                val photoColor = portraitTone
+                                when {
+                                    photoColor == null -> drawSetupLight(darkProfile)
+                                    darkProfile -> drawRect(headerGradient)
+                                    else -> drawDaylight(lerp(Color.Black, photoColor, .62f), photoColor, size.height)
+                                }
                                 drawRect(expandedBackground, alpha = expand.coerceIn(0f, 1f))
                             }
                             .then(

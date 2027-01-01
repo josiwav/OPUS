@@ -1,5 +1,12 @@
 package com.mochyy.mochymusic.ui.player.styles
 
+import com.mochyy.mochymusic.ui.component.LocalLiquidMode
+import com.mochyy.mochymusic.ui.component.MiniLens
+import com.mochyy.mochymusic.ui.component.GlassState
+import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.LocalControlBackdrop
+import com.mochyy.mochymusic.ui.player.menu.ContextCard
+import com.mochyy.mochymusic.ui.player.menu.ContextAction
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -70,9 +77,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import com.mochyy.mochymusic.ui.player.flagship.AnimatedPlayGlyph
-import com.mochyy.mochymusic.ui.player.flagship.AnimatedSkipGlyph
-import com.mochyy.mochymusic.ui.player.flagship.SkipCycleState
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -395,25 +399,21 @@ fun TransportCircles(tones: StyleTones, size: Dp = 30.dp, vertical: Boolean = fa
     if (com.mochyy.mochymusic.ui.utils.isTvLayout()) return
     val connection = LocalPlayerConnection.current ?: return
     val transport by connection.uiState.transportState.collectAsState()
-    val scope = rememberCoroutineScope()
-    // the flagship's running triangles, each a step on with every press
-    val previous = remember { SkipCycleState() }
-    val next = remember { SkipCycleState() }
     val content: @Composable () -> Unit = {
         StyleCircle(
             tones = tones,
             size = size,
             enabled = transport.canSkipPrevious,
             onClick = {
-                scope.launch { previous.step() }
+
                 connection.seekToPrevious()
             },
-            glyph = { tint -> AnimatedSkipGlyph(cycle = previous, backwards = true, color = tint, width = size * CircleSkipWidth) },
+            glyph = { tint -> Icon(painterResource(R.drawable.podium_previous), null, Modifier.size(size * CircleSkipWidth), tint = tint) },
         )
         StyleCircle(
             tones = tones,
             size = size,
-            glyph = { tint -> AnimatedPlayGlyph(playing = transport.isPlaying, color = tint, height = size * CirclePlayHeight) },
+            glyph = { tint -> Icon(painterResource(if (transport.isPlaying) R.drawable.podium_pause else R.drawable.podium_play), null, Modifier.size(size * CirclePlayHeight), tint = tint) },
             onClick = {
                 if (transport.playbackState == Player.STATE_ENDED) {
                     connection.player.seekTo(0, 0)
@@ -428,10 +428,10 @@ fun TransportCircles(tones: StyleTones, size: Dp = 30.dp, vertical: Boolean = fa
             size = size,
             enabled = transport.canSkipNext,
             onClick = {
-                scope.launch { next.step() }
+
                 connection.seekToNext()
             },
-            glyph = { tint -> AnimatedSkipGlyph(cycle = next, backwards = false, color = tint, width = size * CircleSkipWidth) },
+            glyph = { tint -> Icon(painterResource(R.drawable.podium_next), null, Modifier.size(size * CircleSkipWidth), tint = tint) },
         )
     }
     if (vertical) {
@@ -642,48 +642,24 @@ fun BoxScope.StyleMenu(
             actions.turn?.isTurned?.invoke() == true -> if (atBottom) menu + editItem + turnItem else listOf(turnItem) + menu + editItem
             else -> menu + turnItem + editItem
         }
-        val itemGap = 10.dp
-        val roomForRows = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp - edge - chevronSize - itemGap
-        Column(
-            modifier = Modifier
-                .align(corner)
+        val offset = (edge + chevronSize + 8.dp).coerceAtLeast(0.dp)
+        ContextCard(
+            Modifier.align(corner)
                 .padding(
-                    start = if (atStart) end - 3.dp else 0.dp,
-                    end = if (atStart) 0.dp else end - 3.dp,
-                    top = if (atBottom) 0.dp else edge + chevronSize + itemGap,
-                    bottom = if (atBottom) edge + chevronSize + itemGap else 0.dp,
+                    start = if (atStart) end.coerceAtLeast(8.dp) else 8.dp,
+                    end = if (atStart) 8.dp else end.coerceAtLeast(8.dp),
+                    top = if (atBottom) 12.dp else offset,
+                    bottom = if (atBottom) offset else 12.dp,
                 )
-                // only a list too tall for the screen scrolls, from the button's end; a scroll would clip the rows sliding in
-                .then(if ((buttonSize + 6.dp + itemGap) * rows.size > roomForRows) Modifier.verticalScroll(rememberScrollState(), reverseScrolling = atBottom) else Modifier),
-            horizontalAlignment = if (atStart) Alignment.Start else Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(itemGap),
+                .graphicsLayer {
+                    alpha = reveal.value.coerceIn(0f, 1f)
+                    scaleX = .9f + alpha * .1f
+                    scaleY = scaleX
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (atStart) 0f else 1f, if (atBottom) 1f else 0f)
+                }, atBottom,
         ) {
             rows.forEachIndexed { index, item ->
-                // nearest the button first
-                val order = if (atBottom) rows.size - 1 - index else index
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.graphicsLayer {
-                        val delay = order * 0.12f
-                        val p = ((reveal.value - delay) / (1f - delay)).coerceIn(0f, 1.2f)
-                        alpha = p.coerceIn(0f, 1f)
-                        val away = if (atBottom) 1f else -1f
-                        translationY = (1f - p) * 28.dp.toPx() * away
-                        val s = 0.7f + 0.3f * p
-                        scaleX = s
-                        scaleY = s
-                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (atStart) 0f else 1f, 0.5f)
-                    },
-                ) {
-                    // the circle stays nearest the edge the button sits on, the words face into the screen
-                    val label = @Composable {
-                        Text(text = item.label, style = com.mochyy.mochymusic.ui.player.chevronMenuLabelStyle(if (pill) Color.White else tones.ink, 13.sp))
-                    }
-                    if (!atStart) label()
-                    StyleCircle(icon = item.icon, tones = tones, size = buttonSize + 6.dp, onClick = item.onClick, pill = pill, active = item.active, picture = item.picture)
-                    if (atStart) label()
-                }
+                ContextAction(item.label, item.icon, item.active, index > 0, picture = item.picture, onClick = item.onClick)
             }
         }
     }
@@ -822,9 +798,12 @@ fun StyleStage(
     val remaining = androidx.compose.animation.animateColorAsState(tones.remaining, tween(ToneFadeMs), label = "remainingTone")
     androidx.compose.foundation.layout.BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val landscape = maxWidth > maxHeight
+        val glass = remember { GlassState() }
+        val liquid = LocalLiquidMode.current != MiniLens.Frost
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .glassRoot(glass) { liquid }
                 .then(
                     if (background != null) Modifier else Modifier.drawBehind {
                         val split = splits[landscape]
@@ -836,9 +815,9 @@ fun StyleStage(
             if (background != null) {
                 Box(modifier = Modifier.fillMaxSize(), content = background)
             }
-            androidx.compose.runtime.CompositionLocalProvider(LocalStyleSplits provides splits) {
-                Box(modifier = Modifier.fillMaxSize()) { content(landscape) }
-            }
+        }
+        androidx.compose.runtime.CompositionLocalProvider(LocalStyleSplits provides splits, LocalControlBackdrop provides glass) {
+            Box(modifier = Modifier.fillMaxSize()) { content(landscape) }
         }
     }
 }

@@ -253,6 +253,7 @@ internal fun AnimatedPressScaleSkipButton(
     holdPulseMs: Long = 600L,
     // the flagship's running triangles in place of the arrow; the turntable wears them, the classic keeps its own
     flagshipGlyph: Boolean = false,
+    immersiveGlyph: Boolean = false,
 ) {
     var trigger by remember { mutableIntStateOf(0) }
     val cycle = remember { SkipCycleState() }
@@ -335,6 +336,10 @@ internal fun AnimatedPressScaleSkipButton(
                     .padding(horizontal = 9.dp, vertical = 2.dp),
             )
         }
+        if (immersiveGlyph) {
+            com.mochyy.mochymusic.ui.player.flagship.OpusSkipGlyph(icon == R.drawable.avd_skip_previous, immersive = true)
+            return@Box
+        }
         if (flagshipGlyph) {
             // as wide across as the arrow's triangles were
             AnimatedSkipGlyph(cycle = cycle, backwards = icon == R.drawable.avd_skip_previous, color = tint, width = iconSize * SkipPairWidth)
@@ -374,6 +379,7 @@ internal fun AnimatedPressScalePlayPauseButton(
     enabled: Boolean = true,
     // the flagship's squash and bounce in place of the morphing icon; the turntable wears it, the classic keeps its own
     flagshipGlyph: Boolean = false,
+    immersiveGlyph: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -407,6 +413,8 @@ internal fun AnimatedPressScalePlayPauseButton(
                 colorFilter = ColorFilter.tint(tint),
                 modifier = Modifier.size(iconSize)
             )
+        } else if (immersiveGlyph) {
+            com.mochyy.mochymusic.ui.player.flagship.OpusTransportGlyph(isPlaying, immersive = true)
         } else if (flagshipGlyph) {
             AnimatedPlayGlyph(playing = isPlaying, color = tint, height = iconSize * PlayTriangleHeight)
         } else {

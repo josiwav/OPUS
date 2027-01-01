@@ -2,6 +2,14 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.draw.clipToBounds
+import com.mochyy.mochymusic.importer.account.AccountService
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.readableArtworkColor
@@ -135,18 +143,75 @@ internal val OnbSubtitleTracking = 0.em
 @Composable
 internal fun rememberSidePadding(maxWidth: Dp): Dp = remember(maxWidth) { if (maxWidth < 340.dp) 20.dp else 28.dp }
 
-/** OPUS gradient shared by the setup pages and their profile and library entry points. */
+// Build the light field in colour first. Mask it once, so only the tail picks
+// up the page surface. Both the sheet and the full page use local coordinates.
+internal fun DrawScope.drawDaylight(edge: Color, light: Color, height: Float, opacity: Float = 1f) {
+    if (height <= 0f || size.width <= 0f || opacity <= 0f) return
+    val clamp = android.graphics.Shader.TileMode.CLAMP
+    // Ease into the highlight well before the centre, with a slight falloff at the far edge.
+    val field = android.graphics.LinearGradient(0f, 0f, size.width, 0f,
+        floatArrayOf(0f, .43f, .68f, .88f, 1f, .91f).map {
+            androidx.compose.ui.graphics.lerp(edge, light, it).toArgb()
+        }.toIntArray(), floatArrayOf(0f, .23f, .38f, .55f, .78f, 1f), clamp)
+    val fade = android.graphics.LinearGradient(0f, 0f, 0f, height,
+        intArrayOf(-1, -1, 0xF8FFFFFF.toInt(), 0xE5FFFFFF.toInt(), 0xD2FFFFFF.toInt(),
+            0xBFFFFFFF.toInt(), 0x91FFFFFF.toInt(), 0x6BFFFFFF, 0x47FFFFFF, 0x28FFFFFF, 0x0BFFFFFF, 0),
+        floatArrayOf(0f, .2f, .28f, .37f, .45f, .50f, .58f, .65f, .72f, .79f, .90f, 1f), clamp)
+    val paint = android.graphics.Paint(android.graphics.Paint.DITHER_FLAG).apply {
+        shader = android.graphics.ComposeShader(field, fade, android.graphics.PorterDuff.Mode.DST_IN)
+        alpha = (opacity.coerceIn(0f, 1f) * 255f).toInt()
+    }
+    drawContext.canvas.nativeCanvas.drawRect(0f, 0f, size.width, height, paint)
+}
+
+/** The light source lies off-centre, in a wide ellipse that follows the actual panel. */
+internal fun DrawScope.drawSetupLight(dark: Boolean, service: AccountService? = null, height: Float = size.height, opacity: Float = 1f) {
+    val (edge, glow) = when (service) {
+        AccountService.SPOTIFY -> Color(0xFF044332) to Color(0xFF14A954)
+        AccountService.APPLE_MUSIC -> Color(0xFF590C25) to Color(0xFFD9204C)
+        AccountService.YOUTUBE_MUSIC -> Color(0xFF510809) to Color(0xFFE51017)
+        AccountService.TIDAL -> if (dark) Color(0xFF44464D) to Color(0xFFBFC3CA)
+            else Color(0xFF656770) to Color.Black
+        else -> Color(0xFF062A58) to Color(0xFF0AA7F0)
+    }
+    if (height <= 0f || size.width <= 0f) return
+    if (!dark) {
+        val tones = when (service) {
+            null -> Color(0xFF0C5382) to Color(0xFF0F8DC5)
+            AccountService.TIDAL -> Color(0xFF38383D) to Color.Black
+            else -> edge to glow
+        }
+        drawDaylight(tones.first, tones.second, height, opacity)
+        return
+    }
+    val strength = opacity
+    drawRect(Brush.verticalGradient(
+        0f to edge.copy(alpha = .66f), .23f to edge, .53f to edge.copy(alpha = .67f),
+        .82f to edge.copy(alpha = .16f), 1f to edge.copy(alpha = 0f), endY = height,
+    ), alpha = strength)
+    val center = Offset(size.width * .78f, height * .18f)
+    // Scale the brush around the luminous band, keeping the lower edge transparent.
+    scale(1f, height / size.width * .66f, pivot = center) {
+        drawRect(Brush.radialGradient(
+            0f to glow.copy(alpha = .72f), .35f to glow.copy(alpha = .58f),
+            .72f to glow.copy(alpha = .19f), 1f to glow.copy(alpha = 0f),
+            center = center, radius = size.width * 1.12f,
+        ), topLeft = center - Offset(size.width * 1.12f, size.width * 1.12f),
+            size = androidx.compose.ui.geometry.Size(size.width * 2.24f, size.width * 2.24f), alpha = strength)
+    }
+}
+
 @Composable
-internal fun Modifier.setupSky(): Modifier {
+internal fun Modifier.setupSky(provider: AccountService? = null): Modifier {
     val dark = com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current
-    return background(Onb.Page).background(Brush.verticalGradient(
-        colors = listOf(
-            Color(0xFF008FFA).copy(alpha = if (dark) .8f else .35f),
-            Color(0xFF2563FF).copy(alpha = if (dark) .33f else .13f),
-            Color.Transparent,
-        ),
-        endY = with(androidx.compose.ui.platform.LocalDensity.current) { 246.dp.toPx() },
-    ))
+    return background(if (dark || provider != null) Onb.Page else Color.White).clipToBounds().drawWithCache {
+        val extent = when {
+            dark -> minOf(248.dp.toPx(), size.height * .52f)
+            provider != null -> minOf(212.dp.toPx(), size.height * .45f)
+            else -> minOf(285.dp.toPx(), size.height * .59f)
+        }
+        onDrawBehind { drawSetupLight(dark, provider, extent) }
+    }
 }
 
 @Composable
@@ -157,6 +222,7 @@ internal fun OnboardingPage(
     modifier: Modifier = Modifier,
     scrollable: Boolean = true,
     sky: Boolean = false,
+    provider: AccountService? = null,
     centered: Boolean = false,
     bottomActions: Boolean = false,
     /** space above the badge, a popup sheet has its own handle row so it needs less */
@@ -165,7 +231,7 @@ internal fun OnboardingPage(
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     androidx.compose.runtime.CompositionLocalProvider(LocalSetupStyle provides (sky || Onb.Refined)) {
-        BoxWithConstraints(modifier = modifier.fillMaxSize().then(if (sky) Modifier.setupSky() else Modifier)) {
+        BoxWithConstraints(modifier = modifier.fillMaxSize().then(if (sky) Modifier.setupSky(provider) else Modifier)) {
             val fullPage = Onb.Refined && contentTop == null
             val side = rememberSidePadding(maxWidth)
             val hero = fullPage && scrollable
@@ -251,7 +317,7 @@ internal fun PageBadge(icon: Painter, size: Dp = 60.dp) {
     }
 }
 
-internal enum class OnbButtonStyle { Primary, Secondary, Back, Next }
+internal enum class OnbButtonStyle { Primary, Secondary, Back, Next, SignIn, ProviderBack }
 
 @Composable
 internal fun navigationFill(enabled: Boolean): Color =
@@ -274,6 +340,8 @@ internal fun OnbButton(
     val refined = Onb.Refined
     val navigation = LocalSetupNavigation.current && (style == OnbButtonStyle.Back || style == OnbButtonStyle.Next)
     val fill = when {
+        enabled && style == OnbButtonStyle.SignIn -> Color.White
+        enabled && style == OnbButtonStyle.ProviderBack -> opusColor(Color(0xFF333336), Color(0xFFE5E5EA))
         navigation -> navigationFill(enabled)
         !enabled -> Onb.Title.copy(alpha = 0.08f)
         style == OnbButtonStyle.Primary || style == OnbButtonStyle.Next -> Onb.ButtonPrimary
@@ -298,6 +366,7 @@ internal fun OnbButton(
         Text(
             text = text,
             color = when {
+                enabled && style == OnbButtonStyle.SignIn -> Color(0xFF141416)
                 navigation -> navigationInk(enabled)
                 !enabled -> readableArtworkColor(Onb.Faint, Onb.Title, fill.compositeOver(Onb.Page), 4.56f)
                 style == OnbButtonStyle.Primary || style == OnbButtonStyle.Next -> MaterialTheme.colorScheme.onPrimary

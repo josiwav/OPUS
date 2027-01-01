@@ -4,6 +4,7 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -145,6 +146,7 @@ internal fun LibraryPlaylistsPage(navController: NavController) {
     val viewModel: LibraryHomeViewModel = hiltViewModel()
     val playlists by viewModel.playlists.collectAsState()
     val resources = LocalContext.current.resources
+    val darkSheet = LocalOpusDarkTheme.current
     val menuState = LocalMenuState.current
     val scope = rememberCoroutineScope()
     val title = stringResource(R.string.playlists)
@@ -192,7 +194,7 @@ internal fun LibraryPlaylistsPage(navController: NavController) {
                     modifier = Modifier.weight(1f),
                     title = stringResource(R.string.import_playlist),
                     icon = R.drawable.library_music,
-                    onClick = { menuState.showLibraryImportSheet() },
+                    onClick = { menuState.showLibraryImportSheet(darkSheet) },
                 )
             }
         },

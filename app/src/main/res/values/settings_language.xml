@@ -249,4 +249,9 @@
     <string name="opus_limit_metered">Quality limit · metered network</string>
     <string name="opus_limit_unmetered">Quality limit · unmetered network</string>
     <string name="opus_limit_note">Lossless needs a compatible source. YouTube Music uses compressed audio.</string>
+    <string name="stream_sources">Sources · audio origin and priority</string>
+    <string name="stream_direct">Stream directly from source</string>
+    <string name="stream_direct_note">Skip the temporary playback cache. Downloads remain available.</string>
+    <string name="stream_wifi">On Wi-Fi</string>
+    <string name="stream_mobile">On mobile data</string>
 </resources>

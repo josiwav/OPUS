@@ -51,19 +51,36 @@ fun rememberDataSaverActive(): Boolean {
 }
 
 @Composable
-internal fun rememberMeteredConnection(): Boolean {
+internal fun rememberMeteredConnection(): Boolean = rememberNetworkClass(false)
+
+internal fun ConnectivityManager.mobileTransport(): Boolean {
+    val network = getNetworkCapabilities(activeNetwork)
+    return when {
+        network?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true -> false
+        network?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) == true -> true
+        network?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) == true -> false
+        else -> isActiveNetworkMetered
+    }
+}
+
+@Composable
+internal fun rememberMobileTransport(): Boolean = rememberNetworkClass(true)
+
+@Composable
+private fun rememberNetworkClass(byTransport: Boolean): Boolean {
+    fun ConnectivityManager.read() = if (byTransport) mobileTransport() else isActiveNetworkMetered
     val context = LocalContext.current
-    var metered by remember { mutableStateOf(context.getSystemService<ConnectivityManager>()?.isActiveNetworkMetered == true) }
+    var metered by remember { mutableStateOf(context.getSystemService<ConnectivityManager>()?.read() == true) }
     DisposableEffect(context) {
         val manager = context.getSystemService<ConnectivityManager>()
         if (manager == null) return@DisposableEffect onDispose {}
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: android.net.Network, capabilities: android.net.NetworkCapabilities) {
-                metered = manager.isActiveNetworkMetered
+                metered = manager.read()
             }
 
             override fun onLost(network: android.net.Network) {
-                metered = manager.isActiveNetworkMetered
+                metered = manager.read()
             }
         }
         runCatching { manager.registerDefaultNetworkCallback(callback) }

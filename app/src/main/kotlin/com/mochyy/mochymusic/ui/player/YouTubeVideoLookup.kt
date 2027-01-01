@@ -156,7 +156,10 @@ internal fun rememberConfirmedSongVideo(recording: MediaMetadata?): SongVideoLoo
     }
     val found = video
     val positionAt = found?.let { rememberVideoTimeline(mediaId, it.videoId) }
-    return SongVideoLookup(found?.let { SongVideo(it.videoId, it.streams, positionAt) }, searching)
+    val playable = remember(found, positionAt) {
+        found?.let { SongVideo(it.videoId, it.streams, positionAt) }
+    }
+    return SongVideoLookup(playable, searching)
 }
 
 private suspend fun findConfirmedVideo(recording: MediaMetadata): OfficialMusicVideo? {

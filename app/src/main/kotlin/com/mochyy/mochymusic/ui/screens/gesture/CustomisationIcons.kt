@@ -120,7 +120,7 @@ internal fun IconsSection() {
             .fillMaxWidth()
             .clip(CardShape)
             .background(LabColors.Card)
-            .padding(top = CardTextInset, bottom = 20.dp),
+            .padding(top = 12.dp, bottom = 12.dp),
     ) {
         PickedIcon(icon = picked, art = art, expanded = expanded, onToggle = {
             if (!applying) {
@@ -204,7 +204,7 @@ private fun PickedIcon(icon: AppIcon, art: Map<Int, Painter>, expanded: Boolean,
             style = CardLabelStyle,
             color = OpusForeground,
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconArt(icon = icon, art = art, picked = true)
             Spacer(Modifier.width(16.dp))

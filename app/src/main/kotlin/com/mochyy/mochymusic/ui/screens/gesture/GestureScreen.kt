@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusPage
 import com.mochyy.mochymusic.constants.DefaultCoverRadius
 import com.mochyy.mochymusic.ui.component.LocalRedesignedSettings
@@ -176,7 +179,8 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
 
 // Keep search targets and preference keys attached to their original sections.
 private val customiseGroups = linkedMapOf(
-    R.string.opus_look to listOf(CustomiseSection.THEME, CustomiseSection.ICONS, CustomiseSection.WIDGETS, CustomiseSection.FONT),
+    R.string.opus_look to listOf(CustomiseSection.THEME, CustomiseSection.ICONS, CustomiseSection.FONT),
+    R.string.opus_widgets to listOf(CustomiseSection.WIDGETS),
     R.string.opus_layouts to listOf(CustomiseSection.HOME, CustomiseSection.PLAYLIST, CustomiseSection.ROUNDING, CustomiseSection.COLLECTION_COVERS),
     R.string.opus_player_layout to listOf(CustomiseSection.PLAYER, CustomiseSection.TOP_BAR, CustomiseSection.BOTTOM_BAR),
     R.string.opus_motion to listOf(CustomiseSection.BLUR, CustomiseSection.ELEMENT_BLUR, CustomiseSection.ANIMATION),
@@ -295,13 +299,31 @@ fun CustomisationScreen(navController: NavController) {
 @Composable
 private fun CustomiseGroups(groups: List<Pair<String, List<CustomiseSection>>>, font: FontSectionState) {
     groups.forEachIndexed { index, (title, members) ->
-        if (index > 0) Spacer(Modifier.height(28.dp))
-        Text(title, modifier = Modifier.padding(start = 14.dp), color = OpusForeground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-            fontFamily = InterFontFamily)
+        val widgets = members == listOf(CustomiseSection.WIDGETS)
+        if (index > 0) Spacer(Modifier.height(if (widgets) 0.dp else 18.dp))
+        if (!widgets) Text(title, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp), color = OpusForeground,
+            fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, fontFamily = InterFontFamily)
+        val bars = listOf(CustomiseSection.TOP_BAR, CustomiseSection.BOTTOM_BAR)
+        val pair = members.containsAll(bars) && LocalDensity.current.fontScale <= 1.12f
         members.forEach { section ->
+            if (pair && section == CustomiseSection.BOTTOM_BAR) return@forEach
             androidx.compose.runtime.key(section) {
-                Spacer(Modifier.height(12.dp))
-                Box(Modifier.fillMaxWidth().highlightTarget(section.keys)) {
+                Spacer(Modifier.height(if (section == CustomiseSection.GESTURE) 12.dp else 8.dp))
+                if (pair && section == CustomiseSection.TOP_BAR) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        if (maxWidth >= 320.dp) {
+                            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                bars.forEach { bar ->
+                                    Box(Modifier.weight(1f).fillMaxHeight().highlightTarget(bar.keys), propagateMinConstraints = true) {
+                                        SystemBarCard(top = bar == CustomiseSection.TOP_BAR)
+                                    }
+                                }
+                            }
+                        } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            bars.forEach { bar -> Box(Modifier.highlightTarget(bar.keys)) { CustomiseSectionContent(bar, font) } }
+                        }
+                    }
+                } else Box(Modifier.fillMaxWidth().highlightTarget(section.keys)) {
                     CustomiseSectionContent(section, font)
                 }
             }
@@ -315,10 +337,14 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
         CustomiseSection.ICONS -> IconsSection()
         CustomiseSection.WIDGETS -> {
             var gallery by rememberSaveable { mutableStateOf(false) }
-            LabCard(modifier = Modifier.clickable { gallery = true }, padding = CardPadding) {
+            LabCard(modifier = Modifier.clickable { gallery = true }, padding = 14.dp) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.opus_widgets), Modifier.weight(1f), fontSize = 16.sp,
                         fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, color = OpusForeground)
+                    Text("Beta", Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = .14f),
+                        RoundedCornerShape(7.dp)).padding(horizontal = 8.dp, vertical = 3.dp),
+                        color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Spacer(Modifier.width(10.dp))
                     Icon(androidx.compose.ui.res.painterResource(R.drawable.podium_chevron_right), null,
                         Modifier.size(18.dp), tint = OpusForeground)
                 }
@@ -328,7 +354,7 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
         CustomiseSection.FONT -> FontSection(fontSectionState)
         CustomiseSection.COLLECTION_COVERS -> {
             val (enabled, setEnabled) = rememberPreference(com.mochyy.mochymusic.constants.ImmersiveCollectionsKey, false)
-            LabCard(padding = CardPadding) {
+            LabCard(padding = 12.dp) {
                 LabToggleRow(
                     title = stringResource(R.string.opus_collection_covers),
                     subtitle = stringResource(R.string.opus_collection_covers_desc),

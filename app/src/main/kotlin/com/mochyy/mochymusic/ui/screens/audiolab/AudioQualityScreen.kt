@@ -2,8 +2,14 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.widthIn
+import com.mochyy.mochymusic.ui.component.SettingsInk
+import com.mochyy.mochymusic.utils.rememberPreference
+import com.mochyy.mochymusic.constants.DirectStreamKey
+import com.mochyy.mochymusic.utils.rememberMobileTransport
 import com.mochyy.mochymusic.ui.component.ReadableAccent
-import com.mochyy.mochymusic.ui.component.PanelTextButton
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.readableArtworkColor
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -12,7 +18,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -115,7 +120,7 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
     val (wifi, setWifi) = rememberEnumPreference(UnmeteredCeilingKey, StreamCeiling.Default)
     val (cellular, setCellular) = rememberEnumPreference(MeteredCeilingKey, StreamCeiling.Default)
     val metered = rememberMeteredConnection()
-    val ceiling = StreamCeiling.ceilingFor(wifi, cellular, metered)
+    val ceiling = StreamCeiling.ceilingFor(wifi, cellular, rememberMobileTransport())
     val saver = rememberDataSaverActive()
     val statusSignIn = stringResource(R.string.aq_status_sign_in)
     val statusSignInAgain = stringResource(R.string.aq_status_sign_in_again)
@@ -223,10 +228,14 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
 
         Spacer(Modifier.height(24.dp))
         LabSheetTitle(stringResource(R.string.ceiling_title))
+        val (direct, setDirect) = rememberPreference(DirectStreamKey, false)
         LabGroup {
-            CeilingPicker(R.string.ceiling_wifi, wifi, setWifi, order.filter(usable))
+            LabToggleRow(title = stringResource(R.string.stream_direct), subtitle = stringResource(R.string.stream_direct_note),
+                checked = direct, onCheckedChange = setDirect)
             HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = SettingsAppearance.divider)
-            CeilingPicker(R.string.ceiling_data, cellular, setCellular, order.filter(usable))
+            CeilingPicker(R.string.stream_wifi, wifi, setWifi, order.filter(usable))
+            HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = SettingsAppearance.divider)
+            CeilingPicker(R.string.stream_mobile, cellular, setCellular, order.filter(usable))
         }
         Text(stringResource(R.string.ceiling_help), fontSize = 13.sp,
             color = LabColors.Secondary, modifier = Modifier.padding(12.dp))
@@ -385,56 +394,76 @@ internal fun QualityRow(title: String, description: String, selected: Boolean, e
 }
 
 @Composable
-private fun CeilingPicker(
+internal fun CeilingPicker(
     @StringRes network: Int,
     current: StreamCeiling,
     select: (StreamCeiling) -> Unit,
     available: List<String>,
+    compact: Boolean = false,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val title = stringResource(network)
-    val labels = mapOf(
-        StreamCeiling.OPUS to R.string.ceiling_opus,
-        StreamCeiling.LOW to R.string.ceiling_low,
-        StreamCeiling.MEDIUM to R.string.ceiling_medium,
-        StreamCeiling.HIGH to R.string.ceiling_high,
-        StreamCeiling.LOSSLESS to R.string.ceiling_lossless,
+    val labels = linkedMapOf(
+        StreamCeiling.LOSSLESS to R.string.web_quality_lossless,
+        StreamCeiling.HIGH to R.string.aq_quality_high,
+        StreamCeiling.MEDIUM to R.string.aq_quality_medium,
+        StreamCeiling.LOW to R.string.aq_quality_low,
     )
+    // The advanced source page retains the existing provider-controlled override.
+    if (!compact) labels[StreamCeiling.OPUS] = R.string.ceiling_opus
     Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { expanded = true }
-        .heightIn(min = 48.dp).padding(12.dp)) {
-        Text(title, color = OpusForeground, fontWeight = FontWeight.Bold)
-        Text(stringResource(labels.getValue(current)), color = LabColors.Secondary, fontSize = 13.sp)
+        .heightIn(min = 48.dp).padding(horizontal = if (compact) SettingsAppearance.rowInset else 12.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), color = OpusForeground, fontWeight = FontWeight.Medium)
+            Text(stringResource(labels[current] ?: R.string.ceiling_opus).substringBefore(" · "), color = LabColors.Secondary, fontSize = 13.sp)
+        }
         if (current != StreamCeiling.OPUS && available.none(current::permits)) {
             Text(stringResource(R.string.ceiling_empty), color = OpusForeground, fontSize = 13.sp)
         }
     }
-    if (expanded) AlertDialog(
+    if (expanded) Dialog(
         onDismissRequest = { expanded = false },
-        title = { Text(title) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Column(
+            Modifier.padding(horizontal = 24.dp, vertical = 20.dp).widthIn(max = 390.dp)
+                .fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(SettingsAppearance.page)
+                .verticalScroll(rememberScrollState()).padding(18.dp),
+        ) {
+            Text(title, color = OpusForeground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.ceiling_help), Modifier.padding(top = 6.dp, bottom = 16.dp),
+                color = SettingsInk, fontSize = 13.sp, lineHeight = 18.sp)
+            Column(Modifier.fillMaxWidth().clip(SettingsAppearance.groupShape)
+                .background(SettingsAppearance.card).selectableGroup()) {
                 labels.forEach { (option, label) ->
                     val enabled = option == StreamCeiling.OPUS || available.any(option::permits)
+                    val checked = option == current
+                    if (option != labels.keys.first()) HorizontalDivider(
+                        Modifier.padding(horizontal = 14.dp), thickness = .5.dp, color = SettingsAppearance.rule)
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .selectable(option == current, enabled, Role.RadioButton) {
+                        Modifier.fillMaxWidth().heightIn(min = 50.dp)
+                            .selectable(checked, enabled, Role.RadioButton) {
                                 select(option)
                                 expanded = false
-                            }.padding(vertical = 8.dp),
+                            }.padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        Text(stringResource(label), Modifier.weight(1f),
+                            fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium,
+                            color = if (enabled) OpusForeground else SettingsInk)
                         RadioButton(
-                            selected = option == current, onClick = null, enabled = enabled,
+                            selected = checked, onClick = null, enabled = enabled,
                             colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = ReadableAccent),
                         )
-                        Spacer(Modifier.width(10.dp))
-                        Text(stringResource(label))
                     }
                 }
             }
-        },
-        confirmButton = {
-            PanelTextButton(onClick = { expanded = false }) { Text(stringResource(android.R.string.cancel)) }
-        },
-    )
+            Spacer(Modifier.height(14.dp))
+            Box(Modifier.fillMaxWidth().clip(SettingsAppearance.groupShape).background(SettingsAppearance.card)
+                .clickable(role = Role.Button) { expanded = false }.heightIn(min = 48.dp).padding(10.dp),
+                contentAlignment = Alignment.Center) {
+                Text(stringResource(android.R.string.cancel), color = ReadableAccent, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
 }
