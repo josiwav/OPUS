@@ -325,4 +325,13 @@
         <item quantity="other">%d композицій</item>
     </plurals>
     <string name="your_library">Ваша медіатека</string>
+    <string name="crossfade">Плавний перехід</string>
+    <string name="xmix_effect_echo">Відлуння</string>
+    <string name="xmix_effect_reverb">Реверберація</string>
+    <string name="xmix_effect_tape_stop">Зупинка стрічки</string>
+    <string name="xmix_effect_far_away">Віддалення</string>
+    <string name="mixit_bass_swap">Зміна баса</string>
+    <string name="mixit_beatmatch_title">Синхронізація ритму</string>
+    <string name="transition_auto">Автоматичний плавний перехід</string>
+    <string name="lab_status_off">ВИМК.</string>
 </resources>

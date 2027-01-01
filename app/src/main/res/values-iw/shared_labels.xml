@@ -337,4 +337,13 @@
     <string name="add_to_queue_desc">הוספה לסוף התור</string>
     <string name="integrations">שילובים</string>
     <string name="already_in_playlist">כבר בפלייליסט</string>
+    <string name="none">ללא</string>
+    <string name="crossfade">מעבר מדורג</string>
+    <string name="xmix_effect_echo">הד</string>
+    <string name="xmix_effect_reverb">הדהוד</string>
+    <string name="xmix_effect_tape_stop">עצירת סרט</string>
+    <string name="xmix_effect_far_away">התרחקות</string>
+    <string name="mixit_bass_swap">החלפת בס</string>
+    <string name="mixit_beatmatch_title">התאמת קצב</string>
+    <string name="lab_status_off">כבוי</string>
 </resources>

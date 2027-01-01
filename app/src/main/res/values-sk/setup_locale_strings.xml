@@ -129,7 +129,7 @@
     <string name="onb_blur_low_memory">%1$s · zariadenie s nízkou pamäťou</string>
     <string name="onb_last_one">Posledný</string>
     <string name="onb_last_one_subtitle">Zakážte všetko, čo sa vám nepáči</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Automatické prelínanie</string>
     <string name="onb_auto_crossfade_desc">Automaticky prelína, analyzuje výšku, tempo a ďalšie, aby si vybral dokonalý moment</string>
     <string name="onb_ai_filter_title">Filter interpretov vytvorených AI</string>
     <string name="onb_ai_filter_desc">Vypnutím tohto nastavenia získate odporúčania pre AI</string>

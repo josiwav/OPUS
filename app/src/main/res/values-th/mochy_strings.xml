@@ -448,7 +448,7 @@
     <string name="listen_together_suggestion_received">%1$s ขอให้เล่น %2$s</string>
     <string name="listen_together_suggestion_sent">ส่งคำแนะนำไปยังโฮสต์แล้ว!</string>
     <string name="listen_together_join_request_notification">%1$s ต้องการเข้าร่วมห้อง</string>
-    <string name="listen_together_notification_channel_name">Listen Together</string>
+    <string name="listen_together_notification_channel_name">ฟังด้วยกัน</string>
     <string name="listen_together_notification_channel_desc">การแจ้งเตือนเกี่ยวกับกิจกรรมของ Listen Together</string>
     <string name="listen_together_room_created">สร้างห้อง %s แล้ว</string>
     <string name="listen_together_cannot_edit_username_in_room">ไม่สามารถแก้ไขชื่อผู้ใช้ขณะอยู่ในห้องได้</string>
@@ -505,12 +505,12 @@
     <string name="ai_translating_lyrics">กำลังแปลเนื้อเพลง...</string>
     <string name="ai_lyrics_translated">แปลเนื้อเพลงแล้ว</string>
     <string name="ai_provider">ผู้ให้บริการ</string>
-    <string name="ai_base_url">Base URL</string>
-    <string name="ai_api_key">API Key</string>
+    <string name="ai_base_url">URL หลัก</string>
+    <string name="ai_api_key">คีย์ API</string>
     <string name="ai_model">Model</string>
     <string name="ai_translation_mode">โหมดการแปล</string>
     <string name="ai_target_language">ภาษาปลายทาง</string>
-    <string name="ai_setup_guide">API Credentials</string>
+    <string name="ai_setup_guide">ข้อมูลรับรอง API</string>
     <string name="ai_translation_literal">การแปลภาษา</string>
     <string name="ai_translation_literal_desc">แปลความหมายเป็นภาษาปลายทาง</string>
     <string name="ai_translation_transcribed">การถอดเสียง</string>

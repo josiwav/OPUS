@@ -332,4 +332,14 @@
     <string name="add_to_queue_desc">ക്യൂവിന്റെ അവസാനം ചേർക്കുക</string>
     <string name="integrations">സംയോജനങ്ങൾ</string>
     <string name="already_in_playlist">പ്ലേലിസ്റ്റിൽ ഇതിനകം ഉണ്ട്</string>
+    <string name="none">ഒന്നുമില്ല</string>
+    <string name="crossfade">ക്രോസ്ഫേഡ്</string>
+    <string name="xmix_effect_echo">പ്രതിധ്വനി</string>
+    <string name="xmix_effect_reverb">റിവർബ്</string>
+    <string name="xmix_effect_tape_stop">ടേപ്പ് നിർത്തൽ</string>
+    <string name="xmix_effect_far_away">അകലുന്ന ശബ്ദം</string>
+    <string name="mixit_bass_swap">ബാസ് മാറ്റം</string>
+    <string name="mixit_beatmatch_title">താളം പൊരുത്തപ്പെടുത്തുക</string>
+    <string name="lab_transition_auto">ഓട്ടോ</string>
+    <string name="lab_status_off">ഓഫ്</string>
 </resources>

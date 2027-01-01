@@ -321,4 +321,12 @@
         <item quantity="other">%d titres</item>
     </plurals>
     <string name="your_library">Votre bibliothèque</string>
+    <string name="xmix_effect_echo">Écho</string>
+    <string name="xmix_effect_reverb">Réverbération</string>
+    <string name="xmix_effect_tape_stop">Arrêt de bande</string>
+    <string name="xmix_effect_far_away">Éloignement</string>
+    <string name="mixit_bass_swap">Échange de basses</string>
+    <string name="mixit_beatmatch_title">Synchronisation du rythme</string>
+    <string name="crossmix_tempo_off">Désactivé</string>
+    <string name="lab_status_off">DÉSACTIVÉ</string>
 </resources>

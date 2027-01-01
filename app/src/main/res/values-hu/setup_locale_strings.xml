@@ -124,7 +124,7 @@
     <string name="onb_blur_low_memory">%1$s · kevés memóriával rendelkező készülék</string>
     <string name="onb_last_one">Utolsó</string>
     <string name="onb_last_one_subtitle">Tiltsa le mindazt, ami nem tetszik</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Automatikus átkeverés</string>
     <string name="onb_auto_crossfade_desc">Automatikusan áthalványul, elemzi a hangmagasságot, a tempót és egyebeket a tökéletes pillanat kiválasztásához</string>
     <string name="onb_ai_filter_title">MI-előadók szűrése</string>
     <string name="onb_ai_filter_desc">Ha kikapcsolod, mesterséges intelligenciával készült zenét is kaphatsz az ajánlások között.</string>

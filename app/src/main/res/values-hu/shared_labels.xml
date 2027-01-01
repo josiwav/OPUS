@@ -327,4 +327,14 @@
         <item quantity="other">%d dal</item>
     </plurals>
     <string name="your_library">Gyűjtemény</string>
+    <string name="none">Nincs</string>
+    <string name="crossfade">Átkeverés</string>
+    <string name="xmix_effect_echo">Visszhang</string>
+    <string name="xmix_effect_reverb">Zengetés</string>
+    <string name="xmix_effect_tape_stop">Szalag leállítása</string>
+    <string name="xmix_effect_far_away">Távolodás</string>
+    <string name="mixit_bass_swap">Basszuscsere</string>
+    <string name="mixit_beatmatch_title">Ütemszinkron</string>
+    <string name="transition_auto">Automatikus átkeverés</string>
+    <string name="lab_status_off">KI</string>
 </resources>

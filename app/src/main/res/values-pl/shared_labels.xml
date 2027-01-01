@@ -312,4 +312,12 @@
         <item quantity="other">%d utworów</item>
     </plurals>
     <string name="your_library">Twoja biblioteka</string>
+    <string name="crossfade">Przenikanie</string>
+    <string name="xmix_effect_echo">Echo</string>
+    <string name="xmix_effect_reverb">Pogłos</string>
+    <string name="xmix_effect_tape_stop">Zatrzymanie taśmy</string>
+    <string name="xmix_effect_far_away">Oddalanie</string>
+    <string name="mixit_bass_swap">Zamiana basu</string>
+    <string name="mixit_beatmatch_title">Synchronizacja rytmu</string>
+    <string name="lab_status_off">WYŁ.</string>
 </resources>

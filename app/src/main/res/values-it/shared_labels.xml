@@ -329,4 +329,11 @@
         <item quantity="other">%d brani</item>
     </plurals>
     <string name="your_library">La tua libreria</string>
+    <string name="xmix_effect_echo">Eco</string>
+    <string name="xmix_effect_reverb">Riverbero</string>
+    <string name="xmix_effect_tape_stop">Arresto del nastro</string>
+    <string name="xmix_effect_far_away">Allontanamento</string>
+    <string name="mixit_bass_swap">Scambio di bassi</string>
+    <string name="mixit_beatmatch_title">Sincronizzazione del ritmo</string>
+    <string name="lab_status_off">DISATT.</string>
 </resources>

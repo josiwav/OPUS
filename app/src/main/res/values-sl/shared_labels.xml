@@ -294,4 +294,14 @@
     </plurals>
     <string name="your_library">Vaša knjižnica</string>
     <string name="remove_download_playlist_confirm">Ali želite iz prenesenih skladb odstraniti vse skladbe s seznama predvajanja »%s«?</string>
+    <string name="crossfade">Prelivanje</string>
+    <string name="xmix_effect_echo">Odmev</string>
+    <string name="xmix_effect_reverb">Odmevanje</string>
+    <string name="xmix_effect_tape_stop">Ustavitev traku</string>
+    <string name="xmix_effect_far_away">Oddaljevanje</string>
+    <string name="mixit_bass_swap">Menjava basa</string>
+    <string name="mixit_beatmatch_title">Uskladitev ritma</string>
+    <string name="lab_transition_auto">Samodejno</string>
+    <string name="crossmix_tempo_off">Izkl.</string>
+    <string name="lab_status_off">IZKL.</string>
 </resources>

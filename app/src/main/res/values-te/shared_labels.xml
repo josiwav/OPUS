@@ -325,4 +325,13 @@
     <string name="play_next_desc">వరుస ప్రారంభంలో జోడించండి</string>
     <string name="add_to_queue_desc">వరుస చివర జోడించండి</string>
     <string name="integrations">అనుసంధానాలు</string>
+    <string name="none">ఏదీ లేదు</string>
+    <string name="crossfade">క్రాస్‌ఫేడ్</string>
+    <string name="xmix_effect_echo">ప్రతిధ్వని</string>
+    <string name="xmix_effect_reverb">రివర్బ్</string>
+    <string name="xmix_effect_tape_stop">టేప్ ఆపివేత</string>
+    <string name="xmix_effect_far_away">దూరమయ్యే ధ్వని</string>
+    <string name="mixit_bass_swap">బాస్ మార్పు</string>
+    <string name="mixit_beatmatch_title">లయ సమకాలీకరణ</string>
+    <string name="lab_status_off">ఆఫ్</string>
 </resources>

@@ -310,4 +310,14 @@
     <string name="add_to_queue_desc">कतार के अंत में जोड़ें</string>
     <string name="integrations">इंटीग्रेशन</string>
     <string name="already_in_playlist">प्लेलिस्ट में पहले से है</string>
+    <string name="none">कोई नहीं</string>
+    <string name="crossfade">क्रॉसफ़ेड</string>
+    <string name="xmix_effect_echo">गूँज</string>
+    <string name="xmix_effect_reverb">रीवर्ब</string>
+    <string name="xmix_effect_tape_stop">टेप रोकना</string>
+    <string name="xmix_effect_far_away">दूर होती आवाज़</string>
+    <string name="mixit_bass_swap">बेस बदलाव</string>
+    <string name="mixit_beatmatch_title">ताल मिलाएँ</string>
+    <string name="lab_transition_auto">ऑटो</string>
+    <string name="lab_status_off">बंद</string>
 </resources>

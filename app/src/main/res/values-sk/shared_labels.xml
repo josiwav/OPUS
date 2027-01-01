@@ -324,4 +324,13 @@
         <item quantity="other">%d skladieb</item>
     </plurals>
     <string name="your_library">Vaša knižnica</string>
+    <string name="crossfade">Prelínanie</string>
+    <string name="xmix_effect_echo">Ozvena</string>
+    <string name="xmix_effect_reverb">Dozvuk</string>
+    <string name="xmix_effect_tape_stop">Zastavenie pásky</string>
+    <string name="xmix_effect_far_away">Vzďaľovanie</string>
+    <string name="mixit_bass_swap">Výmena basov</string>
+    <string name="mixit_beatmatch_title">Zladenie rytmu</string>
+    <string name="transition_auto">Automatické prelínanie</string>
+    <string name="lab_status_off">VYP.</string>
 </resources>

@@ -276,4 +276,16 @@
     </plurals>
     <string name="your_library">Pustaka anda</string>
     <string name="remove_download_playlist_confirm">Buang semua lagu dalam senarai main “%s” daripada lagu yang dimuat turun?</string>
+    <string name="none">Tiada</string>
+    <string name="crossfade">Pudar silang</string>
+    <string name="xmix_effect_echo">Gema</string>
+    <string name="xmix_effect_reverb">Gaung</string>
+    <string name="xmix_effect_tape_stop">Hentian pita</string>
+    <string name="xmix_effect_far_away">Bunyi menjauh</string>
+    <string name="mixit_bass_swap">Tukar bes</string>
+    <string name="mixit_beatmatch_title">Penyegerakan rentak</string>
+    <string name="lab_transition_auto">Auto</string>
+    <string name="crossmix_tempo_off">Mati</string>
+    <string name="transition_auto">Pudar silang automatik</string>
+    <string name="lab_status_off">MATI</string>
 </resources>

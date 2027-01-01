@@ -312,4 +312,13 @@
     </plurals>
     <string name="your_library">คลังของคุณ</string>
     <string name="remove_download_playlist_confirm">ต้องการนำเพลงทั้งหมดในเพลย์ลิสต์ “%s” ออกจากเพลงที่ดาวน์โหลดไว้ไหม</string>
+    <string name="xmix_effect_echo">เสียงสะท้อน</string>
+    <string name="xmix_effect_reverb">เสียงก้อง</string>
+    <string name="xmix_effect_tape_stop">หยุดเทป</string>
+    <string name="xmix_effect_far_away">เสียงไกลออกไป</string>
+    <string name="mixit_bass_swap">สลับเบส</string>
+    <string name="mixit_beatmatch_title">จับคู่จังหวะ</string>
+    <string name="lab_transition_auto">อัตโนมัติ</string>
+    <string name="crossmix_tempo_off">ปิด</string>
+    <string name="lab_status_off">ปิด</string>
 </resources>

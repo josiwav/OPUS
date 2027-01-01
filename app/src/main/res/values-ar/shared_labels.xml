@@ -340,4 +340,11 @@
         <item quantity="other">%d أغنية</item>
     </plurals>
     <string name="your_library">مكتبتك</string>
+    <string name="xmix_effect_echo">صدى</string>
+    <string name="xmix_effect_reverb">تردّد واسع</string>
+    <string name="xmix_effect_tape_stop">توقف الشريط</string>
+    <string name="xmix_effect_far_away">تلاشٍ إلى البعيد</string>
+    <string name="mixit_bass_swap">تبديل الجهير</string>
+    <string name="mixit_beatmatch_title">مزامنة الإيقاع</string>
+    <string name="lab_status_off">متوقف</string>
 </resources>

@@ -269,4 +269,15 @@
     </plurals>
     <string name="your_library">Kitabxana</string>
     <string name="remove_download_playlist_confirm">Endirilmiş mahnılardan «%s» pleylistinin bütün mahnıları silinsin?</string>
+    <string name="none">Heç biri</string>
+    <string name="crossfade">Çarpaz keçid</string>
+    <string name="xmix_effect_echo">Əks-səda</string>
+    <string name="xmix_effect_reverb">Reverberasiya</string>
+    <string name="xmix_effect_tape_stop">Lentin dayanması</string>
+    <string name="xmix_effect_far_away">Uzaqlaşma</string>
+    <string name="mixit_bass_swap">Bas dəyişimi</string>
+    <string name="mixit_beatmatch_title">Ritm uyğunluğu</string>
+    <string name="lab_transition_auto">Avto</string>
+    <string name="crossmix_tempo_off">Sönülü</string>
+    <string name="lab_status_off">SÖNÜLÜ</string>
 </resources>

@@ -19,7 +19,7 @@
     <string name="opus_guide_display_off">Displej isključen. Pritisnite točak da ga probudite.</string>
     <string name="opus_guide_design">Neka OPUS bude Vaš</string>
     <string name="opus_guide_design_help">U Prilagođavanje-u promijenite završnu obradu, izgled ekrana, Spectrum i kontrole plejera.</string>
-    <string name="opus_guide_space">Open Space</string>
+    <string name="opus_guide_space">Otvori prostor</string>
     <string name="opus_guide_space_help">Približite dva prsta na kućištu da otvorite Prostor. Također možete otvoriti Stickers iz Prilagođavanje-a.</string>
     <string name="opus_guide_stickers">Stavite naljepnice</string>
     <string name="opus_guide_stickers_help">Izaberi i postavi naljepnicu ili upotrijebi fotografiju.</string>
@@ -28,7 +28,7 @@
     <string name="opus_guide_finish">Počnite koristiti OPUS</string>
     <string name="opus_guide_preview">Probaj</string>
     <string name="opus_guide_demonstration">Demonstracija</string>
-    <string name="opus_guide_demo_track">Demo track</string>
+    <string name="opus_guide_demo_track">Ogledna pjesma</string>
     <string name="opus_guide_demo_track_two">Druga demo numera</string>
     <string name="opus_guide_demo_output">Demo audio izlaz</string>
     <string name="opus_import_csv">Uvezi CSV</string>

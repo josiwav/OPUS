@@ -337,4 +337,13 @@
     <string name="integrations">ਏਕੀਕਰਨ</string>
     <string name="already_in_playlist">ਪਹਿਲਾਂ ਹੀ ਪਲੇਲਿਸਟ ਵਿੱਚ ਹੈ</string>
     <string name="remove_download_playlist_confirm">ਕੀ ਤੁਸੀਂ ਪਲੇਲਿਸਟ “%s” ਦੇ ਸਾਰੇ ਗੀਤ ਡਾਊਨਲੋਡ ਕੀਤੇ ਗੀਤਾਂ ਵਿੱਚੋਂ ਹਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?</string>
+    <string name="none">ਕੋਈ ਨਹੀਂ</string>
+    <string name="crossfade">ਕ੍ਰਾਸਫੇਡ</string>
+    <string name="xmix_effect_echo">ਗੂੰਜ</string>
+    <string name="xmix_effect_reverb">ਰੀਵਰਬ</string>
+    <string name="xmix_effect_tape_stop">ਟੇਪ ਰੋਕੋ</string>
+    <string name="xmix_effect_far_away">ਦੂਰ ਹੁੰਦੀ ਆਵਾਜ਼</string>
+    <string name="mixit_bass_swap">ਬੇਸ ਬਦਲਾਅ</string>
+    <string name="mixit_beatmatch_title">ਤਾਲ ਮਿਲਾਓ</string>
+    <string name="lab_status_off">ਬੰਦ</string>
 </resources>

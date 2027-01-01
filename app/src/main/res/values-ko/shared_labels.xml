@@ -105,4 +105,6 @@
     <string name="widget_np_next">다음</string>
     <string name="widget_np_previous">이전</string>
     <string name="widget_np_repeat">반복</string>
+    <string name="mixit_bass_swap">베이스 교체</string>
+    <string name="mixit_beatmatch_title">비트 동기화</string>
 </resources>

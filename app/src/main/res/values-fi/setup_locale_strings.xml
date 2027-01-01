@@ -125,7 +125,7 @@
     <string name="onb_blur_low_memory">%1$s · vähän muistia sisältävä laite</string>
     <string name="onb_last_one">Viimeinen</string>
     <string name="onb_last_one_subtitle">Poista käytöstä kaikki, mistä et pidä</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Automaattinen ristihäivytys</string>
     <string name="onb_auto_crossfade_desc">Ristihäivytys automaattisesti, analysoida sävelkorkeutta, tempoa ja paljon muuta valitaksesi täydellisen hetken</string>
     <string name="onb_ai_filter_title">Tekoälyartistien suodatin</string>
     <string name="onb_ai_filter_desc">Jos poistat tämän käytöstä, sinulle voidaan suositella tekoälyllä tuotettua musiikkia.</string>

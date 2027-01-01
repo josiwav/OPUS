@@ -396,7 +396,7 @@
     <string name="widget_description">Musikplayer-Widget mit Wiedergabesteuerung</string>
     <string name="queue_widget_description">Musikplayer mit Warteschlangenvorschau</string>
     <string name="turntable_widget_description">Kreisförmiges Musik-Widget mit Wiedergabe- und Like-Steuerung</string>
-    <string name="widget_music_player">Music Player</string>
+    <string name="widget_music_player">Musikplayer</string>
     <string name="widget_turntable">Drehscheibe</string>
     <string name="player_client">Player-Client</string>
     <string name="player_client_android_vr">Android VR</string>
@@ -411,7 +411,7 @@
     <string name="together">Gemeinsam</string>
     <string name="listen_together">Gemeinsam hören</string>
     <string name="listen_together_desc">Höre Musik mit Freunden in Echtzeit</string>
-    <string name="listen_together_server_url">Server URL</string>
+    <string name="listen_together_server_url">Server-URL</string>
     <string name="listen_together_choose_server">Server auswählen</string>
     <string name="listen_together_custom_server">Benutzerdefinierter Server</string>
     <string name="listen_together_use_custom_server">Benutzerdefinierten Server verwenden</string>

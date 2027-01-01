@@ -316,4 +316,11 @@
         <item quantity="other">%d de melodii</item>
     </plurals>
     <string name="your_library">Biblioteca ta</string>
+    <string name="xmix_effect_echo">Ecou</string>
+    <string name="xmix_effect_reverb">Reverberație</string>
+    <string name="xmix_effect_tape_stop">Oprirea benzii</string>
+    <string name="xmix_effect_far_away">Îndepărtare</string>
+    <string name="mixit_bass_swap">Schimb de bas</string>
+    <string name="mixit_beatmatch_title">Sincronizarea ritmului</string>
+    <string name="lab_status_off">OPRIT</string>
 </resources>

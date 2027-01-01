@@ -130,7 +130,7 @@
     <string name="onb_blur_low_memory">%1$s · пристрій із малим об’ємом пам’яті</string>
     <string name="onb_last_one">Останній</string>
     <string name="onb_last_one_subtitle">Вимкніть усе, що вам не подобається</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Автоматичний плавний перехід</string>
     <string name="onb_auto_crossfade_desc">Автоматично плавно змінюється, аналізуючи висоту, темп тощо, щоб вибрати ідеальний момент</string>
     <string name="onb_ai_filter_title">Фільтр виконавців AI</string>
     <string name="onb_ai_filter_desc">Якщо вимкнути цю функцію, ви можете отримати рекомендації щодо AI</string>

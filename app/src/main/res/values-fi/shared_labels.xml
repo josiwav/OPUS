@@ -336,4 +336,14 @@
     <string name="add_to_queue_desc">Lisää jonon loppuun</string>
     <string name="integrations">Integraatiot</string>
     <string name="already_in_playlist">Jo soittolistalla</string>
+    <string name="none">Ei mitään</string>
+    <string name="crossfade">Ristihäivytys</string>
+    <string name="xmix_effect_echo">Kaiku</string>
+    <string name="xmix_effect_reverb">Jälkikaiku</string>
+    <string name="xmix_effect_tape_stop">Nauhan pysäytys</string>
+    <string name="xmix_effect_far_away">Loitontuminen</string>
+    <string name="mixit_bass_swap">Basson vaihto</string>
+    <string name="mixit_beatmatch_title">Iskujen tahdistus</string>
+    <string name="transition_auto">Automaattinen ristihäivytys</string>
+    <string name="lab_status_off">POIS</string>
 </resources>

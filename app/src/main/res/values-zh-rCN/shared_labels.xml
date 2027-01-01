@@ -350,4 +350,11 @@
         <item quantity="other">%d 首歌曲</item>
     </plurals>
     <string name="your_library">资料库</string>
+    <string name="xmix_effect_echo">回声</string>
+    <string name="xmix_effect_reverb">混响</string>
+    <string name="xmix_effect_tape_stop">磁带停转</string>
+    <string name="xmix_effect_far_away">渐远</string>
+    <string name="mixit_bass_swap">低音切换</string>
+    <string name="mixit_beatmatch_title">节拍同步</string>
+    <string name="lab_status_off">关</string>
 </resources>

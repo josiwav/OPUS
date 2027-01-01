@@ -291,4 +291,15 @@
     </plurals>
     <string name="your_library">Bibliotek</string>
     <string name="remove_download_playlist_confirm">Vil du fjerne alle songane i spelelista «%s» frå dei nedlasta songane?</string>
+    <string name="crossfade">Krysstoning</string>
+    <string name="xmix_effect_echo">Ekko</string>
+    <string name="xmix_effect_reverb">Romklang</string>
+    <string name="xmix_effect_tape_stop">Bandstopp</string>
+    <string name="xmix_effect_far_away">Fjernare lyd</string>
+    <string name="mixit_bass_swap">Bassbyte</string>
+    <string name="mixit_beatmatch_title">Taktsynkronisering</string>
+    <string name="lab_transition_auto">Auto</string>
+    <string name="crossmix_tempo_off">Av</string>
+    <string name="lab_status_off">AV</string>
+    <string name="start_radio">Start radio</string>
 </resources>

@@ -324,4 +324,12 @@
         <item quantity="other">%d nummers</item>
     </plurals>
     <string name="your_library">Bibliotheek</string>
+    <string name="crossfade">Overvloeien</string>
+    <string name="xmix_effect_echo">Echo</string>
+    <string name="xmix_effect_reverb">Galm</string>
+    <string name="xmix_effect_tape_stop">Bandstop</string>
+    <string name="xmix_effect_far_away">Wegsterven</string>
+    <string name="mixit_bass_swap">Baswissel</string>
+    <string name="mixit_beatmatch_title">Beats afstemmen</string>
+    <string name="lab_status_off">UIT</string>
 </resources>

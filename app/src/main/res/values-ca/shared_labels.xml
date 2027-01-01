@@ -297,7 +297,7 @@
     <string name="storage_transfer_title">Canvies de telèfon? Emporta-t’ho tot</string>
     <string name="suggestion_search_desc">Cerca</string>
     <string name="suggestion_selected_desc">Seleccionat</string>
-    <string name="transition_auto">Fundició creuada automàtica</string>
+    <string name="transition_auto">Fosa creuada automàtica</string>
     <string name="transition_manual_length">Durada</string>
     <string name="transition_selected">Seleccionat</string>
     <string name="tv_cached">En memòria cau</string>
@@ -333,4 +333,11 @@
         <item quantity="other">%d cançons</item>
     </plurals>
     <string name="your_library">La teva biblioteca</string>
+    <string name="xmix_effect_echo">Eco</string>
+    <string name="xmix_effect_reverb">Reverberació</string>
+    <string name="xmix_effect_tape_stop">Aturada de cinta</string>
+    <string name="xmix_effect_far_away">Allunyament</string>
+    <string name="mixit_bass_swap">Canvi de baixos</string>
+    <string name="mixit_beatmatch_title">Sincronització del ritme</string>
+    <string name="lab_status_off">DESACT.</string>
 </resources>

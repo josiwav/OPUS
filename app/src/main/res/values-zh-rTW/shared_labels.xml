@@ -342,4 +342,13 @@
     </plurals>
     <string name="your_library">資料庫</string>
     <string name="add_to_queue_desc">加到播放佇列結尾</string>
+    <string name="none">無</string>
+    <string name="crossfade">交叉淡入淡出</string>
+    <string name="xmix_effect_echo">回音</string>
+    <string name="xmix_effect_reverb">殘響</string>
+    <string name="xmix_effect_tape_stop">磁帶停止</string>
+    <string name="xmix_effect_far_away">漸遠</string>
+    <string name="mixit_bass_swap">低音切換</string>
+    <string name="mixit_beatmatch_title">節拍同步</string>
+    <string name="lab_status_off">關</string>
 </resources>

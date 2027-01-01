@@ -296,4 +296,15 @@
     </plurals>
     <string name="your_library">Biblioteka</string>
     <string name="remove_download_playlist_confirm">Pašalinti visas grojaraščio „%s“ dainas iš atsisiųstų dainų?</string>
+    <string name="crossfade">Kryžminis perėjimas</string>
+    <string name="xmix_effect_echo">Aidas</string>
+    <string name="xmix_effect_reverb">Reverberacija</string>
+    <string name="xmix_effect_tape_stop">Juostos sustabdymas</string>
+    <string name="xmix_effect_far_away">Tolimas</string>
+    <string name="mixit_bass_swap">Boso keitimas</string>
+    <string name="mixit_beatmatch_title">Ritmo derinimas</string>
+    <string name="lab_transition_auto">Auto</string>
+    <string name="crossmix_tempo_off">Išj.</string>
+    <string name="transition_auto">Automatinis kryžminis perėjimas</string>
+    <string name="lab_status_off">IŠJ.</string>
 </resources>

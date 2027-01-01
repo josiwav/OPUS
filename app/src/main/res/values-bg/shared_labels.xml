@@ -340,4 +340,13 @@
     <string name="your_library">Вашата библиотека</string>
     <string name="play_next_desc">Добавяне в началото на опашката</string>
     <string name="add_to_queue_desc">Добавяне в края на опашката</string>
+    <string name="none">Няма</string>
+    <string name="crossfade">Преливане</string>
+    <string name="xmix_effect_echo">Ехо</string>
+    <string name="xmix_effect_reverb">Реверберация</string>
+    <string name="xmix_effect_tape_stop">Спиране на лентата</string>
+    <string name="xmix_effect_far_away">Отдалечаване</string>
+    <string name="mixit_bass_swap">Смяна на баса</string>
+    <string name="mixit_beatmatch_title">Синхронизиране на ритъма</string>
+    <string name="lab_status_off">ИЗКЛ.</string>
 </resources>

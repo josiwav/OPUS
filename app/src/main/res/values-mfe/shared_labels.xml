@@ -275,4 +275,16 @@
     </plurals>
     <string name="your_library">Ou bibliotek</string>
     <string name="remove_download_playlist_confirm">Ou anvi tir tou sante playlist «%s» depi bann sante ki ou finn telezarze?</string>
+    <string name="none">Okenn</string>
+    <string name="crossfade">Fondu krwaze</string>
+    <string name="xmix_effect_echo">Leko</string>
+    <string name="xmix_effect_reverb">Reverb</string>
+    <string name="xmix_effect_tape_stop">Aret kaset</string>
+    <string name="xmix_effect_far_away">Son ki elwagne</string>
+    <string name="mixit_bass_swap">Sanzman bas</string>
+    <string name="mixit_beatmatch_title">Sinkroniz ritm</string>
+    <string name="lab_transition_auto">Oto</string>
+    <string name="crossmix_tempo_off">Dezaktive</string>
+    <string name="transition_auto">Fondu krwaze otomatik</string>
+    <string name="lab_status_off">DEZAKTIVE</string>
 </resources>

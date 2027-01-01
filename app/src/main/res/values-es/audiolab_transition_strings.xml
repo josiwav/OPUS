@@ -25,8 +25,8 @@
     <string name="xmix_effect_echo">Eco</string>
     <string name="xmix_effect_rewind">Rebobinar</string>
     <string name="xmix_effect_tape_stop">Freno de cinta</string>
-    <string name="xmix_effect_far_away">Desvanecer al fondo</string>
-    <string name="xmix_effect_reverb">Bañado en reverberación</string>
+    <string name="xmix_effect_far_away">Alejamiento progresivo</string>
+    <string name="xmix_effect_reverb">Reverberación envolvente</string>
     <string name="xmix_effect_filter">Barrido de filtro</string>
     <string name="xmix_status_title">Estado de Crossmix</string>
     <string name="xmix_status_empty">Nada por ahora. Reproduce una canción con otra en cola</string>

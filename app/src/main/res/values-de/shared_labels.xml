@@ -307,4 +307,11 @@
         <item quantity="other">%d Songs</item>
     </plurals>
     <string name="your_library">Mediathek</string>
+    <string name="xmix_effect_echo">Echo</string>
+    <string name="xmix_effect_reverb">Hall</string>
+    <string name="xmix_effect_tape_stop">Bandstopp</string>
+    <string name="xmix_effect_far_away">In die Ferne ausblenden</string>
+    <string name="mixit_bass_swap">Basswechsel</string>
+    <string name="mixit_beatmatch_title">Beat-Abgleich</string>
+    <string name="lab_status_off">AUS</string>
 </resources>

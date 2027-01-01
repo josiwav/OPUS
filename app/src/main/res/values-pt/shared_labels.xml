@@ -336,4 +336,11 @@
         <item quantity="other">%d músicas</item>
     </plurals>
     <string name="your_library">A sua biblioteca</string>
+    <string name="xmix_effect_echo">Eco</string>
+    <string name="xmix_effect_reverb">Reverberação</string>
+    <string name="xmix_effect_tape_stop">Paragem da fita</string>
+    <string name="xmix_effect_far_away">Afastamento</string>
+    <string name="mixit_bass_swap">Troca de graves</string>
+    <string name="mixit_beatmatch_title">Sincronização de batidas</string>
+    <string name="lab_status_off">INATIVO</string>
 </resources>

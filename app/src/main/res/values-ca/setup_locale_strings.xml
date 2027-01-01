@@ -126,7 +126,7 @@
     <string name="onb_blur_low_memory">%1$s · dispositiu amb poca memòria</string>
     <string name="onb_last_one">L\'últim</string>
     <string name="onb_last_one_subtitle">Desactiveu qualsevol cosa que no us agradi</string>
-    <string name="onb_auto_crossfade_title">Fundició creuada automàtica</string>
+    <string name="onb_auto_crossfade_title">Fosa creuada automàtica</string>
     <string name="onb_auto_crossfade_desc">Encreuament automàtic, analitzant el to, el tempo i més per triar el moment perfecte</string>
     <string name="onb_ai_filter_title">Filtre d\'artista AI</string>
     <string name="onb_ai_filter_desc">Desactivar-ho pot donar-te recomanacions de pendent d\'IA</string>

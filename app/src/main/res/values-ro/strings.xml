@@ -96,7 +96,7 @@
     <string name="sort_by_play_time">Timpul redării</string>
     <string name="sort_by_custom">Ordine personalizată</string>
     <string name="media_id">ID media</string>
-    <string name="mime_type">MIME type</string>
+    <string name="mime_type">Tip MIME</string>
     <string name="codecs">Codecuri</string>
     <string name="bitrate">Rată de biți</string>
     <string name="sample_rate">Rată de eșantionare</string>

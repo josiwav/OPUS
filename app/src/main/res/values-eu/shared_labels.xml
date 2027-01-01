@@ -276,4 +276,15 @@
     </plurals>
     <string name="your_library">Liburutegia</string>
     <string name="remove_download_playlist_confirm">«%s» erreprodukzio-zerrendako abesti guztiak kendu nahi dituzu deskargatutako abestietatik?</string>
+    <string name="none">Bat ere ez</string>
+    <string name="crossfade">Iraungitze gurutzatua</string>
+    <string name="xmix_effect_echo">Oihartzuna</string>
+    <string name="xmix_effect_reverb">Erreberberazioa</string>
+    <string name="xmix_effect_tape_stop">Zinta gelditu</string>
+    <string name="xmix_effect_far_away">Urruntzea</string>
+    <string name="mixit_bass_swap">Baxu-trukea</string>
+    <string name="mixit_beatmatch_title">Erritmoa sinkronizatu</string>
+    <string name="lab_transition_auto">Auto</string>
+    <string name="crossmix_tempo_off">Itzalita</string>
+    <string name="lab_status_off">ITZALITA</string>
 </resources>

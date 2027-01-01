@@ -275,4 +275,16 @@
     <string name="your_library">បណ្ណាល័យរបស់អ្នក</string>
     <string name="already_in_playlist">មានក្នុងបញ្ជីចាក់រួចហើយ</string>
     <string name="remove_download_playlist_confirm">តើអ្នកចង់លុបចម្រៀងទាំងអស់នៃបញ្ជីចាក់ «%s» ចេញពីចម្រៀងដែលបានទាញយកមែនទេ?</string>
+    <string name="none">គ្មាន</string>
+    <string name="crossfade">ប្ដូរបទដោយរលូន</string>
+    <string name="xmix_effect_echo">អេកូ</string>
+    <string name="xmix_effect_reverb">សំឡេងខ្ទរ</string>
+    <string name="xmix_effect_tape_stop">បញ្ឈប់ខ្សែអាត់</string>
+    <string name="xmix_effect_far_away">សំឡេងឃ្លាតឆ្ងាយ</string>
+    <string name="mixit_bass_swap">ប្ដូរបាស</string>
+    <string name="mixit_beatmatch_title">ផ្គូផ្គងចង្វាក់</string>
+    <string name="lab_transition_auto">ស្វ័យប្រវត្តិ</string>
+    <string name="crossmix_tempo_off">បិទ</string>
+    <string name="transition_auto">ប្ដូរបទដោយរលូនស្វ័យប្រវត្តិ</string>
+    <string name="lab_status_off">បិទ</string>
 </resources>

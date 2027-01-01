@@ -126,7 +126,7 @@
     <string name="onb_blur_low_memory">%1$s · ឧបករណ៍ដែលមានអង្គចងចាំទាប</string>
     <string name="onb_last_one">ចុងក្រោយ</string>
     <string name="onb_last_one_subtitle">បិទអ្វីដែលអ្នកមិនចូលចិត្ត</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">ប្ដូរបទដោយរលូនស្វ័យប្រវត្តិ</string>
     <string name="onb_auto_crossfade_desc">ឆ្លងកាត់ដោយស្វ័យប្រវត្តិ វិភាគទីលាន ចង្វាក់ និងច្រើនទៀតដើម្បីជ្រើសរើសពេលវេលាដ៏ល្អឥតខ្ចោះ</string>
     <string name="onb_ai_filter_title">តម្រងសិល្បករ AI</string>
     <string name="onb_ai_filter_desc">ការបិទនេះអាចផ្តល់ឱ្យអ្នកនូវការណែនាំអំពីជម្រាល AI</string>

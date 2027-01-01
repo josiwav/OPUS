@@ -338,4 +338,12 @@
         <item quantity="other">%d skladeb</item>
     </plurals>
     <string name="your_library">Vaše knihovna</string>
+    <string name="xmix_effect_echo">Ozvěna</string>
+    <string name="xmix_effect_reverb">Dozvuk</string>
+    <string name="xmix_effect_tape_stop">Zastavení pásku</string>
+    <string name="xmix_effect_far_away">Vzdalování</string>
+    <string name="mixit_bass_swap">Výměna basů</string>
+    <string name="mixit_beatmatch_title">Sladění rytmu</string>
+    <string name="transition_auto">Automatické prolnutí</string>
+    <string name="lab_status_off">VYP.</string>
 </resources>

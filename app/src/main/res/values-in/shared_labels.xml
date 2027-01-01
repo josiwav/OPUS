@@ -339,4 +339,12 @@
     <plurals name="tv_song_count">
         <item quantity="other">%d lagu</item>
     </plurals>
+    <string name="xmix_effect_echo">Gema</string>
+    <string name="xmix_effect_reverb">Gaung</string>
+    <string name="xmix_effect_tape_stop">Hentikan pita</string>
+    <string name="xmix_effect_far_away">Menjauh</string>
+    <string name="mixit_bass_swap">Tukar bas</string>
+    <string name="mixit_beatmatch_title">Sinkronisasi ketukan</string>
+    <string name="crossmix_tempo_off">Nonaktif</string>
+    <string name="lab_status_off">NONAKTIF</string>
 </resources>

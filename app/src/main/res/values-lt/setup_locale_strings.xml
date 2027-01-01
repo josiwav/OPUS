@@ -126,7 +126,7 @@
     <string name="onb_blur_low_memory">%1$s · mažai atminties turintis įrenginys</string>
     <string name="onb_last_one">Paskutinis</string>
     <string name="onb_last_one_subtitle">Išjunkite viską, kas jums nepatinka</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Automatinis kryžminis perėjimas</string>
     <string name="onb_auto_crossfade_desc">Automatiškai persišviečia, analizuoja aukštį, tempą ir dar daugiau, kad pasirinktų tobulą akimirką</string>
     <string name="onb_ai_filter_title">DI sukurtų atlikėjų filtras</string>
     <string name="onb_ai_filter_desc">Išjungus šią parinktį gali būti rekomenduojama dirbtinio intelekto sukurta muzika.</string>

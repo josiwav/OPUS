@@ -118,4 +118,6 @@
     <string name="webdav_connect">Bağlan</string>
     <string name="webdav_connecting">Denetleniyor…</string>
     <string name="widget_np_repeat">Tekrar</string>
+    <string name="mixit_bass_swap">Bas değişimi</string>
+    <string name="mixit_beatmatch_title">Ritim eşleme</string>
 </resources>

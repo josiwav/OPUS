@@ -327,4 +327,14 @@
     <string name="your_library">Vaša biblioteka</string>
     <string name="play_next_desc">Dodaj na početak reda</string>
     <string name="add_to_queue_desc">Dodaj na kraj reda</string>
+    <string name="none">Bez efekta</string>
+    <string name="crossfade">Pretapanje</string>
+    <string name="xmix_effect_echo">Jeka</string>
+    <string name="xmix_effect_reverb">Odjek</string>
+    <string name="xmix_effect_tape_stop">Zaustavljanje vrpce</string>
+    <string name="xmix_effect_far_away">Udaljavanje</string>
+    <string name="mixit_bass_swap">Zamjena basa</string>
+    <string name="mixit_beatmatch_title">Usklađivanje ritma</string>
+    <string name="transition_auto">Automatsko pretapanje</string>
+    <string name="lab_status_off">ISKL.</string>
 </resources>

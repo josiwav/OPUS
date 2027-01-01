@@ -329,4 +329,13 @@
         <item quantity="other">%d τραγούδια</item>
     </plurals>
     <string name="your_library">Η βιβλιοθήκη σου</string>
+    <string name="crossfade">Σταδιακή μίξη</string>
+    <string name="xmix_effect_echo">Ηχώ</string>
+    <string name="xmix_effect_reverb">Αντήχηση</string>
+    <string name="xmix_effect_tape_stop">Σταμάτημα ταινίας</string>
+    <string name="xmix_effect_far_away">Απομάκρυνση</string>
+    <string name="mixit_bass_swap">Αλλαγή μπάσου</string>
+    <string name="mixit_beatmatch_title">Συγχρονισμός ρυθμού</string>
+    <string name="transition_auto">Αυτόματη σταδιακή μίξη</string>
+    <string name="lab_status_off">ΑΝΕΝΕΡΓΌ</string>
 </resources>

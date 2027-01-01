@@ -342,4 +342,11 @@
         <item quantity="other">%d композиций</item>
     </plurals>
     <string name="your_library">Ваша медиатека</string>
+    <string name="xmix_effect_echo">Эхо</string>
+    <string name="xmix_effect_reverb">Реверберация</string>
+    <string name="xmix_effect_tape_stop">Остановка ленты</string>
+    <string name="xmix_effect_far_away">Удаление звука</string>
+    <string name="mixit_bass_swap">Смена баса</string>
+    <string name="mixit_beatmatch_title">Синхронизация ритма</string>
+    <string name="lab_status_off">ВЫКЛ.</string>
 </resources>

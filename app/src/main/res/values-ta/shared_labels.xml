@@ -333,4 +333,13 @@
     <string name="add_to_queue_desc">வரிசையின் முடிவில் சேர்</string>
     <string name="integrations">ஒருங்கிணைப்புகள்</string>
     <string name="already_in_playlist">ஏற்கெனவே பிளேலிஸ்ட்டில் உள்ளது</string>
+    <string name="none">ஏதுமில்லை</string>
+    <string name="crossfade">குறுக்கு மங்கல்</string>
+    <string name="xmix_effect_echo">எதிரொலி</string>
+    <string name="xmix_effect_reverb">அதிர்வொலி</string>
+    <string name="xmix_effect_tape_stop">நாடா நிறுத்தம்</string>
+    <string name="xmix_effect_far_away">விலகும் ஒலி</string>
+    <string name="mixit_bass_swap">பேஸ் மாற்றம்</string>
+    <string name="mixit_beatmatch_title">தாள ஒத்திசைவு</string>
+    <string name="lab_status_off">அணை</string>
 </resources>

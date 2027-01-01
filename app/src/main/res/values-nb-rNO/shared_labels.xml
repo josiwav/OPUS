@@ -307,4 +307,14 @@
     <string name="play_next_desc">Legg først i køen</string>
     <string name="add_to_queue_desc">Legg sist i køen</string>
     <string name="integrations">Integrasjoner</string>
+    <string name="none">Ingen</string>
+    <string name="crossfade">Krysstoning</string>
+    <string name="xmix_effect_echo">Ekko</string>
+    <string name="xmix_effect_reverb">Romklang</string>
+    <string name="xmix_effect_tape_stop">Båndstopp</string>
+    <string name="xmix_effect_far_away">Fjernere lyd</string>
+    <string name="mixit_bass_swap">Bassbytte</string>
+    <string name="mixit_beatmatch_title">Taktsynkronisering</string>
+    <string name="transition_auto">Automatisk krysstoning</string>
+    <string name="lab_status_off">AV</string>
 </resources>

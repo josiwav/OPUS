@@ -282,4 +282,16 @@
     </plurals>
     <string name="your_library">Bibliotek</string>
     <string name="remove_download_playlist_confirm">Vill du ta bort alla låtar i spellistan ”%s” från hämtade låtar?</string>
+    <string name="none">Ingen</string>
+    <string name="crossfade">Övertoning</string>
+    <string name="xmix_effect_echo">Eko</string>
+    <string name="xmix_effect_reverb">Efterklang</string>
+    <string name="xmix_effect_tape_stop">Bandstopp</string>
+    <string name="xmix_effect_far_away">Avlägsnande ljud</string>
+    <string name="mixit_bass_swap">Basbyte</string>
+    <string name="mixit_beatmatch_title">Taktsynkronisering</string>
+    <string name="lab_transition_auto">Auto</string>
+    <string name="crossmix_tempo_off">Av</string>
+    <string name="transition_auto">Automatisk övertoning</string>
+    <string name="lab_status_off">AV</string>
 </resources>

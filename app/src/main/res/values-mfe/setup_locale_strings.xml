@@ -126,7 +126,7 @@
     <string name="onb_blur_low_memory">%1$s · laparey ki ena tigit memwar</string>
     <string name="onb_last_one">Dernie-la</string>
     <string name="onb_last_one_subtitle">Dezaktive ninport ki zafer ki ou pa kontan</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Fondu krwaze otomatik</string>
     <string name="onb_auto_crossfade_desc">Fer bann crossfade otomatik, analiz ton, tempo ek lezot ankor pou swazir moman parfe</string>
     <string name="onb_ai_filter_title">Filtre artis IA</string>
     <string name="onb_ai_filter_desc">Si ou dezaktiv sa, ou kapav gagn rekomandasion lamizik ki IA finn kree.</string>

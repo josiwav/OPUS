@@ -175,4 +175,6 @@
     <string name="widget_np_previous">Bài trước</string>
     <string name="widget_np_repeat">Lặp lại</string>
     <string name="xmix_back">Phòng thí nghiệm âm thanh</string>
+    <string name="mixit_bass_swap">Đổi âm trầm</string>
+    <string name="mixit_beatmatch_title">Khớp nhịp</string>
 </resources>

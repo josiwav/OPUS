@@ -273,4 +273,15 @@
     </plurals>
     <string name="your_library">Aklatan</string>
     <string name="remove_download_playlist_confirm">Alisin ang lahat ng kanta ng playlist na “%s” sa mga na-download na kanta?</string>
+    <string name="none">Wala</string>
+    <string name="crossfade">Crossfade</string>
+    <string name="xmix_effect_echo">Alingawngaw</string>
+    <string name="xmix_effect_reverb">Reverb</string>
+    <string name="xmix_effect_tape_stop">Paghinto ng tape</string>
+    <string name="xmix_effect_far_away">Paghina sa malayo</string>
+    <string name="mixit_bass_swap">Palit-bass</string>
+    <string name="mixit_beatmatch_title">Itugma ang kumpas</string>
+    <string name="lab_transition_auto">Auto</string>
+    <string name="crossmix_tempo_off">Patay</string>
+    <string name="lab_status_off">PATAY</string>
 </resources>

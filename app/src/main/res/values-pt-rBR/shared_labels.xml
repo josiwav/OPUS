@@ -45,4 +45,6 @@
     <string name="recap_song_plural">músicas</string>
     <string name="recap_song_singular">música</string>
     <string name="skin_surface_loading">Iniciando…</string>
+    <string name="mixit_bass_swap">Troca de graves</string>
+    <string name="mixit_beatmatch_title">Sincronização de batidas</string>
 </resources>

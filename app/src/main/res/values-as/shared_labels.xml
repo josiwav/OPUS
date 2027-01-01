@@ -283,4 +283,15 @@
     <string name="your_library">সংগ্ৰহালয়</string>
     <string name="already_in_playlist">ইতিমধ্যে প্লেলিষ্টত আছে</string>
     <string name="remove_download_playlist_confirm">ডাউনলোড কৰা গীতৰ পৰা «%s» প্লেলিষ্টৰ সকলো গীত আঁতৰাব বিচাৰেনে?</string>
+    <string name="none">একো নাই</string>
+    <string name="crossfade">ক্ৰছফেড</string>
+    <string name="xmix_effect_echo">প্ৰতিধ্বনি</string>
+    <string name="xmix_effect_reverb">ৰিভাৰ্ব</string>
+    <string name="xmix_effect_tape_stop">টেপ বন্ধ</string>
+    <string name="xmix_effect_far_away">দূৰলৈ মিলি যোৱা</string>
+    <string name="mixit_bass_swap">বেছ সলনি</string>
+    <string name="mixit_beatmatch_title">তাল মিলোৱা</string>
+    <string name="lab_transition_auto">স্বয়ংক্ৰিয়</string>
+    <string name="crossmix_tempo_off">বন্ধ</string>
+    <string name="lab_status_off">বন্ধ</string>
 </resources>

@@ -331,4 +331,14 @@
     <string name="your_library">Muusikakogu</string>
     <string name="play_next_desc">Lisa järjekorra algusesse</string>
     <string name="add_to_queue_desc">Lisa järjekorra lõppu</string>
+    <string name="none">Puudub</string>
+    <string name="crossfade">Ristsulatus</string>
+    <string name="xmix_effect_echo">Kaja</string>
+    <string name="xmix_effect_reverb">Järelkõla</string>
+    <string name="xmix_effect_tape_stop">Lindi peatamine</string>
+    <string name="xmix_effect_far_away">Kaugenemine</string>
+    <string name="mixit_bass_swap">Bassivahetus</string>
+    <string name="mixit_beatmatch_title">Rütmi sobitamine</string>
+    <string name="transition_auto">Automaatne ristsulatus</string>
+    <string name="lab_status_off">VÄLJAS</string>
 </resources>
