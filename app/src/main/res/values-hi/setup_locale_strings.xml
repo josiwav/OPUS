@@ -70,8 +70,8 @@
     <string name="onb_link_reading_body">प्लेलिस्ट पढ़ रहा है…</string>
     <string name="onb_link_unknown">वह लिंक ऐसी सेवा से नहीं है जिसे हम अभी तक पढ़ सकें।</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">आयात %d गीत</item>
-        <item quantity="other">आयात %d गाने</item>
+        <item quantity="one">%d गाना इंपोर्ट करें</item>
+        <item quantity="other">%d गाने इंपोर्ट करें</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s सेटअप</string>
     <string name="onb_provider_setup_subtitle">आप अपने खाते में लॉग इन करेंगे। हम आपका पासवर्ड कभी नहीं देखते. एक वेब पेज खुलेगा.</string>

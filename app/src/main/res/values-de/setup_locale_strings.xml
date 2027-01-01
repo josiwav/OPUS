@@ -70,8 +70,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">von %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">%d-Song importieren</item>
-        <item quantity="other">%d-Songs importieren</item>
+        <item quantity="one">%d Titel importieren</item>
+        <item quantity="other">%d Titel importieren</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s-Setup</string>
     <string name="onb_provider_setup_subtitle">Sie melden sich bei Ihrem Konto an. Wir sehen Ihr Passwort nie. Es öffnet sich eine Webseite.</string>

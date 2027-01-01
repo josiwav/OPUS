@@ -15,8 +15,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">제작자 %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">%d 노래 가져오기</item>
-        <item quantity="other">%d 노래 가져오기</item>
+        <item quantity="one">노래 %d곡 가져오기</item>
+        <item quantity="other">노래 %d곡 가져오기</item>
     </plurals>
     <string name="onb_continue_button">계속</string>
     <string name="onb_before_title">그 전에는…</string>

@@ -72,8 +72,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">ដោយ %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">នាំចូលបទចម្រៀង %d</item>
-        <item quantity="other">នាំចូលបទចម្រៀង %d\nការដំឡើង</item>
+        <item quantity="one">នាំចូលចម្រៀង %d បទ</item>
+        <item quantity="other">នាំចូលចម្រៀង %d បទ</item>
     </plurals>
     <string name="onb_provider_setup_title">ដំឡើង %1$s</string>
     <string name="onb_provider_setup_subtitle">អ្នកនឹងចូលទៅក្នុងគណនីរបស់អ្នក។ យើងមិនដែលឃើញពាក្យសម្ងាត់របស់អ្នកទេ។ គេហទំព័រមួយនឹងបើក។</string>

@@ -70,8 +70,8 @@
     <string name="onb_link_reading_body">Pleylist oxunur...</string>
     <string name="onb_link_unknown">Bu keçid hələ oxuya biləcəyimiz xidmətdən deyil.</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">%d mahnısını idxal edin</item>
-        <item quantity="other">%d mahnılarını idxal edin</item>
+        <item quantity="one">%d mahnı idxal et</item>
+        <item quantity="other">%d mahnı idxal et</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s quraşdırma</string>
     <string name="onb_provider_setup_subtitle">Siz hesabınıza daxil olacaqsınız. Parolunuzu heç vaxt görmürük. Veb səhifə açılacaq.</string>

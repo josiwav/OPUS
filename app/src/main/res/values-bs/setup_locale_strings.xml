@@ -72,8 +72,9 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">od %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Uvezi pjesmu %d</item>
-        <item quantity="other">Uvezi pjesme %d</item>
+        <item quantity="one">Uvezi %d pjesmu</item>
+        <item quantity="few">Uvezi %d pjesme</item>
+        <item quantity="other">Uvezi %d pjesama</item>
     </plurals>
     <string name="onb_provider_setup_title">Postavljanje usluge %1$s</string>
     <string name="onb_provider_setup_subtitle">Prijavit ćete se na svoj račun. Nikada ne vidimo vašu lozinku. Otvorit će se web stranica.</string>

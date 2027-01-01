@@ -70,8 +70,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">van %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Importeer het %d-nummer</item>
-        <item quantity="other">Importeer %d-nummers</item>
+        <item quantity="one">%d nummer importeren</item>
+        <item quantity="other">%d nummers importeren</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s-instelling</string>
     <string name="onb_provider_setup_subtitle">U logt in op uw account. Wij zien uw wachtwoord nooit. Er wordt een webpagina geopend.</string>

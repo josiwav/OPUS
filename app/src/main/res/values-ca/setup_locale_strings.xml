@@ -72,8 +72,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">per %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Importa la cançó %d</item>
-        <item quantity="other">Importa cançons %d\nConfiguració de</item>
+        <item quantity="one">Importa %d cançó</item>
+        <item quantity="other">Importa %d cançons</item>
     </plurals>
     <string name="onb_provider_setup_title">Configuració de %1$s</string>
     <string name="onb_provider_setup_subtitle">Inicieu sessió al vostre compte. Mai veiem la teva contrasenya. S\'obrirà una pàgina web.</string>

@@ -72,8 +72,9 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">od %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Importujte skladbu %d</item>
-        <item quantity="other">Import skladeb %d\nNastavení</item>
+        <item quantity="one">Importovat %d skladbu</item>
+        <item quantity="few">Importovat %d skladby</item>
+        <item quantity="other">Importovat %d skladeb</item>
     </plurals>
     <string name="onb_provider_setup_title">Nastavení služby %1$s</string>
     <string name="onb_provider_setup_subtitle">Přihlásíte se ke svému účtu. Vaše heslo nikdy nevidíme. Otevře se webová stránka.</string>

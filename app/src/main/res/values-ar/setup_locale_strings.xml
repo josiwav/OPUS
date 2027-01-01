@@ -70,8 +70,12 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">بواسطة %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">قم باستيراد أغنية %d</item>
-        <item quantity="other">استيراد أغاني %d\nإعداد</item>
+        <item quantity="zero">استيراد %d أغنية</item>
+        <item quantity="one">استيراد أغنية واحدة</item>
+        <item quantity="two">استيراد أغنيتين</item>
+        <item quantity="few">استيراد %d أغانٍ</item>
+        <item quantity="many">استيراد %d أغنية</item>
+        <item quantity="other">استيراد %d أغنية</item>
     </plurals>
     <string name="onb_provider_setup_title">إعداد %1$s</string>
     <string name="onb_provider_setup_subtitle">سوف تقوم بتسجيل الدخول إلى حسابك. نحن لا نرى كلمة المرور الخاصة بك أبدا. سيتم فتح صفحة ويب.</string>

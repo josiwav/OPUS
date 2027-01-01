@@ -70,8 +70,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">توسط %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">واردات آهنگ %d</item>
-        <item quantity="other">وارد کردن آهنگ های %d\nراه اندازی</item>
+        <item quantity="one">وارد کردن %d آهنگ</item>
+        <item quantity="other">وارد کردن %d آهنگ</item>
     </plurals>
     <string name="onb_provider_setup_title">تنظیم %1$s</string>
     <string name="onb_provider_setup_subtitle">وارد حساب کاربری خود خواهید شد. ما هرگز رمز عبور شما را نمی بینیم. یک صفحه وب باز خواهد شد.</string>

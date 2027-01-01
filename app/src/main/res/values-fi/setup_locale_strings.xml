@@ -72,7 +72,7 @@
     <string name="onb_link_by">Tekijä %1$s</string>
     <plurals name="onb_link_import_songs">
         <item quantity="one">Tuo %d kappale</item>
-        <item quantity="other">Tuo %d-kappaleita</item>
+        <item quantity="other">Tuo %d kappaletta</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s -asennus</string>
     <string name="onb_provider_setup_subtitle">Kirjaudut sisään tilillesi. Emme koskaan näe salasanaasi. Web-sivu avautuu.</string>

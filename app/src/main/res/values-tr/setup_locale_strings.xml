@@ -13,8 +13,8 @@
     <string name="onb_link_reading_body">Çalma listesi okunuyor…</string>
     <string name="onb_link_unknown">Bu bağlantı henüz okuyabileceğimiz bir hizmete ait değil.</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">%d şarkıyı içe aktar</item>
-        <item quantity="other">%d şarkılarını içe aktar</item>
+        <item quantity="one">%d şarkı içe aktar</item>
+        <item quantity="other">%d şarkı içe aktar</item>
     </plurals>
     <string name="onb_continue_button">Devam Et</string>
     <string name="onb_before_title">Ondan önce…</string>

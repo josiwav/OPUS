@@ -72,8 +72,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">par %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Import %d song</item>
-        <item quantity="other">Inport bann sante %d</item>
+        <item quantity="one">Inport %d sante</item>
+        <item quantity="other">Inport %d sante</item>
     </plurals>
     <string name="onb_provider_setup_title">Konfigirasion %1$s</string>
     <string name="onb_provider_setup_subtitle">Ou pou rant dan ou kont. Zame nou trouv ou modpas. Enn paz web pou ouver.</string>

@@ -68,8 +68,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">作者為 %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">進口%d歌</item>
-        <item quantity="other">匯入%d歌曲</item>
+        <item quantity="one">匯入%d首歌曲</item>
+        <item quantity="other">匯入%d首歌曲</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s 設定</string>
     <string name="onb_provider_setup_subtitle">您將登入您的帳戶。我們永遠不會看到您的密碼。將會開啟一個網頁。</string>

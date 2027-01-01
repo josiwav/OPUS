@@ -71,8 +71,9 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">pagal %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Importuokite %d dainą</item>
-        <item quantity="other">Importuokite %d dainas</item>
+        <item quantity="one">Importuoti %d dainą</item>
+        <item quantity="few">Importuoti %d dainas</item>
+        <item quantity="other">Importuoti %d dainų</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s sąranka</string>
     <string name="onb_provider_setup_subtitle">Prisijungsite prie savo paskyros. Mes niekada nematome jūsų slaptažodžio. Atsidarys tinklalapis.</string>

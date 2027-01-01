@@ -71,8 +71,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">av %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Import %d song</item>
-        <item quantity="other">Import %d songs</item>
+        <item quantity="one">Importera %d låt</item>
+        <item quantity="other">Importera %d låtar</item>
     </plurals>
     <string name="onb_provider_setup_title">Konfigurera %1$s</string>
     <string name="onb_provider_setup_subtitle">Du kommer att logga in på ditt konto. We never see your password. En webbsida öppnas.</string>

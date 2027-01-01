@@ -71,7 +71,7 @@
     <string name="onb_link_by">от %1$s</string>
     <plurals name="onb_link_import_songs">
         <item quantity="one">Импортиране на %d песен</item>
-        <item quantity="other">Импортирайте %d песни\nНастройка на</item>
+        <item quantity="other">Импортиране на %d песни</item>
     </plurals>
     <string name="onb_provider_setup_title">Настройка на %1$s</string>
     <string name="onb_provider_setup_subtitle">Ще влезете в акаунта си. Никога не виждаме вашата парола. Ще се отвори уеб страница.</string>

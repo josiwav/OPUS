@@ -72,8 +72,9 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">de %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Import melodia %d</item>
-        <item quantity="other">Importați melodii %d\nConfigurare</item>
+        <item quantity="one">Importă %d melodie</item>
+        <item quantity="few">Importă %d melodii</item>
+        <item quantity="other">Importă %d de melodii</item>
     </plurals>
     <string name="onb_provider_setup_title">Configurare %1$s</string>
     <string name="onb_provider_setup_subtitle">Vă veți conecta la contul dvs. Nu vă vedem niciodată parola. Se va deschide o pagină web.</string>

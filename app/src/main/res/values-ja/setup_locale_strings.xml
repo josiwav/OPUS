@@ -63,8 +63,8 @@
     <string name="onb_link_source_songs">%1$s・%2$s</string>
     <string name="onb_link_by">作成者 %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">%d の曲をインポート</item>
-        <item quantity="other">%d の曲をインポート</item>
+        <item quantity="one">%d曲をインポート</item>
+        <item quantity="other">%d曲をインポート</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s セットアップ</string>
     <string name="onb_provider_setup_subtitle">アカウントにログインします。私たちがあなたのパスワードを見ることはありません。 Web ページが開きます。</string>

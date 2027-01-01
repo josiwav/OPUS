@@ -71,8 +71,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">โดย %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">นำเข้าเพลง %d</item>
-        <item quantity="other">นำเข้าเพลง %d\nการตั้งค่า</item>
+        <item quantity="one">นำเข้าเพลง %d เพลง</item>
+        <item quantity="other">นำเข้าเพลง %d เพลง</item>
     </plurals>
     <string name="onb_provider_setup_title">ตั้งค่า %1$s</string>
     <string name="onb_provider_setup_subtitle">คุณจะเข้าสู่บัญชีของคุณ เราไม่เคยเห็นรหัสผ่านของคุณ หน้าเว็บจะเปิดขึ้น</string>

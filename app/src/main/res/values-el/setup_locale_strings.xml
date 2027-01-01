@@ -70,8 +70,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">από %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Εισαγωγή τραγουδιού %d</item>
-        <item quantity="other">Εισαγωγή τραγουδιών %d\nΡύθμιση</item>
+        <item quantity="one">Εισαγωγή %d τραγουδιού</item>
+        <item quantity="other">Εισαγωγή %d τραγουδιών</item>
     </plurals>
     <string name="onb_provider_setup_title">Ρύθμιση του %1$s</string>
     <string name="onb_provider_setup_subtitle">Θα συνδεθείτε στο λογαριασμό σας. Δεν βλέπουμε ποτέ τον κωδικό πρόσβασής σας. Θα ανοίξει μια ιστοσελίδα.</string>

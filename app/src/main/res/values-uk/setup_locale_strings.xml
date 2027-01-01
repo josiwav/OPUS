@@ -74,8 +74,10 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">від %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Імпорт пісні %d</item>
-        <item quantity="other">Імпорт пісень %d\nНалаштування</item>
+        <item quantity="one">Імпортувати %d пісню</item>
+        <item quantity="few">Імпортувати %d пісні</item>
+        <item quantity="many">Імпортувати %d пісень</item>
+        <item quantity="other">Імпортувати %d пісні</item>
     </plurals>
     <string name="onb_provider_setup_title">Налаштування %1$s</string>
     <string name="onb_provider_setup_subtitle">Ви увійдете до свого облікового запису. Ми ніколи не бачимо ваш пароль. Відкриється веб-сторінка.</string>

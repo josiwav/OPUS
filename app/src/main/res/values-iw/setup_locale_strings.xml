@@ -73,8 +73,9 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">מאת %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">ייבוא שיר %d</item>
-        <item quantity="other">ייבוא שירים של %d\nהגדרת</item>
+        <item quantity="one">ייבוא שיר אחד</item>
+        <item quantity="two">ייבוא %d שירים</item>
+        <item quantity="other">ייבוא %d שירים</item>
     </plurals>
     <string name="onb_provider_setup_title">הגדרת %1$s</string>
     <string name="onb_provider_setup_subtitle">תתחבר לחשבון שלך. אנחנו אף פעם לא רואים את הסיסמה שלך. ייפתח דף אינטרנט.</string>

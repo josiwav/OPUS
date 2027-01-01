@@ -15,8 +15,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">bởi %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Nhập bài hát %d</item>
-        <item quantity="other">Nhập bài hát %d</item>
+        <item quantity="one">Nhập %d bài hát</item>
+        <item quantity="other">Nhập %d bài hát</item>
     </plurals>
     <string name="onb_continue_button">Tiếp tục</string>
     <string name="onb_before_title">Trước đó…</string>

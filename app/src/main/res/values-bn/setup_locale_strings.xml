@@ -69,8 +69,8 @@
     <string name="onb_link_reading_body">প্লেলিস্ট পড়া হচ্ছে...</string>
     <string name="onb_link_unknown">এই লিঙ্কটি আমরা এখনও পড়তে পারি এমন কোনও পরিষেবা থেকে নয়৷</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">আমদানি %d গান</item>
-        <item quantity="other">%d গান আমদানি করুন</item>
+        <item quantity="one">%dটি গান আমদানি করুন</item>
+        <item quantity="other">%dটি গান আমদানি করুন</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s সেটআপ</string>
     <string name="onb_provider_setup_subtitle">আপনি আপনার অ্যাকাউন্টে লগ ইন করবেন। আমরা কখনই আপনার পাসওয়ার্ড দেখি না। একটি ওয়েব পেজ খুলবে।</string>

@@ -70,8 +70,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">, %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Import %d dalt</item>
-        <item quantity="other">%d dalok importálása</item>
+        <item quantity="one">%d dal importálása</item>
+        <item quantity="other">%d dal importálása</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s beállítás</string>
     <string name="onb_provider_setup_subtitle">Be fog jelentkezni a fiókjába. Soha nem látjuk a jelszavát. Megnyílik egy weboldal.</string>

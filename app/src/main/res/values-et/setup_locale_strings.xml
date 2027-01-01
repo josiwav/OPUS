@@ -70,8 +70,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">, %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Importige %d lugu</item>
-        <item quantity="other">Importige %d laule</item>
+        <item quantity="one">Impordi %d lugu</item>
+        <item quantity="other">Impordi %d lugu</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s seadistamine</string>
     <string name="onb_provider_setup_subtitle">Logite oma kontole sisse. Me ei näe kunagi teie parooli. Avaneb veebileht.</string>
