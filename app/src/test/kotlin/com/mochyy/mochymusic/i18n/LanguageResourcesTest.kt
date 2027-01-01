@@ -44,6 +44,25 @@ class LanguageResourcesTest {
         assertEquals(locales, tags.toSet())
     }
 
+    @Test fun sharedActionsAndWidgetGalleryAreAvailableInEverySelectableLanguage() {
+        val required = setOf(
+            "play", "pause", "next", "previous", "repeat", "shuffle", "lyrics", "queue", "album_art",
+            "search", "settings", "songs", "artists", "playlists", "albums", "done", "cancel", "history",
+            "action_like", "action_remove_like", "play_next", "add_to_queue", "share", "add_to_playlist",
+            "settings_playback_category", "settings_customisation_category", "settings_audio_lab_category",
+            "settings_now_playing", "settings_app_behaviour", "settings_clear_search", "signal_unknown",
+            "widget_np_next", "widget_np_previous", "filter_all", "profile_period_total", "n_song", "tv_song_count",
+        ) + children(File(resDir, "values/widget_gallery.xml")).map { it.getAttribute("name") }
+        val directories = resDir.listFiles().orEmpty().filter { it.isDirectory && it.name.startsWith("values-") }
+        val keys = directories.associate { it.name to values(it).keys }
+        for ((name, localized) in keys) {
+            if (localized.isEmpty() || name == "values-en-rCA") continue
+            val fallback = keys[name.substringBefore("-r")].orEmpty()
+            val missing = required - localized - fallback
+            assertTrue("$name missing $missing", missing.isEmpty())
+        }
+    }
+
     @Test fun translationsPreserveContentsAndArguments() {
         val defaults = values(File(resDir, "values"))
         val token = Regex("""%%|%n|%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([a-zA-Z])""")

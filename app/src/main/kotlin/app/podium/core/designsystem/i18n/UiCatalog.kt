@@ -1002,7 +1002,9 @@ internal object UiCatalog {
         val translated = if (language.isSpanish) {
             spanish[canonical] ?: dynamic(canonical) ?: language.sharedCopy[canonical] ?: canonical
         } else {
-            language.sharedCopy[canonical] ?: canonical
+            language.sharedCopy[canonical] ?: count.matchEntire(canonical)?.let { match ->
+                match.groupValues[1].toIntOrNull()?.let { language.quantity(match.groupValues[2], it) }
+            } ?: canonical
         }
         // Never rewrite the name of a song, artist, account, or connected device.
         if (metadataPrefixes.any { canonical.startsWith(it) } || delete.matches(canonical)) return translated

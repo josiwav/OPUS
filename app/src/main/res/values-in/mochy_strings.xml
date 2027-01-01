@@ -904,7 +904,7 @@
     <string name="song_share_lyrics_missing">Lagu ini tidak punya lirik</string>
     <string name="song_share_lyrics_synced">Liriknya mengalir bersama lagu</string>
     <string name="song_share_lyrics_unsynced">Tanpa waktu, jadi tampil sebagai gambar</string>
-    <string name="song_share_go_back">Gak jadi, balik aja</string>
+    <string name="song_share_go_back">Tidak, kembali</string>
     <string name="song_share_type_title">Jenis</string>
     <string name="song_share_type_subtitle">Pilih jenis latar</string>
     <string name="song_share_type_video">Video</string>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">ਰੰਗੀਨ</string>
+    <string name="studio_w02">ਗੀਤ ਦੇ ਬੋਲਾਂ ਦਾ ਫੋਲਡਰ</string>
+    <string name="studio_w03">ਕੋਲਾ</string>
+    <string name="studio_w04">ਸਲੇਟੀ</string>
+    <string name="studio_w05">ਮੋਤੀ</string>
+    <string name="studio_w06">ਕਲਾਸਿਕ ਚਾਂਦੀ</string>
+    <string name="studio_w07">ਕਲਾਸਿਕ ਗ੍ਰੈਫਾਈਟ</string>
+    <string name="studio_w08">ਆਵਾਜ਼</string>
+    <string name="studio_w09">ਰਿਕਾਰਡ ਪਲੇਅਰ</string>
+    <string name="studio_w10">ਇਮਰਸਿਵ</string>
+    <string name="studio_w11a">ਹਲਕਾ ਕਵਰ</string>
+    <string name="studio_w11b">ਹਲਕੀ ਕਤਾਰ</string>
+    <string name="studio_w11c">ਗੂੜ੍ਹੀ ਕਤਾਰ</string>
+    <string name="studio_w11d">ਗੂੜ੍ਹਾ ਕਵਰ</string>
+    <string name="studio_w12">ਰਿਕਾਰਡ ਦਾ ਕਵਰ</string>
+    <string name="studio_w13">ਚੌੜਾ ਰੰਗੀਨ</string>
+    <string name="studio_manual">ਹੋਮ ਸਕ੍ਰੀਨ ਨੂੰ ਦਬਾਈ ਰੱਖੋ ਅਤੇ ਵਿਜੇਟ → OPUS ਚੁਣੋ।</string>
+    <string name="studio_pin">ਹੋਮ ਸਕ੍ਰੀਨ ’ਤੇ %1$s ਜੋੜੋ</string>
+    <string name="studio_download">ਡਾਊਨਲੋਡ</string>
+    <string name="studio_empty_queue">ਕਤਾਰ ਖਾਲੀ ਹੈ</string>
+    <string name="rc_new_paused">ਰੁਕਿਆ ਹੋਇਆ</string>
+    <string name="profile_period_total">ਕੁੱਲ</string>
+    <string name="tv_cached">ਕੈਸ਼ ਵਿੱਚ</string>
+</resources>

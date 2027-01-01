@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">ចម្រុះពណ៌</string>
+    <string name="studio_w02">ថតអត្ថបទចម្រៀង</string>
+    <string name="studio_w03">ធ្យូង</string>
+    <string name="studio_w04">ប្រផេះ</string>
+    <string name="studio_w05">គុជ</string>
+    <string name="studio_w06">ប្រាក់បុរាណ</string>
+    <string name="studio_w07">ក្រាហ្វីតបុរាណ</string>
+    <string name="studio_w08">កម្រិតសំឡេង</string>
+    <string name="studio_w09">ម៉ាស៊ីនចាក់ថាស</string>
+    <string name="studio_w10">ពេញទិដ្ឋភាព</string>
+    <string name="studio_w11a">គម្របភ្លឺ</string>
+    <string name="studio_w11b">ជួរភ្លឺ</string>
+    <string name="studio_w11c">ជួរងងឹត</string>
+    <string name="studio_w11d">គម្របងងឹត</string>
+    <string name="studio_w12">ស្រោមថាស</string>
+    <string name="studio_w13">ចម្រុះពណ៌ទូលាយ</string>
+    <string name="studio_manual">ចុចឱ្យជាប់លើអេក្រង់ដើម រួចជ្រើសរើស ធាតុក្រាហ្វិក → OPUS។</string>
+    <string name="studio_pin">បន្ថែម %1$s ទៅអេក្រង់ដើម</string>
+    <string name="studio_download">ការទាញយក</string>
+    <string name="studio_empty_queue">ជួរទទេ</string>
+    <string name="rc_new_paused">បានផ្អាក</string>
+    <string name="filter_all">ទាំងអស់</string>
+    <string name="profile_period_total">សរុប</string>
+    <string name="tv_cached">ក្នុងឃ្លាំងសម្ងាត់</string>
+</resources>

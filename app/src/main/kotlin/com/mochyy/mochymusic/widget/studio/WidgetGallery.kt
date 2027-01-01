@@ -18,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalConfiguration
+import com.mochyy.mochymusic.ui.component.ReadableAccent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,11 +36,9 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun WidgetGallery(close: () -> Unit) {
     val context = LocalContext.current
-    val spanish = LocalConfiguration.current.locales[0].language=="es"
     val mgr = remember(context) { AppWidgetManager.getInstance(context) }
     val pin = Build.VERSION.SDK_INT>=26 && mgr.isRequestPinAppWidgetSupported
-    val manual = if (spanish) "Mantén pulsada la pantalla de inicio y elige Widgets → OPUS."
-        else "Touch and hold the home screen, then choose Widgets → OPUS."
+    val manual = stringResource(R.string.studio_manual)
     var selected by rememberSaveable { mutableStateOf(Design.W01) }
     var format by rememberSaveable { mutableStateOf(Format.ALL) }
     val designs = remember(format) { format.designs }
@@ -61,7 +59,7 @@ internal fun WidgetGallery(close: () -> Unit) {
             Row(Modifier.widthIn(max=840.dp).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Format.entries.forEach { item ->
                     val label = when (item) {
-                        Format.ALL -> if (spanish) "Todos" else stringResource(R.string.filter_all)
+                        Format.ALL -> stringResource(R.string.filter_all)
                         Format.SQUARE -> "2×2"
                         Format.WIDE -> "4×2"
                     }
@@ -96,14 +94,14 @@ internal fun WidgetGallery(close: () -> Unit) {
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(shape).background(OpusPanel)
-                        .then(if(active) Modifier.border(2.dp,OpusAccent,shape) else Modifier)
+                        .then(if(active) Modifier.border(2.dp,ReadableAccent,shape) else Modifier)
                         .selectable(active, role=Role.RadioButton) { selected=design }.padding(12.dp),
                         horizontalAlignment=Alignment.CenterHorizontally) {
                         Box(Modifier.fillMaxWidth().aspectRatio(if (design.wide) 2f else 1f),contentAlignment=Alignment.Center) {
                             face?.let { Image(it.asImageBitmap(),null,Modifier.fillMaxSize()) }
                         }
                         Spacer(Modifier.height(9.dp))
-                        Text(design.title(spanish),fontSize=14.sp,fontWeight=FontWeight.Medium,color=OpusForeground)
+                        Text(design.code + " · " + stringResource(design.titleId),fontSize=14.sp,fontWeight=FontWeight.Medium,color=OpusForeground)
                     }
                 }
             }
@@ -114,7 +112,7 @@ internal fun WidgetGallery(close: () -> Unit) {
                     if (!accepted) Toast.makeText(context,manual,Toast.LENGTH_LONG).show()
                 },modifier=Modifier.widthIn(max=520.dp).fillMaxWidth().padding(vertical=10.dp).heightIn(min=52.dp),
                     shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.buttonColors(containerColor=OpusAccent)) {
-                    Text(if(spanish) "Añadir " +selected.code+" a inicio" else "Add "+selected.code+" to home screen",
+                    Text(stringResource(R.string.studio_pin, selected.code),
                         fontWeight=FontWeight.Bold,fontSize=16.sp)
                 }
             } else Text(manual,Modifier.padding(vertical=16.dp),color=OpusForeground)

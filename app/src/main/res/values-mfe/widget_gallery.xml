@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Kolore</string>
+    <string name="studio_w02">Dosie parol</string>
+    <string name="studio_w03">Sarbon</string>
+    <string name="studio_w04">Gri</string>
+    <string name="studio_w05">Perl</string>
+    <string name="studio_w06">Larzan klasik</string>
+    <string name="studio_w07">Grafit klasik</string>
+    <string name="studio_w08">Volim</string>
+    <string name="studio_w09">Tourn-disk</string>
+    <string name="studio_w10">Imersif</string>
+    <string name="studio_w11a">Poset kler</string>
+    <string name="studio_w11b">Lalist kler</string>
+    <string name="studio_w11c">Lalist fonse</string>
+    <string name="studio_w11d">Poset fonse</string>
+    <string name="studio_w12">Poset disk</string>
+    <string name="studio_w13">Kolore larz</string>
+    <string name="studio_manual">Gard ledwa lor lekran akey ek swazir Widgets → OPUS.</string>
+    <string name="studio_pin">Azout %1$s lor lekran akey</string>
+    <string name="studio_download">Telezarzman</string>
+    <string name="studio_empty_queue">Lalist vid</string>
+    <string name="rc_new_paused">An poz</string>
+    <string name="filter_all">Tou</string>
+    <string name="profile_period_total">Total</string>
+</resources>

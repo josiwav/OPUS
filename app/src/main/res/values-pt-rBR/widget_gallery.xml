@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Cromático</string>
+    <string name="studio_w02">Pasta de letras</string>
+    <string name="studio_w03">Carvão</string>
+    <string name="studio_w04">Cinza</string>
+    <string name="studio_w05">Pérola</string>
+    <string name="studio_w06">Prata clássica</string>
+    <string name="studio_w07">Grafite clássico</string>
+    <string name="studio_w08">Volume</string>
+    <string name="studio_w09">Toca-discos</string>
+    <string name="studio_w10">Imersivo</string>
+    <string name="studio_w11a">Capa clara</string>
+    <string name="studio_w11b">Fila clara</string>
+    <string name="studio_w11c">Fila escura</string>
+    <string name="studio_w11d">Capa escura</string>
+    <string name="studio_w12">Capa do disco</string>
+    <string name="studio_w13">Cromático amplo</string>
+    <string name="studio_manual">Toque e segure na tela inicial e escolha Widgets → OPUS.</string>
+    <string name="studio_pin">Adicionar %1$s à tela inicial</string>
+    <string name="studio_download">Download</string>
+    <string name="studio_empty_queue">Fila vazia</string>
+    <string name="profile_period_total">Total</string>
+</resources>

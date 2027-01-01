@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">クロマティック</string>
+    <string name="studio_w02">歌詞フォルダ</string>
+    <string name="studio_w03">チャコール</string>
+    <string name="studio_w04">グレー</string>
+    <string name="studio_w05">パール</string>
+    <string name="studio_w06">クラシックシルバー</string>
+    <string name="studio_w07">クラシックグラファイト</string>
+    <string name="studio_w08">音量</string>
+    <string name="studio_w09">レコードプレーヤー</string>
+    <string name="studio_w10">没入型</string>
+    <string name="studio_w11a">明るいカバー</string>
+    <string name="studio_w11b">明るいキュー</string>
+    <string name="studio_w11c">暗いキュー</string>
+    <string name="studio_w11d">暗いカバー</string>
+    <string name="studio_w12">レコードジャケット</string>
+    <string name="studio_w13">ワイドクロマティック</string>
+    <string name="studio_manual">ホーム画面を長押しして、ウィジェット → OPUS を選択してください。</string>
+    <string name="studio_pin">%1$s をホーム画面に追加</string>
+    <string name="studio_download">ダウンロード</string>
+    <string name="studio_empty_queue">キューは空です</string>
+    <string name="profile_period_total">合計</string>
+</resources>

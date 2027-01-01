@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Színes</string>
+    <string name="studio_w02">Dalszövegmappa</string>
+    <string name="studio_w03">Antracit</string>
+    <string name="studio_w04">Szürke</string>
+    <string name="studio_w05">Gyöngyház</string>
+    <string name="studio_w06">Klasszikus ezüst</string>
+    <string name="studio_w07">Klasszikus grafit</string>
+    <string name="studio_w08">Hangerő</string>
+    <string name="studio_w09">Lemezjátszó</string>
+    <string name="studio_w10">Magával ragadó</string>
+    <string name="studio_w11a">Világos borító</string>
+    <string name="studio_w11b">Világos várólista</string>
+    <string name="studio_w11c">Sötét várólista</string>
+    <string name="studio_w11d">Sötét borító</string>
+    <string name="studio_w12">Lemeztok</string>
+    <string name="studio_w13">Széles színes</string>
+    <string name="studio_manual">Tartsd nyomva a kezdőképernyőt, majd válaszd a Widgetek → OPUS lehetőséget.</string>
+    <string name="studio_pin">%1$s hozzáadása a kezdőképernyőhöz</string>
+    <string name="studio_download">Letöltés</string>
+    <string name="studio_empty_queue">Üres várólista</string>
+    <string name="rc_new_paused">Szüneteltetve</string>
+    <string name="profile_period_total">Összesen</string>
+</resources>

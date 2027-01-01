@@ -60,12 +60,12 @@
     <string name="sync_playlist_desc">Sincronizar la lista de reproducción con YouTube Music</string>
     <string name="copy_link">Copiar enlace</string>
     <string name="select">Seleccionar todos</string>
-    <string name="like_all">Dar me gusta a todo</string>
-    <string name="dislike_all">Dar no me gusta a todo</string>
+    <string name="like_all">Marcar todo con Me gusta</string>
+    <string name="dislike_all">Marcar todo con No me gusta</string>
     <string name="sort_by_last_updated">Fecha actualizada</string>
     <string name="link_copied">Link copiado al portapapeles</string>
     <string name="starting_radio">Iniciando radio</string>
-    <string name="now_playing">Reproduciendo Ahora</string>
+    <string name="now_playing">En reproducción</string>
     <string name="lyrics">Letras</string>
     <string name="close">Cerrar</string>
     <string name="minimum_volume">Volumen mínimo</string>
@@ -210,7 +210,7 @@
     <string name="views">Vistas</string>
     <string name="likes">Me gustas</string>
     <string name="dislikes">No me gusta</string>
-    <string name="subscribe">Suscribir</string>
+    <string name="subscribe">Suscribirme</string>
     <string name="subscribed">Suscrito</string>
     <string name="playlist_not_found">Lista de reproducción no encontrada</string>
     <string name="playlist_not_found_desc">No se pudo cargar la lista de reproducción solicitada</string>
@@ -398,9 +398,9 @@
     <string name="no_song_playing">Ninguna canción en reproducción</string>
     <string name="tap_to_open">Toca para abrir Opus</string>
     <string name="previous">Anterior</string>
-    <string name="play_pause">Reproducir/pausar</string>
+    <string name="play_pause">Reproducir o pausar</string>
     <string name="next">Siguiente</string>
-    <string name="like">Me Gusta</string>
+    <string name="like">Me gusta</string>
     <string name="not_playing">No se está reproduciendo ninguna canción</string>
     <string name="tap_to_play">Toca para abrir Opus</string>
     <string name="widget_description">Widget de reproductor de música con controles de reproducción</string>
@@ -582,7 +582,7 @@
     <string name="enable_high_refresh_rate">Habilitar alta tasa de refresco</string>
     <string name="enable_high_refresh_rate_desc">Obliga a la pantalla a funcionar con la frecuencia de actualización más alta compatible (por ejemplo, 120 Hz)</string>
     <string name="recognition">Reconocimiento</string>
-    <string name="recognize_music">Identificar Canción</string>
+    <string name="recognize_music">Reconocer música</string>
     <string name="tap_to_recognize">Toca para identificar</string>
     <string name="listening">Escuchando…</string>
     <string name="processing">Procesando…</string>

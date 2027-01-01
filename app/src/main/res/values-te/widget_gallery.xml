@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">రంగుల రూపం</string>
+    <string name="studio_w02">పాటల సాహిత్యం ఫోల్డర్</string>
+    <string name="studio_w03">బొగ్గు</string>
+    <string name="studio_w04">బూడిద</string>
+    <string name="studio_w05">ముత్యం</string>
+    <string name="studio_w06">క్లాసిక్ వెండి</string>
+    <string name="studio_w07">క్లాసిక్ గ్రాఫైట్</string>
+    <string name="studio_w08">వాల్యూమ్</string>
+    <string name="studio_w09">రికార్డ్ ప్లేయర్</string>
+    <string name="studio_w10">ఇమ్మర్సివ్</string>
+    <string name="studio_w11a">లేత కవర్</string>
+    <string name="studio_w11b">లేత వరుస</string>
+    <string name="studio_w11c">ముదురు వరుస</string>
+    <string name="studio_w11d">ముదురు కవర్</string>
+    <string name="studio_w12">రికార్డ్ కవర్</string>
+    <string name="studio_w13">వెడల్పైన రంగుల రూపం</string>
+    <string name="studio_manual">హోమ్ స్క్రీన్‌ను నొక్కి పట్టుకుని విడ్జెట్‌లు → OPUS ఎంచుకోండి.</string>
+    <string name="studio_pin">హోమ్ స్క్రీన్‌కు %1$s జోడించండి</string>
+    <string name="studio_download">డౌన్‌లోడ్</string>
+    <string name="studio_empty_queue">వరుస ఖాళీగా ఉంది</string>
+    <string name="rc_new_paused">పాజ్ అయింది</string>
+    <string name="profile_period_total">మొత్తం</string>
+</resources>

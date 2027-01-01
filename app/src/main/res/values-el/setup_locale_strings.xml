@@ -126,7 +126,7 @@
     <string name="onb_last_one_subtitle">Απενεργοποιήστε οτιδήποτε δεν σας αρέσει</string>
     <string name="onb_auto_crossfade_title">Auto Crossfade</string>
     <string name="onb_auto_crossfade_desc">Αυτόματη διασταύρωση, αναλύοντας τον τόνο, το ρυθμό και πολλά άλλα για να επιλέξετε την τέλεια στιγμή\nΦίλτρο καλλιτέχνη</string>
-    <string name="onb_ai_filter_title">AI</string>
+    <string name="onb_ai_filter_title">Φίλτρο καλλιτεχνών AI</string>
     <string name="onb_ai_filter_desc">Η απενεργοποίηση αυτού μπορεί να σας δώσει προτάσεις τεχνητής νοημοσύνης</string>
     <string name="onb_continue_button">Συνέχεια</string>
     <string name="onb_before_title">Πριν από αυτό…</string>

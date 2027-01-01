@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Kolorowy</string>
+    <string name="studio_w02">Folder tekstów</string>
+    <string name="studio_w03">Grafitowy</string>
+    <string name="studio_w04">Szary</string>
+    <string name="studio_w05">Perłowy</string>
+    <string name="studio_w06">Klasyczne srebro</string>
+    <string name="studio_w07">Klasyczny grafit</string>
+    <string name="studio_w08">Głośność</string>
+    <string name="studio_w09">Gramofon</string>
+    <string name="studio_w10">Immersyjny</string>
+    <string name="studio_w11a">Jasna okładka</string>
+    <string name="studio_w11b">Jasna kolejka</string>
+    <string name="studio_w11c">Ciemna kolejka</string>
+    <string name="studio_w11d">Ciemna okładka</string>
+    <string name="studio_w12">Koperta płyty</string>
+    <string name="studio_w13">Szeroki kolorowy</string>
+    <string name="studio_manual">Przytrzymaj ekran główny i wybierz Widżety → OPUS.</string>
+    <string name="studio_pin">Dodaj %1$s do ekranu głównego</string>
+    <string name="studio_download">Pobranie</string>
+    <string name="studio_empty_queue">Pusta kolejka</string>
+    <string name="rc_new_paused">Wstrzymano</string>
+    <string name="profile_period_total">Łącznie</string>
+    <string name="widget_np_next">Następny</string>
+</resources>

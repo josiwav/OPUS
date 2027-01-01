@@ -42,7 +42,7 @@ private fun Target.description(ctx: Context, f: Frame) = when (action) {
     Action.BACK -> ctx.getString(R.string.widget_np_previous)
     Action.NEXT -> ctx.getString(R.string.widget_np_next)
     Action.TRACK -> f.queue[value].title
-    Action.LIKE -> ctx.getString(if (f.liked) R.string.liked else R.string.like)
+    Action.LIKE -> ctx.getString(if (f.liked) R.string.action_remove_like else R.string.action_like)
     Action.OUTPUT -> ctx.getString(R.string.ps_device_change_playback) + " " + f.device
     Action.SHARE -> ctx.getString(R.string.share)
     Action.SEEK -> time(f.duration * (2 * value + 1) / 16)

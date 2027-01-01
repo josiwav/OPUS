@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Värikäs</string>
+    <string name="studio_w02">Sanoituskansio</string>
+    <string name="studio_w03">Hiili</string>
+    <string name="studio_w04">Harmaa</string>
+    <string name="studio_w05">Helmiäinen</string>
+    <string name="studio_w06">Klassinen hopea</string>
+    <string name="studio_w07">Klassinen grafiitti</string>
+    <string name="studio_w08">Äänenvoimakkuus</string>
+    <string name="studio_w09">Levysoitin</string>
+    <string name="studio_w10">Uppoutuva</string>
+    <string name="studio_w11a">Vaalea kansi</string>
+    <string name="studio_w11b">Vaalea jono</string>
+    <string name="studio_w11c">Tumma jono</string>
+    <string name="studio_w11d">Tumma kansi</string>
+    <string name="studio_w12">Levykotelo</string>
+    <string name="studio_w13">Leveä värikäs</string>
+    <string name="studio_manual">Paina aloitusnäyttöä pitkään ja valitse Widgetit → OPUS.</string>
+    <string name="studio_pin">Lisää %1$s aloitusnäyttöön</string>
+    <string name="studio_download">Lataus</string>
+    <string name="studio_empty_queue">Jono on tyhjä</string>
+    <string name="rc_new_paused">Keskeytetty</string>
+    <string name="profile_period_total">Yhteensä</string>
+    <string name="tv_cached">Välimuistissa</string>
+</resources>

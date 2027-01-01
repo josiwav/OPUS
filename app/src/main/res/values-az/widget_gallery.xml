@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Rəngli</string>
+    <string name="studio_w02">Mahnı sözləri qovluğu</string>
+    <string name="studio_w03">Kömür</string>
+    <string name="studio_w04">Boz</string>
+    <string name="studio_w05">Mirvari</string>
+    <string name="studio_w06">Klassik gümüş</string>
+    <string name="studio_w07">Klassik qrafit</string>
+    <string name="studio_w08">Səs səviyyəsi</string>
+    <string name="studio_w09">Val oxudan</string>
+    <string name="studio_w10">Tam görünüş</string>
+    <string name="studio_w11a">Açıq üzlük</string>
+    <string name="studio_w11b">Açıq növbə</string>
+    <string name="studio_w11c">Tünd növbə</string>
+    <string name="studio_w11d">Tünd üzlük</string>
+    <string name="studio_w12">Val üzlüyü</string>
+    <string name="studio_w13">Geniş rəngli</string>
+    <string name="studio_manual">Əsas ekranı basıb saxlayın və Vidcetlər → OPUS seçin.</string>
+    <string name="studio_pin">%1$s əsas ekrana əlavə edilsin</string>
+    <string name="studio_download">Endirmə</string>
+    <string name="studio_empty_queue">Növbə boşdur</string>
+    <string name="rc_new_paused">Fasilədə</string>
+    <string name="filter_all">Hamısı</string>
+    <string name="profile_period_total">Cəmi</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Barevný</string>
+    <string name="studio_w02">Složka s texty</string>
+    <string name="studio_w03">Uhlový</string>
+    <string name="studio_w04">Šedý</string>
+    <string name="studio_w05">Perleťový</string>
+    <string name="studio_w06">Klasický stříbrný</string>
+    <string name="studio_w07">Klasický grafitový</string>
+    <string name="studio_w08">Hlasitost</string>
+    <string name="studio_w09">Gramofon</string>
+    <string name="studio_w10">Pohlcující</string>
+    <string name="studio_w11a">Světlý obal</string>
+    <string name="studio_w11b">Světlá fronta</string>
+    <string name="studio_w11c">Tmavá fronta</string>
+    <string name="studio_w11d">Tmavý obal</string>
+    <string name="studio_w12">Obal desky</string>
+    <string name="studio_w13">Široký barevný</string>
+    <string name="studio_manual">Podržte domovskou obrazovku a vyberte Widgety → OPUS.</string>
+    <string name="studio_pin">Přidat %1$s na plochu</string>
+    <string name="studio_download">Stažení</string>
+    <string name="studio_empty_queue">Fronta je prázdná</string>
+    <string name="rc_new_paused">Pozastaveno</string>
+    <string name="profile_period_total">Celkem</string>
+    <string name="widget_np_next">Další</string>
+</resources>

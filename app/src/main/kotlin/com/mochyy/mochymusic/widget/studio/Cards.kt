@@ -42,7 +42,11 @@ internal fun Painter.immersive() {
     val bright = lightArea(141f,203f,100f,10f)
     val ticks = if (bright) black else white
     val wash = if (bright) white else black
-    box(0f,0f,w,h,41f,white,shader=gradient(164f,227f,alpha(wash,0f),alpha(wash,.75f)))
+    // Keep the time labels legible even when the two ends of the cover differ.
+    val timeWash = LinearGradient(0f,164f,0f,227f,
+        intArrayOf(alpha(wash,0f),alpha(wash,.58f),alpha(wash,.75f)),
+        floatArrayOf(0f,.40f,1f),Shader.TileMode.CLAMP)
+    box(0f,0f,w,h,41f,white,shader=timeWash)
     text(f.elapsed,35f,198f,11f,ticks,67f,true)
     text(f.remaining,247f,198f,11f,ticks,67f,true,Paint.Align.RIGHT)
     bar(35f,210f,212f,3f,alpha(ticks,.3f),ticks,tap=17f)
@@ -65,7 +69,7 @@ internal fun Painter.cards() {
         c.drawColor(bg)
         val accent = if (dark) sky else deep
         if (f.queue.isEmpty()) {
-            center(if(f.spanish) "Cola vacía" else "Queue empty",w/2,111f,15f,secondary,248f)
+            center(logo.label(R.string.studio_empty_queue),w/2,111f,15f,secondary,248f)
         }
         f.queue.forEachIndexed { i, track ->
             val y = i*55f+30

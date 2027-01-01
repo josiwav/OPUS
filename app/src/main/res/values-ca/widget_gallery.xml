@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Cromàtic</string>
+    <string name="studio_w02">Carpeta de lletres</string>
+    <string name="studio_w03">Carbó</string>
+    <string name="studio_w04">Gris</string>
+    <string name="studio_w05">Perla</string>
+    <string name="studio_w06">Plata clàssica</string>
+    <string name="studio_w07">Grafit clàssic</string>
+    <string name="studio_w08">Volum</string>
+    <string name="studio_w09">Tocadiscs</string>
+    <string name="studio_w10">Immersiu</string>
+    <string name="studio_w11a">Portada clara</string>
+    <string name="studio_w11b">Cua clara</string>
+    <string name="studio_w11c">Cua fosca</string>
+    <string name="studio_w11d">Portada fosca</string>
+    <string name="studio_w12">Funda del disc</string>
+    <string name="studio_w13">Cromàtic ample</string>
+    <string name="studio_manual">Mantén premuda la pantalla d’inici i tria Ginys → OPUS.</string>
+    <string name="studio_pin">Afegeix %1$s a la pantalla d’inici</string>
+    <string name="studio_download">Baixada</string>
+    <string name="studio_empty_queue">Cua buida</string>
+    <string name="rc_new_paused">En pausa</string>
+    <string name="profile_period_total">Total</string>
+</resources>

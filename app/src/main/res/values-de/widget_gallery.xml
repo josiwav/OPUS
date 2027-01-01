@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Farbspiel</string>
+    <string name="studio_w02">Liedtextordner</string>
+    <string name="studio_w03">Anthrazit</string>
+    <string name="studio_w04">Grau</string>
+    <string name="studio_w05">Perlmutt</string>
+    <string name="studio_w06">Klassisch in Silber</string>
+    <string name="studio_w07">Klassisch in Graphit</string>
+    <string name="studio_w08">Lautstärke</string>
+    <string name="studio_w09">Plattenspieler</string>
+    <string name="studio_w10">Immersiv</string>
+    <string name="studio_w11a">Helles Cover</string>
+    <string name="studio_w11b">Helle Warteschlange</string>
+    <string name="studio_w11c">Dunkle Warteschlange</string>
+    <string name="studio_w11d">Dunkles Cover</string>
+    <string name="studio_w12">Plattenhülle</string>
+    <string name="studio_w13">Farbspiel im Querformat</string>
+    <string name="studio_manual">Halte den Startbildschirm gedrückt und wähle Widgets → OPUS.</string>
+    <string name="studio_pin">%1$s zum Startbildschirm hinzufügen</string>
+    <string name="studio_download">Download</string>
+    <string name="studio_empty_queue">Warteschlange leer</string>
+    <string name="rc_new_paused">Pausiert</string>
+    <string name="profile_period_total">Gesamt</string>
+</resources>

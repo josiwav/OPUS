@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Đa sắc</string>
+    <string name="studio_w02">Thư mục lời bài hát</string>
+    <string name="studio_w03">Than chì</string>
+    <string name="studio_w04">Xám</string>
+    <string name="studio_w05">Ngọc trai</string>
+    <string name="studio_w06">Bạc cổ điển</string>
+    <string name="studio_w07">Than chì cổ điển</string>
+    <string name="studio_w08">Âm lượng</string>
+    <string name="studio_w09">Máy quay đĩa</string>
+    <string name="studio_w10">Đắm chìm</string>
+    <string name="studio_w11a">Bìa sáng</string>
+    <string name="studio_w11b">Hàng đợi sáng</string>
+    <string name="studio_w11c">Hàng đợi tối</string>
+    <string name="studio_w11d">Bìa tối</string>
+    <string name="studio_w12">Bao đĩa</string>
+    <string name="studio_w13">Đa sắc rộng</string>
+    <string name="studio_manual">Nhấn giữ màn hình chính rồi chọn Tiện ích → OPUS.</string>
+    <string name="studio_pin">Thêm %1$s vào màn hình chính</string>
+    <string name="studio_download">Bản tải xuống</string>
+    <string name="studio_empty_queue">Hàng đợi trống</string>
+    <string name="profile_period_total">Tổng</string>
+    <string name="widget_np_next">Tiếp theo</string>
+</resources>

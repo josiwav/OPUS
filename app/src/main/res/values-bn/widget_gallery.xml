@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">রঙিন</string>
+    <string name="studio_w02">গানের কথার ফোল্ডার</string>
+    <string name="studio_w03">কয়লা</string>
+    <string name="studio_w04">ধূসর</string>
+    <string name="studio_w05">মুক্তা</string>
+    <string name="studio_w06">ক্লাসিক রুপালি</string>
+    <string name="studio_w07">ক্লাসিক গ্রাফাইট</string>
+    <string name="studio_w08">ভলিউম</string>
+    <string name="studio_w09">রেকর্ড প্লেয়ার</string>
+    <string name="studio_w10">নিমগ্ন</string>
+    <string name="studio_w11a">হালকা প্রচ্ছদ</string>
+    <string name="studio_w11b">হালকা সারি</string>
+    <string name="studio_w11c">গাঢ় সারি</string>
+    <string name="studio_w11d">গাঢ় প্রচ্ছদ</string>
+    <string name="studio_w12">রেকর্ডের খাপ</string>
+    <string name="studio_w13">চওড়া রঙিন</string>
+    <string name="studio_manual">হোম স্ক্রিন চেপে ধরে উইজেট → OPUS বেছে নিন।</string>
+    <string name="studio_pin">হোম স্ক্রিনে %1$s যোগ করুন</string>
+    <string name="studio_download">ডাউনলোড</string>
+    <string name="studio_empty_queue">সারি খালি</string>
+    <string name="rc_new_paused">বিরতিতে</string>
+    <string name="profile_period_total">মোট</string>
+</resources>

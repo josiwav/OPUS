@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">หลากสี</string>
+    <string name="studio_w02">โฟลเดอร์เนื้อเพลง</string>
+    <string name="studio_w03">สีถ่าน</string>
+    <string name="studio_w04">สีเทา</string>
+    <string name="studio_w05">สีมุก</string>
+    <string name="studio_w06">เงินคลาสสิก</string>
+    <string name="studio_w07">กราไฟต์คลาสสิก</string>
+    <string name="studio_w08">ระดับเสียง</string>
+    <string name="studio_w09">เครื่องเล่นแผ่นเสียง</string>
+    <string name="studio_w10">เต็มอารมณ์</string>
+    <string name="studio_w11a">ปกสว่าง</string>
+    <string name="studio_w11b">คิวสว่าง</string>
+    <string name="studio_w11c">คิวมืด</string>
+    <string name="studio_w11d">ปกมืด</string>
+    <string name="studio_w12">ซองแผ่นเสียง</string>
+    <string name="studio_w13">หลากสีแบบกว้าง</string>
+    <string name="studio_manual">แตะหน้าจอหลักค้างไว้แล้วเลือกวิดเจ็ต → OPUS</string>
+    <string name="studio_pin">เพิ่ม %1$s ไปที่หน้าจอหลัก</string>
+    <string name="studio_download">ดาวน์โหลด</string>
+    <string name="studio_empty_queue">คิวว่าง</string>
+    <string name="rc_new_paused">หยุดชั่วคราว</string>
+    <string name="filter_all">ทั้งหมด</string>
+    <string name="profile_period_total">รวม</string>
+</resources>

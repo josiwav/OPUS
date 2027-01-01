@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Chromatic</string>
+    <string name="studio_w02">Lyrics folder</string>
+    <string name="studio_w03">Charcoal</string>
+    <string name="studio_w04">Grey</string>
+    <string name="studio_w05">Pearl</string>
+    <string name="studio_w06">Silver classic</string>
+    <string name="studio_w07">Graphite classic</string>
+    <string name="studio_w08">Volume</string>
+    <string name="studio_w09">Turntable</string>
+    <string name="studio_w10">Immersive</string>
+    <string name="studio_w11a">Light cover</string>
+    <string name="studio_w11b">Light queue</string>
+    <string name="studio_w11c">Dark queue</string>
+    <string name="studio_w11d">Dark cover</string>
+    <string name="studio_w12">Record sleeve</string>
+    <string name="studio_w13">Wide chromatic</string>
+    <string name="studio_manual">Touch and hold the home screen, then choose Widgets → OPUS.</string>
+    <string name="studio_pin">Add %1$s to home screen</string>
+    <string name="studio_download">Download</string>
+    <string name="studio_empty_queue">Queue empty</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">رنگی</string>
+    <string name="studio_w02">پوشهٔ متن آهنگ</string>
+    <string name="studio_w03">زغالی</string>
+    <string name="studio_w04">خاکستری</string>
+    <string name="studio_w05">صدفی</string>
+    <string name="studio_w06">نقره‌ای کلاسیک</string>
+    <string name="studio_w07">گرافیتی کلاسیک</string>
+    <string name="studio_w08">بلندی صدا</string>
+    <string name="studio_w09">گرامافون</string>
+    <string name="studio_w10">فراگیر</string>
+    <string name="studio_w11a">جلد روشن</string>
+    <string name="studio_w11b">صف روشن</string>
+    <string name="studio_w11c">صف تیره</string>
+    <string name="studio_w11d">جلد تیره</string>
+    <string name="studio_w12">پاکت صفحه</string>
+    <string name="studio_w13">رنگی عریض</string>
+    <string name="studio_manual">صفحهٔ اصلی را لمس کنید و نگه دارید، سپس ابزارک‌ها ← OPUS را انتخاب کنید.</string>
+    <string name="studio_pin">افزودن %1$s به صفحهٔ اصلی</string>
+    <string name="studio_download">دانلود</string>
+    <string name="studio_empty_queue">صف خالی است</string>
+    <string name="rc_new_paused">مکث شده</string>
+    <string name="profile_period_total">مجموع</string>
+</resources>

@@ -60,12 +60,12 @@
     <string name="sync_playlist_desc">Sincronizar lista de reproducción con YouTube Music</string>
     <string name="copy_link">Copiar enlace</string>
     <string name="select">Seleccionar todo</string>
-    <string name="like_all">Me gusta a todo</string>
-    <string name="dislike_all">No me gusta a todo</string>
+    <string name="like_all">Marcar todo con Me gusta</string>
+    <string name="dislike_all">Marcar todo con No me gusta</string>
     <string name="sort_by_last_updated">Fecha de actualización</string>
     <string name="link_copied">Enlace copiado al portapapeles</string>
     <string name="starting_radio">Iniciando radio</string>
-    <string name="now_playing">Reproduciendo</string>
+    <string name="now_playing">En reproducción</string>
     <string name="lyrics">Letra</string>
     <string name="close">Cerrar</string>
     <string name="minimum_volume">Volumen Mínimo</string>
@@ -398,7 +398,7 @@
     <string name="no_song_playing">No se reproduce ninguna canción</string>
     <string name="tap_to_open">Toca para abrir Opus</string>
     <string name="previous">Anterior</string>
-    <string name="play_pause">Reproducir/Pausar</string>
+    <string name="play_pause">Reproducir o pausar</string>
     <string name="next">Siguiente</string>
     <string name="like">Me gusta</string>
     <string name="not_playing">No hay canción en reproducción</string>
@@ -652,7 +652,7 @@
     <string name="home_try_something_new">Prueba algo nuevo</string>
     <string name="home_new_from_your_artists">Lo nuevo de tus artistas</string>
     <string name="home_most_played">Más escuchadas</string>
-    <string name="speed_dial_label">Marcado rápido</string>
+    <string name="speed_dial_label">Acceso rápido</string>
     <string name="speed_dial_summon_title">Abrir\nmarcado rápido</string>
     <string name="speed_dial_summon">Abrir</string>
     <string name="all_time_hits">Éxitos de todos los tiempos</string>
