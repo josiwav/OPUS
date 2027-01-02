@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import com.mochyy.mochymusic.ui.theme.OpusCardRule
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.theme.OpusCardSurface
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
@@ -26,8 +29,8 @@ internal val DevCardPad = 20.dp
 internal val DevCard: Color @Composable get() = OpusCardSurface
 internal val DevRow: Color @Composable get() = MaterialTheme.colorScheme.surface
 internal val DevMuted: Color @Composable get() = SettingsInk
-internal val DevPill: Color @Composable get() = MaterialTheme.colorScheme.outline
-internal val DevRule: Color @Composable get() = MaterialTheme.colorScheme.outline
+internal val DevPill: Color @Composable get() = opusColor(MaterialTheme.colorScheme.outline, LightControls.button)
+internal val DevRule: Color @Composable get() = OpusCardRule
 internal val DevLinkText: Color @Composable get() = SettingsInk
 
 @Composable

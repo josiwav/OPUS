@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -154,7 +156,7 @@ private fun ArtistCircle(artist: EditedArtist, picked: Boolean, label: String, o
                     .size(CircleSize)
                     .clip(CircleShape)
                     .background(MenuRowSurface)
-                    .then(if (picked) Modifier.border(2.dp, Color.White, CircleShape) else Modifier),
+                    .then(if (picked) Modifier.border(2.dp, FieldInk, CircleShape) else Modifier),
             ) {
                 if (artist.thumbnail != null) {
                     AsyncImage(
@@ -167,7 +169,7 @@ private fun ArtistCircle(artist: EditedArtist, picked: Boolean, label: String, o
                     Icon(
                         painter = painterResource(R.drawable.podium_person),
                         contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.6f),
+                        tint = FieldHint,
                         modifier = Modifier.size(30.dp),
                     )
                 }
@@ -180,12 +182,12 @@ private fun ArtistCircle(artist: EditedArtist, picked: Boolean, label: String, o
                         .offset(x = (-2).dp, y = (-2).dp)
                         .size(22.dp)
                         .clip(CircleShape)
-                        .background(Color.White),
+                        .background(FieldInk),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.podium_check),
                         contentDescription = null,
-                        tint = Color.Black,
+                        tint = artworkForeground(FieldInk),
                         modifier = Modifier.size(14.dp),
                     )
                 }
@@ -194,7 +196,7 @@ private fun ArtistCircle(artist: EditedArtist, picked: Boolean, label: String, o
         Spacer(Modifier.height(6.dp))
         Text(
             text = label,
-            color = Color.White.copy(alpha = if (picked) 1f else 0.7f),
+            color = if (picked) FieldInk else FieldHint,
             fontSize = 11.sp,
             fontWeight = if (picked) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 2,

@@ -1,9 +1,12 @@
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import androidx.compose.foundation.border
 import com.mochyy.mochymusic.ui.theme.OpusCardRule
 import com.mochyy.mochymusic.ui.theme.OpusCardSurface
 import com.mochyy.mochymusic.ui.theme.LightControls
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +26,51 @@ import com.mochyy.mochymusic.ui.theme.readableArtworkColor
 import com.mochyy.mochymusic.ui.theme.artworkForeground
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.OpusPanel
+
+// Neutral fields and sheets can be opened above artwork. Use the field's own palette.
+internal class ControlColors(
+    val hint: Color,
+    val outline: Color,
+    val separator: Color,
+    val button: Color,
+)
+
+private val lightControls = ControlColors(
+    hint = Color(0xFF424957),
+    outline = LightControls.outline,
+    separator = Color(0xFFA2ABBA),
+    button = LightControls.button,
+)
+private val darkControls = ControlColors(
+    hint = Color(0xFFBABCC5),
+    outline = Color(0xFF888E9B),
+    separator = Color(0xFF48484E),
+    button = Color(0xFF38383F),
+)
+
+internal fun controlColors(dark: Boolean) = if (dark) darkControls else lightControls
+
+internal val FieldInk: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurface
+internal val FieldHint: Color
+    @Composable get() = controlColors(LocalOpusDarkTheme.current).hint
+internal val FieldOutline: Color
+    @Composable get() = controlColors(LocalOpusDarkTheme.current).outline
+internal val OptionEdge: Color
+    @Composable get() = controlColors(LocalOpusDarkTheme.current).separator
+internal val SheetControlFill: Color
+    @Composable get() = controlColors(LocalOpusDarkTheme.current).button
+
+@Composable
+internal fun Modifier.internalFieldEdge(shape: Shape): Modifier = border(1.dp, FieldOutline, shape)
+
+@Composable
+internal fun settingsFieldColors() = OutlinedTextFieldDefaults.colors(
+    unfocusedBorderColor = FieldOutline,
+    unfocusedLabelColor = FieldHint,
+    unfocusedPlaceholderColor = FieldHint,
+    focusedPlaceholderColor = FieldHint,
+)
 
 // Only pages covered by the 2.0 designs opt into these surfaces and controls.
 internal val LocalRedesignedSettings = staticCompositionLocalOf { false }

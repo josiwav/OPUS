@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import com.mochyy.mochymusic.ui.component.SheetControlFill
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.FieldInk
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -158,7 +161,7 @@ internal fun SongCoverCarousel(state: SongEditState, modifier: Modifier = Modifi
             Spacer(Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.song_edit_cover_looking),
-                color = Color.White.copy(alpha = 0.45f),
+                color = FieldHint,
                 fontSize = 11.sp,
             )
         }
@@ -215,12 +218,12 @@ private fun CoverPage(
                     modifier = Modifier
                         .size(size * 0.3f)
                         .clip(CircleShape)
-                        .background(if (image != null) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.14f)),
+                        .background(if (image != null) Color.Black.copy(alpha = 0.56f) else SheetControlFill),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.podium_add),
                         contentDescription = stringResource(R.string.song_edit_cover_pick),
-                        tint = Color.White,
+                        tint = if (image != null) Color.White else FieldInk,
                         modifier = Modifier.size(size * 0.12f),
                     )
                 }
@@ -229,7 +232,7 @@ private fun CoverPage(
         Spacer(Modifier.height(8.dp))
         Text(
             text = label,
-            color = Color.White.copy(alpha = 0.8f),
+            color = FieldInk,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,

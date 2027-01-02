@@ -2,13 +2,14 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.storage
 
+import com.mochyy.mochymusic.ui.component.OptionEdge
+import com.mochyy.mochymusic.ui.component.FieldOutline
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
-import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import com.mochyy.mochymusic.ui.component.opusCardShadow
-import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -79,7 +80,7 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 internal val StorageCard: Color
         @Composable get() = SettingsAppearance.card
 internal val StorageTrack: Color
-        @Composable get() = MaterialTheme.colorScheme.outline
+        @Composable get() = OptionEdge
 internal val StorageMuted: Color
         @Composable get() = SettingsInk
 internal val StorageDanger: Color
@@ -175,7 +176,8 @@ internal fun LegendSwatch(color: Color, modifier: Modifier = Modifier) {
         modifier
             .size(20.dp)
             .clip(RoundedCornerShape(6.dp))
-            .background(color),
+            .background(color)
+            .border(.5.dp, FieldOutline, RoundedCornerShape(6.dp)),
     )
 }
 
@@ -220,10 +222,10 @@ internal fun StepSlider(
     val currentOnChange by rememberUpdatedState(onValueChange)
     val density = LocalDensity.current
     val pillPx = with(density) { SliderHeight.toPx() }
-    val track = StorageTrack
-    val grip = StorageCard
+    val track = FieldOutline
     val fillColor = OpusAccent
-    val dotColor = OpusForeground.copy(alpha = 0.35f)
+    val grip = artworkForeground(fillColor)
+    val dotColor = artworkForeground(track)
 
     // where along the pill a finger is, with the grip's half-width kept clear at both ends
     fun fractionAt(x: Float, width: Int): Float = ((x - pillPx / 2f) / (width - pillPx)).coerceIn(0f, 1f)

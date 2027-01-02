@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.OptionEdge
+import com.mochyy.mochymusic.ui.component.SheetControlFill
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.component.SettingsAppearance
 import androidx.compose.material3.MaterialTheme
@@ -63,7 +65,7 @@ private val BrowserRaised: Color
 private val BrowserBone: Color
     @Composable get() = MaterialTheme.colorScheme.outline
 private val BrowserPill: Color
-    @Composable get() = MaterialTheme.colorScheme.outline
+    @Composable get() = SheetControlFill
 private val BrowserPillQuiet: Color
     @Composable get() = MaterialTheme.colorScheme.surface
 private val BrowserOnline: Color
@@ -102,7 +104,7 @@ internal fun AccountChip(person: FeedPerson, modifier: Modifier = Modifier) {
                 Text(person.name.take(1).uppercase(), color = OpusForeground, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
-        Box(Modifier.padding(horizontal = 10.dp).width(1.dp).height(20.dp).background(MaterialTheme.colorScheme.outline))
+        Box(Modifier.padding(horizontal = 10.dp).width(1.dp).height(20.dp).background(OptionEdge))
         Box(Modifier.padding(end = 4.dp).size(12.dp).clip(CircleShape).background(if (person.member) BrowserOnline else BrowserSoft))
     }
 }

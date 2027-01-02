@@ -2,10 +2,12 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import com.mochyy.mochymusic.ui.component.OptionEdge
+import com.mochyy.mochymusic.ui.component.SheetControlFill
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +52,7 @@ internal val InfoSidePadding = 20.dp
 internal val InfoMuted: Color
         @Composable get() = opusColor(Color.White.copy(alpha = 0.55f), Color(0xFF475366))
 internal val InfoLine: Color
-        @Composable get() = opusColor(Color.White.copy(alpha = 0.12f), Color(0xFFD8DFEA))
+        @Composable get() = OptionEdge
 private val CardShape = RoundedCornerShape(26.dp)
 
 @Composable
@@ -172,7 +174,7 @@ internal fun InfoPill(text: String, filled: Boolean, onClick: () -> Unit, enable
         modifier = Modifier
             .height(30.dp)
             .clip(shape)
-            .then(if (filled) Modifier.background(OpusForeground.copy(alpha = if (enabled) 0.28f else 0.12f)) else Modifier.border(1.dp, OpusForeground.copy(alpha = 0.3f), shape))
+            .then(if (filled) Modifier.background(OpusForeground.copy(alpha = if (enabled) 0.28f else 0.12f)) else Modifier.internalFieldEdge(shape))
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -200,7 +202,7 @@ internal fun LoadingBar(width: Dp, height: Dp = 12.dp) {
             .width(width)
             .height(height)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.10f)),
+            .background(SheetControlFill),
     )
 }
 

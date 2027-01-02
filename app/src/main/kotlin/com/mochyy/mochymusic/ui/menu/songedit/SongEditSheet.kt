@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import com.mochyy.mochymusic.ui.component.FieldInk
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -101,7 +101,7 @@ private class SongEditFlow(
         ) {
             Text(
                 text = stringResource(R.string.song_edit_need_library),
-                color = Color.White,
+                color = FieldInk,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,

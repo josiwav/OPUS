@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.player.share
 
+import com.mochyy.mochymusic.ui.component.FieldInk
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -50,7 +51,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -155,7 +155,7 @@ private fun PickedSummary(session: LyricsShareSession) {
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
                         letterSpacing = (-0.5).sp,
-                        color = Color.White,
+                        color = FieldInk,
                     )
                 }
                 Text(

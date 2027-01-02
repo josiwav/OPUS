@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import com.mochyy.mochymusic.ui.component.FieldOutline
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
+import com.mochyy.mochymusic.ui.theme.artworkForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -10,7 +15,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -154,16 +158,16 @@ private fun SwitchStatus(state: ProviderSwitchState, nameOf: (String) -> String)
         ) {
             when (state) {
                 is ProviderSwitchState.Working -> {
-                    Text(stringResource(R.string.pc_force_fetching, nameOf(state.providerId)), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.pc_force_fetching, nameOf(state.providerId)), color = FieldInk, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Text(stringResource(R.string.pc_force_try_of, state.attempt, state.of), color = InfoMuted, fontSize = 12.sp)
                     Spacer(Modifier.height(10.dp))
                     val progress by animateFloatAsState(state.attempt / state.of.toFloat(), label = "switchTries")
-                    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))) {
-                        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(Color.White))
+                    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(FieldOutline)) {
+                        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(FieldInk))
                     }
                 }
                 is ProviderSwitchState.Failed -> {
-                    Text(stringResource(R.string.pc_force_unavailable), color = Color(0xFFFF7A7A), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.pc_force_unavailable), color = opusColor(Color(0xFFFF7A7A), Color(0xFFAD1A19)), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Text(
                         stringResource(R.string.pc_force_failed, nameOf(state.providerId), ProviderSwitch.MaxTries),
                         color = InfoMuted,
@@ -171,7 +175,7 @@ private fun SwitchStatus(state: ProviderSwitchState, nameOf: (String) -> String)
                     )
                 }
                 is ProviderSwitchState.Done -> {
-                    Text(stringResource(R.string.pc_force_now_playing, nameOf(state.providerId)), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.pc_force_now_playing, nameOf(state.providerId)), color = FieldInk, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
                 ProviderSwitchState.Idle -> Unit
             }
@@ -206,7 +210,7 @@ private fun ProviderChoiceRow(
             ProviderLogo(providerId, name, 44.dp)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = name, color = Color.White, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(text = name, color = FieldInk, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     text = stringResource(if (isCurrent) R.string.pc_force_playing_here else R.string.pc_force_tap_here),
                     color = InfoMuted,
@@ -241,10 +245,10 @@ private fun QualityChip(label: String, selected: Boolean, enabled: Boolean, onCl
         modifier = Modifier
             .height(28.dp)
             .clip(shape)
-            .then(if (selected) Modifier.background(Color.White) else Modifier.border(1.dp, Color.White.copy(alpha = 0.25f), shape))
+            .then(if (selected) Modifier.background(FieldInk) else Modifier.internalFieldEdge(shape))
             .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onClick)
             .padding(horizontal = 12.dp),
     ) {
-        Text(text = label, color = if (selected) Color.Black else Color.White.copy(alpha = 0.8f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = label, color = if (selected) artworkForeground(FieldInk) else FieldInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }

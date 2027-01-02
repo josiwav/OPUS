@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import com.mochyy.mochymusic.ui.theme.artworkForeground
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.FieldInk
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -29,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -81,7 +83,7 @@ internal fun SongEditContent(state: SongEditState, audioLab: AudioLabStore) {
     ) {
         Text(
             text = stringResource(R.string.edit_song),
-            color = Color.White,
+            color = FieldInk,
             fontFamily = InterFontFamily,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
@@ -239,7 +241,7 @@ private fun SpeedSection(state: SongEditState) {
     )
     RangeLabels(stringResource(R.string.song_edit_speed_min), stringResource(R.string.song_edit_speed_max))
     Spacer(Modifier.height(6.dp))
-    Text(text = stringResource(R.string.song_edit_speed_hint), color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
+    Text(text = stringResource(R.string.song_edit_speed_hint), color = FieldHint, fontSize = 12.sp)
 }
 
 @Composable
@@ -248,7 +250,7 @@ private fun ValuePill(text: String, description: String?, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.85f))
+            .background(FieldInk)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
@@ -257,15 +259,15 @@ private fun ValuePill(text: String, description: String?, onClick: () -> Unit) {
             )
             .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
-        Text(text = text, color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = text, color = artworkForeground(FieldInk), fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun RangeLabels(start: String, end: String) {
     Row(modifier = Modifier.fillMaxWidth()) {
-        Text(text = start, color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-        Text(text = end, color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = start, color = FieldHint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Text(text = end, color = FieldHint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -290,7 +292,7 @@ private fun EqPresetSelect(state: SongEditState, audioLab: AudioLabStore) {
 private fun MoreDetails(state: SongEditState) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.weight(2f)) {
-            Text(text = stringResource(R.string.song_edit_album), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text(text = stringResource(R.string.song_edit_album), color = FieldHint, fontSize = 12.sp)
             Spacer(Modifier.height(6.dp))
             SheetTextField(
                 value = state.album,
@@ -300,7 +302,7 @@ private fun MoreDetails(state: SongEditState) {
             )
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = stringResource(R.string.song_edit_year), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text(text = stringResource(R.string.song_edit_year), color = FieldHint, fontSize = 12.sp)
             Spacer(Modifier.height(6.dp))
             SheetTextField(
                 value = state.year,
@@ -339,11 +341,11 @@ private fun VideoRow(songId: String, onClick: () -> Unit) {
         Spacer(Modifier.width(14.dp))
         Text(
             text = stringResource(R.string.video_pick_title),
-            color = Color.White,
+            color = FieldInk,
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
         )
-        Text(text = stringResource(status), color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+        Text(text = stringResource(status), color = FieldHint, fontSize = 12.sp)
     }
 }

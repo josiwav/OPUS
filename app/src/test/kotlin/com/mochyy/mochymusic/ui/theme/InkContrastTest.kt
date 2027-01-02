@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import com.mochyy.mochymusic.ui.component.controlColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,6 +46,27 @@ class InkContrastTest {
         }
         val secondary = readableArtworkColor(LightOpusScheme.onSurfaceVariant, Color.Black, panel, 4.56f)
         assertTrue(ratio(secondary, panel) >= 4.5f)
+    }
+
+    @Test fun internalSearchAndMenuControlsRemainVisibleInBothThemes() {
+        for (dark in listOf(false, true)) {
+            val scheme = if (dark) DarkOpusScheme else LightOpusScheme
+            val controls = controlColors(dark)
+            val card = if (dark) scheme.surfaceVariant else LightControls.card
+            val menu = if (dark) Color(0xFF161619) else LightControls.card
+            val sheet = if (dark) Color(0xFF0B0B0C) else Color(0xFFFBFCFE)
+            val pickedVideo = lerp(menu, scheme.onSurface, 0.12f)
+            for (surface in listOf(scheme.background, card, sheet, menu, controls.button, pickedVideo)) {
+                assertTrue("text on $surface", ratio(scheme.onSurface, surface) >= 4.5f)
+                assertTrue("hint on $surface", ratio(controls.hint, surface) >= 4.5f)
+            }
+            for (surface in listOf(scheme.background, card, sheet, menu, controls.button)) {
+                assertTrue("outline on $surface", ratio(controls.outline, surface) >= 3f)
+            }
+            assertTrue(ratio(controls.separator, card) > ratio(scheme.outline, card))
+            assertTrue(ratio(artworkForeground(scheme.onSurface), scheme.onSurface) >= 4.5f)
+            assertTrue(ratio(scheme.onSurface.copy(alpha = .7f), card) >= 3f)
+        }
     }
 
     @Test fun vintageTextOnBothSolidSurfaces() {

@@ -189,7 +189,7 @@ private fun RemoteHeader(target: RemoteTarget, now: RemoteNow?, reachable: Boole
                 ),
                 fontFamily = InterFontFamily,
                 fontSize = 13.sp,
-                color = if (reachable) Muted else Color(0xFFFF8A80),
+                color = if (reachable) Muted else opusColor(Color(0xFFFF8A80), Color(0xFFAD1A19)),
             )
         }
     }

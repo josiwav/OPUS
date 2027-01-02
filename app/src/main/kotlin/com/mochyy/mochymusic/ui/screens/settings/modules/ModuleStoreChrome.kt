@@ -2,13 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
 import com.mochyy.mochymusic.ui.theme.OpusBackground
-import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.border
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -273,9 +271,9 @@ private fun StoreChip(label: String, on: Boolean, onClick: () -> Unit) {
 private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit, onOpen: () -> Unit, onClose: () -> Unit, shown: State<Float>, modifier: Modifier) {
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
-    val fieldColor = opusColor(BrowserCard, OpusPanel)
+    val fieldColor = BrowserCard
     val foreground = OpusForeground
-    val placeholder = opusColor(BrowserSoft, OpusSecondaryForeground)
+    val placeholder = FieldHint
     val shape = if (open) androidx.compose.foundation.shape.RoundedCornerShape(13.dp) else RoundedCornerShape(StoreButton / 2)
     LaunchedEffect(open) {
         if (open) focus.requestFocus() else focusManager.clearFocus()
@@ -284,6 +282,7 @@ private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit,
         modifier = modifier
             .clip(shape)
             .background(fieldColor)
+            .internalFieldEdge(shape)
             .clickable(enabled = !open, onClick = onOpen)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

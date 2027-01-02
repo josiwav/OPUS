@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.OptionEdge
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,7 +23,7 @@ internal fun Modifier.contextMaterial(shape: RoundedCornerShape): Modifier {
     return clip(shape)
         .controlGlass(Modifier.background(solid), shape = shape)
         .background(solid.copy(alpha = .44f))
-        .border(.6.dp, OpusForeground.copy(alpha = .12f), shape)
+        .border(.6.dp, OptionEdge, shape)
 }
 
 @Composable
@@ -48,7 +48,7 @@ internal fun ContextAction(
         active -> OpusAccentForeground
         else -> OpusForeground
     }
-    if (separator) HorizontalDivider(color = OpusForeground.copy(alpha = .12f), thickness = .5.dp)
+    if (separator) HorizontalDivider(color = OptionEdge, thickness = .5.dp)
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick).padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (picture != null) AsyncImage(picture, null, Modifier.size(20.dp))

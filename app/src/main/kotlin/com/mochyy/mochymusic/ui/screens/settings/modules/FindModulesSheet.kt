@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -61,7 +62,8 @@ import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
-internal val ProblemColor = Color(0xFFFF8A80)
+internal val ProblemColor: Color
+    @Composable get() = opusColor(Color(0xFFFF8A80), Color(0xFFAD1A19))
 
 // file managers name a zip in a few ways, and some only know it as bytes
 internal val ZipTypes = arrayOf("application/zip", "application/x-zip-compressed", "application/x-zip", "application/octet-stream")
@@ -355,7 +357,7 @@ private fun ConfirmAdd(ready: LinkCheck.Ready, adding: Boolean, onAdd: () -> Uni
             Spacer(Modifier.height(10.dp))
             Text(
                 stringResource(R.string.modules_confirm_code_note),
-                color = Color(0xFFFFB340),
+                color = opusColor(Color(0xFFFFB340), Color(0xFF744200)),
                 fontSize = 12.5.sp,
                 lineHeight = 17.sp,
             )

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.backup
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.material3.MaterialTheme
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
@@ -44,7 +45,8 @@ import com.mochyy.mochymusic.ui.screens.settings.storage.formatSize
 import com.mochyy.mochymusic.viewmodels.CloudBackupList
 import com.mochyy.mochymusic.viewmodels.CloudBackupViewModel
 
-private val ProblemColor = Color(0xFFFF8A80)
+private val ProblemColor: Color
+    @Composable get() = opusColor(Color(0xFFFF8A80), Color(0xFFAD1A19))
 private val RowShape = RoundedCornerShape(14.dp)
 
 @Composable

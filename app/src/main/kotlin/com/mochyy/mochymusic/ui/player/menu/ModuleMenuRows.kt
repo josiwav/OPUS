@@ -2,7 +2,9 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import android.content.Context
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -20,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -124,6 +125,7 @@ internal fun openModuleTarget(
 private fun ModuleMenuRow(title: String, picture: Any?, enabled: Boolean, onClick: () -> Unit) {
     val alpha = if (enabled) 1f else 0.35f
     val rowBg = resolvedSheetRowSurface()
+    val ink = artworkForeground(rowBg.compositeOver(resolvedSheetSurface()))
     val rowCorner = resolvedSheetRowCorner()
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -141,11 +143,11 @@ private fun ModuleMenuRow(title: String, picture: Any?, enabled: Boolean, onClic
                 alpha = alpha,
             )
         } else {
-            SheetIcon(R.drawable.puzzle, tint = Color.White.copy(alpha = alpha))
+            SheetIcon(R.drawable.puzzle, tint = ink.copy(alpha = alpha))
         }
         Spacer(Modifier.width(14.dp))
         Text(
-            title, color = Color.White.copy(alpha = alpha), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            title, color = ink.copy(alpha = alpha), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
     }

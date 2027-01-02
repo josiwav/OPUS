@@ -5,7 +5,6 @@ package com.mochyy.mochymusic.ui.component
 import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.border
 import androidx.compose.ui.focus.onFocusChanged
@@ -397,7 +396,7 @@ fun SubSettingsSearchBar(
             .height(52.dp)
             .clip(shape)
             .background(opusColor(Color(0xFF1C1C1E), LightControls.card))
-            .then(if (focused) Modifier.border(1.dp, focusOutline, shape) else Modifier)
+            .then(if (focused) Modifier.border(1.dp, focusOutline, shape) else Modifier.internalFieldEdge(shape))
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -423,7 +422,7 @@ fun SubSettingsSearchBar(
                             text = stringResource(R.string.settings_search_placeholder),
                             fontFamily = com.mochyy.mochymusic.ui.theme.InterFontFamily,
                             fontSize = 16.sp,
-                            color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground)
+                            color = FieldHint
                         )
                     }
                     innerTextField()

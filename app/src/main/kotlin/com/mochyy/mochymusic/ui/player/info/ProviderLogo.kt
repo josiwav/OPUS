@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import com.mochyy.mochymusic.ui.component.SheetControlFill
+import com.mochyy.mochymusic.ui.component.FieldInk
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -53,9 +55,9 @@ internal fun ProviderLogo(providerId: String, name: String, size: Dp) {
         }
         else -> Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(size).clip(SquircleShape).background(Color.White.copy(alpha = 0.16f)),
+            modifier = Modifier.size(size).clip(SquircleShape).background(SheetControlFill),
         ) {
-            Text(text = name.take(1).uppercase(), color = Color.White, fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold)
+            Text(text = name.take(1).uppercase(), color = FieldInk, fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold)
         }
     }
 }

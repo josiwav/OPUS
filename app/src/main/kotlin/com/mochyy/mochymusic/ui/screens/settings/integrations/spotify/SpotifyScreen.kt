@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.spotify
 
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.LightControls
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -163,12 +166,12 @@ private fun AccountButton(signedIn: Boolean, onSignIn: () -> Unit, onSignOut: ()
             .fillMaxWidth()
             .height(50.dp)
             .clip(CircleShape)
-            .background(if (signedIn) DiscordColors.Card else Color.White)
+            .background(if (signedIn) DiscordColors.Card else opusColor(Color.White, LightControls.button))
             .clickable(onClick = if (signedIn) onSignOut else onSignIn),
     ) {
         Text(
             text = stringResource(if (signedIn) R.string.spotify_canvas_sign_out else R.string.spotify_canvas_sign_in),
-            color = if (signedIn) Color.White else Color.Black,
+            color = if (signedIn) FieldInk else Color.Black,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
         )

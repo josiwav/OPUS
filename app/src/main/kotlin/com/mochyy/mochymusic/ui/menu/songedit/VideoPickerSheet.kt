@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.menu.songedit
 
+import com.mochyy.mochymusic.ui.component.SheetControlFill
+import com.mochyy.mochymusic.ui.theme.artworkForeground
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.FieldInk
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -231,19 +235,19 @@ private fun VideoPickerContent(state: VideoPickState) {
             modifier = Modifier
                 .size(46.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.85f)),
+                .background(FieldInk),
         ) {
             Icon(
                 painter = painterResource(R.drawable.slow_motion_video),
                 contentDescription = null,
-                tint = Color.Black,
+                tint = artworkForeground(FieldInk),
                 modifier = Modifier.size(24.dp),
             )
         }
         Spacer(Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.video_pick_title),
-            color = Color.White,
+            color = FieldInk,
             fontFamily = InterFontFamily,
             fontSize = 30.sp,
             fontWeight = FontWeight.Bold,
@@ -251,7 +255,7 @@ private fun VideoPickerContent(state: VideoPickState) {
         )
         Text(
             text = state.subtitle ?: stringResource(R.string.video_pick_subtitle),
-            color = Color.White.copy(alpha = 0.55f),
+            color = FieldHint,
             fontFamily = InterFontFamily,
             fontSize = 19.sp,
             fontWeight = FontWeight.SemiBold,
@@ -302,7 +306,7 @@ private fun VideoPickerContent(state: VideoPickState) {
                 modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
             ) {
                 CircularProgressIndicator(
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = FieldHint,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(22.dp),
                 )
@@ -328,7 +332,7 @@ private fun VideoPickerContent(state: VideoPickState) {
         if (!state.searching && state.results.isEmpty() && state.query.isNotBlank()) {
             Text(
                 text = stringResource(R.string.video_pick_nothing),
-                color = Color.White.copy(alpha = 0.5f),
+                color = FieldHint,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(start = 4.dp, top = 14.dp),
             )
@@ -343,8 +347,8 @@ private val PickedRow: Color
 private fun ChoiceRow(title: String, detail: String, picked: Boolean, onClick: () -> Unit) {
     PickRow(picked = picked, onClick = onClick) {
         Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 4.dp)) {
-            Text(text = title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Text(text = detail, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+            Text(text = title, color = FieldInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(text = detail, color = FieldHint, fontSize = 12.sp)
         }
     }
 }
@@ -361,13 +365,13 @@ private fun VideoRow(thumbnail: String?, title: String, detail: String?, picked:
                 .width(112.dp)
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White.copy(alpha = 0.08f)),
+                .background(SheetControlFill),
         )
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = Color.White,
+                color = FieldInk,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
@@ -376,7 +380,7 @@ private fun VideoRow(thumbnail: String?, title: String, detail: String?, picked:
             if (!detail.isNullOrBlank()) {
                 Text(
                     text = detail,
-                    color = Color.White.copy(alpha = 0.55f),
+                    color = FieldHint,
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -409,12 +413,12 @@ private fun PickRow(picked: Boolean, onClick: () -> Unit, content: @Composable R
                 modifier = Modifier
                     .size(22.dp)
                     .clip(CircleShape)
-                    .background(Color.White),
+                    .background(FieldInk),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.podium_check),
                     contentDescription = null,
-                    tint = Color.Black,
+                    tint = artworkForeground(FieldInk),
                     modifier = Modifier.size(14.dp),
                 )
             }

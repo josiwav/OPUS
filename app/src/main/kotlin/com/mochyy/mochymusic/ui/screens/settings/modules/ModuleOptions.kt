@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -127,15 +129,15 @@ private fun OptionList(options: List<StreamOption>, picked: String, onPick: (Str
                     .padding(bottom = 6.dp)
                     .fillMaxWidth()
                     .clip(RowShape)
-                    .background(if (lit) Color.White else PageCardColor)
+                    .background(if (lit) FieldInk else PageCardColor)
                     .clickable { onPick(option.id) }
                     .padding(horizontal = 18.dp, vertical = 11.dp),
             ) {
                 Text(
                     option.label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
-                    color = if (lit) Color.Black else OpusForeground, modifier = Modifier.weight(1f),
+                    color = if (lit) artworkForeground(FieldInk) else OpusForeground, modifier = Modifier.weight(1f),
                 )
-                if (lit) Icon(painterResource(R.drawable.podium_check), null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                if (lit) Icon(painterResource(R.drawable.podium_check), null, tint = artworkForeground(FieldInk), modifier = Modifier.size(16.dp))
             }
         }
         options.firstOrNull { it.id == picked }?.description?.takeIf { it.isNotBlank() }?.let {
@@ -205,6 +207,7 @@ private fun TextField(field: ModuleField, saved: String, onSave: (String) -> Uni
             .fillMaxWidth()
             .clip(RowShape)
             .background(PageCardColor)
+            .internalFieldEdge(RowShape)
             .padding(horizontal = 18.dp, vertical = 12.dp),
     ) {
         if (text.isEmpty()) {

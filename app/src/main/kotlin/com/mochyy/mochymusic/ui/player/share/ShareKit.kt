@@ -6,6 +6,7 @@
 
 package com.mochyy.mochymusic.ui.player.share
 
+import com.mochyy.mochymusic.ui.component.FieldHint
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.animation.core.Animatable
@@ -36,7 +37,8 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-internal val ShareMuted = Color(0xFF9A9AA0)
+internal val ShareMuted: Color
+    @Composable get() = FieldHint
 
 // A picker row, shared with the flying line so it lands on exactly this.
 internal val ShareRowCorner = 16.dp

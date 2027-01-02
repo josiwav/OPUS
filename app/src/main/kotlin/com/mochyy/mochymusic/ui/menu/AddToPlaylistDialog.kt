@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.FieldInk
 import com.mochyy.mochymusic.ui.component.PanelTextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -397,7 +398,7 @@ internal fun AddToPlaylistContent(
                 item(key = "empty") {
                     Text(
                         text = stringResource(if (sections.searching) R.string.pc_no_playlists_found else R.string.pc_no_playlists_yet),
-                        color = Color.White.copy(alpha = 0.55f),
+                        color = FieldHint,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
                         modifier =
@@ -448,7 +449,7 @@ private fun PlaylistPickRow(
                 Icon(
                     painter = painterResource(R.drawable.podium_queue),
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.7f),
+                    tint = FieldHint,
                     modifier = Modifier.size(24.dp),
                 )
             },
@@ -458,7 +459,7 @@ private fun PlaylistPickRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = playlist.playlist.name,
-                color = Color.White,
+                color = FieldInk,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -466,7 +467,7 @@ private fun PlaylistPickRow(
             )
             Text(
                 text = pluralStringResource(R.plurals.n_song, count, count),
-                color = Color.White.copy(alpha = 0.55f),
+                color = FieldHint,
                 fontSize = 12.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

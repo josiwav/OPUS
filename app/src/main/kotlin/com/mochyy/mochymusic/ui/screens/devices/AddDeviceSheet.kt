@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.os.Build
 import androidx.compose.animation.core.RepeatMode
@@ -144,7 +147,7 @@ private fun ColumnScope.AddDeviceContent(link: DevicesLink, sheets: PopupSheetSt
                 stringResource(note),
                 fontFamily = InterFontFamily,
                 fontSize = 12.sp,
-                color = if (attempt.state.isProblem) Color(0xFFFF8A80) else Muted,
+                color = if (attempt.state.isProblem) opusColor(Color(0xFFFF8A80), Color(0xFFAD1A19)) else Muted,
                 modifier = Modifier.padding(start = 4.dp, top = 8.dp),
             )
         }
@@ -178,12 +181,13 @@ private fun PairingCodeBlock(code: PairingCode?) {
         maxLines = 1,
     )
     Spacer(Modifier.height(8.dp))
+    val barInk = FieldInk.copy(alpha = 0.85f)
     val bars = remember(code?.code) { barsFor(digits + Build.MODEL.orEmpty()) }
     Canvas(Modifier.width(220.dp).height(20.dp)) {
         val unit = size.width / bars.sum()
         var x = 0f
         bars.forEachIndexed { index, width ->
-            if (index % 2 == 0) drawRect(Color.White.copy(alpha = 0.85f), Offset(x, 0f), Size(width * unit, size.height))
+            if (index % 2 == 0) drawRect(barInk, Offset(x, 0f), Size(width * unit, size.height))
             x += width * unit
         }
     }
@@ -237,7 +241,7 @@ private fun LookingRow() {
                         .size(6.dp)
                         .graphicsLayer { alpha = if (phase.toInt() == index) 0.9f else 0.25f }
                         .clip(CircleShape)
-                        .background(Color.White),
+                        .background(FieldInk),
                 )
             }
         }
@@ -285,6 +289,7 @@ private fun EnterCodeField(enabled: Boolean, onCode: (String) -> Unit) {
             .fillMaxWidth()
             .clip(CircleShape)
             .background(MenuRowSurface)
+            .internalFieldEdge(CircleShape)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         decorationBox = { inner ->
             if (code.isEmpty()) {

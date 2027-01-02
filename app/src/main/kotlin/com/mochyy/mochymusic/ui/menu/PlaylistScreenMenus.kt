@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -185,7 +186,7 @@ fun LocalPlaylistMenu(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .background(if (mixItEnabled) gold.copy(alpha = 0.2f) else Color.White.copy(alpha = 0.08f))
+                                    .background(opusColor(if (mixItEnabled) gold.copy(alpha = 0.2f) else Color.White.copy(alpha = 0.08f), Color(0xFF302B1B)))
                                     .border(1.dp, if (mixItEnabled) gold else gold.copy(alpha = 0.5f), CircleShape)
                                     .padding(horizontal = 8.dp, vertical = 2.dp),
                             ) {

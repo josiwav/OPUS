@@ -2,12 +2,12 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
 import android.net.Uri
 import android.os.Build
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -371,7 +371,7 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
                 corner = com.mochyy.mochymusic.ui.screens.search.SearchCardRadius,
                 glass = glass,
                 glassRadius = block.glass,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().internalFieldEdge(com.mochyy.mochymusic.ui.screens.search.SearchCardShape),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -1154,7 +1154,7 @@ internal fun PageSearchBarBlock(block: PageBlock.SearchBar, page: PageContext, g
         corner = com.mochyy.mochymusic.ui.screens.search.SearchCardRadius,
         glass = glass,
         glassRadius = block.glass,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().internalFieldEdge(com.mochyy.mochymusic.ui.screens.search.SearchCardShape),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

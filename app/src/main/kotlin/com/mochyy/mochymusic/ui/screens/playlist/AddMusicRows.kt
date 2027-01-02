@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.ui.component.FieldOutline
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -30,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -100,7 +103,7 @@ internal fun PickRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = Color.White,
+                color = FieldInk,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -108,7 +111,7 @@ internal fun PickRow(
             )
             Text(
                 text = if (inPlaylist) "In this playlist · $artists" else artists,
-                color = Color.White.copy(alpha = 0.55f),
+                color = FieldHint,
                 fontSize = 12.5.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -117,9 +120,11 @@ internal fun PickRow(
     }
 }
 
-/** The mock's square tick box: soft grey when empty, white with a dark tick when picked. */
+/** The mock's square tick box: neutral when empty, high contrast when picked. */
 @Composable
 internal fun PickBox(checked: Boolean) {
+    val idle = FieldOutline
+    val ink = FieldInk
     val fill by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
@@ -131,12 +136,12 @@ internal fun PickBox(checked: Boolean) {
             .size(18.dp)
             .clip(RoundedCornerShape(5.dp))
             // Read in the draw pass, so the tick animating doesn't recompose the row.
-            .drawBehind { drawRect(lerp(Color.White.copy(alpha = 0.2f), Color.White, fill)) },
+            .drawBehind { drawRect(lerp(idle, ink, fill)) },
     ) {
         Icon(
             painter = painterResource(R.drawable.podium_check),
             contentDescription = null,
-            tint = Color.Black,
+            tint = artworkForeground(ink),
             modifier = Modifier
                 .size(14.dp)
                 .graphicsLayer {
@@ -148,7 +153,7 @@ internal fun PickBox(checked: Boolean) {
     }
 }
 
-/** One of the two chips under the search: white when it's the list being shown, grey otherwise. */
+/** One of the two chips under the search: inverted for the list being shown. */
 @Composable
 internal fun AddMusicChip(text: String, selected: Boolean, onClick: () -> Unit) {
     Box(
@@ -156,7 +161,7 @@ internal fun AddMusicChip(text: String, selected: Boolean, onClick: () -> Unit) 
         modifier = Modifier
             .heightIn(min = 32.dp)
             .clip(RoundedCornerShape(percent = 50))
-            .background(if (selected) Color.White else MenuRowSurface)
+            .background(if (selected) FieldInk else MenuRowSurface)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
@@ -166,7 +171,7 @@ internal fun AddMusicChip(text: String, selected: Boolean, onClick: () -> Unit) 
     ) {
         Text(
             text = text,
-            color = if (selected) Color.Black else Color.White,
+            color = if (selected) artworkForeground(FieldInk) else FieldInk,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -200,7 +205,7 @@ internal fun PickRowBones(rows: Int = 6) {
 internal fun SheetNote(text: String) {
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.55f),
+        color = FieldHint,
         fontSize = 14.sp,
         textAlign = TextAlign.Center,
         modifier = Modifier

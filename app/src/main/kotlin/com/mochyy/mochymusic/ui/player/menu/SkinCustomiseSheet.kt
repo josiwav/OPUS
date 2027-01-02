@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.FieldInk
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -14,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,14 +51,14 @@ fun SkinCustomiseSheet(onDismiss: () -> Unit) {
         ) {
             Text(
                 text = customise?.title ?: stringResource(R.string.skin_customise_title),
-                color = Color.White,
+                color = FieldInk,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = if (entry == null || fields.isEmpty()) stringResource(R.string.skin_customise_empty) else stringResource(R.string.skin_customise_body, name),
-                color = Color.White.copy(alpha = 0.6f),
+                color = FieldHint,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
             )

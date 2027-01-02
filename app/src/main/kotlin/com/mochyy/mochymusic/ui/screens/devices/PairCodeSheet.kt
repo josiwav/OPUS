@@ -2,7 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedContent
@@ -58,7 +60,8 @@ import com.mochyy.mochymusic.ui.screens.update.SheetPrimaryButton
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.launch
 
-private val BoxColor = Color(0xFF2A2A2E)
+private val BoxColor: Color
+    @Composable get() = opusColor(Color(0xFF2A2A2E), LightControls.card)
 
 // the code from the other device's screen, typed into six boxes on a sheet; peer is null when it's linked by its address instead
 fun PopupSheetState.showPairCode(link: DevicesLink, peer: LinkPeer?) {
@@ -139,10 +142,11 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
                             .background(BoxColor)
+                            .internalFieldEdge(RoundedCornerShape(16.dp))
                             .focusRequester(addressFocus)
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                         decorationBox = { inner ->
-                            if (address.isEmpty()) Text(stringResource(R.string.tv_pair_address_hint), color = opusColor(Color.White.copy(alpha = 0.6f), OpusSecondaryForeground), fontSize = 18.sp, fontFamily = InterFontFamily)
+                            if (address.isEmpty()) Text(stringResource(R.string.tv_pair_address_hint), color = FieldHint, fontSize = 18.sp, fontFamily = InterFontFamily)
                             inner()
                         },
                     )
@@ -164,7 +168,7 @@ private fun ColumnScope.PairCodeContent(link: DevicesLink, tv: LinkPeer?, onClos
                     state.note?.let { stringResource(it) }.orEmpty(),
                     fontFamily = InterFontFamily,
                     fontSize = 13.sp,
-                    color = if (state.isProblem) Color(0xFFFF8A80) else Muted,
+                    color = if (state.isProblem) opusColor(Color(0xFFFF8A80), Color(0xFFAD1A19)) else Muted,
                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp).height(18.dp),
                 )
             }
