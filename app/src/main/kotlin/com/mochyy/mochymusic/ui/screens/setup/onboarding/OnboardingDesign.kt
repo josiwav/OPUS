@@ -321,11 +321,11 @@ internal enum class OnbButtonStyle { Primary, Secondary, Back, Next, SignIn, Pro
 
 @Composable
 internal fun navigationFill(enabled: Boolean): Color =
-    if (enabled) Onb.Action else Onb.Action.copy(alpha = .24f).compositeOver(Onb.Page)
+    if (enabled) Onb.Action else Onb.Title.copy(alpha = .08f).compositeOver(opusColor(Color.Black, Color.White))
 
 @Composable
 internal fun navigationInk(enabled: Boolean): Color =
-    if (enabled) Color.Black else readableArtworkColor(Onb.Action, Onb.Title, navigationFill(false), 4.56f)
+    if (enabled) Color.Black else readableArtworkColor(Onb.Faint, Onb.Title, navigationFill(false), 4.56f)
 
 /** the pill buttons, pressing dips the pill like the app's other buttons */
 @Composable
@@ -338,7 +338,8 @@ internal fun OnbButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val refined = Onb.Refined
-    val navigation = LocalSetupNavigation.current && (style == OnbButtonStyle.Back || style == OnbButtonStyle.Next)
+    val navigation = LocalSetupNavigation.current &&
+        (!enabled || style == OnbButtonStyle.Back || style == OnbButtonStyle.Next)
     val fill = when {
         enabled && style == OnbButtonStyle.SignIn -> Color.White
         enabled && style == OnbButtonStyle.ProviderBack -> opusColor(Color(0xFF333336), Color(0xFFE5E5EA))

@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.navigationFill
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.navigationInk
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.*
@@ -304,7 +306,16 @@ fun PhotoCropperContainer(
                             }
                         },
                         enabled = androidBitmap != null,
-                        colors = ButtonDefaults.buttonColors(containerColor = Onb.Action),
+                        colors = if (fullScreen) {
+                            ButtonDefaults.buttonColors(
+                                containerColor = navigationFill(true),
+                                contentColor = navigationInk(true),
+                                disabledContainerColor = navigationFill(false),
+                                disabledContentColor = navigationInk(false),
+                            )
+                        } else {
+                            ButtonDefaults.buttonColors(containerColor = Onb.Action)
+                        },
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .fillMaxWidth()

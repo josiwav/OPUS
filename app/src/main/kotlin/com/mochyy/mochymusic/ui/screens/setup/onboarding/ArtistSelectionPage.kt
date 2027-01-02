@@ -163,7 +163,7 @@ internal fun ArtistPicker(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OnbButton(if (es) "Volver" else "Back", { focus.clearFocus(); back() }, Modifier.weight(1f), OnbButtonStyle.Secondary, !saving)
                 OnbButton(stringResource(R.string.onb_next), { focus.clearFocus(); next() },
-                    Modifier.weight(1f), if (canContinue) OnbButtonStyle.Next else OnbButtonStyle.Primary, canContinue)
+                    Modifier.weight(1f), OnbButtonStyle.Next, canContinue)
             }
         },
     ) {
