@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="836" viewBox="0 0 1000 836">
+<title>OPUS · Contraste de campos, opciones y tarjetas</title>
+<rect width="1000" height="836" fill="#f4f6fa"/>
+<text x="28" y="44" fill="#202735" font-size="26" font-weight="700" text-anchor="start" font-family="DejaVu Sans,sans-serif">OPUS   /   Contraste de controles</text>
+<text x="29" y="73" fill="#465066" font-size="15" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Muestras de color calculadas en sRGB. Las cifras indican la relación de contraste de cada muestra.</text>
+<text x="342" y="117" fill="#202735" font-size="15" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Claro · antes</text>
+<text x="524" y="117" fill="#202735" font-size="15" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Claro · ahora</text>
+<text x="706" y="117" fill="#202735" font-size="15" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Oscuro · antes</text>
+<text x="888" y="117" fill="#202735" font-size="15" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Oscuro · ahora</text>
+<rect x="20" y="132" width="960" height="67" rx="10" fill="#FFFFFF"/>
+<text x="32" y="160" fill="#202735" font-size="14" font-weight="700" text-anchor="start" font-family="DejaVu Sans,sans-serif">Ajustes</text>
+<text x="32" y="180" fill="#505d70" font-size="12" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Campo de búsqueda</text>
+<rect x="260" y="136" width="164" height="41" rx="8" fill="#E2E5EC"/>
+<rect x="278" y="144" width="128" height="25" rx="7" fill="#E2E5EC"/>
+<text x="342" y="193" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">1,00 ∶ 1</text>
+<rect x="442" y="136" width="164" height="41" rx="8" fill="#E2E5EC"/>
+<rect x="460" y="144" width="128" height="25" rx="7" fill="#E2E5EC" stroke="#707786" stroke-width="2"/>
+<text x="524" y="193" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">3,56 ∶ 1</text>
+<rect x="624" y="136" width="164" height="41" rx="8" fill="#1C1C1E"/>
+<rect x="642" y="144" width="128" height="25" rx="7" fill="#1C1C1E"/>
+<text x="706" y="193" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">1,00 ∶ 1</text>
+<rect x="806" y="136" width="164" height="41" rx="8" fill="#1C1C1E"/>
+<rect x="824" y="144" width="128" height="25" rx="7" fill="#1C1C1E" stroke="#888E9B" stroke-width="2"/>
+<text x="888" y="193" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">5,18 ∶ 1</text>
+<rect x="20" y="204" width="960" height="67" rx="10" fill="#FFFFFF"/>
+<text x="32" y="232" fill="#202735" font-size="14" font-weight="700" text-anchor="start" font-family="DejaVu Sans,sans-serif">Ajustes</text>
+<text x="32" y="252" fill="#505d70" font-size="12" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Categoría del resultado</text>
+<rect x="260" y="208" width="164" height="41" rx="8" fill="#E2E5EC"/>
+<text x="342" y="234" fill="#6E6E73" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Reproducción</text>
+<text x="342" y="265" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">4,02 ∶ 1</text>
+<rect x="442" y="208" width="164" height="41" rx="8" fill="#E2E5EC"/>
+<text x="524" y="234" fill="#65656A" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Reproducción</text>
+<text x="524" y="265" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">4,60 ∶ 1</text>
+<rect x="624" y="208" width="164" height="41" rx="8" fill="#1C1C1E"/>
+<text x="706" y="234" fill="#8E8E93" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Reproducción</text>
+<text x="706" y="265" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">5,22 ∶ 1</text>
+<rect x="806" y="208" width="164" height="41" rx="8" fill="#1C1C1E"/>
+<text x="888" y="234" fill="#8E8E93" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Reproducción</text>
+<text x="888" y="265" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">5,22 ∶ 1</text>
+<rect x="20" y="276" width="960" height="67" rx="10" fill="#FFFFFF"/>
+<text x="32" y="304" fill="#202735" font-size="14" font-weight="700" text-anchor="start" font-family="DejaVu Sans,sans-serif">Submenús de ajustes</text>
+<text x="32" y="324" fill="#505d70" font-size="12" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Texto de ejemplo</text>
+<rect x="260" y="280" width="164" height="41" rx="8" fill="#E2E5EC"/>
+<text x="342" y="306" fill="#6E6E73" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar</text>
+<text x="342" y="337" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">4,02 ∶ 1</text>
+<rect x="442" y="280" width="164" height="41" rx="8" fill="#E2E5EC"/>
+<text x="524" y="306" fill="#424957" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar</text>
+<text x="524" y="337" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">7,17 ∶ 1</text>
+<rect x="624" y="280" width="164" height="41" rx="8" fill="#1C1C1E"/>
+<text x="706" y="306" fill="#8E8E8F" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar</text>
+<text x="706" y="337" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">5,20 ∶ 1</text>
+<rect x="806" y="280" width="164" height="41" rx="8" fill="#1C1C1E"/>
+<text x="888" y="306" fill="#BABCC5" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar</text>
+<text x="888" y="337" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">8,98 ∶ 1</text>
+<rect x="20" y="348" width="960" height="67" rx="10" fill="#FFFFFF"/>
+<text x="32" y="376" fill="#202735" font-size="14" font-weight="700" text-anchor="start" font-family="DejaVu Sans,sans-serif">Letras</text>
+<text x="32" y="396" fill="#505d70" font-size="12" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Texto de ejemplo</text>
+<rect x="260" y="352" width="164" height="41" rx="8" fill="#E2E5EC"/>
+<text x="342" y="378" fill="#8A8A8A" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar idioma</text>
+<text x="342" y="409" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">2,74 ∶ 1</text>
+<rect x="442" y="352" width="164" height="41" rx="8" fill="#E2E5EC"/>
+<text x="524" y="378" fill="#424957" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar idioma</text>
+<text x="524" y="409" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">7,17 ∶ 1</text>
+<rect x="624" y="352" width="164" height="41" rx="8" fill="#161619"/>
+<text x="706" y="378" fill="#8A8A8A" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar idioma</text>
+<text x="706" y="409" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">5,23 ∶ 1</text>
+<rect x="806" y="352" width="164" height="41" rx="8" fill="#161619"/>
+<text x="888" y="378" fill="#BABCC5" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar idioma</text>
+<text x="888" y="409" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">9,53 ∶ 1</text>
+<rect x="20" y="420" width="960" height="67" rx="10" fill="#FFFFFF"/>
+<text x="32" y="448" fill="#202735" font-size="14" font-weight="700" text-anchor="start" font-family="DejaVu Sans,sans-serif">Álbum y playlist</text>
+<text x="32" y="468" fill="#505d70" font-size="12" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Acción rápida</text>
+<rect x="260" y="424" width="164" height="41" rx="8" fill="#FBFCFE"/>
+<rect x="278" y="432" width="128" height="25" rx="7" fill="#E2E5EC"/>
+<text x="342" y="481" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">1,23 ∶ 1</text>
+<rect x="442" y="424" width="164" height="41" rx="8" fill="#FBFCFE"/>
+<rect x="460" y="432" width="128" height="25" rx="7" fill="#E2E5EC" stroke="#707786" stroke-width="2"/>
+<text x="524" y="481" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">4,38 ∶ 1</text>
+<rect x="624" y="424" width="164" height="41" rx="8" fill="#0B0B0C"/>
+<rect x="642" y="432" width="128" height="25" rx="7" fill="#1C1C1E"/>
+<text x="706" y="481" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">1,16 ∶ 1</text>
+<rect x="806" y="424" width="164" height="41" rx="8" fill="#0B0B0C"/>
+<rect x="824" y="432" width="128" height="25" rx="7" fill="#1C1C1E" stroke="#888E9B" stroke-width="2"/>
+<text x="888" y="481" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">5,99 ∶ 1</text>
+<rect x="20" y="492" width="960" height="67" rx="10" fill="#FFFFFF"/>
+<text x="32" y="520" fill="#202735" font-size="14" font-weight="700" text-anchor="start" font-family="DejaVu Sans,sans-serif">Añadir a lista</text>
+<text x="32" y="540" fill="#505d70" font-size="12" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Nombre de lista</text>
+<rect x="260" y="496" width="164" height="41" rx="8" fill="#FBFCFE"/>
+<text x="342" y="522" fill="#FFFFFF" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Mi lista</text>
+<text x="342" y="553" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">1,03 ∶ 1</text>
+<rect x="442" y="496" width="164" height="41" rx="8" fill="#FBFCFE"/>
+<text x="524" y="522" fill="#000000" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Mi lista</text>
+<text x="524" y="553" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">20,46 ∶ 1</text>
+<rect x="624" y="496" width="164" height="41" rx="8" fill="#0B0B0C"/>
+<text x="706" y="522" fill="#FFFFFF" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Mi lista</text>
+<text x="706" y="553" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">19,67 ∶ 1</text>
+<rect x="806" y="496" width="164" height="41" rx="8" fill="#0B0B0C"/>
+<text x="888" y="522" fill="#FFFFFF" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Mi lista</text>
+<text x="888" y="553" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">19,67 ∶ 1</text>
+<rect x="20" y="564" width="960" height="67" rx="10" fill="#FFFFFF"/>
+<text x="32" y="592" fill="#202735" font-size="14" font-weight="700" text-anchor="start" font-family="DejaVu Sans,sans-serif">Editor del reproductor</text>
+<text x="32" y="612" fill="#505d70" font-size="12" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Marca de selección</text>
+<rect x="260" y="568" width="164" height="41" rx="8" fill="#E4E7EE"/>
+<text x="342" y="594" fill="#F0F2F6" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Seleccionado</text>
+<text x="342" y="625" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">1,10 ∶ 1</text>
+<rect x="442" y="568" width="164" height="41" rx="8" fill="#C7CAD0"/>
+<text x="524" y="594" fill="#000000" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Seleccionado</text>
+<text x="524" y="625" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">12,79 ∶ 1</text>
+<rect x="624" y="568" width="164" height="41" rx="8" fill="#27272A"/>
+<text x="706" y="594" fill="#88888A" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Seleccionado</text>
+<text x="706" y="625" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">4,21 ∶ 1</text>
+<rect x="806" y="568" width="164" height="41" rx="8" fill="#27272A"/>
+<text x="888" y="594" fill="#FFFFFF" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Seleccionado</text>
+<text x="888" y="625" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">14,89 ∶ 1</text>
+<rect x="20" y="636" width="960" height="67" rx="10" fill="#FFFFFF"/>
+<text x="32" y="664" fill="#202735" font-size="14" font-weight="700" text-anchor="start" font-family="DejaVu Sans,sans-serif">Emparejamiento</text>
+<text x="32" y="684" fill="#505d70" font-size="12" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Dirección escrita</text>
+<rect x="260" y="640" width="164" height="41" rx="8" fill="#2A2A2E"/>
+<text x="342" y="666" fill="#000000" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">192.0.2.1</text>
+<text x="342" y="697" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">1,47 ∶ 1</text>
+<rect x="442" y="640" width="164" height="41" rx="8" fill="#E2E5EC"/>
+<text x="524" y="666" fill="#000000" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">192.0.2.1</text>
+<text x="524" y="697" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">16,65 ∶ 1</text>
+<rect x="624" y="640" width="164" height="41" rx="8" fill="#2A2A2E"/>
+<text x="706" y="666" fill="#FFFFFF" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">192.0.2.1</text>
+<text x="706" y="697" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">14,29 ∶ 1</text>
+<rect x="806" y="640" width="164" height="41" rx="8" fill="#1C1C1E"/>
+<text x="888" y="666" fill="#FFFFFF" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">192.0.2.1</text>
+<text x="888" y="697" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">17,01 ∶ 1</text>
+<rect x="20" y="708" width="960" height="67" rx="10" fill="#FFFFFF"/>
+<text x="32" y="736" fill="#202735" font-size="14" font-weight="700" text-anchor="start" font-family="DejaVu Sans,sans-serif">Colección sobre blanco</text>
+<text x="32" y="756" fill="#505d70" font-size="12" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Texto de ejemplo</text>
+<rect x="260" y="712" width="164" height="41" rx="8" fill="#F2F2F7"/>
+<text x="342" y="738" fill="#353536" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar</text>
+<text x="342" y="769" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">10,98 ∶ 1</text>
+<rect x="442" y="712" width="164" height="41" rx="8" fill="#E2E5EC"/>
+<text x="524" y="738" fill="#323234" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar</text>
+<text x="524" y="769" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">10,15 ∶ 1</text>
+<rect x="624" y="712" width="164" height="41" rx="8" fill="#65686C"/>
+<text x="706" y="738" fill="#DDDEDF" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar</text>
+<text x="706" y="769" fill="#303A50" font-size="13" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">4,16 ∶ 1</text>
+<rect x="806" y="712" width="164" height="41" rx="8" fill="#65686C"/>
+<text x="888" y="738" fill="#ECEDED" font-size="15" font-weight="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif">Buscar</text>
+<text x="888" y="769" fill="#303A50" font-size="13" font-weight="700" text-anchor="middle" font-family="DejaVu Sans,sans-serif">4,77 ∶ 1</text>
+<text x="30" y="807" fill="#465066" font-size="14" font-weight="400" text-anchor="start" font-family="DejaVu Sans,sans-serif">Los rótulos ilustran los colores. El borde se mide por separado. Estas muestras no son capturas de Android.</text>
+</svg>

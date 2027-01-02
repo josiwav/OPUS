@@ -1,5 +1,9 @@
 # OPUS · Auditoría de contraste y traducciones
 
+## Ampliación de controles y búsqueda interna
+
+El [informe de interacción](INTERACCION.md) recoge las correcciones posteriores en menús de contenido, controles, Configuración y buscadores internos. Incluye las mediciones de ambos temas, las etiquetas localizadas del índice, el resultado de las 617 pruebas y los límites de la verificación.
+
 ## Corrección posterior a la auditoría
 
 El [cambio 4766639](https://github.com/josiwav/OPUS/commit/476663934f48afccb0b40d521ee7f18f7b767709) sustituye los ajustes de acento y transición de la primera entrega. El enlace al commit incluye el detalle por archivo. Las mediciones del informe inicial se conservan como historial.

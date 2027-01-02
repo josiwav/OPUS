@@ -1,0 +1,197 @@
+tema	interfaz	estado	tipo	fondo anterior	elemento anterior	razón anterior	fondo actual	elemento actual	razón actual	criterio
+claro	Canción	Opción habilitada	texto	#E2E5EC	#1A1A1A	13.8	#E2E5EC	#1A1A1A	13.8	cumple
+claro	Canción	Etiqueta deshabilitada	deshabilitado	#E2E5EC	#65656A	4.6	#E2E5EC	#65656A	4.6	informativo
+claro	Canción	Separador	decorativo	#E2E5EC	#B5BBC7	1.53	#E2E5EC	#A2ABBA	1.84	informativo
+claro	Álbum y playlist	Opción habilitada	texto	#E2E5EC	#1A1A1A	13.8	#E2E5EC	#1A1A1A	13.8	cumple
+claro	Álbum y playlist	Etiqueta deshabilitada	deshabilitado	#E2E5EC	#65656A	4.6	#E2E5EC	#65656A	4.6	informativo
+claro	Álbum y playlist	Separador	decorativo	#E2E5EC	#B5BBC7	1.53	#E2E5EC	#A2ABBA	1.84	informativo
+claro	Artista	Opción habilitada	texto	#E2E5EC	#1A1A1A	13.8	#E2E5EC	#1A1A1A	13.8	cumple
+claro	Artista	Etiqueta deshabilitada	deshabilitado	#E2E5EC	#65656A	4.6	#E2E5EC	#65656A	4.6	informativo
+claro	Artista	Separador	decorativo	#E2E5EC	#B5BBC7	1.53	#E2E5EC	#A2ABBA	1.84	informativo
+claro	Selección múltiple	Opción habilitada	texto	#E2E5EC	#1A1A1A	13.8	#E2E5EC	#1A1A1A	13.8	cumple
+claro	Selección múltiple	Etiqueta deshabilitada	deshabilitado	#E2E5EC	#65656A	4.6	#E2E5EC	#65656A	4.6	informativo
+claro	Selección múltiple	Separador	decorativo	#E2E5EC	#B5BBC7	1.53	#E2E5EC	#A2ABBA	1.84	informativo
+claro	Canción	Acción rápida contra su tarjeta	control	#E2E5EC	#E2E5EC	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Canción	Acción rápida contra la hoja	control	#FBFCFE	#E2E5EC	1.23	#FBFCFE	#707786	4.38	cumple
+claro	Álbum y playlist	Acción rápida contra su tarjeta	control	#E2E5EC	#E2E5EC	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Álbum y playlist	Acción rápida contra la hoja	control	#FBFCFE	#E2E5EC	1.23	#FBFCFE	#707786	4.38	cumple
+claro	Canción	Botón deshabilitado, icono al 35 %	deshabilitado	#E2E5EC	#93959A	2.38	#E2E5EC	#93959A	2.38	informativo
+claro	Añadir a lista	Nombre de lista	texto	#FBFCFE	#FFFFFF	1.03	#FBFCFE	#000000	20.46	cumple
+claro	Añadir a lista	Cantidad y mensaje sin resultados	texto	#FBFCFE	#FDFEFF	1.02	#FBFCFE	#424957	8.81	cumple
+claro	Añadir música	Canción	texto	#FBFCFE	#FFFFFF	1.03	#FBFCFE	#000000	20.46	cumple
+claro	Añadir música	Casilla vacía	control	#FBFCFE	#FCFDFE	1.01	#FBFCFE	#707786	4.38	cumple
+claro	Añadir música	Casilla marcada	control	#FFFFFF	#000000	21.0	#000000	#FFFFFF	21.0	cumple
+claro	Editar canción	Título y opción de vídeo	texto	#E2E5EC	#FFFFFF	1.26	#E2E5EC	#000000	16.65	cumple
+claro	Editar canción	Subtítulo de vídeo	texto	#E2E5EC	#F2F3F6	1.14	#E2E5EC	#424957	7.17	cumple
+claro	Editar canción	Borde del archivo de letra	control	#FBFCFE	#FCFDFE	1.01	#FBFCFE	#707786	4.38	cumple
+claro	Información	Nombre del proveedor	texto	#E2E5EC	#FFFFFF	1.26	#E2E5EC	#000000	16.65	cumple
+claro	Información	Selector de proveedor sin seleccionar	control	#E2E5EC	#E9ECF1	1.06	#E2E5EC	#707786	3.56	cumple
+claro	Letras	Idioma y etiquetas auxiliares	texto	#FBFCFE	#9A9A9A	2.74	#FBFCFE	#424957	8.81	cumple
+claro	Letras	Buscar idioma, texto de ejemplo	texto	#E2E5EC	#8A8A8A	2.74	#E2E5EC	#424957	7.17	cumple
+claro	Letras	Buscar idioma, borde	control	#E2E5EC	#E2E5EC	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Letras	Desfase, tramo inactivo	control	#FBFCFE	#FCFDFE	1.01	#FBFCFE	#707786	4.38	cumple
+claro	Compartir	Recuento de líneas	texto	#E2E5EC	#FFFFFF	1.26	#E2E5EC	#000000	16.65	cumple
+claro	Compartir	Límite de líneas	texto	#E2E5EC	#9A9AA0	2.22	#E2E5EC	#424957	7.17	cumple
+claro	Resumen de escucha	Título de acción	texto	#E2E5EC	#FFFFFF	1.26	#E2E5EC	#000000	16.65	cumple
+claro	Actualizaciones	Versión disponible	texto	#E2E5EC	#FFFFFF	1.26	#E2E5EC	#000000	16.65	cumple
+claro	Actualizaciones	Descripción	texto	#E2E5EC	#9A9A9A	2.23	#E2E5EC	#424957	7.17	cumple
+claro	Spotify	Cerrar sesión	texto	#E2E5EC	#FFFFFF	1.26	#E2E5EC	#000000	16.65	cumple
+claro	Emparejamiento	Dirección escrita	texto	#2A2A2E	#000000	1.47	#E2E5EC	#000000	16.65	cumple
+claro	Emparejamiento	Borde de entrada	control	#2A2A2E	#2A2A2E	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Ajustes	Borde en reposo	control	#E2E5EC	#E2E5EC	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Ajustes	Entrada y cursor	texto	#E2E5EC	#000000	16.65	#E2E5EC	#000000	16.65	cumple
+claro	Ajustes	Texto de ejemplo	texto	#E2E5EC	#555B66	5.42	#E2E5EC	#555B66	5.42	cumple
+claro	Reproducción, gestos y comportamiento	Borde en reposo	control	#E2E5EC	#E2E5EC	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Reproducción, gestos y comportamiento	Entrada y cursor	texto	#E2E5EC	#000000	16.65	#E2E5EC	#000000	16.65	cumple
+claro	Reproducción, gestos y comportamiento	Texto de ejemplo	texto	#E2E5EC	#6E6E73	4.02	#E2E5EC	#424957	7.17	cumple
+claro	Idioma, descargas y listas	Borde en reposo	control	#E2E5EC	#E2E5EC	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Idioma, descargas y listas	Entrada y cursor	texto	#E2E5EC	#000000	16.65	#E2E5EC	#000000	16.65	cumple
+claro	Idioma, descargas y listas	Texto de ejemplo	texto	#E2E5EC	#65656A	4.6	#E2E5EC	#65656A	4.6	cumple
+claro	Módulos	Borde en reposo	control	#E2E5EC	#E2E5EC	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Módulos	Entrada y cursor	texto	#E2E5EC	#000000	16.65	#E2E5EC	#000000	16.65	cumple
+claro	Módulos	Texto de ejemplo	texto	#E2E5EC	#65656A	4.6	#E2E5EC	#65656A	4.6	cumple
+claro	Tienda de módulos	Borde en reposo	control	#E2E5EC	#E2E5EC	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Tienda de módulos	Entrada y cursor	texto	#E2E5EC	#000000	16.65	#E2E5EC	#000000	16.65	cumple
+claro	Tienda de módulos	Texto de ejemplo	texto	#F2F2F7	#6E6E73	4.54	#E2E5EC	#424957	7.17	cumple
+claro	Auto EQ	Borde en reposo	control	#FFFFFF	#B5BBC7	1.93	#FFFFFF	#707786	4.49	cumple
+claro	Auto EQ	Entrada y cursor	texto	#FFFFFF	#000000	21.0	#FFFFFF	#000000	21.0	cumple
+claro	Auto EQ	Texto de ejemplo	texto	#FFFFFF	#6E6E73	5.07	#FFFFFF	#6E6E73	5.07	cumple
+claro	Discord	Borde en reposo	control	#FFFFFF	#FFFFFF	1.0	#FFFFFF	#707786	4.49	cumple
+claro	Discord	Entrada y cursor	texto	#FFFFFF	#000000	21.0	#FFFFFF	#000000	21.0	cumple
+claro	Discord	Texto de ejemplo	texto	#FFFFFF	#65656A	5.8	#FFFFFF	#65656A	5.8	cumple
+claro	Ajustes	Campo enfocado, texto de ejemplo	texto	#D1D6E0	#555B66	4.69	#D1D6E0	#555B66	4.69	cumple
+claro	Ajustes	Campo enfocado, texto escrito	texto	#D1D6E0	#000000	14.41	#D1D6E0	#000000	14.41	cumple
+claro	Ajustes	Icono para borrar	control	#D1D6E0	#3E4043	7.13	#D1D6E0	#3E4043	7.13	cumple
+claro	Ajustes	Búsqueda sin resultados	texto	#FFFFFF	#666666	5.74	#FFFFFF	#666666	5.74	cumple
+claro	Ajustes	Categoría del resultado	texto	#E2E5EC	#6E6E73	4.02	#E2E5EC	#65656A	4.6	cumple
+claro	Tienda de módulos	Título de bienvenida sobre fondo sólido	texto	#1E1E1E	#000000	1.26	#FFFFFF	#000000	21.0	cumple
+claro	Tienda de módulos	Botón completado	texto	#3A3A3A	#65656A	1.96	#D1D6E0	#424957	6.2	cumple
+claro	Módulos, restauración y cuentas	Mensaje de error	texto	#FBFCFE	#FF8A80	2.22	#FBFCFE	#AD1A19	6.96	cumple
+claro	Almacenamiento	Tramo inactivo del selector	control	#E2E5EC	#B5BBC7	1.53	#E2E5EC	#707786	3.56	cumple
+claro	Almacenamiento	Fondo de barra de uso	decorativo	#E2E5EC	#B5BBC7	1.53	#E2E5EC	#A2ABBA	1.84	informativo
+claro	Ajustes	Acento del foco, conservado	acento	#E2E5EC	#65B9F2	1.7	#E2E5EC	#65B9F2	1.7	informativo
+claro	Menús	Relleno de tarjeta sobre hoja	decorativo	#FBFCFE	#E2E5EC	1.23	#FBFCFE	#E2E5EC	1.23	informativo
+claro	Biblioteca	Borde en reposo	control	#E2E5EC	#E2E5EC	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Biblioteca	Entrada y cursor	texto	#E2E5EC	#000000	16.65	#E2E5EC	#000000	16.65	cumple
+claro	Biblioteca	Texto de ejemplo	texto	#E2E5EC	#555B66	5.42	#E2E5EC	#555B66	5.42	cumple
+claro	Ajustes	Borde enfocado	acento	#D1D6E0	#65B9F2	1.47	#D1D6E0	#65B9F2	1.47	informativo
+claro	Biblioteca	Borde enfocado	control	#E2E5EC	#000000	16.65	#E2E5EC	#000000	16.65	cumple
+claro	Editor del reproductor	Cabecera	texto	#FBFCFE	#FFFFFF	1.03	#FBFCFE	#000000	20.46	cumple
+claro	Editor del reproductor	Subtítulo	texto	#FBFCFE	#FDFEFF	1.02	#FBFCFE	#424957	8.81	cumple
+claro	Editor del reproductor	Descripción	texto	#E2E5EC	#F5F6F8	1.17	#E2E5EC	#424957	7.17	cumple
+claro	Editor del reproductor	Iconos de control en la vista previa	control	#E2E5EC	#FFFFFF	1.26	#E2E5EC	#000000	16.65	cumple
+claro	Editor del reproductor	Barra inactiva en la vista previa	control	#E2E5EC	#E9EBF1	1.06	#E2E5EC	#65656A	4.6	cumple
+claro	Editor del reproductor	Barra inactiva en la opción seleccionada	control	#E4E7EE	#EAEDF2	1.05	#C7CAD0	#65656A	3.53	cumple
+claro	Editor del reproductor	Descripción seleccionada	texto	#E4E7EE	#F6F7F9	1.15	#C7CAD0	#424957	5.51	cumple
+claro	Editor del reproductor	Marca de selección	texto	#E4E7EE	#F0F2F6	1.1	#C7CAD0	#000000	12.79	cumple
+claro	Editor del reproductor	Botón Listo	texto	#FCFCFE	#FFFFFF	1.02	#D1D6E0	#000000	14.41	cumple
+claro	Editor del reproductor	Ejemplo de etiqueta	texto	#E4E7ED	#F4F5F8	1.14	#D1D6E0	#424957	6.2	cumple
+claro	Editor del reproductor	Etiqueta escrita	texto	#E4E7ED	#FFFFFF	1.24	#D1D6E0	#000000	14.41	cumple
+claro	Buscador de colecciones, fondo blanco	Texto de ejemplo	texto	#F2F2F7	#353536	10.98	#E2E5EC	#323234	10.15	cumple
+claro	Buscador de colecciones, fondo blanco	Entrada y cursor	texto	#F2F2F7	#000000	18.82	#E2E5EC	#000000	16.65	cumple
+claro	Buscador de colecciones, fondo blanco	Borde enfocado	control	#F2F2F7	#8C8C8F	3.0	#E2E5EC	#323234	10.15	cumple
+claro	Buscador de colecciones, fondo blanco	Borde sin foco y de cierre	control	#F2F2F7	#F2F2F7	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Buscador de colecciones, fondo blanco	Icono de cierre	control	#F2F2F7	#000000	18.82	#E2E5EC	#000000	16.65	cumple
+claro	Buscador de colecciones, fondo negro	Texto de ejemplo	texto	#F2F2F7	#353536	10.98	#E2E5EC	#323234	10.15	cumple
+claro	Buscador de colecciones, fondo negro	Entrada y cursor	texto	#F2F2F7	#000000	18.82	#E2E5EC	#000000	16.65	cumple
+claro	Buscador de colecciones, fondo negro	Borde enfocado	control	#F2F2F7	#8C8C8F	3.0	#E2E5EC	#323234	10.15	cumple
+claro	Buscador de colecciones, fondo negro	Borde sin foco y de cierre	control	#F2F2F7	#F2F2F7	1.0	#E2E5EC	#707786	3.56	cumple
+claro	Buscador de colecciones, fondo negro	Icono de cierre	control	#F2F2F7	#000000	18.82	#E2E5EC	#000000	16.65	cumple
+oscuro	Canción	Opción habilitada	texto	#1C1C1E	#FFFFFF	17.01	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Canción	Etiqueta deshabilitada	deshabilitado	#1C1C1E	#8E8E93	5.22	#1C1C1E	#8E8E93	5.22	informativo
+oscuro	Canción	Separador	decorativo	#1C1C1E	#333335	1.35	#1C1C1E	#48484E	1.87	informativo
+oscuro	Álbum y playlist	Opción habilitada	texto	#1C1C1E	#FFFFFF	17.01	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Álbum y playlist	Etiqueta deshabilitada	deshabilitado	#1C1C1E	#8E8E93	5.22	#1C1C1E	#8E8E93	5.22	informativo
+oscuro	Álbum y playlist	Separador	decorativo	#1C1C1E	#333335	1.35	#1C1C1E	#48484E	1.87	informativo
+oscuro	Artista	Opción habilitada	texto	#1C1C1E	#FFFFFF	17.01	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Artista	Etiqueta deshabilitada	deshabilitado	#1C1C1E	#8E8E93	5.22	#1C1C1E	#8E8E93	5.22	informativo
+oscuro	Artista	Separador	decorativo	#1C1C1E	#333335	1.35	#1C1C1E	#48484E	1.87	informativo
+oscuro	Selección múltiple	Opción habilitada	texto	#1C1C1E	#FFFFFF	17.01	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Selección múltiple	Etiqueta deshabilitada	deshabilitado	#1C1C1E	#8E8E93	5.22	#1C1C1E	#8E8E93	5.22	informativo
+oscuro	Selección múltiple	Separador	decorativo	#1C1C1E	#333335	1.35	#1C1C1E	#48484E	1.87	informativo
+oscuro	Canción	Acción rápida contra su tarjeta	control	#1C1C1E	#1C1C1E	1.0	#1C1C1E	#888E9B	5.18	cumple
+oscuro	Canción	Acción rápida contra la hoja	control	#0B0B0C	#1C1C1E	1.16	#0B0B0C	#888E9B	5.99	cumple
+oscuro	Álbum y playlist	Acción rápida contra su tarjeta	control	#1C1C1E	#1C1C1E	1.0	#1C1C1E	#888E9B	5.18	cumple
+oscuro	Álbum y playlist	Acción rápida contra la hoja	control	#0B0B0C	#1C1C1E	1.16	#0B0B0C	#888E9B	5.99	cumple
+oscuro	Canción	Botón deshabilitado, icono al 35 %	deshabilitado	#1C1C1E	#6B6B6D	3.2	#1C1C1E	#6B6B6D	3.2	informativo
+oscuro	Añadir a lista	Nombre de lista	texto	#0B0B0C	#FFFFFF	19.67	#0B0B0C	#FFFFFF	19.67	cumple
+oscuro	Añadir a lista	Cantidad y mensaje sin resultados	texto	#0B0B0C	#919191	6.24	#0B0B0C	#BABCC5	10.39	cumple
+oscuro	Añadir música	Canción	texto	#0B0B0C	#FFFFFF	19.67	#0B0B0C	#FFFFFF	19.67	cumple
+oscuro	Añadir música	Casilla vacía	control	#0B0B0C	#3C3C3D	1.79	#0B0B0C	#888E9B	5.99	cumple
+oscuro	Añadir música	Casilla marcada	control	#FFFFFF	#000000	21.0	#FFFFFF	#000000	21.0	cumple
+oscuro	Editar canción	Título y opción de vídeo	texto	#161619	#FFFFFF	18.06	#161619	#FFFFFF	18.06	cumple
+oscuro	Editar canción	Subtítulo de vídeo	texto	#161619	#969697	6.11	#161619	#BABCC5	9.53	cumple
+oscuro	Editar canción	Borde del archivo de letra	control	#0B0B0C	#606061	3.13	#0B0B0C	#888E9B	5.99	cumple
+oscuro	Información	Nombre del proveedor	texto	#161619	#FFFFFF	18.06	#161619	#FFFFFF	18.06	cumple
+oscuro	Información	Selector de proveedor sin seleccionar	control	#161619	#505053	2.25	#161619	#888E9B	5.49	cumple
+oscuro	Letras	Idioma y etiquetas auxiliares	texto	#0B0B0C	#9A9A9A	6.99	#0B0B0C	#BABCC5	10.39	cumple
+oscuro	Letras	Buscar idioma, texto de ejemplo	texto	#161619	#8A8A8A	5.23	#161619	#BABCC5	9.53	cumple
+oscuro	Letras	Buscar idioma, borde	control	#161619	#161619	1.0	#161619	#888E9B	5.49	cumple
+oscuro	Letras	Desfase, tramo inactivo	control	#0B0B0C	#373738	1.65	#0B0B0C	#888E9B	5.99	cumple
+oscuro	Compartir	Recuento de líneas	texto	#161619	#FFFFFF	18.06	#161619	#FFFFFF	18.06	cumple
+oscuro	Compartir	Límite de líneas	texto	#161619	#9A9AA0	6.45	#161619	#BABCC5	9.53	cumple
+oscuro	Resumen de escucha	Título de acción	texto	#161619	#FFFFFF	18.06	#161619	#FFFFFF	18.06	cumple
+oscuro	Actualizaciones	Versión disponible	texto	#161619	#FFFFFF	18.06	#161619	#FFFFFF	18.06	cumple
+oscuro	Actualizaciones	Descripción	texto	#161619	#9A9A9A	6.42	#161619	#BABCC5	9.53	cumple
+oscuro	Spotify	Cerrar sesión	texto	#1C1C1E	#FFFFFF	17.01	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Emparejamiento	Dirección escrita	texto	#2A2A2E	#FFFFFF	14.29	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Emparejamiento	Borde de entrada	control	#2A2A2E	#2A2A2E	1.0	#1C1C1E	#888E9B	5.18	cumple
+oscuro	Ajustes	Borde en reposo	control	#1C1C1E	#1C1C1E	1.0	#1C1C1E	#888E9B	5.18	cumple
+oscuro	Ajustes	Entrada y cursor	texto	#1C1C1E	#FFFFFF	17.01	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Ajustes	Texto de ejemplo	texto	#1C1C1E	#8E8E93	5.22	#1C1C1E	#8E8E93	5.22	cumple
+oscuro	Reproducción, gestos y comportamiento	Borde en reposo	control	#1C1C1E	#1C1C1E	1.0	#1C1C1E	#888E9B	5.18	cumple
+oscuro	Reproducción, gestos y comportamiento	Entrada y cursor	texto	#1C1C1E	#FFFFFF	17.01	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Reproducción, gestos y comportamiento	Texto de ejemplo	texto	#1C1C1E	#8E8E8F	5.2	#1C1C1E	#BABCC5	8.98	cumple
+oscuro	Idioma, descargas y listas	Borde en reposo	control	#161619	#161619	1.0	#161619	#888E9B	5.49	cumple
+oscuro	Idioma, descargas y listas	Entrada y cursor	texto	#161619	#FFFFFF	18.06	#161619	#FFFFFF	18.06	cumple
+oscuro	Idioma, descargas y listas	Texto de ejemplo	texto	#161619	#8E8E93	5.54	#161619	#8E8E93	5.54	cumple
+oscuro	Módulos	Borde en reposo	control	#1C1C1E	#1C1C1E	1.0	#1C1C1E	#888E9B	5.18	cumple
+oscuro	Módulos	Entrada y cursor	texto	#1C1C1E	#FFFFFF	17.01	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Módulos	Texto de ejemplo	texto	#1C1C1E	#8E8E93	5.22	#1C1C1E	#8E8E93	5.22	cumple
+oscuro	Tienda de módulos	Borde en reposo	control	#1C1C1E	#1C1C1E	1.0	#1C1C1E	#888E9B	5.18	cumple
+oscuro	Tienda de módulos	Entrada y cursor	texto	#1C1C1E	#FFFFFF	17.01	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Tienda de módulos	Texto de ejemplo	texto	#1C1C1E	#8E8E93	5.22	#1C1C1E	#BABCC5	8.98	cumple
+oscuro	Auto EQ	Borde en reposo	control	#0D0D0F	#2D2D2F	1.41	#0D0D0F	#888E9B	5.91	cumple
+oscuro	Auto EQ	Entrada y cursor	texto	#0D0D0F	#FFFFFF	19.42	#0D0D0F	#FFFFFF	19.42	cumple
+oscuro	Auto EQ	Texto de ejemplo	texto	#0D0D0F	#8E8E93	5.95	#0D0D0F	#8E8E93	5.95	cumple
+oscuro	Discord	Borde en reposo	control	#0D0D0F	#0D0D0F	1.0	#0D0D0F	#888E9B	5.91	cumple
+oscuro	Discord	Entrada y cursor	texto	#0D0D0F	#FFFFFF	19.42	#0D0D0F	#FFFFFF	19.42	cumple
+oscuro	Discord	Texto de ejemplo	texto	#0D0D0F	#8E8E93	5.95	#0D0D0F	#8E8E93	5.95	cumple
+oscuro	Ajustes	Campo enfocado, texto de ejemplo	texto	#0D0D0F	#8E8E93	5.95	#0D0D0F	#8E8E93	5.95	cumple
+oscuro	Ajustes	Campo enfocado, texto escrito	texto	#0D0D0F	#FFFFFF	19.42	#0D0D0F	#FFFFFF	19.42	cumple
+oscuro	Ajustes	Icono para borrar	control	#0D0D0F	#B7B7B7	9.68	#0D0D0F	#B7B7B7	9.68	cumple
+oscuro	Ajustes	Búsqueda sin resultados	texto	#000000	#999999	7.37	#000000	#999999	7.37	cumple
+oscuro	Ajustes	Categoría del resultado	texto	#1C1C1E	#8E8E93	5.22	#1C1C1E	#8E8E93	5.22	cumple
+oscuro	Tienda de módulos	Título de bienvenida sobre fondo sólido	texto	#1E1E1E	#FFFFFF	16.67	#1E1E1E	#FFFFFF	16.67	cumple
+oscuro	Tienda de módulos	Botón completado	texto	#3A3A3A	#8E8E93	3.49	#38383F	#BABCC5	6.14	cumple
+oscuro	Módulos, restauración y cuentas	Mensaje de error	texto	#0B0B0C	#FF8A80	8.62	#0B0B0C	#FF8A80	8.62	cumple
+oscuro	Almacenamiento	Tramo inactivo del selector	control	#1C1C1E	#2C2C2E	1.22	#1C1C1E	#888E9B	5.18	cumple
+oscuro	Almacenamiento	Fondo de barra de uso	decorativo	#1C1C1E	#2C2C2E	1.22	#1C1C1E	#48484E	1.87	informativo
+oscuro	Ajustes	Acento del foco, conservado	acento	#1C1C1E	#65B9F2	7.92	#1C1C1E	#65B9F2	7.92	informativo
+oscuro	Menús	Relleno de tarjeta sobre hoja	decorativo	#0B0B0C	#1C1C1E	1.16	#0B0B0C	#1C1C1E	1.16	informativo
+oscuro	Biblioteca	Borde en reposo	control	#1C1C1E	#1C1C1E	1.0	#1C1C1E	#888E9B	5.18	cumple
+oscuro	Biblioteca	Entrada y cursor	texto	#1C1C1E	#FFFFFF	17.01	#1C1C1E	#FFFFFF	17.01	cumple
+oscuro	Biblioteca	Texto de ejemplo	texto	#1C1C1E	#8E8E93	5.22	#1C1C1E	#8E8E93	5.22	cumple
+oscuro	Ajustes	Borde enfocado	control	#0D0D0F	#0D0D0F	1.0	#0D0D0F	#888E9B	5.91	cumple
+oscuro	Biblioteca	Borde enfocado	control	#1C1C1E	#1C1C1E	1.0	#1C1C1E	#888E9B	5.18	cumple
+oscuro	Editor del reproductor	Cabecera	texto	#0B0B0C	#FFFFFF	19.67	#0B0B0C	#FFFFFF	19.67	cumple
+oscuro	Editor del reproductor	Subtítulo	texto	#0B0B0C	#919191	6.24	#0B0B0C	#BABCC5	10.39	cumple
+oscuro	Editor del reproductor	Descripción	texto	#161619	#AEAEAF	8.15	#161619	#BABCC5	9.53	cumple
+oscuro	Editor del reproductor	Iconos de control en la vista previa	control	#161619	#FFFFFF	18.06	#161619	#FFFFFF	18.06	cumple
+oscuro	Editor del reproductor	Barra inactiva en la vista previa	control	#161619	#4E4E50	2.18	#161619	#8E8E93	5.54	cumple
+oscuro	Editor del reproductor	Barra inactiva en la opción seleccionada	control	#27272A	#5B5B5D	2.2	#27272A	#8E8E93	4.57	cumple
+oscuro	Editor del reproductor	Descripción seleccionada	texto	#27272A	#B4B4B5	7.19	#27272A	#BABCC5	7.86	cumple
+oscuro	Editor del reproductor	Marca de selección	texto	#27272A	#88888A	4.21	#27272A	#FFFFFF	14.89	cumple
+oscuro	Editor del reproductor	Botón Listo	texto	#2F2F30	#FFFFFF	13.37	#38383F	#FFFFFF	11.63	cumple
+oscuro	Editor del reproductor	Ejemplo de etiqueta	texto	#28282B	#A9A9AA	6.26	#38383F	#BABCC5	6.14	cumple
+oscuro	Editor del reproductor	Etiqueta escrita	texto	#28282B	#FFFFFF	14.7	#38383F	#FFFFFF	11.63	cumple
+oscuro	Buscador de colecciones, fondo blanco	Texto de ejemplo	texto	#65686C	#DDDEDF	4.16	#65686C	#ECEDED	4.77	cumple
+oscuro	Buscador de colecciones, fondo blanco	Entrada y cursor	texto	#65686C	#FFFFFF	5.6	#65686C	#FFFFFF	5.6	cumple
+oscuro	Buscador de colecciones, fondo blanco	Borde enfocado	control	#65686C	#A6A7AA	2.33	#65686C	#DDDEDF	4.16	cumple
+oscuro	Buscador de colecciones, fondo blanco	Borde sin foco y de cierre	control	#65686C	#65686C	1.0	#65686C	#C7C9CA	3.37	cumple
+oscuro	Buscador de colecciones, fondo blanco	Icono de cierre	control	#65686C	#FFFFFF	5.6	#65686C	#FFFFFF	5.6	cumple
+oscuro	Buscador de colecciones, fondo negro	Texto de ejemplo	texto	#2D3034	#D1D2D2	8.75	#2D3034	#E5E6E6	10.6	cumple
+oscuro	Buscador de colecciones, fondo negro	Entrada y cursor	texto	#2D3034	#FFFFFF	13.26	#2D3034	#FFFFFF	13.26	cumple
+oscuro	Buscador de colecciones, fondo negro	Borde enfocado	control	#2D3034	#858789	3.68	#2D3034	#D1D2D2	8.75	cumple
+oscuro	Buscador de colecciones, fondo negro	Borde sin foco y de cierre	control	#2D3034	#2D3034	1.0	#2D3034	#B3B4B6	6.39	cumple
+oscuro	Buscador de colecciones, fondo negro	Icono de cierre	control	#2D3034	#FFFFFF	13.26	#2D3034	#FFFFFF	13.26	cumple

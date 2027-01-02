@@ -1,0 +1,105 @@
+ruta	identificador	título anterior	título actual	categoría anterior	categoría actual
+customisation_settings	Font	Fuente	Fuente	Personalización	Personalización
+customisation_settings	Customisation	Personalización	Personalización	Personalización	Personalización
+customisation_settings	Dark theme	Dark theme	Tema oscuro	Personalización	Personalización
+customisation_settings	Full-screen collection covers	Portadas de colecciones a pantalla completa	Portadas de colecciones a pantalla completa	Personalización	Personalización
+customisation_settings	Cover rounding	Bordes de\nportada	Bordes de\nportada	Personalización	Personalización
+customisation_settings	Player styles	Estilos de reproductor	Estilos de reproductor	Personalización	Personalización
+customisation_settings	Home styles	Estilos de Inicio	Estilos de Inicio	Personalización	Personalización
+customisation_settings	Blur	Desenfoque	Desenfoque	Personalización	Personalización
+customisation_settings	Progressive blur	Desenfoque progresivo	Desenfoque progresivo	Personalización	Personalización
+customisation_settings	Element blur	Desenfoque de elementos	Desenfoque de elementos	Personalización	Personalización
+customisation_settings	Animation	Animaciones	Animaciones	Personalización	Personalización
+customisation_settings	Animation speed	Velocidad de animación	Velocidad de animación	Personalización	Personalización
+customisation_settings	Lyrics animation	Animación de letras	Animación de letras	Personalización	Personalización
+customisation_settings	Top Bar on player	Barra superior en el reproductor	Barra superior en el reproductor	Personalización	Personalización
+customisation_settings	Gesture	Gesto	Gesto	Personalización	Personalización
+customisation_settings	Swipe right	Deslizar a la derecha	Deslizar a la derecha	Personalización	Personalización
+customisation_settings	Swipe left	Deslizar a la izquierda	Deslizar a la izquierda	Personalización	Personalización
+customisation_settings	Swipe down anywhere to close	Deslizar hacia abajo en cualquier lugar para cerrar	Deslizar hacia abajo en cualquier lugar para cerrar	Personalización	Personalización
+customisation_settings	Open with your finger	Abrir con tu dedo	Abrir con tu dedo	Personalización	Personalización
+general_settings	App behaviour	Comportamiento de la app	Comportamiento de la app	Comportamiento de la app	Comportamiento de la app
+general_settings	App language	Idioma de la aplicación	Idioma de la aplicación	Comportamiento de la app	Comportamiento de la app
+general_settings	Disable App Updates notice	Desactivar avisos de actualización	Desactivar avisos de actualización	Comportamiento de la app	Comportamiento de la app
+general_settings	Disable description on settings	Desactivar descripciones en ajustes	Desactivar descripciones en ajustes	Comportamiento de la app	Comportamiento de la app
+general_settings	Offline mode	Modo sin conexión	Modo sin conexión	Comportamiento de la app	Comportamiento de la app
+general_settings	Data saver	Ahorro de datos	Ahorro de datos	Comportamiento de la app	Comportamiento de la app
+proxy_settings	Proxy	Proxy	Proxy	Comportamiento de la app	Comportamiento de la app
+general_settings	Albums from liked songs	Álbumes desde canciones que te gustan	Álbumes desde canciones que te gustan	Comportamiento de la app	Comportamiento de la app
+general_settings	Local song auto metadata	Metadatos automáticos para canciones locales	Metadatos automáticos para canciones locales	Comportamiento de la app	Comportamiento de la app
+general_settings	Pause search history	Pausar historial de búsquedas	Pausar historial de búsquedas	Comportamiento de la app	Comportamiento de la app
+general_settings	Count plays on YouTube views	Contar reproducciones en YouTube	Contar reproducciones en YouTube	Comportamiento de la app	Comportamiento de la app
+general_settings	Override lyrics sorting	Sobrescribir orden de letras	Sobrescribir orden de letras	Comportamiento de la app	Comportamiento de la app
+playback_settings	Playback	Reproducción	Reproducción	Reproducción	Reproducción
+playback_settings	Keep playing even when closed	Seguir reproduciendo al cerrar	Seguir reproduciendo al cerrar	Reproducción	Reproducción
+playback_settings	Play alongside other apps	Reproducir junto a otras aplicaciones	Reproducir junto a otras aplicaciones	Reproducción	Reproducción
+playback_settings	Resume on Bluetooth connection	Reanudar al conectar Bluetooth	Reanudar al conectar Bluetooth	Reproducción	Reproducción
+playback_settings	Pause when muted	Pausar la música cuando se silencia el medio	Pausar la música cuando se silencia el medio	Reproducción	Reproducción
+playback_settings	Save Player's last state	Guardar el último estado del reproductor	Guardar el último estado del reproductor	Reproducción	Reproducción
+playback_settings	Keep shuffle on	Mantener el modo aleatorio	Mantener el modo aleatorio	Reproducción	Reproducción
+playback_settings	Skip Silence	Omitir silencios	Omitir silencios	Reproducción	Reproducción
+playback_settings	Don't skip on failure	No saltar si falla la reproducción	No saltar si falla la reproducción	Reproducción	Reproducción
+playback_settings	Skip timeout failure	Tiempo de espera de salto	Tiempo de espera de salto	Reproducción	Reproducción
+now_playing_settings	Now playing	En reproducción	En reproducción	En reproducción	En reproducción
+now_playing_settings	Audio format badge	Insignia de formato de audio	Insignia de formato de audio	En reproducción	En reproducción
+now_playing_settings	Show sample rate	Mostrar frecuencia de muestreo	Mostrar frecuencia de muestreo	En reproducción	En reproducción
+now_playing_settings	Translations from YouTube	Traducciones desde YouTube	Traducciones desde YouTube	En reproducción	En reproducción
+now_playing_settings	Sync lyrics to music videos	Sincronizar letras con videos musicales	Sincronizar letras con videos musicales	En reproducción	En reproducción
+now_playing_settings	Romanisation as the main line	Romanización como línea principal	Romanización como línea principal	En reproducción	En reproducción
+now_playing_settings	High quality bloom	Resplandor de alta calidad	Resplandor de alta calidad	En reproducción	En reproducción
+now_playing_settings	Tinted lyrics	Letras tintadas	Letras tintadas	En reproducción	En reproducción
+now_playing_settings	Floating lyrics overlay bubble	Letras flotantes	Letras flotantes	En reproducción	En reproducción
+now_playing_settings	Lyrics in the notification	Letra en la notificación	Letra en la notificación	En reproducción	En reproducción
+now_playing_settings	Lyrics on the island	Letra en la isla	Letra en la isla	En reproducción	En reproducción
+now_playing_settings	Always enable Youtube background	Fondo de YouTube siempre activo	Fondo de YouTube siempre activo	En reproducción	En reproducción
+now_playing_settings	Video quality	Calidad de video	Calidad de video	En reproducción	En reproducción
+now_playing_settings	Disable auto-playing YouTube video	Desactivar reproducción automática de videos de YouTube	Desactivar reproducción automática de videos de YouTube	En reproducción	En reproducción
+now_playing_settings	Studio version for music videos	Versión de estudio en videos musicales	Versión de estudio en videos musicales	En reproducción	En reproducción
+now_playing_settings	Enable animated canvas	Activar Canvas animado	Activar Canvas animado	En reproducción	En reproducción
+now_playing_settings	Canvas order	Orden de Canvas	Orden de Canvas	En reproducción	En reproducción
+now_playing_settings	Canvas on Wi-Fi only	Canvas solo en Wi-Fi	Canvas solo en Wi-Fi	En reproducción	En reproducción
+now_playing_settings	Sharpest animated covers	Máxima nitidez de las portadas animadas	Máxima nitidez de las portadas animadas	En reproducción	En reproducción
+now_playing_settings	Keep animated covers	Conservar portadas animadas	Conservar portadas animadas	En reproducción	En reproducción
+audio_lab	Audio Lab	Audio Lab	Audio Lab	Audio Lab	Audio Lab
+crossmix_settings	Transition	Transition	Transición	Audio Lab	Audio Lab
+crossmix_settings	Blend skips	Blend skips	Mezclar al cambiar de canción	Audio Lab	Audio Lab
+equalizer	Equalizer	Equalizer	Ecualizador	Audio Lab	Audio Lab
+equalizer	AutoEQ	AutoEQ	AutoEQ	Audio Lab	Audio Lab
+audio_quality	Audio Quality	Audio Quality	Calidad de audio	Audio Lab	Audio Lab
+audio_pass	Audio Pass	Audio Pass	Audio Pass	Audio Lab	Audio Lab
+audio_pass	Prefer USB DAC	Preferir DAC USB	Preferir DAC USB	Audio Lab	Audio Lab
+audio_pass	USB DAC passthrough	Pasarela DAC USB (passthrough)	Pasarela DAC USB (passthrough)	Audio Lab	Audio Lab
+audio_pass	Hi-res output	Salida en alta resolución (Hi-Res)	Salida en alta resolución (Hi-Res)	Audio Lab	Audio Lab
+audio_pass	Hi-fi resampler	Resampleador Hi-Fi	Resampleador Hi-Fi	Audio Lab	Audio Lab
+audio_fx	Reverb	Reverb	Reverb	Audio Lab	Audio Lab
+audio_fx	Loudness	Loudness	Sonoridad (Loudness)	Audio Lab	Audio Lab
+audio_fx	Audio Normalization	Audio Normalization	Normalización del audio	Audio Lab	Audio Lab
+audio_fx	Spatial audio	Spatial audio	Audio espacial	Audio Lab	Audio Lab
+audio_fx	Dolby Atmos	Dolby Atmos	Dolby Atmos	Audio Lab	Audio Lab
+audio_fx	Playback speed	Playback speed	Velocidad de reproducción	Audio Lab	Audio Lab
+audio_fx	Exponential volume	Exponential volume	Volumen exponencial	Audio Lab	Audio Lab
+modules	Modules	Módulos	Módulos	Módulos	Módulos
+module/applemusic	Apple Music	Apple Music	Apple Music	Módulos	Módulos
+module/monochrome	Monochrome	Monochrome	Monochrome	Módulos	Módulos
+audio_quality	Provider order	Provider order	Proveedor	Audio Lab	Audio Lab
+audio_quality	YouTube Music	YouTube Music	YouTube Music	Audio Lab	Audio Lab
+integrations_settings/discord	Discord	Discord	Discord	Integraciones	Integraciones
+integrations_settings/scrobble/LASTFM	Last.fm	Last.fm	Last.fm	Integraciones	Integraciones
+integrations_settings/scrobble/LIBREFM	Libre.fm	Libre.fm	Libre.fm	Integraciones	Integraciones
+integrations_settings/scrobble/LISTENBRAINZ	ListenBrainz	ListenBrainz	ListenBrainz	Integraciones	Integraciones
+integrations_settings/scrobble/LASTFM	Now Playing	Now Playing	En reproducción	Integraciones	Integraciones
+integrations_settings/scrobble/LASTFM	Send likes	Send likes	Enviar Me gusta	Integraciones	Integraciones
+youtube_sync	YouTube Music	YouTube Music	YouTube Music	Integraciones	Integraciones
+storage_settings	Storage	Almacenamiento	Almacenamiento	Almacenamiento	Almacenamiento
+storage_settings	Music cache limit	Music cache limit	Establecer límite de caché de música	Almacenamiento	Almacenamiento
+storage_settings	Manage downloads	Manage downloads	Gestionar descargas	Almacenamiento	Almacenamiento
+storage_settings	Remove all downloads	Remove all downloads	Eliminar todas las descargas	Almacenamiento	Almacenamiento
+device_integration	Device integration	Device integration	Integración de dispositivos	Import & sync	Importar y sincronizar
+experimental_settings	Import & sync	Import & sync	Importar y sincronizar	Experimental	Experimental
+experimental_settings	Big disc cover styles	Big disc cover styles	Estilos de portada con disco grande	Experimental	Experimental
+experimental_settings	Music haptics	Music haptics	Vibración con la música	Experimental	Experimental
+experimental_settings	Cipher	Cipher	Cifrado	Experimental	Experimental
+experimental_settings	Playback diagnostics	Playback diagnostics	Diagnóstico de reproducción	Experimental	Experimental
+experimental_settings	Repeat initial setup	Repeat initial setup	Repetir configuración inicial	Experimental	Experimental
+experimental_settings	Show where songs play from	Show where songs play from	Mostrar la fuente de reproducción	Experimental	Experimental
+experimental_settings	Force playback	Force playback	Forzar reproducción	Experimental	Experimental
