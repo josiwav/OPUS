@@ -1,0 +1,17 @@
+<resources>
+    <string name="mixit_song_number">Titel %d</string>
+    <string name="mixit_full">Alles</string>
+    <string name="mixit_no_voice">Ohne Gesang</string>
+    <string name="mixit_no_bass">Ohne Bass</string>
+    <string name="mixit_vocals">Gesang</string>
+    <string name="mixit_cut">STUMM</string>
+    <string name="mixit_free">FREI</string>
+    <string name="mixit_lock">FEST</string>
+    <string name="mixit_default_transition">Übergang aus den App-Einstellungen</string>
+    <string name="mixit_no_transition">Kein Übergang</string>
+    <string name="mixit_custom_fade">Eigene Überblendung</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d Beat</item>
+        <item quantity="other">%d Beats</item>
+    </plurals>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Cromatico</string>
+    <string name="studio_w02">Cartella testi</string>
+    <string name="studio_w03">Antracite</string>
+    <string name="studio_w04">Grigio</string>
+    <string name="studio_w05">Madreperla</string>
+    <string name="studio_w06">Argento classico</string>
+    <string name="studio_w07">Grafite classica</string>
+    <string name="studio_w08">Volume</string>
+    <string name="studio_w09">Giradischi</string>
+    <string name="studio_w10">Immersivo</string>
+    <string name="studio_w11a">Copertina chiara</string>
+    <string name="studio_w11b">Coda chiara</string>
+    <string name="studio_w11c">Coda scura</string>
+    <string name="studio_w11d">Copertina scura</string>
+    <string name="studio_w12">Custodia del disco</string>
+    <string name="studio_w13">Cromatico ampio</string>
+    <string name="studio_manual">Tieni premuta la schermata Home e scegli Widget → OPUS.</string>
+    <string name="studio_pin">Aggiungi %1$s alla schermata Home</string>
+    <string name="studio_download">Download</string>
+    <string name="studio_empty_queue">Coda vuota</string>
+    <string name="rc_new_paused">In pausa</string>
+    <string name="profile_period_total">Totale</string>
+    <string name="widget_np_next">Successivo</string>
+</resources>

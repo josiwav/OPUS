@@ -77,15 +77,15 @@
     <string name="remote_seconds">%1$d s</string>
 
     <string name="link_section_playback">Reproducción</string>
-    <string name="link_section_audio_lab">Laboratorio de audio</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_youtube">YouTube</string>
     <string name="link_section_player">Reproductor</string>
     <string name="link_setting_transition">Transiciones de canciones</string>
     <string name="link_transition_off">Desactivado</string>
-    <string name="link_transition_auto">Fundido cruzado automático</string>
-    <string name="link_transition_manual">Fundido cruzado</string>
+    <string name="link_transition_auto">Crossfade automático</string>
+    <string name="link_transition_manual">Crossfade</string>
     <string name="link_transition_crossmix">Crossmix</string>
-    <string name="link_setting_crossfade_length">Duración de fundido cruzado</string>
+    <string name="link_setting_crossfade_length">Duración del crossfade</string>
     <string name="link_setting_transport_fade">Fundido al cambiar de canción</string>
     <string name="link_setting_skip_silence">Omitir silencios</string>
     <string name="link_setting_normalize">Nivelar volumen de canciones</string>
@@ -93,7 +93,7 @@
     <string name="link_setting_eq">Ecualizador</string>
     <string name="link_setting_eq_preset">Curva de ecualizador</string>
     <string name="link_setting_loudness">Realce de sonoridad</string>
-    <string name="link_setting_reverb">Reverberación</string>
+    <string name="link_setting_reverb">Reverb</string>
     <string name="link_setting_spatial">Audio espacial</string>
     <string name="link_setting_speed">Velocidad</string>
     <string name="link_speed_times">%1$s×</string>

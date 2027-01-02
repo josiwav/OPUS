@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">곡 %d</string>
+    <string name="mixit_full">전체</string>
+    <string name="mixit_no_voice">보컬 제외</string>
+    <string name="mixit_no_bass">저음 제외</string>
+    <string name="mixit_vocals">보컬</string>
+    <string name="mixit_cut">음소거</string>
+    <string name="mixit_free">자유</string>
+    <string name="mixit_lock">고정</string>
+    <string name="mixit_default_transition">앱의 전환 설정</string>
+    <string name="mixit_no_transition">전환 없음</string>
+    <string name="mixit_custom_fade">사용자 지정 페이드</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d박</item>
+    </plurals>
+</resources>

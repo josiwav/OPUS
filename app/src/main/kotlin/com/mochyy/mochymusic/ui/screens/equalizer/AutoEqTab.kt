@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.equalizer
 
+import com.mochyy.mochymusic.ui.component.FieldOutline
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.material3.HorizontalDivider
@@ -419,7 +420,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             .heightIn(min = 37.dp)
             .clip(shape)
             .background(LabColors.Row)
-            .border(1.dp, if (focused) outline else SettingsAppearance.divider, shape)
+            .border(1.dp, if (focused) outline else FieldOutline, shape)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

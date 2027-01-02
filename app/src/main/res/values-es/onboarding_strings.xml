@@ -12,7 +12,7 @@
     <string name="onb_selected">Seleccionado</string>
 
     <!-- bienvenida -->
-    <string name="onb_welcome_title">¡Te damos la bienvenida a\nOpus!</string>
+    <string name="onb_welcome_title">¡Te damos la bienvenida a\nOPUS!</string>
     <string name="onb_welcome_subtitle">Una forma de escuchar y ser dueño de tu\nmúsica, totalmente diferente.</string>
 
     <!-- recortador de foto -->
@@ -142,8 +142,8 @@
     <!-- último paso -->
     <string name="onb_last_one">Último paso</string>
     <string name="onb_last_one_subtitle">Desactiva cualquier opción que no prefieras</string>
-    <string name="onb_auto_crossfade_title">Fundido cruzado automático</string>
-    <string name="onb_auto_crossfade_desc">Aplica mezcla analizando tono, tempo y momento ideal</string>
+    <string name="onb_auto_crossfade_title">Crossfade automático</string>
+    <string name="onb_auto_crossfade_desc">OPUS analiza la tonalidad y el tempo para elegir cuándo mezclar las canciones</string>
     <string name="onb_ai_filter_title">Filtro de artistas IA</string>
     <string name="onb_ai_filter_desc">Desactivar esto podría mostrarte sugerencias generadas por IA de baja calidad</string>
 </resources>

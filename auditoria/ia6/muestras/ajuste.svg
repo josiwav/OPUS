@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="576" viewBox="0 0 960 576">
+<title>Comparación de colores de OPUS</title>
+<rect x="0" y="0" width="960" height="576" rx="0" fill="white"/>
+<text x="30" y="42" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#202633">OPUS  /  Colores medidos</text>
+<text x="30" y="73" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">Muestras de la paleta y de la transición. No son capturas de la interfaz.</text>
+<text x="30" y="116" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202633">Texto sobre la portada al desplazarse</text>
+<text x="30" y="158" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">Fondo</text>
+<rect x="192" y="131" width="734" height="41" fill="#BBC1CC"/>
+<rect x="193" y="132" width="61" height="39" rx="0" fill="#6A6A6A"/>
+<rect x="254" y="132" width="61" height="39" rx="0" fill="#6C6C6C"/>
+<rect x="315" y="132" width="61" height="39" rx="0" fill="#6E6E6E"/>
+<rect x="376" y="132" width="61" height="39" rx="0" fill="#707070"/>
+<rect x="437" y="132" width="61" height="39" rx="0" fill="#727272"/>
+<rect x="498" y="132" width="61" height="39" rx="0" fill="#747474"/>
+<rect x="559" y="132" width="61" height="39" rx="0" fill="#767676"/>
+<rect x="620" y="132" width="61" height="39" rx="0" fill="#787878"/>
+<rect x="681" y="132" width="61" height="39" rx="0" fill="#7A7A7A"/>
+<rect x="742" y="132" width="61" height="39" rx="0" fill="#7C7C7C"/>
+<rect x="803" y="132" width="61" height="39" rx="0" fill="#7E7E7E"/>
+<rect x="864" y="132" width="61" height="39" rx="0" fill="#808080"/>
+<text x="30" y="204" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">Auditoría</text>
+<rect x="192" y="177" width="734" height="41" fill="#BBC1CC"/>
+<rect x="193" y="178" width="61" height="39" rx="0" fill="#FFFFFF"/>
+<rect x="254" y="178" width="61" height="39" rx="0" fill="#FFFFFF"/>
+<rect x="315" y="178" width="61" height="39" rx="0" fill="#FFFFFF"/>
+<rect x="376" y="178" width="61" height="39" rx="0" fill="#FEFEFE"/>
+<rect x="437" y="178" width="61" height="39" rx="0" fill="#FEFEFE"/>
+<rect x="498" y="178" width="61" height="39" rx="0" fill="#FDFDFD"/>
+<rect x="559" y="178" width="61" height="39" rx="0" fill="#020202"/>
+<rect x="620" y="178" width="61" height="39" rx="0" fill="#010101"/>
+<rect x="681" y="178" width="61" height="39" rx="0" fill="#000000"/>
+<rect x="742" y="178" width="61" height="39" rx="0" fill="#000000"/>
+<rect x="803" y="178" width="61" height="39" rx="0" fill="#000000"/>
+<rect x="864" y="178" width="61" height="39" rx="0" fill="#000000"/>
+<text x="30" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">Restaurado</text>
+<rect x="192" y="223" width="734" height="41" fill="#BBC1CC"/>
+<rect x="193" y="224" width="61" height="39" rx="0" fill="#FFFFFF"/>
+<rect x="254" y="224" width="61" height="39" rx="0" fill="#FAFAFA"/>
+<rect x="315" y="224" width="61" height="39" rx="0" fill="#E8E8E8"/>
+<rect x="376" y="224" width="61" height="39" rx="0" fill="#CBCBCB"/>
+<rect x="437" y="224" width="61" height="39" rx="0" fill="#A7A7A7"/>
+<rect x="498" y="224" width="61" height="39" rx="0" fill="#7F7F7F"/>
+<rect x="559" y="224" width="61" height="39" rx="0" fill="#565656"/>
+<rect x="620" y="224" width="61" height="39" rx="0" fill="#303030"/>
+<rect x="681" y="224" width="61" height="39" rx="0" fill="#111111"/>
+<rect x="742" y="224" width="61" height="39" rx="0" fill="#010101"/>
+<rect x="803" y="224" width="61" height="39" rx="0" fill="#000000"/>
+<rect x="864" y="224" width="61" height="39" rx="0" fill="#000000"/>
+<text x="30" y="308" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202633">Superficies en modo claro</text>
+<text x="283" y="350" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#202633">Antes</text>
+<text x="628" y="350" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#202633">Ahora</text>
+<text x="30" y="392" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">Tarjeta de ajustes</text>
+<rect x="283" y="366" width="174" height="38" rx="8" fill="#F2F2F7"/>
+<text x="475" y="391" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">#F2F2F7</text>
+<rect x="628" y="366" width="174" height="38" rx="8" fill="#E2E5EC"/>
+<text x="820" y="391" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">#E2E5EC</text>
+<text x="30" y="442" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">Tarjeta de opciones</text>
+<rect x="283" y="416" width="174" height="38" rx="8" fill="#F6F6F7"/>
+<text x="475" y="441" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">#F6F6F7</text>
+<rect x="628" y="416" width="174" height="38" rx="8" fill="#E2E5EC"/>
+<text x="820" y="441" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">#E2E5EC</text>
+<text x="30" y="492" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">Botón Volver sin cristal</text>
+<rect x="283" y="466" width="174" height="38" rx="8" fill="#F2F2F7"/>
+<text x="475" y="491" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">#F2F2F7</text>
+<rect x="628" y="466" width="174" height="38" rx="8" fill="#D1D6E0"/>
+<text x="820" y="491" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">#D1D6E0</text>
+<text x="30" y="542" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">Acento de reproducción</text>
+<rect x="283" y="516" width="174" height="38" rx="8" fill="#3D7399"/>
+<text x="475" y="541" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">#3D7399</text>
+<rect x="628" y="516" width="174" height="38" rx="8" fill="#65B9F2"/>
+<text x="820" y="541" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#202633">#65B9F2</text>
+</svg>

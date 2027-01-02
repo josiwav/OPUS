@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">ৰঙীন</string>
+    <string name="studio_w02">গীতৰ কথাৰ ফ’ল্ডাৰ</string>
+    <string name="studio_w03">কয়লা</string>
+    <string name="studio_w04">ধূসৰ</string>
+    <string name="studio_w05">মুকুতা</string>
+    <string name="studio_w06">ধ্ৰুপদী ৰূপালী</string>
+    <string name="studio_w07">ধ্ৰুপদী গ্ৰেফাইট</string>
+    <string name="studio_w08">শব্দৰ মাত্ৰা</string>
+    <string name="studio_w09">ৰেকৰ্ড প্লেয়াৰ</string>
+    <string name="studio_w10">নিমগ্ন</string>
+    <string name="studio_w11a">পাতল প্ৰচ্ছদ</string>
+    <string name="studio_w11b">পাতল শাৰী</string>
+    <string name="studio_w11c">গাঢ় শাৰী</string>
+    <string name="studio_w11d">গাঢ় প্ৰচ্ছদ</string>
+    <string name="studio_w12">ৰেকৰ্ডৰ আৱৰণ</string>
+    <string name="studio_w13">বহল ৰঙীন</string>
+    <string name="studio_manual">মুখ্য স্ক্ৰীণখন হেঁচি ধৰি ৰাখক আৰু ৱিজেট → OPUS বাছক।</string>
+    <string name="studio_pin">মুখ্য স্ক্ৰীণত %1$s যোগ কৰক</string>
+    <string name="studio_download">ডাউনলোড</string>
+    <string name="studio_empty_queue">শাৰী খালী</string>
+    <string name="rc_new_paused">বিৰতি দিয়া হৈছে</string>
+    <string name="filter_all">সকলো</string>
+    <string name="profile_period_total">মুঠ</string>
+</resources>

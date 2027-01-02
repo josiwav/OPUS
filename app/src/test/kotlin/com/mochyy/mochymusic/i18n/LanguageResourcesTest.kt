@@ -7,7 +7,7 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
-/** Check the selector and the Indonesian format strings against the actual resource tree. */
+/** Check the selector and localized format strings against the actual resource tree. */
 class LanguageResourcesTest {
     private val resDir = listOf(File("src/main/res"), File("app/src/main/res"))
         .first { it.isDirectory }
@@ -42,6 +42,76 @@ class LanguageResourcesTest {
             }.toSet() + "en"
         assertEquals("Duplicate language tags", tags.size, tags.toSet().size)
         assertEquals(locales, tags.toSet())
+    }
+
+    @Test fun sharedActionsWidgetsAndMixControlsAreAvailableInEverySelectableLanguage() {
+        val required = setOf(
+            "play", "pause", "next", "previous", "repeat", "shuffle", "lyrics", "queue", "album_art",
+            "home", "your_library", "opus_vintage_mode", "search", "settings", "songs", "artists", "playlists", "albums", "done", "cancel", "history",
+            "action_like", "action_remove_like", "play_next", "add_to_queue", "share", "add_to_playlist",
+            "settings_playback_category", "settings_customisation_category", "settings_audio_lab_category",
+            "integrations", "remove_download_playlist_confirm", "add_to_queue_desc", "play_next_desc",
+            "settings_now_playing", "settings_app_behaviour", "settings_clear_search", "signal_unknown",
+            "widget_np_next", "widget_np_previous", "filter_all", "profile_period_total", "n_song", "tv_song_count",
+        ) + listOf("widget_gallery", "mixit_controls").flatMap { file ->
+            children(File(resDir, "values/$file.xml")).map { it.getAttribute("name") }
+        }
+        val directories = resDir.listFiles().orEmpty().filter { it.isDirectory && it.name.startsWith("values-") }
+        val keys = directories.associate { it.name to values(it).keys }
+        for ((name, localized) in keys) {
+            if (localized.isEmpty() || name == "values-en-rCA") continue
+            val fallback = keys[name.substringBefore("-r")].orEmpty()
+            val missing = required - localized - fallback
+            assertTrue("$name missing $missing", missing.isEmpty())
+        }
+    }
+
+    @Test fun translationsPreserveContentsAndArguments() {
+        val defaults = values(File(resDir, "values"))
+        val token = Regex("""%%|%n|%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([a-zA-Z])""")
+        fun arguments(text: String): Set<Pair<Int, String>> {
+            var implicit = 0
+            return token.findAll(text).mapNotNull { m ->
+                val type = m.groupValues[2].lowercase()
+                if (type.isEmpty()) null else (m.groupValues[1].toIntOrNull() ?: ++implicit) to type
+            }.toSet()
+        }
+
+        fun variants(element: Element): Map<String, String> {
+            if (element.tagName == "string") return mapOf("" to element.textContent)
+            val items = element.getElementsByTagName("item")
+            return (0 until items.length).associate {
+                val item = items.item(it) as Element
+                item.getAttribute("quantity") to item.textContent
+            }
+        }
+
+        val problems = mutableListOf<String>()
+        resDir.listFiles().orEmpty().filter { it.isDirectory && it.name.startsWith("values-") }.forEach { dir ->
+            for ((key, localized) in values(dir)) {
+                val reference = defaults[key] ?: continue
+                val source = variants(reference)
+                val target = variants(localized)
+                val id = "$dir/$key"
+                if (source.containsKey("other") && "other" !in target) problems.add("$id missing other")
+                for ((quantity, value) in target) {
+                    val original = source[quantity] ?: source.getValue("other")
+                    if (original.isNotBlank() && value.isBlank()) problems.add("$id [$quantity] empty")
+                    if ((key.startsWith("onb_") || key.startsWith("tutorial_") ||
+                            key in setOf("pause", "next", "app_language", "widget_np_next", "search_in_playlist")) &&
+                        "\\n" !in original && "\\n" in value
+                    ) problems.add("$id unexpected extra line")
+                    // A fixed count may be implicit in the noun (e.g. the Arabic dual).
+                    // English also spells out "1 minute" where other locales use %d.
+                    val expected = arguments(original)
+                    val actual = arguments(value)
+                    val implicitNumber = quantity in setOf("zero", "one", "two") &&
+                        (expected + actual) == setOf(1 to "d")
+                    if (!implicitNumber && expected != actual) problems.add("$id [$quantity] $actual vs $expected")
+                }
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 
     @Test fun `Indonesian strings preserve the default format arguments`() {

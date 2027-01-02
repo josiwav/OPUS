@@ -458,7 +458,7 @@
     <string name="listen_together_users">%d مستخدم في الغرفة</string>
     <string name="listen_together_join_requests">طلبات الانضمام</string>
     <string name="listen_together_view_logs">عرض السجلات</string>
-    <string name="listen_together_view_logs_desc">تصحيح اتصال و\nرسائل</string>
+    <string name="listen_together_view_logs_desc">تشخيص مشكلات الاتصال والرسائل</string>
     <string name="listen_together_logs">سجلات الاتصال</string>
     <string name="listen_together_no_logs">لا توجد سجلات حتى الآن</string>
     <string name="listen_together_auto_approval">الموافقة التلقائية على طلبات الانضمام</string>
@@ -494,7 +494,7 @@
     <string name="join">انضم</string>
     <string name="approve">أوافق</string>
     <string name="reject">رفض</string>
-    <string name="clear">واضح</string>
+    <string name="clear">مسح</string>
     <string name="copy">نسخ</string>
     <string name="change">تغيير</string>
     <string name="copied_to_clipboard">نُسخ إلى الحافظة</string>

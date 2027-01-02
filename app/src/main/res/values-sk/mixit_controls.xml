@@ -1,0 +1,18 @@
+<resources>
+    <string name="mixit_song_number">Skladba %d</string>
+    <string name="mixit_full">Všetko</string>
+    <string name="mixit_no_voice">Bez spevu</string>
+    <string name="mixit_no_bass">Bez basov</string>
+    <string name="mixit_vocals">Spev</string>
+    <string name="mixit_cut">TICHO</string>
+    <string name="mixit_free">VOĽNE</string>
+    <string name="mixit_lock">PEVNE</string>
+    <string name="mixit_default_transition">Nastavenie prechodu v aplikácii</string>
+    <string name="mixit_no_transition">Bez prechodu</string>
+    <string name="mixit_custom_fade">Vlastné prelínanie</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d doba</item>
+        <item quantity="few">%d doby</item>
+        <item quantity="other">%d dôb</item>
+    </plurals>
+</resources>

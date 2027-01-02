@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Koloretsua</string>
+    <string name="studio_w02">Letren karpeta</string>
+    <string name="studio_w03">Ikatza</string>
+    <string name="studio_w04">Grisa</string>
+    <string name="studio_w05">Perla</string>
+    <string name="studio_w06">Zilar klasikoa</string>
+    <string name="studio_w07">Grafito klasikoa</string>
+    <string name="studio_w08">Bolumena</string>
+    <string name="studio_w09">Disko-jogailua</string>
+    <string name="studio_w10">Murgilgarria</string>
+    <string name="studio_w11a">Azal argia</string>
+    <string name="studio_w11b">Ilara argia</string>
+    <string name="studio_w11c">Ilara iluna</string>
+    <string name="studio_w11d">Azal iluna</string>
+    <string name="studio_w12">Disko-zorroa</string>
+    <string name="studio_w13">Koloretsu zabala</string>
+    <string name="studio_manual">Luze sakatu hasierako pantaila eta aukeratu Widgetak → OPUS.</string>
+    <string name="studio_pin">Gehitu %1$s hasierako pantailan</string>
+    <string name="studio_download">Deskarga</string>
+    <string name="studio_empty_queue">Ilara hutsik</string>
+    <string name="rc_new_paused">Pausatuta</string>
+    <string name="filter_all">Guztiak</string>
+    <string name="profile_period_total">Guztira</string>
+</resources>

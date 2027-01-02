@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.backup
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,7 +40,8 @@ import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import com.mochyy.mochymusic.viewmodels.CloudBackupViewModel
 import kotlinx.coroutines.launch
 
-private val ProblemColor = Color(0xFFFF8A80)
+private val ProblemColor: Color
+    @Composable get() = opusColor(Color(0xFFFF8A80), Color(0xFFAD1A19))
 
 @Composable
 internal fun WebDavSignInContent(

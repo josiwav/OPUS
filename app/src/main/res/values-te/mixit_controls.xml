@@ -1,0 +1,17 @@
+<resources>
+    <string name="mixit_song_number">పాట %d</string>
+    <string name="mixit_full">అన్నీ</string>
+    <string name="mixit_no_voice">గాత్రం లేకుండా</string>
+    <string name="mixit_no_bass">బాస్ లేకుండా</string>
+    <string name="mixit_vocals">గాత్రం</string>
+    <string name="mixit_cut">నిశ్శబ్దం</string>
+    <string name="mixit_free">స్వేచ్ఛ</string>
+    <string name="mixit_lock">స్థిరం</string>
+    <string name="mixit_default_transition">యాప్ మార్పు సెట్టింగ్</string>
+    <string name="mixit_no_transition">మార్పు లేదు</string>
+    <string name="mixit_custom_fade">అనుకూల ఫేడ్</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d బీట్</item>
+        <item quantity="other">%d బీట్లు</item>
+    </plurals>
+</resources>

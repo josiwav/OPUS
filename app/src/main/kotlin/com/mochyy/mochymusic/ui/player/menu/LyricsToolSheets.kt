@@ -8,6 +8,12 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.SheetControlFill
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
+import com.mochyy.mochymusic.ui.theme.artworkForeground
+import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -141,7 +147,7 @@ fun LyricsEditorSheet(onDismiss: () -> Unit) {
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .background(SheetControlFill)
                             .clickable {
                                 val id = mediaMetadata?.id
                                 if (id != null) {
@@ -162,7 +168,7 @@ fun LyricsEditorSheet(onDismiss: () -> Unit) {
             if (parsed.isEmpty()) {
                 Text(
                     text = stringResource(R.string.ps_lyrics_nothing_to_edit),
-                    color = Color(0xFF9A9A9A),
+                    color = FieldHint,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(vertical = 24.dp),
                 )
@@ -178,7 +184,7 @@ fun LyricsEditorSheet(onDismiss: () -> Unit) {
                         Column(modifier = Modifier.padding(bottom = 14.dp)) {
                             Text(
                                 text = formatTimestamp(entry.time),
-                                color = Color(0xFF8A8A8A),
+                                color = FieldHint,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -364,7 +370,7 @@ fun LyricsProviderSheet(onDismiss: () -> Unit) {
                     )
                     Text(
                         text = status,
-                        color = if (isActive) Color.White else Color(0xFF9A9A9A),
+                        color = if (isActive) FieldInk else FieldHint,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -531,7 +537,7 @@ fun LyricsTranslationSheet(onDismiss: () -> Unit) {
                 .padding(horizontal = 20.dp)
                 .padding(top = 16.dp, bottom = 24.dp)
         ) {
-            Text(text = stringResource(R.string.ps_lyrics_translation_title), color = Color(0xFF9A9A9A), fontSize = 12.sp)
+            Text(text = stringResource(R.string.ps_lyrics_translation_title), color = FieldHint, fontSize = 12.sp)
             Text(
                 text = stringResource(R.string.ps_lyrics_translate_from),
                 color = OpusForeground,
@@ -562,7 +568,7 @@ fun LyricsTranslationSheet(onDismiss: () -> Unit) {
             AnimatedVisibility(visible = youtubeLanguages.isNotEmpty(), enter = fadeIn() + expandVertically()) {
                 Text(
                     text = stringResource(R.string.ps_lyrics_green_tick_hint),
-                    color = Color(0xFF9A9A9A),
+                    color = FieldHint,
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
                     modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
@@ -570,7 +576,7 @@ fun LyricsTranslationSheet(onDismiss: () -> Unit) {
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            Text(text = stringResource(R.string.ps_lyrics_and), color = Color(0xFF9A9A9A), fontSize = 12.sp)
+            Text(text = stringResource(R.string.ps_lyrics_and), color = FieldHint, fontSize = 12.sp)
             Spacer(modifier = Modifier.height(8.dp))
 
             Row(
@@ -608,7 +614,7 @@ fun LyricsTranslationSheet(onDismiss: () -> Unit) {
                         if (target.isBlank() || isTranslating) {
                             MenuRowSurface
                         } else {
-                            Color.White.copy(alpha = 0.22f)
+                            SheetControlFill
                         }
                     )
                     .clickable(
@@ -646,7 +652,7 @@ fun LyricsTranslationSheet(onDismiss: () -> Unit) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.ps_lyrics_translate_failed, "${error.message}"),
-                    color = Color(0xFFFF8A8A),
+                    color = opusColor(Color(0xFFFF8A8A), Color(0xFFAD1A19)),
                     fontSize = 12.sp,
                 )
             }
@@ -713,7 +719,7 @@ private fun YouTubeTick() {
         Icon(
             painter = painterResource(R.drawable.podium_check),
             contentDescription = stringResource(R.string.ps_lyrics_captions_on_youtube),
-            tint = OpusForeground,
+            tint = artworkForeground(YouTubeTranslationGreen),
             modifier = Modifier.size(18.dp),
         )
     }
@@ -770,10 +776,11 @@ private fun LanguagePickerSheet(
                     .height(44.dp)
                     .clip(RoundedCornerShape(50))
                     .background(MenuRowSurface)
+                    .internalFieldEdge(RoundedCornerShape(50))
                     .padding(horizontal = 16.dp)
             ) {
                 if (query.isEmpty()) {
-                    Text(text = stringResource(R.string.ps_lyrics_search_language), color = Color(0xFF8A8A8A), fontSize = 13.sp)
+                    Text(text = stringResource(R.string.ps_lyrics_search_language), color = FieldHint, fontSize = 13.sp)
                 }
                 BasicTextField(
                     value = query,
@@ -797,7 +804,7 @@ private fun LanguagePickerSheet(
                             .padding(bottom = 8.dp)
                             .clip(RoundedCornerShape(50))
                             .background(
-                                if (isSelected) Color.White.copy(alpha = 0.20f) else MenuRowSurface
+                                if (isSelected) SheetControlFill else MenuRowSurface
                             )
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
@@ -843,7 +850,7 @@ internal fun PillButton(
             .fillMaxWidth()
             .height(46.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (highlighted) Color.White.copy(alpha = 0.20f) else MenuRowSurface)
+            .background(if (highlighted) SheetControlFill else MenuRowSurface)
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },

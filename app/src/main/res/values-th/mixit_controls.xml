@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">เพลงที่ %d</string>
+    <string name="mixit_full">ทั้งหมด</string>
+    <string name="mixit_no_voice">ตัดเสียงร้อง</string>
+    <string name="mixit_no_bass">ตัดเบส</string>
+    <string name="mixit_vocals">เสียงร้อง</string>
+    <string name="mixit_cut">ปิดเสียง</string>
+    <string name="mixit_free">อิสระ</string>
+    <string name="mixit_lock">ล็อก</string>
+    <string name="mixit_default_transition">การตั้งค่าการเปลี่ยนเพลงของแอป</string>
+    <string name="mixit_no_transition">ไม่ใช้เอฟเฟกต์เปลี่ยนเพลง</string>
+    <string name="mixit_custom_fade">เฟดแบบกำหนดเอง</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d จังหวะ</item>
+    </plurals>
+</resources>

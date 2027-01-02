@@ -5,6 +5,9 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.screens.search.SearchCardShape
 import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
@@ -21,6 +24,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.ime
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -125,8 +129,12 @@ internal fun LibraryRootScaffold(
             trailing = trailing,
             trailingWidth = trailingWidth,
         ) {
+            var searchFocused by remember { mutableStateOf(false) }
             SearchField(
-                fieldShape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape,
+                fieldShape = SearchCardShape,
+                onFocusChanged = { searchFocused = it },
+                modifier = if (searchFocused && !LocalOpusDarkTheme.current) Modifier
+                    else Modifier.internalFieldEdge(SearchCardShape),
                 value = query,
                 onValueChange = onQueryChange,
                 onSearch = {},

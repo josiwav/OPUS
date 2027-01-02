@@ -1,0 +1,19 @@
+<resources>
+    <string name="mixit_song_number">Трек %d</string>
+    <string name="mixit_full">Всё</string>
+    <string name="mixit_no_voice">Без голоса</string>
+    <string name="mixit_no_bass">Без баса</string>
+    <string name="mixit_vocals">Вокал</string>
+    <string name="mixit_cut">ТИШИНА</string>
+    <string name="mixit_free">СВОБ.</string>
+    <string name="mixit_lock">ФИКС.</string>
+    <string name="mixit_default_transition">Переход из настроек приложения</string>
+    <string name="mixit_no_transition">Без перехода</string>
+    <string name="mixit_custom_fade">Своё затухание</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d доля</item>
+        <item quantity="few">%d доли</item>
+        <item quantity="many">%d долей</item>
+        <item quantity="other">%d доли</item>
+    </plurals>
+</resources>

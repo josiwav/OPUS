@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">צבעוני</string>
+    <string name="studio_w02">תיקיית מילים</string>
+    <string name="studio_w03">פחם</string>
+    <string name="studio_w04">אפור</string>
+    <string name="studio_w05">פנינה</string>
+    <string name="studio_w06">כסף קלאסי</string>
+    <string name="studio_w07">גרפיט קלאסי</string>
+    <string name="studio_w08">עוצמת קול</string>
+    <string name="studio_w09">פטיפון</string>
+    <string name="studio_w10">סוחף</string>
+    <string name="studio_w11a">עטיפה בהירה</string>
+    <string name="studio_w11b">תור בהיר</string>
+    <string name="studio_w11c">תור כהה</string>
+    <string name="studio_w11d">עטיפה כהה</string>
+    <string name="studio_w12">עטיפת תקליט</string>
+    <string name="studio_w13">צבעוני רחב</string>
+    <string name="studio_manual">לחיצה ארוכה על מסך הבית ולאחר מכן בחירה בווידג׳טים ← OPUS.</string>
+    <string name="studio_pin">הוספת %1$s למסך הבית</string>
+    <string name="studio_download">הורדה</string>
+    <string name="studio_empty_queue">התור ריק</string>
+    <string name="rc_new_paused">מושהה</string>
+    <string name="profile_period_total">סך הכול</string>
+</resources>

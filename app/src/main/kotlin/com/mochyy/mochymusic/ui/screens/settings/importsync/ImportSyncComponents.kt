@@ -19,6 +19,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import com.mochyy.mochymusic.ui.component.settingsFieldColors
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -118,6 +119,7 @@ fun LinkInputDialog(
         )
         Spacer(Modifier.height(16.dp))
         OutlinedTextField(
+            colors = settingsFieldColors(),
             value = link,
             onValueChange = { link = it },
             singleLine = true,

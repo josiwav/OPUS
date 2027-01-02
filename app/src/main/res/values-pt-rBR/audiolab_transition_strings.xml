@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="xmix_title">Transição cruzada</string>
-    <string name="xmix_back">Laboratório de áudio</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_off">Desativada</string>
     <string name="xmix_off_desc">Sem transição</string>
     <string name="xmix_auto">Transição automática</string>

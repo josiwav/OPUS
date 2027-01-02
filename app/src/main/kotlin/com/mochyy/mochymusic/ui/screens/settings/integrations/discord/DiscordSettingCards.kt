@@ -2,9 +2,11 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.discord
 
+import com.mochyy.mochymusic.ui.component.OptionEdge
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import androidx.compose.animation.AnimatedVisibility
@@ -44,7 +46,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -100,7 +101,7 @@ internal object DiscordColors {
     val Field: Color
         @Composable get() = SettingsAppearance.field
     val FieldSelected: Color
-        @Composable get() = opusColor(Color(0xFF2B2B2B), MaterialTheme.colorScheme.primaryContainer)
+        @Composable get() = opusColor(Color(0xFF2B2B2B), LightControls.button)
     // The embedded Discord profile has its own layers inside the OPUS settings page.
     val Profile: Color
         @Composable get() = opusColor(Color(0xFF0D0D0D), OpusPanel)
@@ -237,6 +238,7 @@ internal fun DiscordTextField(
                         .height(FieldHeight)
                         .clip(RoundedCornerShape(8.dp))
                         .background(DiscordColors.Field)
+                        .internalFieldEdge(RoundedCornerShape(8.dp))
                         .padding(horizontal = 10.dp),
             ) {
                 if (value.isEmpty()) {
@@ -292,7 +294,8 @@ internal fun <T> DiscordDropdown(
                 .fillMaxWidth()
                 .bringIntoViewRequester(bringIntoView)
                 .clip(RoundedCornerShape(FieldHeight / 2))
-                .background(DiscordColors.Field),
+                .background(DiscordColors.Field)
+                .internalFieldEdge(RoundedCornerShape(FieldHeight / 2)),
     ) {
         DropdownRow(
             text = label(selected),
@@ -502,6 +505,7 @@ private fun CustomPictureRow(
                     .height(40.dp)
                     .clip(CircleShape)
                     .background(DiscordColors.Field)
+                    .internalFieldEdge(CircleShape)
                     .clickable(onClick = onPick),
         ) {
             Text(
@@ -571,6 +575,7 @@ internal fun <T> DiscordSegmented(
                 .height(36.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .background(DiscordColors.Field)
+                .internalFieldEdge(RoundedCornerShape(8.dp))
                 .padding(4.dp),
     ) {
         options.forEachIndexed { index, option ->
@@ -579,7 +584,7 @@ internal fun <T> DiscordSegmented(
                     Modifier
                         .width(1.dp)
                         .height(12.dp)
-                        .background(Color.White.copy(alpha = if (option == selected || options[index - 1] == selected) 0f else 0.25f)),
+                        .background(if (option == selected || options[index - 1] == selected) Color.Transparent else OptionEdge),
                 )
             }
             val isSelected = option == selected

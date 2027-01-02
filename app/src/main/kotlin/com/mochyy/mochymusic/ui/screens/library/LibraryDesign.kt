@@ -10,6 +10,9 @@
 
 package com.mochyy.mochymusic.ui.screens.library
 
+import com.mochyy.mochymusic.ui.theme.OpusCardRule
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.res.stringResource
@@ -84,9 +87,9 @@ import com.mochyy.mochymusic.ui.component.opusCardShadow
 import com.mochyy.mochymusic.ui.theme.opusColor
 
 internal val LibraryCardSurface: Color
-    @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+    @Composable get() = OpusCardSurface
 internal val LibraryCardBorder: Color
-    @Composable get() = MaterialTheme.colorScheme.outline
+    @Composable get() = OpusCardRule
 
 /** Title + subtitle block height, for the collapsing header on Library screens. */
 val LibraryTitleBlockHeight: Dp = SearchTitleBlockHeight + 16.dp
@@ -338,7 +341,7 @@ fun LibraryCategoryCard(
             .heightIn(min = if (featured) 194.dp else 136.dp)
             .opusCardShadow(shape)
             .clip(shape)
-            .background(if (featured) MaterialTheme.colorScheme.surface else LibraryCardSurface)
+            .background(if (featured) opusColor(MaterialTheme.colorScheme.surface, LightControls.inset) else LibraryCardSurface)
             .border(0.5.dp, LibraryCardBorder, shape)
             .clickable(onClick = onClick),
     ) {

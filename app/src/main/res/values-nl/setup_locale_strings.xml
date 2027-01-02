@@ -70,8 +70,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">van %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Importeer het %d-nummer</item>
-        <item quantity="other">Importeer %d-nummers</item>
+        <item quantity="one">%d nummer importeren</item>
+        <item quantity="other">%d nummers importeren</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s-instelling</string>
     <string name="onb_provider_setup_subtitle">U logt in op uw account. Wij zien uw wachtwoord nooit. Er wordt een webpagina geopend.</string>
@@ -84,7 +84,7 @@
     <string name="onb_signed_in_as">Aangemeld als %1$s</string>
     <string name="onb_choose_what_to_import">Kies wat u wilt importeren</string>
     <string name="onb_import_count">Importeer %1$d</string>
-    <string name="onb_reading_progress">%1$s (%2$d of %3$d)</string>
+    <string name="onb_reading_progress">%1$s (%2$d van %3$d)</string>
     <string name="onb_select_none">Selecteer niets</string>
     <string name="onb_select_all">Alles selecteren</string>
     <string name="onb_nothing_in_account">Nog niets in dit account.</string>
@@ -103,7 +103,7 @@
     <string name="onb_profile_title">Laten we uw profiel aanmaken!</string>
     <string name="onb_never_store">OPUS zal uw gegevens nooit online opslaan!</string>
     <string name="onb_username_prompt">wat is uw gebruikersnaam?</string>
-    <string name="onb_username_hint">-gebruikersnaam</string>
+    <string name="onb_username_hint">gebruikersnaam</string>
     <string name="onb_set_photo">Stel hier een profielfoto in!</string>
     <string name="onb_profile_picture">Profielfoto</string>
     <string name="onb_add_profile_picture">Voeg een profielfoto toe</string>
@@ -126,8 +126,8 @@
     <string name="onb_last_one_subtitle">Schakel alles uit wat u niet bevalt</string>
     <string name="onb_auto_crossfade_title">Automatische crossfade</string>
     <string name="onb_auto_crossfade_desc">Crossfadet automatisch en analyseert de toonhoogte, het tempo en meer om het perfecte moment te kiezen</string>
-    <string name="onb_ai_filter_title">AI Artiestenfilter</string>
-    <string name="onb_ai_filter_desc">Als u dit uitschakelt, krijgt u mogelijk AI-slop-aanbevelingen</string>
+    <string name="onb_ai_filter_title">Filter voor AI-artiesten</string>
+    <string name="onb_ai_filter_desc">Als je dit uitschakelt, kun je ook met AI gemaakte muziek aanbevolen krijgen.</string>
     <string name="onb_continue_button">Ga verder</string>
     <string name="onb_before_title">Daarvoor…</string>
     <string name="onb_new_title">Ik ben nieuw bij OPUS</string>
@@ -145,13 +145,13 @@
     <string name="onb_import_music_subtitle">van andere platforms</string>
     <string name="onb_import_csv_title">Importeren uit .csv</string>
     <string name="onb_import_csv_desc">Een afspeellijstbestand van TuneMyMusic, Exportify of OPUS</string>
-    <string name="tutorial_title">-zelfstudie</string>
+    <string name="tutorial_title">zelfstudie</string>
     <string name="tutorial_subtitle">De basisprincipes van het gebruik van OPUS</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
-    <string name="tutorial_editor_label">-speler-editor</string>
-    <string name="tutorial_gesture_label">-spelergebaren</string>
-    <string name="tutorial_menu_label">-spelermenu</string>
-    <string name="tutorial_sheet_label">-bladen</string>
+    <string name="tutorial_editor_label">speler-editor</string>
+    <string name="tutorial_gesture_label">spelergebaren</string>
+    <string name="tutorial_menu_label">spelermenu</string>
+    <string name="tutorial_sheet_label">onderpanelen</string>
     <string name="tutorial_hold_cover">Houd het deksel van de speler vast</string>
     <string name="tutorial_hold_done">Hiermee wordt de editor geopend. Kies een stijl, verplaats dingen, maak het de jouwe.</string>
     <string name="tutorial_swipe_cover">Veeg de cover naar links of rechts</string>

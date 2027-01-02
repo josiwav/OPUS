@@ -1,0 +1,18 @@
+<resources>
+    <string name="mixit_song_number">Pjesma %d</string>
+    <string name="mixit_full">Sve</string>
+    <string name="mixit_no_voice">Bez glasa</string>
+    <string name="mixit_no_bass">Bez basa</string>
+    <string name="mixit_vocals">Vokal</string>
+    <string name="mixit_cut">TIHO</string>
+    <string name="mixit_free">SLOB.</string>
+    <string name="mixit_lock">FIKS.</string>
+    <string name="mixit_default_transition">Postavka prijelaza u aplikaciji</string>
+    <string name="mixit_no_transition">Bez prijelaza</string>
+    <string name="mixit_custom_fade">Prilagođeno stišavanje</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d udarac</item>
+        <item quantity="few">%d udarca</item>
+        <item quantity="other">%d udaraca</item>
+    </plurals>
+</resources>

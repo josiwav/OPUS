@@ -2,9 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.devices
 
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
@@ -160,7 +160,7 @@ internal fun PillButton(text: String, modifier: Modifier = Modifier, bright: Boo
         modifier = modifier
             .pressBounce(interaction, pressedScale = 0.95f)
             .clip(CircleShape)
-            .background(if (bright) MaterialTheme.colorScheme.primary else opusColor(Color.White.copy(alpha = 0.12f), OpusPanel))
+            .background(if (bright) MaterialTheme.colorScheme.primary else opusColor(Color.White.copy(alpha = 0.12f), LightControls.button))
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
     )
@@ -175,7 +175,7 @@ internal fun SheetButton(text: String, modifier: Modifier = Modifier, bright: Bo
             .pressBounce(interaction, pressedScale = 0.97f)
             .height(50.dp)
             .clip(CircleShape)
-            .background(if (bright) MaterialTheme.colorScheme.primary else opusColor(Color.White.copy(alpha = 0.26f), OpusPanel))
+            .background(if (bright) MaterialTheme.colorScheme.primary else opusColor(Color.White.copy(alpha = 0.26f), LightControls.button))
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

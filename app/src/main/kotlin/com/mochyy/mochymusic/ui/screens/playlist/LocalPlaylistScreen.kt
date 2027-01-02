@@ -219,9 +219,7 @@ fun LocalPlaylistScreen(
     val mixItFallback = remember(playlist?.playlist?.mixItFallback) {
         MixItFallbackMode.fromName(playlist?.playlist?.mixItFallback)
     }
-    val fallbackLabel = remember(mixItFallback, appTransitionMode, manualCrossfadeDuration) {
-        fallbackDisplayLabel(mixItFallback, appTransitionMode, manualCrossfadeDuration.roundToInt())
-    }
+    val fallbackLabel = fallbackDisplayLabel(mixItFallback, appTransitionMode, manualCrossfadeDuration.roundToInt())
     val activeCustomCount = remember(songs, transitions) {
         if (songs.size < 2 || transitions.isEmpty()) 0
         else (0 until songs.lastIndex).count { i ->

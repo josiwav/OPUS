@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Kromatik</string>
+    <string name="studio_w02">Folder lirik</string>
+    <string name="studio_w03">Arang</string>
+    <string name="studio_w04">Abu-abu</string>
+    <string name="studio_w05">Mutiara</string>
+    <string name="studio_w06">Perak klasik</string>
+    <string name="studio_w07">Grafit klasik</string>
+    <string name="studio_w08">Volume</string>
+    <string name="studio_w09">Pemutar piringan hitam</string>
+    <string name="studio_w10">Imersif</string>
+    <string name="studio_w11a">Sampul terang</string>
+    <string name="studio_w11b">Antrean terang</string>
+    <string name="studio_w11c">Antrean gelap</string>
+    <string name="studio_w11d">Sampul gelap</string>
+    <string name="studio_w12">Sampul piringan</string>
+    <string name="studio_w13">Kromatik lebar</string>
+    <string name="studio_manual">Sentuh lama layar utama, lalu pilih Widget → OPUS.</string>
+    <string name="studio_pin">Tambahkan %1$s ke layar utama</string>
+    <string name="studio_download">Unduhan</string>
+    <string name="studio_empty_queue">Antrean kosong</string>
+    <string name="profile_period_total">Total</string>
+    <string name="tv_cached">Dalam cache</string>
+</resources>

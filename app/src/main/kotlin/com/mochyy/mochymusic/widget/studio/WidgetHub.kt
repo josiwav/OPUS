@@ -369,7 +369,7 @@ internal object WidgetHub {
                 } ?: Atmosphere()
                 val sound = ctx.getSystemService(AudioManager::class.java)
                 val f = u.frame.copy(
-                    spanish=ctx.resources.configuration.locales[0].language=="es",
+                    localeTag=ctx.resources.configuration.locales[0].toLanguageTag(),
                     clock=DateFormat.getTimeFormat(ctx).format(Date()), palette=palette,
                     volume=sound?.let { it.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat()/it.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1) },
                     fixed=sound?.isVolumeFixed != false,

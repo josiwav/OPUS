@@ -1,5 +1,7 @@
 package com.mochyy.mochymusic.ui.player.flagship
 
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.core.Animatable
@@ -508,9 +510,10 @@ private fun TenSecondsButton(
 
 // the design uses one picture for both ways, so it isn't mirrored (that would flip the 10 too)
 @Composable
-private fun TenSecondsIcon(size: DpSize, spin: () -> Float = { 0f }) {
+private fun TenSecondsIcon(size: DpSize, filter: ColorFilter? = null, spin: () -> Float = { 0f }) {
     Image(
         painter = painterResource(R.drawable.flagship_ten_seconds),
+        colorFilter = filter,
         contentDescription = null,
         modifier = Modifier
             .size(size)
@@ -614,9 +617,10 @@ private fun ActiveDot(lit: () -> Float, offsetY: Dp) {
 }
 
 @Composable
-private fun QueueIcon(size: DpSize) {
+private fun QueueIcon(size: DpSize, filter: ColorFilter? = null) {
     Image(
         painter = painterResource(R.drawable.podium_queue),
+        colorFilter = filter,
         contentDescription = null,
         modifier = Modifier.size(size),
     )
@@ -637,6 +641,9 @@ private fun RepeatIcon(size: DpSize, repeatMode: Int = Player.REPEAT_MODE_OFF, s
 // a layout drawn small and still, for the editor's controls sheet
 @Composable
 fun TransportLayoutPreview(layout: FlagshipTransportLayout, modifier: Modifier = Modifier) {
+    val ink = FieldInk
+    val onInk = artworkForeground(ink)
+    val filter = ColorFilter.tint(ink)
     val five = layout != FlagshipTransportLayout.THREE
     val shapes = rememberTransportShapes(small = five)
     val still = remember { PlayGlyphState(playing = false) }
@@ -647,30 +654,30 @@ fun TransportLayoutPreview(layout: FlagshipTransportLayout, modifier: Modifier =
         modifier = modifier,
     ) {
         when (layout) {
-            FlagshipTransportLayout.TEN_SECONDS -> TenSecondsIcon(DpSize(unit * TenIconWidth, unit * TenIconHeight))
-            FlagshipTransportLayout.QUEUE_REPEAT -> QueueIcon(DpSize(unit * QueueIconSize, unit * QueueIconSize))
+            FlagshipTransportLayout.TEN_SECONDS -> TenSecondsIcon(DpSize(unit * TenIconWidth, unit * TenIconHeight), filter)
+            FlagshipTransportLayout.QUEUE_REPEAT -> QueueIcon(DpSize(unit * QueueIconSize, unit * QueueIconSize), filter)
             FlagshipTransportLayout.SHUFFLE_REPEAT -> ShuffleGlyph(selected = false, modifier = Modifier.size(20.dp))
             FlagshipTransportLayout.THREE -> {}
         }
-        StillSkip(shapes, unit, backwards = true)
+        StillSkip(shapes, unit, tint = ink, backwards = true)
         if (five && layout != FlagshipTransportLayout.SHUFFLE_REPEAT) {
             Box(
                 modifier = Modifier
                     .size(unit * TenCircle)
                     .clip(CircleShape)
-                    .background(Color.White)
-                    .drawBehind { drawPlayGlyph(shapes, still, unit.toPx(), Color.Black) },
+                    .background(ink)
+                    .drawBehind { drawPlayGlyph(shapes, still, unit.toPx(), onInk) },
             )
         } else {
             Spacer(
                 modifier = Modifier
                     .size(unit * shapes.playSize.height)
-                    .drawBehind { drawPlayGlyph(shapes, still, unit.toPx(), Color.White) },
+                    .drawBehind { drawPlayGlyph(shapes, still, unit.toPx(), ink) },
             )
         }
-        StillSkip(shapes, unit, backwards = false)
+        StillSkip(shapes, unit, tint = ink, backwards = false)
         when (layout) {
-            FlagshipTransportLayout.TEN_SECONDS -> TenSecondsIcon(DpSize(unit * TenIconWidth, unit * TenIconHeight))
+            FlagshipTransportLayout.TEN_SECONDS -> TenSecondsIcon(DpSize(unit * TenIconWidth, unit * TenIconHeight), filter)
             FlagshipTransportLayout.QUEUE_REPEAT, FlagshipTransportLayout.SHUFFLE_REPEAT ->
                 RepeatIcon(DpSize(unit * RepeatIconWidth, unit * RepeatIconHeight))
             FlagshipTransportLayout.THREE -> {}
@@ -729,11 +736,11 @@ internal fun TransportStill(layout: FlagshipTransportLayout, modifier: Modifier 
 }
 
 @Composable
-private fun StillSkip(shapes: TransportShapes, unit: Dp, backwards: Boolean) {
+private fun StillSkip(shapes: TransportShapes, unit: Dp, backwards: Boolean, tint: Color = Color.White) {
     Spacer(
         modifier = Modifier
             .size(width = unit * shapes.pairWidth + 2.dp, height = unit * shapes.skipSize.height + 2.dp)
-            .drawBehind { drawSkipGlyph(shapes, 1f, unit.toPx(), Color.White, backwards) },
+            .drawBehind { drawSkipGlyph(shapes, 1f, unit.toPx(), tint, backwards) },
     )
 }
 

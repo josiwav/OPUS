@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">വർണാഭം</string>
+    <string name="studio_w02">ഗാനവരികളുടെ ഫോൾഡർ</string>
+    <string name="studio_w03">കരിനിറം</string>
+    <string name="studio_w04">ചാരനിറം</string>
+    <string name="studio_w05">മുത്ത്</string>
+    <string name="studio_w06">ക്ലാസിക് വെള്ളി</string>
+    <string name="studio_w07">ക്ലാസിക് ഗ്രാഫൈറ്റ്</string>
+    <string name="studio_w08">ശബ്ദനില</string>
+    <string name="studio_w09">റെക്കോർഡ് പ്ലെയർ</string>
+    <string name="studio_w10">ഇമ്മേഴ്‌സീവ്</string>
+    <string name="studio_w11a">ഇളം കവർ</string>
+    <string name="studio_w11b">ഇളം ക്യൂ</string>
+    <string name="studio_w11c">ഇരുണ്ട ക്യൂ</string>
+    <string name="studio_w11d">ഇരുണ്ട കവർ</string>
+    <string name="studio_w12">റെക്കോർഡ് കവർ</string>
+    <string name="studio_w13">വിശാലമായ വർണരൂപം</string>
+    <string name="studio_manual">ഹോം സ്‌ക്രീനിൽ അമർത്തിപ്പിടിച്ച് വിജറ്റുകൾ → OPUS തിരഞ്ഞെടുക്കുക.</string>
+    <string name="studio_pin">ഹോം സ്‌ക്രീനിൽ %1$s ചേർക്കുക</string>
+    <string name="studio_download">ഡൗൺലോഡ്</string>
+    <string name="studio_empty_queue">ക്യൂ ശൂന്യമാണ്</string>
+    <string name="rc_new_paused">താൽക്കാലികമായി നിർത്തി</string>
+    <string name="profile_period_total">ആകെ</string>
+    <string name="tv_cached">കാഷിൽ</string>
+</resources>

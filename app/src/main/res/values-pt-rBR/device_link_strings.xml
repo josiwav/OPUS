@@ -81,7 +81,7 @@
 
     <!-- the settings a controlling phone sees, sent by the device that has them -->
     <string name="link_section_playback">Reprodução</string>
-    <string name="link_section_audio_lab">Laboratório de áudio</string>
+    <string name="link_section_audio_lab">Audio Lab</string>
     <string name="link_section_youtube">YouTube</string>
     <string name="link_section_player">Player</string>
     <string name="link_setting_transition">Transição entre músicas</string>

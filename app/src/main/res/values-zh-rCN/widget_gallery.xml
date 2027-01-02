@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">炫彩</string>
+    <string name="studio_w02">歌词文件夹</string>
+    <string name="studio_w03">炭黑</string>
+    <string name="studio_w04">灰色</string>
+    <string name="studio_w05">珍珠白</string>
+    <string name="studio_w06">经典银</string>
+    <string name="studio_w07">经典石墨</string>
+    <string name="studio_w08">音量</string>
+    <string name="studio_w09">唱盘</string>
+    <string name="studio_w10">沉浸式</string>
+    <string name="studio_w11a">浅色封面</string>
+    <string name="studio_w11b">浅色队列</string>
+    <string name="studio_w11c">深色队列</string>
+    <string name="studio_w11d">深色封面</string>
+    <string name="studio_w12">唱片封套</string>
+    <string name="studio_w13">宽屏炫彩</string>
+    <string name="studio_manual">长按主屏幕，选择小组件 → OPUS。</string>
+    <string name="studio_pin">将 %1$s 添加到主屏幕</string>
+    <string name="studio_download">下载</string>
+    <string name="studio_empty_queue">队列为空</string>
+    <string name="rc_new_paused">已暂停</string>
+    <string name="profile_period_total">总计</string>
+    <string name="widget_np_next">下一首</string>
+</resources>

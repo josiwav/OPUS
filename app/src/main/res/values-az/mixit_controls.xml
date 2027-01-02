@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">Mahnı %d</string>
+    <string name="mixit_full">Hamısı</string>
+    <string name="mixit_no_voice">Vokalsız</string>
+    <string name="mixit_no_bass">Bassız</string>
+    <string name="mixit_vocals">Vokal</string>
+    <string name="mixit_cut">SƏSSİZ</string>
+    <string name="mixit_free">SƏRBƏST</string>
+    <string name="mixit_lock">SABİT</string>
+    <string name="mixit_default_transition">Tətbiqin keçid ayarı</string>
+    <string name="mixit_no_transition">Keçidsiz</string>
+    <string name="mixit_custom_fade">Fərdi keçid</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d vuruş</item>
+    </plurals>
+</resources>

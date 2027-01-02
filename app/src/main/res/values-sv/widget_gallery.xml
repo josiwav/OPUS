@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Färgstark</string>
+    <string name="studio_w02">Mapp med låttexter</string>
+    <string name="studio_w03">Kolgrå</string>
+    <string name="studio_w04">Grå</string>
+    <string name="studio_w05">Pärlemor</string>
+    <string name="studio_w06">Klassiskt silver</string>
+    <string name="studio_w07">Klassisk grafit</string>
+    <string name="studio_w08">Volym</string>
+    <string name="studio_w09">Skivspelare</string>
+    <string name="studio_w10">Uppslukande</string>
+    <string name="studio_w11a">Ljust omslag</string>
+    <string name="studio_w11b">Ljus kö</string>
+    <string name="studio_w11c">Mörk kö</string>
+    <string name="studio_w11d">Mörkt omslag</string>
+    <string name="studio_w12">Skivfodral</string>
+    <string name="studio_w13">Bred färgstark</string>
+    <string name="studio_manual">Tryck länge på startskärmen och välj Widgetar → OPUS.</string>
+    <string name="studio_pin">Lägg till %1$s på startskärmen</string>
+    <string name="studio_download">Nedladdning</string>
+    <string name="studio_empty_queue">Kön är tom</string>
+    <string name="rc_new_paused">Pausad</string>
+    <string name="filter_all">Alla</string>
+    <string name="profile_period_total">Totalt</string>
+</resources>

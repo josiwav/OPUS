@@ -104,11 +104,10 @@ internal fun Painter.record(x: Float, y: Float, r: Float, deck: Boolean) {
 internal fun Painter.deck() {
     box(0f,0f,w,h,32f,white,shader=ambient(color("202124"),.8f))
     box(0f,0f,w,h,32f,white,shader=radial(478f,133f,241f,alpha(f.palette.top,.4f),0))
-    val es = f.spanish
     val state = when {
         !f.live -> "OPUS"
-        f.playing -> if(es) "Reproduciendo" else "Playing"
-        else -> if(es) "En pausa" else "Paused"
+        f.playing -> logo.label(com.mochyy.mochymusic.R.string.now_playing)
+        else -> logo.label(com.mochyy.mochymusic.R.string.rc_new_paused)
     }
     text(state,27f,28f,17f,alpha(white,.8f),216f)
     if (f.live) {

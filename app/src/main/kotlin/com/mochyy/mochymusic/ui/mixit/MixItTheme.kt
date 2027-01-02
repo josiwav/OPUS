@@ -2,7 +2,11 @@
 
 package com.mochyy.mochymusic.ui.mixit
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.CrossmixMode
 import com.mochyy.mochymusic.mixit.MixItFallbackMode
 import kotlin.math.roundToInt
@@ -36,7 +40,7 @@ internal object MixItColors {
 
     val TextPrimary = Color.White
     val TextSecondary = Color.White.copy(alpha = 0.62f)
-    val TextMuted = Color.White.copy(alpha = 0.38f)
+    val TextMuted = Color.White.copy(alpha = 0.58f)
 }
 
 internal fun formatMixClock(ms: Long): String {
@@ -47,29 +51,50 @@ internal fun formatMixClock(ms: Long): String {
     return "%d:%02d".format(minutes, seconds)
 }
 
+@Composable
 internal fun formatMixDuration(durationMs: Long, beatMs: Double?): String {
     val sec = durationMs / 1_000.0
     val secLabel = if (kotlin.math.abs(sec - sec.roundToInt()) < 0.12) "${sec.roundToInt()}s" else "%.1fs".format(sec)
     if (beatMs != null && beatMs in 250.0..1_200.0) {
         val beats = (durationMs / beatMs).roundToInt().coerceAtLeast(1)
-        return "$beats beats · $secLabel"
+        return "${mixItBeats(beats)} · $secLabel"
     }
     return secLabel
 }
 
+@Composable
 internal fun fallbackDisplayLabel(
     fallback: MixItFallbackMode,
     appMode: CrossmixMode,
     manualCrossfadeSeconds: Int,
 ): String = when (fallback) {
     MixItFallbackMode.CROSSMIX -> "CrossMix"
-    MixItFallbackMode.AUTO_CROSSFADE -> "Auto Crossfade"
-    MixItFallbackMode.OFF -> "No transition"
+    MixItFallbackMode.AUTO_CROSSFADE -> stringResource(R.string.transition_auto)
+    MixItFallbackMode.OFF -> stringResource(R.string.mixit_no_transition)
     MixItFallbackMode.APP_DEFAULT -> when (appMode) {
         CrossmixMode.CROSSMIX -> "CrossMix"
         CrossmixMode.AUTOMIX -> "AutoMix"
-        CrossmixMode.AUTO_CROSSFADE -> "Auto Crossfade"
-        CrossmixMode.MANUAL_CROSSFADE -> "Crossfade · ${manualCrossfadeSeconds}s"
-        CrossmixMode.OFF -> "No transition"
+        CrossmixMode.AUTO_CROSSFADE -> stringResource(R.string.transition_auto)
+        CrossmixMode.MANUAL_CROSSFADE -> "${stringResource(R.string.crossfade)} · ${manualCrossfadeSeconds}s"
+        CrossmixMode.OFF -> stringResource(R.string.mixit_no_transition)
     }
+}
+
+@Composable
+internal fun mixItBeats(count: Int): String = pluralStringResource(R.plurals.mixit_beats, count, count)
+
+// Localize the control or state, keeping named effects and saved presets identifiable.
+@Composable
+internal fun mixItName(name: String): String {
+    val resource = when (name) {
+        "None" -> R.string.none
+        "Crossfade" -> R.string.crossfade
+        "Echo" -> R.string.xmix_effect_echo
+        "Your Transition Setting" -> R.string.mixit_default_transition
+        "Auto Crossfade" -> R.string.transition_auto
+        "No Transition" -> R.string.mixit_no_transition
+        "Custom Fade" -> R.string.mixit_custom_fade
+        else -> return name
+    }
+    return stringResource(resource)
 }

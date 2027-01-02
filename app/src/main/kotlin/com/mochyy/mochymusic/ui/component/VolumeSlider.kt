@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.LightControls
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,11 +65,11 @@ fun VolumeSlider(
         thumbColor = accentColor,
         activeTrackColor = accentColor,
         activeTickColor = MaterialTheme.colorScheme.onPrimary,
-        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-        inactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant
+        inactiveTrackColor = opusColor(MaterialTheme.colorScheme.surfaceVariant, LightControls.outline),
+        inactiveTickColor = opusColor(MaterialTheme.colorScheme.onSurfaceVariant, Color.Black)
     )
 
-    val stopIndicatorColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val stopIndicatorColor = colors.inactiveTickColor
 
     Slider(
         value = value,

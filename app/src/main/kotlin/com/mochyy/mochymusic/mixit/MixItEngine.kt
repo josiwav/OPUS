@@ -727,10 +727,14 @@ object MixItPlanner {
     }
 
     /** Crisp connector label shown between two tracks on the playlist screen. */
-    fun displayLabel(transition: PlaylistTransition): String {
+    fun displayLabel(transition: PlaylistTransition, name: String = transitionName(transition)): String {
         val sec = (transition.durationMs / 1000f)
         val secText = if (abs(sec - sec.roundToInt()) < 0.15f) "${sec.roundToInt()}s" else "%.1fs".format(sec)
-        val name = transition.presetName?.takeIf { it.isNotBlank() } ?: run {
+        return "$name · $secText"
+    }
+
+    fun transitionName(transition: PlaylistTransition): String =
+        transition.presetName?.takeIf { it.isNotBlank() } ?: run {
             val outFx = MixItEffect.fromName(transition.outEffect)
             val inFx = MixItEffect.fromName(transition.inEffect)
             when {
@@ -740,8 +744,6 @@ object MixItPlanner {
                 else -> "Custom Fade"
             }
         }
-        return "$name · $secText"
-    }
 
     private fun mapStyleToOutEffect(style: CrossmixStyle): MixItEffect = when (style) {
         CrossmixStyle.EchoOut, CrossmixStyle.ThunderDrop -> MixItEffect.ECHO

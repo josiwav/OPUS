@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.FieldOutline
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -39,7 +40,7 @@ fun LineSlider(
 
     touchHeight: Dp = 28.dp,
     activeColor: Color = OpusForeground,
-    inactiveColor: Color = OpusForeground.copy(alpha = 0.22f),
+    inactiveColor: Color = FieldOutline,
     thumbVisible: Boolean = false,
 ) {
     val widthPx = remember { mutableFloatStateOf(0f) }

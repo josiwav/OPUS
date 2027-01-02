@@ -132,7 +132,7 @@
     <string name="likes">Lajkova</string>
     <string name="dislikes">Dislajkova</string>
     <plurals name="seconds">
-        <item quantity="one">%dsekund</item>
+        <item quantity="one">%d sekund</item>
         <item quantity="few">%dsekunde</item>
         <item quantity="other">%dsekundi</item>
     </plurals>

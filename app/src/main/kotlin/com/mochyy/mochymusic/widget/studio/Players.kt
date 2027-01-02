@@ -57,10 +57,10 @@ internal fun Painter.folder() {
         hit(Action.PLAYER,30f,286f,498f,104f)
     }
     val source = when (f.source) {
-        Source.LOCAL -> "Local"
-        Source.DOWNLOAD -> if (f.spanish) "Descarga" else "Download"
-        Source.CACHE -> if (f.spanish) "En caché" else "Cached"
-        Source.ONLINE -> if (f.spanish) "En línea" else "Online"
+        Source.LOCAL -> logo.label(R.string.opus_playback_local)
+        Source.DOWNLOAD -> logo.label(R.string.studio_download)
+        Source.CACHE -> logo.label(R.string.tv_cached)
+        Source.ONLINE -> logo.label(R.string.opus_playback_online)
         null -> ""
     }
     if (source.isNotBlank()) {

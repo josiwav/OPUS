@@ -2,10 +2,9 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
-import com.mochyy.mochymusic.ui.theme.OpusPanel
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.border
 import androidx.compose.ui.focus.onFocusChanged
@@ -219,7 +218,7 @@ fun SubSettingsScaffold(
                     // Keep the 48 dp hit target and header geometry around the smaller glass disc.
                     .padding(7.dp)
                     .clip(CircleShape)
-                    .controlGlass(Modifier.background(opusColor(Color(0xFF2C2C2E), OpusPanel)), controlGlass),
+                    .controlGlass(Modifier.background(opusColor(Color(0xFF2C2C2E), LightControls.button)), controlGlass),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -321,7 +320,7 @@ fun SubSettingsScaffold(
                         shape = RoundedCornerShape(lerpDp(26.dp, BackButtonSize / 2, collapse.value))
                         clip = true
                     }
-                    .background(opusColor(Color(0xFF2C2C2E), OpusPanel))
+                    .background(opusColor(Color(0xFF2C2C2E), LightControls.button))
             ) {
                 if (!iconTappable && !searchOverlayVisible) {
                     Box(
@@ -396,8 +395,8 @@ fun SubSettingsSearchBar(
             .fillMaxWidth()
             .height(52.dp)
             .clip(shape)
-            .background(opusColor(Color(0xFF1C1C1E), OpusPanel))
-            .then(if (focused) Modifier.border(1.dp, focusOutline, shape) else Modifier)
+            .background(opusColor(Color(0xFF1C1C1E), LightControls.card))
+            .then(if (focused) Modifier.border(1.dp, focusOutline, shape) else Modifier.internalFieldEdge(shape))
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -423,7 +422,7 @@ fun SubSettingsSearchBar(
                             text = stringResource(R.string.settings_search_placeholder),
                             fontFamily = com.mochyy.mochymusic.ui.theme.InterFontFamily,
                             fontSize = 16.sp,
-                            color = opusColor(Color.White.copy(alpha = 0.5f), OpusSecondaryForeground)
+                            color = FieldHint
                         )
                     }
                     innerTextField()

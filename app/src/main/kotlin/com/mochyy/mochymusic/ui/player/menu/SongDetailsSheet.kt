@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.SheetControlFill
 import com.mochyy.mochymusic.ui.component.homeArtwork
 import com.mochyy.mochymusic.models.displayCredits
 import com.mochyy.mochymusic.utils.rememberArtistPortrait
@@ -239,7 +240,7 @@ internal fun SongHeader(song: MediaMetadata) {
             modifier = Modifier
                 .size(52.dp)
                 .homeArtwork(RoundedCornerShape(com.mochyy.mochymusic.constants.ThumbnailCornerRadius))
-                .background(Color.White.copy(alpha = 0.08f)),
+                .background(SheetControlFill),
         )
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -362,7 +363,7 @@ private fun DoneButton(onClick: () -> Unit) {
             .fillMaxWidth()
             .height(46.dp)
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.24f))
+            .background(SheetControlFill)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,

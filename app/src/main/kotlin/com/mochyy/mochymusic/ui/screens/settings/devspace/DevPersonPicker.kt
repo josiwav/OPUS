@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
+import com.mochyy.mochymusic.ui.component.FieldOutline
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.LightControls
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -48,7 +52,8 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
-internal val DevBarButtonFill = Color.White.copy(alpha = 0.22f)
+internal val DevBarButtonFill: Color
+    @Composable get() = opusColor(Color.White.copy(alpha = 0.22f), LightControls.button)
 private val PickerHeight = 36.dp
 
 @Composable
@@ -96,7 +101,7 @@ internal fun DevPersonPicker(
                         .padding(horizontal = 4.dp)
                         .width(1.dp)
                         .height(14.dp)
-                        .background(Color.White.copy(alpha = 0.55f)),
+                        .background(FieldOutline),
                 )
             }
             Row(
@@ -119,7 +124,7 @@ internal fun DevPersonPicker(
                 ) {
                     Text(
                         person.name,
-                        style = devText(13f, FontWeight.Bold, Color.White, -0.4f),
+                        style = devText(13f, FontWeight.Bold, FieldInk, -0.4f),
                         maxLines = 1,
                         modifier = Modifier.padding(start = 7.dp, end = 11.dp),
                     )

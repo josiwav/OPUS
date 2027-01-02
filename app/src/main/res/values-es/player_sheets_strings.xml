@@ -248,7 +248,7 @@
     <string name="ps_cover_animated_canvas">Canvas animado</string>
     <string name="ps_cover_animated_canvas_desc">Canvas animado (no de YouTube)</string>
     <string name="ps_cover_yt_video">Fondo de video de YouTube</string>
-    <string name="ps_cover_yt_video_desc">Reproduce videos de YT en el canvas</string>
+    <string name="ps_cover_yt_video_desc">Reproduce videos de YouTube en Canvas</string>
     <string name="ps_cover_timestamp_matching">Coincidencia por marcas de tiempo</string>
     <string name="ps_cover_timestamp_matching_desc">Basado en subtítulos</string>
     <string name="ps_cover_rotating">Animación de rotación</string>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">크로매틱</string>
+    <string name="studio_w02">가사 폴더</string>
+    <string name="studio_w03">차콜</string>
+    <string name="studio_w04">회색</string>
+    <string name="studio_w05">진주색</string>
+    <string name="studio_w06">클래식 실버</string>
+    <string name="studio_w07">클래식 그래파이트</string>
+    <string name="studio_w08">음량</string>
+    <string name="studio_w09">턴테이블</string>
+    <string name="studio_w10">몰입형</string>
+    <string name="studio_w11a">밝은 커버</string>
+    <string name="studio_w11b">밝은 대기열</string>
+    <string name="studio_w11c">어두운 대기열</string>
+    <string name="studio_w11d">어두운 커버</string>
+    <string name="studio_w12">레코드 재킷</string>
+    <string name="studio_w13">와이드 크로매틱</string>
+    <string name="studio_manual">홈 화면을 길게 누르고 위젯 → OPUS를 선택하세요.</string>
+    <string name="studio_pin">홈 화면에 %1$s 추가</string>
+    <string name="studio_download">다운로드</string>
+    <string name="studio_empty_queue">대기열이 비어 있습니다</string>
+    <string name="rc_new_paused">일시 정지됨</string>
+    <string name="profile_period_total">합계</string>
+</resources>

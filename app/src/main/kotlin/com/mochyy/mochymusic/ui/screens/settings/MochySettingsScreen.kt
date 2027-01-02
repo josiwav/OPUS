@@ -2,13 +2,14 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.SettingsInk
-import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
 import com.mochyy.mochymusic.ui.component.rememberControlBackdrop
 import com.mochyy.mochymusic.ui.theme.OpusPage
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import androidx.compose.foundation.layout.heightIn
 import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import com.mochyy.mochymusic.ui.theme.OpusBackground
@@ -23,7 +24,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,9 +80,9 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.utils.rememberPreference
 
 internal val BubbleColor: Color
-        @Composable get() = com.mochyy.mochymusic.ui.theme.OpusPanel
+        @Composable get() = SettingsAppearance.card
 private val SelectedBubbleColor: Color
-        @Composable get() = SettingsAppearance.edge
+        @Composable get() = opusColor(SettingsAppearance.edge, LightControls.button)
 
 // the header holds the Opus mark with the big "Settings" under it, taller than search's title-only header
 private val SettingsTitleBlockHeight = 66.dp
@@ -219,7 +219,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                             text = (entry.pageRes ?: LocalizedSettingsPages[entry.page])?.let { stringResource(it) } ?: entry.page,
                                             fontFamily = InterFontFamily,
                                             fontSize = 12.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = SettingsInk
                                         )
                                     }
                                 }
@@ -391,7 +391,9 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 placeholder = stringResource(R.string.settings_search_placeholder),
                 focused = isSearchFocused,
                 onFocusChanged = { isSearchFocused = it },
-                modifier = Modifier.height(42.dp),
+                modifier = Modifier.height(42.dp).then(
+                    if (isSearchFocused && !LocalOpusDarkTheme.current) Modifier else Modifier.internalFieldEdge(RoundedCornerShape(13.dp))
+                ),
                 leading = {
                     Icon(
                         painter = painterResource(R.drawable.podium_search),

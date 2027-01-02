@@ -1,0 +1,17 @@
+<resources>
+    <string name="mixit_song_number">Titre %d</string>
+    <string name="mixit_full">Tout</string>
+    <string name="mixit_no_voice">Sans voix</string>
+    <string name="mixit_no_bass">Sans basse</string>
+    <string name="mixit_vocals">Voix</string>
+    <string name="mixit_cut">MUET</string>
+    <string name="mixit_free">LIBRE</string>
+    <string name="mixit_lock">CALÉ</string>
+    <string name="mixit_default_transition">Réglage de transition de l’application</string>
+    <string name="mixit_no_transition">Sans transition</string>
+    <string name="mixit_custom_fade">Fondu personnalisé</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d temps</item>
+        <item quantity="other">%d temps</item>
+    </plurals>
+</resources>

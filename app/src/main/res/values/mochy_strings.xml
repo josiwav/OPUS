@@ -982,7 +982,7 @@
     <string name="welcome_update_available">New version is available: %s</string>
     <string name="welcome_everything_ready">Everything is now up to date</string>
     <string name="commits_title">Commits</string>
-    <string name="error_loading_commits">Failed to load commits becoz you didnt pay me ?</string>
+    <string name="error_loading_commits">Couldn’t load commits.</string>
     <string name="commits">Commits</string>
     <string name="view_commit_history">Browse recent changes on main branch</string>
     <string name="suggestions">Suggestions</string>
@@ -990,11 +990,11 @@
     <string name="no_comments">No comments found</string>
     <string name="type_message">Type a message…</string>
     <string name="send">Send</string>
-    <string name="clear_downloaded_updates_auto_info">Dynamically it will be deleted after one day.</string>
+    <string name="clear_downloaded_updates_auto_info">Downloaded updates are deleted automatically after one day.</string>
     <string name="update_info_badge">Info &amp; Tips</string>
     <string name="update_info_title">Update Information</string>
     <string name="manual_delete_hint_title">Manual Cleanup</string>
-    <string name="manual_delete_hint_desc">You can manually also delete. Deleting old apk will improve the updater to update properly.</string>
+    <string name="manual_delete_hint_desc">You can also delete the previous APK manually if you have trouble updating.</string>
 
     <!-- Playback Log -->
     <string name="logs_heading">Logs</string>
@@ -1059,7 +1059,7 @@
     <string name="canvas_keep">Keep animated covers</string>
     <string name="canvas_keep_desc">Covers you\'ve seen start straight away and don\'t download again. Uses up to 300 MB</string>
     <string name="video_mode_song_info">Song info</string>
-    <string name="recap_tap_hint">tap here for your recap!!</string>
+    <string name="recap_tap_hint">Tap to view your recap</string>
     <string name="experimental_unlock_landscape">Unlock landscape</string>
     <string name="experimental_unlock_landscape_desc">Let the app turn sideways into its wide layout</string>
     <string name="experimental_unlock_landscape_detail">Off, the whole app stays upright however you hold your phone. On, it turns with your phone and lays pages out side by side. Still being worked on, so some screens may look off</string>
@@ -1092,7 +1092,7 @@
     <string name="song_share_lyrics_missing">No lyrics for this song</string>
     <string name="song_share_lyrics_synced">They flow along with the song</string>
     <string name="song_share_lyrics_unsynced">No timing, so they show as a picture</string>
-    <string name="song_share_go_back">No, go back pls</string>
+    <string name="song_share_go_back">No, go back</string>
     <string name="song_share_type_title">Type</string>
     <string name="song_share_type_subtitle">Select background type</string>
     <string name="song_share_type_video">Video</string>

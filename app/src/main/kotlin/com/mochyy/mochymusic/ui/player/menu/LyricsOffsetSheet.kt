@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.FieldOutline
+import com.mochyy.mochymusic.ui.component.FieldInk
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -336,14 +338,14 @@ private fun OffsetTrack(offset: Int, onOffsetChange: (Int) -> Unit) {
                 .fillMaxWidth()
                 .height(12.dp)
                 .clip(RoundedCornerShape(50))
-                .background(Color.White.copy(alpha = 0.18f))
+                .background(FieldOutline)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
                     .fillMaxWidth(fraction)
                     .clip(RoundedCornerShape(50))
-                    .background(Color.White)
+                    .background(FieldInk)
             )
         }
     }

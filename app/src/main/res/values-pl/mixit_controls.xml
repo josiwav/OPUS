@@ -1,0 +1,19 @@
+<resources>
+    <string name="mixit_song_number">Utwór %d</string>
+    <string name="mixit_full">Całość</string>
+    <string name="mixit_no_voice">Bez głosu</string>
+    <string name="mixit_no_bass">Bez basu</string>
+    <string name="mixit_vocals">Wokal</string>
+    <string name="mixit_cut">CISZA</string>
+    <string name="mixit_free">LUŹNO</string>
+    <string name="mixit_lock">STALE</string>
+    <string name="mixit_default_transition">Ustawienie przejścia aplikacji</string>
+    <string name="mixit_no_transition">Bez przejścia</string>
+    <string name="mixit_custom_fade">Własne wyciszenie</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d uderzenie</item>
+        <item quantity="few">%d uderzenia</item>
+        <item quantity="many">%d uderzeń</item>
+        <item quantity="other">%d uderzenia</item>
+    </plurals>
+</resources>

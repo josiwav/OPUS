@@ -4,9 +4,9 @@
     <string name="onb_import_from_link">Nhập từ liên kết danh sách phát</string>
     <string name="onb_import_from_link_desc">Spotify, Apple Music, YouTube, Deezer hoặc SoundCloud. Không cần đăng nhập.</string>
     <string name="onb_link_title">Dán liên kết</string>
-    <string name="onb_link_subtitle">Bất kỳ danh sách phát hoặc album công khai nào từ Spotify, Apple Music, YouTube Music, Deezer hoặc SoundCloud.\nDanh sách phát</string>
-    <string name="onb_link_hint">hoặc liên kết album\nDán</string>
-    <string name="onb_link_paste"></string>
+    <string name="onb_link_subtitle">Bất kỳ danh sách phát hoặc album công khai nào từ Spotify, Apple Music, YouTube Music, Deezer hoặc SoundCloud.</string>
+    <string name="onb_link_hint">Liên kết danh sách phát hoặc album</string>
+    <string name="onb_link_paste">Dán</string>
     <string name="onb_link_clear">Xóa</string>
     <string name="onb_link_read">Đọc danh sách phát</string>
     <string name="onb_link_reading">Đọc…</string>
@@ -15,8 +15,8 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">bởi %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Nhập bài hát %d</item>
-        <item quantity="other">Nhập bài hát %d</item>
+        <item quantity="one">Nhập %d bài hát</item>
+        <item quantity="other">Nhập %d bài hát</item>
     </plurals>
     <string name="onb_continue_button">Tiếp tục</string>
     <string name="onb_before_title">Trước đó…</string>
@@ -34,14 +34,14 @@
     <string name="onb_not_a_backup">Tệp đó không phải là bản sao lưu Mochy hoặc danh sách phát .csv.</string>
     <string name="onb_import_music_subtitle">từ các nền tảng khác</string>
     <string name="onb_import_csv_title">Nhập từ .csv</string>
-    <string name="onb_import_csv_desc">Tệp danh sách phát từ TuneMyMusic, Xuất khẩu hoặc OPUS\nHướng dẫn</string>
-    <string name="tutorial_title"></string>
+    <string name="onb_import_csv_desc">Tệp danh sách phát từ TuneMyMusic, Xuất khẩu hoặc OPUS</string>
+    <string name="tutorial_title">Hướng dẫn</string>
     <string name="tutorial_subtitle">Những điều cơ bản khi sử dụng OPUS</string>
-    <string name="tutorial_step">%1$d/%2$d · %3$s\nTrình chỉnh sửa trình phát</string>
-    <string name="tutorial_editor_label">Cử chỉ của người chơi</string>
-    <string name="tutorial_gesture_label">Menu trình phát</string>
-    <string name="tutorial_menu_label">Tấm</string>
-    <string name="tutorial_sheet_label"></string>
+    <string name="tutorial_step">%1$d/%2$d · %3$s</string>
+    <string name="tutorial_editor_label">trình chỉnh sửa trình phát</string>
+    <string name="tutorial_gesture_label">cử chỉ điều khiển trình phát</string>
+    <string name="tutorial_menu_label">trình đơn trình phát</string>
+    <string name="tutorial_sheet_label">bảng dưới cùng</string>
     <string name="tutorial_hold_cover">Giữ nắp máy nghe nhạc</string>
     <string name="tutorial_hold_done">Thao tác đó sẽ mở trình chỉnh sửa. Chọn một phong cách, di chuyển mọi thứ xung quanh, biến nó thành của bạn.</string>
     <string name="tutorial_swipe_cover">Vuốt nắp sang trái hoặc phải</string>

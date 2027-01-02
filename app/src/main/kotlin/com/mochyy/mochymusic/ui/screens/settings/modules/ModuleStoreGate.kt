@@ -57,7 +57,8 @@ import kotlinx.coroutines.flow.first
 internal const val StoreTermsVersion = 1
 
 private const val ReleasesUrl = "https://github.com/realidkroo/Mochy-Music/releases"
-private val WelcomeSurface = Color(0xFF1E1E1E)
+private val WelcomeSurface: Color
+    @Composable get() = opusColor(Color(0xFF1E1E1E), Color.White)
 private val TermsShape = RoundedCornerShape(28.dp)
 private val ArtHeight = 210.dp
 private val LandscapeArtHeight = 130.dp
@@ -73,7 +74,7 @@ internal fun PopupSheetState.showStoreWelcome(name: String, onNext: () -> Unit, 
     sheet = showWithHandle(
         fullBleed = true,
         topFade = false,
-        surface = WelcomeSurface,
+        themedSurface = { WelcomeSurface },
         onClosed = { if (!agreed) onNotNow() },
         buttonBar = {
             val read = rememberReadToEnd(scroll)
@@ -141,11 +142,12 @@ private fun WelcomeContent(name: String, scroll: ScrollState) {
 // the art melts into the sheet at the bottom, drawn straight over the picture with no extra layer
 @Composable
 private fun WelcomeArt(modifier: Modifier) {
+    val sheet = WelcomeSurface
     Image(
         rememberResourcePainter(R.drawable.module_store_welcome), null,
         contentScale = ContentScale.Crop,
         modifier = modifier.drawWithCache {
-            val fade = Brush.verticalGradient(0.5f to Color.Transparent, 1f to WelcomeSurface)
+            val fade = Brush.verticalGradient(0.5f to Color.Transparent, 1f to sheet)
             onDrawWithContent {
                 drawContent()
                 drawRect(fade)

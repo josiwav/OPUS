@@ -29,7 +29,7 @@
     <string name="settings_youtube_plays_detail">Setelah lagu diputar selama waktu yang dibutuhkan untuk masuk ke riwayat, OPUS memberi tahu YouTube, sama seperti aplikasi YouTube Music. Jika Anda masuk, lagu juga muncul di riwayat YouTube Anda. Lagu yang dilewati, file lokal, dan apa pun yang diputar saat offline tidak pernah dikirim</string>
     <string name="settings_playback_category">Pemutaran</string>
     <string name="settings_customisation_category">Penyesuaian</string>
-    <string name="settings_audio_lab_category">Lab Audio</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_modules_category">Modul</string>
     <string name="settings_recommended_item">Pengaturan yang disarankan</string>
     <string name="settings_nothing_matches">Tidak ada hasil untuk “%1$s”.</string>

@@ -33,7 +33,7 @@
     <string name="onb_import_backup_desc">如果您有 Mochy 备份</string>
     <string name="onb_all_set">一切就绪！</string>
     <string name="onb_bringing_over">将您的音乐带过来</string>
-    <string name="onb_restart_once">OPUS 重启一次即可完成。一会儿见！\n来自旧应用程序的</string>
+    <string name="onb_restart_once">OPUS 重启一次即可完成。一会儿见！</string>
     <string name="onb_restore_counts">%1$s、%2$s 和 %3$s。</string>
     <string name="onb_reading_export">正在读取您的导出...</string>
     <string name="onb_restarting">正在重新启动...</string>
@@ -66,10 +66,10 @@
     <string name="onb_link_reading_body">正在读取播放列表...</string>
     <string name="onb_link_unknown">该链接不是来自我们还可以读取的服务。</string>
     <string name="onb_link_source_songs">%1$s · %2$s</string>
-    <string name="onb_link_by">by %1$s</string>
+    <string name="onb_link_by">作者为 %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">进口%d歌</item>
-        <item quantity="other">导入%d歌曲</item>
+        <item quantity="one">导入%d首歌曲</item>
+        <item quantity="other">导入%d首歌曲</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s 设置</string>
     <string name="onb_provider_setup_subtitle">您将登录您的帐户。我们永远不会看到您的密码。将打开一个网页。</string>
@@ -124,8 +124,8 @@
     <string name="onb_last_one_subtitle">禁用任何您不喜欢的内容</string>
     <string name="onb_auto_crossfade_title">自动交叉淡入淡出</string>
     <string name="onb_auto_crossfade_desc">自动交叉淡入淡出、分析音高、节奏等以选择完美时刻</string>
-    <string name="onb_ai_filter_title">AI艺术家滤镜</string>
-    <string name="onb_ai_filter_desc">关闭此功能可能会为您提供 AI slop 建议</string>
+    <string name="onb_ai_filter_title">AI 艺人过滤器</string>
+    <string name="onb_ai_filter_desc">关闭后，推荐内容中可能会出现由 AI 生成的音乐。</string>
     <string name="onb_continue_button">继续</string>
     <string name="onb_before_title">在那之前……</string>
     <string name="onb_new_title">我是 OPUS 的新手</string>
@@ -139,17 +139,17 @@
     <string name="onb_import_local_desc">OPUS 导出或备份 (.zip)，或播放列表 .csv</string>
     <string name="onb_cloud_in_browser">在浏览器中完成登录 %1$s，然后返回此处。</string>
     <string name="onb_cloud_unavailable">此版本无法登录 %1$s。</string>
-    <string name="onb_not_a_backup">该文件不是 Mochy 备份或播放列表 .csv。\n其他平台的</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_not_a_backup">该文件不是 Mochy 备份或播放列表 .csv。</string>
+    <string name="onb_import_music_subtitle">从其他平台导入</string>
     <string name="onb_import_csv_title">从 .csv 导入</string>
     <string name="onb_import_csv_desc">来自 TuneMyMusic、Exportify 或 OPUS 的播放列表文件</string>
     <string name="tutorial_title">教程</string>
     <string name="tutorial_subtitle">OPUS使用基础知识</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
     <string name="tutorial_editor_label">播放器编辑器</string>
-    <string name="tutorial_gesture_label">玩家手势</string>
+    <string name="tutorial_gesture_label">播放器手势</string>
     <string name="tutorial_menu_label">播放器菜单</string>
-    <string name="tutorial_sheet_label">表</string>
+    <string name="tutorial_sheet_label">底部面板</string>
     <string name="tutorial_hold_cover">握住播放器盖</string>
     <string name="tutorial_hold_done">这将打开编辑器。选择一种风格，移动一些东西，让它成为你的。</string>
     <string name="tutorial_swipe_cover">向左或向右滑动盖子</string>

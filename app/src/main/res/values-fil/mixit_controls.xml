@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">Kanta %d</string>
+    <string name="mixit_full">Lahat</string>
+    <string name="mixit_no_voice">Walang boses</string>
+    <string name="mixit_no_bass">Walang bass</string>
+    <string name="mixit_vocals">Boses</string>
+    <string name="mixit_cut">TAHIMIK</string>
+    <string name="mixit_free">MALAYA</string>
+    <string name="mixit_lock">NAKA-LOCK</string>
+    <string name="mixit_default_transition">Setting ng paglipat sa app</string>
+    <string name="mixit_no_transition">Walang paglipat</string>
+    <string name="mixit_custom_fade">Sariling fade</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d kumpas</item>
+    </plurals>
+</resources>

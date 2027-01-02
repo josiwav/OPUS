@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Цветной</string>
+    <string name="studio_w02">Папка с текстами</string>
+    <string name="studio_w03">Угольный</string>
+    <string name="studio_w04">Серый</string>
+    <string name="studio_w05">Перламутровый</string>
+    <string name="studio_w06">Классическое серебро</string>
+    <string name="studio_w07">Классический графит</string>
+    <string name="studio_w08">Громкость</string>
+    <string name="studio_w09">Проигрыватель пластинок</string>
+    <string name="studio_w10">С погружением</string>
+    <string name="studio_w11a">Светлая обложка</string>
+    <string name="studio_w11b">Светлая очередь</string>
+    <string name="studio_w11c">Тёмная очередь</string>
+    <string name="studio_w11d">Тёмная обложка</string>
+    <string name="studio_w12">Конверт пластинки</string>
+    <string name="studio_w13">Широкий цветной</string>
+    <string name="studio_manual">Нажмите и удерживайте главный экран, затем выберите Виджеты → OPUS.</string>
+    <string name="studio_pin">Добавить %1$s на главный экран</string>
+    <string name="studio_download">Загрузка</string>
+    <string name="studio_empty_queue">Очередь пуста</string>
+    <string name="rc_new_paused">На паузе</string>
+    <string name="profile_period_total">Всего</string>
+    <string name="widget_np_next">Следующая композиция</string>
+</resources>

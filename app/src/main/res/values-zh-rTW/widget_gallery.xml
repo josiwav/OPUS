@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">炫彩</string>
+    <string name="studio_w02">歌詞資料夾</string>
+    <string name="studio_w03">炭黑</string>
+    <string name="studio_w04">灰色</string>
+    <string name="studio_w05">珍珠白</string>
+    <string name="studio_w06">經典銀</string>
+    <string name="studio_w07">經典石墨</string>
+    <string name="studio_w08">音量</string>
+    <string name="studio_w09">唱盤</string>
+    <string name="studio_w10">沉浸式</string>
+    <string name="studio_w11a">淺色封面</string>
+    <string name="studio_w11b">淺色佇列</string>
+    <string name="studio_w11c">深色佇列</string>
+    <string name="studio_w11d">深色封面</string>
+    <string name="studio_w12">唱片封套</string>
+    <string name="studio_w13">寬版炫彩</string>
+    <string name="studio_manual">長按主畫面，選擇小工具 → OPUS。</string>
+    <string name="studio_pin">將 %1$s 加到主畫面</string>
+    <string name="studio_download">下載</string>
+    <string name="studio_empty_queue">佇列為空</string>
+    <string name="rc_new_paused">已暫停</string>
+    <string name="profile_period_total">總計</string>
+</resources>

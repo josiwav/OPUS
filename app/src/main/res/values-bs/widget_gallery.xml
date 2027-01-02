@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Hromatski</string>
+    <string name="studio_w02">Mapa s tekstovima</string>
+    <string name="studio_w03">Ugalj</string>
+    <string name="studio_w04">Sivi</string>
+    <string name="studio_w05">Biser</string>
+    <string name="studio_w06">Klasično srebro</string>
+    <string name="studio_w07">Klasični grafit</string>
+    <string name="studio_w08">Jačina zvuka</string>
+    <string name="studio_w09">Gramofon</string>
+    <string name="studio_w10">Uranjajući</string>
+    <string name="studio_w11a">Svijetli omot</string>
+    <string name="studio_w11b">Svijetli red</string>
+    <string name="studio_w11c">Tamni red</string>
+    <string name="studio_w11d">Tamni omot</string>
+    <string name="studio_w12">Omot ploče</string>
+    <string name="studio_w13">Široki hromatski</string>
+    <string name="studio_manual">Pritisnite i držite početni ekran pa odaberite Widgeti → OPUS.</string>
+    <string name="studio_pin">Dodaj %1$s na početni ekran</string>
+    <string name="studio_download">Preuzimanje</string>
+    <string name="studio_empty_queue">Red je prazan</string>
+    <string name="rc_new_paused">Pauzirano</string>
+    <string name="profile_period_total">Ukupno</string>
+</resources>

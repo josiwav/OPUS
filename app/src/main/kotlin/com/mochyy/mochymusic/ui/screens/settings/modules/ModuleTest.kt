@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.component.SheetControlFill
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -147,6 +151,7 @@ private fun SearchPill(query: String, searching: Boolean, onChange: (String) -> 
             .fillMaxWidth()
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(13.dp))
             .background(PageCardColor)
+            .internalFieldEdge(RoundedCornerShape(13.dp))
             .padding(horizontal = 18.dp, vertical = 12.dp),
     ) {
         Box(Modifier.weight(1f)) {
@@ -183,7 +188,7 @@ private fun ResultRow(song: TestSong, running: Boolean, enabled: Boolean, onTest
             .clickable(enabled = enabled, onClick = onTest)
             .padding(vertical = 8.dp, horizontal = 2.dp),
     ) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.18f))) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(SheetControlFill)) {
             song.cover?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp)) }
         }
         Spacer(Modifier.width(12.dp))
@@ -200,7 +205,7 @@ private fun ResultRow(song: TestSong, running: Boolean, enabled: Boolean, onTest
                 Modifier.size(36.dp).clip(CircleShape).clickable { menu = true },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.podium_more), null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(painterResource(R.drawable.podium_more), null, tint = FieldInk, modifier = Modifier.size(20.dp))
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
@@ -231,8 +236,8 @@ private fun StepRow(step: DiagnosticStep) {
         Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
             when (step.ok) {
                 null -> CircularProgressIndicator(color = OpusForeground, strokeWidth = 2.dp, modifier = Modifier.size(15.dp))
-                true -> Icon(painterResource(R.drawable.podium_check), null, tint = StatusOn, modifier = Modifier.size(18.dp))
-                false -> Icon(painterResource(R.drawable.podium_close), null, tint = Color(0xFFFF8A80), modifier = Modifier.size(18.dp))
+                true -> Icon(painterResource(R.drawable.podium_check), null, tint = opusColor(StatusOn, Color(0xFF176B34)), modifier = Modifier.size(18.dp))
+                false -> Icon(painterResource(R.drawable.podium_close), null, tint = opusColor(Color(0xFFFF8A80), Color(0xFFAD1A19)), modifier = Modifier.size(18.dp))
             }
         }
         Spacer(Modifier.width(10.dp))

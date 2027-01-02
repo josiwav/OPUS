@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.component.FieldOutline
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.FieldInk
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -266,14 +269,14 @@ private fun ExportStatus(state: RecapExportState) {
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 13.sp,
-                    color = Color.White.copy(alpha = 0.82f),
+                    color = FieldInk,
                 )
                 Text(
                     text = stringResource(R.string.rc_new_export_cancel),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
-                    color = Color.White.copy(alpha = 0.65f),
+                    color = FieldHint,
                     modifier = Modifier
                         .clip(CircleShape)
                         .clickable { state.cancel() }
@@ -281,15 +284,17 @@ private fun ExportStatus(state: RecapExportState) {
                 )
             }
             Spacer(Modifier.height(8.dp))
+            val track = FieldOutline
+            val progressInk = FieldInk
             Spacer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(5.dp)
                     .drawBehind {
                         val r = CornerRadius(size.height / 2f)
-                        drawRoundRect(Color.White.copy(alpha = 0.14f), cornerRadius = r)
+                        drawRoundRect(track, cornerRadius = r)
                         val frac = if (mode != RecapExportMode.Video) 0.65f else state.progress.coerceIn(0.03f, 1f)
-                        drawRoundRect(Color.White, size = Size(size.width * frac, size.height), cornerRadius = r)
+                        drawRoundRect(progressInk, size = Size(size.width * frac, size.height), cornerRadius = r)
                     },
             )
         }
@@ -327,7 +332,7 @@ private fun ShareFormatTile(
             Icon(painter = painterResource(iconRes), contentDescription = title, tint = Color(0xFF141414), modifier = Modifier.size(24.dp))
         }
         Spacer(Modifier.height(10.dp))
-        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White, maxLines = 1)
+        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = FieldInk, maxLines = 1)
         Spacer(Modifier.height(2.dp))
         Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = ShareMuted, maxLines = 1)
     }
@@ -367,7 +372,7 @@ private fun ShareWideTile(
         }
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White, maxLines = 1)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = FieldInk, maxLines = 1)
             Spacer(Modifier.height(2.dp))
             Text(subtitle, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = ShareMuted, maxLines = 1)
         }

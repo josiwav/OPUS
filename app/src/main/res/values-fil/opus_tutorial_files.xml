@@ -19,7 +19,7 @@
     <string name="opus_guide_display_off">Display off. Pindutin ang gulong para magising ito.</string>
     <string name="opus_guide_design">Gawing iyo ang OPUS</string>
     <string name="opus_guide_design_help">Sa Pag-personalize, baguhin ang finish, display layout, Spectrum at mga kontrol ng player.</string>
-    <string name="opus_guide_space">Open Space</string>
+    <string name="opus_guide_space">Buksan ang Espasyo</string>
     <string name="opus_guide_space_help">Paglapitin ang dalawang daliri sa kaha para buksan ang Space. Maaari mo ring buksan ang Mga Sticker mula sa Pag-personalize.</string>
     <string name="opus_guide_stickers">Maglagay ng mga sticker</string>
     <string name="opus_guide_stickers_help">Pumili at maglagay ng sticker, o gumamit ng larawan.</string>
@@ -28,9 +28,9 @@
     <string name="opus_guide_finish">Simulan ang paggamit ng OPUS</string>
     <string name="opus_guide_preview">Subukan ito</string>
     <string name="opus_guide_demonstration">Pagpapakita</string>
-    <string name="opus_guide_demo_track">Demo track</string>
+    <string name="opus_guide_demo_track">Halimbawang kanta</string>
     <string name="opus_guide_demo_track_two">Pangalawang demo track</string>
-    <string name="opus_guide_demo_output">Demo audio output</string>
+    <string name="opus_guide_demo_output">Halimbawang audio output</string>
     <string name="opus_import_csv">Mag-import ng CSV</string>
     <string name="opus_import_m3u">Mag-import ng M3U</string>
     <string name="opus_file_choose">Pumili ng file</string>

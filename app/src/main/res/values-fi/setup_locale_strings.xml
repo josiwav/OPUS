@@ -69,10 +69,10 @@
     <string name="onb_link_reading_body">Luetaan soittolistaa…</string>
     <string name="onb_link_unknown">Tämä linkki ei ole palvelusta, jota voimme vielä lukea.</string>
     <string name="onb_link_source_songs">%1$s · %2$s</string>
-    <string name="onb_link_by">by %1$s</string>
+    <string name="onb_link_by">Tekijä %1$s</string>
     <plurals name="onb_link_import_songs">
         <item quantity="one">Tuo %d kappale</item>
-        <item quantity="other">Tuo %d-kappaleita</item>
+        <item quantity="other">Tuo %d kappaletta</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s -asennus</string>
     <string name="onb_provider_setup_subtitle">Kirjaudut sisään tilillesi. Emme koskaan näe salasanaasi. Web-sivu avautuu.</string>
@@ -125,10 +125,10 @@
     <string name="onb_blur_low_memory">%1$s · vähän muistia sisältävä laite</string>
     <string name="onb_last_one">Viimeinen</string>
     <string name="onb_last_one_subtitle">Poista käytöstä kaikki, mistä et pidä</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Automaattinen ristihäivytys</string>
     <string name="onb_auto_crossfade_desc">Ristihäivytys automaattisesti, analysoida sävelkorkeutta, tempoa ja paljon muuta valitaksesi täydellisen hetken</string>
-    <string name="onb_ai_filter_title">AI Artist -suodatin</string>
-    <string name="onb_ai_filter_desc">Tämän kytkeminen pois päältä voi antaa sinulle tekoälysuosituksia</string>
+    <string name="onb_ai_filter_title">Tekoälyartistien suodatin</string>
+    <string name="onb_ai_filter_desc">Jos poistat tämän käytöstä, sinulle voidaan suositella tekoälyllä tuotettua musiikkia.</string>
     <string name="onb_continue_button">Jatka</string>
     <string name="onb_before_title">Ennen sitä…</string>
     <string name="onb_new_title">Olen uusi OPUS:ssä</string>
@@ -149,10 +149,10 @@
     <string name="tutorial_title">opetusohjelma</string>
     <string name="tutorial_subtitle">OPUS:n käytön perusteet</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
-    <string name="tutorial_editor_label">-soitineditori</string>
-    <string name="tutorial_gesture_label">-soittimen eleet</string>
-    <string name="tutorial_menu_label">-soitinvalikko</string>
-    <string name="tutorial_sheet_label">arkkia</string>
+    <string name="tutorial_editor_label">soitineditori</string>
+    <string name="tutorial_gesture_label">soittimen eleet</string>
+    <string name="tutorial_menu_label">soitinvalikko</string>
+    <string name="tutorial_sheet_label">alapaneelit</string>
     <string name="tutorial_hold_cover">Pidä kiinni soittimen kannesta</string>
     <string name="tutorial_hold_done">Tämä avaa editorin. Valitse tyyli, siirrä asioita ja tee siitä omasi.</string>
     <string name="tutorial_swipe_cover">Pyyhkäise kantta vasemmalle tai oikealle</string>

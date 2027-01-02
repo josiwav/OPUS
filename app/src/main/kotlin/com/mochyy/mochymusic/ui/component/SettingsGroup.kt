@@ -2,9 +2,9 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.OpusCardRule
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
-import com.mochyy.mochymusic.ui.theme.OpusDivider
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.AnimatedVisibility
@@ -115,7 +115,6 @@ private fun clusterItems(items: List<SettingsItem>): List<ItemCluster> {
 private fun GroupedItems(items: List<SettingsItem>, style: SettingsGroupStyle, flatSubOptions: Boolean, rowVerticalPadding: Dp) {
     // Classic options are independently visible. Only grouped items follow a parent.
     val clusters = if (style == SettingsGroupStyle.Classic) items.map { ItemCluster(it) } else clusterItems(items)
-    val redesigned = LocalRedesignedSettings.current
     val flat = flatSubOptions
     val shape = SettingsAppearance.groupShape
 
@@ -123,7 +122,7 @@ private fun GroupedItems(items: List<SettingsItem>, style: SettingsGroupStyle, f
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = if (redesigned) SettingsAppearance.card else OpusPanel
+            containerColor = SettingsAppearance.card
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -161,7 +160,7 @@ private fun ClusterRows(cluster: ItemCluster, flat: Boolean, rowVerticalPadding:
         Column {
             SettingsItemRow(cluster.parent, SettingsGroupStyle.Grouped, rowVerticalPadding, openTracking = true)
             val firstVisible = cluster.subs.indexOfFirst { it.isVisible }
-            val surface = MaterialTheme.colorScheme.surfaceVariant
+            val surface = SettingsAppearance.card
             cluster.subs.forEachIndexed { index, sub ->
                 AnimatedVisibility(
                     visible = sub.isVisible,
@@ -196,9 +195,9 @@ private fun ClusterRows(cluster: ItemCluster, flat: Boolean, rowVerticalPadding:
     val pillColor = if (LocalRedesignedSettings.current) {
         SettingsAppearance.field.copy(alpha = pillAlpha)
     } else {
-        opusColor(Color(0xFF282830), OpusPanel).copy(alpha = pillAlpha)
+        opusColor(Color(0xFF282830), LightControls.inset).copy(alpha = pillAlpha)
     }
-    val divider = if (LocalRedesignedSettings.current) SettingsAppearance.edge.copy(alpha = pillAlpha) else opusColor(Color.Transparent, OpusDivider.copy(alpha = pillAlpha))
+    val divider = if (LocalRedesignedSettings.current) SettingsAppearance.edge.copy(alpha = pillAlpha) else opusColor(Color.Transparent, OpusCardRule.copy(alpha = pillAlpha))
 
     Box(
         modifier = Modifier

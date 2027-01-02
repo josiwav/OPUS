@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.utils
 
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.text.format.Formatter
@@ -118,7 +119,7 @@ fun ShowMediaInfo(videoId: String) {
                     .fillMaxWidth()
                     .height(200.dp)
                     .clip(albumArtShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(OpusCardSurface)
             ) {
                 val imageUrl = song?.thumbnailUrl
                     ?: "https://i.ytimg.com/vi/$videoId/maxresdefault.jpg"

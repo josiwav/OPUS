@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -131,12 +132,13 @@ private fun CodeBox(digit: Char?, active: Boolean, masked: Boolean, color: Color
         label = "codeBoxPop",
     )
     val boxShape = RoundedCornerShape(14.dp)
+    val ink = artworkForeground(color)
     Box(
         modifier
             .aspectRatio(0.8f)
             .clip(boxShape)
             .background(color)
-            .border(1.5.dp, Color.White.copy(alpha = 0.06f + 0.68f * ring), boxShape),
+            .border(1.5.dp, ink.copy(alpha = 0.48f + 0.48f * ring), boxShape),
         contentAlignment = Alignment.Center,
     ) {
         if (digit != null) {
@@ -150,9 +152,9 @@ private fun CodeBox(digit: Char?, active: Boolean, masked: Boolean, color: Color
                 contentAlignment = Alignment.Center,
             ) {
                 if (masked) {
-                    Box(Modifier.size(12.dp).clip(CircleShape).background(Color.White))
+                    Box(Modifier.size(12.dp).clip(CircleShape).background(ink))
                 } else {
-                    Text(digit.toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Color.White)
+                    Text(digit.toString(), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = ink)
                 }
             }
         }

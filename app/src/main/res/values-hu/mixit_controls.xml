@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">%d. szám</string>
+    <string name="mixit_full">Mind</string>
+    <string name="mixit_no_voice">Ének nélkül</string>
+    <string name="mixit_no_bass">Basszus nélkül</string>
+    <string name="mixit_vocals">Ének</string>
+    <string name="mixit_cut">NÉMA</string>
+    <string name="mixit_free">SZABAD</string>
+    <string name="mixit_lock">RÖGZ.</string>
+    <string name="mixit_default_transition">Az alkalmazás átmeneti beállítása</string>
+    <string name="mixit_no_transition">Nincs átmenet</string>
+    <string name="mixit_custom_fade">Egyéni halkítás</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d ütés</item>
+    </plurals>
+</resources>

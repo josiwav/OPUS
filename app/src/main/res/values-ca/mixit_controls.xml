@@ -1,0 +1,17 @@
+<resources>
+    <string name="mixit_song_number">Cançó %d</string>
+    <string name="mixit_full">Tot</string>
+    <string name="mixit_no_voice">Sense veu</string>
+    <string name="mixit_no_bass">Sense baix</string>
+    <string name="mixit_vocals">Veus</string>
+    <string name="mixit_cut">MUT</string>
+    <string name="mixit_free">LLIURE</string>
+    <string name="mixit_lock">FIX</string>
+    <string name="mixit_default_transition">Ajust de transició de l’aplicació</string>
+    <string name="mixit_no_transition">Sense transició</string>
+    <string name="mixit_custom_fade">Fosa personalitzada</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d pulsació</item>
+        <item quantity="other">%d pulsacions</item>
+    </plurals>
+</resources>

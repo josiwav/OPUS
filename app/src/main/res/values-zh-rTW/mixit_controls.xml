@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">歌曲%d</string>
+    <string name="mixit_full">全部</string>
+    <string name="mixit_no_voice">無人聲</string>
+    <string name="mixit_no_bass">無低音</string>
+    <string name="mixit_vocals">人聲</string>
+    <string name="mixit_cut">靜音</string>
+    <string name="mixit_free">自由</string>
+    <string name="mixit_lock">鎖定</string>
+    <string name="mixit_default_transition">使用應用程式的轉場設定</string>
+    <string name="mixit_no_transition">無轉場</string>
+    <string name="mixit_custom_fade">自訂淡入淡出</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d拍</item>
+    </plurals>
+</resources>

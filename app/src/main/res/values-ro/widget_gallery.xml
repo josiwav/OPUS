@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Cromatic</string>
+    <string name="studio_w02">Dosar cu versuri</string>
+    <string name="studio_w03">Antracit</string>
+    <string name="studio_w04">Gri</string>
+    <string name="studio_w05">Perlă</string>
+    <string name="studio_w06">Argintiu clasic</string>
+    <string name="studio_w07">Grafit clasic</string>
+    <string name="studio_w08">Volum</string>
+    <string name="studio_w09">Pickup</string>
+    <string name="studio_w10">Imersiv</string>
+    <string name="studio_w11a">Copertă deschisă</string>
+    <string name="studio_w11b">Coadă deschisă</string>
+    <string name="studio_w11c">Coadă întunecată</string>
+    <string name="studio_w11d">Copertă întunecată</string>
+    <string name="studio_w12">Copertă de disc</string>
+    <string name="studio_w13">Cromatic lat</string>
+    <string name="studio_manual">Ține apăsat pe ecranul de pornire și alege Widgeturi → OPUS.</string>
+    <string name="studio_pin">Adaugă %1$s pe ecranul de pornire</string>
+    <string name="studio_download">Descărcare</string>
+    <string name="studio_empty_queue">Coada este goală</string>
+    <string name="rc_new_paused">În pauză</string>
+    <string name="profile_period_total">Total</string>
+    <string name="widget_np_next">Următoarea</string>
+</resources>

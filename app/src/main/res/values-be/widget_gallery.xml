@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Каляровы</string>
+    <string name="studio_w02">Папка з тэкстамі</string>
+    <string name="studio_w03">Вугальны</string>
+    <string name="studio_w04">Шэры</string>
+    <string name="studio_w05">Перламутравы</string>
+    <string name="studio_w06">Срэбная класіка</string>
+    <string name="studio_w07">Графітавая класіка</string>
+    <string name="studio_w08">Гучнасць</string>
+    <string name="studio_w09">Прайгравальнік пласцінак</string>
+    <string name="studio_w10">З апусканнем</string>
+    <string name="studio_w11a">Светлая вокладка</string>
+    <string name="studio_w11b">Светлая чарга</string>
+    <string name="studio_w11c">Цёмная чарга</string>
+    <string name="studio_w11d">Цёмная вокладка</string>
+    <string name="studio_w12">Канверт пласцінкі</string>
+    <string name="studio_w13">Шырокі каляровы</string>
+    <string name="studio_manual">Націсніце і ўтрымлівайце галоўны экран, затым выберыце Віджэты → OPUS.</string>
+    <string name="studio_pin">Дадаць %1$s на галоўны экран</string>
+    <string name="studio_download">Спампоўка</string>
+    <string name="studio_empty_queue">Чарга пустая</string>
+    <string name="rc_new_paused">Прыпынена</string>
+    <string name="profile_period_total">Усяго</string>
+    <string name="tv_cached">У кэшы</string>
+</resources>

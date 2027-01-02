@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
+import com.mochyy.mochymusic.ui.theme.OpusCardRule
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.headerTop
 import com.mochyy.mochymusic.ui.component.rememberHeaderField
 import com.mochyy.mochymusic.ui.component.captureControlBackdrop
@@ -109,21 +112,21 @@ val SearchTopClearance = headerTop(SearchTitleBlockHeight)
 
 object SearchColors {
     val Field: Color
-        @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+        @Composable get() = OpusCardSurface
     val FieldFocused: Color
-        @Composable get() = MaterialTheme.colorScheme.surface
+        @Composable get() = opusColor(MaterialTheme.colorScheme.surface, LightControls.button)
     val Tile: Color
-        @Composable get() = MaterialTheme.colorScheme.surface
+        @Composable get() = opusColor(MaterialTheme.colorScheme.surface, LightControls.button)
     val TileHigh: Color
-        @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+        @Composable get() = OpusCardSurface
     val Divider: Color
-        @Composable get() = MaterialTheme.colorScheme.outline
+        @Composable get() = OpusCardRule
     val Primary: Color
         @Composable get() = MaterialTheme.colorScheme.onSurface
     val Secondary: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = opusColor(MaterialTheme.colorScheme.onSurfaceVariant, Color(0xFF555B66))
     val Placeholder: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+        @Composable get() = opusColor(MaterialTheme.colorScheme.onSurfaceVariant, Color(0xFF555B66))
 
     @Composable
     fun page(pureBlack: Boolean): Color = if (pureBlack) Color.Black else OpusBackground

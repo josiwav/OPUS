@@ -984,7 +984,7 @@ acesso rápido</string>
     <string name="welcome_update_available">Nova versão disponível: %s</string>
     <string name="welcome_everything_ready">Tudo está atualizado</string>
     <string name="commits_title">Commits</string>
-    <string name="error_loading_commits">Falha ao carregar os commits. Você não me pagou?</string>
+    <string name="error_loading_commits">Não foi possível carregar os commits.</string>
     <string name="commits">Commits</string>
     <string name="view_commit_history">Ver alterações recentes na branch principal</string>
     <string name="suggestions">Sugestões</string>
@@ -1010,7 +1010,7 @@ acesso rápido</string>
     <string name="build_nightly">NOTURNA</string>
     <string name="recently_played">Reproduzidas recentemente</string>
     <string name="home_history">Histórico</string>
-    <string name="your_library">Sua biblioteca</string>
+    <string name="your_library">Biblioteca</string>
     <string name="downloaded">Baixadas</string>
     <string name="uploaded">Enviadas</string>
     <string name="dont_forget_these_songs">Não se esqueça destas músicas</string>

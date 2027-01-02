@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.menu
 
+import com.mochyy.mochymusic.ui.component.FieldOutline
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
 import com.mochyy.mochymusic.ui.component.PanelTextButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -31,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -154,7 +156,7 @@ fun AddToPlaylistDialogOnline(
                             Text(
                                 text = stringResource(R.string.search),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                color = FieldHint
                             )
                         },
                         trailingIcon = {
@@ -172,9 +174,9 @@ fun AddToPlaylistDialogOnline(
                         shape = RoundedCornerShape(24.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                            unfocusedBorderColor = FieldOutline,
+                            focusedContainerColor = OpusCardSurface,
+                            unfocusedContainerColor = OpusCardSurface,
                             cursorColor = MaterialTheme.colorScheme.primary,
                         ),
                         textStyle = MaterialTheme.typography.bodyMedium,

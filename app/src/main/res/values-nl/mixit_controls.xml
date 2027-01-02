@@ -1,0 +1,17 @@
+<resources>
+    <string name="mixit_song_number">Nummer %d</string>
+    <string name="mixit_full">Alles</string>
+    <string name="mixit_no_voice">Geen zang</string>
+    <string name="mixit_no_bass">Geen bas</string>
+    <string name="mixit_vocals">Zang</string>
+    <string name="mixit_cut">STIL</string>
+    <string name="mixit_free">VRIJ</string>
+    <string name="mixit_lock">VAST</string>
+    <string name="mixit_default_transition">Overgang uit de app-instellingen</string>
+    <string name="mixit_no_transition">Geen overgang</string>
+    <string name="mixit_custom_fade">Eigen fade</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d tel</item>
+        <item quantity="other">%d tellen</item>
+    </plurals>
+</resources>

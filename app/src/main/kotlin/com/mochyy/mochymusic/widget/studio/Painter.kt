@@ -14,6 +14,7 @@ internal const val black = Color.BLACK
 
 /** Shared, immutable masks of the same vectors used in OPUS. Drawable instances are never shared across threads. */
 internal class WidgetArt(private val context: Context) {
+    fun label(@androidx.annotation.StringRes id: Int): String = context.getString(id)
     private val masks = mutableMapOf<Int,Bitmap>()
     @Synchronized fun mask(id: Int) = masks.getOrPut(id) {
         val size = if (id == R.drawable.ic_launcher_mark) 192 else 112

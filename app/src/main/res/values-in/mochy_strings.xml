@@ -576,7 +576,7 @@
     <string name="listen_together_suggestion_received">%1$s diminta %2$s</string>
     <string name="listen_together_suggestion_sent">Saran terkirim ke host!</string>
     <string name="listen_together_join_request_notification">%1$s ingin bergabung ke sesi</string>
-    <string name="listen_together_notification_channel_name">Listen Together</string>
+    <string name="listen_together_notification_channel_name">Dengar bersama</string>
     <string name="listen_together_notification_channel_desc">Notifikasi untuk acara Listen Together</string>
     <string name="listen_together_room_created">Sesi dibuat: %s</string>
     <string name="listen_together_cannot_edit_username_in_room">Tidak dapat mengubah username saat berada di sesi</string>
@@ -608,7 +608,7 @@
     <string name="pending_suggestions">Menunggu saran</string>
     <string name="suggest_to_host">Sarankan ke host</string>
     <string name="kick_user">Keluarkan</string>
-    <string name="transfer_host">Transfer host</string>
+    <string name="transfer_host">Alihkan peran host</string>
     <string name="host_label">Host</string>
     <string name="you_label">Anda</string>
     <string name="connected_users">Pengguna tersambung</string>
@@ -904,7 +904,7 @@
     <string name="song_share_lyrics_missing">Lagu ini tidak punya lirik</string>
     <string name="song_share_lyrics_synced">Liriknya mengalir bersama lagu</string>
     <string name="song_share_lyrics_unsynced">Tanpa waktu, jadi tampil sebagai gambar</string>
-    <string name="song_share_go_back">Gak jadi, balik aja</string>
+    <string name="song_share_go_back">Tidak, kembali</string>
     <string name="song_share_type_title">Jenis</string>
     <string name="song_share_type_subtitle">Pilih jenis latar</string>
     <string name="song_share_type_video">Video</string>

@@ -2,12 +2,12 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.shape.CircleShape
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.foundation.border
-import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.unit.em
@@ -113,7 +113,7 @@ internal fun SheetTextField(
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         textStyle = sheetFieldTextStyle(),
-        cursorBrush = SolidColor(OpusForeground),
+        cursorBrush = SolidColor(FieldInk),
         modifier = modifier.fillMaxWidth(),
         decorationBox = { inner -> SheetFieldBox(value.isEmpty(), placeholder, leading, inner, settingsSearch) },
     )
@@ -136,7 +136,7 @@ internal fun SheetTextField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         textStyle = sheetFieldTextStyle(),
-        cursorBrush = SolidColor(OpusForeground),
+        cursorBrush = SolidColor(FieldInk),
         modifier = modifier.fillMaxWidth(),
         decorationBox = { inner -> SheetFieldBox(value.text.isEmpty(), placeholder, null, inner) },
     )
@@ -145,7 +145,7 @@ internal fun SheetTextField(
 // built each time, the app's font can change under it
 @Composable
 private fun sheetFieldTextStyle() = TextStyle(
-    color = OpusForeground,
+    color = FieldInk,
     fontFamily = InterFontFamily,
     fontSize = 15.sp,
     fontWeight = FontWeight.Medium,
@@ -161,13 +161,15 @@ private fun SheetFieldBox(
     inner: @Composable () -> Unit,
     search: Boolean = false,
 ) {
+    val shape = if (search) RoundedCornerShape(13.dp) else SettingsAppearance.groupShape
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = ControlMinHeight)
-            .clip(if (search) androidx.compose.foundation.shape.RoundedCornerShape(13.dp) else SettingsAppearance.groupShape)
+            .clip(shape)
             .background(MenuRowSurface)
+            .internalFieldEdge(shape)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         if (leading != null) {
@@ -471,6 +473,7 @@ internal fun SheetHeaderButton(
 
 /** Shortest a [SheetActionCard] gets, about two and a half rows tall as in the mock. */
 private val ActionCardMinHeight = 66.dp
+private val LocalSeparateActions = compositionLocalOf { false }
 
 /**
  * The two big cards at the top of every menu sheet, for the actions people reach for each time
@@ -489,11 +492,13 @@ internal fun SheetActionCardRow(
             .height(IntrinsicSize.Min)
             .then(
                 if (separate) Modifier
-                else Modifier.clip(OptionShape).background(CollectionMenuCard).padding(horizontal = 4.dp)
+                else Modifier.clip(OptionShape).background(CollectionMenuCard)
+                    .border(1.dp, OptionEdge, OptionShape).padding(horizontal = 4.dp)
             ),
         horizontalArrangement = Arrangement.spacedBy(if (separate) 10.dp else 4.dp),
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalSeparateActions provides separate) { content() }
+    }
 }
 
 /** A big card for a headline action: the icon at the top, the label at the bottom. */
@@ -536,6 +541,11 @@ internal fun SheetActionCard(
             .heightIn(min = if (compact) 56.dp else ActionCardMinHeight)
             .clip(OptionShape)
             .background(containerColor)
+            .then(
+                if (LocalSeparateActions.current && containerColor == CollectionMenuCard)
+                    Modifier.border(1.dp, if (enabled) FieldOutline else OptionEdge, OptionShape)
+                else Modifier
+            )
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -615,6 +625,7 @@ internal fun SheetSearchLauncher(
             .heightIn(min = ControlMinHeight)
             .clip(SettingsAppearance.groupShape)
             .background(MenuRowSurface)
+            .internalFieldEdge(SettingsAppearance.groupShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,

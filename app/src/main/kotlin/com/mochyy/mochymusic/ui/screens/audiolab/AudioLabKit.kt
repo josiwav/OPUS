@@ -1,6 +1,10 @@
 // shared pieces of every audio lab page (cards, stage, toggle rows, sliders, chips, segments) so the hub, equalizer and audio fx read as one set
 
 package com.mochyy.mochymusic.ui.screens.audiolab
+import com.mochyy.mochymusic.ui.theme.OpusCardRule
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import com.mochyy.mochymusic.R
@@ -110,17 +114,17 @@ internal val LocalFxPage = androidx.compose.runtime.staticCompositionLocalOf { f
 
 object LabColors {
     val Card: Color
-        @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+        @Composable get() = OpusCardSurface
     val Stage: Color
         @Composable get() = MaterialTheme.colorScheme.surface
     val StageLine: Color
-        @Composable get() = MaterialTheme.colorScheme.outline
+        @Composable get() = OpusCardRule
     val Row: Color
-        @Composable get() = MaterialTheme.colorScheme.surface
+        @Composable get() = SettingsAppearance.field
     val RowSelected: Color
-        @Composable get() = MaterialTheme.colorScheme.outline
+        @Composable get() = OpusCardRule
     val Chip: Color
-        @Composable get() = MaterialTheme.colorScheme.surface
+        @Composable get() = SettingsAppearance.field
     val Primary: Color
         @Composable get() = MaterialTheme.colorScheme.onSurface
     val Secondary: Color
@@ -433,7 +437,7 @@ private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> 
     val fx = LocalFxPage.current && rectangular
     val bg by animateColorAsState(
         if (fx) {
-            if (selected) LabColors.Primary else opusColor(Color(0xFF29292D), Color(0xFFE4E4E9))
+            if (selected) LabColors.Primary else opusColor(Color(0xFF29292D), LightControls.inset)
         } else if (rectangular) {
             if (selected) OpusAccent else LabColors.Row
         } else if (selected) OpusAccent else LabColors.Chip,
@@ -448,6 +452,10 @@ private fun LabChipPill(chip: LabChip, selected: Boolean, onSelect: (String) -> 
             .height(if (rectangular) 30.dp else 38.dp)
             .clip(shape)
             .background(bg)
+            .then(
+                if (selected || LocalOpusDarkTheme.current) Modifier
+                else Modifier.border(1.dp, LightControls.outline, shape)
+            )
             .then(
                 if (onLongPress != null) Modifier.combinedClickableCompat(
                     interaction, onClick = { onSelect(chip.key) }, onLongClick = { onLongPress(chip.key) },
@@ -648,7 +656,7 @@ fun LabSelect(
     val chevron by animateFloatAsState(if (open) 180f else 0f, spring(dampingRatio = 0.8f, stiffness = 420f), label = "chevron")
     val shape = if (compact) RoundedCornerShape(9.dp) else LabSelectShape
     val surface = if (compact) SettingsAppearance.card else LabSelectColor
-    val closedEdge = if (compact) SettingsAppearance.edge else LabSelectEdge
+    val closedEdge = opusColor(if (compact) SettingsAppearance.edge else LabSelectEdge, LightControls.outline)
     val edge by animateColorAsState(if (open) LabSelectEdgeOpen else closedEdge, tween(180), label = "selectEdge")
     val listScroll = rememberScrollState()
     val rowHeight = with(LocalDensity.current) { LabSelectRowHeight.roundToPx() }
@@ -766,4 +774,4 @@ private val LabSelectColor: Color
 private val LabSelectEdge: Color
         @Composable get() = opusColor(Color(0xFF2A2A2F), Color(0xFFCCD5E3))
 private val LabSelectEdgeOpen: Color
-        @Composable get() = opusColor(Color(0xFF3C3C42), Color(0xFF899AB2))
+        @Composable get() = opusColor(Color(0xFF3C3C42), Color(0xFF454D5B))

@@ -28,7 +28,7 @@
     <string name="onb_import">Import</string>
     <string name="onb_import_desc">import music, playlists and albums from supported providers like Apple Music, Spotify, Tidal and YouTube Music</string>
     <string name="onb_import_backup_title">Import from backup</string>
-    <string name="onb_import_backup_desc">if you by any chance have a Mochy backup</string>
+    <string name="onb_import_backup_desc">If you have a Mochy backup</string>
 
     <!-- restoring previous data -->
     <string name="onb_all_set">All set!</string>
@@ -117,7 +117,7 @@
     <string name="onb_add_profile_picture">Add a profile picture</string>
     <string name="onb_card_profile_usr">PROFILE USR#%1$s</string>
     <string name="onb_card_id_of">ID CARD OF</string>
-    <string name="onb_card_of_name">%1$s`s CARD</string>
+    <string name="onb_card_of_name">%1$s’s CARD</string>
 
     <!-- hello / done -->
     <string name="onb_hello">Hello!</string>
@@ -141,7 +141,7 @@
     <string name="onb_auto_crossfade_title">Auto Crossfade</string>
     <string name="onb_auto_crossfade_desc">Automatically crossfades, analysing the pitch, tempo and more to pick the perfect moment</string>
     <string name="onb_ai_filter_title">AI Artist filter</string>
-    <string name="onb_ai_filter_desc">Turning this off may give you AI slop recommendations</string>
+    <string name="onb_ai_filter_desc">Turning this off may include AI-generated music in your recommendations.</string>
 
     <string name="onb_continue_button">Continue</string>
 

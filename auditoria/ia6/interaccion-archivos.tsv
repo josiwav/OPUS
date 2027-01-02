@@ -1,0 +1,954 @@
+grupo	archivo	campos	acciones	superficies	referencias de tema	colores fijos detectados	contenido variable	vistas	componentes detectados	modificado
+app	app/src/debug/res/xml/shortcuts.xml	0	0	0	0	0	0	0		no
+app	app/src/main/kotlin/app/podium/AudioDevicesScreen.kt	0	4	4	3	0	0	2	MenuRow	no
+app	app/src/main/kotlin/app/podium/CollectionPlayback.kt	0	0	0	4	0	0	1		no
+app	app/src/main/kotlin/app/podium/DisplayImages.kt	0	0	1	0	0	0	0		no
+app	app/src/main/kotlin/app/podium/Farewell.kt	0	2	2	5	1	0	1		no
+app	app/src/main/kotlin/app/podium/ModernConnectivity.kt	0	0	0	0	0	0	1		no
+app	app/src/main/kotlin/app/podium/ModernPalette.kt	0	0	7	7	0	11	4		no
+app	app/src/main/kotlin/app/podium/NowPlayingBackdrop.kt	0	0	1	3	0	10	4		no
+app	app/src/main/kotlin/app/podium/OpusVintage.kt	0	0	0	1	0	0	1		no
+app	app/src/main/kotlin/app/podium/PodiumApp.kt	0	17	6	63	1	24	11		no
+app	app/src/main/kotlin/app/podium/SharedPrefsDeviceSettings.kt	0	0	2	12	0	0	0		no
+app	app/src/main/kotlin/app/podium/UnifiedFavorites.kt	0	0	0	0	0	0	3		no
+app	app/src/main/kotlin/app/podium/core/designsystem/artwork/Artwork.kt	0	0	6	9	0	19	10		no
+app	app/src/main/kotlin/app/podium/core/designsystem/artwork/CoverWash.kt	0	0	1	0	0	3	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/Chrome.kt	0	13	2	12	0	13	7		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/FocusList.kt	0	7	2	4	0	18	4		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/GlassMenu.kt	0	7	2	8	1	11	1	MenuRow	no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/GlassNotice.kt	0	7	4	5	1	5	1	MenuRow	no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/Layout.kt	0	0	0	0	0	1	2		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/ListInput.kt	0	3	0	0	0	0	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/Loading.kt	0	0	0	9	0	2	5		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/Paper.kt	0	0	2	7	0	5	5		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/PaperTextField.kt	0	1	2	3	0	0	2		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/PlaylistEditor.kt	0	17	9	15	0	0	6	MenuRow	no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/PodWheel.kt	0	41	11	4	0	32	5		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/PodiumKeyboard.kt	1	12	8	7	0	11	7	BasicTextField	no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/Press.kt	0	1	0	0	0	0	0		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/Rows.kt	0	1	4	15	0	11	15	MenuRow	no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/Squiggle.kt	0	3	0	3	0	2	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/component/WheelCenterTaps.kt	0	4	0	0	0	0	0		no
+app	app/src/main/kotlin/app/podium/core/designsystem/glass/Glass.kt	0	0	15	4	1	55	4		no
+app	app/src/main/kotlin/app/podium/core/designsystem/glass/GlassHost.kt	0	0	1	1	0	14	3		no
+app	app/src/main/kotlin/app/podium/core/designsystem/i18n/AppLanguage.kt	0	0	0	1	0	1	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/i18n/UiCatalog.kt	0	4	5	1	0	6	0		no
+app	app/src/main/kotlin/app/podium/core/designsystem/orb/LiveOrb.kt	0	0	2	5	0	8	3		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/BootScreen.kt	0	0	0	3	0	2	3		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/DeviceAppearance.kt	0	1	1	8	0	2	0		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/DeviceBody.kt	0	0	1	2	0	7	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/DeviceLayout.kt	0	4	0	3	0	0	8		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/Glitter.kt	0	0	6	2	0	6	2		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/Metal.kt	0	0	7	0	0	26	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/OutputIcon.kt	0	0	0	0	0	0	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/PersonalHardware.kt	0	8	12	4	0	22	22		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/PowerButton.kt	0	6	5	2	0	11	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/RealisticHardware.kt	0	0	12	0	0	38	3		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/ShellSurface.kt	0	0	0	0	0	0	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/StatusLeds.kt	0	0	1	3	0	13	2		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/StatusPills.kt	0	0	2	5	0	12	3		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/TitleBarStatus.kt	0	0	0	3	0	1	2		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/VirtualScreen.kt	0	5	13	12	0	26	4		no
+app	app/src/main/kotlin/app/podium/core/designsystem/shell/VolumeVisibility.kt	0	0	0	0	0	0	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/symbol/Symbols.kt	0	0	0	0	0	4	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/theme/Atmosphere.kt	0	0	3	2	0	3	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/theme/Theme.kt	0	0	3	26	0	7	6		no
+app	app/src/main/kotlin/app/podium/core/designsystem/theme/VirtualDisplay.kt	0	0	10	29	0	8	0		no
+app	app/src/main/kotlin/app/podium/core/designsystem/tonal/AlbumAtmosphere.kt	0	0	2	8	0	9	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/tonal/AlbumTone.kt	0	0	0	2	0	3	3		no
+app	app/src/main/kotlin/app/podium/core/designsystem/tonal/PlaybackPalette.kt	0	0	1	4	0	5	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/tonal/TonalSurface.kt	0	0	1	0	0	4	1		no
+app	app/src/main/kotlin/app/podium/core/designsystem/type/Typography.kt	0	0	1	4	0	1	1		no
+app	app/src/main/kotlin/app/podium/core/interaction/FocusListState.kt	0	0	0	0	0	0	1		no
+app	app/src/main/kotlin/app/podium/core/interaction/Haptics.kt	0	0	0	0	0	0	1		no
+app	app/src/main/kotlin/app/podium/core/interaction/InputRouter.kt	0	0	0	0	0	0	1		no
+app	app/src/main/kotlin/app/podium/core/interaction/PodiumInput.kt	0	4	0	0	0	0	0		no
+app	app/src/main/kotlin/app/podium/core/interaction/WheelGestureTracker.kt	0	10	0	0	0	0	0		no
+app	app/src/main/kotlin/app/podium/feature/library/LibraryBrowse.kt	0	11	0	7	0	0	12	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/library/LibraryScreens.kt	0	2	0	0	0	0	7	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/library/LocalImportScreens.kt	0	6	0	3	0	0	2	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/library/PlaylistScreens.kt	0	12	0	0	0	0	4	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/library/VintageCollectionSelection.kt	0	5	0	0	0	0	1	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/AudioSpectrum.kt	0	0	2	2	0	5	1		no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/DotVisualiser.kt	0	0	0	2	0	2	1		no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/LyricsScreen.kt	0	5	5	25	0	2	4		no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/NowPlayingControls.kt	0	10	6	16	0	20	14		no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/NowPlayingScreen.kt	0	10	0	20	0	8	11		no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/OrbKey.kt	0	3	0	2	0	0	1		no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/OrbStage.kt	0	0	2	3	0	9	2		no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/ReferenceNowPlaying.kt	0	7	2	9	0	0	4		no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/UpNextScreen.kt	0	10	2	3	0	0	3	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/VinylStage.kt	0	7	2	6	0	23	3		no
+app	app/src/main/kotlin/app/podium/feature/nowplaying/line/ContinuousLine.kt	0	0	0	2	0	2	1		no
+app	app/src/main/kotlin/app/podium/feature/online/OnlineCommon.kt	0	2	0	2	0	0	9	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/online/OnlineDetail.kt	0	7	0	5	0	0	3	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/online/OnlineLibrary.kt	0	2	0	0	0	0	7	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/online/OnlinePlaylists.kt	0	6	0	0	0	0	3	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/online/OnlineScreens.kt	0	2	0	0	0	0	16	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/online/OnlineSearch.kt	2	2	0	0	0	0	2	MenuRow, SearchField	no
+app	app/src/main/kotlin/app/podium/feature/settings/Appearance.kt	0	42	15	33	0	9	10	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/settings/ColorPicker.kt	0	3	1	5	0	6	1		no
+app	app/src/main/kotlin/app/podium/feature/settings/CustomSources.kt	0	25	6	5	0	0	6	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/settings/Equalizer.kt	0	16	0	5	0	0	3	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/settings/MusicFolders.kt	0	4	0	2	0	0	2	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/settings/OnlineService.kt	0	12	0	0	0	0	2	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/settings/SettingsNavigation.kt	0	3	0	0	0	0	2	MenuRow, SettingsGroup	no
+app	app/src/main/kotlin/app/podium/feature/settings/SettingsScreens.kt	0	39	17	20	0	8	5	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/settings/ShellEqualizer.kt	0	13	6	6	0	2	2	MenuRow	no
+app	app/src/main/kotlin/app/podium/feature/settings/ShellSettings.kt	0	1	1	1	0	0	6	MenuRow	no
+app	app/src/main/kotlin/app/podium/guide/GuideDisplay.kt	0	19	5	13	1	3	8		no
+app	app/src/main/kotlin/app/podium/guide/GuideIndicators.kt	0	0	0	2	0	3	1		no
+app	app/src/main/kotlin/app/podium/guide/GuideTour.kt	0	0	2	4	0	2	2		no
+app	app/src/main/kotlin/app/podium/guide/TourModel.kt	0	0	2	1	1	5	0		no
+app	app/src/main/kotlin/app/podium/space/PodiumSpace.kt	0	5	1	2	0	9	7		no
+app	app/src/main/kotlin/app/podium/space/SpacePanel.kt	0	30	16	24	0	0	23		no
+app	app/src/main/kotlin/app/podium/space/StickerGallery.kt	0	18	8	15	0	4	7		no
+app	app/src/main/kotlin/app/podium/stickers/StickerArt.kt	0	0	8	0	0	2	0		no
+app	app/src/main/kotlin/app/podium/stickers/StickerEditorBar.kt	0	3	4	4	0	0	1		no
+app	app/src/main/kotlin/app/podium/stickers/StickerLayer.kt	0	2	0	2	0	7	3		no
+app	app/src/main/kotlin/app/podium/stickers/StickerMaker.kt	0	12	17	12	0	5	6		no
+app	app/src/main/kotlin/app/podium/stickers/StickerStore.kt	0	0	11	0	0	0	0		no
+app	app/src/main/res/layout/opus_card_target.xml	0	0	1	0	0	0	0		no
+app	app/src/main/res/layout/opus_fade.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/layout/opus_studio.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/layout/opus_target.xml	0	0	1	0	0	0	0		no
+app	app/src/main/res/layout/opus_turn.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/layout/opus_waves.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/layout/widget_compact_square.xml	0	1	3	1	0	0	0		no
+app	app/src/main/res/layout/widget_compact_wide.xml	0	3	5	1	0	0	3		no
+app	app/src/main/res/layout/widget_music_player.xml	0	2	5	1	0	0	3		no
+app	app/src/main/res/layout/widget_np_2x2.xml	0	3	6	0	0	0	8		no
+app	app/src/main/res/layout/widget_np_4x1.xml	0	5	7	0	0	0	6		no
+app	app/src/main/res/layout/widget_np_4x2.xml	0	4	7	0	0	0	11		no
+app	app/src/main/res/layout/widget_turntable.xml	0	5	5	1	0	0	2		no
+app	app/src/main/res/xml-v31/music_widget_info.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml-v31/np_2x2_widget_info.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml-v31/np_4x1_widget_info.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml-v31/np_4x2_widget_info.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml-v31/turntable_widget_info.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/automotive_app_desc.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/backup_rules.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/data_extraction_rules.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/music_widget_info.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/network_security_config.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/np_2x2_widget_info.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/np_4x1_widget_info.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/np_4x2_widget_info.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w01.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w02.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w03.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w04.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w05.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w06.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w07.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w08.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w09.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w10.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w11a.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w11b.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w11c.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w11d.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w12.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/opus_w13.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/provider_paths.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/shortcuts.xml	0	0	0	0	0	0	0		no
+app	app/src/main/res/xml/turntable_widget_info.xml	0	0	0	0	0	0	0		no
+application	app/src/main/kotlin/com/mochyy/mochymusic/App.kt	0	0	2	0	0	0	0		no
+application	app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt	0	5	13	35	0	12	3		no
+canvas	app/src/main/kotlin/com/mochyy/mochymusic/canvas/SpotifyCanvasProvider.kt	0	0	1	0	0	0	0		no
+car	app/src/main/kotlin/com/mochyy/mochymusic/car/CarLyricsSource.kt	0	0	1	0	0	0	0		no
+car	app/src/main/kotlin/com/mochyy/mochymusic/car/CarPlayback.kt	0	0	1	0	0	0	0		no
+car	app/src/main/kotlin/com/mochyy/mochymusic/car/screens/CarCollectionsScreen.kt	0	1	0	0	0	0	0		no
+car	app/src/main/kotlin/com/mochyy/mochymusic/car/screens/CarHomeTab.kt	0	1	0	0	0	0	0		no
+car	app/src/main/kotlin/com/mochyy/mochymusic/car/screens/CarLibraryTab.kt	0	3	0	0	0	0	0		no
+car	app/src/main/kotlin/com/mochyy/mochymusic/car/screens/CarRecentTab.kt	0	1	0	0	0	0	0		no
+car	app/src/main/kotlin/com/mochyy/mochymusic/car/screens/CarRows.kt	0	9	0	0	0	0	0		no
+car	app/src/main/kotlin/com/mochyy/mochymusic/car/screens/CarShelfScreen.kt	0	1	0	0	0	0	0		no
+car	app/src/main/kotlin/com/mochyy/mochymusic/car/screens/CarSongsScreen.kt	0	1	0	0	0	0	0		no
+car	app/src/main/kotlin/com/mochyy/mochymusic/car/screens/CarTab.kt	0	0	1	0	0	0	0		no
+com	app/src/main/kotlin/com/music/bitchord/playback/smart/AudioDecoder.kt	0	0	1	0	0	0	0		no
+com	app/src/main/kotlin/com/music/bitchord/playback/smart/BeatTracker.kt	0	0	3	0	0	0	0		no
+com	providers/artistvideo/src/main/kotlin/com/music/vivi/artistvideo/ArtistVideo.kt	0	4	2	0	1	0	3		no
+com	providers/directlyrics/src/main/kotlin/com/music/directlyrics/LrcRed.kt	0	0	1	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/YouTube.kt	0	8	0	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/models/Button.kt	0	1	0	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/models/Menu.kt	0	2	0	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/models/MusicCardShelfRenderer.kt	0	1	0	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/models/MusicCarouselShelfRenderer.kt	0	2	0	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/models/MusicResponsiveHeaderRenderer.kt	0	2	0	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/models/MusicShelfRenderer.kt	0	2	0	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/models/SubscriptionButton.kt	0	1	0	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/models/comment/CommentRenderer.kt	0	3	0	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/models/response/BrowseResponse.kt	0	8	1	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/pages/AlbumPage.kt	0	0	1	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/pages/ArtistPage.kt	0	1	0	0	0	0	0		no
+com	providers/innertube/src/main/kotlin/com/music/innertube/pages/HomePage.kt	0	1	0	0	0	0	0		no
+com	providers/musixmatch/src/main/kotlin/com/music/musixmatch/MusixmatchBrowser.kt	0	0	3	0	0	0	0		no
+com	providers/paxsenixlyrics/src/main/kotlin/com/music/paxsenix/Paxsenix.kt	0	0	1	0	0	0	0		no
+com	providers/paxsenixlyrics/src/main/kotlin/com/music/paxsenix/models/PaxsenixModels.kt	0	0	1	0	0	0	0		no
+com	providers/shazamkit/src/main/kotlin/com/music/shazamkit/models/ShazamModels.kt	0	0	2	0	0	0	0		no
+com	providers/youlyplus/src/main/kotlin/com/music/youlyplus/YouLyPlus.kt	0	0	1	0	0	0	0		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/AlbumGradient.kt	0	0	2	2	0	1	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/AppNavigation.kt	0	3	1	12	0	3	5		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/AppSwitch.kt	0	7	8	12	0	1	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ArtistArtworkScroll.kt	0	0	2	0	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ArtistListCard.kt	0	5	4	6	0	9	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/AudioFormatBadge.kt	0	0	0	0	0	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/AutoResizeText.kt	0	0	0	0	0	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/BetaBadge.kt	0	0	2	0	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/BigSeekBar.kt	0	2	2	3	0	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/BottomSheet.kt	0	15	8	22	0	5	10		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ButtonStyles.kt	0	23	3	7	0	1	6		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ChipsRow.kt	0	2	4	3	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/CodeBoxes.kt	1	3	5	0	0	2	2	BasicTextField	sí
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ContainerTransform.kt	0	0	0	0	0	0	4		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/CoverTint.kt	0	0	1	2	0	5	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/CreatePlaylistDialog.kt	0	2	0	2	0	0	5		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/DefaultPlayerSeekBarSlider.kt	0	5	0	5	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/DeviceTilt.kt	0	0	0	0	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/Dialog.kt	2	13	5	11	0	0	15		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/DiscordMarkdown.kt	0	0	3	0	1	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/DraggableLyricsProviderList.kt	0	3	2	4	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/DraggableScrollBarOverlay.kt	0	2	0	4	0	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/EditPlaylistDialog.kt	0	0	0	0	0	0	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/EmptyPlaceholder.kt	0	0	0	5	0	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/EnumDialog.kt	0	5	0	3	0	0	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ExpandableText.kt	0	3	2	7	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/FadeInCover.kt	0	0	0	0	0	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/FrostedGlass.kt	0	0	7	6	1	22	6		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/GlFallbackEngine.kt	0	0	6	0	0	16	0		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/GlFallbackSurfaces.kt	0	0	5	3	0	45	4		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/GlassKit.kt	0	0	3	2	0	63	4		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/GlassSelectionPill.kt	0	0	7	0	1	24	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/GridMenu.kt	0	15	0	6	0	0	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/HeroCarousel.kt	0	8	16	4	2	46	19		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/HideOnScrollFAB.kt	0	20	3	7	0	0	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/HomeArtwork.kt	0	0	2	2	0	0	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/HomeCards.kt	0	28	10	24	0	7	22		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/HomeTopGlow.kt	0	0	0	0	0	2	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/IconButton.kt	0	17	3	7	0	2	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/IntegrationCard.kt	0	6	6	16	0	0	5		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/Items.kt	0	13	35	33	15	7	71		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/Library.kt	0	20	0	0	0	0	6		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/LibraryDownloadIcon.kt	0	0	3	0	5	4	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/LikedCover.kt	0	0	1	11	1	8	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/LiquidSelection.kt	0	2	4	3	0	3	4		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/LiquidStartup.kt	0	0	0	2	0	2	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/LyricsImageCard.kt	0	0	14	2	3	16	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/LyricsV2.kt	0	0	1	4	0	5	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/Menu.kt	0	10	6	21	0	0	14	Material3MenuGroup, MenuItemRow, OptionPanel	sí
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/MetroLyrics.kt	0	8	2	2	0	7	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/MiniLens.kt	0	0	5	9	0	30	10		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/MochyLyrics.kt	0	8	3	2	0	7	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ModuleGlass.kt	0	0	0	1	0	28	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ModuleNavBar.kt	0	2	5	2	0	23	4		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ModuleNavBarMotion.kt	0	0	1	0	0	4	6		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/NavPill.kt	0	3	0	2	0	8	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/NavigationTile.kt	0	5	2	3	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/NavigationTitle.kt	0	9	1	9	0	0	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/NewMenuComponents.kt	0	9	3	7	0	0	6	Material3MenuGroup, NewActionGrid, SheetActionCard, SheetActionCardRow	no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/OdometerText.kt	0	0	2	0	0	6	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/OnDeviceMarks.kt	0	0	2	3	0	0	5		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/OnlineBlur.kt	0	0	3	2	0	5	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/OptimizedHaze.kt	0	0	1	0	0	11	0		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/PageWipe.kt	0	0	1	0	0	19	5		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/PinnedBottomScaffold.kt	0	0	4	0	0	3	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/PlaybackLogsDialog.kt	0	8	2	18	0	0	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/PlayerSlider.kt	0	0	0	2	0	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/PlayingIndicator.kt	0	0	2	0	0	4	4		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/PlaylistCoverCarousel.kt	0	6	4	3	2	4	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/PlaylistForm.kt	0	0	2	4	0	6	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/PlaylistFormDialog.kt	2	18	9	28	0	2	5	SheetPillButton, SheetTextField	sí
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/PlaylistSheetKit.kt	6	45	16	79	0	2	29	BasicTextField, SheetActionCard, SheetActionCardRow, SheetDownloadCard, SheetFieldBox, SheetHeader, SheetPillButton, SheetSearchField, SheetSearchLauncher, SheetTextField	sí
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/PopupSheet.kt	0	2	4	12	0	12	19		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/Preference.kt	0	25	0	9	0	0	23		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/Press3D.kt	0	2	0	0	0	0	0		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ProgressiveBlur.kt	0	0	0	0	0	18	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/RandomizeGridItem.kt	0	5	7	4	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ResourcePainter.kt	0	0	0	0	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/RevealOnAppear.kt	0	0	3	0	0	6	8		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/RewrapHero.kt	0	5	0	0	0	6	4		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ScrollAwayCover.kt	0	0	1	0	0	22	4		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SearchBar.kt	1	3	3	11	0	0	10	BasicTextField	no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SeekBarStyles.kt	0	0	1	0	0	5	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SettingsAppearance.kt	0	6	3	48	0	2	20		sí
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SettingsGroup.kt	0	8	12	39	0	5	7	SettingsGroup	no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SharedElementTransition.kt	0	0	0	0	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SheetHandle.kt	0	0	1	9	0	4	4		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SongPlayback.kt	0	0	0	0	0	0	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SongSwipeBox.kt	0	0	0	0	0	0	7		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SortHeader.kt	0	9	3	11	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SpeedDialGridItem.kt	0	8	4	0	4	3	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SpeedDialHero.kt	0	3	2	0	0	6	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SpeedDialSheet.kt	0	3	5	8	0	2	4		sí
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SquigglySlider.kt	0	7	0	2	0	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SubSettingsScaffold.kt	2	9	8	21	0	9	5	BasicTextField, SubSettingsScaffold, SubSettingsSearchBar	sí
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/SwipeActions.kt	0	0	2	0	2	2	14		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/ThumbnailCornerRadiusSelector.kt	1	11	8	39	0	2	2	OutlinedTextField	no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/TopFadeBlur.kt	0	0	3	1	0	11	5		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/TopToast.kt	0	4	5	4	5	2	4		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/TouchFeedback.kt	0	5	0	0	2	1	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/VolumeSlider.kt	0	5	0	8	0	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/WavySlider.kt	0	7	1	2	0	2	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/WideBar.kt	0	7	2	5	0	10	5		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/backdrop/backdrops/Backdrop.kt	0	0	0	0	0	19	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/backdrop/backdrops/CanvasBackdrop.kt	0	0	0	0	0	9	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/backdrop/backdrops/CombinedBackdrop.kt	0	0	0	0	0	27	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/backdrop/backdrops/LayerBackdrop.kt	0	0	0	0	0	9	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/backdrop/backdrops/SnapshotBackdrop.kt	0	0	1	0	0	24	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/CollectionList.kt	0	0	0	2	0	5	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/DetailActionRow.kt	0	22	4	10	0	0	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/DetailCollapsingTopBar.kt	0	0	4	11	0	5	3		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/DetailCoverBackground.kt	0	0	7	4	0	3	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/DetailTrackRow.kt	0	11	2	5	0	0	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/ImmersiveCollection.kt	0	5	0	2	0	3	7		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/PlaylistDetail.kt	0	45	60	61	1	64	57		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/PlaylistModeBar.kt	0	26	8	0	6	11	9		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/PlaylistScreenHeader.kt	0	4	11	9	0	7	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/PlaylistSearchBar.kt	2	4	6	11	0	1	3	BasicTextField, PlaylistSearchBar, collectionSearchBar	sí
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/detail/PlaylistSideLayout.kt	0	0	15	3	0	13	6		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/shimmer/ButtonPlaceholder.kt	0	0	2	2	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/shimmer/GridItemPlaceholder.kt	0	0	2	2	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/shimmer/ListItemPlaceholder.kt	0	0	2	2	0	0	1		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/shimmer/ShimmerHost.kt	0	0	1	4	0	5	2		no
+component	app/src/main/kotlin/com/mochyy/mochymusic/ui/component/shimmer/TextPlaceholder.kt	0	0	2	2	0	0	1		no
+constants	app/src/main/kotlin/com/mochyy/mochymusic/constants/PreferenceKeys.kt	0	1	2	4	0	12	0		no
+core	app/src/main/kotlin/com/mochyy/mochymusic/core/AudioDeviceBottomSheet.kt	0	21	16	47	0	0	5		no
+core	app/src/main/kotlin/com/mochyy/mochymusic/core/commitscreen/commiitem.kt	0	5	5	17	0	2	1		no
+core	app/src/main/kotlin/com/mochyy/mochymusic/core/commitscreen/commitscreen.kt	0	5	6	6	0	1	1		no
+core	app/src/main/kotlin/com/mochyy/mochymusic/core/component/UpdateInfoDialog.kt	0	3	5	15	0	0	1		no
+crossmix	app/src/main/kotlin/com/mochyy/mochymusic/crossmix/CrossmixAnalysisRepository.kt	0	0	2	0	0	0	0		no
+db	app/src/main/kotlin/com/mochyy/mochymusic/db/MusicDatabase.kt	0	1	0	0	0	0	0		no
+discord	app/src/main/kotlin/com/mochyy/mochymusic/discord/PresenceSettings.kt	0	7	0	0	0	2	0		no
+discord	app/src/main/kotlin/com/mochyy/mochymusic/discord/SpinningArtwork.kt	0	0	1	0	0	2	0		no
+discord	app/src/main/kotlin/com/mochyy/mochymusic/discord/UploadedPictures.kt	0	0	1	0	0	0	0		no
+extensions	app/src/main/kotlin/com/mochyy/mochymusic/extensions/ModifierExt.kt	0	2	0	0	0	0	0		no
+floating	app/src/main/kotlin/com/mochyy/mochymusic/floating/FloatingLyrics.kt	0	0	0	0	0	0	1		no
+floating	app/src/main/kotlin/com/mochyy/mochymusic/floating/FloatingLyricsSwitch.kt	0	0	0	0	0	0	2		no
+floating	app/src/main/kotlin/com/mochyy/mochymusic/floating/FloatingPill.kt	0	3	6	16	0	12	3		no
+floating	app/src/main/kotlin/com/mochyy/mochymusic/floating/PillControls.kt	0	4	0	0	1	6	6		no
+floating	app/src/main/kotlin/com/mochyy/mochymusic/floating/PillDropTargets.kt	0	0	2	0	0	0	2		no
+floating	app/src/main/kotlin/com/mochyy/mochymusic/floating/PillLyrics.kt	0	0	5	0	0	16	4		no
+floating	app/src/main/kotlin/com/mochyy/mochymusic/floating/PillScript.kt	0	0	2	0	0	0	0		no
+floating	app/src/main/kotlin/com/mochyy/mochymusic/floating/PillWindow.kt	0	0	0	0	0	1	1		no
+homepicks	app/src/main/kotlin/com/mochyy/mochymusic/homepicks/TopPicksShelf.kt	0	17	13	13	5	25	14		no
+i18n	app/src/main/kotlin/com/mochyy/mochymusic/i18n/MusicDescription.kt	0	0	0	0	0	0	1		no
+importer	app/src/main/kotlin/com/mochyy/mochymusic/importer/ImportNotices.kt	0	0	0	0	0	0	1		no
+importer	app/src/main/kotlin/com/mochyy/mochymusic/importer/LocalImportService.kt	0	0	1	0	0	0	0		no
+importer	app/src/main/kotlin/com/mochyy/mochymusic/importer/MusicImportService.kt	0	0	1	0	0	0	0		no
+importer	app/src/main/kotlin/com/mochyy/mochymusic/importer/PlaylistResync.kt	0	0	1	0	0	0	0		no
+launch	app/src/main/kotlin/com/mochyy/mochymusic/ui/launch/LaunchIntro.kt	0	0	2	7	1	19	5		no
+link	app/src/main/kotlin/com/mochyy/mochymusic/link/LinkHttp.kt	0	0	1	0	0	0	0		no
+link	app/src/main/kotlin/com/mochyy/mochymusic/link/LinkPlayer.kt	0	0	4	0	0	0	0		no
+link	app/src/main/kotlin/com/mochyy/mochymusic/link/LinkSettings.kt	0	13	0	0	0	0	0		no
+link	app/src/main/kotlin/com/mochyy/mochymusic/link/LocalNetworkAccess.kt	0	0	0	0	0	0	1		no
+link	app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PairedDevices.kt	0	0	1	0	0	0	0		no
+link	app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PhoneLinkHost.kt	0	0	2	0	0	0	0		no
+link	app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PhoneLinkService.kt	0	0	3	0	0	0	0		no
+link	app/src/main/kotlin/com/mochyy/mochymusic/link/remote/RemoteState.kt	0	2	0	0	0	0	0		no
+lyrics	app/src/main/kotlin/com/mochyy/mochymusic/lyrics/LrcRedLyricsProvider.kt	0	0	1	0	0	0	0		no
+lyrics	app/src/main/kotlin/com/mochyy/mochymusic/lyrics/LyricsHelper.kt	0	0	1	0	0	0	0		no
+lyrics	app/src/main/kotlin/com/mochyy/mochymusic/lyrics/LyricsUtils.kt	0	0	1	0	0	0	0		no
+lyrics	app/src/main/kotlin/com/mochyy/mochymusic/lyrics/UnisonLyricsProvider.kt	0	0	1	0	0	0	0		no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/AddToPlaylistDialog.kt	1	18	0	13	0	0	3	SheetPillButton, SheetSearchField	sí
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/AddToPlaylistDialogOnline.kt	1	15	0	17	0	3	1	OutlinedTextField	sí
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/AlbumMenu.kt	0	23	0	16	0	4	1	Material3MenuGroup, NewActionGrid, SheetHeader	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/ArtistMenu.kt	0	8	0	10	0	0	1	Material3MenuGroup, NewActionGrid, SheetHeader	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/ChooseVersionSheet.kt	0	4	2	10	0	0	4		no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/CollectionSelectionMenu.kt	0	13	0	13	0	0	1	MenuRow	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/CsvColumnMappingDialog.kt	0	15	9	36	0	0	3		no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/CustomThumbnailMenu.kt	0	3	0	3	0	0	1		no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/ImportPlaylistDialog.kt	0	0	0	0	0	0	1		no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/LoadingScreen.kt	0	0	0	2	0	0	1		no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistMenu.kt	0	30	0	16	1	0	1	Material3MenuGroup, NewActionGrid, SheetHeader	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistResyncMenu.kt	0	1	0	3	0	0	5		no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistScreenMenus.kt	0	24	4	15	0	0	6	Material3MenuGroup, SheetActionCard, SheetActionCardRow, SheetDownloadCard, SheetSearchLauncher	sí
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/SelectionSongsMenu.kt	0	19	0	6	0	0	1	Material3MenuGroup, NewActionGrid	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/SongMenu.kt	0	20	0	4	0	4	2	SongMenuGroup, SongMenuQuickActions	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/SongMenuActions.kt	0	14	0	2	0	0	6	Material3MenuGroup, MenuRow, PlayerQuickAction, SheetActionCardRow, SongMenuGroup, SongMenuQuickActions	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/SongOptionsHeader.kt	0	0	0	1	0	2	1		no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubeAlbumMenu.kt	0	23	0	16	0	2	1	Material3MenuGroup, NewActionGrid, SheetHeader	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubeArtistMenu.kt	0	8	0	9	0	0	1	Material3MenuGroup, NewActionGrid, SheetHeader	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubePlaylistMenu.kt	0	26	0	15	0	4	1	Material3MenuGroup, NewActionGrid, SheetHeader	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubeSelectionSongMenu.kt	0	19	0	9	0	0	1	Material3MenuGroup, SheetActionCard, SheetActionCardRow	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubeSongMenu.kt	0	15	0	3	0	1	1	SongMenuGroup, SongMenuQuickActions	no
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/songedit/LyricsFileBox.kt	0	5	0	11	0	2	1		sí
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/songedit/SongArtistPicker.kt	1	6	5	12	0	4	2	SheetSearchField	sí
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/songedit/SongCoverCarousel.kt	0	6	3	9	0	2	2		sí
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/songedit/SongEditContent.kt	3	17	3	32	0	2	10	SheetTextField	sí
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/songedit/SongEditSheet.kt	0	9	0	6	0	0	4	SheetPillButton	sí
+menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/songedit/VideoPickerSheet.kt	1	23	5	28	0	5	7	SheetPillButton, SheetSearchField	sí
+mixit	app/src/main/kotlin/com/mochyy/mochymusic/ui/mixit/MixItConnectorRow.kt	0	5	9	12	1	0	2		no
+mixit	app/src/main/kotlin/com/mochyy/mochymusic/ui/mixit/MixItEditorSheet.kt	0	18	19	39	6	5	9	SheetPillButton	no
+mixit	app/src/main/kotlin/com/mochyy/mochymusic/ui/mixit/MixItPickers.kt	0	46	45	97	16	5	5	SheetPillButton	no
+mixit	app/src/main/kotlin/com/mochyy/mochymusic/ui/mixit/MixItTheme.kt	0	0	0	3	0	1	4		no
+mixit	app/src/main/kotlin/com/mochyy/mochymusic/ui/mixit/MixItWaveformDeck.kt	0	13	14	37	16	9	3		no
+models	app/src/main/kotlin/com/mochyy/mochymusic/models/RecordingPresentation.kt	0	0	0	0	0	0	3		no
+models	app/src/main/kotlin/com/mochyy/mochymusic/models/ResolvedSongCredits.kt	0	0	0	0	0	0	4		no
+module	modules/api/src/main/kotlin/com/mochyy/mochymusic/module/MochyModule.kt	0	0	2	4	0	6	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/code/CodeSkinModule.kt	0	0	2	4	0	4	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/local/LocalModule.kt	0	0	2	4	0	5	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/security/ModuleSandbox.kt	0	5	3	0	0	24	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/skin/ActiveSkin.kt	0	0	4	0	0	28	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/skin/ModuleSkin.kt	1	13	30	4	0	68	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/skin/SkinBarParser.kt	0	0	1	0	0	2	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/skin/SkinExtras.kt	0	0	8	1	0	9	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/skin/SkinExtrasParser.kt	0	0	10	24	0	17	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/skin/SkinParser.kt	1	2	5	8	0	40	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/skin/SkinPlayerParser.kt	0	9	14	2	0	28	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/web/WebModule.kt	0	0	2	2	0	4	0		no
+modules	app/src/main/kotlin/com/mochyy/mochymusic/modules/web/WebModuleManifest.kt	0	0	5	20	0	12	0		no
+playback	app/src/main/kotlin/com/mochyy/mochymusic/playback/AutoDownloads.kt	0	0	0	0	0	0	1		no
+playback	app/src/main/kotlin/com/mochyy/mochymusic/playback/CrossmixDirector.kt	0	0	1	0	0	0	0		no
+playback	app/src/main/kotlin/com/mochyy/mochymusic/playback/DownloadUtil.kt	0	0	1	0	0	0	0		no
+playback	app/src/main/kotlin/com/mochyy/mochymusic/playback/IslandLyricsSwitch.kt	0	0	0	0	0	0	2		no
+playback	app/src/main/kotlin/com/mochyy/mochymusic/playback/MixItPreviewController.kt	0	1	0	0	0	0	0		no
+playback	app/src/main/kotlin/com/mochyy/mochymusic/playback/MusicService.kt	0	18	10	0	0	0	0		no
+playback	app/src/main/kotlin/com/mochyy/mochymusic/playback/PlayerConnection.kt	0	0	1	0	0	0	0		no
+playback	app/src/main/kotlin/com/mochyy/mochymusic/playback/audio/BluetoothCodecs.kt	0	2	0	0	0	0	0		no
+playback	app/src/main/kotlin/com/mochyy/mochymusic/playback/audio/pass/MixerPass.kt	0	0	1	0	0	0	0		no
+playback	app/src/main/kotlin/com/mochyy/mochymusic/playback/voice/VoicePlayActivity.kt	0	0	0	0	0	0	1		no
+player/bedside	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/bedside/BedsideChrome.kt	0	5	0	0	2	4	6		no
+player/bedside	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/bedside/BedsideClock.kt	0	0	0	0	1	0	14		no
+player/bedside	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/bedside/BedsideInfoTile.kt	0	0	0	0	0	2	7		no
+player/bedside	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/bedside/BedsideLockAccess.kt	0	8	3	0	0	0	3		no
+player/bedside	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/bedside/BedsideMusicTile.kt	0	16	4	0	4	7	11		no
+player/bedside	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/bedside/BedsideNowPlaying.kt	0	0	0	0	0	3	10		no
+player/bedside	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/bedside/BedsidePlayerStyle.kt	0	3	3	0	1	0	4		no
+player/bedside	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/bedside/BedsideRest.kt	0	2	0	0	0	2	3		no
+player/bedside	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/bedside/BedsideTilesStyle.kt	0	9	3	0	1	0	7		no
+player/bedside	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/bedside/BedsideWindow.kt	0	0	0	0	0	0	3		no
+player/customize	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/customize/CoverGradientBackdrop.kt	0	0	2	0	1	6	2		no
+player/customize	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/customize/DiscCover.kt	0	0	3	0	2	17	3		no
+player/customize	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/customize/DiscCoverStack.kt	0	0	1	0	0	0	2		no
+player/customize	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/customize/PlayerBackgroundStyles.kt	0	0	6	2	0	3	4		no
+player/customize	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/customize/PlayerCoverStyles.kt	0	10	0	0	0	0	5		no
+player/customize	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/customize/TurntableArm.kt	0	2	0	0	3	7	2		no
+player/customize	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/customize/TurntableArt.kt	0	0	3	0	1	26	0		no
+player/customize	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/customize/ZoomedCover.kt	0	0	0	0	0	2	1		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/AmbientBackdrop.kt	0	0	0	1	0	7	2		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/AmbientColors.kt	0	0	0	7	0	4	2		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/BlurredCover.kt	0	0	0	0	0	4	2		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/ControlsShade.kt	0	0	2	0	0	6	1		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/CoverFrost.kt	0	0	2	0	0	8	1		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/CoverVeil.kt	0	0	1	3	0	3	2		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/FlagshipBottomBar.kt	0	9	2	5	1	0	5		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/FlagshipLandscape.kt	0	20	10	8	4	45	16		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/FlagshipTransport.kt	0	58	6	16	4	17	19		sí
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/PagesPill.kt	0	8	0	0	1	2	3		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/SpeakerIcons.kt	0	0	0	0	2	0	1		no
+player/flagship	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/flagship/TransportIcons.kt	0	0	0	0	0	3	4		no
+player/info	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/info/AboutPreview.kt	0	3	2	3	0	0	1		no
+player/info	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/info/AboutSongSheet.kt	0	9	5	9	0	2	7	MenuSheetSurface	no
+player/info	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/info/AboutSourceSheet.kt	0	6	6	6	0	2	4	MenuSheetSurface	sí
+player/info	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/info/ForceProviderSheet.kt	0	7	6	15	0	2	4	MenuSheetSurface	sí
+player/info	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/info/InfoSheetKit.kt	0	5	9	14	0	0	16		sí
+player/info	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/info/ObservedRoute.kt	0	0	0	0	0	0	1		no
+player/info	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/info/PassthroughStat.kt	0	0	0	0	0	0	1		no
+player/info	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/info/ProviderLogo.kt	0	0	3	4	2	2	1		sí
+player/info	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/info/StreamInfoSheet.kt	0	2	0	3	0	0	4	MenuSheetSurface	no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodArt.kt	0	0	6	0	0	3	1		no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodClickWheel.kt	0	3	0	0	0	0	1		no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodCoverFlow.kt	0	2	8	0	0	2	3		no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodGeometry.kt	0	0	3	0	0	11	0		no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodHaptics.kt	0	0	0	0	0	0	1		no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodHeader.kt	0	0	3	0	0	11	3		no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodLook.kt	0	0	10	30	0	19	1		no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodMenu.kt	0	0	0	0	0	2	2		no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodNowPlaying.kt	0	0	3	1	0	12	9		no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodPlayerStyle.kt	0	3	8	6	0	0	8		no
+player/ipod	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodScreen.kt	0	2	12	0	0	16	7		no
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/CanvasQualitySheet.kt	0	2	0	2	0	0	2	MenuSheetSurface	no
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/ContextCard.kt	0	4	4	6	0	4	4	ContextCard	sí
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/DeviceMenuRows.kt	0	7	0	0	0	0	1	MenuRow	no
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/DeviceOutputSheet.kt	0	16	6	15	0	0	6	MenuSheetSurface	no
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/LineSlider.kt	0	5	3	4	0	2	1		sí
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/LyricsOffsetSheet.kt	1	16	4	16	0	0	6	BasicTextField, MenuSheetSurface	sí
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/LyricsToolSheets.kt	2	17	11	42	0	2	9	BasicTextField, MenuSheetSurface	sí
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/MenuSheet.kt	0	3	4	15	1	3	8	MenuSheetSurface	no
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/ModuleMenuRows.kt	0	6	2	5	0	4	2		sí
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/PlaybackSpeedSheet.kt	0	12	8	18	0	0	4	MenuSheetSurface	no
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/PlayerActionMenu.kt	0	60	5	33	0	2	15	MenuRow, MenuSheetSurface, PlayerMenuGroup, PlayerQuickAction, SheetActionCard, SheetActionCardRow, SongMenuQuickActions	no
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/SkinCustomiseSheet.kt	0	0	0	4	0	0	1	MenuSheetSurface	sí
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/SleepTimerSheet.kt	1	28	11	38	0	2	15	BasicTextField, MenuSheetSurface	sí
+player/menu	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/menu/SongDetailsSheet.kt	0	16	6	11	4	3	12	MenuSheetSurface	sí
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/LyricsShareSession.kt	0	0	4	0	0	1	0		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareBackdrops.kt	0	0	14	0	1	16	4		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareBackgroundKit.kt	0	10	7	8	2	4	4	LabCard	no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareCanvas.kt	0	0	5	0	1	4	4		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareCinematicFlow.kt	0	0	1	0	0	8	2		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareColourSpectrum.kt	0	2	4	0	0	7	1		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareEditOutlines.kt	0	9	0	0	1	2	4		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareFlight.kt	0	0	0	1	1	4	1		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareKit.kt	0	0	1	6	1	4	3		sí
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareLineSheets.kt	0	5	4	8	0	5	5	SheetPillButton	sí
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareOptions.kt	0	12	6	11	0	4	9		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareWordEditor.kt	0	10	2	5	4	4	3	SheetPillButton	no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/album/AlbumShare.kt	0	3	3	9	0	2	3		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/ShareReadings.kt	0	0	0	0	0	0	1		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/ShareTimeline.kt	0	2	0	4	0	3	2		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/ShareVideoPartSheet.kt	0	3	3	4	0	0	1	SheetPillButton	sí
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongBackgroundControls.kt	0	1	3	0	0	0	1		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongPreviewPlayer.kt	0	0	1	0	0	0	0		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongShare.kt	0	0	0	1	0	0	9		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongShareCards.kt	0	0	2	0	0	4	6		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongShareEditor.kt	0	11	13	9	0	8	7	LabCard, SheetPillButton	no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongSharePages.kt	0	29	8	12	0	0	6	SheetPillButton	no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongSharePicture.kt	0	5	41	0	3	46	10		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongSharePreview.kt	0	2	2	0	0	1	10		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongShareSendPage.kt	0	18	7	17	3	5	9	SheetPillButton	no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongShareSession.kt	0	0	26	0	0	3	0		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/SongWave.kt	0	0	0	0	0	0	1		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/export/OffscreenFrames.kt	0	0	1	0	0	7	1		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/export/ShareTargets.kt	0	0	4	1	0	0	0		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/export/SongShareExport.kt	0	0	12	11	0	4	2		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/verse/FadingEdges.kt	0	0	2	0	0	5	0		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/verse/IosSwitch.kt	0	10	4	4	1	0	2		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/verse/LyricLine.kt	0	0	2	0	0	0	0		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/verse/PillSegmentedControl.kt	0	2	5	3	0	3	1		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/verse/PlayerDrawer.kt	0	7	6	10	0	0	2		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/verse/ShareAction.kt	0	5	7	5	0	0	1		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/verse/SheetGestureGuard.kt	0	2	0	1	0	0	0		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/verse/VersePicker.kt	0	9	8	7	2	1	4		no
+player/share	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/verse/VerseSheet.kt	0	8	7	14	4	8	4		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/BarEditor.kt	0	2	2	0	2	2	1		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/BedsideOptions.kt	0	5	2	0	0	0	2		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/EditParts.kt	0	5	3	0	0	9	3		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/IpodOptions.kt	0	5	1	13	0	5	2		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/MiddleEditor.kt	0	11	2	0	3	6	5		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/ModuleEditOverlay.kt	0	5	5	2	3	0	3		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/PlayerMenuActions.kt	0	0	0	0	0	0	1		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/PlayerMenuExtras.kt	0	0	0	0	0	0	2		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/PlayerSelector.kt	0	14	6	2	10	8	2		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/PlayerStudioState.kt	0	1	0	0	0	7	1		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/StudioBackdrop.kt	0	0	1	0	0	6	2		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/StudioEditOverlay.kt	0	7	6	1	13	28	4		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/StudioHaptics.kt	0	2	2	0	0	0	0		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/StudioPreviews.kt	0	2	2	5	0	8	2		no
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/StudioSheets.kt	1	28	7	37	0	0	12	BasicTextField, MenuSheetSurface	sí
+player/studio	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/studio/StudioType.kt	0	1	1	0	0	0	0		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/AlternatePlayerStyles.kt	0	2	11	0	2	13	20		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/CoverRing.kt	0	2	0	0	4	5	2		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/ExpressiveText.kt	0	0	1	0	0	15	4		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/ModuleEditor.kt	0	2	0	4	0	3	2		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/ModuleMiniPlayer.kt	0	0	1	0	0	2	2		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/ModulePlayerPages.kt	0	0	2	0	0	1	3		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/ModulePlayerStyle.kt	0	17	10	2	1	14	23		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/ModuleSheets.kt	0	4	4	3	1	1	6		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinAnimator.kt	0	0	0	0	0	9	3		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinAudio.kt	0	0	0	0	0	0	1		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinBackdrops.kt	0	0	35	2	3	20	6		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinBottomBar.kt	0	11	5	0	0	14	6		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinBubbleMenu.kt	0	21	13	0	0	46	10		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinCoverMedia.kt	0	0	0	0	0	4	5		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinCustomLyrics.kt	0	0	0	0	0	7	5		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinElements.kt	0	10	5	45	0	5	7		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinFlowLyrics.kt	0	2	1	0	0	13	2		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinMochyBlocks.kt	0	0	0	0	0	0	3		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinPanels.kt	0	2	15	0	0	40	3		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinPlayerInfo.kt	0	0	0	0	0	0	4		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinPulse.kt	0	0	1	0	0	0	2		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinQueue.kt	0	3	2	0	0	3	3		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinShader.kt	0	0	2	0	0	2	5		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinSongInfo.kt	0	0	0	0	0	0	1		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinSurface.kt	0	12	35	0	6	20	19		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SkinVisualizer.kt	0	0	0	0	0	2	1		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/StyleKit.kt	0	21	16	1	0	22	17	ContextCard	no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/StyleLyricsPage.kt	0	0	7	0	3	2	4		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/SurfaceSession.kt	0	0	3	0	0	0	0		no
+player/styles	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/styles/TurnedFlingFix.kt	0	0	0	0	0	0	1		no
+player/video	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/video/VideoFrameReader.kt	0	0	3	0	0	0	0		no
+player/video	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/video/VideoLoadingIndicator.kt	0	0	0	0	1	2	1		no
+player/video	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/video/VideoModeControls.kt	0	26	11	0	10	8	10		no
+player/video	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/video/VideoModeLyrics.kt	0	5	1	0	1	10	9		no
+player/video	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/video/VideoModeMenu.kt	0	38	2	20	5	4	7	MenuRow, MenuSheetSurface	no
+player/video	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/video/VideoModePane.kt	0	0	4	0	1	17	3		no
+player/video	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/video/VideoModeScreen.kt	0	3	11	0	8	31	9		no
+player/video	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/video/YouTubeVideoSession.kt	0	0	4	0	0	0	0		no
+player/video	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/video/YouTubeVideoSurface.kt	0	0	1	6	0	1	5		no
+profiles	app/src/main/kotlin/com/mochyy/mochymusic/profiles/ProfileSwap.kt	0	0	1	0	0	0	0		no
+screens/artist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/artist/ArtistAlbumsScreen.kt	1	4	0	0	0	0	1	collectionSearchBar	no
+screens/artist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/artist/ArtistDesign.kt	0	41	21	24	1	32	19		no
+screens/artist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/artist/ArtistItemsScreen.kt	1	15	0	2	0	1	2	collectionSearchBar	no
+screens/artist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/artist/ArtistScreen.kt	0	23	10	14	0	8	5		no
+screens/artist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/artist/ArtistSimilarScreen.kt	0	0	0	0	0	0	1		no
+screens/artist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/artist/ArtistSongsScreen.kt	1	2	0	0	0	0	1	collectionSearchBar	no
+screens/artist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/artist/ArtistSubpageKit.kt	0	20	5	10	0	7	7		no
+screens/artist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/artist/SimilarDesign.kt	1	22	14	10	3	6	5	collectionSearchBar	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/AudioFxPictures.kt	0	0	0	3	0	3	2		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/AudioFxScreen.kt	0	11	2	14	0	0	14	LabCard	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/AudioLabKit.kt	0	36	22	76	4	7	41	LabCard	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/AudioLabPage.kt	0	5	16	33	1	26	17	SubSettingsScaffold	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/AudioLabScreen.kt	0	16	15	33	0	9	22		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/AudioPassScreen.kt	0	20	8	26	0	0	16	LabCard	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/AudioQualityScreen.kt	0	16	13	32	1	2	6		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/EightDAudioCard.kt	0	7	4	6	0	0	1	LabCard	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/FxCardStack.kt	0	2	0	0	0	0	2		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/FxDiagram.kt	0	0	0	7	0	0	1		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/FxPresets.kt	0	8	2	3	0	0	2	LabCard	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/LabHeaderCard.kt	0	0	5	0	1	0	4		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/LabVisualizer.kt	0	0	0	0	0	2	2		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/OpusLabArt.kt	0	3	5	11	0	3	4	LabCard	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/PassBlockersOffer.kt	0	5	2	8	0	0	1		sí
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/PresetSheet.kt	1	7	0	14	0	0	2	SheetHeader, SheetPillButton, SheetTextField	sí
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/ProviderOrder.kt	0	5	3	12	0	3	1		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/ReverbCard.kt	0	0	0	1	0	0	3		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/mixer/AddEffectSheet.kt	0	3	2	14	0	0	3		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/mixer/BusScreen.kt	0	8	6	11	0	0	7	LabCard, SubSettingsScaffold	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/mixer/DecayGraph.kt	0	3	2	3	0	6	2		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/mixer/FxKnobControl.kt	0	3	0	4	0	2	1		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/mixer/LiveprogEditorScreen.kt	2	2	2	8	1	0	3	BasicTextField, LabCard, SubSettingsScaffold	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/mixer/MixerCard.kt	0	5	0	2	0	1	1		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/mixer/MixerMeters.kt	0	0	0	0	0	0	1		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/mixer/MixerScreen.kt	0	2	0	5	0	2	3	LabCard, SubSettingsScaffold	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/mixer/MixerStrips.kt	0	22	11	22	0	5	10		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/mixer/SlotCard.kt	0	10	4	16	0	2	11	LabCard	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/stage/StageAddSheet.kt	0	1	2	4	0	0	2		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/stage/StageCard.kt	0	5	0	2	0	0	2		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/stage/StagePanels.kt	0	6	4	6	0	0	9	LabCard	no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/stage/StageRoom.kt	0	10	5	7	0	2	3		no
+screens/audiolab	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/audiolab/stage/StageScreen.kt	0	0	0	4	0	0	6	LabCard	no
+screens/devices	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/devices/AddDeviceSheet.kt	1	8	6	20	0	2	5	BasicTextField	sí
+screens/devices	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/devices/ControllingPill.kt	0	2	5	0	2	0	1		no
+screens/devices	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/devices/DeviceArt.kt	0	0	0	0	1	3	2		no
+screens/devices	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/devices/DeviceIntegrationSheet.kt	0	13	13	20	1	2	6		no
+screens/devices	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/devices/DeviceSheet.kt	0	6	2	5	0	0	2		no
+screens/devices	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/devices/DevicesKit.kt	0	17	9	31	0	0	12		sí
+screens/devices	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/devices/PairCodeSheet.kt	1	4	3	13	1	0	2	BasicTextField	sí
+screens/devices	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/devices/RemoteControlSheet.kt	0	31	9	24	0	7	9		sí
+screens/devices	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/devices/RemoteSettings.kt	0	6	1	7	0	0	4		no
+screens/donate	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonateParts.kt	0	6	2	2	0	2	2		no
+screens/donate	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonatePrompt.kt	0	0	0	0	0	0	1		no
+screens/donate	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonateSheet.kt	0	10	3	2	4	0	2		no
+screens/donate	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/NameMarquee.kt	0	0	1	0	0	5	1		no
+screens/donate	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/SupportSheet.kt	0	6	0	10	0	0	1	SheetPillButton	no
+screens/equalizer	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/equalizer/AutoEqTab.kt	3	15	17	54	0	3	10	BasicTextField, LabCard, SearchField	sí
+screens/equalizer	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/equalizer/EqBandsEditor.kt	0	2	7	16	0	6	2	LabCard	no
+screens/equalizer	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/equalizer/EqGraphEditor.kt	0	18	26	49	0	15	9	LabCard	no
+screens/equalizer	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/equalizer/EqualizerScreen.kt	0	6	6	11	0	0	7	LabCard, SubSettingsScaffold	no
+screens/gesture	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/gesture/CustomisationCards.kt	0	10	12	32	0	7	13		no
+screens/gesture	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/gesture/CustomisationEffects.kt	0	32	14	30	0	3	18	LabCard	no
+screens/gesture	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/gesture/CustomisationFont.kt	0	4	4	12	0	0	5		no
+screens/gesture	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/gesture/CustomisationIcons.kt	0	27	11	26	0	5	13		no
+screens/gesture	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/gesture/CustomisationLivePreviews.kt	0	3	8	8	0	24	7		no
+screens/gesture	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/gesture/CustomisationPreviews.kt	0	0	26	15	2	10	19		no
+screens/gesture	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/gesture/FontCustomizerSheet.kt	0	26	18	60	1	5	24	SheetPillButton	no
+screens/gesture	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/gesture/GestureScreen.kt	2	13	7	28	0	7	14	LabCard, SubSettingsSearchBar	no
+screens/gesture	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/gesture/SwipePreview.kt	0	0	5	6	0	2	2		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/IndexGlide.kt	0	0	0	0	0	0	2		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryAddMusicSheet.kt	1	12	0	13	0	0	3	SheetPillButton, SheetSearchField	sí
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryAlbumsScreen.kt	0	0	0	0	0	0	3		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryArtistsScreen.kt	0	2	0	0	0	0	1		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryCachedTab.kt	0	3	0	0	0	0	0		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryCollection.kt	1	22	4	9	0	4	9	collectionSearchBar	no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryCollectionPages.kt	0	7	4	7	0	0	4		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryCollectionPresentation.kt	0	16	14	24	0	14	10		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryDesign.kt	0	26	10	26	0	3	18		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryEntityListScreen.kt	0	6	0	0	0	0	5		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryGenreScreen.kt	0	2	0	0	0	0	1		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryGridScreen.kt	0	6	2	8	0	2	2		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryHomeScreen.kt	0	16	5	20	0	2	4		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryImport.kt	0	16	9	11	2	5	5		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryImportFlow.kt	0	0	3	0	1	0	1		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryImportProviders.kt	0	11	8	20	0	0	5		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryImportedScreen.kt	0	2	0	0	0	0	2		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryImportedTab.kt	0	4	0	0	0	0	0		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryIndex.kt	0	2	4	0	0	3	1		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryLocalImport.kt	0	0	1	0	0	0	1		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryLocalTab.kt	0	12	5	7	0	0	4		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryManageSheets.kt	0	13	3	15	0	0	5	SheetPillButton	no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryMoreTabs.kt	0	7	10	0	2	5	1		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryPlaylistsScreen.kt	0	2	0	0	0	0	1		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryProgressCard.kt	0	6	3	8	0	4	4		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryProgressSheet.kt	0	9	0	10	0	0	4	SheetPillButton	no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryRecentlyAddedScreen.kt	0	2	0	0	0	0	1		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryScaffold.kt	2	3	4	8	0	6	4	SearchField, collectionSearchBar	sí
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryShelfCards.kt	0	2	1	4	0	0	1		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibrarySongsScreen.kt	0	2	0	0	0	0	1		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/LibraryTabs.kt	0	16	8	8	0	0	7		no
+screens/library	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/library/PlaylistFileSheet.kt	1	12	0	14	0	0	1	SheetPillButton, SheetTextField	no
+screens/playlist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AddMusicRows.kt	0	7	3	15	0	7	5		sí
+screens/playlist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AddMusicSheet.kt	1	7	0	16	0	0	1	SheetPillButton, SheetSearchField	sí
+screens/playlist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AddMusicSources.kt	0	0	0	0	0	0	1		no
+screens/playlist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AutoPlaylistScreen.kt	1	7	7	13	2	3	4	collectionSearchBar	no
+screens/playlist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/CachePlaylistScreen.kt	0	2	0	0	0	0	1		no
+screens/playlist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/GeneratedPlaylistKit.kt	1	1	1	8	0	1	7	collectionSearchBar	no
+screens/playlist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/LocalPlaylistScreen.kt	1	26	6	16	2	2	3	collectionSearchBar	no
+screens/playlist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/OnlinePlaylistScreen.kt	1	6	0	1	0	0	1	collectionSearchBar	no
+screens/playlist	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/TopPlaylistScreen.kt	0	7	0	4	0	0	1		no
+screens/profile	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profile/EditProfileSheet.kt	0	16	3	0	0	2	3		no
+screens/profile	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profile/ProfileMorph.kt	0	2	2	13	0	13	6		no
+screens/profile	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profile/UserProfilePage.kt	0	22	13	26	4	5	14		no
+screens/profiles	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/PasscodeSheets.kt	0	5	0	0	0	0	3		no
+screens/profiles	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfilePages.kt	0	11	0	5	0	0	4		no
+screens/profiles	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfilePieces.kt	0	10	5	0	0	2	7		no
+screens/profiles	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt	0	0	6	7	0	4	3		no
+screens/profiles	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfilesSheet.kt	0	17	8	2	0	0	6		no
+screens/profiles	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/WhosListening.kt	0	10	5	2	2	0	3		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/IdCardBack.kt	0	2	4	10	3	10	2		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapBackdrop.kt	0	0	3	11	0	24	3		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapGreyScenes.kt	0	0	4	5	4	13	10		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapListScenes.kt	0	0	0	0	0	0	3		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapReceipt.kt	0	0	4	1	1	7	5		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapScenes.kt	0	0	2	4	6	5	6		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapShare.kt	0	13	6	17	5	6	4		sí
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapSongGenreScenes.kt	0	0	1	0	5	5	4		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapStory.kt	0	7	2	12	1	16	6		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapStoryChrome.kt	0	0	3	0	5	2	4		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapVisuals.kt	0	0	0	2	2	15	2		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RewarpArtistScenes.kt	0	0	1	0	0	0	3		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RewarpBackdrop.kt	0	0	1	0	0	13	1		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RewarpMusicScenes.kt	0	0	0	0	0	2	6		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RewarpOpenScenes.kt	0	0	2	0	4	0	6		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RewarpSceneKit.kt	0	0	0	0	0	1	2		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RewarpStory.kt	0	7	4	3	3	3	5		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RewrapCard.kt	0	3	3	2	6	10	4	SheetPillButton	no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/StatsCharts.kt	0	3	5	28	0	12	6		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/StatsRuler.kt	0	3	0	10	0	2	1		no
+screens/recap	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/StatsScreen.kt	0	9	30	66	0	9	23		no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/GenreDescriptions.kt	0	0	1	0	0	0	0		no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/GenreScreen.kt	0	13	10	28	3	24	5		no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/LocalSearchScreen.kt	0	12	5	4	0	0	1		no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/OnlineSearchResult.kt	1	29	11	18	3	14	5	SearchField	no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/OnlineSearchScreen.kt	0	18	7	10	0	0	2		no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/RecentSearches.kt	0	9	3	7	0	2	0		no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchDesign.kt	2	23	19	63	0	17	32	BasicTextField, SearchField	no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchScreen.kt	1	18	3	11	0	4	5	SearchField	no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchSidePane.kt	1	5	3	2	1	4	1	SearchField	no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SlidingFilterRow.kt	0	2	2	6	0	3	1		no
+screens/search	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/suggestions/SuggestionRegionSheet.kt	0	7	2	6	0	0	4		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/AppBehaviourSettingsScreen.kt	1	14	0	0	0	0	8	SubSettingsScaffold, SubSettingsSearchBar	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/AppLanguageSheet.kt	1	8	2	14	0	2	2	SheetSearchField	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/CipherSettingsScreen.kt	0	4	4	12	0	0	2	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/CrossmixSettingsScreen.kt	0	5	0	8	0	0	7	LabCard, SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/CrossmixTestTools.kt	0	1	0	0	0	0	1		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ExperimentalSettingsScreen.kt	0	27	0	0	0	1	1	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/LyricsProviderSortSheet.kt	0	3	2	14	0	0	2	SheetPillButton	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt	1	18	11	37	0	6	8	SearchField	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ModuleStoreCard.kt	0	5	2	5	0	2	1		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/NowPlayingSettingsScreen.kt	1	23	2	0	0	2	7	SubSettingsScaffold, SubSettingsSearchBar	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/PlaybackDiagnosticsScreen.kt	0	2	4	17	0	0	4	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/PlaybackSettingsScreen.kt	1	11	0	0	0	0	4	SubSettingsScaffold, SubSettingsSearchBar	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileCover.kt	0	3	5	12	2	8	3		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileDestinations.kt	0	5	5	17	0	2	4		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt	0	27	11	48	0	10	14		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProxySettingsScreen.kt	2	21	0	9	0	0	4	OutlinedTextField, SettingsGroup, SubSettingsScaffold	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsCatalog.kt	0	0	5	0	0	10	0		sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsPane.kt	0	0	3	7	0	0	2		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsRecommendations.kt	0	2	4	13	0	1	2		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsRows.kt	0	8	0	5	0	0	3	SettingsGroup	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/TransitionModeCards.kt	0	4	5	11	0	0	6		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/TransitionPicture.kt	0	0	0	2	0	7	1		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/TransportFadeSection.kt	0	4	2	12	0	2	5	LabCard	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/VideoQualitySheet.kt	0	1	0	9	0	0	4		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevPersonPicker.kt	0	2	3	6	1	2	2		sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevPlaygroundScreen.kt	0	1	0	0	0	0	1	SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevProfiles.kt	0	5	6	0	0	9	7		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevRepoCards.kt	0	14	11	10	0	0	11		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevStyle.kt	0	0	0	13	0	0	8		sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DeveloperSpaceScreen.kt	0	9	5	4	0	3	2		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/importsync/AccountImportScreen.kt	0	16	1	11	0	0	5	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/importsync/BrowserSignInSheet.kt	0	0	0	4	0	0	6		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/importsync/CaptureWebView.kt	0	0	3	0	1	0	4		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/importsync/ImportProgressScreen.kt	0	3	0	15	0	0	2	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/importsync/ImportProvidersScreen.kt	0	6	0	0	0	0	1	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/importsync/ImportSyncComponents.kt	1	17	3	22	0	0	7	OutlinedTextField	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/importsync/ImportSyncScreen.kt	0	9	0	3	0	0	1	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/importsync/TuneMyMusicImportScreen.kt	0	2	0	5	0	0	3	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/importsync/YouTubeLoginScreen.kt	0	0	2	0	1	0	4		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/importsync/YouTubeSyncScreen.kt	0	33	0	11	0	2	3	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/IntegrationRow.kt	0	5	2	8	0	2	2		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/IntegrationsScreen.kt	0	4	5	7	0	3	5	SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/ScrobbleServiceScreen.kt	0	10	4	11	0	6	5	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/ScrobbleSignInSheet.kt	3	9	0	17	0	0	2	SheetPillButton, SheetTextField	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/backup/BackupScheduleCards.kt	0	3	2	2	0	0	6		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/backup/BackupScreen.kt	0	4	3	7	0	0	9	SettingsGroup, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/backup/RestoreBackupSheet.kt	0	11	2	14	0	0	4	SheetPillButton	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/backup/WebDavSignInSheet.kt	3	6	0	15	0	0	2	SheetPillButton, SheetTextField	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/CanvasGifProgressRow.kt	0	0	0	3	0	0	1		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordPreview.kt	0	3	16	24	0	15	13		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordScreen.kt	0	7	2	7	0	0	7	SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordSettingCards.kt	1	32	18	71	0	6	31	BasicTextField	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/spotify/SpotifyScreen.kt	0	6	3	8	0	0	2	SubSettingsScaffold	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/AddItemsSheet.kt	1	6	0	10	0	0	2	SheetPillButton, SheetTextField	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/AddServerSheet.kt	1	4	0	7	0	0	1	SheetPillButton, SheetTextField	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/BuiltInModuleText.kt	0	0	0	0	0	0	2		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/FindModulesSheet.kt	1	15	5	29	0	0	8	SheetPillButton, SheetTextField	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleAppBackground.kt	0	0	52	4	5	29	2		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleBrowserParts.kt	0	19	19	28	0	6	20		sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleBrowserScreen.kt	0	5	3	7	0	11	13		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleCards.kt	0	20	6	22	0	3	14		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleList.kt	0	15	6	22	0	2	4		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleLists.kt	0	4	3	3	0	0	6		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleOptions.kt	3	6	3	21	0	3	6	BasicTextField	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModulePageBlocks.kt	0	12	10	17	0	3	7		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModulePageMediaBlocks.kt	2	69	29	71	4	46	17	BasicTextField, SettingsBlockSurface	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModulePageScreen.kt	0	16	28	84	0	56	14	SettingsBlockSurface, SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModulePageShaders.kt	0	3	0	3	0	2	5		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleParts.kt	0	9	7	21	1	4	11		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleScreen.kt	0	14	8	18	1	15	7		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleSettingsBlocks.kt	1	25	10	46	0	46	11	BasicTextField, SettingsBlockSurface	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleSettingsPages.kt	0	2	3	8	0	0	3		sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleStoreChrome.kt	1	23	5	9	0	10	8	BasicTextField	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleStoreGate.kt	0	5	4	12	0	5	7	SheetPillButton	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleStoreScreen.kt	0	13	12	25	0	17	18		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleTakeover.kt	0	5	6	10	0	0	6		sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleTest.kt	1	7	3	16	0	2	4	BasicTextField	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleUpdatesSheet.kt	0	6	3	13	0	3	5	SheetPillButton	sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModulesScreen.kt	0	6	4	6	2	5	3	SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/PageSubjects.kt	0	0	0	0	0	0	11		no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ScriptWarningSheet.kt	0	8	6	27	0	0	3	SheetPillButton	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/storage/ExportDownloadsSheet.kt	0	14	6	12	0	0	5	SheetPillButton	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/storage/ManageDownloadsSheet.kt	1	12	5	17	0	2	3	SheetPillButton, SheetSearchField	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/storage/StorageParts.kt	0	11	13	18	0	6	14		sí
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/storage/StoragePlaceSheet.kt	0	17	8	17	0	0	5	SheetPillButton	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/storage/StorageScreen.kt	0	19	2	2	0	0	11	SubSettingsScaffold	no
+screens/settings	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/storage/TransferSection.kt	0	4	0	3	0	0	1		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/PhotoCropperOverlay.kt	0	6	4	3	0	3	2		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/SetupWizardContainer.kt	0	0	0	0	0	0	2		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/SetupWizardScreen.kt	0	3	3	7	1	2	1		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/WelcomeStep.kt	0	4	5	4	4	3	2		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/CardMoments.kt	0	0	2	0	0	2	1		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/LinkImportPage.kt	0	9	4	2	0	3	4		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/OnboardingBrowserSheet.kt	0	6	5	16	0	3	4		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/OnboardingCloud.kt	0	0	0	0	0	0	1		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/OnboardingDesign.kt	1	19	12	29	0	10	36	BasicTextField	no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/OnboardingPages.kt	0	43	19	3	3	12	10		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/ProfileIdCard.kt	0	3	13	17	2	16	5		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/ProviderSquircle.kt	0	0	5	0	0	6	1		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/ReturningPages.kt	0	6	2	2	1	3	3		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/TutorialEditor.kt	0	4	5	0	9	6	4		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/TutorialPages.kt	0	12	8	2	1	7	6		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/TutorialPlayer.kt	0	39	14	17	14	19	11	MenuRow, SheetActionCard	no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/WelcomeWipe.kt	0	0	0	0	0	0	1		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/welcome/WelcomeBackdrop.kt	0	0	0	3	0	1	2		no
+screens/setup	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/welcome/WelcomeGirl.kt	0	0	9	0	3	14	5		no
+screens/update	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/AboutSheet.kt	0	20	16	48	0	5	10		no
+screens/update	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/ChangelogMarkdown.kt	0	0	5	0	1	8	1		no
+screens/update	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateNotifications.kt	0	0	1	0	0	0	1		no
+screens/update	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdatePromptSheet.kt	0	12	6	12	1	1	3	MenuSheetSurface	sí
+screens/update	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt	0	30	27	51	0	6	11		no
+screens/update	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/VersionRing.kt	0	0	0	0	0	3	1		no
+scrobble	app/src/main/kotlin/com/mochyy/mochymusic/scrobble/Scrobbler.kt	0	0	0	0	0	0	1		no
+songedit	app/src/main/kotlin/com/mochyy/mochymusic/songedit/LyricsFileReader.kt	0	0	11	0	0	0	0		no
+theme	app/src/main/kotlin/com/mochyy/mochymusic/ui/theme/AppFonts.kt	0	1	0	0	0	0	0		no
+theme	app/src/main/kotlin/com/mochyy/mochymusic/ui/theme/ArtworkPalette.kt	0	0	3	0	0	0	0		no
+theme	app/src/main/kotlin/com/mochyy/mochymusic/ui/theme/CoverAtmosphere.kt	0	0	0	1	0	3	2		no
+theme	app/src/main/kotlin/com/mochyy/mochymusic/ui/theme/CoverThemeColor.kt	0	0	0	8	0	0	2		no
+theme	app/src/main/kotlin/com/mochyy/mochymusic/ui/theme/PlayerSliderColors.kt	0	0	0	10	0	0	1		no
+theme	app/src/main/kotlin/com/mochyy/mochymusic/ui/theme/Theme.kt	0	0	20	57	0	6	21		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvActivity.kt	0	0	0	3	0	0	1		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvArtistScreen.kt	0	11	2	0	1	0	2		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvCards.kt	0	22	3	0	1	0	6		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvChrome.kt	0	16	8	10	2	2	4		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvCollections.kt	0	1	0	0	0	0	5		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvControllerPill.kt	0	0	5	2	2	0	1		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvHomeScreen.kt	0	4	6	0	3	13	7		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvKit.kt	0	10	1	7	4	6	3		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvLibraryScreen.kt	0	4	5	1	2	0	5		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvLinkToast.kt	0	0	5	2	1	0	1		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvMochyScreen.kt	0	3	4	2	1	0	2		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvMotion.kt	0	0	0	0	0	0	3		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvPhoneScreen.kt	0	9	10	5	7	0	6		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvPlayerHost.kt	0	28	8	1	6	7	11		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvProfilePicker.kt	0	13	6	2	4	2	4		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvRecapAndBrowse.kt	0	0	0	0	0	0	2		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvSearchScreen.kt	1	8	3	1	2	0	4	BasicTextField	no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvShell.kt	0	0	4	7	0	6	2		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvSongInfo.kt	0	9	6	4	2	5	3		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvSongMenu.kt	0	0	4	1	2	0	1		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvTrackListPage.kt	0	5	11	0	3	5	3		no
+tv	app/src/main/kotlin/com/mochyy/mochymusic/ui/tv/TvWelcome.kt	1	5	10	3	6	7	7	BasicTextField	no
+ui	app/src/foss/kotlin/com/mochyy/mochymusic/ui/component/CastButton.kt	0	2	0	2	0	0	1		no
+ui	app/src/gms/kotlin/com/mochyy/mochymusic/ui/component/CastButton.kt	0	5	2	3	0	5	2		no
+ui	app/src/gms/kotlin/com/mochyy/mochymusic/ui/component/CastPickerSheet.kt	0	3	0	17	0	0	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/OpusPresentationVisibility.kt	0	1	0	1	0	0	0		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/BackdropBlurTransformation.kt	0	0	0	0	0	2	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/BottomSheetPlayer.kt	0	29	10	72	0	12	7	ContextCard	no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/CanvasArtworkPlayer.kt	0	0	5	5	0	3	3		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/CanvasArtworkUtils.kt	0	0	1	0	0	0	0		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/CardExtraLines.kt	0	0	0	2	1	0	3		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ChevronMenuLabel.kt	0	0	0	0	0	0	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/CoverReflection.kt	0	0	0	0	0	8	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ImmersiveControls.kt	0	8	1	3	0	1	5		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ImmersiveHeadingInk.kt	0	0	0	1	0	0	2		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ImmersiveVideo.kt	0	6	4	0	4	0	2		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/LikeBurst.kt	0	8	0	0	0	7	4		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/LyricsGlowLine.kt	0	8	3	20	0	29	13		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/LyricsInterludeDots.kt	0	0	0	2	0	2	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/LyricsReadings.kt	0	0	0	0	0	0	2		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/LyricsScreen.kt	0	5	9	11	0	9	4		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/LyricsSoftLight.kt	0	0	6	0	0	16	2		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/LyricsSourceFooter.kt	0	22	6	8	0	0	11		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/LyricsSteadyWrap.kt	0	0	1	0	0	0	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/MiniLyricsTicker.kt	0	0	1	12	0	11	6		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/MixingNote.kt	0	0	0	0	2	10	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/MorphingCover.kt	0	17	11	22	0	59	12		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/MorphingSongInfo.kt	0	0	2	3	2	10	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/OpusPlayerPresentation.kt	0	11	6	32	0	11	9		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/PlayerBottomCardStack.kt	0	3	8	3	4	10	6		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/PlayerControls.kt	0	17	9	3	5	4	4		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/PlayerHandle.kt	0	2	0	0	0	1	3		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/PlayerLayoutTweaks.kt	0	0	0	0	0	0	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/PlayerMarquee.kt	0	0	0	0	0	0	3		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/PlayerPageTransition.kt	0	0	8	0	1	4	3		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/PlayerProgressSlider.kt	0	5	0	14	0	0	5		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/PlayerVolumeBar.kt	0	5	1	9	0	0	4		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/QueueScreen.kt	0	27	7	37	0	11	8	MenuRow	no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/SeamBlur.kt	0	0	4	2	0	14	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/SongCarousel.kt	0	0	5	0	0	0	7		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/SongInfoRow.kt	0	36	15	25	1	15	7		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/StreamFailureUi.kt	0	0	0	0	0	2	2		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/StreamFormatBadge.kt	0	0	2	0	0	0	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/TurntableControls.kt	0	25	3	0	5	2	11		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/YouTubeVideoBackground.kt	0	0	0	3	0	2	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/player/YouTubeVideoLookup.kt	0	0	0	0	0	0	4		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/AlbumScreen.kt	1	15	0	2	0	0	2	collectionSearchBar	no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/BrowseScreen.kt	0	8	1	4	0	0	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/ComingSoonScreen.kt	0	3	4	11	0	0	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/ExploreScreen.kt	0	14	4	4	0	0	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HistoryScreen.kt	0	2	0	0	0	0	2		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeLikedMenu.kt	0	6	0	4	0	0	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt	0	59	15	29	4	29	29		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt	0	1	2	15	0	0	2		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NetworkReload.kt	0	0	0	0	0	0	1		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/SectionDetailScreen.kt	0	2	0	0	0	0	2		no
+ui	app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/YouTubeBrowseScreen.kt	0	8	1	4	0	0	1		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/AnimateOnChange.kt	0	0	0	0	0	0	2		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/AppBar.kt	0	0	0	0	0	0	1		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/CollectionBack.kt	0	7	0	0	0	0	0		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/FadingEdge.kt	0	0	6	0	0	16	0		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/HighRefreshVote.kt	0	0	0	0	0	0	1		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/OwnScope.kt	0	0	0	0	0	0	2		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/RememberSettled.kt	0	0	0	0	0	0	1		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/ScrollUtils.kt	0	0	0	0	0	0	3		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/ShowMediaInfo.kt	0	5	4	14	0	2	3		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/StableInsets.kt	0	0	0	0	0	0	3		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/UriUtils.kt	0	0	0	0	0	0	1		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/ui/utils/WindowLayout.kt	0	0	0	0	0	0	5		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/AllowedSwitch.kt	0	0	0	0	0	0	1		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/AppIcons.kt	0	0	6	1	0	0	0		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/ArtistImageResolver.kt	0	0	0	0	0	0	2		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/ArtistPageCache.kt	0	0	1	0	0	0	0		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/ComposeToImage.kt	0	0	2	2	0	4	0		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/DataSaver.kt	0	0	0	0	0	0	4		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/DataStore.kt	0	0	0	0	0	0	2		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/InnerTubeXStreams.kt	0	0	2	0	0	0	0		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/NotRecommended.kt	0	0	1	0	0	0	0		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/ShapesCurve.kt	0	0	1	5	0	0	1		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/YTPlayerUtils.kt	0	0	2	0	0	0	0		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/cipher/CipherDeobfuscator.kt	0	0	1	0	0	0	0		no
+utils	app/src/main/kotlin/com/mochyy/mochymusic/utils/potoken/PoTokenGenerator.kt	0	0	1	0	0	0	0		no
+viewmodels	app/src/main/kotlin/com/mochyy/mochymusic/viewmodels/AutoPlaylistViewModel.kt	0	0	1	0	0	0	0		no
+viewmodels	app/src/main/kotlin/com/mochyy/mochymusic/viewmodels/BackupRestoreViewModel.kt	0	0	0	0	0	0	4		no
+viewmodels	app/src/main/kotlin/com/mochyy/mochymusic/viewmodels/IpodLibraryViewModel.kt	0	0	2	0	0	0	0		no
+viewmodels	app/src/main/kotlin/com/mochyy/mochymusic/viewmodels/LibraryImportViewModel.kt	0	0	1	0	0	0	0		no
+viewmodels	app/src/main/kotlin/com/mochyy/mochymusic/viewmodels/LibraryViewModels.kt	0	0	2	0	0	0	0		no
+viewmodels	app/src/main/kotlin/com/mochyy/mochymusic/viewmodels/OnboardingViewModel.kt	0	0	2	0	0	4	0		no
+viewmodels	app/src/main/kotlin/com/mochyy/mochymusic/viewmodels/StorageViewModel.kt	0	0	1	0	0	0	0		no
+widget	app/src/main/kotlin/com/mochyy/mochymusic/widget/MetrolistWidgetManager.kt	0	0	3	2	0	7	23		no
+widget	app/src/main/kotlin/com/mochyy/mochymusic/widget/NowPlayingWidgetReceivers.kt	0	0	1	0	0	0	6		no
+widget	app/src/main/kotlin/com/mochyy/mochymusic/widget/studio/Controls.kt	0	0	0	0	0	0	6		no
+widget	app/src/main/kotlin/com/mochyy/mochymusic/widget/studio/Motion.kt	0	0	1	0	0	2	5		no
+widget	app/src/main/kotlin/com/mochyy/mochymusic/widget/studio/WidgetGallery.kt	0	8	7	13	0	2	2		no
+widget	app/src/main/kotlin/com/mochyy/mochymusic/widget/studio/WidgetHub.kt	0	0	0	0	0	0	2		no

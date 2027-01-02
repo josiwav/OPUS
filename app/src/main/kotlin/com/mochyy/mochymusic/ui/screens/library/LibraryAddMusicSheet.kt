@@ -8,9 +8,6 @@
 package com.mochyy.mochymusic.ui.screens.library
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -42,10 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -314,36 +307,5 @@ private fun PickerRow(song: PickerSong, checked: Boolean, onToggle: () -> Unit) 
     }
 }
 
-/**
- * The mock's square tick box, the same as the playlist Add music sheet's: soft grey when empty,
- * white with a dark tick when ticked.
- */
 @Composable
-private fun PickerCheckbox(checked: Boolean) {
-    val fill by animateFloatAsState(
-        targetValue = if (checked) 1f else 0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
-        label = "pickerCheckbox",
-    )
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(18.dp)
-            .clip(RoundedCornerShape(5.dp))
-            // read in the draw pass, so the tick animating doesn't recompose the row
-            .drawBehind { drawRect(lerp(Color.White.copy(alpha = 0.2f), Color.White, fill)) },
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.podium_check),
-            contentDescription = null,
-            tint = Color.Black,
-            modifier = Modifier
-                .size(14.dp)
-                .graphicsLayer {
-                    alpha = fill
-                    scaleX = 0.6f + 0.4f * fill
-                    scaleY = 0.6f + 0.4f * fill
-                },
-        )
-    }
-}
+private fun PickerCheckbox(checked: Boolean) = com.mochyy.mochymusic.ui.screens.playlist.PickBox(checked)

@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">ഗാനം %d</string>
+    <string name="mixit_full">എല്ലാം</string>
+    <string name="mixit_no_voice">ശബ്ദമില്ലാതെ</string>
+    <string name="mixit_no_bass">ബാസ് ഇല്ലാതെ</string>
+    <string name="mixit_vocals">ആലാപനം</string>
+    <string name="mixit_cut">മൗനം</string>
+    <string name="mixit_free">സ്വതന്ത്രം</string>
+    <string name="mixit_lock">സ്ഥിരം</string>
+    <string name="mixit_default_transition">ആപ്പിലെ മാറ്റത്തിനുള്ള ക്രമീകരണം</string>
+    <string name="mixit_no_transition">മാറ്റമില്ല</string>
+    <string name="mixit_custom_fade">ഇഷ്‌ടാനുസൃത ഫേഡ്</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d ബീറ്റ്</item>
+    </plurals>
+</resources>

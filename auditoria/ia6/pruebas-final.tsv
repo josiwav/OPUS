@@ -1,0 +1,613 @@
+clase	prueba	resultado	s	detalle
+app.podium.Opus121CollectionsTest	favoriteSearchMatchesExistingModernCriteria	ok	0.053
+app.podium.Opus121CollectionsTest	emptySnapshotIsRestoredEvenIfNewEntriesAreAdded	ok	0.015
+app.podium.Opus121CollectionsTest	completingVintagePlaylistCreationDoesNotRestoreSelection	ok	0.122
+app.podium.Opus121CollectionsTest	cancelingVintagePlaylistCreationReturnsMarksAndSearchToTheSameAccount	ok	0.001
+app.podium.Opus121CollectionsTest	restoresBothMarkedEntriesAfterSelectAllAndManualChanges	ok	0.001
+app.podium.Opus121CollectionsTest	deletedEntryIsPrunedFromSnapshotWithoutSelectingADuplicate	ok	0.0
+app.podium.Opus121CollectionsTest	favoriteDateOrderInterleavesSourcesAndRetainsUnavailableLocalLikes	ok	0.279
+app.podium.core.model.PlaylistCoversTest	bothInterfacesResolveNewAndPreviouslySavedArtworkWithoutRegeneration	ok	0.024
+app.podium.core.model.PlaylistCoversTest	gridHas30DistinctDiscsAndDefaultFirst	ok	3.189
+app.podium.core.model.PlaylistCoversTest	customImagesAndUnrecognizedPathsAreNotBundledCovers	ok	0.002
+app.podium.guide.GuideStateTest	oldDisplayCheckpointKeepsItsPlaceAndAnOptOutSurvivesUpgrade	ok	0.01
+app.podium.guide.GuideStateTest	demonstrationCannotSatisfyPracticeAndEachSuccessAdvancesOnce	ok	0.004
+app.podium.guide.GuideStateTest	nextSkipsOnlyTheCurrentPracticeAndFinishesTheLastStep	ok	0.001
+app.podium.opus.CatalogueCacheTest	keysExpireIndependentlyAndFailuresCanBeRetried	ok	0.012
+app.podium.opus.CatalogueCacheTest	concurrentRequestsShareTheSameResponse	ok	0.01
+app.podium.opus.OpusRefinementsTest	repeatedLrcTimestampsKeepWordTimesWithoutRecursiveRegexStack	ok	0.134
+app.podium.opus.OpusRefinementsTest	discordUpdatesFormerDefaultsAndKeepsCustomCopy	ok	0.02
+app.podium.opus.OpusRefinementsTest	pcmWindowsMatchDonorAcrossSinkPacketsAndDoNotCancelOppositeChannels	ok	0.054
+app.podium.opus.OpusRefinementsTest	queuedPcmIsAvailableImmediatelyToLateListenersWhileSeekDiscardsEarlierWindows	ok	0.027
+app.podium.opus.OpusRefinementsTest	presentationMigrationIsIdempotentAndDoesNotTouchOtherSelections	ok	0.005
+app.podium.opus.OpusRefinementsTest	vintageGifTimelinePreservesIntroHoldsAndLastFrame	ok	0.004
+app.podium.opus.OpusRefinementsTest	albumPalettePrefersSharedHueCoverageAndKeepsAuthenticPastelsAndGreys	ok	0.014
+app.podium.opus.OpusUpdate03Test	bothThemesUseTheOriginalDarkAccentWithReadableInk	ok	0.06
+app.podium.opus.OpusUpdate03Test	albumOwnersAreExcludedByIdentityBeforeGuestRanking	ok	0.042
+app.podium.opus.OpusUpdate04Test	playbackFieldPreservesArtworkColorAndContrast	ok	0.035
+app.podium.opus.OpusUpdate04Test	artworkTextHasIntermediateColorsAndKeepsItsEndpoints	ok	0.023
+app.podium.opus.OpusUpdate04Test	navigationUsesTheUnmodifiedAccentInBothThemes	ok	0.002
+app.podium.opus.VintageAdaptersTest	vintageEqReadsTheEnabledStateAndExactOriginalBandGains	ok	0.016
+app.podium.opus.VintageAdaptersTest	nativeTrackIdentityAndDurationAreRetained	ok	0.008
+app.podium.opus.VintageAdaptersTest	customBandEditPreservesOtherOpusFilters	ok	0.005
+app.podium.opus.VintageAdaptersTest	transitionReadsTheEffectiveOpusMode	ok	0.001
+app.podium.opus.VintageCorrectionsTest	lyricProviderFailureDoesNotEscape	ok	0.01
+app.podium.opus.VintageCorrectionsTest	bootIsClaimedOnlyOncePerSession	ok	0.001
+app.podium.opus.VintageCorrectionsTest	measuredBassLightsCentreAndReleaseReturnsToRest	ok	0.002
+app.podium.opus.VintageCorrectionsTest	lyricCancellationIsNotSwallowed	ok	0.001
+app.podium.opus.VintageCorrectionsTest	activePlaybackConsumesTheFirstBootForTheEntireSession	ok	0.001
+app.podium.opus.VintageCorrectionsTest	spectrumDoesNotInventMovementFromBassOnly	ok	0.002
+app.podium.opus.VintageCorrectionsTest	voiceMetadataIsNotDisplayedAndTimingSurvives	ok	0.002
+app.podium.stickers.ArtistStickersTest	eachSearchResultPointsToItsOwnTransparentAssets	ok	0.75
+app.podium.stickers.ArtistStickersTest	searchMatchesAccentsSpellingAndPartialNames	ok	0.002
+com.mochyy.mochymusic.Opus122RegressionTest	likedOriginSurvivesQueueRestoreWhileLegacyQueueHasNoOrigin	ok	0.029
+com.mochyy.mochymusic.Opus122RegressionTest	descriptiveTranslationUsesTheApplicationLanguageAndScript	ok	0.007
+com.mochyy.mochymusic.Opus122RegressionTest	pinnedImportReconstructsEveryCreditAndKeepsUnknownIdsUnknown	ok	0.014
+com.mochyy.mochymusic.Opus123CorrectionsTest	automaticQueueExpandsByTensAndKeepsTheReachedRangeWhenGoingBack	ok	0.001
+com.mochyy.mochymusic.Opus123CorrectionsTest	manualQueuesShowTheirRealTotalAndUnknownOriginDoesNotRemoveTheVisualLimit	ok	0.0
+com.mochyy.mochymusic.Opus123CorrectionsTest	albumIdentitySurvivesTheExistingSerializedQueueSlotWhileLegacyPlaceholdersDoNotMatch	ok	0.016
+com.mochyy.mochymusic.Opus123CorrectionsTest	artistProfileFallsBackOnlyToImagesOfTheSameArtist	ok	0.011
+com.mochyy.mochymusic.Opus123CorrectionsTest	mixedQueueCountsManualEntriesOnceAtTheirActualPositions	ok	0.003
+com.mochyy.mochymusic.Opus123CorrectionsTest	albumControlFollowsTheActualIdentifiedQueueAndNotAMatchingSong	ok	0.002
+com.mochyy.mochymusic.Opus123CorrectionsTest	automaticQueueHonorsSmallExactAndNonMultipleSizesAndClampsAfterRemoval	ok	0.0
+com.mochyy.mochymusic.Opus124RegressionTest	restoredCollectionKeepsTheReachedWindowUntilAReplacement	ok	0.001
+com.mochyy.mochymusic.Opus124RegressionTest	restoresSyntheticQueueSerializedWithTheOfficialMinified1009Classes	ok	0.018
+com.mochyy.mochymusic.Opus124RegressionTest	restoresLikedQueueWrittenByTheOfficialMinified1010Apk	ok	0.006
+com.mochyy.mochymusic.Opus124RegressionTest	collectionSearchMatchesAlbumAndEveryCreditedArtistWithinTheCollection	ok	0.001
+com.mochyy.mochymusic.Opus124RegressionTest	savedStateRetainsTheCurrentOccurrenceAndManualMarks	ok	0.027
+com.mochyy.mochymusic.Opus126RegressionTest	settledShuffleOrderUsesPlaybackPositionInsteadOfSourceIndex	ok	0.003
+com.mochyy.mochymusic.Opus126RegressionTest	restoredShuffleProgressCountsManualTracksInActiveOrder	ok	0.001
+com.mochyy.mochymusic.automix.AutomixIntegrationTest	comparesPcm16AgainstTheOriginalFloatPathForEveryStyleAndBothDecks	ok	0.477
+com.mochyy.mochymusic.automix.AutomixIntegrationTest	keepsSeamForAnAlbumEvenWhenThereIsSilence	ok	0.018
+com.mochyy.mochymusic.automix.AutomixIntegrationTest	comparesTheWholeBitChordBylineWhenDecidingAnAlbumJoin	ok	0.001
+com.mochyy.mochymusic.automix.AutomixIntegrationTest	followsBitChordPlanOverTheEntirePlaybackWindow	ok	0.04
+com.mochyy.mochymusic.automix.AutomixIntegrationTest	protectsLateSeeksButDoesNotSuppressNaturalPlay	ok	0.001
+com.mochyy.mochymusic.automix.AutomixIntegrationTest	preservesBitChordFaderRatioWhenTheUserEnablesAVolumeCurve	ok	0.001
+com.mochyy.mochymusic.automix.AutomixIntegrationTest	compensatesForAudioQueuedAheadAndResetsOnSeek	ok	0.0
+com.mochyy.mochymusic.automix.CrossfadeHeadroomTest	two full faders cannot sum past full scale even when correlated	ok	0.002
+com.mochyy.mochymusic.automix.CrossfadeHeadroomTest	a single audible side needs no trim	ok	0.0
+com.mochyy.mochymusic.automix.CrossfadeHeadroomTest	every fader pair stays within full scale for coherent signals	ok	0.003
+com.mochyy.mochymusic.cast.CastMediaProxyTest	servesHeadFullGetRangeAndDlnaHeaders	ok	0.26
+com.mochyy.mochymusic.cast.Fmp4RemuxerTest	remuxesFragmentedAudioMp4IntoFaststartM4aWithIntactSamples	ok	0.03
+com.mochyy.mochymusic.core.updater.OpusUpdateManifestTest	verifiesSemverTagAndManifest	ok	0.015
+com.mochyy.mochymusic.core.updater.OpusUpdateManifestTest	rejectsUnboundOrIncompatibleAssets	ok	0.006
+com.mochyy.mochymusic.core.updater.OpusUpdateManifestTest	makesSmallestCompatibleAssetTheDefault	ok	0.002
+com.mochyy.mochymusic.core.updater.OpusUpdateManifestTest	offersOnlyNewCodesOnEligibleChannelsAndKeepsOlderNotes	ok	0.002
+com.mochyy.mochymusic.crossmix.CrossmixTest	tempos too far apart are never laid on top of each other	ok	2.689
+com.mochyy.mochymusic.crossmix.CrossmixTest	the swap and the landing sit on the fitted beat grids, not on one detected beat	ok	2.105
+com.mochyy.mochymusic.crossmix.CrossmixTest	every style leaves both songs untouched outside the transition	ok	0.081
+com.mochyy.mochymusic.crossmix.CrossmixTest	the bass belongs to one song at a time and changes hands on the swap	ok	0.04
+com.mochyy.mochymusic.crossmix.CrossmixTest	fast tempos fold into the counted range	ok	0.469
+com.mochyy.mochymusic.crossmix.CrossmixTest	a bar cut to two beats moves the count along with it	ok	1.62
+com.mochyy.mochymusic.crossmix.CrossmixTest	the one comes from the chords and the backbeat, at the start and the end	ok	3.101
+com.mochyy.mochymusic.crossmix.CrossmixTest	close tempos are matched by the beats around the cue	ok	1.783
+com.mochyy.mochymusic.crossmix.CrossmixTest	finds 128 bpm, an even grid and the downbeat	ok	0.596
+com.mochyy.mochymusic.crossmix.CrossmixTest	every style renders without clicks or clipping and ends exactly	ok	10.037
+com.mochyy.mochymusic.crossmix.CrossmixTest	no analysis still gives a smooth fade inside the window	ok	0.018
+com.mochyy.mochymusic.crossmix.CrossmixTest	unanalysed fallback respects the blend length without changing either speed	ok	0.0
+com.mochyy.mochymusic.crossmix.CrossmixTest	finds 100 bpm rather than its double or half	ok	0.517
+com.mochyy.mochymusic.crossmix.CrossmixTest	a phone that can't stretch is never asked to, and songs already at one tempo still lock	ok	4.478
+com.mochyy.mochymusic.crossmix.CrossmixTest	the vocal yield leaves both songs untouched outside the transition	ok	0.045
+com.mochyy.mochymusic.crossmix.CrossmixTest	everyday picks only, and blends stay short	ok	3.922
+com.mochyy.mochymusic.crossmix.CrossmixTest	a pinned style that needs a beat match the pair can't give falls back to the planner's pick	ok	2.213
+com.mochyy.mochymusic.crossmix.CrossmixTest	a pinned style is the one that plays, even a flavour the planner never picks by itself	ok	1.996
+com.mochyy.mochymusic.crossmix.CrossmixTest	always mix never drops the next song in at the very end or just fades	ok	1.814
+com.mochyy.mochymusic.crossmix.CrossmixTest	two songs playing together never add up past the loudness of one	ok	0.041
+com.mochyy.mochymusic.crossmix.CrossmixTest	the slower song is the one sped up, nothing is slowed down	ok	1.845
+com.mochyy.mochymusic.crossmix.CrossmixTest	the swap really takes the bass away from one song and gives it to the other	ok	0.141
+com.mochyy.mochymusic.crossmix.CrossmixTest	a plan starts within the last 30 seconds and enters within two minutes	ok	2.426
+com.mochyy.mochymusic.crossmix.CrossmixTest	always mix still blends both songs with no analysis at all	ok	0.002
+com.mochyy.mochymusic.crossmix.CrossmixTest	songs that belong together run into each other without a stunt	ok	1.552
+com.mochyy.mochymusic.crossmix.CrossmixTest	the same two songs always get the same mix	ok	2.058
+com.mochyy.mochymusic.crossmix.CrossmixTest	two songs that sing all the way through never have both voices out in front	ok	1.895
+com.mochyy.mochymusic.crossmix.CrossmixTest	the next song's drop lands on the hand-over	ok	2.417
+com.mochyy.mochymusic.crossmix.CrossmixTest	tempo match off never stretches, and a short length never overlaps long	ok	1.728
+com.mochyy.mochymusic.crossmix.CrossmixTest	phrases are counted from where the sections change, not from the first bar	ok	1.511
+com.mochyy.mochymusic.crossmix.TransportMovesTest	moves start and end at the right level	ok	0.024
+com.mochyy.mochymusic.crossmix.TransportMovesTest	moves render cleanly through the crossmix renderer	ok	1.226
+com.mochyy.mochymusic.db.IndependentFavoritesTest	songLikeDoesNotChangeLibraryOrAlbum	ok	0.005
+com.mochyy.mochymusic.db.IndependentFavoritesTest	removingSongFromLibraryPreservesItsLike	ok	0.0
+com.mochyy.mochymusic.db.IndependentFavoritesTest	songLikePreservesExplicitAndHistoricalLibraryEntries	ok	0.0
+com.mochyy.mochymusic.eq.AudioLabDspTest	surround aligns lfe with centre and honours mono folddown	ok	0.101
+com.mochyy.mochymusic.eq.AudioLabDspTest	loudness gets quiet music louder and loud music never past the ceiling	ok	0.085
+com.mochyy.mochymusic.eq.AudioLabDspTest	changing the curve mid-song doesn't click	ok	0.08
+com.mochyy.mochymusic.eq.AudioLabDspTest	ReplayGain comes from the file's Vorbis comments, track or album, never past the peak	ok	0.002
+com.mochyy.mochymusic.eq.AudioLabDspTest	crossfeed lets each ear hear the other side, softly	ok	0.027
+com.mochyy.mochymusic.eq.AudioLabDspTest	8D panning bypasses unsupported formats and smooths live enable changes	ok	0.027
+com.mochyy.mochymusic.eq.AudioLabDspTest	virtual speakers keep the level sane	ok	0.02
+com.mochyy.mochymusic.eq.AudioLabDspTest	reverb leaves a tail that dies away, and is off by default	ok	0.044
+com.mochyy.mochymusic.eq.AudioLabDspTest	surround is rendered to two ears only when asked	ok	0.013
+com.mochyy.mochymusic.eq.AudioLabDspTest	equalizer is a plain copy until it's given a curve, end included	ok	0.002
+com.mochyy.mochymusic.eq.AudioLabDspTest	a boost that would clip is caught by the limiter, louder and still round	ok	0.025
+com.mochyy.mochymusic.eq.AudioLabDspTest	a peak boosts its frequency by its gain and leaves others alone	ok	0.019
+com.mochyy.mochymusic.eq.AudioLabDspTest	mono gives both ears the whole mix	ok	0.008
+com.mochyy.mochymusic.eq.AudioNormalizationPolicyTest	loudness processor passes audio untouched when normalization is disabled	ok	0.001
+com.mochyy.mochymusic.eq.AudioNormalizationPolicyTest	loudness processor applies in-app boost when normalization is on and loudness fx is off	ok	0.0
+com.mochyy.mochymusic.eq.AudioNormalizationPolicyTest	extreme and invalid gains are clamped or reset safely	ok	0.001
+com.mochyy.mochymusic.eq.AudioNormalizationPolicyTest	positive gain boosts cleanly in processor without sink attenuation	ok	0.0
+com.mochyy.mochymusic.eq.AudioNormalizationPolicyTest	negative gain attenuates linearly in sink without boost	ok	0.0
+com.mochyy.mochymusic.eq.AutoEqTest	own fit gets close to AutoEq's, quickly	ok	0.25
+com.mochyy.mochymusic.eq.AutoEqTest	search ignores punctuation and spacing	ok	0.004
+com.mochyy.mochymusic.eq.AutoEqTest	index groups results by headphone and reads source, rig and form	ok	0.002
+com.mochyy.mochymusic.eq.AutoEqTest	fewer bands and a lower ceiling still fit	ok	0.11
+com.mochyy.mochymusic.eq.AutoEqTest	measurement reads the curve and AutoEq's own fit	ok	0.018
+com.mochyy.mochymusic.eq.AutoEqTest	percent decoding keeps plus signs and multi-byte text	ok	0.001
+com.mochyy.mochymusic.eq.AutoEqTest	default tuning uses AutoEq's fit untouched	ok	0.006
+com.mochyy.mochymusic.eq.mixer.MixerKotlinTest	readsJamesDspKnobs	ok	0.006
+com.mochyy.mochymusic.eq.mixer.MixerKotlinTest	logKnobsSpreadEvenlyByOctave	ok	0.0
+com.mochyy.mochymusic.eq.mixer.MixerKotlinTest	dropsKnobsWithNoRange	ok	0.0
+com.mochyy.mochymusic.eq.mixer.MixerKotlinTest	readsJsfxKnobsWithVariablesChoicesAndHiddenOnes	ok	0.0
+com.mochyy.mochymusic.eq.mixer.MixerKotlinTest	refusesRoutesThatLoop	ok	0.004
+com.mochyy.mochymusic.eq.mixer.MixerKotlinTest	fitsSavedValuesToAKindsKnobs	ok	0.001
+com.mochyy.mochymusic.homepicks.OpusShelfTest	mixedCreditsKeepNamesButOnlyExposeKnownProfileTargets	ok	0.005
+com.mochyy.mochymusic.homepicks.PickQueueTest	releaseFirstAndSpanishMixes	ok	0.028
+com.mochyy.mochymusic.homepicks.PickQueueTest	stationShelfHasNoReleasesOrRepeatedTargets	ok	0.003
+com.mochyy.mochymusic.homepicks.PickQueueTest	stationShelfDeduplicatesRadioFallbackAndSkipsRegularPlaylists	ok	0.003
+com.mochyy.mochymusic.homepicks.PickQueueTest	discoveryNeverReinsertsHeardOrSeedEvenForShortQueues	ok	0.004
+com.mochyy.mochymusic.homepicks.PickQueueTest	corruptCacheAndRoundTrip	ok	0.017
+com.mochyy.mochymusic.homepicks.PickQueueTest	moodUsesMatchingShelfAndDeduplicatesFallback	ok	0.004
+com.mochyy.mochymusic.homepicks.PickQueueTest	firstPlayUnlocksPersonalRadioWithoutAccountMixes	ok	0.003
+com.mochyy.mochymusic.homepicks.TopPicksTest	rankingBlendsHistoryLocalChartAndLearnedAffinity	ok	0.001
+com.mochyy.mochymusic.homepicks.TopPicksTest	rotationPrefersArtistsTheLastRowDidNotShow	ok	0.0
+com.mochyy.mochymusic.homepicks.TopPicksTest	rotationFallsBackToFamiliarNamesWhenThereAreTooFewFreshOnes	ok	0.0
+com.mochyy.mochymusic.homepicks.TopPicksTest	twoBuildsInARowDoNotRepeatArtistsWhileThePoolHasFreshOnes	ok	0.0
+com.mochyy.mochymusic.homepicks.TopPicksTest	rankingIgnoresChannelsThatAreNotArtistsAndVariousArtists	ok	0.001
+com.mochyy.mochymusic.homepicks.TopPicksTest	oneCardPerArtistKeepsTheFirstAndDropsLaterNamesBothCapitalisations	ok	0.0
+com.mochyy.mochymusic.homepicks.TopPicksTest	theLeadArtistNeverComesBackAsAnotherCard	ok	0.0
+com.mochyy.mochymusic.homepicks.TopPicksTest	affinityDecaysAndLearnsFromHistoryAndPlayCounts	ok	0.0
+com.mochyy.mochymusic.i18n.AppLanguageTest	empty or malformed selection follows system	ok	0.001
+com.mochyy.mochymusic.i18n.AppLanguageTest	system default follows the device	ok	0.001
+com.mochyy.mochymusic.i18n.AppLanguageTest	explicit override wins over device	ok	0.0
+com.mochyy.mochymusic.i18n.AppLanguageTest	missing resources fall back to English before other locales	ok	0.0
+com.mochyy.mochymusic.i18n.LanguageResourcesTest	sharedActionsWidgetsAndMixControlsAreAvailableInEverySelectableLanguage	ok	1.32
+com.mochyy.mochymusic.i18n.LanguageResourcesTest	picker lists exactly the app translated resource locales	ok	0.616
+com.mochyy.mochymusic.i18n.LanguageResourcesTest	Indonesian strings preserve the default format arguments	ok	0.12
+com.mochyy.mochymusic.i18n.LanguageResourcesTest	translationsPreserveContentsAndArguments	ok	0.828
+com.mochyy.mochymusic.importer.CsvImportTest	garbageGivesEmptyImport	ok	0.006
+com.mochyy.mochymusic.importer.CsvImportTest	mochyExportRoundTrips	ok	0.007
+com.mochyy.mochymusic.importer.CsvImportTest	semicolonCsvAndClockDurations	ok	0.002
+com.mochyy.mochymusic.importer.CsvImportTest	exportifyStyleUsesFileNameAsPlaylist	ok	0.001
+com.mochyy.mochymusic.importer.CsvImportTest	tuneMyMusicLikedAndPlaylists	ok	0.003
+com.mochyy.mochymusic.importer.DateMsTest	missingOrOddIsNull	ok	0.034
+com.mochyy.mochymusic.importer.DateMsTest	readsEachServicesTimestamps	ok	0.002
+com.mochyy.mochymusic.importer.LocalFileNamesTest	files are told apart by extension	ok	0.004
+com.mochyy.mochymusic.importer.LocalFileNamesTest	a ripped album's track number is dropped	ok	0.002
+com.mochyy.mochymusic.importer.LocalFileNamesTest	songs find their lyrics and pictures by name	ok	0.0
+com.mochyy.mochymusic.importer.LocalFileNamesTest	a title that starts with a number keeps it	ok	0.0
+com.mochyy.mochymusic.importer.LocalFileNamesTest	a dash inside the title stays with the title	ok	0.0
+com.mochyy.mochymusic.importer.LocalFileNamesTest	mochy's export name splits into artist and title	ok	0.0
+com.mochyy.mochymusic.importer.LocalFileNamesTest	underscores for spaces still split	ok	0.0
+com.mochyy.mochymusic.importer.PlaylistFileParserTest	m3uPreservesOrderAndOnlyUsesExtinfForTheNextEntry	ok	0.005
+com.mochyy.mochymusic.importer.PlaylistFileParserTest	csvAcceptsIdWithoutMetadataButRejectsInsufficientHeadersAndBrokenQuoting	ok	0.004
+com.mochyy.mochymusic.importer.PlaylistFileParserTest	csvReadsQuotedCommasEscapedQuotesBomAndMixedLineEndings	ok	0.002
+com.mochyy.mochymusic.importer.PlaylistFileParserTest	exactYouTubeIdsDoNotAcceptUnknownDomainsOrArbitraryMediaUrls	ok	0.001
+com.mochyy.mochymusic.importer.PlaylistFileParserTest	m3uHandlesEmptyPlaylistsAndRejectsHlsAndBinaryFiles	ok	0.001
+com.mochyy.mochymusic.importer.PlaylistSourceRecordTest	differentSongsKeyApart	ok	0.005
+com.mochyy.mochymusic.importer.PlaylistSourceRecordTest	sameSongReadByLinkOrAccountKeysTheSame	ok	0.001
+com.mochyy.mochymusic.importer.PlaylistSourceRecordTest	youTubeSongsKeyByTheirId	ok	0.0
+com.mochyy.mochymusic.importer.TrackMatcherTest	similarityHandlesScriptsWithoutSpaces	ok	0.0
+com.mochyy.mochymusic.importer.TrackMatcherTest	artistsSplitOnCommonSeparators	ok	0.001
+com.mochyy.mochymusic.importer.TrackMatcherTest	titleNoiseIsStripped	ok	0.0
+com.mochyy.mochymusic.importer.YouTubeLikesMemoryTest	likesJustPushedUpStay	ok	0.004
+com.mochyy.mochymusic.importer.YouTubeLikesMemoryTest	aFewUnlikesOnYouTubeComeOff	ok	0.001
+com.mochyy.mochymusic.importer.YouTubeLikesMemoryTest	aShortListTakesNothingOff	ok	0.0
+com.mochyy.mochymusic.importer.YouTubeLikesMemoryTest	likesYouTubeNeverListedStay	ok	0.001
+com.mochyy.mochymusic.importer.YouTubeLikesMemoryTest	anEmptyListNeverUnlikes	ok	0.0
+com.mochyy.mochymusic.importer.YouTubeLikesMemoryTest	aMassDropIsTreatedAsAHiccup	ok	0.0
+com.mochyy.mochymusic.importer.YouTubeLikesMemoryTest	theFirstSyncAfterUpdatingTakesNothingOff	ok	0.001
+com.mochyy.mochymusic.importer.account.SpotifyImportTest	spotifyPostLoginUrlDistinguishesLoginFromStatusAndPlayer	ok	0.006
+com.mochyy.mochymusic.importer.account.SpotifyImportTest	spotifyWebPlayerParsesLegacyUrisAlternateShapesAndLocalTracks	ok	0.024
+com.mochyy.mochymusic.importer.account.SpotifyImportTest	allowedRequestUrlPermitsServiceApiSubdomainsAndBlocksSpoofs	ok	0.005
+com.mochyy.mochymusic.importer.account.SpotifyImportTest	capturedCredentialsEvictsAnonymousTokensAndPrefersVerifiedAndLiveQueries	ok	0.01
+com.mochyy.mochymusic.link.phone.PairedDeviceBackgroundPolicyTest	json precheck ignores phones and computers and detects background-capable tvs without unsealing keys	ok	0.003
+com.mochyy.mochymusic.link.phone.PairedDeviceBackgroundPolicyTest	only tvs with library sync or local streaming need the background link service	ok	0.001
+com.mochyy.mochymusic.lyrics.AudioMatcherTest	findsTheSongInsideAVideoWithAnIntroAndASkit	ok	3.33
+com.mochyy.mochymusic.lyrics.AudioMatcherTest	saysNothingForAnotherRecording	ok	3.255
+com.mochyy.mochymusic.lyrics.CaptionAlignerTest	keepsACutAJumpWhileFollowingDrift	ok	0.051
+com.mochyy.mochymusic.lyrics.CaptionAlignerTest	noShiftWhenAlreadyInStep	ok	0.008
+com.mochyy.mochymusic.lyrics.CaptionAlignerTest	splitsAroundABreakInTheVideo	ok	0.008
+com.mochyy.mochymusic.lyrics.CaptionAlignerTest	givesUpOnSomethingElse	ok	0.006
+com.mochyy.mochymusic.lyrics.CaptionAlignerTest	readsJapaneseWithoutSpaces	ok	0.004
+com.mochyy.mochymusic.lyrics.CaptionAlignerTest	findsAnIntroShift	ok	0.009
+com.mochyy.mochymusic.lyrics.CaptionAlignerTest	retimesLinesAndTheirWords	ok	0.02
+com.mochyy.mochymusic.lyrics.CaptionAlignerTest	retimesRichSync	ok	0.01
+com.mochyy.mochymusic.lyrics.CaptionAlignerTest	followsAVideoThatRunsSlowerThanTheAlbum	ok	0.008
+com.mochyy.mochymusic.lyrics.CaptionAlignerTest	handsEachLineItsTranslation	ok	0.004
+com.mochyy.mochymusic.lyrics.LyricsAutoSyncTest	needs more than a few lines	ok	1.631
+com.mochyy.mochymusic.lyrics.LyricsAutoSyncTest	finds an early word-synced offset	ok	0.061
+com.mochyy.mochymusic.lyrics.LyricsAutoSyncTest	refuses lyrics further off than the offset can go	ok	0.05
+com.mochyy.mochymusic.lyrics.LyricsAutoSyncTest	leaves lyrics that are already in time alone	ok	0.011
+com.mochyy.mochymusic.lyrics.LyricsAutoSyncTest	notices lyrics timed to a slower version	ok	0.012
+com.mochyy.mochymusic.lyrics.LyricsAutoSyncTest	finds a late word-synced offset to within 30 ms	ok	0.037
+com.mochyy.mochymusic.lyrics.LyricsAutoSyncTest	finds a line-synced offset to within 60 ms	ok	0.032
+com.mochyy.mochymusic.lyrics.LyricsUtilsTest	one stray double space does not glue short words together	ok	0.0
+com.mochyy.mochymusic.lyrics.LyricsUtilsTest	keeps the space when the gap between words is its own timed piece	ok	0.0
+com.mochyy.mochymusic.lyrics.LyricsUtilsTest	timed lines are not unsynced	ok	0.001
+com.mochyy.mochymusic.lyrics.LyricsUtilsTest	duet needs two voices, not just tags	ok	0.0
+com.mochyy.mochymusic.lyrics.LyricsUtilsTest	lines all stamped at zero count as unsynced	ok	0.002
+com.mochyy.mochymusic.lyrics.LyricsUtilsTest	old syllable-split text is still rejoined	ok	0.0
+com.mochyy.mochymusic.lyrics.LyricsUtilsTest	plain lyrics parse one entry per line	ok	0.001
+com.mochyy.mochymusic.lyrics.LyricsUtilsTest	keeps the space when it comes right after the word tag	ok	0.0
+com.mochyy.mochymusic.lyrics.UnisonLyricsProviderTest	plain unison lyrics keep their credit tag out of displayed lines	ok	0.009
+com.mochyy.mochymusic.lyrics.UnisonLyricsProviderTest	credit tag round-trips song and submitter links and stays invisible to every lyrics parser	ok	0.001
+com.mochyy.mochymusic.mixit.MixItEngineTest	bass swap cleanly hands 60 Hz kick from Song 1 to Song 2	ok	0.384
+com.mochyy.mochymusic.mixit.MixItEngineTest	waveformBarNorms never throws on silent, sub-threshold, inverted, or non-finite samples	ok	0.061
+com.mochyy.mochymusic.mixit.MixItEngineTest	early and ultra-short custom transitions never produce negative firstMoveMs	ok	1.288
+com.mochyy.mochymusic.mixit.MixItEngineTest	chained short transitions 2m23-to-3m32 then 3m36-to-1m21 fit pre-roll without cutting T1	ok	0.005
+com.mochyy.mochymusic.mixit.MixItEngineTest	tempo summary exposes sync direction cleanly and is free of Camelot key codes	ok	2.002
+com.mochyy.mochymusic.mixit.MixItEngineTest	beat-matched transitions phase-lock Song 2 kicks directly onto Song 1 kicks	ok	1.957
+com.mochyy.mochymusic.mixit.MixItEngineTest	beat match modes auto, match out, match in bidirectional, off, and custom speed work cleanly	ok	2.456
+com.mochyy.mochymusic.mixit.MixItEngineTest	all presets produce valid curve ordering and specs	ok	0.011
+com.mochyy.mochymusic.mixit.MixItEngineTest	voice, bass, and instrument stem sliders cut target bands cleanly and release back to dry	ok	1.951
+com.mochyy.mochymusic.mixit.MixItEngineTest	snap and auto align lock cue points onto the fitted beat grid	ok	1.56
+com.mochyy.mochymusic.mixit.MixItEngineTest	re-arming processor cleanly resets stale fadeOutNow state without flush	ok	0.01
+com.mochyy.mochymusic.mixit.MixItEngineTest	processor supports click-free live chained handoff from T1 Incoming directly to T2 Outgoing	ok	0.681
+com.mochyy.mochymusic.mixit.MixItEngineTest	every Mix It effect renders without NaNs, clipping, or clicks and respects boundaries	ok	4.228
+com.mochyy.mochymusic.mixit.MixItEngineTest	waveform envelope captures quiet intro vs loud drop at 32 Hz and slices peak vs body	ok	0.342
+com.mochyy.mochymusic.mixit.MixItEngineTest	custom transition can start anywhere in Song 1 and enter anywhere in Song 2	ok	1.331
+com.mochyy.mochymusic.mixit.MixItEngineTest	MixItScriptEvaluator respects custom user fade curves	ok	0.002
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	shaderSecurityGuardBlocksDoSAndAllowsCleanAgsl	ok	0.063
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	scriptScannerBlocksShadyScriptsAndAllowsCleanOnes	ok	0.031
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	streamSanitizerBlocksFileUrlsAndCrlfHeaders	ok	0.032
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	secretGuardCatchesRawEncodedAndCookieFragments	ok	0.002
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	zipBombCompressionRatioGuardCatchesBombs	ok	0.004
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	vaultDomainIsolationAndTamperCheck	ok	0.019
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	surfaceSessionClampsDimensionsAndRedactsErrors	ok	0.025
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	takeoverAllowlistNeverPermitsSensitiveScreens	ok	0.019
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	sanitizerPreventsPathTraversalAndBadIds	ok	0.012
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	moduleActionGuardRateLimitsAndBlocksSecretExfil	ok	0.033
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	urlGuardBlocksSsrfAndSneakyIps	ok	0.007
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	safeModuleRoutesBlocksSensitiveAndAllowsSafeRoutes	ok	0.005
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	sandboxGreetsExfilAndLocalhostWithLol	ok	0.007
+com.mochyy.mochymusic.modules.security.ModuleSecurityTest	safeAppSettingsBlocksSecretsAndAllowsSafePreferences	ok	0.012
+com.mochyy.mochymusic.modules.skin.ModuleSheetsParserTest	sheets read by id, keep their numbers in range and skip what can't be one	ok	0.112
+com.mochyy.mochymusic.modules.skin.ModuleSheetsParserTest	a player can hide its handle and bring its own lyrics and queue pages	ok	0.004
+com.mochyy.mochymusic.modules.skin.ModuleSheetsParserTest	a translation follows its source and never hides the next description	ok	0.013
+com.mochyy.mochymusic.modules.skin.ModuleSheetsParserTest	song info words and the about condition make the player look the song up	ok	0.002
+com.mochyy.mochymusic.modules.skin.ModuleSheetsParserTest	song info fills its words from what the about sheet knows	ok	0.001
+com.mochyy.mochymusic.modules.skin.ModuleSheetsParserTest	a module with only sheets is still a skin	ok	0.001
+com.mochyy.mochymusic.modules.skin.ModuleSheetsParserTest	openSheet works from a button, a chevron item and a row in the other menu	ok	0.002
+com.mochyy.mochymusic.modules.skin.ModuleSheetsParserTest	a scroll box keeps its height in range and goes sideways when asked	ok	0.003
+com.mochyy.mochymusic.modules.skin.SkinArchiveTest	failedInstallRetainsPreviousAssets	ok	0.055
+com.mochyy.mochymusic.modules.skin.SkinParserTest	hex colours	ok	0.001
+com.mochyy.mochymusic.modules.skin.SkinParserTest	states, transitions, origins and events read with their values in range	ok	0.032
+com.mochyy.mochymusic.modules.skin.SkinParserTest	layers, conditions, buttons and menu items read with their values in range	ok	0.009
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a page brings a background, frosted cards and shaders, shaders only from a zip	ok	0.015
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a plain layout without queue or lossless fields doesn't subscribe to them	ok	0.004
+com.mochyy.mochymusic.modules.skin.SkinParserTest	pictures resolve to links, zip files or files beside the manifest, never outside	ok	0.008
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a font needs the zip's files, a link module can't bring one	ok	0.002
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a player switches the player style and a fixed accent turns the cover theme off	ok	0.001
+com.mochyy.mochymusic.modules.skin.SkinParserTest	boxes hold blocks on glass or a gradient, and paths only take path data	ok	0.002
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a cover takes its own size, ratio and moving media, and a live cover background sits on the blurred cover	ok	0.004
+com.mochyy.mochymusic.modules.skin.SkinParserTest	easings by name, as css cubic-bezier and as steps	ok	0.002
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a surface block parses safe zip assets and blocks traversal or web modules	ok	0.005
+com.mochyy.mochymusic.modules.skin.SkinParserTest	editor parts, the bottom bar and a mini player	ok	0.003
+com.mochyy.mochymusic.modules.skin.SkinParserTest	glass fallback parses hex string, object with tint rim sheen, and frosted as null	ok	0.001
+com.mochyy.mochymusic.modules.skin.SkinParserTest	custom lyrics with poses, an entrance and shaders from a zip	ok	0.002
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a shader only counts from a zip	ok	0.003
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a page takes mochy's pages over, with the subject's blocks	ok	0.006
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a slider setting keeps its ends	ok	0.005
+com.mochyy.mochymusic.modules.skin.SkinParserTest	style sheets cascade like css, the block's own fields winning	ok	0.003
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a player layout reads with every value kept in range and unknown blocks skipped	ok	0.001
+com.mochyy.mochymusic.modules.skin.SkinParserTest	keyframes read from both forms, fill in neutral ends and ease each step	ok	0.002
+com.mochyy.mochymusic.modules.skin.SkinParserTest	several players, each with sub-styles laid over it	ok	0.003
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a nav bar always keeps the settings tab	ok	0.008
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a surface reads its fit, shape and fullscreen from settings with fallbacks	ok	0.001
+com.mochyy.mochymusic.modules.skin.SkinParserTest	callers, bubble menu, floating lyrics, sheets, app background and blur blocks parse safely	ok	0.033
+com.mochyy.mochymusic.modules.skin.SkinParserTest	nothing usable is no skin, and a broken background falls back to ambient	ok	0.012
+com.mochyy.mochymusic.modules.skin.SkinParserTest	pages keep good ids and web links only	ok	0.007
+com.mochyy.mochymusic.modules.skin.SkinParserTest	custom queue cards, dynamic covers, tappable boxes, volume and extra controls	ok	0.02
+com.mochyy.mochymusic.modules.skin.SkinParserTest	a manifest with only a look or a skin brings no songs and isn't a website	ok	0.002
+com.mochyy.mochymusic.modules.web.ManifestSettingsTest	metadataIsAResource	ok	0.001
+com.mochyy.mochymusic.modules.web.ManifestSettingsTest	menuRowsKeepToTheWebAPageOrASearch	ok	0.002
+com.mochyy.mochymusic.modules.web.ManifestSettingsTest	thePicksChangeTheGlassAndTheLook	ok	0.004
+com.mochyy.mochymusic.modules.web.ManifestSettingsTest	aPageCanSitInSettingsAndHoldASetting	ok	0.001
+com.mochyy.mochymusic.modules.web.ManifestSettingsTest	picturesResolveNextToTheManifestOrInTheZip	ok	0.001
+com.mochyy.mochymusic.modules.web.ManifestSettingsTest	aGlassOnlyComesFromAZipAndKeepsToItsOwnUniforms	ok	0.0
+com.mochyy.mochymusic.modules.web.ManifestSettingsTest	settingsThatChangeTheLookOrGlassMakeItALook	ok	0.0
+com.mochyy.mochymusic.modules.web.ManifestSettingsTest	settingsBecomeFieldsOfTheRightKind	ok	0.001
+com.mochyy.mochymusic.playback.AlbumAudioTest	missingReorderedOrMismatchedSlotsDoNotProvideRecordingIdentity	ok	0.007
+com.mochyy.mochymusic.playback.AlbumAudioTest	albumCacheSeparatesEditionsAndRetainsLegacyRequests	ok	0.002
+com.mochyy.mochymusic.playback.AlbumAudioTest	differentEditionOrUnverifiedVideoCannotSubstituteForAlbumAudio	ok	0.0
+com.mochyy.mochymusic.playback.AlbumAudioTest	canonicalListCanIdentifyAnotherAudioIdForTheSameAlbumSlot	ok	0.0
+com.mochyy.mochymusic.playback.ImmediateTransportTest	transportChangesPlaybackImmediatelyAndLeavesSkipFadeAvailable	ok	0.057
+com.mochyy.mochymusic.playback.Opus141RecordingTest	matchingTitleDoesNotUnifyDifferentAudioOrAnUnverifiedEdition	ok	0.011
+com.mochyy.mochymusic.playback.Opus141RecordingTest	officialPerformerOrderWinsOverAbbreviatedOrDuplicatedBylines	ok	0.004
+com.mochyy.mochymusic.playback.Opus141RecordingTest	twoReferencesForTheDeclaredAlbumSlotShareLibraryIdentity	ok	0.001
+com.mochyy.mochymusic.playback.Opus141RevisionTest	releaseSelectionPreservesActualContextAndRefusesAmbiguousAlbumArt	ok	0.002
+com.mochyy.mochymusic.playback.Opus141RevisionTest	performerDialogKeepsOrderAndRecoversKnownLinks	ok	0.001
+com.mochyy.mochymusic.playback.Opus141RevisionTest	nameAloneDoesNotLinkAnAmbiguousPerformer	ok	0.0
+com.mochyy.mochymusic.playback.Opus141RevisionTest	cataloguePlayEndpointProvesAnAliasWithoutDependingOnOtherAlbumSlots	ok	0.0
+com.mochyy.mochymusic.playback.SavedQueueCreditsTest	restoredQueueUsesRecordingCreditsWithoutChangingPlaybackOrEdits	ok	0.005
+com.mochyy.mochymusic.playback.SignalPolicyTest	releaseCannotPushSamplesAboveCeiling	ok	0.013
+com.mochyy.mochymusic.playback.SignalPolicyTest	preserveContinuousOrUnknownAlbumBoundaries	ok	0.001
+com.mochyy.mochymusic.playback.StreamCacheKeysTest	dashSegmentUrlKeysAreResolved	ok	0.002
+com.mochyy.mochymusic.playback.StreamCacheKeysTest	songIdsStillGoToTheResolver	ok	0.0
+com.mochyy.mochymusic.playback.StreamCeilingTest	saverAndManualLowerTiersWin	ok	0.002
+com.mochyy.mochymusic.playback.StreamCeilingTest	aLowerTierNeverAddsSources	ok	0.001
+com.mochyy.mochymusic.playback.StreamCeilingTest	defaultsAllowLosslessOnBothNetworksAndRespectSaver	ok	0.003
+com.mochyy.mochymusic.playback.StreamCeilingTest	classicStillUsesTheOriginalAutoPolicy	ok	0.001
+com.mochyy.mochymusic.playback.StreamCeilingTest	sourceOrderAndLosslessPermission	ok	0.0
+com.mochyy.mochymusic.playback.StreamCeilingTest	switchingBackRestoresNetworkChoice	ok	0.0
+com.mochyy.mochymusic.playback.TransitionTimingTest	latePlanFitsActualTailWithTimeToPrepareAndNoPhantomBeatMatch	ok	0.003
+com.mochyy.mochymusic.playback.TransitionTimingTest	slowNetworkCannotSpendTheWholeOverlapOnAnalysis	ok	0.001
+com.mochyy.mochymusic.playback.TransitionTimingTest	autoAndManualUseListeningTimeAndCatchUpAfterSeek	ok	0.001
+com.mochyy.mochymusic.playback.TransitionTimingTest	keepsOnTimePlanAndProtectsTooShortEndings	ok	0.0
+com.mochyy.mochymusic.playback.audio.AiffPcmTest	rejectUnsupportedOrMalformedInput	ok	0.002
+com.mochyy.mochymusic.playback.audio.AiffPcmTest	exactSamplesAndDuration	ok	0.0
+com.mochyy.mochymusic.playback.audio.AudioDecoderPolicyTest	mediatek qualcomm and other vendor lossless decoders are bypassed for flac and alac	ok	0.004
+com.mochyy.mochymusic.playback.audio.AudioDecoderPolicyTest	alac bit depth is parsed for both raw and boxed config	ok	0.015
+com.mochyy.mochymusic.playback.audio.AudioDecoderPolicyTest	samsung vendor decoders are bypassed for flac and alac when alternatives exist	ok	0.002
+com.mochyy.mochymusic.playback.audio.AudioDecoderPolicyTest	28-byte and nested quicktime alac csd plus 38-byte and multi-block flac csd are parsed accurately	ok	0.0
+com.mochyy.mochymusic.playback.audio.AudioDecoderPolicyTest	lossy formats do not request float from decoder	ok	0.001
+com.mochyy.mochymusic.playback.audio.AudioDecoderPolicyTest	16-bit flac does not request float from decoder	ok	0.0
+com.mochyy.mochymusic.playback.audio.AudioDecoderPolicyTest	24-bit and 32-bit flac request float from decoder	ok	0.0
+com.mochyy.mochymusic.playback.audio.SincResamplerTest	chunksMatchOneBlock	ok	0.065
+com.mochyy.mochymusic.playback.audio.SincResamplerTest	flatTo20k	ok	0.039
+com.mochyy.mochymusic.playback.audio.SincResamplerTest	keepsAudibleTonesWhole	ok	0.015
+com.mochyy.mochymusic.playback.audio.SincResamplerTest	rejectsWhatWouldAlias	ok	0.014
+com.mochyy.mochymusic.playback.audio.pass.PassPcmTest	truncated integer low bits cannot be marked exact	ok	0.001
+com.mochyy.mochymusic.playback.audio.pass.PassPcmTest	BitChord float recovery preserves both decoder scalings	ok	0.001
+com.mochyy.mochymusic.playback.audio.pass.PassPcmTest	16-bit pcm packs cleanly into 24-bit and mutes to zero when asked	ok	0.0
+com.mochyy.mochymusic.playback.audio.pass.PassPcmTest	float non-finite samples turn into silence instead of crashing	ok	0.0
+com.mochyy.mochymusic.playback.audio.pass.PassPcmTest	split PCM retains original silence and adds no frames at the boundary	ok	0.023
+com.mochyy.mochymusic.playback.audio.pass.PassPcmTest	BitChord packed big-endian PCM keeps all signed sample bits	ok	0.0
+com.mochyy.mochymusic.playback.audio.pass.PassPcmTest	float packing flags non-integer depth steps as not bit-exact	ok	0.0
+com.mochyy.mochymusic.playback.audio.pass.UsbAudioDescriptorsTest	playsAStereoSongOnTheFirstTwoOfFourChannels	ok	0.005
+com.mochyy.mochymusic.playback.audio.pass.UsbAudioDescriptorsTest	readsABasicDeviceFromItsPacketSize	ok	0.0
+com.mochyy.mochymusic.playback.audio.pass.UsbAudioDescriptorsTest	pacesAnAsyncOutputWithNoFeedbackByItsCapture	ok	0.001
+com.mochyy.mochymusic.playback.audio.pass.UsbAudioDescriptorsTest	triesEveryOtherClockAfterTheOneTheTopologyLeadsTo	ok	0.001
+com.mochyy.mochymusic.playback.audio.pass.UsbAudioDescriptorsTest	onlyReadsTheConfigurationTheDeviceRuns	ok	0.0
+com.mochyy.mochymusic.playback.queues.YouTubeQueueRadioTest	forSong preserves album and playlist endpoints	ok	0.004
+com.mochyy.mochymusic.playback.queues.YouTubeQueueRadioTest	radio watch endpoint uses RDAMVM station prefix	ok	0.001
+com.mochyy.mochymusic.playback.queues.YouTubeQueueRadioTest	forSong upgrades bare song endpoints to RDAMVM radio	ok	0.0
+com.mochyy.mochymusic.scrobble.ListenBrainzClientTest	validateSubmitAndLoveAgainstLocalServer	ok	0.401
+com.mochyy.mochymusic.scrobble.ListenBrainzClientTest	nowPlayingPayloadOmitsListenedAtAndBlankOptionalFields	ok	0.0
+com.mochyy.mochymusic.scrobble.ListenBrainzClientTest	scrobblePayloadUsesSingleOrImportByCount	ok	0.0
+com.mochyy.mochymusic.scrobble.ListenBrainzClientTest	listenBrainzSecretsAreProtectedAndRedacted	ok	0.007
+com.mochyy.mochymusic.security.AppSecurityHardeningTest	crashHandlerRedactsSecretsAndAuthPatterns	ok	0.002
+com.mochyy.mochymusic.security.AppSecurityHardeningTest	castMediaProxyScopesYouTubeCookieStrictly	ok	0.002
+com.mochyy.mochymusic.security.AppSecurityHardeningTest	lanHttpClientPrivateAddressValidation	ok	0.001
+com.mochyy.mochymusic.security.AppSecurityHardeningTest	linkAuthRestrictsQuerySignedLinksToFileReads	ok	0.02
+com.mochyy.mochymusic.security.AppSecurityHardeningTest	secretPreferencesAndTransferArchiveCoverTurnstileAndModules	ok	0.002
+com.mochyy.mochymusic.security.AppSecurityHardeningTest	lanHttpClientRoundTripsContentLengthAndChunked	ok	0.008
+com.mochyy.mochymusic.security.AppSecurityHardeningTest	apkVerifierUrlAllowlistAndSafeFilename	ok	0.006
+com.mochyy.mochymusic.security.AppSecurityHardeningTest	lanHttpClientValidateUrlBlocksSsrfAndSenderMismatch	ok	0.005
+com.mochyy.mochymusic.security.AppSecurityHardeningTest	webDavCloudEnforcesHttpsOnly	ok	0.007
+com.mochyy.mochymusic.security.AppSecurityHardeningTest	youtubeLoginOriginCheckBlocksPrefixSpoofing	ok	0.003
+com.mochyy.mochymusic.songedit.LyricsFileReaderTest	ass karaoke syllables become word times	ok	0.007
+com.mochyy.mochymusic.songedit.LyricsFileReaderTest	an empty file is not lyrics	ok	0.001
+com.mochyy.mochymusic.songedit.LyricsFileReaderTest	netease yrc keeps every word's time	ok	0.002
+com.mochyy.mochymusic.songedit.LyricsFileReaderTest	kugou krc is unlocked and timed from its line	ok	0.001
+com.mochyy.mochymusic.songedit.LyricsFileReaderTest	utf-16 text from windows is read	ok	0.003
+com.mochyy.mochymusic.songedit.LyricsFileReaderTest	qq music qrc puts the time after each word	ok	0.001
+com.mochyy.mochymusic.songedit.LyricsFileReaderTest	loose lrc stamps and the offset tag are fixed	ok	0.0
+com.mochyy.mochymusic.songedit.LyricsFileReaderTest	vtt without hours reads like srt	ok	0.0
+com.mochyy.mochymusic.songedit.LyricsFileReaderTest	well formed lrc stays exactly as it was	ok	0.001
+com.mochyy.mochymusic.ui.BlurSettingsTest	switchesSurviveReopeningTheFile	ok	0.236
+com.mochyy.mochymusic.ui.BlurSettingsTest	legacyCombinations	ok	0.004
+com.mochyy.mochymusic.ui.Ia5AudioPersonalizationTest	styleSurvivesMigrationAndLeavesCollectionsIndependent	ok	0.001
+com.mochyy.mochymusic.ui.Ia5AudioPersonalizationTest	quickControlsUseRealChoicesAndPreserveTheCurrentLimit	ok	0.01
+com.mochyy.mochymusic.ui.Ia5AudioPersonalizationTest	distinguishJocFromOrdinaryDolbyAndStereoFormats	ok	0.003
+com.mochyy.mochymusic.ui.Ia5AudioPersonalizationTest	studioCanSelectAndEditWithoutSharingFlagshipSettings	ok	0.0
+com.mochyy.mochymusic.ui.Ia5AudioPersonalizationTest	footerReservesVolumeSpaceAndHonoursSystemInsets	ok	0.015
+com.mochyy.mochymusic.ui.Ia5HeaderTest	filterIndicatorFitsDifferentLabelWidthsInBothDirections	ok	0.013
+com.mochyy.mochymusic.ui.Ia5HeaderTest	headerCentersMatchHomeWithoutNegativeInsets	ok	0.027
+com.mochyy.mochymusic.ui.Ia5RevisionTest	thresholdOnlyAppliesToSecondaryFeaturedRowsAndSurvivesFilters	ok	0.095
+com.mochyy.mochymusic.ui.Ia5RevisionTest	bothBarChoicesApplyIndependentlyAndRestoreOnCollapse	ok	0.041
+com.mochyy.mochymusic.ui.Ia5RevisionTest	comparableExactResultsUseEvidenceWithoutLettingPopularityOverrideQuery	ok	0.008
+com.mochyy.mochymusic.ui.Ia5RevisionTest	labelledMetricsOnly	ok	0.004
+com.mochyy.mochymusic.ui.Ia5Round03Test	sharesActiveLineWeightAndUntintedOpacity	ok	0.02
+com.mochyy.mochymusic.ui.Ia5Round03Test	keepsThreeRowsAbovePlayerAndNavigation	ok	0.005
+com.mochyy.mochymusic.ui.Ia5Round03Test	lightCoverFadeKeepsCreditsAndControlsLegibleAsTitlesWrap	ok	0.008
+com.mochyy.mochymusic.ui.Ia5Round03Test	tallDetailDoesNotStretchAndTinyViewportKeepsToolbar	ok	0.001
+com.mochyy.mochymusic.ui.Ia5Round03Test	positionSelectsEntryEvenForRepeatedText	ok	0.054
+com.mochyy.mochymusic.ui.Ia5Round04Test	reservesOnlyTheVisibleLyricAndItsSpacing	ok	0.0
+com.mochyy.mochymusic.ui.Ia5Round04Test	reserveOnlySectionsBeforeThirdRow	ok	0.001
+com.mochyy.mochymusic.ui.Ia5Round04Test	headingChoosesFourIndependentContrasts	ok	0.004
+com.mochyy.mochymusic.ui.Ia5Round04Test	wrappedQueueWithoutArtworkKeepsTheRecording	ok	0.021
+com.mochyy.mochymusic.ui.Ia5Round04Test	explicitPairInEitherDirectionAndNoGuessedNeighbours	ok	0.003
+com.mochyy.mochymusic.ui.Ia5Round04Test	neverReplaceEditionWithTruncatedPlaylistOrBorrowFromAnotherTrack	ok	0.002
+com.mochyy.mochymusic.ui.Ia5Round04Test	filterAlternateVersionsBeforeRanking	ok	0.013
+com.mochyy.mochymusic.ui.Ia5Round04Test	recordingWithoutPlaylistDataPreservesProfilesAndRejectsCounts	ok	0.018
+com.mochyy.mochymusic.ui.Ia5SecondRoundTest	coverAlwaysReachesTitleBandRegardlessOfSource	ok	0.002
+com.mochyy.mochymusic.ui.Ia5SecondRoundTest	secondFadeUsesSpaceBeyondButtons	ok	0.0
+com.mochyy.mochymusic.ui.Ia5SecondRoundTest	movingVolumeDoesNotChangeTransportLayout	ok	0.002
+com.mochyy.mochymusic.ui.Ia5SecondRoundTest	tickerFollowsPositionAndClearsAtTrackBoundaries	ok	0.001
+com.mochyy.mochymusic.ui.Ia5SleeveTest	existingCoverSizingIsIndependent	ok	0.002
+com.mochyy.mochymusic.ui.Ia5SleeveTest	immersiveSizeFollowsImageWidthInsteadOfPhoneHeight	ok	0.001
+com.mochyy.mochymusic.ui.Ia5SleeveTest	darkExtractedTonesKeepLightLabelsAndThemeActionsReadable	ok	0.0
+com.mochyy.mochymusic.ui.Ia5SleeveTest	fadeStartsAtPlayAndClearsBeforeFirstTrack	ok	0.004
+com.mochyy.mochymusic.ui.Ia5Test	playlistGridKeepsAllItemsWithoutPromotingOne	ok	0.04
+com.mochyy.mochymusic.ui.Ia5Test	timerCanPauseResumeCancelAndStopThePlayer	ok	0.026
+com.mochyy.mochymusic.ui.Ia5Test	headerUsesTheRenderedThumbnailAndItsInset	ok	0.002
+com.mochyy.mochymusic.ui.Ia5Test	allNavigationTabsHaveDistinctVisibleBounds	ok	0.015
+com.mochyy.mochymusic.ui.Ia5Test	onlyConsecutiveTopHeadingIsOmitted	ok	0.0
+com.mochyy.mochymusic.ui.Ia6RevisionTest	scaledGlassUsesTheSameRadiusAsTheOuterClip	ok	0.02
+com.mochyy.mochymusic.ui.Ia6RevisionTest	pendingQueueUsesWindowIdsAndNeverMovesNowPlayingOrHistory	ok	0.011
+com.mochyy.mochymusic.ui.Ia6RevisionTest	likedPaletteMatches142ForEmptySingleMultipleAndChangedFavorites	ok	0.001
+com.mochyy.mochymusic.ui.Ia6RevisionTest	endOfTrackTimerPausesOnceAndClearsOnBothKindsOfEnd	ok	0.002
+com.mochyy.mochymusic.ui.Ia6RevisionTest	timerFadesRestoresAndExpiresWithoutChangingUserGain	ok	1.47
+com.mochyy.mochymusic.ui.Ia6RevisionTest	stageProjectionPreservesSourcePositionAcrossRoomSizesAndRotation	ok	0.006
+com.mochyy.mochymusic.ui.Ia6Test	iconToneUsesOriginalPixelsForBothThemes	ok	0.012
+com.mochyy.mochymusic.ui.Ia6Test	transitionRoundTripKeepsModeAndDuration	ok	0.004
+com.mochyy.mochymusic.ui.Ia6Test	historyLeaderIsIndependentOfSavedArtists	ok	0.004
+com.mochyy.mochymusic.ui.Ia6Test	glassRespectsDeviceAndChoice	ok	0.002
+com.mochyy.mochymusic.ui.Ia6Test	swipeRetainsStraightSidesBeforeItExpands	ok	0.022
+com.mochyy.mochymusic.ui.Ia6Test	edgeDoesNotStepAtEitherEnd	ok	0.001
+com.mochyy.mochymusic.ui.Ia6Test	coverDefaultOnlyAppliesToMissingPreferences	ok	0.0
+com.mochyy.mochymusic.ui.Ia6Test	featuringNeverFillsMissingFacesWithDuplicates	ok	0.012
+com.mochyy.mochymusic.ui.IntegrationRoundTest	spatialLightTracksTheImageAndPreservesContrast	ok	0.003
+com.mochyy.mochymusic.ui.IntegrationRoundTest	retiredStyleMigratesWithoutTouchingVintageOrCovers	ok	0.0
+com.mochyy.mochymusic.ui.IntegrationRoundTest	ambientTailRemainsVisibleThroughFirstTracks	ok	0.003
+com.mochyy.mochymusic.ui.IntegrationRoundTest	stationShelfKeepsOrderAndNeverLeavesArtistSlots	ok	0.001
+com.mochyy.mochymusic.ui.IntegrationRoundTest	sleeveKeepsChromaAndFadesToThePage	ok	0.002
+com.mochyy.mochymusic.ui.IntegrationRoundTest	posterTipFollowsSignedSeekSweep	ok	0.004
+com.mochyy.mochymusic.ui.OpusClosureTest	onlyNewProfilesAskToImport	ok	0.015
+com.mochyy.mochymusic.ui.OpusClosureTest	systemNextPlaceholderTracksEndAndRefill	ok	0.001
+com.mochyy.mochymusic.ui.OpusClosureTest	pointerMatchesTheOuterClipAtReducedLensResolution	ok	0.004
+com.mochyy.mochymusic.ui.OpusClosureTest	featuredRadiusIgnoresArtworkPreferences	ok	0.0
+com.mochyy.mochymusic.ui.PremiumTest	trackRulesFollowArtworkInBothDirections	ok	0.079
+com.mochyy.mochymusic.ui.PremiumTest	dividerAlphaNeverReversesAtTheEndsOfTheFade	ok	0.013
+com.mochyy.mochymusic.ui.PremiumTest	noTermsRouteAndNoChangeToAuthChoices	ok	0.001
+com.mochyy.mochymusic.ui.RoundFiveTest	onlyAllSongsStartsAtTheTitleInset	ok	0.012
+com.mochyy.mochymusic.ui.RoundFiveTest	backdropHeaderAndInkFollowScrollAndReverseTogether	ok	0.252
+com.mochyy.mochymusic.ui.RoundFiveTest	libraryUsesItsOwnFullViewportPaletteInBothThemes	ok	0.018
+com.mochyy.mochymusic.ui.RoundFiveTest	artistBannerWithAndWithoutReleaseKeepsOriginalTiming	ok	0.003
+com.mochyy.mochymusic.ui.RoundFourTest	localizesHeadingsOnly	ok	0.001
+com.mochyy.mochymusic.ui.RoundFourTest	releaseTransportRequiresMatchingContextNotJustTheCurrentRecording	ok	0.001
+com.mochyy.mochymusic.ui.RoundFourTest	recordingRemainsActiveWhilePausedButNotOnAnotherEditionWithTheSameTitle	ok	0.004
+com.mochyy.mochymusic.ui.RoundFourTest	indicatorMovesWithinRowsAndOnlyReachesTheEndWhenTheListDoes	ok	0.004
+com.mochyy.mochymusic.ui.RoundFourTest	playlistTransportRecognizesItsQueueAcrossTrackChanges	ok	0.002
+com.mochyy.mochymusic.ui.RoundTwoTest	recognizesPreviousFileAndServiceImportsButNotAutomaticSyncOrUnfinishedImports	ok	0.002
+com.mochyy.mochymusic.ui.RoundTwoTest	eachLogoCrossesTheWholeStripAndWrapsOutsideItsBounds	ok	0.033
+com.mochyy.mochymusic.ui.RoundTwoTest	libraryShowsFourFiltersInOrder	ok	0.004
+com.mochyy.mochymusic.ui.component.AgslTranspilerTest	transpiles no-arg main using sk_FragCoord and rejects shaders without main	ok	0.009
+com.mochyy.mochymusic.ui.component.AgslTranspilerTest	boxBlurPixels preserves solid color, spreads impulse symmetrically, and handles edge sizes	ok	0.004
+com.mochyy.mochymusic.ui.component.AgslTranspilerTest	transpiles full liquid glass agsl to valid glsl es 300	ok	0.007
+com.mochyy.mochymusic.ui.component.AgslTranspilerTest	transpiles standalone bar and player shaders without content sampler	ok	0.001
+com.mochyy.mochymusic.ui.component.AgslTranspilerTest	box blur treats a strip and its transpose alike and does not darken low contrast	ok	0.002
+com.mochyy.mochymusic.ui.component.GlassParityTest	reducedMotionMovesDirectly	ok	0.008
+com.mochyy.mochymusic.ui.component.GlassParityTest	selectionLiftsRefractsAndSettlesOnTheTarget	ok	0.024
+com.mochyy.mochymusic.ui.component.GlassParityTest	lightGlassKeepsMoreOfTheSampledColorWithoutChangingDarkGlass	ok	0.005
+com.mochyy.mochymusic.ui.component.LiquidModeTest	blurBoundsSurviveOverscrollAndAnUnmeasuredHeader	ok	0.001
+com.mochyy.mochymusic.ui.component.LiquidModeTest	blurTracksTheVisibleHeaderAndExtendsBeyondItsLastRow	ok	0.001
+com.mochyy.mochymusic.ui.component.LiquidModeTest	headerBlurWorksWithoutALensAndHonorsTheGlobalBlurSwitch	ok	0.001
+com.mochyy.mochymusic.ui.component.LiquidModeTest	pageEdgeStartsWithTheFirstPixelEvenBeforeArtistTitleCollapses	ok	0.0
+com.mochyy.mochymusic.ui.component.LiquidModeTest	switchingOnDefaultsToRefractionAndRemembersBothModes	ok	0.0
+com.mochyy.mochymusic.ui.component.LiquidModeTest	optInOnly	ok	0.001
+com.mochyy.mochymusic.ui.component.LiquidModeTest	oldPicksAndAndroid12Fallback	ok	0.0
+com.mochyy.mochymusic.ui.component.LiquidModeTest	incompatibleSurfacesKeepOriginalMaterial	ok	0.0
+com.mochyy.mochymusic.ui.player.OpusPortraitGeometryTest	smallerViewportAndLargeTextReduceTheSquareToReserveControlsRoom	ok	0.001
+com.mochyy.mochymusic.ui.player.OpusPortraitGeometryTest	referenceViewportPlacesCenteredSquareAtReferenceTop	ok	0.0
+com.mochyy.mochymusic.ui.player.PlayerCoverLayoutTest	turntable on wide viewport scales width to fit height	ok	0.0
+com.mochyy.mochymusic.ui.player.PlayerCoverLayoutTest	poster circle in landscape leaves space for text on wide viewports	ok	0.0
+com.mochyy.mochymusic.ui.player.PlayerCoverLayoutTest	turntable top padding clears status bar on wide and mobile viewports	ok	0.002
+com.mochyy.mochymusic.ui.player.PlayerCoverLayoutTest	turntable mobile layout preserves left aligned disc	ok	0.001
+com.mochyy.mochymusic.ui.player.PlayerCoverLayoutTest	turntable disc is centered on wide foldable viewports	ok	0.0
+com.mochyy.mochymusic.ui.player.PlayerCoverLayoutTest	boxed cover on phone portrait stays within region	ok	0.0
+com.mochyy.mochymusic.ui.player.PlayerCoverLayoutTest	turntable layout mode discriminates mobile and foldable viewports	ok	0.005
+com.mochyy.mochymusic.ui.player.PlayerCoverLayoutTest	turntable controls next button inline with title on wide viewports	ok	0.002
+com.mochyy.mochymusic.ui.player.PlayerCoverLayoutTest	boxed cover on foldable unfolded portrait clamps to region without overlapping controls	ok	0.0
+com.mochyy.mochymusic.ui.player.PlayerLoopTest	fitsExactlyAndMissingCreditsDoNotAddATurn	ok	0.006
+com.mochyy.mochymusic.ui.player.PlayerLoopTest	stopsAtEndThenAdvancesOneFullPeriodInTheSameOrder	ok	0.001
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	a channel logo inside the bottom bar does not cut the bar short	ok	0.026
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	side bars already cropped away do not zoom further	ok	0.002
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	an empty view is left alone	ok	0.002
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	dark sky above bright ground is not a letterbox	ok	0.012
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	an empty texture says nothing	ok	0.004
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	lopsided black at both edges is not trusted	ok	0.006
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	a black frame says nothing	ok	0.002
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	a dark scene fading into the bars says nothing	ok	0.006
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	top and bottom bars zoom the picture to fill the view	ok	0.0
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	finds bars on all four sides	ok	0.003
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	thin edge lines are ignored	ok	0.002
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	jitter within tolerance does not move the zoom	ok	0.004
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	finds side bars	ok	0.002
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	unknown readings hold the zoom	ok	0.0
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	bars too tall to be real are not trusted	ok	0.001
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	finds top and bottom bars and crops one line past them	ok	0.001
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	dark grey bars still count	ok	0.001
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	one odd frame never moves the zoom	ok	0.0
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	old samples expire across a long unknown stretch	ok	0.001
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	full frame picture has no bars	ok	0.004
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	stabilizer waits for agreeing samples before zooming in	ok	0.0
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	stabilizer zooms out once bars are gone for two samples	ok	0.0
+com.mochyy.mochymusic.ui.player.VideoLetterboxTest	no bars gives a plain centre crop	ok	0.0
+com.mochyy.mochymusic.ui.player.share.ShareKaraokeAndCardOnlyTest	SongShareSession card only mode supports liquid cover, videos, ink contrast, and cinematic exclusion	ok	0.101
+com.mochyy.mochymusic.ui.player.share.ShareKaraokeAndCardOnlyTest	buildShareTimedRanges caps untimed line fallback before long instrumental break	ok	0.01
+com.mochyy.mochymusic.ui.player.share.ShareKaraokeAndCardOnlyTest	ShareVideoSource YouTube requires resolved video and youtubeClipWindow stays inside video duration	ok	0.008
+com.mochyy.mochymusic.ui.player.share.ShareKaraokeAndCardOnlyTest	wordSpan propagates waiting ink alpha so unlit poster words stay dim	ok	0.007
+com.mochyy.mochymusic.ui.player.share.ShareKaraokeAndCardOnlyTest	ShareKaraokeLine animates deterministically, settles shader off, and resets on loop	ok	0.011
+com.mochyy.mochymusic.ui.player.share.ShareKaraokeAndCardOnlyTest	buildShareTimedRanges matches syllables and cinematic ALL-CAPS case-insensitively	ok	0.001
+com.mochyy.mochymusic.ui.player.share.ShareStudioTest	selectionUsesSourceOrderAndNeverCreatesTiming	ok	0.012
+com.mochyy.mochymusic.ui.player.share.ShareStudioTest	allLooksInApprovedOrder	ok	0.003
+com.mochyy.mochymusic.ui.player.share.ShareStudioTest	clipRangeAndSourceBounds	ok	0.0
+com.mochyy.mochymusic.ui.player.share.ShareStudioTest	onlyExplicitFieldsAreCredited	ok	0.006
+com.mochyy.mochymusic.ui.player.share.ShareStudioTest	photoOverridesFlowOnlyInsideCardAndRestoresAudioInterval	ok	0.005
+com.mochyy.mochymusic.ui.player.share.ShareStudioTest	musicLooksSurviveCardOnlyWithoutChangingOutputMode	ok	0.0
+com.mochyy.mochymusic.ui.player.share.ShareStudioTest	durationRequiresCompleteData	ok	0.002
+com.mochyy.mochymusic.ui.player.share.ShareStudioTest	waveUsesDecoderTimeStereoAndSilence	ok	0.003
+com.mochyy.mochymusic.ui.player.share.verse.VerseSelectionTest	limitAndBlankLines	ok	0.0
+com.mochyy.mochymusic.ui.player.share.verse.VerseSelectionTest	outOfOrderAndSkippedLinesKeepSubtitlesAndBoundLongGaps	ok	0.001
+com.mochyy.mochymusic.ui.player.share.verse.VerseSelectionTest	noTimingMeansNoFabricatedSync	ok	0.0
+com.mochyy.mochymusic.ui.player.share.verse.VerseSelectionTest	offsetsApplyToWordsAndSyllablesOnce	ok	0.003
+com.mochyy.mochymusic.ui.player.share.verse.VerseSelectionTest	adjacentLinesKeepSingleContinuousSegment	ok	0.0
+com.mochyy.mochymusic.ui.player.video.VideoDashTest	h264 wins over vp9 and audio, one per size, the steadier frame rate first	ok	0.007
+com.mochyy.mochymusic.ui.player.video.VideoDashTest	vp9 stands in when a video has no h264	ok	0.001
+com.mochyy.mochymusic.ui.player.video.VideoDashTest	the manifest lists every size with its byte ranges and escapes the links	ok	0.004
+com.mochyy.mochymusic.ui.player.video.VideoDashTest	a video youtube only serves whole gets no manifest	ok	0.001
+com.mochyy.mochymusic.ui.player.video.VideoDashTest	edge colours come from each side of the picture	ok	0.004
+com.mochyy.mochymusic.ui.player.video.VideoDashTest	sizes go by youtube's names whatever the picture's shape	ok	0.001
+com.mochyy.mochymusic.ui.player.video.VideoDashTest	a picked size falls to the nearest one under it, or the smallest	ok	0.0
+com.mochyy.mochymusic.ui.player.video.VideoDashTest	filling a wide view never cuts more than it may	ok	0.0
+com.mochyy.mochymusic.ui.screens.HomeRowsTest	lateHistoryFillsEmptyAndPartialFeedsWithoutDuplicatingTheBanner	ok	0.007
+com.mochyy.mochymusic.ui.screens.search.TopResultQueueTest	playlistNeedsNoWatchEndpoint	ok	0.001
+com.mochyy.mochymusic.ui.screens.search.TopResultQueueTest	songPreloadsTheSelectedRecording	ok	0.001
+com.mochyy.mochymusic.ui.screens.search.TopResultQueueTest	epUsesItsBrowseId	ok	0.001
+com.mochyy.mochymusic.ui.screens.search.TopResultQueueTest	albumUsesItsBrowseId	ok	0.0
+com.mochyy.mochymusic.ui.screens.settings.importsync.ChromeUserAgentTest	chromeAgentIsUnchanged	ok	0.001
+com.mochyy.mochymusic.ui.screens.settings.importsync.ChromeUserAgentTest	webViewMarkersAreRemoved	ok	0.0
+com.mochyy.mochymusic.ui.screens.setup.onboarding.FrameProbeRecorderTest	droppedFramesAreCountedAgainstTheRefreshRate	ok	0.002
+com.mochyy.mochymusic.ui.screens.setup.onboarding.FrameProbeRecorderTest	sameTimingIsFineAtSixtyHertz	ok	0.0
+com.mochyy.mochymusic.ui.screens.setup.onboarding.FrameProbeRecorderTest	smoothRunHasNoSlowFrames	ok	0.0
+com.mochyy.mochymusic.ui.screens.setup.onboarding.FrameProbeRecorderTest	warmupFramesAreIgnored	ok	0.001
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	currentDisplayMapsLighterCutsWithoutChangingTheOriginalWeights	ok	0.002
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	missingFileAndUnknownSavedModeUseTheDefaultPolicy	ok	0.004
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	defaultRolePassesBaseStyleThroughUntouched	ok	0.003
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	unsupportedCapabilitiesNeverApplyFakeBoldOrItalic	ok	0.0
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	classicIsAnExplicitChoiceAndKeepsBodyTrackingNeutral	ok	0.001
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	sfProDisplayIsTheGlobalResetTargetWhileSpecificChoicesAreRetained	ok	0.0
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	freshInstallUsesSfProAndExplicitInterSurvivesSwitchingHeadings	ok	0.001
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	supportedBoldAndItalicApplyCleanly	ok	0.0
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	explicitChoicesTakePriorityOverTheLook	ok	0.0
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	defaultRetainsTheLookAndFallsBackToTheBundledFont	ok	0.0
+com.mochyy.mochymusic.ui.theme.AppFontSelectionTest	customFontCapabilitiesReflectVariableAndGroupedStaticFaces	ok	0.002
+com.mochyy.mochymusic.ui.theme.FontFileInputTest	readsSupportedTtfAndOtfHeaders	ok	0.001
+com.mochyy.mochymusic.ui.theme.FontFileInputTest	readsTrueTypeSfntVersion	ok	0.0
+com.mochyy.mochymusic.ui.theme.FontFileInputTest	copiesBytesAtTheLimitWhenLengthIsUnknown	ok	0.0
+com.mochyy.mochymusic.ui.theme.FontFileInputTest	acceptsTtfExtensionRegardlessOfCase	ok	0.0
+com.mochyy.mochymusic.ui.theme.FontFileInputTest	acceptsTtfAndOtfExtensionsForSupportedFonts	ok	0.001
+com.mochyy.mochymusic.ui.theme.FontFileInputTest	rejectsStreamThatExceedsTheLimit	ok	0.0
+com.mochyy.mochymusic.ui.theme.FontMetadataParserTest	parsesNameWeightItalicAndVariableAxes	ok	0.006
+com.mochyy.mochymusic.ui.theme.FontMetadataParserTest	ignoresTruncatedOrGarbageInputSafely	ok	0.0
+com.mochyy.mochymusic.ui.theme.FontMetadataParserTest	displayFacesWithIdenticalWeightFieldsRemainDistinct	ok	0.001
+com.mochyy.mochymusic.ui.theme.InkContrastTest	vintageTextOnBothSolidSurfaces	ok	0.043
+com.mochyy.mochymusic.ui.theme.InkContrastTest	everyGreyLevelSupportsArtworkTextAndCustomAccents	ok	0.041
+com.mochyy.mochymusic.ui.theme.InkContrastTest	foregroundAndSwitchContrastAcrossBothSchemes	ok	0.005
+com.mochyy.mochymusic.ui.theme.OpusAppearanceTest	contentAndActionColorsHaveReadableContrast	ok	0.005
+com.mochyy.mochymusic.ui.theme.OpusAppearanceTest	lightArtworkTintLeavesDarkLabelsLegibleAcrossCoverColors	ok	0.003
+com.mochyy.mochymusic.ui.theme.OpusAppearanceTest	systemAndExplicitModesResolveIndependently	ok	0.001
+com.mochyy.mochymusic.ui.theme.OpusAppearanceTest	dayAndNightUseReferenceRoles	ok	0.0
+com.mochyy.mochymusic.widget.studio.WidgetStudioTest	onlyRelevantChangesInvalidateTheFace	ok	0.008
+com.mochyy.mochymusic.widget.studio.WidgetStudioTest	accessibleLabelsOnlyAnnounceRealMeasurements	ok	0.004
+com.mochyy.mochymusic.widget.studio.WidgetStudioTest	pausedStateAlwaysStopsMotion	ok	0.001
+com.mochyy.mochymusic.widget.studio.WidgetStudioTest	progressNeverOverflowsAndRemainingDoesNotGoNegative	ok	0.001
+com.mochyy.mochymusic.widget.studio.WidgetStudioTest	onlyCurrentCueAndVisibleOutputAffectTheFrame	ok	0.0
+com.mochyy.mochymusic.widget.studio.WidgetStudioTest	navigationCannotBeMistakenForTransport	ok	0.002
+com.mochyy.mochymusic.widget.studio.WidgetStudioTest	catalogIsCompleteAndFiltersAreDisjoint	ok	0.001
+com.mochyy.mochymusic.widget.studio.WidgetStudioTest	everyDesignHasItsOwnHomeScreenProviderAndPreview	ok	0.279
+com.mochyy.mochymusic.widget.studio.WidgetStudioTest	missingStateDoesNotShowInventedTimesOrQueue	ok	0.002
+com.music.bitchord.EchoOutTest	an idle echo leaves every sample untouched	ok	0.001
+com.music.bitchord.EchoOutTest	an echo repeats on its delay, each repeat quieter, after the dry signal is gone	ok	0.002
+com.music.bitchord.EchoOutTest	parking puts the dry signal back and drops the tail	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	anEchoOutCuesTheIncomingSongAndStartsItPartWayIn	ok	0.003
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	placesAPairItCannotStretchOnThePhraseAtTheIncomingTempo	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	everyMixStartsInTheLastQuarter	ok	0.019
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	routesEachKindOfPairToItsStrategy	ok	0.001
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	swapsALongStyleForAShorterOneWhenItsBarsDoNotFit	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	keepsTwoVocalsFromOverlapping	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	crossesGainsAtEqualPower	ok	0.001
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	holdsTheEndsAndSweepsAFilterInReferences	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	neverStartsEarlierThanTheEarliestPointItIsGiven	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	capsABlendAtAQuarterOfAShortSong	ok	0.001
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	breaksATieByThePairTheSameWayEveryTime	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	anUnanalysedPairCrossfadesAtTheEnd	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	beatMatchesAPairOneTempoApartOnTheOutgoingPhrase	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	joinsTwoSongsFromOneAlbumGaplessWhenTold	ok	0.001
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	aSongsSoundEndsAtItsLastAudibleMomentNotItsLastLoudOne	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	aMidSongOutroDoesNotPullTheMixIntoTheMiddle	ok	0.001
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	aGaplessJoinKeepsASoftIntroAndSkipsOnlySilence	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	givesALoosePulseSongASoftLandingIntoItsAudibleEnd	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	readsKeysOntoTheCamelotWheel	ok	0.0
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	joinsGaplessWithTooLittleRoomAndCrossfadesWithoutAnalysis	ok	0.001
+com.music.bitchord.playback.smart.BitChordMixPlannerTest	prefersTheEarlyHandoverWhenTheNextSongComesInStrong	ok	0.0

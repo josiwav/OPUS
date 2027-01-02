@@ -864,7 +864,7 @@
     <string name="welcome_update_available">Yeni sürüm mevcut: %s</string>
     <string name="welcome_everything_ready">Artık her şey güncel</string>
     <string name="commits_title">Commit\'ler</string>
-    <string name="error_loading_commits">Bana para ödemediğiniz için mi commit\'ler yüklenemedi ?</string>
+    <string name="error_loading_commits">Commit’ler yüklenemedi.</string>
     <string name="commits">Commit\'ler</string>
     <string name="view_commit_history">Ana daldaki son değişikliklere göz atın</string>
     <string name="suggestions">Öneriler</string>
@@ -872,7 +872,7 @@
     <string name="no_comments">Yorum bulunamadı</string>
     <string name="type_message">Bir mesaj yaz…</string>
     <string name="send">Gönder</string>
-    <string name="clear_downloaded_updates_auto_info">Dinamik olarak bir gün sonra silinir.</string>
+    <string name="clear_downloaded_updates_auto_info">İndirilen güncellemeler bir gün sonra otomatik olarak silinir.</string>
     <string name="update_info_badge">Bilgi ve İpuçları</string>
     <string name="update_info_title">Güncelleme Bilgisi</string>
     <string name="manual_delete_hint_title">Manuel Temizlik</string>

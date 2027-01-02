@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">曲%d</string>
+    <string name="mixit_full">すべて</string>
+    <string name="mixit_no_voice">歌声なし</string>
+    <string name="mixit_no_bass">低音なし</string>
+    <string name="mixit_vocals">ボーカル</string>
+    <string name="mixit_cut">消音</string>
+    <string name="mixit_free">フリー</string>
+    <string name="mixit_lock">固定</string>
+    <string name="mixit_default_transition">アプリの切り替え設定</string>
+    <string name="mixit_no_transition">切り替え効果なし</string>
+    <string name="mixit_custom_fade">カスタムフェード</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d拍</item>
+    </plurals>
+</resources>

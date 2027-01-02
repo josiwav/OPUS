@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_language">యాప్ భాష\nఈ ప్లేజాబితాలో</string>
-    <string name="search_in_playlist">శోధన...\nఈ ఆల్బమ్‌లో</string>
-    <string name="search_in_album">శోధన...</string>
+    <string name="app_language">యాప్ భాష</string>
+    <string name="search_in_playlist">ఈ ప్లేలిస్ట్‌లో శోధించండి…</string>
+    <string name="search_in_album">ఈ ఆల్బమ్‌లో శోధించండి…</string>
     <string name="close_search">శోధనను మూసివేయండి</string>
     <string name="app_language_search">భాషలను శోధించండి</string>
     <string name="app_language_follow_device">మీ ఫోన్ లాగానే</string>
@@ -32,7 +32,7 @@
     <string name="onb_import_backup_desc">మీరు ఎప్పుడైనా మోచీ బ్యాకప్‌ని కలిగి ఉంటే</string>
     <string name="onb_all_set">అన్నీ సెట్ చేయబడ్డాయి!</string>
     <string name="onb_bringing_over">మీ సంగీతాన్ని అందిస్తోంది</string>
-    <string name="onb_restart_once">OPUS పూర్తి చేయడానికి ఒకసారి పునఃప్రారంభించబడుతుంది. ఒక సెకనులో కలుద్దాం!\nమీ పాత యాప్ నుండి</string>
+    <string name="onb_restart_once">OPUS పూర్తి చేయడానికి ఒకసారి పునఃప్రారంభించబడుతుంది. ఒక సెకనులో కలుద్దాం!</string>
     <string name="onb_restore_counts">%1$s, %2$s మరియు %3$s.</string>
     <string name="onb_reading_export">మీ ఎగుమతిని చదువుతోంది...</string>
     <string name="onb_restarting">పునఃప్రారంభించబడుతోంది…</string>
@@ -91,12 +91,12 @@
     <string name="onb_just_import">కేవలం దిగుమతి</string>
     <string name="onb_sync_launch_title">సమకాలీకరణ లైబ్రరీ ప్రారంభించబడింది</string>
     <string name="onb_sync_launch_desc">ఇష్టాలు, లైబ్రరీ మరియు మీరు ఎంచుకున్న ప్లేజాబితాలు, OPUS తెరిచిన ప్రతిసారీ</string>
-    <string name="onb_sync_new_playlists_title">కొత్త ప్లేజాబితాలు YouTubeకి వెళ్తాయి\nమీరు ఇక్కడ రూపొందించే</string>
-    <string name="onb_sync_new_playlists_desc">ప్లేజాబితాలు YouTubeలో కూడా సృష్టించబడ్డాయి</string>
+    <string name="onb_sync_new_playlists_title">కొత్త ప్లేజాబితాలు YouTubeకి వెళ్తాయి</string>
+    <string name="onb_sync_new_playlists_desc">ఇక్కడ సృష్టించే ప్లేలిస్ట్‌లు YouTubeలో కూడా సృష్టించబడతాయి</string>
     <string name="onb_sync_push_plays_title">పుష్ YouTube చరిత్రకు ప్లే అవుతుంది</string>
     <string name="onb_sync_push_plays_desc">మీరు ఇక్కడ ప్లే చేసేది మీ YouTube చరిత్రలో చూపబడుతుంది</string>
-    <string name="onb_sync_bring_history_title">YouTube చరిత్రను ఇక్కడకు తీసుకురండి\nమీ ఇతర పరికరాల నుండి</string>
-    <string name="onb_sync_bring_history_desc">ప్లేలు OPUS చరిత్రలో చేరాయి</string>
+    <string name="onb_sync_bring_history_title">YouTube చరిత్రను ఇక్కడకు తీసుకురండి</string>
+    <string name="onb_sync_bring_history_desc">మీ ఇతర పరికరాల్లో విన్న పాటలు OPUS చరిత్రలో చేరతాయి</string>
     <string name="onb_profile_title">మీ ప్రొఫైల్‌ని క్రియేట్ చేద్దాం!</string>
     <string name="onb_never_store">OPUS మీ డేటాను ఆన్‌లైన్‌లో ఎప్పటికీ నిల్వ చేయదు!</string>
     <string name="onb_username_prompt">మీ వినియోగదారు పేరు ఏమిటి?</string>
@@ -138,8 +138,8 @@
     <string name="onb_import_local_desc">A OPUS ఎగుమతి లేదా బ్యాకప్ (.zip), లేదా ప్లేజాబితా .csv</string>
     <string name="onb_cloud_in_browser">మీ బ్రౌజర్‌లో %1$sకి సైన్ ఇన్ చేయడాన్ని ముగించి, ఆపై ఇక్కడకు తిరిగి రండి.</string>
     <string name="onb_cloud_unavailable">ఈ బిల్డ్ %1$sకి సైన్ ఇన్ చేయలేదు.</string>
-    <string name="onb_not_a_backup">ఆ ఫైల్ Mochy బ్యాకప్ లేదా ప్లేజాబితా .csv కాదు.\nఇతర ప్లాట్‌ఫారమ్‌ల నుండి</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_not_a_backup">ఆ ఫైల్ Mochy బ్యాకప్ లేదా ప్లేజాబితా .csv కాదు.</string>
+    <string name="onb_import_music_subtitle">ఇతర ప్లాట్‌ఫారమ్‌ల నుండి</string>
     <string name="onb_import_csv_title">.csv నుండి దిగుమతి</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify లేదా OPUS నుండి ప్లేజాబితా ఫైల్</string>
     <string name="tutorial_title">ట్యుటోరియల్</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_language">பயன்பாட்டு மொழி</string>
-    <string name="search_in_playlist">இந்த பிளேலிஸ்ட்டில் தேடுங்கள்...\nஇந்த ஆல்பத்தில்</string>
-    <string name="search_in_album">தேடல்…</string>
+    <string name="search_in_playlist">இந்தப் பிளேலிஸ்ட்டில் தேடுங்கள்…</string>
+    <string name="search_in_album">இந்த ஆல்பத்தில் தேடுங்கள்…</string>
     <string name="close_search">தேடலை மூடு</string>
     <string name="app_language_search">மொழிகளில் தேடல்</string>
     <string name="app_language_follow_device">உங்கள் தொலைபேசியைப் போலவே</string>
@@ -10,8 +10,8 @@
     <string name="app_language_update_failed">பயன்பாட்டின் மொழியை மாற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
     <string name="pause">இடைநிறுத்தம்</string>
     <string name="add_to_an_playlist">சேர்</string>
-    <string name="onb_next">அடுத்து\nஅடுத்தது</string>
-    <string name="onb_next_lower"></string>
+    <string name="onb_next">அடுத்து</string>
+    <string name="onb_next_lower">அடுத்து</string>
     <string name="onb_done">முடிந்தது</string>
     <string name="onb_close">மூடு</string>
     <string name="onb_go_back">நரகமில்லை, திரும்பிப் போ</string>
@@ -34,7 +34,7 @@
     <string name="onb_import_backup_desc">நீங்கள் ஏதேனும் சந்தர்ப்பத்தில் Mochy காப்புப் பிரதி எடுத்திருந்தால்</string>
     <string name="onb_all_set">ஆல் செட்!</string>
     <string name="onb_bringing_over">உங்கள் இசையைக் கொண்டுவருகிறது</string>
-    <string name="onb_restart_once">OPUS முடிக்க ஒருமுறை மீண்டும் தொடங்குகிறது. ஒரு நொடியில் சந்திப்போம்!\nஉங்கள் பழைய பயன்பாட்டிலிருந்து</string>
+    <string name="onb_restart_once">OPUS முடிக்க ஒருமுறை மீண்டும் தொடங்குகிறது. ஒரு நொடியில் சந்திப்போம்!</string>
     <string name="onb_restore_counts">%1$s, %2$s மற்றும் %3$s.</string>
     <string name="onb_reading_export">உங்கள் ஏற்றுமதியைப் படிக்கிறது…</string>
     <string name="onb_restarting">மீண்டும் தொடங்குகிறது…</string>
@@ -69,7 +69,7 @@
     <string name="onb_link_reading_body">பிளேலிஸ்ட்டைப் படிக்கிறது…</string>
     <string name="onb_link_unknown">அந்த இணைப்பு இதுவரை நாம் படிக்கக்கூடிய சேவையிலிருந்து இல்லை.</string>
     <string name="onb_link_source_songs">%1$s · %2$s</string>
-    <string name="onb_link_by">by %1$s</string>
+    <string name="onb_link_by">%1$s வழங்கியது</string>
     <plurals name="onb_link_import_songs">
         <item quantity="one">%d பாடலை இறக்குமதி செய்யவும்</item>
         <item quantity="other">%d பாடல்களை இறக்குமதி செய்யவும்</item>
@@ -95,12 +95,12 @@
     <string name="onb_just_import">வெறும் இறக்குமதி</string>
     <string name="onb_sync_launch_title">ஒத்திசைவு நூலகம் தொடங்கப்பட்டது</string>
     <string name="onb_sync_launch_desc">விருப்பங்கள், நூலகம் மற்றும் நீங்கள் தேர்ந்தெடுத்த பிளேலிஸ்ட்கள், ஒவ்வொரு முறையும் OPUS திறக்கும்</string>
-    <string name="onb_sync_new_playlists_title">புதிய பிளேலிஸ்ட்கள் YouTube க்கு செல்கின்றன\nநீங்கள் இங்கே உருவாக்கும்</string>
-    <string name="onb_sync_new_playlists_desc">பிளேலிஸ்ட்கள் YouTube இலும் உருவாக்கப்பட்டுள்ளன</string>
+    <string name="onb_sync_new_playlists_title">புதிய பிளேலிஸ்ட்கள் YouTube க்கு செல்கின்றன</string>
+    <string name="onb_sync_new_playlists_desc">இங்கு உருவாக்கும் பிளேலிஸ்ட்கள் YouTube தளத்திலும் உருவாக்கப்படும்</string>
     <string name="onb_sync_push_plays_title">புஷ் YouTube வரலாற்றில் விளையாடுகிறது</string>
     <string name="onb_sync_push_plays_desc">நீங்கள் இங்கே விளையாடுவது உங்கள் YouTube வரலாற்றில் காண்பிக்கப்படும்</string>
-    <string name="onb_sync_bring_history_title">YouTube வரலாற்றை இங்கே கொண்டு வாருங்கள்\nஉங்கள் மற்ற சாதனங்களிலிருந்து</string>
-    <string name="onb_sync_bring_history_desc">ப்ளேக்கள் OPUS இன் வரலாற்றில் சேரும்</string>
+    <string name="onb_sync_bring_history_title">YouTube வரலாற்றை இங்கே கொண்டு வாருங்கள்</string>
+    <string name="onb_sync_bring_history_desc">மற்ற சாதனங்களில் கேட்ட பாடல்கள் OPUS வரலாற்றில் சேர்க்கப்படும்</string>
     <string name="onb_profile_title">உங்கள் சுயவிவரத்தை உருவாக்குவோம்!</string>
     <string name="onb_never_store">OPUS உங்கள் தரவை ஆன்லைனில் ஒருபோதும் சேமிக்காது!</string>
     <string name="onb_username_prompt">உங்கள் பயனர் பெயர் என்ன?</string>
@@ -137,13 +137,13 @@
     <string name="onb_old_desc">உங்கள் காப்புப்பிரதியின் கிளவுட்டில் உள்நுழையவும் அல்லது இந்த மொபைலில் உள்ள கோப்பிலிருந்து உங்கள் தரவை மீட்டெடுக்கவும்.</string>
     <string name="onb_welcome_back_title">மீண்டும் வரவேற்கிறோம்</string>
     <string name="onb_welcome_back_subtitle">மீண்டும் உள்ளே வரவும்</string>
-    <string name="onb_log_in_to">உள்நுழைக\nஉள்ளூரிலிருந்து</string>
-    <string name="onb_import_local_title">இறக்குமதி</string>
+    <string name="onb_log_in_to">உள்நுழைக</string>
+    <string name="onb_import_local_title">சாதனத்திலிருந்து இறக்குமதி செய்</string>
     <string name="onb_import_local_desc">A OPUS ஏற்றுமதி அல்லது காப்புப்பிரதி (.zip), அல்லது பிளேலிஸ்ட் .csv</string>
     <string name="onb_cloud_in_browser">உங்கள் உலாவியில் %1$s இல் உள்நுழைவதை முடித்துவிட்டு, மீண்டும் இங்கு வரவும்.</string>
     <string name="onb_cloud_unavailable">இந்த கட்டமைப்பால் %1$s இல் உள்நுழைய முடியாது.</string>
-    <string name="onb_not_a_backup">அந்த கோப்பு Mochy காப்புப்பிரதி அல்லது பிளேலிஸ்ட் .csv அல்ல.\nமற்ற தளங்களில் இருந்து</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_not_a_backup">அந்த கோப்பு Mochy காப்புப்பிரதி அல்லது பிளேலிஸ்ட் .csv அல்ல.</string>
+    <string name="onb_import_music_subtitle">பிற தளங்களிலிருந்து</string>
     <string name="onb_import_csv_title">.csv இலிருந்து இறக்குமதி</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify அல்லது OPUS இலிருந்து ஒரு பிளேலிஸ்ட் கோப்பு</string>
     <string name="tutorial_title">பயிற்சி</string>

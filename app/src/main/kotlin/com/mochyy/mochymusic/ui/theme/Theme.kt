@@ -132,6 +132,13 @@ internal fun transitioningArtworkForeground(backdrop: Color, lightInk: Color = O
 internal fun artworkForeground(color: Color): Color =
     if (color.luminance() > 0.179f) Color.Black else Color.White
 
+/** Check the visible color, including transparency. Preserve already legible colors exactly. */
+internal fun readableInk(ink: Color, background: Color, ratio: Float = 4.56f): Color {
+    val visible = if (ink.alpha == 1f) ink else ink.compositeOver(background)
+    val adjusted = readableArtworkColor(visible, artworkForeground(background), background, ratio)
+    return if (adjusted == visible) ink else adjusted
+}
+
 internal val OpusForeground: Color
     @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current ?: MaterialTheme.colorScheme.onSurface
 
@@ -146,6 +153,21 @@ internal val OpusPage: Color
 
 internal val OpusPanel: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.surfaceVariant
+
+// Neutral components only. Artwork, glass, scroll and accent colors use the original scheme.
+internal object LightControls {
+    val card = Color(0xFFE2E5EC)
+    val inset = Color.White
+    val button = Color(0xFFD1D6E0)
+    val rule = Color(0xFFB5BBC7)
+    val outline = Color(0xFF707786)
+}
+
+internal val OpusCardSurface: Color
+    @Composable @ReadOnlyComposable get() = opusColor(OpusPanel, LightControls.card)
+
+internal val OpusCardRule: Color
+    @Composable @ReadOnlyComposable get() = opusColor(OpusDivider, LightControls.rule)
 
 internal val OpusDivider: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.outline
@@ -220,7 +242,7 @@ fun MochyTheme(
         label = "Theme secondary text",
     ).value
     val ink = transitioningArtworkForeground(surface, LightOpusScheme.onSurface)
-    val variantInk = if (darkTheme) target.onSurfaceVariant else secondary
+    val variantInk = readableInk(secondary, surface, 4.5f)
     val colorScheme = remember(target, page, surface, ink, variantInk) {
         target.copy(background = page, surface = surface, onBackground = ink, onSurface = ink, onSurfaceVariant = variantInk)
     }
@@ -238,7 +260,7 @@ fun MochyTheme(
             LocalArtworkForeground provides null,
             LocalContentColor provides colorScheme.onSurface,
             LocalArtworkLoader provides loader,
-            LocalOpusSecondaryInk provides secondary,
+            LocalOpusSecondaryInk provides variantInk,
         ) {
             ProvideTextStyle(value = typography.bodyLarge, content = content)
         }

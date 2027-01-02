@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">গান %d</string>
+    <string name="mixit_full">সব</string>
+    <string name="mixit_no_voice">কণ্ঠ ছাড়া</string>
+    <string name="mixit_no_bass">বেস ছাড়া</string>
+    <string name="mixit_vocals">কণ্ঠ</string>
+    <string name="mixit_cut">নীরব</string>
+    <string name="mixit_free">মুক্ত</string>
+    <string name="mixit_lock">স্থির</string>
+    <string name="mixit_default_transition">অ্যাপের ট্রানজিশন সেটিং</string>
+    <string name="mixit_no_transition">ট্রানজিশন নেই</string>
+    <string name="mixit_custom_fade">নিজস্ব ফেড</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d বিট</item>
+    </plurals>
+</resources>

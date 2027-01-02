@@ -791,7 +791,7 @@
     <string name="welcome_update_available">Có phiên bản mới: %s</string>
     <string name="welcome_everything_ready">Mọi thứ đã được cập nhật</string>
     <string name="commits_title">Commit</string>
-    <string name="error_loading_commits">Không tải được commit vì bạn chưa trả tiền cho tôi ?</string>
+    <string name="error_loading_commits">Không tải được các commit.</string>
     <string name="commits">Commit</string>
     <string name="view_commit_history">Xem các thay đổi gần đây trên nhánh main</string>
     <string name="suggestions">Gợi ý</string>

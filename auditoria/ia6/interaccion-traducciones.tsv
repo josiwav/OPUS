@@ -1,0 +1,1569 @@
+idioma	campo	antes	recurso	después según XML	origen
+en	título	Dark theme	dark_theme	Dark theme	local
+en	título	Transition	lab_transition	Transition	local
+en	título	Blend skips	settings_blend_skips	Blend skips	local
+en	título	Equalizer	lab_equalizer	Equalizer	local
+en	título	Audio Quality	lab_audio_quality	Audio Quality	local
+en	título	Reverb	fx_reverb_title	Reverb	local
+en	título	Loudness	fx_loudness_title	Loudness	local
+en	título	Audio Normalization	audio_normalization	Audio normalization	local
+en	título	Spatial audio	fx_spatial_title	Spatial audio	local
+en	título	Playback speed	fx_speed_title	Playback speed	local
+en	título	Exponential volume	fx_volume_title	Exponential volume	local
+en	título	Provider order	aq_section_provider	Provider	local
+en	título	Now Playing	scrobble_now_playing	Now Playing	local
+en	título	Send likes	scrobble_send_likes	Send likes	local
+en	título	Music cache limit	storage_cache_limit	Set music cache limit	local
+en	título	Manage downloads	storage_manage_downloads	Manage downloads	local
+en	título	Remove all downloads	storage_remove_downloads	Remove all downloads	local
+en	título	Device integration	devices_title	Device integration	local
+en	título	Import & sync	experimental_import_sync_title	Import & sync	local
+en	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	local
+en	título	Music haptics	experimental_music_haptics_title	Music haptics	local
+en	título	Cipher	experimental_cipher_title	Cipher	local
+en	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	local
+en	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	local
+en	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	local
+en	título	Force playback	experimental_force_playback_title	Force playback	local
+en	categoría	Import & sync	import_sync_title	Import & sync	local
+en	categoría	Experimental	experimental_settings_title	Experimental	local
+ar	título	Dark theme	dark_theme	الوضع المظلم	local
+ar	título	Transition	lab_transition	Transition	base inglesa
+ar	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+ar	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+ar	título	Audio Quality	lab_audio_quality	جودة الصوت	local
+ar	título	Reverb	fx_reverb_title	Reverb	base inglesa
+ar	título	Loudness	fx_loudness_title	شدة الصوت	local
+ar	título	Audio Normalization	audio_normalization	تسوية الصوت	local
+ar	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+ar	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+ar	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+ar	título	Provider order	aq_section_provider	الموفر	local
+ar	título	Now Playing	scrobble_now_playing	قيد التشغيل الآن	local
+ar	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+ar	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+ar	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+ar	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+ar	título	Device integration	devices_title	Device integration	base inglesa
+ar	título	Import & sync	experimental_import_sync_title	استيراد ومزامنة	local
+ar	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+ar	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+ar	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+ar	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+ar	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+ar	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+ar	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+ar	categoría	Import & sync	import_sync_title	استيراد ومزامنة	local
+ar	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+as	título	Dark theme	dark_theme	Dark theme	base inglesa
+as	título	Transition	lab_transition	Transition	base inglesa
+as	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+as	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+as	título	Audio Quality	lab_audio_quality	অডিঅ’ৰ মান	local
+as	título	Reverb	fx_reverb_title	Reverb	base inglesa
+as	título	Loudness	fx_loudness_title	Loudness	base inglesa
+as	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+as	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+as	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+as	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+as	título	Provider order	aq_section_provider	Provider	base inglesa
+as	título	Now Playing	scrobble_now_playing	এতিয়া বাজি আছে	local
+as	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+as	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+as	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+as	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+as	título	Device integration	devices_title	Device integration	base inglesa
+as	título	Import & sync	experimental_import_sync_title	আমদানি আৰু ছিঙ্ক	local
+as	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+as	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+as	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+as	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+as	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+as	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+as	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+as	categoría	Import & sync	import_sync_title	আমদানি আৰু ছিঙ্ক	local
+as	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+az	título	Dark theme	dark_theme	Dark theme	base inglesa
+az	título	Transition	lab_transition	Transition	base inglesa
+az	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+az	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+az	título	Audio Quality	lab_audio_quality	Səs keyfiyyəti	local
+az	título	Reverb	fx_reverb_title	Reverb	base inglesa
+az	título	Loudness	fx_loudness_title	Loudness	base inglesa
+az	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+az	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+az	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+az	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+az	título	Provider order	aq_section_provider	Provider	base inglesa
+az	título	Now Playing	scrobble_now_playing	İndi oxudulur	local
+az	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+az	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+az	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+az	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+az	título	Device integration	devices_title	Device integration	base inglesa
+az	título	Import & sync	experimental_import_sync_title	İdxal və sinxronizasiya	local
+az	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+az	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+az	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+az	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+az	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+az	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+az	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+az	categoría	Import & sync	import_sync_title	İdxal və sinxronizasiya	local
+az	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+be	título	Dark theme	dark_theme	Цёмная каляровая тэма	local
+be	título	Transition	lab_transition	Transition	base inglesa
+be	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+be	título	Equalizer	lab_equalizer	Эквалайзер	local
+be	título	Audio Quality	lab_audio_quality	Якасць гуку	local
+be	título	Reverb	fx_reverb_title	Reverb	base inglesa
+be	título	Loudness	fx_loudness_title	Гучнасць	local
+be	título	Audio Normalization	audio_normalization	Нармалізацыя аўдыя	local
+be	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+be	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+be	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+be	título	Provider order	aq_section_provider	Provider	base inglesa
+be	título	Now Playing	scrobble_now_playing	Зараз грае	local
+be	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+be	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+be	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+be	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+be	título	Device integration	devices_title	Device integration	base inglesa
+be	título	Import & sync	experimental_import_sync_title	Імпарт і сінхранізацыя	local
+be	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+be	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+be	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+be	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+be	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+be	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+be	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+be	categoría	Import & sync	import_sync_title	Імпарт і сінхранізацыя	local
+be	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+bg	título	Dark theme	dark_theme	Тъмна тема	local
+bg	título	Transition	lab_transition	Transition	base inglesa
+bg	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+bg	título	Equalizer	lab_equalizer	Еквалайзер	local
+bg	título	Audio Quality	lab_audio_quality	Качество на звука	local
+bg	título	Reverb	fx_reverb_title	Reverb	base inglesa
+bg	título	Loudness	fx_loudness_title	Сила на звука	local
+bg	título	Audio Normalization	audio_normalization	Нормализация на звука	local
+bg	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+bg	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+bg	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+bg	título	Provider order	aq_section_provider	Provider	base inglesa
+bg	título	Now Playing	scrobble_now_playing	В момента се възпроизвежда	local
+bg	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+bg	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+bg	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+bg	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+bg	título	Device integration	devices_title	Device integration	base inglesa
+bg	título	Import & sync	experimental_import_sync_title	Импортиране и синхронизиране	local
+bg	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+bg	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+bg	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+bg	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+bg	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+bg	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+bg	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+bg	categoría	Import & sync	import_sync_title	Импортиране и синхронизиране	local
+bg	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+bn	título	Dark theme	dark_theme	ডার্ক থিম	local
+bn	título	Transition	lab_transition	Transition	base inglesa
+bn	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+bn	título	Equalizer	lab_equalizer	অডিও টিউনার	local
+bn	título	Audio Quality	lab_audio_quality	অডিওর মান	local
+bn	título	Reverb	fx_reverb_title	Reverb	base inglesa
+bn	título	Loudness	fx_loudness_title	লাউডনেস	local
+bn	título	Audio Normalization	audio_normalization	অডিও নরমালাইজেশন	local
+bn	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+bn	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+bn	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+bn	título	Provider order	aq_section_provider	Provider	base inglesa
+bn	título	Now Playing	scrobble_now_playing	এখন চলছে	local
+bn	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+bn	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+bn	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+bn	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+bn	título	Device integration	devices_title	Device integration	base inglesa
+bn	título	Import & sync	experimental_import_sync_title	আমদানি ও সিঙ্ক	local
+bn	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+bn	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+bn	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+bn	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+bn	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+bn	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+bn	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+bn	categoría	Import & sync	import_sync_title	আমদানি ও সিঙ্ক	local
+bn	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+bn-IN	título	Dark theme	dark_theme	অন্ধকার থিম	local
+bn-IN	título	Transition	lab_transition	Transition	base inglesa
+bn-IN	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+bn-IN	título	Equalizer	lab_equalizer	অডিও টিউনার	idioma padre
+bn-IN	título	Audio Quality	lab_audio_quality	অডিওর মান	idioma padre
+bn-IN	título	Reverb	fx_reverb_title	Reverb	base inglesa
+bn-IN	título	Loudness	fx_loudness_title	লাউডনেস	idioma padre
+bn-IN	título	Audio Normalization	audio_normalization	অডিও স্বাভাবিকীকরণ	local
+bn-IN	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+bn-IN	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+bn-IN	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+bn-IN	título	Provider order	aq_section_provider	Provider	base inglesa
+bn-IN	título	Now Playing	scrobble_now_playing	এখন চলছে	idioma padre
+bn-IN	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+bn-IN	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+bn-IN	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+bn-IN	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+bn-IN	título	Device integration	devices_title	Device integration	base inglesa
+bn-IN	título	Import & sync	experimental_import_sync_title	আমদানি ও সিঙ্ক	idioma padre
+bn-IN	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+bn-IN	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+bn-IN	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+bn-IN	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+bn-IN	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+bn-IN	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+bn-IN	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+bn-IN	categoría	Import & sync	import_sync_title	আমদানি ও সিঙ্ক	idioma padre
+bn-IN	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+bs	título	Dark theme	dark_theme	Mračna tema	local
+bs	título	Transition	lab_transition	Transition	base inglesa
+bs	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+bs	título	Equalizer	lab_equalizer	Ekvalizator	local
+bs	título	Audio Quality	lab_audio_quality	Kvalitet zvuka	local
+bs	título	Reverb	fx_reverb_title	Reverb	base inglesa
+bs	título	Loudness	fx_loudness_title	Glasnoća	local
+bs	título	Audio Normalization	audio_normalization	Normalizacija zvuka	local
+bs	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+bs	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+bs	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+bs	título	Provider order	aq_section_provider	Provider	base inglesa
+bs	título	Now Playing	scrobble_now_playing	Trenutno svira	local
+bs	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+bs	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+bs	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+bs	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+bs	título	Device integration	devices_title	Device integration	base inglesa
+bs	título	Import & sync	experimental_import_sync_title	Uvoz i sinhronizacija	local
+bs	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+bs	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+bs	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+bs	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+bs	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+bs	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+bs	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+bs	categoría	Import & sync	import_sync_title	Uvoz i sinhronizacija	local
+bs	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+ca	título	Dark theme	dark_theme	Tema fosc	local
+ca	título	Transition	lab_transition	Transition	base inglesa
+ca	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+ca	título	Equalizer	lab_equalizer	Equalitzador	local
+ca	título	Audio Quality	lab_audio_quality	Qualitat de l’àudio	local
+ca	título	Reverb	fx_reverb_title	Reverb	base inglesa
+ca	título	Loudness	fx_loudness_title	Sonoritat	local
+ca	título	Audio Normalization	audio_normalization	Normalització de l’àudio	local
+ca	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+ca	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+ca	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+ca	título	Provider order	aq_section_provider	Proveïdor	local
+ca	título	Now Playing	scrobble_now_playing	En reproducció	local
+ca	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+ca	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+ca	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+ca	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+ca	título	Device integration	devices_title	Device integration	base inglesa
+ca	título	Import & sync	experimental_import_sync_title	Importació i sincronització	local
+ca	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+ca	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+ca	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+ca	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+ca	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+ca	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+ca	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+ca	categoría	Import & sync	import_sync_title	Importació i sincronització	local
+ca	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+cs	título	Dark theme	dark_theme	Tmavý motiv	local
+cs	título	Transition	lab_transition	Transition	base inglesa
+cs	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+cs	título	Equalizer	lab_equalizer	Ekvalizér	local
+cs	título	Audio Quality	lab_audio_quality	Kvalita zvuku	local
+cs	título	Reverb	fx_reverb_title	Reverb	base inglesa
+cs	título	Loudness	fx_loudness_title	Hlučnost	local
+cs	título	Audio Normalization	audio_normalization	Normalizace zvuku	local
+cs	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+cs	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+cs	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+cs	título	Provider order	aq_section_provider	Poskytovatel	local
+cs	título	Now Playing	scrobble_now_playing	Právě hraje	local
+cs	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+cs	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+cs	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+cs	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+cs	título	Device integration	devices_title	Device integration	base inglesa
+cs	título	Import & sync	experimental_import_sync_title	Import a synchronizace	local
+cs	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+cs	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+cs	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+cs	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+cs	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+cs	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+cs	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+cs	categoría	Import & sync	import_sync_title	Import a synchronizace	local
+cs	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+de	título	Dark theme	dark_theme	Dunkles Thema	local
+de	título	Transition	lab_transition	Transition	base inglesa
+de	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+de	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+de	título	Audio Quality	lab_audio_quality	Audioqualität	local
+de	título	Reverb	fx_reverb_title	Reverb	base inglesa
+de	título	Loudness	fx_loudness_title	Lautstärke	local
+de	título	Audio Normalization	audio_normalization	Audio-Normalisierung	local
+de	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+de	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+de	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+de	título	Provider order	aq_section_provider	Anbieter	local
+de	título	Now Playing	scrobble_now_playing	Aktuelle Wiedergabe	local
+de	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+de	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+de	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+de	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+de	título	Device integration	devices_title	Device integration	base inglesa
+de	título	Import & sync	experimental_import_sync_title	Importieren und synchronisieren	local
+de	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+de	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+de	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+de	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+de	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+de	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+de	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+de	categoría	Import & sync	import_sync_title	Importieren und synchronisieren	local
+de	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+el	título	Dark theme	dark_theme	Σκοτεινό θέμα	local
+el	título	Transition	lab_transition	Transition	base inglesa
+el	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+el	título	Equalizer	lab_equalizer	Ισοσταθμιστής	local
+el	título	Audio Quality	lab_audio_quality	Ποιότητα ήχου	local
+el	título	Reverb	fx_reverb_title	Reverb	base inglesa
+el	título	Loudness	fx_loudness_title	Ηχηρότητα	local
+el	título	Audio Normalization	audio_normalization	Κανονικοποίηση ήχου	local
+el	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+el	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+el	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+el	título	Provider order	aq_section_provider	Provider	base inglesa
+el	título	Now Playing	scrobble_now_playing	Τώρα παίζει	local
+el	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+el	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+el	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+el	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+el	título	Device integration	devices_title	Device integration	base inglesa
+el	título	Import & sync	experimental_import_sync_title	Εισαγωγή και συγχρονισμός	local
+el	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+el	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+el	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+el	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+el	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+el	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+el	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+el	categoría	Import & sync	import_sync_title	Εισαγωγή και συγχρονισμός	local
+el	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+en-CA	título	Dark theme	dark_theme	Dark theme	base inglesa
+en-CA	título	Transition	lab_transition	Transition	base inglesa
+en-CA	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+en-CA	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+en-CA	título	Audio Quality	lab_audio_quality	Audio Quality	base inglesa
+en-CA	título	Reverb	fx_reverb_title	Reverb	base inglesa
+en-CA	título	Loudness	fx_loudness_title	Loudness	base inglesa
+en-CA	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+en-CA	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+en-CA	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+en-CA	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+en-CA	título	Provider order	aq_section_provider	Provider	base inglesa
+en-CA	título	Now Playing	scrobble_now_playing	Now Playing	base inglesa
+en-CA	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+en-CA	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+en-CA	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+en-CA	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+en-CA	título	Device integration	devices_title	Device integration	base inglesa
+en-CA	título	Import & sync	experimental_import_sync_title	Import & sync	base inglesa
+en-CA	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+en-CA	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+en-CA	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+en-CA	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+en-CA	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+en-CA	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+en-CA	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+en-CA	categoría	Import & sync	import_sync_title	Import & sync	base inglesa
+en-CA	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+es	título	Dark theme	dark_theme	Tema oscuro	local
+es	título	Transition	lab_transition	Transición	local
+es	título	Blend skips	settings_blend_skips	Mezclar al cambiar de canción	local
+es	título	Equalizer	lab_equalizer	Ecualizador	local
+es	título	Audio Quality	lab_audio_quality	Calidad de audio	local
+es	título	Reverb	fx_reverb_title	Reverb	local
+es	título	Loudness	fx_loudness_title	Sonoridad (Loudness)	local
+es	título	Audio Normalization	audio_normalization	Normalización del audio	local
+es	título	Spatial audio	fx_spatial_title	Audio espacial	local
+es	título	Playback speed	fx_speed_title	Velocidad de reproducción	local
+es	título	Exponential volume	fx_volume_title	Volumen exponencial	local
+es	título	Provider order	aq_section_provider	Proveedor	local
+es	título	Now Playing	scrobble_now_playing	En reproducción	local
+es	título	Send likes	scrobble_send_likes	Enviar Me gusta	local
+es	título	Music cache limit	storage_cache_limit	Establecer límite de caché de música	local
+es	título	Manage downloads	storage_manage_downloads	Gestionar descargas	local
+es	título	Remove all downloads	storage_remove_downloads	Eliminar todas las descargas	local
+es	título	Device integration	devices_title	Integración de dispositivos	local
+es	título	Import & sync	experimental_import_sync_title	Importar y sincronizar	local
+es	título	Big disc cover styles	experimental_big_disc_title	Estilos de portada con disco grande	local
+es	título	Music haptics	experimental_music_haptics_title	Vibración con la música	local
+es	título	Cipher	experimental_cipher_title	Cifrado	local
+es	título	Playback diagnostics	experimental_playback_diagnostics_title	Diagnóstico de reproducción	local
+es	título	Repeat initial setup	experimental_repeat_setup_title	Repetir configuración inicial	local
+es	título	Show where songs play from	experimental_show_stream_source_title	Mostrar la fuente de reproducción	local
+es	título	Force playback	experimental_force_playback_title	Forzar reproducción	local
+es	categoría	Import & sync	import_sync_title	Importar y sincronizar	local
+es	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+es-US	título	Dark theme	dark_theme	Tema oscuro	local
+es-US	título	Transition	lab_transition	Transición	idioma padre
+es-US	título	Blend skips	settings_blend_skips	Mezclar al cambiar de canción	idioma padre
+es-US	título	Equalizer	lab_equalizer	Ecualizador	idioma padre
+es-US	título	Audio Quality	lab_audio_quality	Calidad de audio	idioma padre
+es-US	título	Reverb	fx_reverb_title	Reverb	idioma padre
+es-US	título	Loudness	fx_loudness_title	Sonoridad (Loudness)	idioma padre
+es-US	título	Audio Normalization	audio_normalization	Normalización del audio	local
+es-US	título	Spatial audio	fx_spatial_title	Audio espacial	idioma padre
+es-US	título	Playback speed	fx_speed_title	Velocidad de reproducción	idioma padre
+es-US	título	Exponential volume	fx_volume_title	Volumen exponencial	idioma padre
+es-US	título	Provider order	aq_section_provider	Proveedor	idioma padre
+es-US	título	Now Playing	scrobble_now_playing	En reproducción	idioma padre
+es-US	título	Send likes	scrobble_send_likes	Enviar Me gusta	idioma padre
+es-US	título	Music cache limit	storage_cache_limit	Establecer límite de caché de música	idioma padre
+es-US	título	Manage downloads	storage_manage_downloads	Gestionar descargas	idioma padre
+es-US	título	Remove all downloads	storage_remove_downloads	Eliminar todas las descargas	idioma padre
+es-US	título	Device integration	devices_title	Integración de dispositivos	idioma padre
+es-US	título	Import & sync	experimental_import_sync_title	Importar y sincronizar	idioma padre
+es-US	título	Big disc cover styles	experimental_big_disc_title	Estilos de portada con disco grande	idioma padre
+es-US	título	Music haptics	experimental_music_haptics_title	Vibración con la música	idioma padre
+es-US	título	Cipher	experimental_cipher_title	Cifrado	idioma padre
+es-US	título	Playback diagnostics	experimental_playback_diagnostics_title	Diagnóstico de reproducción	idioma padre
+es-US	título	Repeat initial setup	experimental_repeat_setup_title	Repetir configuración inicial	idioma padre
+es-US	título	Show where songs play from	experimental_show_stream_source_title	Mostrar la fuente de reproducción	idioma padre
+es-US	título	Force playback	experimental_force_playback_title	Forzar reproducción	idioma padre
+es-US	categoría	Import & sync	import_sync_title	Importar y sincronizar	idioma padre
+es-US	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+et	título	Dark theme	dark_theme	Tume kujundus	local
+et	título	Transition	lab_transition	Transition	base inglesa
+et	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+et	título	Equalizer	lab_equalizer	Ekvalaiser	local
+et	título	Audio Quality	lab_audio_quality	Helikvaliteet	local
+et	título	Reverb	fx_reverb_title	Reverb	base inglesa
+et	título	Loudness	fx_loudness_title	Valjus	local
+et	título	Audio Normalization	audio_normalization	Heli normaliseerimine	local
+et	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+et	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+et	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+et	título	Provider order	aq_section_provider	Provider	base inglesa
+et	título	Now Playing	scrobble_now_playing	Praegu mängib	local
+et	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+et	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+et	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+et	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+et	título	Device integration	devices_title	Device integration	base inglesa
+et	título	Import & sync	experimental_import_sync_title	Import ja sünkroonimine	local
+et	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+et	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+et	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+et	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+et	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+et	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+et	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+et	categoría	Import & sync	import_sync_title	Import ja sünkroonimine	local
+et	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+eu	título	Dark theme	dark_theme	Dark theme	base inglesa
+eu	título	Transition	lab_transition	Transition	base inglesa
+eu	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+eu	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+eu	título	Audio Quality	lab_audio_quality	Audioaren kalitatea	local
+eu	título	Reverb	fx_reverb_title	Reverb	base inglesa
+eu	título	Loudness	fx_loudness_title	Loudness	base inglesa
+eu	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+eu	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+eu	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+eu	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+eu	título	Provider order	aq_section_provider	Provider	base inglesa
+eu	título	Now Playing	scrobble_now_playing	Orain erreproduzitzen	local
+eu	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+eu	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+eu	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+eu	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+eu	título	Device integration	devices_title	Device integration	base inglesa
+eu	título	Import & sync	experimental_import_sync_title	Inportatu eta sinkronizatu	local
+eu	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+eu	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+eu	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+eu	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+eu	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+eu	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+eu	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+eu	categoría	Import & sync	import_sync_title	Inportatu eta sinkronizatu	local
+eu	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+fa	título	Dark theme	dark_theme	تم تاریک	local
+fa	título	Transition	lab_transition	Transition	base inglesa
+fa	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+fa	título	Equalizer	lab_equalizer	میزان‌گر	local
+fa	título	Audio Quality	lab_audio_quality	کیفیت صدا	local
+fa	título	Reverb	fx_reverb_title	Reverb	base inglesa
+fa	título	Loudness	fx_loudness_title	بلندی	local
+fa	título	Audio Normalization	audio_normalization	طبیعی‌سازی صدا	local
+fa	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+fa	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+fa	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+fa	título	Provider order	aq_section_provider	Provider	base inglesa
+fa	título	Now Playing	scrobble_now_playing	در حال پخش	local
+fa	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+fa	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+fa	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+fa	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+fa	título	Device integration	devices_title	Device integration	base inglesa
+fa	título	Import & sync	experimental_import_sync_title	وارد کردن و همگام سازی	local
+fa	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+fa	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+fa	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+fa	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+fa	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+fa	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+fa	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+fa	categoría	Import & sync	import_sync_title	وارد کردن و همگام سازی	local
+fa	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+fi	título	Dark theme	dark_theme	Tumma teema	local
+fi	título	Transition	lab_transition	Transition	base inglesa
+fi	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+fi	título	Equalizer	lab_equalizer	Taajuuskorjain	local
+fi	título	Audio Quality	lab_audio_quality	Äänenlaatu	local
+fi	título	Reverb	fx_reverb_title	Reverb	base inglesa
+fi	título	Loudness	fx_loudness_title	Äänekkyys	local
+fi	título	Audio Normalization	audio_normalization	Äänen normalisointi	local
+fi	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+fi	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+fi	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+fi	título	Provider order	aq_section_provider	Provider	base inglesa
+fi	título	Now Playing	scrobble_now_playing	Nyt soi	local
+fi	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+fi	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+fi	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+fi	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+fi	título	Device integration	devices_title	Device integration	base inglesa
+fi	título	Import & sync	experimental_import_sync_title	Tuo ja synkronoi	local
+fi	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+fi	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+fi	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+fi	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+fi	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+fi	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+fi	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+fi	categoría	Import & sync	import_sync_title	Tuo ja synkronoi	local
+fi	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+fil	título	Dark theme	dark_theme	Dark theme	base inglesa
+fil	título	Transition	lab_transition	Transition	base inglesa
+fil	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+fil	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+fil	título	Audio Quality	lab_audio_quality	Kalidad ng audio	local
+fil	título	Reverb	fx_reverb_title	Reverb	base inglesa
+fil	título	Loudness	fx_loudness_title	Loudness	base inglesa
+fil	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+fil	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+fil	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+fil	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+fil	título	Provider order	aq_section_provider	Provider	base inglesa
+fil	título	Now Playing	scrobble_now_playing	Pinapatugtog ngayon	local
+fil	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+fil	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+fil	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+fil	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+fil	título	Device integration	devices_title	Device integration	base inglesa
+fil	título	Import & sync	experimental_import_sync_title	Pag-import at pag-sync	local
+fil	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+fil	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+fil	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+fil	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+fil	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+fil	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+fil	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+fil	categoría	Import & sync	import_sync_title	Pag-import at pag-sync	local
+fil	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+fr	título	Dark theme	dark_theme	Thème sombre	local
+fr	título	Transition	lab_transition	Transition	base inglesa
+fr	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+fr	título	Equalizer	lab_equalizer	Égaliseur	local
+fr	título	Audio Quality	lab_audio_quality	Qualité audio	local
+fr	título	Reverb	fx_reverb_title	Reverb	base inglesa
+fr	título	Loudness	fx_loudness_title	Volume sonore	local
+fr	título	Audio Normalization	audio_normalization	Normalisation audio	local
+fr	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+fr	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+fr	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+fr	título	Provider order	aq_section_provider	Fournisseur	local
+fr	título	Now Playing	scrobble_now_playing	Lecture en cours	local
+fr	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+fr	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+fr	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+fr	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+fr	título	Device integration	devices_title	Device integration	base inglesa
+fr	título	Import & sync	experimental_import_sync_title	Importer et synchroniser	local
+fr	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+fr	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+fr	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+fr	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+fr	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+fr	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+fr	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+fr	categoría	Import & sync	import_sync_title	Importer et synchroniser	local
+fr	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+he	título	Dark theme	dark_theme	עיצוב כהה	local
+he	título	Transition	lab_transition	Transition	base inglesa
+he	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+he	título	Equalizer	lab_equalizer	אקלוייזר	local
+he	título	Audio Quality	lab_audio_quality	איכות השמע	local
+he	título	Reverb	fx_reverb_title	Reverb	base inglesa
+he	título	Loudness	fx_loudness_title	עוצמת קול	local
+he	título	Audio Normalization	audio_normalization	נרמול שמע	local
+he	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+he	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+he	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+he	título	Provider order	aq_section_provider	Provider	base inglesa
+he	título	Now Playing	scrobble_now_playing	מתנגן עכשיו	local
+he	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+he	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+he	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+he	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+he	título	Device integration	devices_title	Device integration	base inglesa
+he	título	Import & sync	experimental_import_sync_title	ייבוא וסנכרון	local
+he	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+he	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+he	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+he	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+he	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+he	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+he	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+he	categoría	Import & sync	import_sync_title	ייבוא וסנכרון	local
+he	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+hi	título	Dark theme	dark_theme	डार्क थीम	local
+hi	título	Transition	lab_transition	Transition	base inglesa
+hi	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+hi	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+hi	título	Audio Quality	lab_audio_quality	ऑडियो की गुणवत्ता	local
+hi	título	Reverb	fx_reverb_title	Reverb	base inglesa
+hi	título	Loudness	fx_loudness_title	प्रबलता	local
+hi	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+hi	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+hi	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+hi	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+hi	título	Provider order	aq_section_provider	Provider	base inglesa
+hi	título	Now Playing	scrobble_now_playing	अभी चल रहा है	local
+hi	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+hi	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+hi	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+hi	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+hi	título	Device integration	devices_title	Device integration	base inglesa
+hi	título	Import & sync	experimental_import_sync_title	आयात और सिंक	local
+hi	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+hi	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+hi	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+hi	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+hi	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+hi	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+hi	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+hi	categoría	Import & sync	import_sync_title	आयात और सिंक	local
+hi	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+hr	título	Dark theme	dark_theme	Tamna tema	local
+hr	título	Transition	lab_transition	Transition	base inglesa
+hr	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+hr	título	Equalizer	lab_equalizer	Ekvilajzer	local
+hr	título	Audio Quality	lab_audio_quality	Kvaliteta zvuka	local
+hr	título	Reverb	fx_reverb_title	Reverb	base inglesa
+hr	título	Loudness	fx_loudness_title	Glasnoća	local
+hr	título	Audio Normalization	audio_normalization	Normalizacija zvuka	local
+hr	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+hr	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+hr	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+hr	título	Provider order	aq_section_provider	Provider	base inglesa
+hr	título	Now Playing	scrobble_now_playing	Trenutno svira	local
+hr	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+hr	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+hr	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+hr	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+hr	título	Device integration	devices_title	Device integration	base inglesa
+hr	título	Import & sync	experimental_import_sync_title	Uvoz i sinkronizacija	local
+hr	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+hr	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+hr	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+hr	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+hr	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+hr	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+hr	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+hr	categoría	Import & sync	import_sync_title	Uvoz i sinkronizacija	local
+hr	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+hu	título	Dark theme	dark_theme	Sötét téma	local
+hu	título	Transition	lab_transition	Transition	base inglesa
+hu	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+hu	título	Equalizer	lab_equalizer	Hangszínszabályzó	local
+hu	título	Audio Quality	lab_audio_quality	Hangminőség	local
+hu	título	Reverb	fx_reverb_title	Reverb	base inglesa
+hu	título	Loudness	fx_loudness_title	Hangosság	local
+hu	título	Audio Normalization	audio_normalization	Hang normalizálása	local
+hu	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+hu	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+hu	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+hu	título	Provider order	aq_section_provider	Provider	base inglesa
+hu	título	Now Playing	scrobble_now_playing	Most szól	local
+hu	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+hu	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+hu	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+hu	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+hu	título	Device integration	devices_title	Device integration	base inglesa
+hu	título	Import & sync	experimental_import_sync_title	Importálás és szinkronizálás	local
+hu	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+hu	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+hu	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+hu	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+hu	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+hu	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+hu	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+hu	categoría	Import & sync	import_sync_title	Importálás és szinkronizálás	local
+hu	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+id	título	Dark theme	dark_theme	Tema gelap	local
+id	título	Transition	lab_transition	Transition	base inglesa
+id	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+id	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+id	título	Audio Quality	lab_audio_quality	Kualitas audio	local
+id	título	Reverb	fx_reverb_title	Reverb	base inglesa
+id	título	Loudness	fx_loudness_title	Kelantangan	local
+id	título	Audio Normalization	audio_normalization	Normalisasi audio	local
+id	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+id	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+id	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+id	título	Provider order	aq_section_provider	Penyedia	local
+id	título	Now Playing	scrobble_now_playing	Sedang Diputar	local
+id	título	Send likes	scrobble_send_likes	Kirim suka	local
+id	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+id	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+id	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+id	título	Device integration	devices_title	Device integration	base inglesa
+id	título	Import & sync	experimental_import_sync_title	Import & sync	base inglesa
+id	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+id	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+id	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+id	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+id	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+id	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+id	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+id	categoría	Import & sync	import_sync_title	Import & sync	base inglesa
+id	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+it	título	Dark theme	dark_theme	Tema scuro	local
+it	título	Transition	lab_transition	Transition	base inglesa
+it	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+it	título	Equalizer	lab_equalizer	Equalizzatore	local
+it	título	Audio Quality	lab_audio_quality	Qualità audio	local
+it	título	Reverb	fx_reverb_title	Reverb	base inglesa
+it	título	Loudness	fx_loudness_title	Rumorosità	local
+it	título	Audio Normalization	audio_normalization	Normalizzazione dell'audio	local
+it	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+it	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+it	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+it	título	Provider order	aq_section_provider	Fornitore	local
+it	título	Now Playing	scrobble_now_playing	In riproduzione	local
+it	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+it	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+it	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+it	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+it	título	Device integration	devices_title	Device integration	base inglesa
+it	título	Import & sync	experimental_import_sync_title	Importa e sincronizza	local
+it	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+it	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+it	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+it	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+it	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+it	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+it	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+it	categoría	Import & sync	import_sync_title	Importa e sincronizza	local
+it	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+ja	título	Dark theme	dark_theme	ダークテーマ	local
+ja	título	Transition	lab_transition	Transition	base inglesa
+ja	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+ja	título	Equalizer	lab_equalizer	イコライザー	local
+ja	título	Audio Quality	lab_audio_quality	音質	local
+ja	título	Reverb	fx_reverb_title	Reverb	base inglesa
+ja	título	Loudness	fx_loudness_title	ラウドネス	local
+ja	título	Audio Normalization	audio_normalization	音声の正規化	local
+ja	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+ja	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+ja	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+ja	título	Provider order	aq_section_provider	提供元	local
+ja	título	Now Playing	scrobble_now_playing	再生中	local
+ja	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+ja	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+ja	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+ja	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+ja	título	Device integration	devices_title	Device integration	base inglesa
+ja	título	Import & sync	experimental_import_sync_title	インポートと同期	local
+ja	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+ja	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+ja	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+ja	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+ja	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+ja	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+ja	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+ja	categoría	Import & sync	import_sync_title	インポートと同期	local
+ja	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+km	título	Dark theme	dark_theme	Dark theme	base inglesa
+km	título	Transition	lab_transition	Transition	base inglesa
+km	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+km	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+km	título	Audio Quality	lab_audio_quality	គុណភាពសំឡេង	local
+km	título	Reverb	fx_reverb_title	Reverb	base inglesa
+km	título	Loudness	fx_loudness_title	Loudness	base inglesa
+km	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+km	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+km	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+km	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+km	título	Provider order	aq_section_provider	Provider	base inglesa
+km	título	Now Playing	scrobble_now_playing	កំពុងចាក់	local
+km	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+km	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+km	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+km	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+km	título	Device integration	devices_title	Device integration	base inglesa
+km	título	Import & sync	experimental_import_sync_title	នាំចូល និងធ្វើសមកាលកម្ម	local
+km	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+km	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+km	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+km	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+km	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+km	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+km	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+km	categoría	Import & sync	import_sync_title	នាំចូល និងធ្វើសមកាលកម្ម	local
+km	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+ko	título	Dark theme	dark_theme	다크 테마	local
+ko	título	Transition	lab_transition	곡 전환	local
+ko	título	Blend skips	settings_blend_skips	곡 건너뛰기 시 자연스럽게 연결	local
+ko	título	Equalizer	lab_equalizer	이퀄라이저	local
+ko	título	Audio Quality	lab_audio_quality	오디오 음질	local
+ko	título	Reverb	fx_reverb_title	리버브	local
+ko	título	Loudness	fx_loudness_title	라우드니스	local
+ko	título	Audio Normalization	audio_normalization	오디오 음량 평준화	local
+ko	título	Spatial audio	fx_spatial_title	공간 음향	local
+ko	título	Playback speed	fx_speed_title	재생 속도	local
+ko	título	Exponential volume	fx_volume_title	지수형 음량	local
+ko	título	Provider order	aq_section_provider	제공처	local
+ko	título	Now Playing	scrobble_now_playing	현재 재생 중	local
+ko	título	Send likes	scrobble_send_likes	좋아요 전송	local
+ko	título	Music cache limit	storage_cache_limit	음악 캐시 한도 설정	local
+ko	título	Manage downloads	storage_manage_downloads	다운로드 관리	local
+ko	título	Remove all downloads	storage_remove_downloads	모든 다운로드 삭제	local
+ko	título	Device integration	devices_title	기기 연동	local
+ko	título	Import & sync	experimental_import_sync_title	가져오기 및 동기화	local
+ko	título	Big disc cover styles	experimental_big_disc_title	대형 디스크 커버 스타일	local
+ko	título	Music haptics	experimental_music_haptics_title	음악 햅틱	local
+ko	título	Cipher	experimental_cipher_title	암호 처리	local
+ko	título	Playback diagnostics	experimental_playback_diagnostics_title	재생 진단	local
+ko	título	Repeat initial setup	experimental_repeat_setup_title	초기 설정 다시 실행	local
+ko	título	Show where songs play from	experimental_show_stream_source_title	곡의 재생 출처 표시	local
+ko	título	Force playback	experimental_force_playback_title	강제 재생	local
+ko	categoría	Import & sync	import_sync_title	가져오기 및 동기화	local
+ko	categoría	Experimental	experimental_settings_title	실험적 기능	local
+lt	título	Dark theme	dark_theme	Dark theme	base inglesa
+lt	título	Transition	lab_transition	Transition	base inglesa
+lt	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+lt	título	Equalizer	lab_equalizer	Ekvalaizeris	local
+lt	título	Audio Quality	lab_audio_quality	Garso kokybė	local
+lt	título	Reverb	fx_reverb_title	Reverb	base inglesa
+lt	título	Loudness	fx_loudness_title	Loudness	base inglesa
+lt	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+lt	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+lt	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+lt	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+lt	título	Provider order	aq_section_provider	Provider	base inglesa
+lt	título	Now Playing	scrobble_now_playing	Dabar groja	local
+lt	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+lt	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+lt	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+lt	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+lt	título	Device integration	devices_title	Device integration	base inglesa
+lt	título	Import & sync	experimental_import_sync_title	Importavimas ir sinchronizavimas	local
+lt	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+lt	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+lt	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+lt	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+lt	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+lt	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+lt	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+lt	categoría	Import & sync	import_sync_title	Importavimas ir sinchronizavimas	local
+lt	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+mfe	título	Dark theme	dark_theme	Dark theme	base inglesa
+mfe	título	Transition	lab_transition	Transition	base inglesa
+mfe	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+mfe	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+mfe	título	Audio Quality	lab_audio_quality	Kalite son	local
+mfe	título	Reverb	fx_reverb_title	Reverb	base inglesa
+mfe	título	Loudness	fx_loudness_title	Loudness	base inglesa
+mfe	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+mfe	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+mfe	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+mfe	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+mfe	título	Provider order	aq_section_provider	Provider	base inglesa
+mfe	título	Now Playing	scrobble_now_playing	Pe zwe aster	local
+mfe	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+mfe	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+mfe	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+mfe	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+mfe	título	Device integration	devices_title	Device integration	base inglesa
+mfe	título	Import & sync	experimental_import_sync_title	Import & sync	base inglesa
+mfe	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+mfe	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+mfe	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+mfe	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+mfe	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+mfe	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+mfe	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+mfe	categoría	Import & sync	import_sync_title	Import & sync	base inglesa
+mfe	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+ml	título	Dark theme	dark_theme	ഡാർക്ക് തീം	local
+ml	título	Transition	lab_transition	Transition	base inglesa
+ml	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+ml	título	Equalizer	lab_equalizer	ഇക്വലൈസർ	local
+ml	título	Audio Quality	lab_audio_quality	ഓഡിയോ നിലവാരം	local
+ml	título	Reverb	fx_reverb_title	Reverb	base inglesa
+ml	título	Loudness	fx_loudness_title	ശബ്ദ തീവ്രത	local
+ml	título	Audio Normalization	audio_normalization	ശബ്ദ സാധാരണവൽക്കരണം	local
+ml	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+ml	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+ml	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+ml	título	Provider order	aq_section_provider	Provider	base inglesa
+ml	título	Now Playing	scrobble_now_playing	ഇപ്പോൾ പ്ലേ ചെയ്യുന്നു	local
+ml	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+ml	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+ml	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+ml	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+ml	título	Device integration	devices_title	Device integration	base inglesa
+ml	título	Import & sync	experimental_import_sync_title	ഇമ്പോർട്ടും സമന്വയവും	local
+ml	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+ml	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+ml	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+ml	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+ml	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+ml	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+ml	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+ml	categoría	Import & sync	import_sync_title	ഇമ്പോർട്ടും സമന്വയവും	local
+ml	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+ms	título	Dark theme	dark_theme	Dark theme	base inglesa
+ms	título	Transition	lab_transition	Transition	base inglesa
+ms	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+ms	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+ms	título	Audio Quality	lab_audio_quality	Kualiti audio	local
+ms	título	Reverb	fx_reverb_title	Reverb	base inglesa
+ms	título	Loudness	fx_loudness_title	Loudness	base inglesa
+ms	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+ms	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+ms	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+ms	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+ms	título	Provider order	aq_section_provider	Provider	base inglesa
+ms	título	Now Playing	scrobble_now_playing	Sedang dimainkan	local
+ms	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+ms	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+ms	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+ms	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+ms	título	Device integration	devices_title	Device integration	base inglesa
+ms	título	Import & sync	experimental_import_sync_title	Import & sync	base inglesa
+ms	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+ms	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+ms	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+ms	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+ms	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+ms	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+ms	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+ms	categoría	Import & sync	import_sync_title	Import & sync	base inglesa
+ms	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+nb-NO	título	Dark theme	dark_theme	Mørk	local
+nb-NO	título	Transition	lab_transition	Transition	base inglesa
+nb-NO	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+nb-NO	título	Equalizer	lab_equalizer	Tonekontroll	local
+nb-NO	título	Audio Quality	lab_audio_quality	Lydkvalitet	local
+nb-NO	título	Reverb	fx_reverb_title	Reverb	base inglesa
+nb-NO	título	Loudness	fx_loudness_title	Lydintensitet	local
+nb-NO	título	Audio Normalization	audio_normalization	Lydnormalisering	local
+nb-NO	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+nb-NO	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+nb-NO	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+nb-NO	título	Provider order	aq_section_provider	Provider	base inglesa
+nb-NO	título	Now Playing	scrobble_now_playing	Spilles nå	local
+nb-NO	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+nb-NO	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+nb-NO	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+nb-NO	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+nb-NO	título	Device integration	devices_title	Device integration	base inglesa
+nb-NO	título	Import & sync	experimental_import_sync_title	Import og synkronisering	local
+nb-NO	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+nb-NO	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+nb-NO	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+nb-NO	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+nb-NO	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+nb-NO	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+nb-NO	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+nb-NO	categoría	Import & sync	import_sync_title	Import og synkronisering	local
+nb-NO	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+nl	título	Dark theme	dark_theme	Donker thema	local
+nl	título	Transition	lab_transition	Transition	base inglesa
+nl	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+nl	título	Equalizer	lab_equalizer	Egalisator	local
+nl	título	Audio Quality	lab_audio_quality	Audiokwaliteit	local
+nl	título	Reverb	fx_reverb_title	Reverb	base inglesa
+nl	título	Loudness	fx_loudness_title	Luidheid	local
+nl	título	Audio Normalization	audio_normalization	Geluidsnormalisatie	local
+nl	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+nl	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+nl	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+nl	título	Provider order	aq_section_provider	Provider	base inglesa
+nl	título	Now Playing	scrobble_now_playing	Speelt nu	local
+nl	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+nl	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+nl	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+nl	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+nl	título	Device integration	devices_title	Device integration	base inglesa
+nl	título	Import & sync	experimental_import_sync_title	Importeren en synchroniseren	local
+nl	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+nl	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+nl	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+nl	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+nl	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+nl	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+nl	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+nl	categoría	Import & sync	import_sync_title	Importeren en synchroniseren	local
+nl	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+nn	título	Dark theme	dark_theme	Dark theme	base inglesa
+nn	título	Transition	lab_transition	Transition	base inglesa
+nn	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+nn	título	Equalizer	lab_equalizer	Ljodutjemnar	local
+nn	título	Audio Quality	lab_audio_quality	Lydkvalitet	local
+nn	título	Reverb	fx_reverb_title	Reverb	base inglesa
+nn	título	Loudness	fx_loudness_title	Loudness	base inglesa
+nn	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+nn	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+nn	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+nn	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+nn	título	Provider order	aq_section_provider	Provider	base inglesa
+nn	título	Now Playing	scrobble_now_playing	Spelar no	local
+nn	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+nn	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+nn	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+nn	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+nn	título	Device integration	devices_title	Device integration	base inglesa
+nn	título	Import & sync	experimental_import_sync_title	Importer og synkroniser	local
+nn	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+nn	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+nn	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+nn	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+nn	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+nn	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+nn	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+nn	categoría	Import & sync	import_sync_title	Importer og synkroniser	local
+nn	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+pa	título	Dark theme	dark_theme	ਗੂੜ੍ਹਾ ਥੀਮ	local
+pa	título	Transition	lab_transition	Transition	base inglesa
+pa	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+pa	título	Equalizer	lab_equalizer	ਈਕੋਲਾਈਜ਼ਰ	local
+pa	título	Audio Quality	lab_audio_quality	ਆਡੀਓ ਦੀ ਗੁਣਵੱਤਾ	local
+pa	título	Reverb	fx_reverb_title	Reverb	base inglesa
+pa	título	Loudness	fx_loudness_title	ਤੀਬਰਤਾ	local
+pa	título	Audio Normalization	audio_normalization	ਆਡੀਓ ਨਾਰਮਲਾਈਜ਼ੇਸ਼ਨ	local
+pa	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+pa	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+pa	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+pa	título	Provider order	aq_section_provider	Provider	base inglesa
+pa	título	Now Playing	scrobble_now_playing	ਹੁਣ ਚੱਲ ਰਿਹਾ ਹੈ	local
+pa	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+pa	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+pa	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+pa	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+pa	título	Device integration	devices_title	Device integration	base inglesa
+pa	título	Import & sync	experimental_import_sync_title	ਆਯਾਤ ਅਤੇ ਸਮਕਾਲੀਕਰਨ	local
+pa	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+pa	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+pa	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+pa	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+pa	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+pa	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+pa	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+pa	categoría	Import & sync	import_sync_title	ਆਯਾਤ ਅਤੇ ਸਮਕਾਲੀਕਰਨ	local
+pa	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+pl	título	Dark theme	dark_theme	Ciemny motyw	local
+pl	título	Transition	lab_transition	Transition	base inglesa
+pl	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+pl	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+pl	título	Audio Quality	lab_audio_quality	Jakość dźwięku	local
+pl	título	Reverb	fx_reverb_title	Reverb	base inglesa
+pl	título	Loudness	fx_loudness_title	Natężenie	local
+pl	título	Audio Normalization	audio_normalization	Normalizacja audio	local
+pl	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+pl	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+pl	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+pl	título	Provider order	aq_section_provider	Provider	base inglesa
+pl	título	Now Playing	scrobble_now_playing	Teraz odtwarzane	local
+pl	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+pl	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+pl	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+pl	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+pl	título	Device integration	devices_title	Device integration	base inglesa
+pl	título	Import & sync	experimental_import_sync_title	Import i synchronizacja	local
+pl	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+pl	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+pl	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+pl	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+pl	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+pl	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+pl	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+pl	categoría	Import & sync	import_sync_title	Import i synchronizacja	local
+pl	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+pt	título	Dark theme	dark_theme	Tema Escuro	local
+pt	título	Transition	lab_transition	Transition	base inglesa
+pt	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+pt	título	Equalizer	lab_equalizer	Equalizador	local
+pt	título	Audio Quality	lab_audio_quality	Qualidade de áudio	local
+pt	título	Reverb	fx_reverb_title	Reverb	base inglesa
+pt	título	Loudness	fx_loudness_title	Sonoridade	local
+pt	título	Audio Normalization	audio_normalization	Normalização de som	local
+pt	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+pt	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+pt	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+pt	título	Provider order	aq_section_provider	Provider	base inglesa
+pt	título	Now Playing	scrobble_now_playing	Em reprodução	local
+pt	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+pt	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+pt	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+pt	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+pt	título	Device integration	devices_title	Device integration	base inglesa
+pt	título	Import & sync	experimental_import_sync_title	Importação e sincronização	local
+pt	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+pt	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+pt	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+pt	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+pt	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+pt	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+pt	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+pt	categoría	Import & sync	import_sync_title	Importação e sincronização	local
+pt	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+pt-BR	título	Dark theme	dark_theme	Tema escuro	local
+pt-BR	título	Transition	lab_transition	Transição	local
+pt-BR	título	Blend skips	settings_blend_skips	Misturar ao pular	local
+pt-BR	título	Equalizer	lab_equalizer	Equalizador	local
+pt-BR	título	Audio Quality	lab_audio_quality	Qualidade do áudio	local
+pt-BR	título	Reverb	fx_reverb_title	Reverberação	local
+pt-BR	título	Loudness	fx_loudness_title	Intensidade sonora	local
+pt-BR	título	Audio Normalization	audio_normalization	Normalização de áudio	local
+pt-BR	título	Spatial audio	fx_spatial_title	Áudio espacial	local
+pt-BR	título	Playback speed	fx_speed_title	Velocidade de reprodução	local
+pt-BR	título	Exponential volume	fx_volume_title	Volume exponencial	local
+pt-BR	título	Provider order	aq_section_provider	Serviço	local
+pt-BR	título	Now Playing	scrobble_now_playing	Reproduzindo agora	local
+pt-BR	título	Send likes	scrobble_send_likes	Enviar curtidas	local
+pt-BR	título	Music cache limit	storage_cache_limit	Definir limite do cache de música	local
+pt-BR	título	Manage downloads	storage_manage_downloads	Gerenciar downloads	local
+pt-BR	título	Remove all downloads	storage_remove_downloads	Remover todos os downloads	local
+pt-BR	título	Device integration	devices_title	Integração entre dispositivos	local
+pt-BR	título	Import & sync	experimental_import_sync_title	Importação e sincronização	local
+pt-BR	título	Big disc cover styles	experimental_big_disc_title	Estilos de disco grande	local
+pt-BR	título	Music haptics	experimental_music_haptics_title	Resposta tátil da música	local
+pt-BR	título	Cipher	experimental_cipher_title	Cipher	local
+pt-BR	título	Playback diagnostics	experimental_playback_diagnostics_title	Diagnóstico de reprodução	local
+pt-BR	título	Repeat initial setup	experimental_repeat_setup_title	Repetir configuração inicial	local
+pt-BR	título	Show where songs play from	experimental_show_stream_source_title	Mostrar a origem das músicas	local
+pt-BR	título	Force playback	experimental_force_playback_title	Forçar reprodução	local
+pt-BR	categoría	Import & sync	import_sync_title	Importar e sincronizar	local
+pt-BR	categoría	Experimental	experimental_settings_title	Experimental	local
+ro	título	Dark theme	dark_theme	Temă întunecată	local
+ro	título	Transition	lab_transition	Transition	base inglesa
+ro	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+ro	título	Equalizer	lab_equalizer	Egalizator	local
+ro	título	Audio Quality	lab_audio_quality	Calitate audio	local
+ro	título	Reverb	fx_reverb_title	Reverb	base inglesa
+ro	título	Loudness	fx_loudness_title	Intensitate sonoră	local
+ro	título	Audio Normalization	audio_normalization	Normalizare audio	local
+ro	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+ro	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+ro	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+ro	título	Provider order	aq_section_provider	Furnizor	local
+ro	título	Now Playing	scrobble_now_playing	Se redă acum	local
+ro	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+ro	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+ro	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+ro	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+ro	título	Device integration	devices_title	Device integration	base inglesa
+ro	título	Import & sync	experimental_import_sync_title	Import și sincronizare	local
+ro	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+ro	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+ro	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+ro	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+ro	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+ro	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+ro	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+ro	categoría	Import & sync	import_sync_title	Import și sincronizare	local
+ro	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+ru	título	Dark theme	dark_theme	Темная тема	local
+ru	título	Transition	lab_transition	Transition	base inglesa
+ru	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+ru	título	Equalizer	lab_equalizer	Эквалайзер	local
+ru	título	Audio Quality	lab_audio_quality	Качество звука	local
+ru	título	Reverb	fx_reverb_title	Reverb	base inglesa
+ru	título	Loudness	fx_loudness_title	Громкость	local
+ru	título	Audio Normalization	audio_normalization	Нормализация аудио	local
+ru	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+ru	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+ru	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+ru	título	Provider order	aq_section_provider	Провайдер	local
+ru	título	Now Playing	scrobble_now_playing	Сейчас играет	local
+ru	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+ru	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+ru	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+ru	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+ru	título	Device integration	devices_title	Device integration	base inglesa
+ru	título	Import & sync	experimental_import_sync_title	Импорт и синхронизация	local
+ru	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+ru	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+ru	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+ru	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+ru	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+ru	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+ru	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+ru	categoría	Import & sync	import_sync_title	Импорт и синхронизация	local
+ru	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+sk	título	Dark theme	dark_theme	Tmavý režim	local
+sk	título	Transition	lab_transition	Transition	base inglesa
+sk	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+sk	título	Equalizer	lab_equalizer	Ekvalizér	local
+sk	título	Audio Quality	lab_audio_quality	Kvalita zvuku	local
+sk	título	Reverb	fx_reverb_title	Reverb	base inglesa
+sk	título	Loudness	fx_loudness_title	Hlasitosť	local
+sk	título	Audio Normalization	audio_normalization	Normalizácia zvuku	local
+sk	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+sk	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+sk	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+sk	título	Provider order	aq_section_provider	Provider	base inglesa
+sk	título	Now Playing	scrobble_now_playing	Práve hrá	local
+sk	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+sk	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+sk	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+sk	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+sk	título	Device integration	devices_title	Device integration	base inglesa
+sk	título	Import & sync	experimental_import_sync_title	Import a synchronizácia	local
+sk	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+sk	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+sk	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+sk	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+sk	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+sk	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+sk	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+sk	categoría	Import & sync	import_sync_title	Import a synchronizácia	local
+sk	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+sl	título	Dark theme	dark_theme	Dark theme	base inglesa
+sl	título	Transition	lab_transition	Transition	base inglesa
+sl	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+sl	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+sl	título	Audio Quality	lab_audio_quality	Kakovost zvoka	local
+sl	título	Reverb	fx_reverb_title	Reverb	base inglesa
+sl	título	Loudness	fx_loudness_title	Loudness	base inglesa
+sl	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+sl	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+sl	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+sl	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+sl	título	Provider order	aq_section_provider	Provider	base inglesa
+sl	título	Now Playing	scrobble_now_playing	Trenutno se predvaja	local
+sl	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+sl	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+sl	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+sl	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+sl	título	Device integration	devices_title	Device integration	base inglesa
+sl	título	Import & sync	experimental_import_sync_title	Uvoz in sinhronizacija	local
+sl	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+sl	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+sl	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+sl	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+sl	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+sl	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+sl	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+sl	categoría	Import & sync	import_sync_title	Uvoz in sinhronizacija	local
+sl	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+sr-Latn	título	Dark theme	dark_theme	Tamna tema	local
+sr-Latn	título	Transition	lab_transition	Transition	base inglesa
+sr-Latn	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+sr-Latn	título	Equalizer	lab_equalizer	Ekvalizator	local
+sr-Latn	título	Audio Quality	lab_audio_quality	Kvalitet zvuka	local
+sr-Latn	título	Reverb	fx_reverb_title	Reverb	base inglesa
+sr-Latn	título	Loudness	fx_loudness_title	Glasnina	local
+sr-Latn	título	Audio Normalization	audio_normalization	Normalizacija zvuka	local
+sr-Latn	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+sr-Latn	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+sr-Latn	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+sr-Latn	título	Provider order	aq_section_provider	Provider	base inglesa
+sr-Latn	título	Now Playing	scrobble_now_playing	Trenutno svira	local
+sr-Latn	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+sr-Latn	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+sr-Latn	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+sr-Latn	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+sr-Latn	título	Device integration	devices_title	Device integration	base inglesa
+sr-Latn	título	Import & sync	experimental_import_sync_title	Uvezi i sinhronizuj	local
+sr-Latn	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+sr-Latn	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+sr-Latn	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+sr-Latn	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+sr-Latn	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+sr-Latn	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+sr-Latn	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+sr-Latn	categoría	Import & sync	import_sync_title	Uvezi i sinhronizuj	local
+sr-Latn	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+sv	título	Dark theme	dark_theme	Dark theme	base inglesa
+sv	título	Transition	lab_transition	Transition	base inglesa
+sv	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+sv	título	Equalizer	lab_equalizer	Equalizer	base inglesa
+sv	título	Audio Quality	lab_audio_quality	Ljudkvalitet	local
+sv	título	Reverb	fx_reverb_title	Reverb	base inglesa
+sv	título	Loudness	fx_loudness_title	Loudness	base inglesa
+sv	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+sv	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+sv	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+sv	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+sv	título	Provider order	aq_section_provider	Provider	base inglesa
+sv	título	Now Playing	scrobble_now_playing	Spelas nu	local
+sv	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+sv	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+sv	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+sv	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+sv	título	Device integration	devices_title	Device integration	base inglesa
+sv	título	Import & sync	experimental_import_sync_title	Importera och synkronisera	local
+sv	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+sv	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+sv	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+sv	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+sv	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+sv	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+sv	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+sv	categoría	Import & sync	import_sync_title	Importera och synkronisera	local
+sv	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+ta	título	Dark theme	dark_theme	இருண்ட கருப்பொருள்	local
+ta	título	Transition	lab_transition	Transition	base inglesa
+ta	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+ta	título	Equalizer	lab_equalizer	சமநிலைப்படுத்தி	local
+ta	título	Audio Quality	lab_audio_quality	ஒலித் தரம்	local
+ta	título	Reverb	fx_reverb_title	Reverb	base inglesa
+ta	título	Loudness	fx_loudness_title	உரித்தல்	local
+ta	título	Audio Normalization	audio_normalization	ஆடியோ இயல்பாக்கம்	local
+ta	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+ta	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+ta	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+ta	título	Provider order	aq_section_provider	Provider	base inglesa
+ta	título	Now Playing	scrobble_now_playing	இப்போது இயங்குகிறது	local
+ta	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+ta	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+ta	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+ta	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+ta	título	Device integration	devices_title	Device integration	base inglesa
+ta	título	Import & sync	experimental_import_sync_title	Import & sync	base inglesa
+ta	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+ta	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+ta	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+ta	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+ta	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+ta	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+ta	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+ta	categoría	Import & sync	import_sync_title	Import & sync	base inglesa
+ta	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+te	título	Dark theme	dark_theme	డార్క్ థీమ్	local
+te	título	Transition	lab_transition	Transition	base inglesa
+te	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+te	título	Equalizer	lab_equalizer	సమానంగా	local
+te	título	Audio Quality	lab_audio_quality	ఆడియో నాణ్యత	local
+te	título	Reverb	fx_reverb_title	Reverb	base inglesa
+te	título	Loudness	fx_loudness_title	శబ్ద తీవ్రత	local
+te	título	Audio Normalization	audio_normalization	ఆడియో సాధారణీకరణ	local
+te	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+te	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+te	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+te	título	Provider order	aq_section_provider	Provider	base inglesa
+te	título	Now Playing	scrobble_now_playing	ప్రస్తుతం ప్లే అవుతోంది	local
+te	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+te	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+te	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+te	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+te	título	Device integration	devices_title	Device integration	base inglesa
+te	título	Import & sync	experimental_import_sync_title	Import & sync	base inglesa
+te	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+te	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+te	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+te	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+te	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+te	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+te	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+te	categoría	Import & sync	import_sync_title	Import & sync	base inglesa
+te	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+th	título	Dark theme	dark_theme	Dark theme	base inglesa
+th	título	Transition	lab_transition	Transition	base inglesa
+th	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+th	título	Equalizer	lab_equalizer	อีควอไลเซอร์	local
+th	título	Audio Quality	lab_audio_quality	คุณภาพเสียง	local
+th	título	Reverb	fx_reverb_title	Reverb	base inglesa
+th	título	Loudness	fx_loudness_title	Loudness	base inglesa
+th	título	Audio Normalization	audio_normalization	Audio normalization	base inglesa
+th	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+th	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+th	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+th	título	Provider order	aq_section_provider	ผู้ให้บริการ	local
+th	título	Now Playing	scrobble_now_playing	กำลังเล่น	local
+th	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+th	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+th	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+th	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+th	título	Device integration	devices_title	Device integration	base inglesa
+th	título	Import & sync	experimental_import_sync_title	นำเข้าและซิงค์	local
+th	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+th	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+th	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+th	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+th	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+th	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+th	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+th	categoría	Import & sync	import_sync_title	นำเข้าและซิงค์	local
+th	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+tr	título	Dark theme	dark_theme	Koyu tema	local
+tr	título	Transition	lab_transition	Geçiş	local
+tr	título	Blend skips	settings_blend_skips	Karışım atlamaları	local
+tr	título	Equalizer	lab_equalizer	Ekolayzer	local
+tr	título	Audio Quality	lab_audio_quality	Ses Kalitesi	local
+tr	título	Reverb	fx_reverb_title	Yankı	local
+tr	título	Loudness	fx_loudness_title	Ses Yüksekliği	local
+tr	título	Audio Normalization	audio_normalization	Ses normalleştirme	local
+tr	título	Spatial audio	fx_spatial_title	Uzamsal ses	local
+tr	título	Playback speed	fx_speed_title	Oynatma hızı	local
+tr	título	Exponential volume	fx_volume_title	Üstel ses	local
+tr	título	Provider order	aq_section_provider	Sağlayıcı	local
+tr	título	Now Playing	scrobble_now_playing	Şimdi Çalıyor	local
+tr	título	Send likes	scrobble_send_likes	Beğenileri gönder	local
+tr	título	Music cache limit	storage_cache_limit	Müzik önbelleği sınırını ayarla	local
+tr	título	Manage downloads	storage_manage_downloads	İndirmeleri yönet	local
+tr	título	Remove all downloads	storage_remove_downloads	Tüm indirmeleri kaldır	local
+tr	título	Device integration	devices_title	Cihaz entegrasyonu	local
+tr	título	Import & sync	experimental_import_sync_title	İçe aktar ve senkronize et	local
+tr	título	Big disc cover styles	experimental_big_disc_title	Büyük disk kapak stilleri	local
+tr	título	Music haptics	experimental_music_haptics_title	Müzik titreşimi	local
+tr	título	Cipher	experimental_cipher_title	Cipher	local
+tr	título	Playback diagnostics	experimental_playback_diagnostics_title	Oynatma teşhisi	local
+tr	título	Repeat initial setup	experimental_repeat_setup_title	İlk kurulumu tekrarla	local
+tr	título	Show where songs play from	experimental_show_stream_source_title	Şarkıların nereden çaldığını göster	local
+tr	título	Force playback	experimental_force_playback_title	Oynatmayı zorla	local
+tr	categoría	Import & sync	import_sync_title	İçe aktar ve senkronize et	local
+tr	categoría	Experimental	experimental_settings_title	Deneysel	local
+uk	título	Dark theme	dark_theme	Темна тема	local
+uk	título	Transition	lab_transition	Transition	base inglesa
+uk	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+uk	título	Equalizer	lab_equalizer	Еквалайзер	local
+uk	título	Audio Quality	lab_audio_quality	Якість звуку	local
+uk	título	Reverb	fx_reverb_title	Reverb	base inglesa
+uk	título	Loudness	fx_loudness_title	Гучність	local
+uk	título	Audio Normalization	audio_normalization	Нормалізація аудіо	local
+uk	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+uk	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+uk	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+uk	título	Provider order	aq_section_provider	Provider	base inglesa
+uk	título	Now Playing	scrobble_now_playing	Зараз грає	local
+uk	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+uk	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+uk	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+uk	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+uk	título	Device integration	devices_title	Device integration	base inglesa
+uk	título	Import & sync	experimental_import_sync_title	Імпорт і синхронізація	local
+uk	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+uk	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+uk	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+uk	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+uk	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+uk	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+uk	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+uk	categoría	Import & sync	import_sync_title	Імпорт і синхронізація	local
+uk	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+vi	título	Dark theme	dark_theme	Chủ đề tối	local
+vi	título	Transition	lab_transition	Chuyển bài	local
+vi	título	Blend skips	settings_blend_skips	Hòa trộn khi chuyển bài	local
+vi	título	Equalizer	lab_equalizer	Bộ chỉnh âm	local
+vi	título	Audio Quality	lab_audio_quality	Chất lượng âm thanh	local
+vi	título	Reverb	fx_reverb_title	Reverb	base inglesa
+vi	título	Loudness	fx_loudness_title	Độ lớn âm	local
+vi	título	Audio Normalization	audio_normalization	Chuẩn hoá âm lượng	local
+vi	título	Spatial audio	fx_spatial_title	Âm thanh không gian	local
+vi	título	Playback speed	fx_speed_title	Tốc độ phát	local
+vi	título	Exponential volume	fx_volume_title	Âm lượng hàm mũ	local
+vi	título	Provider order	aq_section_provider	Nguồn phát	local
+vi	título	Now Playing	scrobble_now_playing	Đang phát	local
+vi	título	Send likes	scrobble_send_likes	Gửi lượt thích	local
+vi	título	Music cache limit	storage_cache_limit	Đặt giới hạn bộ nhớ đệm nhạc	local
+vi	título	Manage downloads	storage_manage_downloads	Quản lý tải xuống	local
+vi	título	Remove all downloads	storage_remove_downloads	Xóa tất cả bài hát đã tải xuống	local
+vi	título	Device integration	devices_title	Device integration	base inglesa
+vi	título	Import & sync	experimental_import_sync_title	Nhập & đồng bộ	local
+vi	título	Big disc cover styles	experimental_big_disc_title	Kiểu bìa đĩa lớn	local
+vi	título	Music haptics	experimental_music_haptics_title	Rung theo nhạc	local
+vi	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+vi	título	Playback diagnostics	experimental_playback_diagnostics_title	Chẩn đoán phát lại	local
+vi	título	Repeat initial setup	experimental_repeat_setup_title	Thiết lập lại từ đầu	local
+vi	título	Show where songs play from	experimental_show_stream_source_title	Hiện nguồn phát bài hát	local
+vi	título	Force playback	experimental_force_playback_title	Bắt buộc phát tiếp	local
+vi	categoría	Import & sync	import_sync_title	Nhập & đồng bộ	local
+vi	categoría	Experimental	experimental_settings_title	Thử nghiệm	local
+zh-CN	título	Dark theme	dark_theme	深色主题	local
+zh-CN	título	Transition	lab_transition	Transition	base inglesa
+zh-CN	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+zh-CN	título	Equalizer	lab_equalizer	均衡器	local
+zh-CN	título	Audio Quality	lab_audio_quality	音质	local
+zh-CN	título	Reverb	fx_reverb_title	Reverb	base inglesa
+zh-CN	título	Loudness	fx_loudness_title	响度	local
+zh-CN	título	Audio Normalization	audio_normalization	标准化音量	local
+zh-CN	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+zh-CN	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+zh-CN	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+zh-CN	título	Provider order	aq_section_provider	提供商	local
+zh-CN	título	Now Playing	scrobble_now_playing	正在播放	local
+zh-CN	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+zh-CN	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+zh-CN	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+zh-CN	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+zh-CN	título	Device integration	devices_title	Device integration	base inglesa
+zh-CN	título	Import & sync	experimental_import_sync_title	导入和同步	local
+zh-CN	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+zh-CN	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+zh-CN	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+zh-CN	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+zh-CN	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+zh-CN	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+zh-CN	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+zh-CN	categoría	Import & sync	import_sync_title	导入和同步	local
+zh-CN	categoría	Experimental	experimental_settings_title	Experimental	base inglesa
+zh-TW	título	Dark theme	dark_theme	深色主題	local
+zh-TW	título	Transition	lab_transition	Transition	base inglesa
+zh-TW	título	Blend skips	settings_blend_skips	Blend skips	base inglesa
+zh-TW	título	Equalizer	lab_equalizer	等化器	local
+zh-TW	título	Audio Quality	lab_audio_quality	音質	local
+zh-TW	título	Reverb	fx_reverb_title	Reverb	base inglesa
+zh-TW	título	Loudness	fx_loudness_title	響度	local
+zh-TW	título	Audio Normalization	audio_normalization	標準化音量	local
+zh-TW	título	Spatial audio	fx_spatial_title	Spatial audio	base inglesa
+zh-TW	título	Playback speed	fx_speed_title	Playback speed	base inglesa
+zh-TW	título	Exponential volume	fx_volume_title	Exponential volume	base inglesa
+zh-TW	título	Provider order	aq_section_provider	Provider	base inglesa
+zh-TW	título	Now Playing	scrobble_now_playing	正在播放	local
+zh-TW	título	Send likes	scrobble_send_likes	Send likes	base inglesa
+zh-TW	título	Music cache limit	storage_cache_limit	Set music cache limit	base inglesa
+zh-TW	título	Manage downloads	storage_manage_downloads	Manage downloads	base inglesa
+zh-TW	título	Remove all downloads	storage_remove_downloads	Remove all downloads	base inglesa
+zh-TW	título	Device integration	devices_title	Device integration	base inglesa
+zh-TW	título	Import & sync	experimental_import_sync_title	匯入和同步	local
+zh-TW	título	Big disc cover styles	experimental_big_disc_title	Big disc cover styles	base inglesa
+zh-TW	título	Music haptics	experimental_music_haptics_title	Music haptics	base inglesa
+zh-TW	título	Cipher	experimental_cipher_title	Cipher	base inglesa
+zh-TW	título	Playback diagnostics	experimental_playback_diagnostics_title	Playback diagnostics	base inglesa
+zh-TW	título	Repeat initial setup	experimental_repeat_setup_title	Repeat initial setup	base inglesa
+zh-TW	título	Show where songs play from	experimental_show_stream_source_title	Show where songs play from	base inglesa
+zh-TW	título	Force playback	experimental_force_playback_title	Force playback	base inglesa
+zh-TW	categoría	Import & sync	import_sync_title	匯入和同步	local
+zh-TW	categoría	Experimental	experimental_settings_title	Experimental	base inglesa

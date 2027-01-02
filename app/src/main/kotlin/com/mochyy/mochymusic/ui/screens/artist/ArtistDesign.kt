@@ -475,7 +475,7 @@ internal fun ArtistActions(
                 }
                 CircleAction(
                     icon = if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                    contentDescription = stringResource(if (liked) R.string.liked else R.string.like),
+                    contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
                     onClick = onLike,
                     selected = albumControls && liked,
                     isToggle = albumControls,

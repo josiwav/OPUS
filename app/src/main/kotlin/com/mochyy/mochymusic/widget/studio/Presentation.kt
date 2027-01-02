@@ -1,30 +1,30 @@
 package com.mochyy.mochymusic.widget.studio
 
 import android.graphics.Bitmap
+import com.mochyy.mochymusic.R
 
 /** Coordinates are in the cropped reference's own plane. The host scales both axes uniformly. */
-internal enum class Design(val w: Int, val h: Int, val es: String, val en: String) {
-    W01(560, 590, "Cromático", "Chromatic"),
-    W02(558, 600, "Carpeta con letras", "Lyrics folder"),
-    W03(530, 268, "Carbón", "Charcoal"),
-    W04(532, 226, "Gris", "Grey"),
-    W05(560, 246, "Nácar", "Pearl"),
-    W06(494, 232, "Clásico plata", "Silver classic"),
-    W07(486, 228, "Clásico grafito", "Graphite classic"),
-    W08(532, 260, "Volumen", "Volume"),
-    W09(486, 229, "Tocadiscos", "Turntable"),
-    W10(282, 282, "Inmersivo", "Immersive"),
-    W11A(288, 288, "Portada clara", "Light cover"),
-    W11B(288, 288, "Cola clara", "Light queue"),
-    W11C(288, 288, "Cola oscura", "Dark queue"),
-    W11D(288, 288, "Portada oscura", "Dark cover"),
-    W12(300, 300, "Vinilo y funda", "Record sleeve"),
-    W13(505, 242, "Cromático ancho", "Wide chromatic");
+internal enum class Design(val w: Int, val h: Int, @androidx.annotation.StringRes val titleId: Int) {
+    W01(560, 590, R.string.studio_w01),
+    W02(558, 600, R.string.studio_w02),
+    W03(530, 268, R.string.studio_w03),
+    W04(532, 226, R.string.studio_w04),
+    W05(560, 246, R.string.studio_w05),
+    W06(494, 232, R.string.studio_w06),
+    W07(486, 228, R.string.studio_w07),
+    W08(532, 260, R.string.studio_w08),
+    W09(486, 229, R.string.studio_w09),
+    W10(282, 282, R.string.studio_w10),
+    W11A(288, 288, R.string.studio_w11a),
+    W11B(288, 288, R.string.studio_w11b),
+    W11C(288, 288, R.string.studio_w11c),
+    W11D(288, 288, R.string.studio_w11d),
+    W12(300, 300, R.string.studio_w12),
+    W13(505, 242, R.string.studio_w13);
 
     val wide get() = ratio > 1.5f
     val ratio get() = w.toFloat() / h
     val code get() = if (name.length == 4) "W11-" + name.last() else name
-    fun title(spanish: Boolean) = code + " · " + if (spanish) es else en
 }
 
 internal enum class Format {
@@ -54,7 +54,7 @@ internal data class Frame(
     val next: Boolean = false, val liked: Boolean = false, val seekable: Boolean = false,
     val genre: String = "", val lines: List<String> = emptyList(), val synced: Boolean = false,
     val queue: List<Track> = emptyList(), val output: Output? = null, val device: String = "",
-    val volume: Float? = null, val fixed: Boolean = false, val spanish: Boolean = true,
+    val volume: Float? = null, val fixed: Boolean = false, val localeTag: String = "",
     val palette: Atmosphere = Atmosphere(), val headphones: Boolean = false,
     val source: Source? = null,
     val clock: String = "", val idle: String = "OPUS",

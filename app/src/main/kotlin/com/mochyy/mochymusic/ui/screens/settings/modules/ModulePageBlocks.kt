@@ -136,7 +136,7 @@ private fun SongRow(index: Int, song: MediaMetadata, block: PageBlock.Songs, act
         Column(Modifier.weight(1f)) {
             Text(
                 song.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                color = if (active) accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = if (active) accent else LabColors.Primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Text(
                 song.artists.joinToString(", ") { it.name }, fontFamily = InterFontFamily, fontSize = 12.sp,
@@ -242,14 +242,14 @@ private fun PageStyles(page: PageContext) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(if (lit) Color.White else LabColors.Card)
+                    .background(if (lit) LabColors.Primary else LabColors.Card)
                     .clickable {
                         ActiveSkin.pick(style.key)
                         playerStyle = PlayerStyle.MODULE
                     }
                     .padding(horizontal = 16.dp, vertical = 10.dp),
             ) {
-                Text(style.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = if (lit) Color.Black else Color.White, maxLines = 1)
+                Text(style.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = if (lit) LabColors.Card else LabColors.Primary, maxLines = 1)
             }
         }
     }

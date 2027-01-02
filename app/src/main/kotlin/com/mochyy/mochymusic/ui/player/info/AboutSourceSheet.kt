@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.player.info
 
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -106,7 +108,7 @@ private fun SourceRow(source: AboutSource, preview: String, isSelected: Boolean,
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = source.label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(text = source.label, color = FieldInk, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(
                 text = preview,
                 color = InfoMuted,
@@ -122,9 +124,9 @@ private fun SourceRow(source: AboutSource, preview: String, isSelected: Boolean,
                 .size(24.dp)
                 .graphicsLayer { alpha = checkAlpha }
                 .clip(CircleShape)
-                .background(Color.White),
+                .background(FieldInk),
         ) {
-            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = artworkForeground(FieldInk), modifier = Modifier.size(16.dp))
         }
     }
 }

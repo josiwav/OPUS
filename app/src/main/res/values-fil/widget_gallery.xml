@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Makulay</string>
+    <string name="studio_w02">Folder ng liriko</string>
+    <string name="studio_w03">Uling</string>
+    <string name="studio_w04">Abo</string>
+    <string name="studio_w05">Perlas</string>
+    <string name="studio_w06">Klasikong pilak</string>
+    <string name="studio_w07">Klasikong grapayt</string>
+    <string name="studio_w08">Lakas ng tunog</string>
+    <string name="studio_w09">Turntable</string>
+    <string name="studio_w10">Immersive</string>
+    <string name="studio_w11a">Maliwanag na cover</string>
+    <string name="studio_w11b">Maliwanag na pila</string>
+    <string name="studio_w11c">Madilim na pila</string>
+    <string name="studio_w11d">Madilim na cover</string>
+    <string name="studio_w12">Balot ng plaka</string>
+    <string name="studio_w13">Malapad na makulay</string>
+    <string name="studio_manual">Pindutin nang matagal ang home screen at piliin ang Mga widget → OPUS.</string>
+    <string name="studio_pin">Idagdag ang %1$s sa home screen</string>
+    <string name="studio_download">Download</string>
+    <string name="studio_empty_queue">Walang laman ang pila</string>
+    <string name="rc_new_paused">Naka-pause</string>
+    <string name="filter_all">Lahat</string>
+    <string name="profile_period_total">Kabuuan</string>
+</resources>

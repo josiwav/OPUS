@@ -1,0 +1,17 @@
+<resources>
+    <string name="mixit_song_number">Canción %d</string>
+    <string name="mixit_full">Todo</string>
+    <string name="mixit_no_voice">Sin voz</string>
+    <string name="mixit_no_bass">Sin graves</string>
+    <string name="mixit_vocals">Voces</string>
+    <string name="mixit_cut">CUT</string>
+    <string name="mixit_free">LIBRE</string>
+    <string name="mixit_lock">SYNC</string>
+    <string name="mixit_default_transition">Usar la transición de la app</string>
+    <string name="mixit_no_transition">Sin transición</string>
+    <string name="mixit_custom_fade">Fundido personalizado</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d pulso</item>
+        <item quantity="other">%d pulsos</item>
+    </plurals>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">Bài %d</string>
+    <string name="mixit_full">Tất cả</string>
+    <string name="mixit_no_voice">Không giọng</string>
+    <string name="mixit_no_bass">Không bass</string>
+    <string name="mixit_vocals">Giọng hát</string>
+    <string name="mixit_cut">TẮT</string>
+    <string name="mixit_free">TỰ DO</string>
+    <string name="mixit_lock">KHÓA</string>
+    <string name="mixit_default_transition">Cài đặt chuyển bài của ứng dụng</string>
+    <string name="mixit_no_transition">Không chuyển tiếp</string>
+    <string name="mixit_custom_fade">Chuyển âm tùy chỉnh</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d nhịp</item>
+    </plurals>
+</resources>

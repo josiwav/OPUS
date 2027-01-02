@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- pasarela de audio: para DACs USB, códecs Bluetooth y reproducción Bit-Perfect -->
-    <string name="audiopass_hub_title">Pasarela de audio (Audio Pass)</string>
+    <string name="audiopass_hub_title">Audio Pass</string>
     <string name="audiopass_title_first">Ajustes</string>
     <string name="audiopass_title_second">de DAC</string>
     <string name="audiopass_joined">%1$s · %2$s</string>
@@ -88,7 +88,7 @@
     <string name="audiopass_blocker_volume">Volumen inferior al 100%</string>
     <string name="audiopass_blocker_normalization">Normalización de volumen</string>
     <string name="audiopass_blocker_speed">Velocidad o tono modificados</string>
-    <string name="audiopass_blocker_transitions">Fundido cruzado o efectos de transición</string>
+    <string name="audiopass_blocker_transitions">Crossfade o efectos de transición</string>
     <string name="audiopass_blocker_silence">Omitir silencios o respuesta háptica</string>
     <string name="audiopass_blocker_lossy">Las canciones con pérdida (YouTube, Apple Music) siempre se reproducen de forma estándar.</string>
     <string name="audiopass_now_bitperfect">Bit-perfect enviado a %1$s · %2$s kHz · %3$s bits</string>
@@ -114,7 +114,7 @@
     <string name="audiopass_stat_song_rate">Frecuencia original: Android aún procesa la mezcla</string>
     <string name="audiopass_stat_old_android">Este modo requiere Android %1$s</string>
     <string name="audiopass_stat_blocked">Esperando a que se desactivan: %1$s</string>
-    <string name="audiopass_stat_skip_busy">La otra canción en fundido cruzado ocupa el DAC en este momento</string>
+    <string name="audiopass_stat_skip_busy">El DAC está ocupado con la otra canción durante el crossfade</string>
     <string name="audiopass_stat_skip_format">El formato de esta canción no puede enviarse directamente al DAC</string>
     <string name="audiopass_stat_skip_lossy">Las canciones con pérdida se reproducen del modo estándar en este perfil</string>
     <string name="audiopass_stat_skip_decoded_16">La canción inició antes de activar la pasarela. La siguiente irá directa al DAC</string>

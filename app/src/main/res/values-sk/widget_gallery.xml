@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Farebný</string>
+    <string name="studio_w02">Priečinok s textami</string>
+    <string name="studio_w03">Uhlový</string>
+    <string name="studio_w04">Sivý</string>
+    <string name="studio_w05">Perleťový</string>
+    <string name="studio_w06">Klasické striebro</string>
+    <string name="studio_w07">Klasický grafit</string>
+    <string name="studio_w08">Hlasitosť</string>
+    <string name="studio_w09">Gramofón</string>
+    <string name="studio_w10">Pohlcujúci</string>
+    <string name="studio_w11a">Svetlý obal</string>
+    <string name="studio_w11b">Svetlý rad</string>
+    <string name="studio_w11c">Tmavý rad</string>
+    <string name="studio_w11d">Tmavý obal</string>
+    <string name="studio_w12">Obal platne</string>
+    <string name="studio_w13">Široký farebný</string>
+    <string name="studio_manual">Podržte prst na ploche a vyberte Miniaplikácie → OPUS.</string>
+    <string name="studio_pin">Pridať %1$s na plochu</string>
+    <string name="studio_download">Stiahnutie</string>
+    <string name="studio_empty_queue">Rad je prázdny</string>
+    <string name="rc_new_paused">Pozastavené</string>
+    <string name="profile_period_total">Spolu</string>
+</resources>

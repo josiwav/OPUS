@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.audiolab
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -55,7 +56,8 @@ internal val FxPresetPlace = PresetPlace(R.string.fx_presets_place, R.drawable.t
 // long enough for a real name, short enough that its chip still fits on a phone
 private const val MaxNameLength = 32
 
-private val TakenColor = Color(0xFFFF8A80)
+private val TakenColor: Color
+    @Composable get() = opusColor(Color(0xFFFF8A80), Color(0xFFAD1A19))
 
 /** names a new preset, onSave gets the name already trimmed */
 internal fun PopupSheetState.showNewPresetSheet(place: PresetPlace, takenNames: List<String>, onSave: (String) -> Unit) =

@@ -52,9 +52,9 @@ internal fun MixItTransitionConnectorRow(
     modifier: Modifier = Modifier,
 ) {
     val isCustom = transition != null
-    val label = remember(transition, fallbackLabel) {
-        if (transition != null) MixItPlanner.displayLabel(transition) else fallbackLabel
-    }
+    val label = if (transition != null) {
+        MixItPlanner.displayLabel(transition, mixItName(MixItPlanner.transitionName(transition)))
+    } else fallbackLabel
     val cueSummary = remember(transition) {
         transition?.let { "${formatMixClock(it.outStartMs)} → ${formatMixClock(it.inStartMs)}" }
     }
@@ -91,7 +91,7 @@ internal fun MixItTransitionConnectorRow(
                         text = cueSummary,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
-                        color = Color.White.copy(alpha = 0.45f),
+                        color = Color.White.copy(alpha = 0.58f),
                         maxLines = 1,
                     )
                 }

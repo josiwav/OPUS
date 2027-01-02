@@ -404,12 +404,12 @@
     <string name="player_client_web_remix">Web Remix</string>
     <string name="player_client_web_remix_desc">やや遅くなりますが、プレミアム形式に対応しています。JavaScriptによる署名の復号を使用するため、再生開始までに約5～10秒かかります。</string>
     <string name="decryption_library">復号ライブラリ</string>
-    <string name="decryption_library_newpipe">NewPipe Extractor (Official)</string>
+    <string name="decryption_library_newpipe">NewPipe Extractor（公式）</string>
     <string name="decryption_library_newpipe_desc">TeamNewPipe公式のライブラリです。YouTubeの変更に最も早く対応しており、デフォルトとしておすすめです。失敗した場合は、自動的にPipePipe APIに切り替わります。</string>
     <string name="decryption_library_pipepipe_api">PipePipe API</string>
     <string name="decryption_library_pipepipe_api_desc">MetroExtractorを使用したAPIベースの復号です。高速ですが、外部APIに依存します。失敗した場合は、自動的にNewPipeに切り替わります。</string>
     <string name="together">Together</string>
-    <string name="listen_together">Listen Together</string>
+    <string name="listen_together">一緒に聴く</string>
     <string name="listen_together_desc">友達とリアルタイムで音楽を一緒に聴く</string>
     <string name="listen_together_server_url">サーバーURL</string>
     <string name="listen_together_choose_server">サーバーを選択</string>
@@ -448,7 +448,7 @@
     <string name="listen_together_suggestion_received">%1$sが%2$sをリクエストしました</string>
     <string name="listen_together_suggestion_sent">ホストに提案を送信しました！</string>
     <string name="listen_together_join_request_notification">%1$sがルームへの参加を希望しています</string>
-    <string name="listen_together_notification_channel_name">Listen Together</string>
+    <string name="listen_together_notification_channel_name">一緒に聴く</string>
     <string name="listen_together_notification_channel_desc">Listen Togetherのイベント通知</string>
     <string name="listen_together_room_created">ルームを作成しました：%s</string>
     <string name="listen_together_cannot_edit_username_in_room">ルームに参加中はユーザー名を変更できません</string>

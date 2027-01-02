@@ -2,10 +2,12 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.internalFieldEdge
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusBackground
-import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -135,13 +137,13 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
             corner = com.mochyy.mochymusic.ui.screens.search.SearchCardRadius,
             glass = glass,
             glassRadius = block.glass,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().internalFieldEdge(com.mochyy.mochymusic.ui.screens.search.SearchCardShape),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
-                Icon(painterResource(R.drawable.podium_search), null, tint = opusColor(Color.White.copy(alpha = 0.7f), OpusSecondaryForeground), modifier = Modifier.size(18.dp))
+                Icon(painterResource(R.drawable.podium_search), null, tint = FieldHint, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) {
@@ -163,7 +165,7 @@ internal fun PageSettingsSearchBlock(block: PageBlock.SettingsSearch, page: Page
                     Icon(
                         painterResource(R.drawable.podium_close),
                         contentDescription = stringResource(R.string.settings_clear_search),
-                        tint = opusColor(Color.White.copy(alpha = 0.7f), OpusSecondaryForeground),
+                        tint = FieldHint,
                         modifier = Modifier.size(18.dp).clip(CircleShape).clickable { query = "" },
                     )
                 }
@@ -488,7 +490,7 @@ private fun SafeChoiceRow(spec: SafeAppSettings.Choice, corner: Dp, glass: Glass
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(if (lit) accent else Color.White.copy(alpha = 0.1f))
+                            .background(if (lit) accent else opusColor(Color.White.copy(alpha = 0.1f), LightControls.button))
                             .clickable { value = key }
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                     ) {

@@ -2,8 +2,8 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
-import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,7 +41,7 @@ import com.mochyy.mochymusic.ui.theme.opusColor
 // Shared option panels for songs, collections and selection menus.
 // Theme and spacing reference: TeamBitChord/BitChord IosMenu.kt, 7709344.
 internal val CollectionMenuCard: Color
-    @Composable get() = opusColor(Color(0xFF1C1C1E), Color(0xFFF6F6F7))
+    @Composable get() = opusColor(Color(0xFF1C1C1E), LightControls.card)
 
 internal val OptionInk: Color
     @Composable get() = opusColor(Color.White, Color(0xFF1A1A1A))
@@ -50,7 +50,7 @@ internal val OptionShape = RoundedCornerShape(16.dp)
 
 @Composable
 internal fun OptionPanel(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(OptionShape).background(CollectionMenuCard)) {
+    Column(Modifier.fillMaxWidth().clip(OptionShape).background(CollectionMenuCard).border(1.dp, OptionEdge, OptionShape)) {
         CompositionLocalProvider(LocalContentColor provides OptionInk, content = content)
     }
 }
@@ -60,7 +60,7 @@ internal fun OptionSeparator() {
     HorizontalDivider(
         Modifier.padding(start = 54.dp, end = 16.dp),
         thickness = .5.dp,
-        color = opusColor(Color.White.copy(alpha = .10f), Color.Black.copy(alpha = .09f)),
+        color = OptionEdge,
     )
 }
 

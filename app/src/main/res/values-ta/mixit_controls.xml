@@ -1,0 +1,17 @@
+<resources>
+    <string name="mixit_song_number">பாடல் %d</string>
+    <string name="mixit_full">அனைத்தும்</string>
+    <string name="mixit_no_voice">குரல் இன்றி</string>
+    <string name="mixit_no_bass">பேஸ் இன்றி</string>
+    <string name="mixit_vocals">குரல்</string>
+    <string name="mixit_cut">மௌனம்</string>
+    <string name="mixit_free">சுதந்திரம்</string>
+    <string name="mixit_lock">நிலை</string>
+    <string name="mixit_default_transition">செயலியின் மாற்ற அமைப்பு</string>
+    <string name="mixit_no_transition">மாற்றம் இல்லை</string>
+    <string name="mixit_custom_fade">தனிப்பயன் மங்கல்</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d துடிப்பு</item>
+        <item quantity="other">%d துடிப்புகள்</item>
+    </plurals>
+</resources>

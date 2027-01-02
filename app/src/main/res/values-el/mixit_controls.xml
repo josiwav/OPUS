@@ -1,0 +1,17 @@
+<resources>
+    <string name="mixit_song_number">Τραγούδι %d</string>
+    <string name="mixit_full">Όλα</string>
+    <string name="mixit_no_voice">Χωρίς φωνή</string>
+    <string name="mixit_no_bass">Χωρίς μπάσο</string>
+    <string name="mixit_vocals">Φωνή</string>
+    <string name="mixit_cut">ΣΙΓΗ</string>
+    <string name="mixit_free">ΕΛΕΥΘ.</string>
+    <string name="mixit_lock">ΚΛΕΙΔ.</string>
+    <string name="mixit_default_transition">Ρύθμιση μετάβασης της εφαρμογής</string>
+    <string name="mixit_no_transition">Χωρίς μετάβαση</string>
+    <string name="mixit_custom_fade">Προσαρμοσμένο σβήσιμο</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d χτύπος</item>
+        <item quantity="other">%d χτύποι</item>
+    </plurals>
+</resources>

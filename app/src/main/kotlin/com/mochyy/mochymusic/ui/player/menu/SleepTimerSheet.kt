@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.FieldOutline
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.heightIn
@@ -12,8 +13,6 @@ import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.playback.SleepFadeKey
 import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusDivider
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -347,7 +346,7 @@ private fun OutlinePill(label: String, onClick: () -> Unit) {
         modifier = Modifier
             .height(48.dp)
             .clip(RoundedCornerShape(50))
-            .border(1.dp, opusColor(Color(0xFF555555), OpusDivider), RoundedCornerShape(50))
+            .border(1.dp, FieldOutline, RoundedCornerShape(50))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
@@ -416,7 +415,7 @@ private fun CustomTimeCard(onSet: (Long) -> Unit) {
 private fun FieldColon() {
     Text(
         text = ":",
-        color = Color(0xFF666666),
+        color = Muted,
         fontSize = 24.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 16.dp),
@@ -434,7 +433,7 @@ private fun TimeField(value: String, onValueChange: (String) -> Unit, label: Str
                 .height(60.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(opusColor(Color(0xFF0F0F12), Color.White))
-                .border(1.dp, opusColor(Color(0xFF2C2C30), OpusDivider), RoundedCornerShape(14.dp))
+                .border(1.dp, FieldOutline, RoundedCornerShape(14.dp))
         ) {
             BasicTextField(
                 value = value,
@@ -450,7 +449,7 @@ private fun TimeField(value: String, onValueChange: (String) -> Unit, label: Str
                 modifier = Modifier.fillMaxWidth(),
             )
             if (value.isEmpty()) {
-                Text(text = "00", color = Color(0xFF555555), fontSize = 24.sp, textAlign = TextAlign.Center)
+                Text(text = "00", color = Muted, fontSize = 24.sp, textAlign = TextAlign.Center)
             }
         }
         Spacer(modifier = Modifier.height(4.dp))

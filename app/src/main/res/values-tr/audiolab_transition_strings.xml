@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="xmix_title">Crossfade</string>
-    <string name="xmix_back">Ses Laboratuvarı</string>
+    <string name="xmix_back">Audio Lab</string>
     <string name="xmix_off">Kapalı</string>
     <string name="xmix_off_desc">Sıkıcı sıkıcı sıkıcı</string>
     <string name="xmix_auto">Otomatik Crossfade</string>

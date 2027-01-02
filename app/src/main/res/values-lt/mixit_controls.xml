@@ -1,0 +1,18 @@
+<resources>
+    <string name="mixit_song_number">Daina %d</string>
+    <string name="mixit_full">Viskas</string>
+    <string name="mixit_no_voice">Be balso</string>
+    <string name="mixit_no_bass">Be boso</string>
+    <string name="mixit_vocals">Balsas</string>
+    <string name="mixit_cut">TYLA</string>
+    <string name="mixit_free">LAISV.</string>
+    <string name="mixit_lock">FIKS.</string>
+    <string name="mixit_default_transition">Programėlės perėjimo nuostata</string>
+    <string name="mixit_no_transition">Be perėjimo</string>
+    <string name="mixit_custom_fade">Pasirinktinis gesinimas</string>
+    <plurals name="mixit_beats">
+        <item quantity="one">%d dūžis</item>
+        <item quantity="few">%d dūžiai</item>
+        <item quantity="other">%d dūžių</item>
+    </plurals>
+</resources>

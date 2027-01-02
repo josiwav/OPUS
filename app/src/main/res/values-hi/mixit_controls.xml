@@ -1,0 +1,16 @@
+<resources>
+    <string name="mixit_song_number">गाना %d</string>
+    <string name="mixit_full">सभी</string>
+    <string name="mixit_no_voice">बिना आवाज़</string>
+    <string name="mixit_no_bass">बिना बेस</string>
+    <string name="mixit_vocals">स्वर</string>
+    <string name="mixit_cut">मौन</string>
+    <string name="mixit_free">मुक्त</string>
+    <string name="mixit_lock">स्थिर</string>
+    <string name="mixit_default_transition">ऐप की ट्रांज़िशन सेटिंग</string>
+    <string name="mixit_no_transition">कोई ट्रांज़िशन नहीं</string>
+    <string name="mixit_custom_fade">कस्टम फ़ेड</string>
+    <plurals name="mixit_beats">
+        <item quantity="other">%d बीट</item>
+    </plurals>
+</resources>

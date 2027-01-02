@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">لوني</string>
+    <string name="studio_w02">مجلد الكلمات</string>
+    <string name="studio_w03">فحمي</string>
+    <string name="studio_w04">رمادي</string>
+    <string name="studio_w05">لؤلؤي</string>
+    <string name="studio_w06">فضي كلاسيكي</string>
+    <string name="studio_w07">غرافيتي كلاسيكي</string>
+    <string name="studio_w08">مستوى الصوت</string>
+    <string name="studio_w09">مشغّل الأسطوانات</string>
+    <string name="studio_w10">غامر</string>
+    <string name="studio_w11a">غلاف فاتح</string>
+    <string name="studio_w11b">قائمة تشغيل فاتحة</string>
+    <string name="studio_w11c">قائمة تشغيل داكنة</string>
+    <string name="studio_w11d">غلاف داكن</string>
+    <string name="studio_w12">غلاف الأسطوانة</string>
+    <string name="studio_w13">لوني عريض</string>
+    <string name="studio_manual">اضغط مطولاً على الشاشة الرئيسية ثم اختر الأدوات ← OPUS.</string>
+    <string name="studio_pin">إضافة %1$s إلى الشاشة الرئيسية</string>
+    <string name="studio_download">تنزيل</string>
+    <string name="studio_empty_queue">قائمة الانتظار فارغة</string>
+    <string name="rc_new_paused">متوقف مؤقتًا</string>
+    <string name="profile_period_total">الإجمالي</string>
+</resources>

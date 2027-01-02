@@ -77,7 +77,7 @@
     <string name="audiopass_blockers_clear_title">Tidak ada yang menghalangi</string>
     <string name="audiopass_blockers_button">Matikan semua</string>
     <string name="audiopass_blocker_equalizer">Equalizer</string>
-    <string name="audiopass_blocker_fx">Audio FX</string>
+    <string name="audiopass_blocker_fx">Efek audio</string>
     <string name="audiopass_blocker_volume">Volume di bawah 100%</string>
     <string name="audiopass_blocker_normalization">Ratakan lagu (normalisasi)</string>
     <string name="audiopass_blocker_speed">Kecepatan atau nada diubah</string>

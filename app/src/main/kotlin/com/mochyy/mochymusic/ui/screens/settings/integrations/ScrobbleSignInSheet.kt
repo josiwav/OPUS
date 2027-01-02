@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations
 
+import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -47,7 +48,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
-private val ProblemColor = Color(0xFFFF8A80)
+private val ProblemColor: Color
+    @Composable get() = opusColor(Color(0xFFFF8A80), Color(0xFFAD1A19))
 
 @Composable
 fun ScrobbleSignInContent(

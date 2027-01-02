@@ -10,15 +10,15 @@
     <string name="pause">Pauzė</string>
     <string name="add_to_an_playlist">Pridėti</string>
     <string name="system_default">Sistemos numatytasis nustatymas</string>
-    <string name="onb_next">Kitas\nKitas</string>
-    <string name="onb_next_lower"></string>
+    <string name="onb_next">Kitas</string>
+    <string name="onb_next_lower">toliau</string>
     <string name="onb_done">Atlikta</string>
     <string name="onb_close">Uždaryti</string>
     <string name="onb_go_back">po velnių, grįžk atgal</string>
     <string name="onb_yes">Taip!</string>
     <string name="onb_skip">Praleisti</string>
-    <string name="onb_stop">Stop\nPasirinktas</string>
-    <string name="onb_selected"></string>
+    <string name="onb_stop">Stabdyti</string>
+    <string name="onb_selected">Pasirinkta</string>
     <string name="onb_welcome_title">Sveiki atvykę į\nOpus!</string>
     <string name="onb_welcome_subtitle">Būdas klausytis ir turėti savo\nmuzika, kitaip.</string>
     <string name="onb_adjust_photo">Koreguokite savo nuotraukos profilį</string>
@@ -71,8 +71,9 @@
     <string name="onb_link_source_songs">%1$s · %2$s</string>
     <string name="onb_link_by">pagal %1$s</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">Importuokite %d dainą</item>
-        <item quantity="other">Importuokite %d dainas</item>
+        <item quantity="one">Importuoti %d dainą</item>
+        <item quantity="few">Importuoti %d dainas</item>
+        <item quantity="other">Importuoti %d dainų</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s sąranka</string>
     <string name="onb_provider_setup_subtitle">Prisijungsite prie savo paskyros. Mes niekada nematome jūsų slaptažodžio. Atsidarys tinklalapis.</string>
@@ -125,10 +126,10 @@
     <string name="onb_blur_low_memory">%1$s · mažai atminties turintis įrenginys</string>
     <string name="onb_last_one">Paskutinis</string>
     <string name="onb_last_one_subtitle">Išjunkite viską, kas jums nepatinka</string>
-    <string name="onb_auto_crossfade_title">Auto Crossfade</string>
+    <string name="onb_auto_crossfade_title">Automatinis kryžminis perėjimas</string>
     <string name="onb_auto_crossfade_desc">Automatiškai persišviečia, analizuoja aukštį, tempą ir dar daugiau, kad pasirinktų tobulą akimirką</string>
-    <string name="onb_ai_filter_title">AI Artist filtras</string>
-    <string name="onb_ai_filter_desc">Tai išjungus gali būti pateikta DI rekomendacijų</string>
+    <string name="onb_ai_filter_title">DI sukurtų atlikėjų filtras</string>
+    <string name="onb_ai_filter_desc">Išjungus šią parinktį gali būti rekomenduojama dirbtinio intelekto sukurta muzika.</string>
     <string name="onb_continue_button">Tęsti</string>
     <string name="onb_before_title">Prieš tai…</string>
     <string name="onb_new_title">Aš naujokas OPUS</string>
@@ -152,7 +153,7 @@
     <string name="tutorial_editor_label">grotuvo redaktorius</string>
     <string name="tutorial_gesture_label">grotuvo gestai</string>
     <string name="tutorial_menu_label">grotuvo meniu</string>
-    <string name="tutorial_sheet_label">lakštai</string>
+    <string name="tutorial_sheet_label">apatiniai skydeliai</string>
     <string name="tutorial_hold_cover">Laikykite grotuvo dangtelį</string>
     <string name="tutorial_hold_done">Tai atidaro redaktorių. Pasirinkite stilių, perkelkite daiktus ir paverskite jį savo.</string>
     <string name="tutorial_swipe_cover">Braukite dangtelį kairėn arba dešinėn</string>

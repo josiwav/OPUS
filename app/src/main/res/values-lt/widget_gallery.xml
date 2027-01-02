@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Spalvotas</string>
+    <string name="studio_w02">Dainų žodžių aplankas</string>
+    <string name="studio_w03">Anglis</string>
+    <string name="studio_w04">Pilkas</string>
+    <string name="studio_w05">Perlas</string>
+    <string name="studio_w06">Klasikinis sidabras</string>
+    <string name="studio_w07">Klasikinis grafitas</string>
+    <string name="studio_w08">Garsumas</string>
+    <string name="studio_w09">Patefonas</string>
+    <string name="studio_w10">Įtraukiantis</string>
+    <string name="studio_w11a">Šviesus viršelis</string>
+    <string name="studio_w11b">Šviesi eilė</string>
+    <string name="studio_w11c">Tamsi eilė</string>
+    <string name="studio_w11d">Tamsus viršelis</string>
+    <string name="studio_w12">Plokštelės dėklas</string>
+    <string name="studio_w13">Platus spalvotas</string>
+    <string name="studio_manual">Palaikykite paspaudę pradžios ekraną ir pasirinkite Valdikliai → OPUS.</string>
+    <string name="studio_pin">Pridėti %1$s prie pradžios ekrano</string>
+    <string name="studio_download">Atsisiuntimas</string>
+    <string name="studio_empty_queue">Eilė tuščia</string>
+    <string name="rc_new_paused">Pristabdyta</string>
+    <string name="filter_all">Visi</string>
+    <string name="profile_period_total">Iš viso</string>
+</resources>

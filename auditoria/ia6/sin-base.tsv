@@ -1,0 +1,27 @@
+tipo	clave	idiomas	referencias directas	ya existía
+plurals	rc_story_plays	es,ko,pt-BR,tr,vi	0	sí
+string	module_browser_looks	ko,pt-BR,tr	0	sí
+string	module_browser_others	ko,pt-BR,tr	0	sí
+string	module_browser_paid	ko,pt-BR,tr	0	sí
+string	module_browser_players	ko,pt-BR,tr	0	sí
+string	module_browser_sources	ko,pt-BR,tr	0	sí
+string	module_browser_subtitle	ko,pt-BR,tr	0	sí
+string	module_browser_title	ko,pt-BR,tr	0	sí
+string	modules_bar	ko,pt-BR,tr,vi	0	sí
+string	rc_story_again	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_bill	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_favorite_artist	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_favourite_song	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_hear_melody	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_might_recognize	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_plays_bang	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_recognize_artist	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_tap	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_this_artist	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_title_by	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_which_one	es,ko,pt-BR,tr,vi	0	sí
+string	rc_story_x_plays	es,ko,pt-BR,tr,vi	0	sí
+string	spotify_canvas_sign_in_subtitle	es,ko,pt-BR,tr	0	sí
+string	tv_source	ko,tr,vi	0	sí
+string	yt_login_back	es,ko,pt-BR,tr,vi	0	sí
+string	yt_login_subtitle	es,ko,pt-BR,tr,vi	0	sí

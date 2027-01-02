@@ -72,14 +72,14 @@
     <string name="onb_sync_bring_history_desc">Lượt phát từ các thiết bị khác của bạn được thêm vào lịch sử của OPUS</string>
     <string name="onb_profile_title">Hãy tạo hồ sơ của bạn!</string>
     <string name="onb_never_store">OPUS sẽ không bao giờ lưu dữ liệu của bạn trực tuyến!</string>
-    <string name="onb_username_prompt">tên người dùng của bạn là gì?</string>
+    <string name="onb_username_prompt">Nhập biệt danh của bạn</string>
     <string name="onb_username_hint">tên người dùng</string>
     <string name="onb_set_photo">Đặt ảnh hồ sơ tại đây!</string>
     <string name="onb_profile_picture">Ảnh hồ sơ</string>
     <string name="onb_add_profile_picture">Thêm ảnh hồ sơ</string>
     <string name="onb_card_profile_usr">HỒ SƠ USR#%1$s</string>
     <string name="onb_card_id_of">THẺ CỦA</string>
-    <string name="onb_card_of_name">THẺ CỦA %1$s</string>
+    <string name="onb_card_of_name">Thẻ của %1$s</string>
     <string name="onb_hello">Xin chào!</string>
     <string name="onb_welcome_to_mochy">chào mừng đến với OPUS!</string>
     <string name="onb_all_good">Bạn đã sẵn sàng</string>

@@ -489,7 +489,7 @@ private fun TvTransport(player: PlayerConnection, playFocus: FocusRequester) {
 private fun TvTransportExtras(player: PlayerConnection) {
     val transport by player.uiState.transportState.collectAsState()
     val track by player.uiState.trackInfo.collectAsState()
-    val dim = Color.White.copy(alpha = 0.45f)
+    val dim = Color.White.copy(alpha = 0.62f)
     Row(verticalAlignment = Alignment.CenterVertically) {
         TvGlyphButton(onClick = { player.player.shuffleModeEnabled = !transport.shuffleModeEnabled }) {
             Icon(

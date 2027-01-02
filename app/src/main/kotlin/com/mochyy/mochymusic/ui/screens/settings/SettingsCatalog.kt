@@ -119,6 +119,32 @@ internal val LocalizedSettingsTitles = mapOf(
     "Swipe left" to R.string.customise_swipe_left,
     "Swipe down anywhere to close" to R.string.customise_swipe_down_anywhere,
     "Open with your finger" to R.string.customise_swipe_up_follows,
+    "Dark theme" to R.string.dark_theme,
+    "Transition" to R.string.lab_transition,
+    "Blend skips" to R.string.settings_blend_skips,
+    "Equalizer" to R.string.lab_equalizer,
+    "Audio Quality" to R.string.lab_audio_quality,
+    "Reverb" to R.string.fx_reverb_title,
+    "Loudness" to R.string.fx_loudness_title,
+    "Audio Normalization" to R.string.audio_normalization,
+    "Spatial audio" to R.string.fx_spatial_title,
+    "Playback speed" to R.string.fx_speed_title,
+    "Exponential volume" to R.string.fx_volume_title,
+    "Provider order" to R.string.aq_section_provider,
+    "Now Playing" to R.string.scrobble_now_playing,
+    "Send likes" to R.string.scrobble_send_likes,
+    "Music cache limit" to R.string.storage_cache_limit,
+    "Manage downloads" to R.string.storage_manage_downloads,
+    "Remove all downloads" to R.string.storage_remove_downloads,
+    "Device integration" to R.string.devices_title,
+    "Import & sync" to R.string.experimental_import_sync_title,
+    "Big disc cover styles" to R.string.experimental_big_disc_title,
+    "Music haptics" to R.string.experimental_music_haptics_title,
+    "Cipher" to R.string.experimental_cipher_title,
+    "Playback diagnostics" to R.string.experimental_playback_diagnostics_title,
+    "Repeat initial setup" to R.string.experimental_repeat_setup_title,
+    "Show where songs play from" to R.string.experimental_show_stream_source_title,
+    "Force playback" to R.string.experimental_force_playback_title,
 )
 
 internal val LocalizedSettingsPages = mapOf(
@@ -130,6 +156,8 @@ internal val LocalizedSettingsPages = mapOf(
     "Audio Lab" to R.string.settings_audio_lab_category,
     "Modules" to R.string.settings_modules_category,
     "Integrations" to R.string.integrations,
+    "Experimental" to R.string.experimental_settings_title,
+    "Import & sync" to R.string.import_sync_title,
 )
 
 internal val SettingsIndex = listOfNotNull(

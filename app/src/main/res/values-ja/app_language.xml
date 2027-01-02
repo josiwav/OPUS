@@ -29,7 +29,7 @@
     <string name="settings_youtube_plays_detail">履歴に残るだけの時間が再生されると、YouTube Musicアプリと同様にOPUSがYouTubeへ通知します。ログイン時はYouTubeの履歴にも残ります。スキップされた曲、ローカルファイル、オフライン再生は送信されません</string>
     <string name="settings_playback_category">再生</string>
     <string name="settings_customisation_category">カスタマイズ</string>
-    <string name="settings_audio_lab_category">オーディオラボ</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_modules_category">モジュール</string>
     <string name="settings_recommended_item">おすすめ</string>
     <string name="settings_nothing_matches">「%1$s」に一致する結果はありません</string>

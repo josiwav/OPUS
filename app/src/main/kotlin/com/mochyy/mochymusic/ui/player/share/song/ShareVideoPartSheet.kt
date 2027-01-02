@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.share.song
 
+import com.mochyy.mochymusic.ui.component.FieldInk
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
@@ -81,7 +82,7 @@ private fun VideoPartContent(session: SongShareSession) {
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
-            color = Color.White,
+            color = FieldInk,
         )
         Spacer(Modifier.height(16.dp))
         ShareTimeline(

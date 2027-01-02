@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Chromatique</string>
+    <string name="studio_w02">Dossier de paroles</string>
+    <string name="studio_w03">Anthracite</string>
+    <string name="studio_w04">Gris</string>
+    <string name="studio_w05">Nacre</string>
+    <string name="studio_w06">Argent classique</string>
+    <string name="studio_w07">Graphite classique</string>
+    <string name="studio_w08">Volume</string>
+    <string name="studio_w09">Platine vinyle</string>
+    <string name="studio_w10">Immersif</string>
+    <string name="studio_w11a">Pochette claire</string>
+    <string name="studio_w11b">File claire</string>
+    <string name="studio_w11c">File sombre</string>
+    <string name="studio_w11d">Pochette sombre</string>
+    <string name="studio_w12">Pochette de vinyle</string>
+    <string name="studio_w13">Chromatique large</string>
+    <string name="studio_manual">Appuyez longuement sur l’écran d’accueil et choisissez Widgets → OPUS.</string>
+    <string name="studio_pin">Ajouter %1$s à l’écran d’accueil</string>
+    <string name="studio_download">Téléchargement</string>
+    <string name="studio_empty_queue">File d’attente vide</string>
+    <string name="profile_period_total">Total</string>
+    <string name="tv_cached">En cache</string>
+</resources>

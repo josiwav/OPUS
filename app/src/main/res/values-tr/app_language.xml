@@ -34,7 +34,7 @@
     <string name="settings_youtube_plays_detail">Bir şarkı geçmişine düşecek kadar çaldığında, OPUS bunu YouTube Music uygulamasının yaptığı gibi YouTube\'a bildirir. Giriş yapmışsan YouTube geçmişinde de görünür. Atlanan şarkılar, yerel dosyalar ve çevrimdışı çalan hiçbir şey asla gönderilmez</string>
     <string name="settings_playback_category">Oynatma</string>
     <string name="settings_customisation_category">Kişiselleştirme</string>
-    <string name="settings_audio_lab_category">Ses Laboratuvarı</string>
+    <string name="settings_audio_lab_category">Audio Lab</string>
     <string name="settings_modules_category">Modüller</string>
     <string name="settings_recommended_item">Senin için önerilen</string>
     <string name="settings_nothing_matches">“%1$s” ile eşleşen yok.</string>

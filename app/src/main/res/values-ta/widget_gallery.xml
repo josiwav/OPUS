@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">வண்ணமயம்</string>
+    <string name="studio_w02">பாடல் வரிக் கோப்புறை</string>
+    <string name="studio_w03">கரி</string>
+    <string name="studio_w04">சாம்பல்</string>
+    <string name="studio_w05">முத்து</string>
+    <string name="studio_w06">கிளாசிக் வெள்ளி</string>
+    <string name="studio_w07">கிளாசிக் கிராஃபைட்</string>
+    <string name="studio_w08">ஒலியளவு</string>
+    <string name="studio_w09">இசைத்தட்டு இயக்கி</string>
+    <string name="studio_w10">ஆழ்ந்த அனுபவம்</string>
+    <string name="studio_w11a">வெளிர் அட்டை</string>
+    <string name="studio_w11b">வெளிர் வரிசை</string>
+    <string name="studio_w11c">அடர் வரிசை</string>
+    <string name="studio_w11d">அடர் அட்டை</string>
+    <string name="studio_w12">இசைத்தட்டு உறை</string>
+    <string name="studio_w13">அகலமான வண்ண வடிவம்</string>
+    <string name="studio_manual">முகப்புத் திரையை அழுத்திப் பிடித்து விட்ஜெட்டுகள் → OPUS என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="studio_pin">முகப்புத் திரையில் %1$s சேர்</string>
+    <string name="studio_download">பதிவிறக்கம்</string>
+    <string name="studio_empty_queue">வரிசை காலியாக உள்ளது</string>
+    <string name="rc_new_paused">இடைநிறுத்தப்பட்டது</string>
+    <string name="profile_period_total">மொத்தம்</string>
+</resources>

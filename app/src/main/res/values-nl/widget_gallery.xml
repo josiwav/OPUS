@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_w01">Kleurrijk</string>
+    <string name="studio_w02">Songtekstmap</string>
+    <string name="studio_w03">Antraciet</string>
+    <string name="studio_w04">Grijs</string>
+    <string name="studio_w05">Parelmoer</string>
+    <string name="studio_w06">Klassiek zilver</string>
+    <string name="studio_w07">Klassiek grafiet</string>
+    <string name="studio_w08">Volume</string>
+    <string name="studio_w09">Platenspeler</string>
+    <string name="studio_w10">Meeslepend</string>
+    <string name="studio_w11a">Lichte hoes</string>
+    <string name="studio_w11b">Lichte wachtrij</string>
+    <string name="studio_w11c">Donkere wachtrij</string>
+    <string name="studio_w11d">Donkere hoes</string>
+    <string name="studio_w12">Platenhoes</string>
+    <string name="studio_w13">Breed kleurrijk</string>
+    <string name="studio_manual">Houd het startscherm ingedrukt en kies Widgets → OPUS.</string>
+    <string name="studio_pin">%1$s aan startscherm toevoegen</string>
+    <string name="studio_download">Download</string>
+    <string name="studio_empty_queue">Wachtrij leeg</string>
+    <string name="rc_new_paused">Gepauzeerd</string>
+    <string name="profile_period_total">Totaal</string>
+</resources>

@@ -1,0 +1,21 @@
+<resources>
+    <string name="mixit_song_number">الأغنية %d</string>
+    <string name="mixit_full">الكل</string>
+    <string name="mixit_no_voice">بلا غناء</string>
+    <string name="mixit_no_bass">بلا جهير</string>
+    <string name="mixit_vocals">غناء</string>
+    <string name="mixit_cut">كتم</string>
+    <string name="mixit_free">حر</string>
+    <string name="mixit_lock">ثابت</string>
+    <string name="mixit_default_transition">إعداد الانتقال في التطبيق</string>
+    <string name="mixit_no_transition">بلا انتقال</string>
+    <string name="mixit_custom_fade">تلاشٍ مخصص</string>
+    <plurals name="mixit_beats">
+        <item quantity="zero">%d نبضة</item>
+        <item quantity="one">نبضة واحدة</item>
+        <item quantity="two">نبضتان</item>
+        <item quantity="few">%d نبضات</item>
+        <item quantity="many">%d نبضة</item>
+        <item quantity="other">%d نبضة</item>
+    </plurals>
+</resources>

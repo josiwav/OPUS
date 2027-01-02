@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
+import com.mochyy.mochymusic.ui.theme.LightControls
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.clipToBounds
@@ -19,7 +21,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.border
 import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.ui.unit.em
@@ -104,9 +105,9 @@ internal object Onb {
     val Page: Color
         @Composable get() = if (Refined) SetupSurface else opusColor(Color.Black, Color.White)
     val Card: Color
-        @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+        @Composable get() = OpusCardSurface
     val CardPressed: Color
-        @Composable get() = MaterialTheme.colorScheme.outline
+        @Composable get() = opusColor(MaterialTheme.colorScheme.outline, LightControls.button)
     val Field: Color
         @Composable get() = MaterialTheme.colorScheme.surface
     val Title: Color
@@ -120,7 +121,7 @@ internal object Onb {
     val ButtonPrimary: Color
         @Composable get() = Action
     val ButtonSecondary: Color
-        @Composable get() = Title.copy(alpha = if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) .16f else .09f)
+        @Composable get() = Title.copy(alpha = if (com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme.current) .16f else .15f)
     val Badge: Color
         @Composable get() = Card
 
@@ -342,7 +343,7 @@ internal fun OnbButton(
         (!enabled || style == OnbButtonStyle.Back || style == OnbButtonStyle.Next)
     val fill = when {
         enabled && style == OnbButtonStyle.SignIn -> Color.White
-        enabled && style == OnbButtonStyle.ProviderBack -> opusColor(Color(0xFF333336), Color(0xFFE5E5EA))
+        enabled && style == OnbButtonStyle.ProviderBack -> opusColor(Color(0xFF333336), LightControls.button)
         navigation -> navigationFill(enabled)
         !enabled -> Onb.Title.copy(alpha = 0.08f)
         style == OnbButtonStyle.Primary || style == OnbButtonStyle.Next -> Onb.ButtonPrimary

@@ -35,7 +35,7 @@
     <string name="onb_import_backup_desc">যদি আপোনাৰ কোনো সুযোগতে এটা Mochy বেকআপ আছে</string>
     <string name="onb_all_set">সকলো ছেট!</string>
     <string name="onb_bringing_over">আপোনাৰ সংগীতৰ ওপৰত আনিছে</string>
-    <string name="onb_restart_once">OPUS শেষ হ\'বলৈ এবাৰ পুনৰাৰম্ভ কৰে। এক চেকেণ্ডৰ পিছত দেখা পাম!\nআপোনাৰ পুৰণি এপৰ পৰা</string>
+    <string name="onb_restart_once">OPUS শেষ হ\'বলৈ এবাৰ পুনৰাৰম্ভ কৰে। এক চেকেণ্ডৰ পিছত দেখা পাম!</string>
     <string name="onb_restore_counts">%1$s, %2$s আৰু %3$s।</string>
     <string name="onb_reading_export">আপনার রপ্তানি পড়া...</string>
     <string name="onb_restarting">পুনৰাৰম্ভ কৰা হৈছে...</string>
@@ -148,7 +148,7 @@
     <string name="tutorial_subtitle">OPUS ব্যৱহাৰ কৰাৰ মূল কথাসমূহ</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
     <string name="tutorial_editor_label">প্লেয়াৰ সম্পাদক</string>
-    <string name="tutorial_gesture_label">খেলুৱৈৰ ইংগিত</string>
+    <string name="tutorial_gesture_label">প্লেয়াৰৰ ইংগিত</string>
     <string name="tutorial_menu_label">প্লেয়াৰ মেনু</string>
     <string name="tutorial_sheet_label">শ্বীট</string>
     <string name="tutorial_hold_cover">প্লেয়াৰ কভাৰ ধৰি ৰাখক</string>

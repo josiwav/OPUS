@@ -108,7 +108,7 @@ private val ProfileNameStyleCache = com.mochyy.mochymusic.ui.theme.headingTextSt
 internal val ProfileNameStyle: TextStyle get() = ProfileNameStyleCache.current()
 
 private val EmptyStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 13.sp, color = Color.White.copy(alpha = 0.45f)),
+    TextStyle(fontWeight = FontWeight.Medium, fontSize = 13.sp, color = Color.White.copy(alpha = 0.62f)),
 )
 private val EmptyStyle: TextStyle get() = EmptyStyleCache.current()
 

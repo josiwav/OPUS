@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.component.SheetControlFill
+import com.mochyy.mochymusic.ui.component.FieldHint
+import com.mochyy.mochymusic.ui.component.FieldInk
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -32,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,7 +59,6 @@ import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 import kotlinx.coroutines.launch
 
 // the button on a row that's done
-private val BrowserDone = Color(0xFF3A3A3A)
 
 /** an added module with a newer copy waiting: at its own link it updates right here, a newer post in the store goes through the add sheet again */
 internal class PendingUpdate(
@@ -201,17 +203,17 @@ private fun UpdateSheetRow(update: PendingUpdate, done: Boolean, busy: Boolean, 
                 .height(30.dp)
                 .widthIn(min = 72.dp)
                 .clip(RoundedCornerShape(15.dp))
-                .background(if (done) BrowserDone else Color.White)
+                .background(if (done) SheetControlFill else FieldInk)
                 .clickable(enabled = !busy && !done, onClick = onUpdate)
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) {
             if (busy) {
-                CircularProgressIndicator(color = Color.Black, strokeWidth = 1.5.dp, modifier = Modifier.size(13.dp))
+                CircularProgressIndicator(color = artworkForeground(FieldInk), strokeWidth = 1.5.dp, modifier = Modifier.size(13.dp))
             } else {
                 Text(
                     stringResource(if (done) R.string.module_updates_row_done else R.string.module_update),
-                    color = if (done) BrowserSoft else Color.Black, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1,
+                    color = if (done) FieldHint else artworkForeground(FieldInk), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1,
                 )
             }
         }

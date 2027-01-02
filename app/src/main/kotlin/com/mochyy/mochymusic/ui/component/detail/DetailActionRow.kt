@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -91,7 +92,7 @@ fun DetailActionRow(
                 Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> Surface(
                     onClick = secondaryAction.onClick,
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = OpusCardSurface,
                     modifier = Modifier.size(48.dp),
                 ) {
                     androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(14.dp)) {
@@ -120,7 +121,7 @@ fun DetailCircleButton(
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = OpusCardSurface,
         modifier = Modifier.size(48.dp),
     ) {
         androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(12.dp)) {

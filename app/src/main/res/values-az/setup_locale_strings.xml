@@ -35,7 +35,7 @@
     <string name="onb_import_backup_desc">, əgər təsadüfən Mochy ehtiyat nüsxəniz varsa</string>
     <string name="onb_all_set">Hər şey hazırdır!</string>
     <string name="onb_bringing_over">Musiqinizi gətirin</string>
-    <string name="onb_restart_once">OPUS bitirmək üçün bir dəfə yenidən başlayır. Bir saniyədən sonra görüşənədək!\nKöhnə tətbiqinizdən</string>
+    <string name="onb_restart_once">OPUS bitirmək üçün bir dəfə yenidən başlayır. Bir saniyədən sonra görüşənədək!</string>
     <string name="onb_restore_counts">%1$s, %2$s və %3$s.</string>
     <string name="onb_reading_export">İxracınız oxunur...</string>
     <string name="onb_restarting">Yenidən işə salınır...</string>
@@ -70,8 +70,8 @@
     <string name="onb_link_reading_body">Pleylist oxunur...</string>
     <string name="onb_link_unknown">Bu keçid hələ oxuya biləcəyimiz xidmətdən deyil.</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">%d mahnısını idxal edin</item>
-        <item quantity="other">%d mahnılarını idxal edin</item>
+        <item quantity="one">%d mahnı idxal et</item>
+        <item quantity="other">%d mahnı idxal et</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s quraşdırma</string>
     <string name="onb_provider_setup_subtitle">Siz hesabınıza daxil olacaqsınız. Parolunuzu heç vaxt görmürük. Veb səhifə açılacaq.</string>
@@ -141,15 +141,15 @@
     <string name="onb_import_local_desc">OPUS ixracı və ya ehtiyat nüsxəsi (.zip) və ya pleylist .csv</string>
     <string name="onb_cloud_in_browser">Brauzerinizdə %1$s-ə daxil olmağı tamamlayın, sonra bura qayıdın.</string>
     <string name="onb_cloud_unavailable">Bu quruluş %1$s-ə daxil ola bilməz.</string>
-    <string name="onb_not_a_backup">Bu fayl Mochy ehtiyat nüsxəsi və ya pleylist .csv deyil.\nDigər platformalardan</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_not_a_backup">Bu fayl Mochy ehtiyat nüsxəsi və ya pleylist .csv deyil.</string>
+    <string name="onb_import_music_subtitle">digər platformalardan</string>
     <string name="onb_import_csv_title">.csv-dən idxal edin</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify və ya OPUS-dən çalğı siyahısı faylı</string>
     <string name="tutorial_title">Dərslik</string>
     <string name="tutorial_subtitle">OPUS istifadəsinin əsasları</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
     <string name="tutorial_editor_label">oyunçu redaktoru</string>
-    <string name="tutorial_gesture_label">oyunçu jestləri</string>
+    <string name="tutorial_gesture_label">pleyer jestləri</string>
     <string name="tutorial_menu_label">pleyer menyusu</string>
     <string name="tutorial_sheet_label">vərəqləri</string>
     <string name="tutorial_hold_cover">Pleyerin qapağını tutun</string>

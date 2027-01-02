@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import androidx.compose.ui.graphics.compositeOver
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusForeground
@@ -466,12 +468,13 @@ private fun PageActionButtonBlock(block: PageBlock.ActionButton, page: PageConte
     val resolvedColors = block.colors.map { it.onChrome(accent, page.entry.values) }
     val bgColors = when {
         resolvedColors.isNotEmpty() -> resolvedColors
-        block.filled -> listOf(Color.White)
+        block.filled -> listOf(LabColors.Primary)
         else -> listOf(LabColors.Card)
     }
     val textColor = when {
         block.glass != null -> Color.White
-        resolvedColors.isEmpty() && block.filled -> Color.Black
+        resolvedColors.isEmpty() -> if (block.filled) LabColors.Card else LabColors.Primary
+        resolvedColors.size == 1 -> artworkForeground(resolvedColors.first().compositeOver(LabColors.Card))
         else -> Color.White
     }
     val fallbackIcon = when (val t = block.target) {
@@ -777,7 +780,7 @@ private fun PageBlockView(block: PageBlock, page: PageContext) {
     val navController = page.navController
     when (block) {
         is PageBlock.Heading -> Text(
-            page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Color.White,
+            page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = LabColors.Primary,
             modifier = Modifier.padding(top = 8.dp, start = 4.dp),
         )
         is PageBlock.Paragraph -> Text(
@@ -795,16 +798,16 @@ private fun PageBlockView(block: PageBlock, page: PageContext) {
                 .fillMaxWidth()
                 .height(48.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .background(Color.White)
+                .background(LabColors.Primary)
                 .clickable {
                     val url = page.subject.fill(block.link, page.entry.values, playing)
                     if (ModuleActionGuard.isSafeFinalUrl(url)) context.openDevUrl(url)
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Text(page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.Black)
+            Text(page.subject.fill(block.text, page.entry.values, playing), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = LabColors.Card)
         }
-        PageBlock.Divider -> Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.12f)))
+        PageBlock.Divider -> Box(Modifier.fillMaxWidth().height(1.dp).background(LabColors.Primary.copy(alpha = 0.12f)))
         is PageBlock.Space -> Spacer(Modifier.height(block.size))
         is PageBlock.Song -> PageRow(R.drawable.podium_play, block.title, block.artist) {
             connection?.playQueue(YouTubeQueue(WatchEndpoint(videoId = block.id)))
@@ -841,11 +844,11 @@ private fun PageRow(@DrawableRes icon: Int, title: String, subtitle: String?, on
             modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(LabColors.Row),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(icon), null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(painterResource(icon), null, tint = LabColors.Primary, modifier = Modifier.size(20.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = LabColors.Primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let {
                 Text(it, fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

@@ -10,8 +10,8 @@
     <string name="app_language_update_failed">অ্যাপের ভাষা পরিবর্তন করা যায়নি। আবার চেষ্টা করুন.</string>
     <string name="pause">বিরতি</string>
     <string name="add_to_an_playlist">যোগ করুন</string>
-    <string name="onb_next">পরবর্তী\nপরবর্তী</string>
-    <string name="onb_next_lower"></string>
+    <string name="onb_next">পরবর্তী</string>
+    <string name="onb_next_lower">পরবর্তী</string>
     <string name="onb_done">হয়ে গেছে</string>
     <string name="onb_close">বন্ধ</string>
     <string name="onb_go_back">জাহান্নাম না, ফিরে যান</string>
@@ -34,7 +34,7 @@
     <string name="onb_import_backup_desc">যদি আপনার কোন সুযোগে মোচি ব্যাকআপ থাকে</string>
     <string name="onb_all_set">সব সেট!</string>
     <string name="onb_bringing_over">আপনার সঙ্গীত নিয়ে আসছে</string>
-    <string name="onb_restart_once">OPUS শেষ করার জন্য একবার পুনরায় চালু হয়। এক সেকেন্ডে দেখা হবে!\nআপনার পুরানো অ্যাপ থেকে</string>
+    <string name="onb_restart_once">OPUS শেষ করার জন্য একবার পুনরায় চালু হয়। এক সেকেন্ডে দেখা হবে!</string>
     <string name="onb_restore_counts">%1$s, %2$s এবং %3$s।</string>
     <string name="onb_reading_export">আপনার রপ্তানি পড়া হচ্ছে...</string>
     <string name="onb_restarting">পুনঃসূচনা হচ্ছে...</string>
@@ -69,8 +69,8 @@
     <string name="onb_link_reading_body">প্লেলিস্ট পড়া হচ্ছে...</string>
     <string name="onb_link_unknown">এই লিঙ্কটি আমরা এখনও পড়তে পারি এমন কোনও পরিষেবা থেকে নয়৷</string>
     <plurals name="onb_link_import_songs">
-        <item quantity="one">আমদানি %d গান</item>
-        <item quantity="other">%d গান আমদানি করুন</item>
+        <item quantity="one">%dটি গান আমদানি করুন</item>
+        <item quantity="other">%dটি গান আমদানি করুন</item>
     </plurals>
     <string name="onb_provider_setup_title">%1$s সেটআপ</string>
     <string name="onb_provider_setup_subtitle">আপনি আপনার অ্যাকাউন্টে লগ ইন করবেন। আমরা কখনই আপনার পাসওয়ার্ড দেখি না। একটি ওয়েব পেজ খুলবে।</string>
@@ -93,12 +93,12 @@
     <string name="onb_just_import">শুধু আমদানি করুন</string>
     <string name="onb_sync_launch_title">সিঙ্ক লাইব্রেরি চালু হয়েছে</string>
     <string name="onb_sync_launch_desc">লাইক, লাইব্রেরি এবং আপনার বাছাই করা প্লেলিস্টগুলি, প্রতিবার OPUS খোলে</string>
-    <string name="onb_sync_new_playlists_title">নতুন প্লেলিস্ট YouTube এ যায়৷\nআপনি এখানে তৈরি করা</string>
-    <string name="onb_sync_new_playlists_desc">প্লেলিস্টগুলি YouTube-তেও তৈরি করা হয়েছে</string>
+    <string name="onb_sync_new_playlists_title">নতুন প্লেলিস্ট YouTube এ যায়৷</string>
+    <string name="onb_sync_new_playlists_desc">এখানে তৈরি প্লেলিস্টগুলো YouTube-এও তৈরি হবে</string>
     <string name="onb_sync_push_plays_title">পুশ YouTube ইতিহাসে চলে</string>
     <string name="onb_sync_push_plays_desc">আপনি এখানে যা খেলেন তা আপনার YouTube ইতিহাসে দেখা যায়</string>
-    <string name="onb_sync_bring_history_title">এখানে YouTube ইতিহাস নিয়ে আসুন\nআপনার অন্যান্য ডিভাইস থেকে</string>
-    <string name="onb_sync_bring_history_desc">প্লেগুলি OPUS এর ইতিহাসে যোগ দেয়</string>
+    <string name="onb_sync_bring_history_title">এখানে YouTube ইতিহাস নিয়ে আসুন</string>
+    <string name="onb_sync_bring_history_desc">আপনার অন্য ডিভাইসে শোনা গানগুলো OPUS-এর ইতিহাসে যোগ হবে</string>
     <string name="onb_profile_title">আসুন আপনার প্রোফাইল তৈরি করি!</string>
     <string name="onb_never_store">OPUS কখনই অনলাইনে আপনার ডেটা সংরক্ষণ করবে না!</string>
     <string name="onb_username_prompt">আপনার ব্যবহারকারীর নাম কি?</string>
@@ -127,8 +127,8 @@
     <string name="onb_auto_crossfade_desc">স্বয়ংক্রিয়ভাবে ক্রসফেড করে, পিচ, টেম্পো এবং আরও অনেক কিছু বিশ্লেষণ করে নিখুঁত মুহূর্ত বেছে নেয়</string>
     <string name="onb_ai_filter_title">AI শিল্পী ফিল্টার</string>
     <string name="onb_ai_filter_desc">এটি বন্ধ করা আপনাকে AI স্লপ সুপারিশ দিতে পারে</string>
-    <string name="onb_continue_button">চালিয়ে যান\nতার আগে</string>
-    <string name="onb_before_title">…</string>
+    <string name="onb_continue_button">চালিয়ে যান</string>
+    <string name="onb_before_title">তার আগে…</string>
     <string name="onb_new_title">আমি OPUS এ নতুন</string>
     <string name="onb_new_desc">সেট আপ করার মাধ্যমে আমরা আপনাকে গাইড করব এবং জানার মতো বৈশিষ্ট্যগুলি দেখাব৷</string>
     <string name="onb_old_title">আমি আগে OPUS ব্যবহার করেছি</string>
@@ -140,8 +140,8 @@
     <string name="onb_import_local_desc">A OPUS রপ্তানি বা ব্যাকআপ (.zip), অথবা একটি প্লেলিস্ট .csv</string>
     <string name="onb_cloud_in_browser">আপনার ব্রাউজারে %1$s এ সাইন ইন করা শেষ করুন, তারপর এখানে ফিরে আসুন।</string>
     <string name="onb_cloud_unavailable">এই বিল্ডটি %1$s এ সাইন ইন করতে পারে না৷</string>
-    <string name="onb_not_a_backup">ফাইলটি একটি মোচি ব্যাকআপ বা একটি প্লেলিস্ট .csv নয়৷\nঅন্যান্য প্ল্যাটফর্ম থেকে</string>
-    <string name="onb_import_music_subtitle"></string>
+    <string name="onb_not_a_backup">ফাইলটি একটি মোচি ব্যাকআপ বা একটি প্লেলিস্ট .csv নয়৷</string>
+    <string name="onb_import_music_subtitle">অন্যান্য প্ল্যাটফর্ম থেকে</string>
     <string name="onb_import_csv_title">.csv থেকে আমদানি করুন</string>
     <string name="onb_import_csv_desc">TuneMyMusic, Exportify বা OPUS থেকে একটি প্লেলিস্ট ফাইল</string>
     <string name="tutorial_title">টিউটোরিয়াল</string>
