@@ -2,6 +2,8 @@ package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -11,7 +13,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -22,8 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
@@ -156,7 +155,7 @@ internal fun ArtistPicker(
     val grid = rememberLazyGridState()
     LaunchedEffect(query) { grid.scrollToItem(0) }
     OnboardingPage(
-        badge = null, title = if (es) "Elige tres artistas" else "Pick three artists",
+        badge = null, title = if (es) "Elige tus artistas" else "Choose your artists",
         sky = true, scrollable = false,
         footer = {
             if (error) Text(if (es) "No se pudo guardar. Inténtalo de nuevo." else "Couldn't save. Try again.", color = OnbError)
@@ -167,8 +166,9 @@ internal fun ArtistPicker(
             }
         },
     ) {
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(if (es) "Puedes elegir hasta 10" else "Choose up to 10", color = Onb.Subtitle, fontSize = 15.sp)
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(if (es) "Elige al menos tres artistas" else "Choose at least three artists",
+                Modifier.weight(1f), color = Onb.Subtitle, fontSize = 15.sp)
             Text("${selected.size}/$MaxInitialArtists", color = Onb.Title, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
         OnbTextField(query, search, stringResource(R.string.lib_artists_search), onDone = { focus.clearFocus() },
@@ -179,7 +179,6 @@ internal fun ArtistPicker(
             }})
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Onb.Action)
         val columns = if (LocalConfiguration.current.screenWidthDp < 330 || LocalConfiguration.current.fontScale > 1.4f) 2 else 3
-        val card = if (LocalOpusDarkTheme.current) Onb.Card else Color(0xFFE5E6EA)
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns), state = grid, modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -188,17 +187,22 @@ internal fun ArtistPicker(
             items(choices, key = { it.id }) { artist ->
                 val checked = selected.any { it.id == artist.id }
                 val enabled = !saving && (checked || selected.size < MaxInitialArtists)
-                val shape = RoundedCornerShape(15.dp)
+                val interactions = remember { MutableInteractionSource() }
                 Column(
-                    Modifier.fillMaxWidth().clip(shape)
-                        .background(if (checked) Onb.Action.copy(alpha = .18f) else card)
-                        .border(if (checked) 2.dp else .5.dp, if (checked) Onb.Action else Onb.Title.copy(alpha = .08f), shape)
-                        .toggleable(checked, enabled, Role.Checkbox) { select(artist) }
-                        .padding(5.dp),
+                    Modifier.fillMaxWidth().toggleable(
+                        value = checked, enabled = enabled, role = Role.Checkbox,
+                        interactionSource = interactions, indication = null,
+                        onValueChange = { select(artist) },
+                    ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    ArtistPhoto(artist, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(11.dp)))
-                    Text(artist.name, Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 8.dp),
+                    ArtistPhoto(
+                        artist,
+                        Modifier.fillMaxWidth().aspectRatio(1f)
+                            .then(if (checked) Modifier.border(3.dp, Onb.Action, CircleShape) else Modifier)
+                            .padding(5.dp).clip(CircleShape).indication(interactions, ripple()),
+                    )
+                    Text(artist.name, Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
                         color = if (enabled) Onb.Title else Onb.Subtitle, textAlign = TextAlign.Center,
                         fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 17.sp,
                         minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
