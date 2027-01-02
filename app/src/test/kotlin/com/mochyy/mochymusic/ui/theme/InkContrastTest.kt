@@ -5,6 +5,9 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.mochyy.mochymusic.ui.component.controlColors
+import com.mochyy.mochymusic.ui.component.detail.CollectionSearchDarkFill
+import com.mochyy.mochymusic.ui.component.detail.CollectionSearchDarkHint
+import com.mochyy.mochymusic.ui.component.detail.CollectionSearchDarkOutline
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -80,6 +83,15 @@ class InkContrastTest {
                 assertTrue(ratio(scheme.onSurface, surface) >= 4.5f)
                 assertTrue(ratio(track, surface) >= 3f)
             }
+        }
+    }
+
+    @Test fun darkCollectionSearchRemainsLegibleOverArtwork() {
+        for (level in 0..255) {
+            val fill = CollectionSearchDarkFill.compositeOver(Color(level, level, level))
+            assertTrue(ratio(CollectionSearchDarkHint, fill) >= 4.5f)
+            assertTrue(ratio(CollectionSearchDarkOutline, fill) >= 3f)
+            assertTrue(ratio(Color.White, fill) >= 4.5f)
         }
     }
 

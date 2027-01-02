@@ -2,7 +2,7 @@
 
 package com.mochyy.mochymusic.ui.component.detail
 
-import com.mochyy.mochymusic.ui.component.internalFieldEdge
+import com.mochyy.mochymusic.ui.component.FieldOutline
 import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.headerTop
 import androidx.activity.compose.BackHandler
@@ -56,7 +56,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
 
 private val BarHeight = 44.dp
-private val BarFill = Color(0xFF3A3D42).copy(alpha = 0.78f)
+// The translucent field can sit directly over a white cover, even in the dark theme.
+internal val CollectionSearchDarkFill = Color(0xFF3A3D42).copy(alpha = 0.78f)
+internal val CollectionSearchDarkHint = Color.White.copy(alpha = 0.88f)
+internal val CollectionSearchDarkOutline = Color.White.copy(alpha = 0.64f)
 
 private val FieldTextCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
     TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.2).sp),
@@ -100,10 +103,11 @@ fun PlaylistSearchBar(
 ) {
     val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
-    val fill = opusColor(BarFill, LightControls.card)
+    val fill = opusColor(CollectionSearchDarkFill, LightControls.card)
     // This field has its own surface, independent of the artwork behind the collection.
     val foreground = com.mochyy.mochymusic.ui.theme.artworkForeground(fill.copy(alpha = 1f))
-    val placeholderColor = foreground.copy(alpha = 0.78f)
+    val placeholderColor = opusColor(CollectionSearchDarkHint, foreground.copy(alpha = 0.78f))
+    val outline = opusColor(CollectionSearchDarkOutline, FieldOutline)
     val focusColor = foreground.copy(alpha = 0.78f)
     val fieldShape = com.mochyy.mochymusic.ui.screens.search.SearchCardShape
     // the keyboard comes up with the bar, so typing can start straight away
@@ -122,7 +126,7 @@ fun PlaylistSearchBar(
                 .height(BarHeight)
                 .clip(fieldShape)
                 .background(fill)
-                .then(if (focused) Modifier.border(1.dp, focusColor, fieldShape) else Modifier.internalFieldEdge(fieldShape))
+                .border(1.dp, if (focused) focusColor else outline, fieldShape)
                 .padding(horizontal = 18.dp),
         ) {
             if (query.text.isEmpty()) {
@@ -155,7 +159,7 @@ fun PlaylistSearchBar(
                 .size(BarHeight)
                 .clip(CircleShape)
                 .background(fill)
-                .internalFieldEdge(CircleShape)
+                .border(1.dp, outline, CircleShape)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = RemoteFocus,
