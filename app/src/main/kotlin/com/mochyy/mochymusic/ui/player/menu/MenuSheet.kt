@@ -2,7 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
-import com.mochyy.mochymusic.ui.theme.OpusPanel
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.opusColor
 import androidx.activity.compose.BackHandler
@@ -78,7 +78,7 @@ import com.mochyy.mochymusic.modules.skin.ActiveSkin
 val MenuSurface: Color
         @Composable get() = opusColor(Color(0xFF0B0B0C), Color(0xFFFBFCFE))
 val MenuRowSurface: Color
-        @Composable get() = opusColor(Color(0xFF161619), OpusPanel)
+        @Composable get() = opusColor(Color(0xFF161619), LightControls.card)
 
 /** resolved sheet surface/row/dim/corner colours from an active look module, clamped so sheets always stay readable */
 @Composable

@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -61,7 +62,7 @@ import java.io.File
 
 /** the darker card a module's row and the empty slots sit on, the mock's #131313 */
 internal val ModuleRowColor: Color
-    @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+    @Composable get() = OpusCardSurface
 
 /** green on, grey off, amber when it needs something (signing in, a server that didn't answer) */
 internal val StatusOn = Color(0xFF30D158)

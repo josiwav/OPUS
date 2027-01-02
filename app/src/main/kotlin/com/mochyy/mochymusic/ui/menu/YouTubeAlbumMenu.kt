@@ -2,8 +2,8 @@
 
 package com.mochyy.mochymusic.ui.menu
 
-import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.component.OptionInk
+import com.mochyy.mochymusic.ui.theme.OpusAccentForeground
 import com.mochyy.mochymusic.ui.component.displayReleaseKind
 import com.mochyy.mochymusic.ui.component.viewReleaseLabel
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
@@ -255,7 +255,7 @@ fun YouTubeAlbumMenu(
         trailing = {
             SheetHeaderButton(
                 icon = if (album?.album?.bookmarkedAt != null) R.drawable.podium_favorite_filled else R.drawable.podium_favorite,
-                tint = if (album?.album?.bookmarkedAt != null) ReadableAccent else OptionInk,
+                tint = if (album?.album?.bookmarkedAt != null) OpusAccentForeground else OptionInk,
                 onClick = {
                     database.query {
                         album?.album?.toggleLike()?.let(::update)

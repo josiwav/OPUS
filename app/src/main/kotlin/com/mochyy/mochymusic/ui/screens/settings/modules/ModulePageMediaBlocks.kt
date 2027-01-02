@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
-import com.mochyy.mochymusic.ui.component.ReadableAccent
 import android.net.Uri
 import android.os.Build
 import androidx.compose.animation.animateContentSize
@@ -312,7 +311,7 @@ internal fun PageBioBlock(block: PageBlock.Bio, page: PageContext) {
             Text(
                 stringResource(if (expanded) R.string.module_page_bio_less else R.string.module_page_bio_more),
                 fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
-                color = ReadableAccent,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
     }
@@ -499,7 +498,7 @@ private fun SongListRow(
     onClick: () -> Unit,
     onMenu: (() -> Unit)?,
 ) {
-    val accent = ReadableAccent
+    val accent = MaterialTheme.colorScheme.primary
     SettingsBlockSurface(
         corner = if (compact) 14.dp else 16.dp,
         glass = glass,
@@ -564,7 +563,7 @@ private fun SongTile(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
-    val accent = ReadableAccent
+    val accent = MaterialTheme.colorScheme.primary
     Column(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier
@@ -1065,7 +1064,7 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
                             Icon(
                                 painterResource(if (liked) R.drawable.podium_favorite_filled else R.drawable.podium_favorite),
                                 null,
-                                tint = if (liked) ReadableAccent else LabColors.Primary.copy(alpha = 0.8f),
+                                tint = if (liked) MaterialTheme.colorScheme.primary else LabColors.Primary.copy(alpha = 0.8f),
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -1090,7 +1089,7 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
                 Text(
                     activeLine,
                     fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp,
-                    color = ReadableAccent, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
         }

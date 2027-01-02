@@ -383,7 +383,7 @@ internal fun RowScope.NavTab(
                     color = when {
                         LocalLiquidMode.current != MiniLens.Frost && !isSelected -> glassContentColor().copy(alpha = 0.78f)
                         !isSelected -> MaterialTheme.colorScheme.onSurfaceVariant
-                        else -> ReadableAccent
+                        else -> OpusAccent
                     },
                     autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
                         minFontSize = 10.sp,
@@ -430,7 +430,7 @@ private fun TabIcons(
         Icon(
             painter = litIcon,
             contentDescription = null,
-            tint = ReadableAccent,
+            tint = OpusAccent,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {

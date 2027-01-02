@@ -107,7 +107,6 @@ internal val LightOpusScheme = opusScheme(false)
 internal fun opusColor(dark: Color, light: Color): Color =
     if (LocalOpusDarkTheme.current) dark else light
 
-internal val LocalArtworkBackdrop = compositionLocalOf<androidx.compose.runtime.State<Color>?> { null }
 internal val LocalArtworkForeground = compositionLocalOf<Color?> { null }
 internal val LocalDarkArtworkEntries = staticCompositionLocalOf<SnapshotStateMap<String, Unit>?> { null }
 
@@ -126,19 +125,8 @@ private val LocalOpusSecondaryInk = compositionLocalOf { DarkOpusScheme.onSurfac
 
 /** Readable foreground chosen from the actual artwork, not the app's theme. */
 internal fun transitioningArtworkForeground(backdrop: Color, lightInk: Color = OpusInk): Color {
-    val level = backdrop.luminance()
-    // At the polarity switch (L = .179) the 4.5:1 ranges end at #fdfdfd and #020202.
-    // Ease inside those ranges. Clamping each frame separately reverses the fade near the switch.
-    fun ease(value: Float): Float {
-        val t = value.coerceIn(0f, 1f)
-        return t * t * (3f - 2f * t)
-    }
-    return when {
-        level <= 0.145f -> Color.White
-        level <= 0.179f -> lerp(Color.White, Color(0xFFFDFDFD), ease((level - 0.145f) / 0.034f))
-        level < 0.213f -> lerp(Color(0xFF020202), lightInk, ease((level - 0.179f) / 0.034f))
-        else -> lightInk
-    }
+    val mix = ((backdrop.luminance() - 0.145f) / 0.068f).coerceIn(0f, 1f)
+    return lerp(Color.White, lightInk, mix * mix * (3f - 2f * mix))
 }
 
 internal fun artworkForeground(color: Color): Color =
@@ -151,13 +139,6 @@ internal fun readableInk(ink: Color, background: Color, ratio: Float = 4.56f): C
     return if (adjusted == visible) ink else adjusted
 }
 
-@Composable
-internal fun rememberPlaybackInk(): Color {
-    val accent = rememberOpusAccent()
-    val backdrop = LocalArtworkBackdrop.current?.value ?: OpusPanel
-    return remember(accent, backdrop) { readableInk(accent, backdrop) }
-}
-
 internal val OpusForeground: Color
     @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current ?: MaterialTheme.colorScheme.onSurface
 
@@ -165,16 +146,28 @@ internal val OpusBackground: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.background
 
 internal val OpusSecondaryForeground: Color
-    @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current?.let { ink ->
-        val muted = ink.copy(alpha = 0.78f)
-        LocalArtworkBackdrop.current?.value?.let { readableInk(muted, it) } ?: muted
-    } ?: LocalOpusSecondaryInk.current
+    @Composable @ReadOnlyComposable get() = LocalArtworkForeground.current?.copy(alpha = 0.78f) ?: LocalOpusSecondaryInk.current
 
 internal val OpusPage: Color
     @Composable @ReadOnlyComposable get() = OpusBackground
 
 internal val OpusPanel: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.surfaceVariant
+
+// Neutral components only. Artwork, glass, scroll and accent colors use the original scheme.
+internal object LightControls {
+    val card = Color(0xFFE2E5EC)
+    val inset = Color.White
+    val button = Color(0xFFD1D6E0)
+    val rule = Color(0xFFB5BBC7)
+    val outline = Color(0xFF707786)
+}
+
+internal val OpusCardSurface: Color
+    @Composable @ReadOnlyComposable get() = opusColor(OpusPanel, LightControls.card)
+
+internal val OpusCardRule: Color
+    @Composable @ReadOnlyComposable get() = opusColor(OpusDivider, LightControls.rule)
 
 internal val OpusDivider: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.outline
@@ -224,7 +217,6 @@ internal fun ProvideOpusColors(scheme: ColorScheme, darkTheme: Boolean, content:
         CompositionLocalProvider(
             LocalOpusDarkTheme provides darkTheme,
             LocalArtworkForeground provides null,
-            LocalArtworkBackdrop provides null,
             LocalContentColor provides scheme.onSurface,
             LocalOpusSecondaryInk provides scheme.onSurfaceVariant,
             content = content,
@@ -266,7 +258,6 @@ fun MochyTheme(
         CompositionLocalProvider(
             LocalOpusDarkTheme provides darkTheme,
             LocalArtworkForeground provides null,
-            LocalArtworkBackdrop provides null,
             LocalContentColor provides colorScheme.onSurface,
             LocalArtworkLoader provides loader,
             LocalOpusSecondaryInk provides variantInk,

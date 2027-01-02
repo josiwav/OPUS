@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
-import com.mochyy.mochymusic.ui.component.ReadableAccent
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.MaterialTheme
@@ -344,7 +343,7 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
                         fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, color = OpusForeground)
                     Text("Beta", Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = .14f),
                         RoundedCornerShape(7.dp)).padding(horizontal = 8.dp, vertical = 3.dp),
-                        color = ReadableAccent, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     Spacer(Modifier.width(10.dp))
                     Icon(androidx.compose.ui.res.painterResource(R.drawable.podium_chevron_right), null,
                         Modifier.size(18.dp), tint = OpusForeground)

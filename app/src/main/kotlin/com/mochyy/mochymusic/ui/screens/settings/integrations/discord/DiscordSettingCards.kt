@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.integrations.discord
 
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
@@ -44,7 +45,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -100,7 +100,7 @@ internal object DiscordColors {
     val Field: Color
         @Composable get() = SettingsAppearance.field
     val FieldSelected: Color
-        @Composable get() = opusColor(Color(0xFF2B2B2B), MaterialTheme.colorScheme.primaryContainer)
+        @Composable get() = opusColor(Color(0xFF2B2B2B), LightControls.button)
     // The embedded Discord profile has its own layers inside the OPUS settings page.
     val Profile: Color
         @Composable get() = opusColor(Color(0xFF0D0D0D), OpusPanel)

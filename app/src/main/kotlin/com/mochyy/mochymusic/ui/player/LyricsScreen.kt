@@ -285,7 +285,7 @@ fun LyricsScreen(
     val unsynced = parsedLyrics.second
     val picker = remember(mediaMetadata?.id, lines) { VersePicker() }
     val picking = picker.active
-    val selectionInk = if (picking) com.mochyy.mochymusic.ui.theme.rememberPlaybackInk() else Color.Unspecified
+    val selectionInk = if (picking) com.mochyy.mochymusic.ui.theme.rememberOpusAccent() else Color.Unspecified
     val canShare = lines.isNotEmpty() && mediaMetadata != null && lyricsEntity?.id == mediaMetadata?.id
     androidx.activity.compose.BackHandler(enabled = picking && picker.request == null) { picker.cancel() }
 

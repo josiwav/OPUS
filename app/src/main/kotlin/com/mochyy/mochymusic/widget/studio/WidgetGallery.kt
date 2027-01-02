@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
-import com.mochyy.mochymusic.ui.component.ReadableAccent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -94,7 +93,7 @@ internal fun WidgetGallery(close: () -> Unit) {
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(shape).background(OpusPanel)
-                        .then(if(active) Modifier.border(2.dp,ReadableAccent,shape) else Modifier)
+                        .then(if(active) Modifier.border(2.dp,OpusAccent,shape) else Modifier)
                         .selectable(active, role=Role.RadioButton) { selected=design }.padding(12.dp),
                         horizontalAlignment=Alignment.CenterHorizontally) {
                         Box(Modifier.fillMaxWidth().aspectRatio(if (design.wide) 2f else 1f),contentAlignment=Alignment.Center) {

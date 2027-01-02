@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.component
 
-import com.mochyy.mochymusic.ui.theme.readableInk
 import androidx.compose.material3.MaterialTheme
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -68,7 +67,8 @@ fun AppSwitch(
     val borderColor by animateColorAsState(
         targetValue = when {
             redesigned && !enabled -> idleOutline
-            checked -> readableInk(checkedTrack, MaterialTheme.colorScheme.surfaceVariant, 3.05f).copy(alpha = alpha)
+            checked && settingsLayout -> com.mochyy.mochymusic.ui.theme.readableArtworkColor(checkedTrack, MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.surfaceVariant, 3.05f)
+            checked -> Color.Transparent
             else -> idleOutline.copy(alpha = alpha * idleOutline.alpha)
         },
         animationSpec = animSpec,

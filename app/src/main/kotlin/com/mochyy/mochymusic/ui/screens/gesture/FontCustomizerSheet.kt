@@ -2,11 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
-import com.mochyy.mochymusic.ui.theme.OpusAccent
-import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
 import androidx.compose.ui.graphics.Brush
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
+import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.OpusPanel
@@ -757,7 +756,7 @@ private fun FontOptionPickerRow(
             .fillMaxWidth()
             .clip(CardShape)
             .background(if (selected) OpusAccent.copy(alpha = .14f) else LabColors.Card)
-            .border(1.dp, if (selected) ReadableAccent else OpusDivider, CardShape)
+            .border(1.dp, if (selected) OpusAccent else OpusDivider, CardShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,

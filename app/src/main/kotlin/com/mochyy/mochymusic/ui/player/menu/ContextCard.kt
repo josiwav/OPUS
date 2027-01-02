@@ -1,6 +1,5 @@
 package com.mochyy.mochymusic.ui.player.menu
 
-import com.mochyy.mochymusic.ui.component.ReadableAccent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,7 +45,7 @@ internal fun ContextAction(
 ) {
     val ink = when {
         destructive -> OpusDestructive
-        active -> ReadableAccent
+        active -> OpusAccentForeground
         else -> OpusForeground
     }
     if (separator) HorizontalDivider(color = OpusForeground.copy(alpha = .12f), thickness = .5.dp)

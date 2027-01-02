@@ -2,10 +2,10 @@
 
 package com.mochyy.mochymusic.ui.component
 
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.detail.LocalCollectionText
 import com.mochyy.mochymusic.ui.component.detail.CollectionText
 import com.mochyy.mochymusic.ui.theme.opusColor
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
 import androidx.compose.ui.graphics.Shape
@@ -572,7 +572,7 @@ fun HomeHopInCard(
         modifier = modifier
             .height(HopInCardHeight)
             .clip(shape)
-            .background(opusColor(HopInCardBg, OpusPanel))
+            .background(opusColor(HopInCardBg, LightControls.card))
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,

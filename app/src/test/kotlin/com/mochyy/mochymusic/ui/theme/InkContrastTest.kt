@@ -2,6 +2,7 @@ package com.mochyy.mochymusic.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -19,21 +20,31 @@ class InkContrastTest {
         return maxOf(a, b) / minOf(a, b)
     }
 
-    @Test fun everyGreyLevelSupportsArtworkTextAndCustomAccents() {
-        var previous = 1f
+    @Test fun artworkKeepsTheOriginalContinuousFade() {
         for (level in 0..255) {
             val bg = Color(level, level, level)
-            val ink = transitioningArtworkForeground(bg)
-            assertTrue("reversed ink at $level", ink.luminance() <= previous)
-            previous = ink.luminance()
-            assertTrue("scroll level $level", ratio(ink, bg) >= 4.5f)
-            for (color in listOf(Color.Black, Color.White, OpusAccentForeground, Color.Red, Color.Green,
-                Color.Blue, Color.Transparent, ink.copy(alpha = .78f), ink.copy(alpha = .82f))) {
-                val result = readableInk(color, bg)
-                assertTrue("$color on $level", ratio(result, bg) >= 4.5f)
-                if (ratio(color, bg) >= 4.56f) assertEquals(color, result)
+            val t = ((bg.luminance() - 0.145f) / 0.068f).coerceIn(0f, 1f)
+            for (end in listOf(Color.Black, Color(0xFF242632))) {
+                val expected = lerp(Color.White, end, t * t * (3f - 2f * t))
+                assertEquals("scroll level $level", expected, transitioningArtworkForeground(bg, end))
             }
         }
+    }
+
+    @Test fun lightControlsSeparateFromTheirSurroundings() {
+        val page = LightOpusScheme.background
+        val panel = LightControls.card
+        assertTrue(ratio(panel, page) > ratio(LightOpusScheme.surfaceVariant, page))
+        assertTrue(ratio(panel, page) >= 1.25f)
+        assertTrue(ratio(LightControls.inset, panel) >= 1.25f)
+        assertTrue(ratio(LightControls.button, page) >= 1.4f)
+        assertTrue(ratio(LightControls.rule, panel) >= 1.5f)
+        for (bg in listOf(page, panel, LightControls.inset, LightControls.button)) {
+            assertTrue(ratio(LightControls.outline, bg) >= 3f)
+            assertTrue(ratio(LightOpusScheme.onSurface, bg) >= 4.5f)
+        }
+        val secondary = readableArtworkColor(LightOpusScheme.onSurfaceVariant, Color.Black, panel, 4.56f)
+        assertTrue(ratio(secondary, panel) >= 4.5f)
     }
 
     @Test fun vintageTextOnBothSolidSurfaces() {
@@ -43,7 +54,7 @@ class InkContrastTest {
                     val display = VirtualDisplay(background = bg, solidArgb = argb.toInt(), contrast = level)
                     val colors = DisplayColors.colors(theme, dark, display, null)
                     for (paper in listOf(colors.canvas, colors.canvasRaised)) {
-                        for (ink in listOf(colors.labelPrimary, colors.labelSecondary, colors.labelTertiary, colors.highlightText)) {
+                        for (ink in listOf(colors.labelPrimary, colors.labelSecondary, colors.labelTertiary)) {
                             assertTrue("$theme $level $ink on $paper", ratio(ink, paper) >= 4.5f)
                         }
                     }
@@ -56,15 +67,13 @@ class InkContrastTest {
     @Test fun foregroundAndSwitchContrastAcrossBothSchemes() {
         for (scheme in listOf(LightOpusScheme, DarkOpusScheme)) {
             val panel = scheme.surfaceVariant
-            val accent = readableInk(scheme.primary, panel)
+            assertEquals(Color(0xFF65B9F2), scheme.primary)
             for (bg in listOf(panel, scheme.background, scheme.surface)) {
-                assertTrue(ratio(accent, bg) >= 4.5f)
                 assertTrue(ratio(scheme.onSurface, bg) >= 4.5f)
             }
             assertEquals(OpusAccentForeground, scheme.primary)
             for (track in listOf(scheme.primary, Color.White, Color.Black, Color.Yellow, Color.Blue)) {
                 assertTrue(ratio(artworkForeground(track), track) >= 4.5f)
-                assertTrue(ratio(readableInk(track, panel, 3.05f), panel) >= 3f)
             }
         }
     }

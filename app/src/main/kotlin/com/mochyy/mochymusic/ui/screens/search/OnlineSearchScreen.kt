@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.search
 
-import com.mochyy.mochymusic.ui.component.ReadableAccent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -165,7 +164,7 @@ fun OnlineSearchScreen(
                     text = stringResource(R.string.search_history),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = ReadableAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp).animateItem()
                 )
             }
@@ -205,7 +204,7 @@ fun OnlineSearchScreen(
                     text = stringResource(R.string.suggestions),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = ReadableAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp).animateItem()
                 )
             }
@@ -240,7 +239,7 @@ fun OnlineSearchScreen(
                     text = stringResource(if (viewState.isFromLink) R.string.parsed_from_link else R.string.top_result),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = ReadableAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 16.dp, top = 8.dp).animateItem()
                 )
             }

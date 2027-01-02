@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,7 +36,7 @@ import coil3.compose.SubcomposeAsyncImage
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 
-private val BubbleColor: Color @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+private val BubbleColor: Color @Composable get() = OpusCardSurface
 private val SelectedBubbleColor: Color @Composable get() = MaterialTheme.colorScheme.outline
 
 @Composable

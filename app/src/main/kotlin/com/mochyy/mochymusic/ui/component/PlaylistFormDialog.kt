@@ -150,7 +150,7 @@ internal fun PlaylistFormContent(
                         onValueChange = { if (!form.busy) form.name = it.take(MaxNameLength) },
                         placeholder = if (language.isSpanish) language.text("Playlist name") else stringResource(R.string.playlist_name),
                         modifier = Modifier.focusRequester(requester).onFocusChanged { focused = it.isFocused }
-                            .border(1.dp, if (focused) ReadableAccent else OpusDivider, RoundedCornerShape(18.dp)),
+                            .border(1.dp, if (focused) OpusAccent else OpusDivider, RoundedCornerShape(18.dp)),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
                     )
@@ -226,7 +226,7 @@ internal fun PlaylistFormContent(
                             val shape = RoundedCornerShape(10.dp)
                             Box(
                                 Modifier.aspectRatio(1f).clip(shape)
-                                    .border(if (active) 2.dp else 1.dp, if (active) ReadableAccent else OpusDivider, shape)
+                                    .border(if (active) 2.dp else 1.dp, if (active) OpusAccent else OpusDivider, shape)
                                     .selectable(active, role = Role.RadioButton) {
                                         form.choice = CoverChoice.Disc(key)
                                         navigate(PlaylistPage.Name)
@@ -239,8 +239,8 @@ internal fun PlaylistFormContent(
                                 if (active) {
                                     Icon(painterResource(R.drawable.podium_check), null,
                                         Modifier.align(Alignment.BottomEnd).size(20.dp)
-                                            .background(OpusBackground, CircleShape).border(1.dp, ReadableAccent, CircleShape)
-                                            .padding(3.dp), tint = ReadableAccent)
+                                            .background(OpusBackground, CircleShape).border(1.dp, OpusAccent, CircleShape)
+                                            .padding(3.dp), tint = OpusAccent)
                                 }
                             }
                         }

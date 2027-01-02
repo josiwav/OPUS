@@ -1,6 +1,5 @@
 // Adapted from TeamBitChord/BitChord 7709344, GPL-3.0. See NOTICE.
 package com.mochyy.mochymusic.ui.player.share.verse
-import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.player.share.ShareActions
 import com.mochyy.mochymusic.ui.player.share.ShareGroup
 import com.mochyy.mochymusic.ui.player.share.ShareOptions
@@ -284,7 +283,7 @@ internal fun VerseSheet(
                         CircularProgressIndicator(
                             modifier = Modifier.size(26.dp),
                             strokeWidth = 2.5.dp,
-                            color = ReadableAccent,
+                            color = OpusAccent,
                         )
                     }
                 } else {

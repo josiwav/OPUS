@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.opusColor
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.compose.material3.MaterialTheme
@@ -80,9 +82,9 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.utils.rememberPreference
 
 internal val BubbleColor: Color
-        @Composable get() = com.mochyy.mochymusic.ui.theme.OpusPanel
+        @Composable get() = SettingsAppearance.card
 private val SelectedBubbleColor: Color
-        @Composable get() = SettingsAppearance.edge
+        @Composable get() = opusColor(SettingsAppearance.edge, LightControls.button)
 
 // the header holds the Opus mark with the big "Settings" under it, taller than search's title-only header
 private val SettingsTitleBlockHeight = 66.dp

@@ -47,7 +47,7 @@ fun ExpandableText(
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     var hasOverflow by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
-    val linkColor = ReadableAccent
+    val linkColor = MaterialTheme.colorScheme.primary
     val bodyColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     val annotatedText: AnnotatedString = remember(text, runs, linkColor) {

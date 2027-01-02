@@ -174,7 +174,6 @@ object DisplayColors {
             canvasRaised = raised,
             labelSecondary = readableInk(palette.labelSecondary, limiting),
             labelTertiary = readableInk(palette.labelTertiary, limiting),
-            highlightText = readableInk(palette.highlightText, limiting),
             onHighlight = readableInk(palette.onHighlight, palette.highlight),
         )
     }

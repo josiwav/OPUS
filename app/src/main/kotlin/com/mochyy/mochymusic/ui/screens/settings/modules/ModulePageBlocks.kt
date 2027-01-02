@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
-import com.mochyy.mochymusic.ui.component.ReadableAccent
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -111,7 +110,7 @@ private fun PageSongs(block: PageBlock.Songs, subject: PageSubject) {
 
 @Composable
 private fun SongRow(index: Int, song: MediaMetadata, block: PageBlock.Songs, active: Boolean, onClick: () -> Unit) {
-    val accent = ReadableAccent
+    val accent = MaterialTheme.colorScheme.primary
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

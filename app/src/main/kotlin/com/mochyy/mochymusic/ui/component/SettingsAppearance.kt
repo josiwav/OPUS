@@ -1,6 +1,8 @@
 package com.mochyy.mochymusic.ui.component
 
-import com.mochyy.mochymusic.ui.theme.readableInk
+import com.mochyy.mochymusic.ui.theme.OpusCardRule
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
+import com.mochyy.mochymusic.ui.theme.LightControls
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
@@ -18,6 +20,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.ui.theme.opusColor
 import com.mochyy.mochymusic.ui.theme.readableArtworkColor
+import com.mochyy.mochymusic.ui.theme.artworkForeground
 import com.mochyy.mochymusic.ui.theme.OpusAccent
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 
@@ -28,11 +31,11 @@ internal val LocalRedesignedSettings = staticCompositionLocalOf { false }
 internal val SettingsInk: Color
     @Composable get() {
         val colors = MaterialTheme.colorScheme
-        return readableArtworkColor(colors.onSurfaceVariant, colors.onSurface, colors.surfaceVariant, 4.56f)
+        return readableArtworkColor(colors.onSurfaceVariant, colors.onSurface, OpusCardSurface, 4.56f)
     }
 
 internal val ReadableAccent: Color
-    @Composable get() = readableInk(OpusAccent, OpusPanel)
+    @Composable get() = readableArtworkColor(OpusAccent, artworkForeground(OpusPanel), OpusPanel, 4.56f)
 
 // Material text buttons normally use the fill accent, which is too pale on a light panel.
 @Composable
@@ -61,18 +64,18 @@ internal object SettingsAppearance {
     val page: Color
         @Composable get() = MaterialTheme.colorScheme.background
     val card: Color
-        @Composable get() = OpusPanel
+        @Composable get() = OpusCardSurface
     val rule: Color
-        @Composable get() = MaterialTheme.colorScheme.outline
+        @Composable get() = OpusCardRule
     val field: Color
-        @Composable get() = MaterialTheme.colorScheme.surface
+        @Composable get() = opusColor(MaterialTheme.colorScheme.surface, LightControls.inset)
     val iconPlate: Color get() = Color.Transparent
     val divider: Color
-        @Composable get() = opusColor(Color.White.copy(alpha = .135f), Color.Black.copy(alpha = .115f))
+        @Composable get() = opusColor(Color.White.copy(alpha = .135f), LightControls.rule)
     val edge: Color
-        @Composable get() = opusColor(Color.White.copy(alpha = .11f), Color.Black.copy(alpha = .085f))
+        @Composable get() = opusColor(Color.White.copy(alpha = .11f), LightControls.rule)
     val optionDivider: Color
-        @Composable get() = opusColor(Color.White.copy(alpha = .19f), Color.Black.copy(alpha = .155f))
+        @Composable get() = opusColor(Color.White.copy(alpha = .19f), Color.Black.copy(alpha = .24f))
     val selected: Color
         @Composable get() = MaterialTheme.colorScheme.primary
 }

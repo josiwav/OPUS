@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.OpusCardSurface
 import com.mochyy.mochymusic.ui.component.SettingsInk
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -59,7 +60,6 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.screens.settings.storage.TransferSection
 import com.mochyy.mochymusic.ui.theme.OpusBackground
 import com.mochyy.mochymusic.ui.theme.OpusForeground
-import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusSecondaryForeground
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 
@@ -131,7 +131,7 @@ internal fun VintageInformationScreen(navController: NavController) {
                 val open = expanded == section.title
                 val shape = RoundedCornerShape(16.dp)
                 val rotation by animateFloatAsState(if (open) 90f else 0f, tween(170), label = "VintageInfoArrow")
-                Column(Modifier.fillMaxWidth().clip(shape).background(OpusPanel)
+                Column(Modifier.fillMaxWidth().clip(shape).background(OpusCardSurface)
                     .animateContentSize(tween(190))) {
                     Row(Modifier.fillMaxWidth().clickable { expanded = if (open) null else section.title }
                         .padding(horizontal = 16.dp, vertical = 14.dp),

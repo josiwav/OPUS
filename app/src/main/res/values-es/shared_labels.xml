@@ -73,7 +73,7 @@
     <string name="crossmix_length_short">Corta</string>
     <string name="crossmix_length_title">Duración</string>
     <string name="crossmix_mixing_note">Mezclando…</string>
-    <string name="crossmix_stunts_desc">Giros inversos, paradas de cinta, subidas y caídas cuando cambia la energía entre canciones</string>
+    <string name="crossmix_stunts_desc">Usa efectos como Backspin, Tape Stop, Riser y Drop cuando cambia la energía entre canciones.</string>
     <string name="crossmix_stunts_title">Efectos de DJ</string>
     <string name="crossmix_style_auto">Dejar que OPUS elija</string>
     <string name="crossmix_style_choose">Elegir transición</string>

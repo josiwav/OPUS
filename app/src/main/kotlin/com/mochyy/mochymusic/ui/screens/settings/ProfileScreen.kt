@@ -7,6 +7,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.drawDaylight
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.drawSetupLight
 import com.mochyy.mochymusic.ui.component.SettingsInk
@@ -1228,9 +1229,9 @@ private fun VersionCard(
 private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
     val shown = if (update) stringResource(R.string.profile_capsule_update) else stringResource(R.string.profile_capsule_about)
     val surface = if (update) {
-        MaterialTheme.colorScheme.outline
+        opusColor(MaterialTheme.colorScheme.outline, LightControls.button)
     } else {
-        MaterialTheme.colorScheme.surface
+        SettingsAppearance.field
     }
 
     // the pop: a quick squash, then a spring that carries past full size and settles

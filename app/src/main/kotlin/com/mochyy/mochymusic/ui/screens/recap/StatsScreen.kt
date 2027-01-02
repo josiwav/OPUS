@@ -8,6 +8,7 @@
 
 package com.mochyy.mochymusic.ui.screens.recap
 
+import com.mochyy.mochymusic.ui.theme.LightControls
 import com.mochyy.mochymusic.ui.component.headerTop
 import com.mochyy.mochymusic.ui.component.HomeHeaderHeight
 import com.mochyy.mochymusic.ui.component.rememberEdgeOpacity
@@ -117,7 +118,7 @@ import java.time.format.TextStyle as JavaTextStyle
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
 private val StatsCard: Color
-    @Composable get() = opusColor(Color(0xFF171718), Color(0xFFF1F1F3))
+    @Composable get() = opusColor(Color(0xFF171718), LightControls.card)
 private val ChipBg: Color
     @Composable get() = SettingsAppearance.field
 private val PagePadding = 20.dp
@@ -207,7 +208,7 @@ fun StatsScreen(navController: NavController) {
                                 .fillMaxWidth()
                                 .height(54.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF666666))
+                                .background(opusColor(Color(0xFF666666), LightControls.button))
                                 .clickable {
                                     kind = choice.kind
                                     year = choice.year
@@ -1104,11 +1105,14 @@ private fun ColumnScope.StatsPicker(
                         .padding(vertical = 5.dp)
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(if (on) Color(0xFF4A4A4A) else Color(0xFF2A2A2A))
+                        .background(
+                            if (on) opusColor(Color(0xFF4A4A4A), LightControls.button)
+                            else opusColor(Color(0xFF2A2A2A), LightControls.card)
+                        )
                         .then(
                             if (on) {
                                 Modifier.border(
-                                    BorderStroke(1.dp, Color.White.copy(alpha = 0.45f)),
+                                    BorderStroke(1.dp, opusColor(Color.White.copy(alpha = 0.45f), LightControls.outline)),
                                     RoundedCornerShape(14.dp),
                                 )
                             } else {
@@ -1117,8 +1121,8 @@ private fun ColumnScope.StatsPicker(
                         ).clickable { k = value }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
-                Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFFD9D9D9)), contentAlignment = Alignment.Center) {
-                    if (on) Box(Modifier.size(12.dp).clip(CircleShape).background(ChipBg))
+                Box(Modifier.size(28.dp).clip(CircleShape).background(opusColor(Color(0xFFD9D9D9), LightControls.outline)), contentAlignment = Alignment.Center) {
+                    if (on) Box(Modifier.size(12.dp).clip(CircleShape).background(opusColor(ChipBg, LightControls.inset)))
                 }
                 Spacer(Modifier.width(14.dp))
                 Text(label, style = statsText(18f), modifier = Modifier.weight(1f))
@@ -1130,7 +1134,7 @@ private fun ColumnScope.StatsPicker(
                 .padding(vertical = 18.dp)
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(Color(0xFF555555)),
+                .background(opusColor(Color(0xFF555555), LightControls.rule)),
         )
         Text(stringResource(R.string.rc_stats_what_year), style = statsText(36f, tracking = -1.4f))
         Wheel(items = years, selected = y, label = { "$it" }, onSelected = { y = it })
