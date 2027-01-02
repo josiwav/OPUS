@@ -153,6 +153,7 @@ internal fun ArtistPicker(
     val es = LocalConfiguration.current.locales[0].language == "es"
     val focus = LocalFocusManager.current
     val grid = rememberLazyGridState()
+    val canContinue = selected.canFinishSelection() && !saving
     LaunchedEffect(query) { grid.scrollToItem(0) }
     OnboardingPage(
         badge = null, title = if (es) "Elige tus artistas" else "Choose your artists",
@@ -162,7 +163,7 @@ internal fun ArtistPicker(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OnbButton(if (es) "Volver" else "Back", { focus.clearFocus(); back() }, Modifier.weight(1f), OnbButtonStyle.Secondary, !saving)
                 OnbButton(stringResource(R.string.onb_next), { focus.clearFocus(); next() },
-                    Modifier.weight(1f), OnbButtonStyle.Next, selected.canFinishSelection() && !saving)
+                    Modifier.weight(1f), if (canContinue) OnbButtonStyle.Next else OnbButtonStyle.Primary, canContinue)
             }
         },
     ) {
