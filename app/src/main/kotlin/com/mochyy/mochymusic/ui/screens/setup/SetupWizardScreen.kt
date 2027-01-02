@@ -59,6 +59,8 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.CaptureWebContent
 import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeLoginWebContent
 import com.mochyy.mochymusic.ui.screens.settings.importsync.clearWebSession
 import com.mochyy.mochymusic.ui.screens.settings.importsync.onSignInTick
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.ArtistIntroPage
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.ArtistSelectionPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BeforeThatPage
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BlurCapability
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.BlurWarningPage
@@ -98,7 +100,7 @@ internal enum class Step {
     WelcomeBack, Restoring,
     Google, CreateProfile, Profile, BlurWarning,
     TutorialEditor, TutorialGestures, TutorialMenu,
-    Artists, Done,
+    ArtistIntro, Artists, Done,
 }
 
 /** pages that play once and move on by themselves, back never returns to them */
@@ -119,7 +121,7 @@ internal fun Step.afterProfileOrImport(blurWarning: Boolean): Step = when (this)
     Step.CreateProfile -> Step.ImportAsk
     Step.WelcomeBack -> Step.Profile
     Step.Profile, Step.ImportAsk, Step.Providers, Step.WhatToSync, Step.SyncOptions ->
-        if (blurWarning) Step.BlurWarning else VisibleTutorialSteps.firstOrNull() ?: Step.Artists
+        if (blurWarning) Step.BlurWarning else VisibleTutorialSteps.firstOrNull() ?: Step.ArtistIntro
     else -> error("Unexpected profile/import step: $this")
 }
 
@@ -185,7 +187,7 @@ fun SetupWizardScreen(
             cardNumber = profile.cardNumber ?: vm.cardNumber,
             joinedText = vm.joinedText(profile.joinedEpochDay),
         )
-        history.add(VisibleTutorialSteps.firstOrNull() ?: Step.Artists)
+        history.add(VisibleTutorialSteps.firstOrNull() ?: Step.ArtistIntro)
     }
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
@@ -605,12 +607,12 @@ fun SetupWizardScreen(
                                 disableBlur = disableBlur,
                                 onDisableBlurChange = onDisableBlurChange,
                                 detected = vm.blur?.summary,
-                                onContinue = { go(VisibleTutorialSteps.firstOrNull() ?: Step.Artists) },
+                                onContinue = { go(VisibleTutorialSteps.firstOrNull() ?: Step.ArtistIntro) },
                             )
 
                             Step.TutorialEditor, Step.TutorialGestures, Step.TutorialMenu -> {
                                 val page = TutorialSteps.indexOf(current)
-                                val next = VisibleTutorialSteps.getOrNull(VisibleTutorialSteps.indexOf(current) + 1) ?: Step.Artists
+                                val next = VisibleTutorialSteps.getOrNull(VisibleTutorialSteps.indexOf(current) + 1) ?: Step.ArtistIntro
                                 TutorialPage(
                                     page = page,
                                     onNext = { go(next) },
@@ -618,9 +620,15 @@ fun SetupWizardScreen(
                                 )
                             }
 
-                            Step.Artists -> com.mochyy.mochymusic.ui.screens.setup.onboarding.ArtistSelectionPage(
+                            Step.ArtistIntro -> ArtistIntroPage(
                                 vm = vm,
-                                onBack = if (history.size > 1) ::back else null,
+                                onSkip = { if (history.lastOrNull() == Step.ArtistIntro) go(Step.Done) },
+                                onChoose = { if (history.lastOrNull() == Step.ArtistIntro) go(Step.Artists) },
+                            )
+
+                            Step.Artists -> ArtistSelectionPage(
+                                vm = vm,
+                                onBack = { if (history.lastOrNull() == Step.Artists) back() },
                                 onSaved = { if (history.lastOrNull() == Step.Artists) go(Step.Done) },
                             )
 

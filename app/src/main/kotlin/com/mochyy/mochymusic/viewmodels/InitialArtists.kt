@@ -10,6 +10,7 @@ import com.mochyy.mochymusic.db.entities.ArtistEntity
 import com.mochyy.mochymusic.utils.dataStore
 import com.music.innertube.YouTube
 import com.music.innertube.models.ArtistItem
+import com.music.innertube.models.SongItem
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -87,8 +88,31 @@ internal suspend fun artistSuggestions(query: String): List<ArtistEntity> =
         } else {
             YouTube.search(query, YouTube.SearchFilter.FILTER_ARTIST).getOrNull()?.items.orEmpty()
         }
-        results.filterIsInstance<ArtistItem>()
-            .filter { it.id.startsWith("UC") && it.title.isNotBlank() }
+        val profiles = results.filterIsInstance<ArtistItem>().map {
+            ArtistEntity(it.id, it.title, it.thumbnail, it.channelId)
+        }
+        // Some markets return chart tracks without artist rows. Only use their credits,
+        // never the song artwork, as the profile image comes from the artist resolver.
+        val credits = if (query.isNotBlank()) emptyList() else results.filterIsInstance<SongItem>()
+            .flatMap { it.artists }.mapNotNull { artist -> artist.id?.let { ArtistEntity(it, artist.name) } }
+        (profiles + credits).filter { it.id.startsWith("UC") && it.name.isNotBlank() }
             .distinctBy { it.id }.take(40)
-            .map { ArtistEntity(it.id, it.title, it.thumbnail, it.channelId) }
     }.orEmpty()
+
+internal fun artistChoices(
+    saved: List<ArtistEntity>,
+    results: List<ArtistEntity>,
+    selected: List<ArtistEntity>,
+    query: String,
+): List<ArtistEntity> {
+    val matches = results.associateBy { it.id }
+    return (saved + results + offlineArtists + selected)
+        .filter { it.id.startsWith("UC") && it.name.isNotBlank() }
+        .filter { it.name.contains(query, ignoreCase = true) || it.id in matches }
+        .distinctBy { it.id }
+        .map { artist ->
+            val photo = matches[artist.id]?.thumbnailUrl
+            if (artist.thumbnailUrl.isNullOrBlank() && !photo.isNullOrBlank()) artist.copy(thumbnailUrl = photo)
+            else artist
+        }
+}

@@ -16,6 +16,20 @@ import java.util.Locale
 class IntroductionLibraryTest {
     private val choices = (1..11).map { ArtistEntity("UC$it", "Artist $it") }
 
+    @Test fun artistGridKeepsSelectionsAndFillsMissingPortraits() {
+        val saved = choices.first().copy(name = "Guardado")
+        val remote = choices.first().copy(name = "Original", thumbnailUrl = "portrait")
+        val selected = choices.last().copy(name = "Otro artista")
+        val all = artistChoices(listOf(saved), listOf(remote, remote), listOf(selected), "")
+        assertEquals(1, all.count { it.id == saved.id })
+        assertEquals("portrait", all.first().thumbnailUrl)
+        assertEquals("Guardado", all.first().name)
+        assertTrue(selected in all)
+        assertEquals(listOf(selected), artistChoices(listOf(saved), emptyList(), listOf(selected), "oTrO"))
+        assertEquals(1, artistChoices(listOf(saved), listOf(remote), listOf(selected), "Original").size)
+        assertTrue(artistChoices(emptyList(), emptyList(), emptyList(), "qqqqq").isEmpty())
+    }
+
     @Test fun distinctSelectionAndBoundaries() {
         var selected = emptyList<ArtistEntity>()
         assertFalse(selected.canFinishSelection())

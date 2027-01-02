@@ -26,11 +26,11 @@ class OpusClosureTest {
     @Test fun onlyNewProfilesAskToImport() {
         assertEquals(Step.ImportAsk, Step.CreateProfile.afterProfileOrImport(false))
         for (step in listOf(Step.ImportAsk, Step.Providers, Step.WhatToSync, Step.SyncOptions)) {
-            assertEquals(Step.Artists, step.afterProfileOrImport(false))
+            assertEquals(Step.ArtistIntro, step.afterProfileOrImport(false))
         }
         val csvProfile = Step.WelcomeBack.afterProfileOrImport(false)
         assertEquals(Step.Profile, csvProfile)
-        assertEquals(Step.Artists, csvProfile.afterProfileOrImport(false))
+        assertEquals(Step.ArtistIntro, csvProfile.afterProfileOrImport(false))
         assertEquals(Step.BlurWarning, csvProfile.afterProfileOrImport(true))
     }
 

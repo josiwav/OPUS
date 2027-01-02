@@ -1,12 +1,18 @@
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.*
@@ -15,64 +21,156 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.mochyy.mochymusic.ui.theme.LocalOpusDarkTheme
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.db.entities.ArtistEntity
+import com.mochyy.mochymusic.utils.rememberArtistPortrait
 import com.mochyy.mochymusic.viewmodels.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun ArtistSelectionPage(vm: OnboardingViewModel, onBack: (() -> Unit)?, onSaved: () -> Unit) {
+private fun rememberChoices(vm: OnboardingViewModel, results: List<ArtistEntity>?, term: String): List<ArtistEntity> {
     val saved by vm.savedArtists.collectAsState(initial = emptyList())
+    LaunchedEffect(vm) { vm.loadArtistSuggestions() }
+    return remember(saved, results, vm.selected, term) {
+        artistChoices(saved.map { it.artist }, results.orEmpty(), vm.selected, term)
+    }
+}
+
+@Composable
+internal fun ArtistIntroPage(vm: OnboardingViewModel, onSkip: () -> Unit, onChoose: () -> Unit) {
+    ArtistInvitation(rememberChoices(vm, vm.suggestedArtists, ""), onSkip, onChoose)
+}
+
+@Composable
+internal fun ArtistInvitation(artists: List<ArtistEntity>, skip: () -> Unit, choose: () -> Unit) {
+    val es = LocalConfiguration.current.locales[0].language == "es"
+    BoxWithConstraints(Modifier.fillMaxSize().setupSky().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        val size = minOf(maxWidth - 32.dp, maxHeight * .53f, 410.dp).coerceAtLeast(160.dp)
+        Column(Modifier.widthIn(max = Onb.MaxContentWidth).fillMaxSize().padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            ) {
+                ArtistConstellation(artists, Modifier.size(size))
+                Spacer(Modifier.height(20.dp))
+                Text(if (es) "Selecciona artistas" else "Choose artists",
+                    color = Onb.Title, fontSize = 32.sp, lineHeight = 36.sp, letterSpacing = (-1).sp,
+                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    if (es) "Elige tus artistas favoritos para personalizar las recomendaciones de Inicio."
+                    else "Choose your favorite artists to personalize your Home recommendations.",
+                    Modifier.padding(horizontal = 16.dp), color = Onb.Subtitle,
+                    fontSize = 17.sp, lineHeight = 23.sp, textAlign = TextAlign.Center,
+                )
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OnbButton(if (es) "Omitir" else "Skip", skip, Modifier.weight(1f), OnbButtonStyle.Secondary)
+                OnbButton(if (es) "¡Vamos!" else "Let's go!", choose, Modifier.weight(1f), OnbButtonStyle.Next)
+            }
+        }
+    }
+}
+
+private data class PortraitSlot(val x: Float, val y: Float, val diameter: Float)
+
+// Relative centres keep the group upright and the portraits circular at every window width.
+private val portraitSlots = listOf(
+    PortraitSlot(.50f, .46f, .37f), PortraitSlot(.16f, .49f, .24f),
+    PortraitSlot(.80f, .26f, .25f), PortraitSlot(.28f, .19f, .23f),
+    PortraitSlot(.69f, .77f, .26f), PortraitSlot(.29f, .76f, .26f),
+    PortraitSlot(.54f, .13f, .16f), PortraitSlot(.87f, .54f, .19f),
+    PortraitSlot(.48f, .92f, .12f),
+)
+
+@Composable
+private fun ArtistConstellation(artists: List<ArtistEntity>, modifier: Modifier) {
+    BoxWithConstraints(modifier.clearAndSetSemantics {}) {
+        val edge = maxWidth
+        portraitSlots.zip(artists).forEach { (slot, artist) ->
+            key(artist.id) {
+                val rim = Brush.linearGradient(listOf(Onb.Action, Onb.Action.copy(alpha = .32f)))
+                ArtistPhoto(artist, Modifier.offset(edge * (slot.x - slot.diameter / 2), edge * (slot.y - slot.diameter / 2))
+                    .size(edge * slot.diameter).border(2.dp, rim, CircleShape).padding(3.dp).clip(CircleShape))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ArtistPhoto(artist: ArtistEntity, modifier: Modifier) {
+    val photo = artist.thumbnailUrl?.takeIf { it.isNotBlank() } ?: rememberArtistPortrait(artist.id, artist.name, null)
+    Box(modifier.background(Brush.linearGradient(listOf(Onb.Card, Onb.Action.copy(alpha = .28f))))
+        .clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+        Text(artist.name.take(1), fontWeight = FontWeight.Bold, color = Onb.Title, fontSize = 22.sp)
+        if (photo != null) AsyncImage(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    }
+}
+
+@Composable
+internal fun ArtistSelectionPage(vm: OnboardingViewModel, onBack: () -> Unit, onSaved: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var retry by remember { mutableIntStateOf(0) }
     val term = query.trim()
-    var results by remember(term, retry) { mutableStateOf<List<ArtistEntity>?>(null) }
+    var matches by remember(term, retry) { mutableStateOf<List<ArtistEntity>?>(null) }
     LaunchedEffect(term, retry) {
-        if (term.isNotEmpty()) delay(300)
-        results = withContext(Dispatchers.IO) { artistSuggestions(term) }
+        if (term.isNotEmpty()) {
+            delay(300)
+            matches = withContext(Dispatchers.IO) { artistSuggestions(term) }
+        }
     }
-    val choices = remember(saved, vm.selected, results, term) {
-        val local = saved.map { it.artist }.filter { it.id.startsWith("UC") && it.name.isNotBlank() }
-        val available = (local + results.orEmpty() + offlineArtists + vm.selected).distinctBy { it.id }
-        available.filter { it.name.contains(term, ignoreCase = true) || results.orEmpty().any { row -> row.id == it.id } }
-    }
+    val results = if (term.isEmpty()) vm.suggestedArtists else matches
+    val choices = rememberChoices(vm, results, term)
     ArtistPicker(query, { query = it }, choices, vm.selected, results == null, results?.isEmpty() == true,
-        vm.savingArtists, vm.selectionError, vm::select, { retry++ }, onBack, { vm.finishArtists(onSaved) })
+        vm.savingArtists, vm.selectionError, vm::select,
+        { if (term.isEmpty()) vm.loadArtistSuggestions(retry = true) else retry++ },
+        onBack, { vm.finishArtists(onSaved) })
 }
 
 @Composable
 internal fun ArtistPicker(
     query: String, search: (String) -> Unit, choices: List<ArtistEntity>, selected: List<ArtistEntity>,
     loading: Boolean, emptyResponse: Boolean, saving: Boolean, error: Boolean, select: (ArtistEntity) -> Unit,
-    retry: () -> Unit, back: (() -> Unit)?, next: () -> Unit,
+    retry: () -> Unit, back: () -> Unit, next: () -> Unit,
 ) {
     val es = LocalConfiguration.current.locales[0].language == "es"
     val focus = LocalFocusManager.current
-    val compact = LocalConfiguration.current.screenHeightDp < 520
+    val grid = rememberLazyGridState()
+    LaunchedEffect(query) { grid.scrollToItem(0) }
     OnboardingPage(
-        badge = null, title = if (es) "Elige de 3 a 10 artistas" else "Pick 3 to 10 artists",
-        subtitle = if (compact) null else if (es) "Los guardaremos en tu biblioteca para personalizar Inicio."
-            else "We'll save them in your library to personalize Home.",
+        badge = null, title = if (es) "Elige tres artistas" else "Pick three artists",
         sky = true, scrollable = false,
         footer = {
             if (error) Text(if (es) "No se pudo guardar. Inténtalo de nuevo." else "Couldn't save. Try again.", color = OnbError)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (back != null) OnbButton(if (es) "Volver" else "Back", back, Modifier.weight(1f), OnbButtonStyle.Back, !saving)
-                OnbButton(stringResource(R.string.onb_next) + "  ·  ${selected.size}/$MaxInitialArtists",
-                    next, Modifier.weight(1f), OnbButtonStyle.Next, selected.canFinishSelection() && !saving)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OnbButton(if (es) "Volver" else "Back", { focus.clearFocus(); back() }, Modifier.weight(1f), OnbButtonStyle.Secondary, !saving)
+                OnbButton(stringResource(R.string.onb_next), { focus.clearFocus(); next() },
+                    Modifier.weight(1f), OnbButtonStyle.Next, selected.canFinishSelection() && !saving)
             }
         },
     ) {
-        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(if (es) "Puedes elegir hasta 10" else "Choose up to 10", color = Onb.Subtitle, fontSize = 15.sp)
+            Text("${selected.size}/$MaxInitialArtists", color = Onb.Title, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        }
         OnbTextField(query, search, stringResource(R.string.lib_artists_search), onDone = { focus.clearFocus() },
             trailing = if (query.isEmpty()) null else {{
                 IconButton(onClick = { search("") }) {
@@ -80,27 +178,33 @@ internal fun ArtistPicker(
                 }
             }})
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Onb.Action)
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val columns = if (LocalConfiguration.current.screenWidthDp < 330 || LocalConfiguration.current.fontScale > 1.4f) 2 else 3
+        val card = if (LocalOpusDarkTheme.current) Onb.Card else Color(0xFFE5E6EA)
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns), state = grid, modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             items(choices, key = { it.id }) { artist ->
                 val checked = selected.any { it.id == artist.id }
                 val enabled = !saving && (checked || selected.size < MaxInitialArtists)
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                        .background(if (checked) Onb.Action.copy(alpha = .16f) else Onb.Card)
-                        .toggleable(checked, enabled, Role.Checkbox) { select(artist) }.padding(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                val shape = RoundedCornerShape(15.dp)
+                Column(
+                    Modifier.fillMaxWidth().clip(shape)
+                        .background(if (checked) Onb.Action.copy(alpha = .18f) else card)
+                        .border(if (checked) 2.dp else .5.dp, if (checked) Onb.Action else Onb.Title.copy(alpha = .08f), shape)
+                        .toggleable(checked, enabled, Role.Checkbox) { select(artist) }
+                        .padding(5.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(Onb.Field), contentAlignment = Alignment.Center) {
-                        Text(artist.name.take(1), color = Onb.Title)
-                        AsyncImage(artist.thumbnailUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    }
-                    Text(artist.name, Modifier.weight(1f), color = if (enabled) Onb.Title else Onb.Subtitle)
-                    Checkbox(checked, onCheckedChange = null, enabled = enabled, colors = CheckboxDefaults.colors(checkedColor = Onb.Action))
+                    ArtistPhoto(artist, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(11.dp)))
+                    Text(artist.name, Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 8.dp),
+                        color = if (enabled) Onb.Title else Onb.Subtitle, textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 17.sp,
+                        minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (emptyResponse) item {
+            if (emptyResponse) item(span = { GridItemSpan(maxLineSpan) }) {
                 TextButton(onClick = retry) {
                     Text(if (es) "Sin más resultados · Reintentar" else "No more results · Retry", color = Onb.Title)
                 }

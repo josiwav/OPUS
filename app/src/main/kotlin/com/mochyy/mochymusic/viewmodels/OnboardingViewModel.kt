@@ -68,6 +68,24 @@ class OnboardingViewModel @Inject constructor(
 ) : ViewModel() {
 
     internal val savedArtists = database.artistsBookmarkedByCreateDateAsc()
+    internal var suggestedArtists by mutableStateOf<List<ArtistEntity>?>(null)
+        private set
+    private var loadingSuggestions = false
+
+    // Warm the picker on the invitation page without starting a request on every setup step.
+    internal fun loadArtistSuggestions(retry: Boolean = false) {
+        if (loadingSuggestions || (!retry && suggestedArtists != null)) return
+        loadingSuggestions = true
+        suggestedArtists = null
+        viewModelScope.launch {
+            try {
+                suggestedArtists = withContext(Dispatchers.IO) { artistSuggestions("") }
+            } finally {
+                loadingSuggestions = false
+            }
+        }
+    }
+
     internal var selected by mutableStateOf(emptyList<ArtistEntity>())
         private set
     internal var savingArtists by mutableStateOf(false)
