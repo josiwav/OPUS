@@ -326,8 +326,8 @@ private class DrawBackdropNode(
                 this@DrawBackdropNode,
                 layer,
                 size = IntSize(
-                    (kotlin.math.ceil(size.width * scale).toInt() + padding.toInt() * 2).coerceAtLeast(1),
-                    (kotlin.math.ceil(size.height * scale).toInt() + padding.toInt() * 2).coerceAtLeast(1)
+                    ((size.width * scale).toInt() + padding.toInt() * 2).coerceAtLeast(1),
+                    ((size.height * scale).toInt() + padding.toInt() * 2).coerceAtLeast(1)
                 ),
                 block = recordBackdropBlock
             )
@@ -420,8 +420,7 @@ private class DrawBackdropNode(
 
         effectScope.apply(effects)
         graphicsLayer?.renderEffect = effectScope.renderEffect
-        // The recorded layer uses integral offsets on both edges.
-        padding = kotlin.math.ceil(effectScope.padding)
+        padding = effectScope.padding
     }
 
     override fun onAttach() {

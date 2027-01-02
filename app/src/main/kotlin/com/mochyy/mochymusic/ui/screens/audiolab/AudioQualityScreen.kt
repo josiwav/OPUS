@@ -24,9 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import com.mochyy.mochymusic.constants.MeteredCeilingKey
 import com.mochyy.mochymusic.constants.UnmeteredCeilingKey
+import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
 import com.mochyy.mochymusic.playback.StreamCeiling
-import com.mochyy.mochymusic.utils.rememberMeteredConnection
-import com.mochyy.mochymusic.utils.rememberDataSaverActive
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -71,8 +70,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.runtime.collectAsState
 import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.ModuleFeature
-import com.mochyy.mochymusic.module.jiosaavn.JioSaavnModule
-import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
 import com.mochyy.mochymusic.module.monochrome.MonochromeModule
 import com.mochyy.mochymusic.modules.SourceModules
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
@@ -101,9 +98,6 @@ private val YouTubeOptions = listOf(
     QualityOption(AudioQuality.LOW, R.string.aq_quality_low, R.string.aq_desc_low, R.string.aq_fmt_low),
 )
 
-/** what the picture shows: the quality of whichever provider plays first */
-private class Effective(val quality: AudioQuality, val title: String, val format: String)
-
 @Composable
 fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel = hiltViewModel()) {
     val (stored, onQuality) = rememberEnumPreference(AudioQualityKey, defaultValue = AudioQuality.AUTO)
@@ -117,11 +111,8 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
     val order by modules.order.collectAsState()
     val downloadOrder by modules.downloadOrder.collectAsState()
     val youTubeOn by modules.youTubeEnabled.collectAsState()
-    val (wifi, setWifi) = rememberEnumPreference(UnmeteredCeilingKey, StreamCeiling.Default)
-    val (cellular, setCellular) = rememberEnumPreference(MeteredCeilingKey, StreamCeiling.Default)
-    val metered = rememberMeteredConnection()
-    val ceiling = StreamCeiling.ceilingFor(wifi, cellular, rememberMobileTransport())
-    val saver = rememberDataSaverActive()
+    val cellular = rememberMobileTransport()
+    val ceiling = activeStreamCeiling(cellular)
     val statusSignIn = stringResource(R.string.aq_status_sign_in)
     val statusSignInAgain = stringResource(R.string.aq_status_sign_in_again)
     val statusOn = stringResource(R.string.aq_status_on)
@@ -146,32 +137,6 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
     val shownDownloadOrder = downloadOrder.filter { id -> id == SourceModules.YouTubeId || shownModules.any { it.id == id } }
     // the first provider in the order that's on plays everything it has
     val first = order.firstOrNull { ceiling.permits(it) && usable(it) }
-    val effective = when (first) {
-        null -> Effective(AudioQuality.LOW, stringResource(R.string.aq_nothing_on), stringResource(R.string.aq_turn_provider_on))
-        MonochromeModule.Id -> Effective(AudioQuality.LOSSLESS, "Monochrome", "FLAC · lossless")
-        AppleMusicModule.Id -> {
-            val pick = entries.firstOrNull { it.module.info.id == first }?.picks?.get(AppleMusicModule.ChoiceQuality)
-            if (pick == AppleMusicModule.OptionHe64) Effective(AudioQuality.MEDIUM, "Apple Music", "HE-AAC 64")
-            else Effective(AudioQuality.HIGH, "Apple Music", "AAC 256")
-        }
-        JioSaavnModule.Id -> {
-            val pick = entries.firstOrNull { it.id == first }?.picks?.get(JioSaavnModule.ChoiceQuality) ?: JioSaavnModule.Option320
-            Effective(if (pick == JioSaavnModule.Option96) AudioQuality.MEDIUM else AudioQuality.HIGH, "JioSaavn", "AAC $pick")
-        }
-        SourceModules.YouTubeId -> {
-            val tier = ceiling.youtube(quality, metered, saver)
-            val option = YouTubeOptions.first { it.quality == tier }
-            Effective(tier, stringResource(R.string.aq_youtube_tier, stringResource(option.title)), stringResource(option.format))
-        }
-        // a module added from a link: its name, and the stream it picked when it offers a choice
-        else -> {
-            val entry = entries.firstOrNull { it.id == first }
-            val choice = entry?.module?.choices?.firstOrNull { it.id == "quality" }
-            val picked = choice?.options?.firstOrNull { it.id == entry.picks[choice.id] } ?: choice?.options?.firstOrNull()
-            Effective(AudioQuality.HIGH, entry?.module?.info?.name ?: first, picked?.label ?: stringResource(R.string.quality_module_stream))
-        }
-    }
-
     AudioLabPage(
         redesigned = true,
         title = LabTitle(stringResource(R.string.aq_title_first), stringResource(R.string.aq_title_second), firstSize = 40.sp, secondSize = 64.sp),
@@ -180,12 +145,24 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
     ) {
         AudioSummary(
             label = stringResource(R.string.ceiling_preference),
-            value = effective.format.substringBefore(" · "),
-            description = listOf(effective.title, effective.format.substringAfter(" · ", "")).filter { it.isNotBlank() }.joinToString(" · "),
+            value = ceilingTitle(ceiling),
+            description = stringResource(if (cellular) R.string.stream_mobile else R.string.stream_wifi) +
+                " · " + (first?.let { modules.nameOf(it) } ?: stringResource(R.string.aq_nothing_on)),
             icon = R.drawable.podium_volume_up,
         )
         Spacer(Modifier.height(13.dp))
-        LabSheetTitle(stringResource(R.string.aq_section_streaming))
+        LabSheetTitle(stringResource(R.string.ceiling_title))
+        val (direct, setDirect) = rememberPreference(DirectStreamKey, false)
+        LabGroup {
+            LabToggleRow(title = stringResource(R.string.stream_direct), subtitle = stringResource(R.string.stream_direct_note),
+                checked = direct, onCheckedChange = setDirect)
+            HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = SettingsAppearance.divider)
+            NetworkQualityRows(order.filter(usable))
+        }
+        Text(stringResource(R.string.ceiling_help), fontSize = 13.sp,
+            color = LabColors.Secondary, modifier = Modifier.padding(12.dp))
+
+        LabSheetTitle(stringResource(R.string.aq_section_provider))
         LabGroup {
             ProviderCaption(
                 logo = R.drawable.provider_youtube_music,
@@ -220,6 +197,10 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
                 } else if (id == MonochromeModule.Id) {
                     QualityRow(stringResource(R.string.aq_quality_lossless), stringResource(R.string.aq_desc_monochrome_lossless), selected = true, enabled = active) {}
                 }
+                entry.module.choices.firstOrNull { it.id == "mix" && quickAudioChoice(it.id, it.options.map { o -> o.id }) }
+                    ?.let { mix ->
+                        AtmosChoice(entry.picks[mix.id], active) { modules.setPick(id, mix.id, it) }
+                    }
                 LabTextAction(stringResource(R.string.aq_module_settings, entry.module.info.name), R.drawable.podium_chevron_right) {
                     navController.navigate(com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute(id))
                 }
@@ -227,19 +208,6 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
         }
 
         Spacer(Modifier.height(24.dp))
-        LabSheetTitle(stringResource(R.string.ceiling_title))
-        val (direct, setDirect) = rememberPreference(DirectStreamKey, false)
-        LabGroup {
-            LabToggleRow(title = stringResource(R.string.stream_direct), subtitle = stringResource(R.string.stream_direct_note),
-                checked = direct, onCheckedChange = setDirect)
-            HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = SettingsAppearance.divider)
-            CeilingPicker(R.string.stream_wifi, wifi, setWifi, order.filter(usable))
-            HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = SettingsAppearance.divider)
-            CeilingPicker(R.string.stream_mobile, cellular, setCellular, order.filter(usable))
-        }
-        Text(stringResource(R.string.ceiling_help), fontSize = 13.sp,
-            color = LabColors.Secondary, modifier = Modifier.padding(12.dp))
-
         // what a download from youtube is saved as; the download order below picks where each download comes from
         Spacer(Modifier.height(24.dp))
         LabSheetTitle(stringResource(R.string.aq_section_download))
@@ -394,6 +362,65 @@ internal fun QualityRow(title: String, description: String, selected: Boolean, e
 }
 
 @Composable
+internal fun AtmosChoice(selected: String?, enabled: Boolean, select: (String) -> Unit) {
+    var supported by remember { mutableStateOf<Boolean?>(null) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        supported = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            com.mochyy.mochymusic.modules.DeviceDecoders.supportsJoc
+        }
+    }
+    val requested = selected == "atmos"
+    QualityRow(stringResource(R.string.web_mix_stereo), stringResource(R.string.web_mix_stereo_detail),
+        selected = !requested, enabled = enabled) { select("stereo") }
+    QualityRow(stringResource(R.string.web_mix),
+        stringResource(if (supported == false) R.string.fx_atmos_not_on_phone else R.string.web_mix_atmos_detail),
+        selected = requested, enabled = enabled && supported == true) { select("atmos") }
+}
+
+private val ceilingLabels = linkedMapOf(
+    StreamCeiling.LOSSLESS to R.string.web_quality_lossless,
+    StreamCeiling.HIGH to R.string.aq_quality_high,
+    StreamCeiling.MEDIUM to R.string.aq_quality_medium,
+    StreamCeiling.LOW to R.string.aq_quality_low,
+    StreamCeiling.OPUS to R.string.ps_ipod_classic,
+)
+
+@Composable
+internal fun ceilingTitle(tier: StreamCeiling): String {
+    val label = stringResource(ceilingLabels.getValue(tier))
+    return if (tier == StreamCeiling.OPUS) "OPUS · $label" else label
+}
+
+@Composable
+internal fun activeStreamCeiling(cellular: Boolean = rememberMobileTransport()): StreamCeiling {
+    val (wifi) = rememberEnumPreference(UnmeteredCeilingKey, StreamCeiling.Default)
+    val (mobile) = rememberEnumPreference(MeteredCeilingKey, StreamCeiling.Default)
+    return StreamCeiling.ceilingFor(wifi, mobile, cellular)
+}
+
+@Composable
+internal fun NetworkQualityRows(available: List<String>, compact: Boolean = false) {
+    val (wifi, setWifi) = rememberEnumPreference(UnmeteredCeilingKey, StreamCeiling.Default)
+    val (cellular, setCellular) = rememberEnumPreference(MeteredCeilingKey, StreamCeiling.Default)
+    CeilingPicker(R.string.stream_wifi, wifi, setWifi, available, compact)
+    if (compact) com.mochyy.mochymusic.ui.screens.settings.SettingsCategoryDivider()
+    else HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = SettingsAppearance.divider)
+    CeilingPicker(R.string.stream_mobile, cellular, setCellular, available, compact)
+}
+
+@Composable
+private fun ceilingDetail(option: StreamCeiling): String = when (option) {
+    // Reference tiers, never a measurement of the current stream.
+    StreamCeiling.LOW -> "YouTube Music · " + stringResource(R.string.aq_fmt_low)
+    StreamCeiling.MEDIUM -> "YouTube Music · " + stringResource(R.string.aq_fmt_medium)
+    StreamCeiling.HIGH -> "YouTube Music · " + stringResource(R.string.aq_fmt_high) +
+        "\nApple Music · AAC 256 kbps\nJioSaavn · ≤320 kbps"
+    StreamCeiling.LOSSLESS -> stringResource(R.string.web_quality_lossless_detail) +
+        "\nCD · 44.1 kHz · 16 bit"
+    StreamCeiling.OPUS -> stringResource(R.string.aq_fmt_adaptive) + " · " + stringResource(R.string.aq_section_provider)
+}
+
+@Composable
 internal fun CeilingPicker(
     @StringRes network: Int,
     current: StreamCeiling,
@@ -403,19 +430,11 @@ internal fun CeilingPicker(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val title = stringResource(network)
-    val labels = linkedMapOf(
-        StreamCeiling.LOSSLESS to R.string.web_quality_lossless,
-        StreamCeiling.HIGH to R.string.aq_quality_high,
-        StreamCeiling.MEDIUM to R.string.aq_quality_medium,
-        StreamCeiling.LOW to R.string.aq_quality_low,
-    )
-    // The advanced source page retains the existing provider-controlled override.
-    if (!compact) labels[StreamCeiling.OPUS] = R.string.ceiling_opus
     Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { expanded = true }
         .heightIn(min = 48.dp).padding(horizontal = if (compact) SettingsAppearance.rowInset else 12.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), color = OpusForeground, fontWeight = FontWeight.Medium)
-            Text(stringResource(labels[current] ?: R.string.ceiling_opus).substringBefore(" · "), color = LabColors.Secondary, fontSize = 13.sp)
+            Text(ceilingTitle(current), color = LabColors.Secondary, fontSize = 13.sp)
         }
         if (current != StreamCeiling.OPUS && available.none(current::permits)) {
             Text(stringResource(R.string.ceiling_empty), color = OpusForeground, fontSize = 13.sp)
@@ -425,45 +444,57 @@ internal fun CeilingPicker(
         onDismissRequest = { expanded = false },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Column(
-            Modifier.padding(horizontal = 24.dp, vertical = 20.dp).widthIn(max = 390.dp)
-                .fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(SettingsAppearance.page)
-                .verticalScroll(rememberScrollState()).padding(18.dp),
-        ) {
-            Text(title, color = OpusForeground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.ceiling_help), Modifier.padding(top = 6.dp, bottom = 16.dp),
-                color = SettingsInk, fontSize = 13.sp, lineHeight = 18.sp)
-            Column(Modifier.fillMaxWidth().clip(SettingsAppearance.groupShape)
-                .background(SettingsAppearance.card).selectableGroup()) {
-                labels.forEach { (option, label) ->
-                    val enabled = option == StreamCeiling.OPUS || available.any(option::permits)
-                    val checked = option == current
-                    if (option != labels.keys.first()) HorizontalDivider(
-                        Modifier.padding(horizontal = 14.dp), thickness = .5.dp, color = SettingsAppearance.rule)
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 50.dp)
-                            .selectable(checked, enabled, Role.RadioButton) {
-                                select(option)
-                                expanded = false
-                            }.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(stringResource(label), Modifier.weight(1f),
+        CeilingOptions(title, current, available, select) { expanded = false }
+    }
+}
+
+@Composable
+internal fun CeilingOptions(
+    title: String, current: StreamCeiling, available: List<String>,
+    select: (StreamCeiling) -> Unit, close: () -> Unit,
+) {
+    val labels = ceilingLabels
+    Column(
+        Modifier.padding(horizontal = 24.dp, vertical = 20.dp).widthIn(max = 390.dp)
+            .fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(SettingsAppearance.page)
+            .verticalScroll(rememberScrollState()).padding(18.dp),
+    ) {
+        Text(title, color = OpusForeground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.ceiling_help), Modifier.padding(top = 6.dp, bottom = 16.dp),
+            color = SettingsInk, fontSize = 13.sp, lineHeight = 18.sp)
+        Column(Modifier.fillMaxWidth().clip(SettingsAppearance.groupShape)
+            .background(SettingsAppearance.card).selectableGroup()) {
+            labels.keys.forEach { option ->
+                val enabled = option == StreamCeiling.OPUS || available.any(option::permits)
+                val checked = option == current
+                if (option != labels.keys.first()) HorizontalDivider(
+                    Modifier.padding(horizontal = 14.dp), thickness = .5.dp, color = SettingsAppearance.rule)
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 50.dp)
+                        .selectable(checked, enabled, Role.RadioButton) {
+                            select(option)
+                            close()
+                        }.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(ceilingTitle(option),
                             fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium,
                             color = if (enabled) OpusForeground else SettingsInk)
-                        RadioButton(
-                            selected = checked, onClick = null, enabled = enabled,
-                            colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = ReadableAccent),
-                        )
+                        Text(ceilingDetail(option), color = SettingsInk, fontSize = 13.sp, lineHeight = 18.sp)
                     }
+                    RadioButton(
+                        selected = checked, onClick = null, enabled = enabled,
+                        colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = ReadableAccent),
+                    )
                 }
             }
-            Spacer(Modifier.height(14.dp))
-            Box(Modifier.fillMaxWidth().clip(SettingsAppearance.groupShape).background(SettingsAppearance.card)
-                .clickable(role = Role.Button) { expanded = false }.heightIn(min = 48.dp).padding(10.dp),
-                contentAlignment = Alignment.Center) {
-                Text(stringResource(android.R.string.cancel), color = ReadableAccent, fontWeight = FontWeight.SemiBold)
-            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Box(Modifier.fillMaxWidth().clip(SettingsAppearance.groupShape).background(SettingsAppearance.card)
+            .clickable(role = Role.Button) { close() }.heightIn(min = 48.dp).padding(10.dp),
+            contentAlignment = Alignment.Center) {
+            Text(stringResource(android.R.string.cancel), color = ReadableAccent, fontWeight = FontWeight.SemiBold)
         }
     }
 }

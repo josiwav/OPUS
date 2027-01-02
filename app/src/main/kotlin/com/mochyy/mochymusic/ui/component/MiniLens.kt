@@ -53,9 +53,9 @@ private const val LENS_HEIGHT = 0.5f
 private const val LENS_AMOUNT = 0.5f
 private const val LENS_MAX_DP = 48f
 
-/** Keep BitChord's neutral tints, with less white over the sampled page in light mode. */
+/** BitChord LiquidGlass.SURFACE_OPACITY in both themes. */
 internal fun liquidSurfaceTint(surface: Color): Color =
-    if (surface.luminance() > 0.5f) Color(0xFFFAFAFA).copy(alpha = 0.30f)
+    if (surface.luminance() > 0.5f) Color(0xFFFAFAFA).copy(alpha = 0.40f)
     else Color(0xFF121212).copy(alpha = 0.40f)
 
 /**
@@ -168,8 +168,12 @@ internal fun bitChordGlass(
         !state.captureEnabled || !state.backdropReady) return null
     val mode = preview ?: LocalLiquidMode.current
     if (mode == MiniLens.Frost) return null
-    val glassPerformance = mode == MiniLens.Soft || Build.VERSION.SDK_INT < 33
-    val backdrop = remember(state, foundation) { OpusBackdrop(state, foundation) }
+    // On S/Sv2 the normal lens loses its shader, not its sampling scale.
+    // Keep LiquidStartup and the progressive header's mode selection untouched.
+    val requested = if (Build.VERSION.SDK_INT < 33 && preview == null)
+        MiniLens.read(rememberPreference(MiniLensKey, MiniLens.Frost.name).value) else mode
+    val glassPerformance = requested == MiniLens.Soft
+    val backdrop = chromeOrPageBackdrop(state, foundation)
     val density = LocalDensity.current
     val resolutionScale = if (glassPerformance) FROST_RESOLUTION_SCALE else GLASS_RESOLUTION_SCALE
     val blurRadiusDp = if (glassPerformance) FROST_BLUR_RADIUS_DP else BLUR_RADIUS_DP
@@ -190,6 +194,7 @@ internal fun bitChordGlass(
                     refractionAmount = lensAmountPx,
                     depthEffect = true,
                     chromaticAberration = true,
+                    cornerDensity = density,
                 )
             }
         },
@@ -240,4 +245,15 @@ internal class OpusBackdrop(private val state: GlassState, private val foundatio
             }
         }
     }
+}
+
+// MainActivity owns the navigation layer. Page-local and header sources never
+// sample that layer (which contains the page itself).
+internal val LocalChromeLayer = staticCompositionLocalOf<Pair<GlassState, LayerBackdrop>?> { null }
+
+@Composable
+internal fun chromeOrPageBackdrop(state: GlassState, foundation: Color): Backdrop {
+    val chrome = LocalChromeLayer.current
+    return if (chrome != null && chrome.first === state) chrome.second
+    else remember(state, foundation) { OpusBackdrop(state, foundation) }
 }

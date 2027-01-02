@@ -14,6 +14,7 @@ import com.mochyy.mochymusic.ui.component.RouteBubble
 import com.mochyy.mochymusic.ui.component.backdrop.internal.BubbleRefractionShaderString
 import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastCoerceAtLeast
 import androidx.compose.ui.util.fastCoerceAtMost
@@ -27,17 +28,20 @@ fun BackdropEffectScope.lens(
     @FloatRange(from = 0.0) refractionHeight: Float,
     @FloatRange(from = 0.0) refractionAmount: Float,
     depthEffect: Boolean = false,
-    chromaticAberration: Boolean = false
+    chromaticAberration: Boolean = false,
+    // Only the BitChord lens samples dp corners at display density. Other
+    // surfaces keep the scaled density of the layer and its own clip.
+    cornerDensity: Density = this,
 ) {
     if (!isRuntimeShaderSupported()) return
     if (refractionHeight <= 0f || refractionAmount <= 0f) return
 
     if (padding > 0f) {
-        padding = kotlin.math.ceil((padding - refractionHeight).fastCoerceAtLeast(0f))
+        padding = (padding - refractionHeight).fastCoerceAtLeast(0f)
     }
 
     val bubble = shape === RouteBubble && chromaticAberration
-    val cornerRadii = if (bubble) RouteBubble.geometry(size, this) else cornerRadii
+    val cornerRadii = if (bubble) RouteBubble.geometry(size, this) else cornerRadii(cornerDensity)
     val effect =
         if (cornerRadii != null) {
             val shader =
@@ -75,15 +79,15 @@ fun BackdropEffectScope.lens(
 // Vendored change: support for io.github.kyant0:shapes' RoundedRectangularShape was
 // dropped so the vendored sources have no external dependency; this app only passes
 // CornerBasedShape here.
-private val BackdropEffectScope.cornerRadii: FloatArray?
-    get() = when (val shape = shape) {
+private fun BackdropEffectScope.cornerRadii(cornerDensity: Density): FloatArray? =
+    when (val shape = shape) {
         is AbsoluteRoundedCornerShape -> {
             val size = size
             val maxRadius = size.minDimension / 2f
-            val topLeft = shape.topStart.toPx(size, this)
-            val topRight = shape.topEnd.toPx(size, this)
-            val bottomRight = shape.bottomEnd.toPx(size, this)
-            val bottomLeft = shape.bottomStart.toPx(size, this)
+            val topLeft = shape.topStart.toPx(size, cornerDensity)
+            val topRight = shape.topEnd.toPx(size, cornerDensity)
+            val bottomRight = shape.bottomEnd.toPx(size, cornerDensity)
+            val bottomLeft = shape.bottomStart.toPx(size, cornerDensity)
             floatArrayOf(
                 topLeft.fastCoerceAtMost(maxRadius),
                 topRight.fastCoerceAtMost(maxRadius),
@@ -97,17 +101,17 @@ private val BackdropEffectScope.cornerRadii: FloatArray?
             val maxRadius = size.minDimension / 2f
             val isLtr = layoutDirection == LayoutDirection.Ltr
             val topLeft =
-                if (isLtr) shape.topStart.toPx(size, this)
-                else shape.topEnd.toPx(size, this)
+                if (isLtr) shape.topStart.toPx(size, cornerDensity)
+                else shape.topEnd.toPx(size, cornerDensity)
             val topRight =
-                if (isLtr) shape.topEnd.toPx(size, this)
-                else shape.topStart.toPx(size, this)
+                if (isLtr) shape.topEnd.toPx(size, cornerDensity)
+                else shape.topStart.toPx(size, cornerDensity)
             val bottomRight =
-                if (isLtr) shape.bottomEnd.toPx(size, this)
-                else shape.bottomStart.toPx(size, this)
+                if (isLtr) shape.bottomEnd.toPx(size, cornerDensity)
+                else shape.bottomStart.toPx(size, cornerDensity)
             val bottomLeft =
-                if (isLtr) shape.bottomStart.toPx(size, this)
-                else shape.bottomEnd.toPx(size, this)
+                if (isLtr) shape.bottomStart.toPx(size, cornerDensity)
+                else shape.bottomEnd.toPx(size, cornerDensity)
             floatArrayOf(
                 topLeft.fastCoerceAtMost(maxRadius),
                 topRight.fastCoerceAtMost(maxRadius),

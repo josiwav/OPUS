@@ -2,6 +2,11 @@
 
 package com.mochyy.mochymusic.ui.player
 
+import com.mochyy.mochymusic.ui.component.LocalMenuBackdrop
+import com.mochyy.mochymusic.ui.component.LocalLiveMenu
+import dev.chrisbanes.haze.hazeSource
+import com.mochyy.mochymusic.ui.component.menuSource
+import com.mochyy.mochymusic.ui.component.rememberMenuBackdrop
 import com.mochyy.mochymusic.ui.player.menu.ContextCard
 import com.mochyy.mochymusic.ui.player.menu.ContextAction
 import com.mochyy.mochymusic.ui.theme.OpusDestructive
@@ -1087,10 +1092,17 @@ private fun PlayerSheet(
                 }
         )
 
+        val menuBackdrop = rememberMenuBackdrop {
+            !videoShowing && (showExpandMenu || showActionMenu || showSleepTimer || showPlaybackSpeed || showStreamInfo ||
+                showSongDetails || showDeviceOutput || showLyricsSource || showLyricsOffset ||
+                showLyricsTranslation || showVideoQuality || showCanvasQuality || showVideoPicker)
+        }
+        // A still is correct over a static sleeve. Keep the source live over moving video.
+        val liveMenu = if (videoShowing && menuBackdrop != null) remember { dev.chrisbanes.haze.HazeState() } else null
         BottomSheet(
             state = state,
 
-            modifier = modifier
+            modifier = (if (liveMenu != null) modifier.hazeSource(liveMenu) else modifier.menuSource(menuBackdrop))
                 .graphicsLayer {
 
                     val r = menuReveal.floatValue
@@ -2099,6 +2111,8 @@ private fun PlayerSheet(
         androidx.compose.runtime.CompositionLocalProvider(
             com.mochyy.mochymusic.ui.player.video.LocalVideoMenuPalette provides (appColors to appIsDark),
             com.mochyy.mochymusic.ui.component.LocalControlBackdrop provides morphingGlassState,
+            LocalMenuBackdrop provides menuBackdrop,
+            LocalLiveMenu provides liveMenu,
         ) {
         ExpandMenuOverlay(
             // a lambda, so a tap on the chevron recomposes the menu and not the whole player
@@ -2147,6 +2161,7 @@ private fun PlayerSheet(
         PageBackHandler(state, pageOpen = { showQueue || showLyrics }) { transition.close() }
 
         // the sheets' flags read in a scope of their own, so opening one doesn't recompose the whole player under it
+        androidx.compose.runtime.CompositionLocalProvider(LocalMenuBackdrop provides menuBackdrop, LocalLiveMenu provides liveMenu) {
         com.mochyy.mochymusic.ui.utils.OwnScope {
         if (showSleepTimer) {
             com.mochyy.mochymusic.ui.player.menu.SleepTimerSheet(
@@ -2271,6 +2286,8 @@ private fun PlayerSheet(
                 showVideoPicker = false
             }
         }
+        }
+
         }
 
         // the player studio, over the player: the selector, the editor's header and editors, its sheets

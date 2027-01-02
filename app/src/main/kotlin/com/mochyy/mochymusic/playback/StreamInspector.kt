@@ -57,7 +57,9 @@ data class StreamDetails(
 
 /** one player's stats for nerds, each event filed under its own song since gapless reads the next one early */
 @OptIn(UnstableApi::class)
-class StreamInspector : AnalyticsListener {
+class StreamInspector(
+    private val onInput: (String, Format) -> Unit = { _, _ -> },
+) : AnalyticsListener {
     private val _details = MutableStateFlow(StreamDetails())
     val details: StateFlow<StreamDetails> = _details.asStateFlow()
 
@@ -130,6 +132,7 @@ class StreamInspector : AnalyticsListener {
     ) {
         val id = mediaIdOf(eventTime) ?: return
         readingId = id
+        onInput(id, format)
         edit(id) { old ->
             old.copy(
                 containerMime = format.containerMimeType,

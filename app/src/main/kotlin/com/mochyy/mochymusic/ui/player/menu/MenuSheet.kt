@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.player.menu
 
+import com.mochyy.mochymusic.ui.component.menuSurface
 import com.mochyy.mochymusic.ui.theme.OpusPanel
 import com.mochyy.mochymusic.ui.theme.OpusDivider
 import com.mochyy.mochymusic.ui.theme.opusColor
@@ -616,10 +617,11 @@ fun MenuSheetSurface(
                     shape = sheetShape
                     clip = true
                 }
-                .then(if (contextAnchor != null) Modifier.contextMaterial(sheetShape) else Modifier.drawBehind {
-                    // Steps up to the row gray as it recedes, so the strip peeking above the
-                    // sheet in front reads as its own layer instead of melting into it.
-                    drawRect(surfaceColor())
+                .then(when {
+                    contextAnchor != null -> Modifier.contextMaterial(sheetShape)
+                    activeSheet != null -> Modifier.drawBehind { drawRect(surfaceColor()) }
+                    else -> Modifier.menuSurface(sheetShape, sheetBaseColor,
+                        Modifier.drawBehind { drawRect(surfaceColor()) }, player = true)
                 })
                 .then(if (sheetStroke != null) Modifier.border(sheetStroke, sheetStrokeColor, sheetShape) else Modifier)
         ) {

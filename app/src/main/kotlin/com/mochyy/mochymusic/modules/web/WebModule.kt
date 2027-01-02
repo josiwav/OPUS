@@ -168,7 +168,7 @@ internal class WebModule(
         if (ModuleFeature.AudioSource !in adds) return ResolveResult.Unavailable("${info.name} doesn't play songs")
         val tier = picks[ChoiceQuality]?.takeIf { it in TidalNames } ?: OptionLossless
         // the atmos mix only when this phone can decode it, otherwise the stereo one plays instead of silence
-        val atmos = picks[ChoiceMix] == OptionAtmos && DeviceDecoders.canPlay(AtmosCodec)
+        val atmos = picks[ChoiceMix] == OptionAtmos && DeviceDecoders.supportsJoc
         val asked = "$tier|$atmos"
         val key = "${track.title}|${track.artists.joinToString(",")}|$asked"
         val missedAt = misses[key]
@@ -190,7 +190,8 @@ internal class WebModule(
                 return ResolveResult.Unavailable("$siteName answered ${response.code}")
             }
             host.storage.set("unreachable", null)
-            val best = pick(TrackMatcher.ranked(track, tracksIn(response.text, asked)), atmos)
+            val ranked = TrackMatcher.ranked(track, tracksIn(response.text, asked))
+            val best = chooseMix(ranked, atmos) { "$asked|${it.id}" in atmosRows }
             if (best == null) {
                 misses[key] = System.currentTimeMillis()
                 report(DiagnosticStep("Find the song", false, "No matching recording of “${track.title}”"))
@@ -209,7 +210,7 @@ internal class WebModule(
         } else {
             asTiered
         }
-        if (stream == null) {
+        if (stream == null || (!atmos && stream.codec == AtmosCodec)) {
             val unavailable = "$siteName gave no stream OPUS can play"
             report(DiagnosticStep("Stream", false, unavailable))
             return ResolveResult.Unavailable(unavailable)
@@ -227,13 +228,6 @@ internal class WebModule(
                 ),
             ),
         )
-    }
-
-    // tidal lists the atmos mix as its own song: take it when atmos is wanted, keep to the stereo one otherwise
-    private fun pick(ranked: List<TrackMatcher.Scored>, atmos: Boolean): CatalogTrack? {
-        val (immersive, stereo) = ranked.partition { it.track.id in atmosRows }
-        val preferred = if (atmos) immersive + stereo else stereo + immersive
-        return preferred.firstOrNull()?.track
     }
 
     // the service's own settings as people set them (or their defaults), then the picked quality and mix in the words the service declared for them
@@ -293,13 +287,14 @@ internal class WebModule(
                 isrc = t.string("isrc"),
             ).also { track ->
                 t.string("streamURL")?.let { directStreams["$asked|${track.id}"] = it }
-                if (t.marksAtmos()) atmosRows += track.id
+                val key = "$asked|${track.id}"
+                if (t.marksAtmos()) atmosRows += key else atmosRows -= key
             }
         }
     }
 
     private fun streamFor(track: CatalogTrack, tier: String, atmos: Boolean): SourceStream? {
-        val rowIsAtmos = track.id in atmosRows
+        val rowIsAtmos = "$tier|$atmos|${track.id}" in atmosRows
         directStreams["$tier|$atmos|${track.id}"]?.let { url -> return streamOf(url, JsonObject(emptyMap()), rowIsAtmos) }
         val response = runCatching { host.http(HttpRequest("$base/stream/${enc(track.id)}?${paramsFor(tier, atmos)}", headers = headers)) }.getOrNull()
         if (response == null || !response.ok) return null
@@ -449,4 +444,15 @@ internal class WebModule(
         val KhzLabel = Regex("""([\d.]+)\s*kHz""", RegexOption.IGNORE_CASE)
         val BitsLabel = Regex("""(\d{2})\s*-?\s*bit""", RegexOption.IGNORE_CASE)
     }
+}
+
+// Keep the matcher's recording order within each mix. A stereo request is
+// strict, while an immersive request may fall back when only stereo exists.
+internal fun chooseMix(
+    ranked: List<TrackMatcher.Scored>,
+    atmos: Boolean,
+    immersive: (CatalogTrack) -> Boolean,
+): CatalogTrack? {
+    if (atmos) ranked.firstOrNull { immersive(it.track) }?.let { return it.track }
+    return ranked.firstOrNull { !immersive(it.track) }?.track
 }

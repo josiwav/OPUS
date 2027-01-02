@@ -125,8 +125,9 @@ class SourceModules @Inject constructor(
     suspend fun route(
         track: TrackQuery?,
         skip: Set<String>,
+        stereoOnly: Boolean = false,
         onUndecodable: (id: String, stream: SourceStream) -> Unit = { _, _ -> },
-    ): Route = walk(_order.value, track, skip, ::isUsable, ::playbackPicks) { id, stream ->
+    ): Route = walk(_order.value, track, skip, ::isUsable, { id, module -> playbackPicks(id, module, stereoOnly) }) { id, stream ->
         // a stream this phone has no decoder for would play in silence: the next provider has it
         DeviceDecoders.canPlay(stream).also { playable ->
             if (!playable) {
@@ -224,8 +225,8 @@ class SourceModules @Inject constructor(
      * the picks a song plays with: with data saver on, a module's stream quality steps down to its
      * "high" option (or one below its best when it has none), and a lighter pick stays as it is
      */
-    fun playbackPicks(id: String, module: SourceModule): Map<String, String> {
-        val picks = picks(id)
+    fun playbackPicks(id: String, module: SourceModule, stereoOnly: Boolean = false): Map<String, String> {
+        val picks = playbackMix(picks(id), stereoOnly)
         if (!DataSaver.isActive(context)) return picks
         val quality = module.choices.firstOrNull { it.id == QualityChoice }?.options ?: return picks
         val cap = quality.indexOfFirst { it.id == SaverOption }.takeIf { it >= 0 } ?: 1
@@ -264,3 +265,8 @@ class SourceModules @Inject constructor(
         private val KnownOrder = listOf(MonochromeModule.Id, AppleMusicModule.Id, YouTubeId)
     }
 }
+
+// BitChord DeviceCodecs.atmosWanted: exclusive PCM output cannot carry an Atmos mix.
+// This is a per-playback override. Neither the user's mix nor downloads are rewritten.
+internal fun playbackMix(picks: Map<String, String>, stereoOnly: Boolean) =
+    if (stereoOnly && picks["mix"] == "atmos") picks + ("mix" to "stereo") else picks

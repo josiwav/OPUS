@@ -403,6 +403,7 @@ fun PopupSheetHost(
     content: @Composable () -> Unit,
 ) {
     val active = states.firstOrNull { it.isVisible }
+    val menuBackdrop = rememberMenuBackdrop { states.any { it.isVisible } }
     val playerSheet = LocalPlayerBottomSheetState.current
 
     if (focusReturn != null) {
@@ -417,6 +418,7 @@ fun PopupSheetHost(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .menuSource(menuBackdrop, androidx.compose.material3.MaterialTheme.colorScheme.background)
                 .graphicsLayer {
                     if (!recedeContent) return@graphicsLayer
                     // Read inside the layer, not in composition: it changes on every frame of
@@ -468,7 +470,9 @@ fun PopupSheetHost(
                 Box(Modifier.fillMaxSize().graphicsLayer {
                     alpha = if (top?.exclusiveOverlay == true && top.overlay != null) 0f else 1f
                 }) {
-                    PopupSheetStack(state = active)
+                    CompositionLocalProvider(LocalMenuBackdrop provides menuBackdrop) {
+                        PopupSheetStack(state = active)
+                    }
                 }
                 active.frames.lastOrNull()?.let { frame ->
                     frame.overlay?.invoke { frame.overlay = null }
@@ -842,11 +846,9 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
                 this.shape = shape
                 clip = true
             }
-            .drawBehind {
-                // Steps up to the row gray as it recedes, so the strip peeking above the sheet in
-                // front reads as a separate layer against both that sheet and the dimmed app.
-                drawRect(surfaceColor())
-            }
+            .then(if (activeSheet == null && !frame.fullBleed && frame.surface == null && frame.themedSurface == null)
+                Modifier.menuSurface(shape, defaultSurface, Modifier.drawBehind { drawRect(surfaceColor()) })
+            else Modifier.drawBehind { drawRect(surfaceColor()) })
             .then(if (sheetStroke != null) Modifier.border(sheetStroke, sheetStrokeColor, shape) else Modifier)
             // The whole sheet is a touch target, not just the parts of its content that have one -
             // otherwise a tap on an empty patch (beside a row, around the button bar) fell

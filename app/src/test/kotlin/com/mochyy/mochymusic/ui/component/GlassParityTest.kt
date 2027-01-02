@@ -10,15 +10,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GlassParityTest {
-    @Test fun lightGlassKeepsMoreOfTheSampledColorWithoutChangingDarkGlass() {
+    @Test fun neutralTintMatchesBitChordInBothThemes() {
         val light = liquidSurfaceTint(Color(0xFFF7F7F9))
-        assertEquals(Color(0xFFFAFAFA).copy(alpha = 0.30f), light)
+        assertEquals(Color(0xFFFAFAFA).copy(alpha = 0.40f), light)
         assertEquals(Color(0xFF121212).copy(alpha = 0.40f), liquidSurfaceTint(Color(0xFF0D0D0F)))
         val page = Color(0xFF285AA0)
-        val before = Color(0xFFFAFAFA).copy(alpha = 0.40f).compositeOver(page)
-        val after = light.compositeOver(page)
-        assertTrue(after.red < before.red && after.green < before.green && after.blue < before.blue)
-        assertTrue(after.blue - after.red > before.blue - before.red)
+        assertEquals(Color(0xFFFAFAFA).copy(alpha = .4f).compositeOver(page), light.compositeOver(page))
     }
 
     private class Clock : MonotonicFrameClock {

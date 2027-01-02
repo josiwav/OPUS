@@ -14,6 +14,15 @@ import java.util.concurrent.ConcurrentHashMap
 object DeviceDecoders {
     private val known = ConcurrentHashMap<String, Boolean>()
 
+    /** Decoding only the E-AC-3 bed (including FFmpeg) is not native JOC support. */
+    val supportsJoc: Boolean by lazy {
+        runCatching {
+            MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { info ->
+                !info.isEncoder && info.supportedTypes.any { it.equals("audio/eac3-joc", ignoreCase = true) }
+            }
+        }.getOrDefault(false)
+    }
+
     fun canPlay(stream: SourceStream): Boolean = canPlay(stream.codec, stream.sampleRateHz ?: 0)
 
     /** [codec] ("FLAC", "ALAC"...) at [sampleRateHz], or at any rate when 0 */

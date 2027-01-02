@@ -49,7 +49,7 @@ internal fun LiquidTabLayer(
         return
     }
     val foundation = MaterialTheme.colorScheme.background
-    val page = remember(state, foundation) { OpusBackdrop(state, foundation) }
+    val page = chromeOrPageBackdrop(state, foundation)
     val bar = barGlass ?: rememberLayerBackdrop()
     val tabs = rememberLayerBackdrop()
     val scope = rememberCoroutineScope()
