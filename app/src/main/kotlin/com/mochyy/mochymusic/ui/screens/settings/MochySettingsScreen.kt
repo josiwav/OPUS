@@ -392,7 +392,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 focused = isSearchFocused,
                 onFocusChanged = { isSearchFocused = it },
                 modifier = Modifier.height(42.dp).then(
-                    if (isSearchFocused) Modifier else Modifier.internalFieldEdge(RoundedCornerShape(13.dp))
+                    if (isSearchFocused && !LocalOpusDarkTheme.current) Modifier else Modifier.internalFieldEdge(RoundedCornerShape(13.dp))
                 ),
                 leading = {
                     Icon(

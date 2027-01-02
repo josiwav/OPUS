@@ -69,6 +69,20 @@ class InkContrastTest {
         }
     }
 
+    @Test fun studioChoicesKeepDescriptionsAndPreviewTracksVisible() {
+        for (dark in listOf(false, true)) {
+            val scheme = if (dark) DarkOpusScheme else LightOpusScheme
+            val card = if (dark) scheme.surfaceVariant else LightControls.card
+            val row = if (dark) Color(0xFF161619) else LightControls.card
+            val track = readableArtworkColor(scheme.onSurfaceVariant, scheme.onSurface, card, 4.56f)
+            for (surface in listOf(row, lerp(row, scheme.onSurface, 0.09f))) {
+                assertTrue(ratio(controlColors(dark).hint, surface) >= 4.5f)
+                assertTrue(ratio(scheme.onSurface, surface) >= 4.5f)
+                assertTrue(ratio(track, surface) >= 3f)
+            }
+        }
+    }
+
     @Test fun vintageTextOnBothSolidSurfaces() {
         for (theme in DisplayTheme.entries) for (level in TextContrast.entries) {
             for (dark in listOf(true, false)) for (bg in listOf(DisplayBackground.NONE, DisplayBackground.SOLID)) {
