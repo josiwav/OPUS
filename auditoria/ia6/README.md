@@ -1,5 +1,43 @@
 # OPUS · Auditoría de contraste y traducciones
 
+## Corrección posterior a la auditoría
+
+El [cambio 4766639](https://github.com/josiwav/OPUS/commit/476663934f48afccb0b40d521ee7f18f7b767709) sustituye los ajustes de acento y transición de la primera entrega. El enlace al commit incluye el detalle por archivo. Las mediciones del informe inicial se conservan como historial.
+
+![Comparación de colores de la transición, las tarjetas y los controles](muestras/ajuste.svg)
+
+### Transición y acento
+
+Se recuperaron la curva gradual, la opacidad del texto secundario y la selección del acento de reproducción de `0e5c025`. Se comparó el resultado de la función compilada con la curva original en los 256 grises y los 5.814 colores no grises de una cuadrícula RGB con pasos de 15. La versión de la auditoría difería en 681 fondos. La corregida coincide en los 6.070. Es una comparación de colores, sin medición del tiempo de animación en pantalla.
+
+El acento principal vuelve a verse como `#65B9F2` en ambos temas en los controles restaurados. La canción activa vuelve a usar el color elegido sin adaptarlo al fondo. Se respetaron las excepciones que ya existían en la base, incluida la paleta neutra de Biblioteca. La transición y el acento pueden tener menos contraste en determinados fondos. Las cifras de contraste de estos dos elementos del informe inicial ya no describen el código actual.
+
+### Modo claro
+
+Los cambios afectan a las superficies neutras de ajustes, perfil, Audio Lab, introducción, búsqueda, biblioteca, integraciones, módulos, menús y controles multimedia. Se conservaron los colores de los fondos que intervienen en el desplazamiento. En Estadísticas, el selector de periodo mantenía fondos oscuros detrás de texto negro.
+
+| Comparación de colores | Antes | Ahora |
+|---|---:|---:|
+| Tarjeta de ajustes sobre blanco | 1,12 | 1,26 |
+| Tarjeta de opciones sobre blanco | 1,08 | 1,26 |
+| Botón Volver de ajustes sin cristal sobre blanco | 1,12 | 1,46 |
+| Campo interior frente a tarjeta de ajustes | 1,04 | 1,26 |
+| Separador frente a tarjeta de ajustes | 1,13 | 1,53 |
+| Tramo inactivo de volumen sobre blanco | 1,12 | 4,49 |
+| Texto negro en periodo seleccionado | 2,37 | 14,41 |
+| Texto negro en periodo sin seleccionar | 1,46 | 16,65 |
+| Texto negro en Listo | 3,66 | 14,41 |
+
+Las razones se calcularon con la luminancia de Compose sobre colores sólidos. La separación de las tarjetas es visual y no implica que todas las superficies alcancen 3 a 1. Los contornos de control comprobados con `#707786` dan al menos 3,08 frente a los rellenos probados.
+
+### Español y pruebas
+
+La etiqueta del efecto y el preset conservan «Tape Stop». Se eliminó «paradas de cinta» de la descripción de efectos de DJ de Crossmix. Se analizaron los XML de español y se verificaron la etiqueta y la descripción.
+
+La compilación de Kotlin y las pruebas `:app:testArm64FossDebugUnitTest` terminaron correctamente. Se ejecutaron 613 pruebas en 109 clases sin fallos, errores ni omisiones. Se verificaron la curva y los colores en ambos temas, además de las pruebas existentes de portadas y cristal. Se mantiene el aviso previo de 26 recursos sin valor predeterminado. No se generó ningún APK. Queda pendiente comprobar en Android las pantallas completas, el desplazamiento y la composición de las transparencias sobre contenido real.
+
+## Informe inicial de la auditoría
+
 **Estado parcial.** Se corrigieron problemas de contraste y localización en la rama `audit/ia6-contraste-traducciones`. La revisión visual completa en Android y la validación lingüística de todas las interfaces siguen pendientes.
 
 | Referencia | Valor |
