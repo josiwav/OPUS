@@ -51,11 +51,16 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
-internal fun ImmersiveVideoAction(onClick: () -> Unit, size: Dp = 34.dp, ink: Color = OpusForeground) {
+internal fun ImmersiveVideoAction(
+    onClick: () -> Unit,
+    size: Dp = 34.dp,
+    ink: Color = OpusForeground,
+    containerColor: Color = ink.copy(alpha = 0.15f),
+) {
     val action = PlayerMenuAction.FULL_VIDEO
     PressScaleActionButton(
         icon = action.icon, contentDescription = stringResource(action.labelRes),
-        tint = ink.copy(alpha = 0.85f), containerColor = ink.copy(alpha = 0.15f),
+        tint = ink.copy(alpha = 0.85f), containerColor = containerColor,
         glass = false, size = size, onClick = onClick,
     )
 }

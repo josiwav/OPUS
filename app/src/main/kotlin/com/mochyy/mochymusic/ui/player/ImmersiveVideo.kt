@@ -67,9 +67,26 @@ internal fun VideoSwitch(
 }
 
 @Composable
-internal fun ImmersiveHandle(onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ImmersiveHandle(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onFullVideo: (() -> Unit)? = null,
+) {
     val label = stringResource(R.string.immersive_minimize)
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        if (onFullVideo != null) {
+            Box(
+                Modifier.align(Alignment.TopEnd)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .padding(end = 12.dp).size(48.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                ImmersiveVideoAction(
+                    onFullVideo, size = 40.dp, ink = Color.White,
+                    containerColor = Color.Black.copy(alpha = 0.54f),
+                )
+            }
+        }
         Box(Modifier.size(88.dp, 48.dp).clickable(role = Role.Button, onClickLabel = label, onClick = onBack),
             contentAlignment = Alignment.Center) {
             Box(Modifier.size(48.dp, 7.dp).background(Color.Black.copy(alpha = .23f), CircleShape),

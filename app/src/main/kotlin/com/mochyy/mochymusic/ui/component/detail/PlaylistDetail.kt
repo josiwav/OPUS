@@ -1422,6 +1422,7 @@ fun PlaylistHeader(
     shuffleSelected: Boolean? = null,
     actionOpacity: Float = 1f,
     aboveActions: (@Composable () -> Unit)? = null,
+    featuredArtist: Boolean = false,
     artistPortrait: String? = null,
     titleEnd: (@Composable () -> Unit)? = null,
     actionsStart: (@Composable () -> Unit)? = null,
@@ -1444,8 +1445,9 @@ fun PlaylistHeader(
         (LocalCollectionCoverVisible.current && playlistStyle == PlaylistStyle.MINIMAL))
 
     val body: @Composable () -> Unit = {
-        val alignment = if (opusCollection) Alignment.CenterHorizontally else Alignment.Start
-        val insets = Modifier.padding(start = PlaylistInset + 1.dp, end = PlaylistInset)
+        val alignment = if (featuredArtist || opusCollection) Alignment.CenterHorizontally else Alignment.Start
+        val insets = if (featuredArtist) Modifier.padding(horizontal = PlaylistInset)
+            else Modifier.padding(start = PlaylistInset + 1.dp, end = PlaylistInset)
         val position = if (sleeve == null) Modifier else sleevePosition(compactDetail, lightLabels)
         Column(horizontalAlignment = alignment, modifier = Modifier.fillMaxWidth().then(position).then(insets)) {
             if (sleeve == null && useClassic && framedCover != null) {
@@ -1485,7 +1487,7 @@ fun PlaylistHeader(
                         else -> PlaylistTitleStyle
                     },
                     color = CollectionText,
-                    textAlign = if (opusCollection && presentation != CollectionPresentation.Songs) TextAlign.Center else TextAlign.Start,
+                    textAlign = if (featuredArtist || (opusCollection && presentation != CollectionPresentation.Songs)) TextAlign.Center else TextAlign.Start,
                     maxLines = if (presentation == CollectionPresentation.Album && opusCollection) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = if (isAlbum) titleModifier.onGloballyPositioned {
@@ -1521,7 +1523,8 @@ fun PlaylistHeader(
                             LocalCollectionInterpolatesForeground.current -> CollectionText.copy(alpha = 0.78f)
                             else -> LocalCollectionText.current?.secondary ?: opusColor(Color.White.copy(alpha = 0.62f), OpusSecondaryForeground)
                         },
-                        maxLines = if (artistPortrait != null) 3 else 1,
+                        textAlign = if (featuredArtist) TextAlign.Center else TextAlign.Unspecified,
+                        maxLines = if (featuredArtist) 3 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -1533,6 +1536,7 @@ fun PlaylistHeader(
                 ) { information() }
             } else information()
             Spacer(Modifier.height(when {
+                featuredArtist -> 16.dp
                 compactDetail -> 20.dp
                 sleeve != null -> SleeveActionGap
                 titleEnd == null -> 16.dp
@@ -1546,7 +1550,8 @@ fun PlaylistHeader(
         Column(
             horizontalAlignment = alignment,
             modifier = Modifier.fillMaxWidth()
-                .then(if (sleeve != null && !compactDetail) Modifier.heightIn(min = SleeveFadeLength + SleeveClearance) else Modifier)
+                // The featured artist links directly to the profile and has no playback row.
+                .then(if (sleeve != null && !compactDetail && !featuredArtist) Modifier.heightIn(min = SleeveFadeLength + SleeveClearance) else Modifier)
                 .then(insets).padding(bottom = if (compactDetail) 8.dp else 14.dp),
         ) {
             val actions: @Composable () -> Unit = {

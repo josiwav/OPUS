@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
@@ -258,6 +259,7 @@ internal fun FlagshipLandscape(
     turntable: Boolean = false,
     immersive: Boolean = false,
     immersiveVideo: ImmersiveVideo? = null,
+    onFullVideo: (() -> Unit)? = null,
     minimize: () -> Unit = {},
     coverStyle: PlayerCoverStyle = PlayerCoverStyle.SQUARED,
     backgroundStyle: PlayerBackgroundStyle = PlayerBackgroundStyle.AMBIENT,
@@ -462,11 +464,14 @@ internal fun FlagshipLandscape(
                     onTap = onCoverTap,
                     onDoubleTap = onDoubleTapCover,
                     studioModifier = coverStudioModifier,
-                )
-            }
-            immersiveVideo?.active?.let {
-                YouTubeVideoBackground(it, transportState.isPlaying, null,
-                    Modifier.width(leftColWidth).fillMaxHeight(), onUnavailable = immersiveVideo.fail, fit = { 1f })
+                ) { frame ->
+                    immersiveVideo?.active?.let { video ->
+                        YouTubeVideoBackground(
+                            video, transportState.isPlaying, null, frame,
+                            onUnavailable = immersiveVideo.fail,
+                        )
+                    }
+                }
             }
         }
 
@@ -622,7 +627,10 @@ internal fun FlagshipLandscape(
 
         // stacked like and chevron buttons in their own right-edge gutter so nothing can overlap them
         if (immersive && !onTv && panelInfoShown) {
-            ImmersiveHandle(minimize, Modifier.align(Alignment.TopCenter).padding(top = sides.calculateTopPadding()))
+            ImmersiveHandle(
+                minimize, Modifier.align(Alignment.TopCenter).padding(top = sides.calculateTopPadding()),
+                onFullVideo,
+            )
         }
         if (!onTv) CoverButtons(
             liked = track.liked,
@@ -1119,13 +1127,15 @@ private fun BoxScope.LandscapeCover(
     onTap: () -> Unit = {},
     onDoubleTap: ((Offset) -> Unit)? = null,
     studioModifier: Modifier = Modifier,
+    videoLayer: @Composable (Modifier) -> Unit,
 ) {
     val connection = LocalPlayerConnection.current
     val carousel = LocalSongCarousel.current
     if (square) {
-        SquareCover(coverWidth = coverWidth, thumbnailUrl = thumbnailUrl, interactive = interactive)
+        SquareCover(coverWidth, thumbnailUrl, interactive, videoLayer)
         return
     }
+    var aspect by remember(thumbnailUrl) { mutableFloatStateOf(1f) }
     val coords = remember { arrayOfNulls<LayoutCoordinates>(1) }
     Box(
         modifier = Modifier
@@ -1182,8 +1192,20 @@ private fun BoxScope.LandscapeCover(
                 model = url?.resize(1200, 1200),
                 contentDescription = null,
                 contentScale = if (fitArtwork) ContentScale.Fit else ContentScale.Crop,
+                onSuccess = { state ->
+                    val image = state.result.image
+                    if (fitArtwork && url == thumbnailUrl && image.width > 0 && image.height > 0) {
+                        aspect = image.width.toFloat() / image.height
+                    }
+                },
                 modifier = pictureModifier,
             )
+        }
+        // Fit the same sleeve, then crop the moving picture inside it, before the edge fades.
+        if (fitArtwork) {
+            videoLayer(Modifier.align(Alignment.Center).graphicsLayer {
+                translationX = (carousel?.playingOffset ?: 0f) * coverWidth.toPx()
+            }.aspectRatio(aspect))
         }
     }
 }
@@ -1473,7 +1495,12 @@ private fun CoverButtons(
 
 // the tv's whole cover as a rounded square over the blurred copy, a little above the middle so the title fits under it
 @Composable
-private fun BoxScope.SquareCover(coverWidth: Dp, thumbnailUrl: String?, interactive: () -> Boolean) {
+private fun BoxScope.SquareCover(
+    coverWidth: Dp,
+    thumbnailUrl: String?,
+    interactive: () -> Boolean,
+    videoLayer: @Composable (Modifier) -> Unit,
+) {
     val connection = LocalPlayerConnection.current
     val carousel = LocalSongCarousel.current
     BoxWithConstraints(Modifier.width(coverWidth).fillMaxHeight()) {
@@ -1495,6 +1522,9 @@ private fun BoxScope.SquareCover(coverWidth: Dp, thumbnailUrl: String?, interact
                     modifier = pictureModifier,
                 )
             }
+            videoLayer(Modifier.fillMaxSize().graphicsLayer {
+                translationX = (carousel?.playingOffset ?: 0f) * size.width
+            })
         }
     }
 }

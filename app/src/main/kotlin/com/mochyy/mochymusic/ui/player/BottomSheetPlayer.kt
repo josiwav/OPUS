@@ -866,6 +866,7 @@ private fun PlayerSheet(
             }
         } else null
         val videoSwitch = immersiveVideo?.takeUnless { lyricsMounted || queuePageMounted }
+        val expandImmersiveVideo = enterVideoMode.takeIf { videoSwitch?.active != null }
         val opusCover = if (opusPortrait && shownCoverStyle == PlayerCoverStyle.SQUARED) {
             opusPortraitCover(screenWidth, screenHeight, studioStatusTop, opusFooter + if (showVolumeBar) 28.dp else 0.dp, density.fontScale)
         } else null
@@ -1331,6 +1332,7 @@ private fun PlayerSheet(
                     turntable = isTurntable,
                     immersive = immersive,
                     immersiveVideo = videoSwitch,
+                    onFullVideo = expandImmersiveVideo,
                     minimize = { state.collapseSoft() },
                     coverStyle = shownCoverStyle,
                     backgroundStyle = backgroundStyle,
@@ -2081,6 +2083,7 @@ private fun PlayerSheet(
                 if (studio.stage == StudioStage.PLAYER || studio.stage == StudioStage.SELECTOR) {
                     OpusNowPlayingChrome(
                         onBack = { if (!studioEngaged) state.collapseSoft() },
+                        onFullVideo = expandImmersiveVideo,
                         immersive = immersive,
                     )
                 }

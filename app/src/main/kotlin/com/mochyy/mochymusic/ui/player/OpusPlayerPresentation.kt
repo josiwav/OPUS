@@ -236,7 +236,7 @@ internal fun opusPortraitCover(
 @Composable
 internal fun OpusNowPlayingChrome(onBack: () -> Unit, onFullVideo: (() -> Unit)? = null, immersive: Boolean = false) {
     if (immersive) {
-        ImmersiveHandle(onBack, Modifier.statusBarsPadding())
+        ImmersiveHandle(onBack, Modifier.statusBarsPadding(), onFullVideo)
         return
     }
     val connection = LocalPlayerConnection.current ?: return

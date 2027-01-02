@@ -305,6 +305,7 @@ fun <T> LibraryCollectionPage(
                     isPlaying = false,
                     compact = true,
                     aboveActions = headerActions,
+                    featuredArtist = featured != null,
                     artistPortrait = portrait,
                     modifier = if (leader == null) Modifier else Modifier.combinedClickable(
                         onClick = { onOpen(leader, items) }, onLongClick = { onMenu(leader) },

@@ -503,7 +503,10 @@ internal fun MorphingCover(
     // the ambient backdrop takes its colours from the video and the animated cover, so neither is mirrored under the cover then
     val ambientBackdrop = ambient != null && !alternateStyle && backgroundStyle == PlayerBackgroundStyle.AMBIENT
     // the new flagship keeps the moving mirrors: its veil washes them in the colours instead
+    val fitArt = immersiveCover && !alternateStyle
     val mirrorsOff = ambientBackdrop && !frostedCover
+    // Keep the same continuous blurred sleeve behind the immersive frame in both modes.
+    val mirrorVideo = !fitArt && !mirrorsOff
     val feedsAmbient = ambient != null && !alternateStyle
     if (feedsAmbient && ambient != null) {
         FollowPicture(ambient, trackInfo.thumbnailUrl)
@@ -522,7 +525,6 @@ internal fun MorphingCover(
         label = "miniArtWidth"
     )
 
-    val fitArt = immersiveCover && !alternateStyle
     val ratio = if (fitArt) remember(trackInfo.thumbnailUrl) { mutableFloatStateOf(1f) } else null
     val showFittedArt = remember(progressProvider, lyricsProgressProvider, fitArt) {
         derivedStateOf { fitArt && progressProvider() > 0.5f && lyricsProgressProvider() < 0.5f }
@@ -771,7 +773,7 @@ internal fun MorphingCover(
                 // edge-to-edge cover has one. The squared cover's reflection covered a strip below it,
                 // and the discs play no video at all - both faded the cover's colours out for a bare
                 // grey surface on every song with a video.
-                playVideoBackground = playVideoBackground && !alternateStyle && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE && !mirrorsOff,
+                playVideoBackground = playVideoBackground && !alternateStyle && coverStyle == PlayerCoverStyle.EDGE_TO_EDGE && mirrorVideo,
                 ambient = if (ambientBackdrop) ambient else null,
                 // the new flagship's cover fades into its moving cover's blurred copy, drawn here with its mirror in one pass
                 uprightCopy = frostedCover && isEdgeToEdge && coverBlur,
@@ -822,7 +824,7 @@ internal fun MorphingCover(
                 carousel = carousel, fallbackUrl = trackInfo.thumbnailUrl,
                 modifier = Modifier.fillMaxSize().graphicsLayer {
                     alpha = reflectionFade(progressProvider(), lyricsProgressProvider()) *
-                        (1f - canvasMirrorAlpha()) * (if (liveVideoShown || editMode) 0f else 1f)
+                        (1f - canvasMirrorAlpha()) * (if (editMode) 0f else 1f)
                 },
             ) { url, pictureModifier ->
                 BlurredCoverPicture(url, pictureModifier)
@@ -882,7 +884,7 @@ internal fun MorphingCover(
         // Behind another style the cover is only the mini player's thumbnail, faded out by 40% open,
         // where the style itself shows. It stays composed above that, at alpha 0: built at 42% it was
         // a heavy frame in the middle of every close, and dropped there in the middle of every open.
-        if (trackInfo.thumbnailUrl != null || isDiscStyle) {
+        if (trackInfo.thumbnailUrl != null || isDiscStyle || (fitArt && isVideoActive)) {
             Box(
                 modifier = Modifier
                     .morphLayout(
@@ -1205,11 +1207,10 @@ internal fun MorphingCover(
                                 YouTubeVideoBackground(
                                     video = videoInfo,
                                     isPlaying = isPlaying,
-                                    glassState = if (mirrorsOff) null else videoGlassState,
+                                    glassState = if (mirrorVideo) videoGlassState else null,
                                     onFrameColors = if (feedsAmbient) ambient?.let { it::live } else null,
                                     onShowingChange = { shown -> liveVideoShown = shown },
                                     onUnavailable = immersiveVideo?.fail,
-                                    fit = { if (immersiveCover) 1f else 0f },
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .graphicsLayer {
